@@ -178,7 +178,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.booth2', unlock: ['tuer_kabine_2'] },
   { phase: 'act3.blindwalk' },
   { phase: 'act3.light' },
-  { phase: 'act3.blackout' },
+  { phase: 'act3.blackout', unlock: ['tuer_lager'] },
   { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
   { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'] },
   { phase: 'act3.meet', unlock: ['schleuse_aus'] },

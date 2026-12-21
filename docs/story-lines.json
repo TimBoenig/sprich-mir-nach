@@ -3777,7 +3777,7 @@
   {
    "id": "MAPPE_08",
    "speaker": "UI",
-   "text": "A / D: blättern · M: schließen",
+   "text": "A / D: blättern · W / S: rollen · M: schließen",
    "section": "Mappe 0417: Notizen",
    "direction": "Fußzeile der Mappe"
   },
@@ -4064,7 +4064,7 @@
   {
    "id": "ZIEL_BLG_2",
    "speaker": "UI",
-   "text": "Geh ins Lichtstudio, die Tür ist rechts",
+   "text": "Geh ins Lichtstudio, die Tür ist links",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
@@ -4076,7 +4076,7 @@
   {
    "id": "ZIEL_STR_1H",
    "speaker": "UI",
-   "text": "Die Tür „Lager“ ist im Sonnengang auf der rechten Seite. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen.",
+   "text": "Die Tür „Lager“ ist im Sonnengang, auf der Seite des Lichtstudios, weiter hinten. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
    "direction": "Hinweis"
   },

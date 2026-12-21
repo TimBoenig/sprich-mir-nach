@@ -43,6 +43,9 @@ export const PROFILES: Record<string, Profile> = {
   MORGENROTH: { gender: 'm', pitch: 0.7, rate: 0.86, vol: 1, lo: 100, hi: 4200, echo: 0, double: 0 },
   ANDENKEN: { gender: 'f', pitch: 1.45, rate: 0.9, vol: 0.85, lo: 250, hi: 6000, echo: 0.1, double: 0 },
   RADIO: { gender: 'm', pitch: 1.0, rate: 1.08, vol: 0.9, lo: 600, hi: 2600, echo: 0, double: 0 },
+  // Story Fassung 2: Sprecher des Begrüßungsfilms (Fernseher) und Margit Sander (Diktiergerät)
+  FILM: { gender: 'm', pitch: 1.05, rate: 1.05, vol: 0.9, lo: 500, hi: 3000, echo: 0, double: 0 },
+  VORGAENGER: { gender: 'f', pitch: 0.9, rate: 0.92, vol: 0.9, lo: 400, hi: 3200, echo: 0, double: 0 },
 };
 PROFILES.juna = PROFILES.JUNA;
 PROFILES.nachhall = PROFILES.NACHHALL;

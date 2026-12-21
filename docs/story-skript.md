@@ -829,7 +829,7 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | MAPPE_05 | UI | Notiert: {text} | Einblendung bei neuer Notiz |
 | MAPPE_06 | UI | Fundstück {n} von {max}: {titel} | Einblendung bei neuem Fundstück |
 | MAPPE_07 | UI | M: Mappe öffnen | Hinweis nach der ersten Notiz |
-| MAPPE_08 | UI | A / D: blättern · M: schließen | Fußzeile der Mappe |
+| MAPPE_08 | UI | A / D: blättern · W / S: rollen · M: schließen | Fußzeile der Mappe |
 | MAPPE_09 | UI | E: weiter | Fußzeile eines Fundstücks |
 | MAPPE_10 | UI | Ansehen | Bedienhinweis an Blättern und Fotos |
 | MAPPE_11 | UI | Anhören | Bedienhinweis an Diktiergeräten |
@@ -879,9 +879,9 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_BLG_0 | UI | Geh durch den Abgleichraum zurück in den Sonnengang |  |
 | ZIEL_BLG_1 | UI | Augen zu und durch den Gang gehen. Folge Junas Summen |  |
 | ZIEL_BLG_1H | UI | Mit offenen Augen steigt die Zahl. Augen zu, vorwärts gehen, auf das Summen zu. Juna sagt dir, wenn du abkommst. | Hinweis |
-| ZIEL_BLG_2 | UI | Geh ins Lichtstudio, die Tür ist rechts |  |
+| ZIEL_BLG_2 | UI | Geh ins Lichtstudio, die Tür ist links |  |
 | ZIEL_STR_1 | UI | Geh ins Lager zum Sicherungskasten an der hinteren Wand |  |
-| ZIEL_STR_1H | UI | Die Tür „Lager“ ist im Sonnengang auf der rechten Seite. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen. | Hinweis |
+| ZIEL_STR_1H | UI | Die Tür „Lager“ ist im Sonnengang, auf der Seite des Lichtstudios, weiter hinten. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen. | Hinweis |
 | ZIEL_STR_2 | UI | Schalte alle vier Sicherungen ein ({n} von 4) |  |
 | ZIEL_STR_3 | UI | Geh zurück in den Sonnengang |  |
 | ZIEL_REG_1 | UI | Augen zu und zum richtigen Summen gehen |  |

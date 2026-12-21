@@ -6,5 +6,7 @@
   "NACHHALL":     { "openai": { "voice": "shimmer", "style": "Flüsternd, dünn, brüchig, wie ein Echo, das Wörter nachahmt und nicht ganz versteht. | Whispering, thin, brittle, like an echo imitating words without quite understanding." }, "elevenlabs": { "voice_id": "" } },
   "MORGENROTH":   { "openai": { "voice": "ash",     "style": "Tief, müde, väterlich, vom Tonband, leise erschöpft. | Deep, tired, fatherly, from a tape, quietly exhausted." }, "elevenlabs": { "voice_id": "" } },
   "ANDENKEN":     { "openai": { "voice": "coral",   "style": "Kindlich, leise, monoton, als wiederhole sie nur. | Childlike, quiet, monotone, as if merely repeating." }, "elevenlabs": { "voice_id": "" } },
-  "RADIO":        { "openai": { "voice": "echo",    "style": "Munterer Radiosprecher, alte Sendung. | Perky radio announcer, old broadcast." }, "elevenlabs": { "voice_id": "" } }
+  "RADIO":        { "openai": { "voice": "echo",    "style": "Munterer Radiosprecher, alte Sendung. | Perky radio announcer, old broadcast." }, "elevenlabs": { "voice_id": "" } },
+  "FILM":         { "openai": { "voice": "echo",    "style": "Werbefilm-Sprecher der Siebziger, gut gelaunt, glatt, ein wenig zu freundlich. | Seventies promotional film narrator, cheerful, smooth, a little too friendly." }, "elevenlabs": { "voice_id": "" } },
+  "VORGAENGER":   { "openai": { "voice": "sage",    "style": "Frau um die fünfzig, spricht leise in ein Diktiergerät, nüchtern, müde, zunehmend verängstigt. | Woman around fifty, speaking quietly into a dictaphone, matter-of-fact, tired, increasingly frightened." }, "elevenlabs": { "voice_id": "" } }
 }

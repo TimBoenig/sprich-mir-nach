@@ -22,7 +22,7 @@ const provider = opt('provider', 'openai');
 const langs = (opt('lang', 'de,en')).split(',');
 const only = opt('only', '') ? new Set(opt('only').split(',')) : null;
 const dry = flag('dry-run'), force = flag('force');
-const SPOKEN = new Set(['JUNA', 'FALSCHE_JUNA', 'HAUS', 'NACHHALL', 'MORGENROTH', 'ANDENKEN', 'RADIO']);
+const SPOKEN = new Set(['JUNA', 'FALSCHE_JUNA', 'HAUS', 'NACHHALL', 'MORGENROTH', 'ANDENKEN', 'RADIO', 'FILM', 'VORGAENGER']);
 const voices = JSON.parse(readFileSync(join(root, 'tools/voice/voices.json'), 'utf8'));
 
 const speakable = (t) => t.replace(/\[[^\]]*\]/g, ' ').replace(/\s*\/\s*/g, ', ').replace(/[*_~`]+/g, '').replace(/\s+/g, ' ').trim();

@@ -25,3 +25,32 @@ Stand: alle 34 Phasen aus `story.md` §18 sind gebaut (Akt 1–4, Lied, vier End
 
 ## Menüs, die die Story öffnet (UI)
 `consentForm` (data `{lines: A0_FORM_*}`, Ergebnis egal), `nameEntry` (data `{line}`, Ergebnis = eingegebener Name oder ''), `credits` (data `{ending, lines: ABS_*, completeness, protocol}`).
+
+## Fassung 2 (Erweiterung, `src/story/extras`)
+
+Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die bestehenden Akte rufen ihn nur an wenigen Stellen auf.
+
+| Datei | Inhalt |
+|---|---|
+| `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `shelves`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
+| `extras/blind.ts` | `blindWalk`: Gehen mit geschlossenen Augen auf ein Summen zu (Richtung als Ton und Untertitel, Hilfe-Zeilen, falsches Summen, Lockpunkte) |
+| `extras/mappe.ts` | Mappe 0417 (Taste M): Notizen und Fundstücke, Dienst `mappe` |
+| `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
+| `extras/order.ts` | Reihenfolge aller Abschnitte, für die Sichtbarkeit der Fundstücke |
+
+Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, Namen in `names.ts`. Neue Story-Signale (`story:cue`), die `GameWorld.ts` versteht:
+
+| Signal | Daten | Wirkung |
+|---|---|---|
+| `actor.place:<id>` | `{ room, x, z }` oder `{ wx, wz }`, `rot`, `face`, `params` | stellt eine Figur hin (legt sie beim ersten Mal an) |
+| `actor.hide:<id>` | | nimmt sie weg |
+| `actor.arms:<id>` | `{ l, r }` in Grad | hebt die Arme |
+| `room.lights:<raum>` | `{ on }` | Raumlicht |
+| `torch:on` / `torch:off` | | Taschenlicht |
+| `prop.show:<id>`, `prop.on:<id>` | `{ on }` | Gegenstand zeigen, Gerät einschalten |
+| `prop.text:<id>`, `prop.image:<id>` | `{ text }`, `{ canvas }` | Bildschirm oder Schild beschriften |
+| `fuses.set` | `{ values: boolean[] }` | Sicherungskasten im Lager |
+
+Speicherstand: Flags `mappe_notes`, `mappe_funde` (Listen), `funde` (Anzahl), `kue_seen`.
+
+Prüfen: `tests/story.v2.test.ts` (Skript und JSON gleich, alle IDs vorhanden, Kette der Abschnitte, Fundstücke vollständig).

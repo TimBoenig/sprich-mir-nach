@@ -86,12 +86,16 @@ export async function blindWalk(s: Script, o: BlindWalkOpts): Promise<BlindWalkR
   const decoys = (o.decoys ?? []).map((name) => ({ name, at: posOf(name), used: false })).filter((d) => d.at);
   const setBlack = (b: boolean): void => { if (b !== black) { black = b; void ui.fade?.(b ? 1 : 0, b ? 0.12 : 0.3); } };
 
+  // Angekommen bleibt angekommen, auch wenn der Spieler während eines Satzes weiterläuft.
+  let reached = false;
+  const done = (): boolean => reached || (reached = o.done());
   const stop = s.every((dt) => {
+    done();
     const closed = cam.eyesClosed;
     openFor = closed ? 0 : openFor + dt;
     // Kurzes Flackern der Erkennung zählt nicht als Öffnen.
     setBlack(closed || (black && openFor < 0.35));
-    if (!black && cam.faceVisible && o.zone() && !o.done()) {
+    if (!black && cam.faceVisible && o.zone() && !reached) {
       inZoneOpen += dt;
       if (inZoneOpen > 1.2) {
         ctx.completeness.giveRate('give.eyesOpen', cost, dt);
@@ -119,7 +123,7 @@ export async function blindWalk(s: Script, o: BlindWalkOpts): Promise<BlindWalkR
   try {
     let n = 0, midSaid = false, fakeDone = !o.fakeBehind, nearDone = !o.lines.nearClip, realSaid = !o.lines.real, fakeSaid = false;
     let best = start, bestAt = ctx.time.now;
-    while (!o.done()) {
+    while (!done()) {
       if (ctx.time.now < sleepUntil) { await s.wait(0.2); continue; }
       const d = dist(target);
       const progress = start > 0.5 ? 1 - d / start : 1;

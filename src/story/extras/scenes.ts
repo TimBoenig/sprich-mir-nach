@@ -22,6 +22,21 @@ const shock = (s: Script, id: string, intensity: number): void => {
 const mappe = (s: Script) => s.ctx.services.tryGet('mappe');
 const tv = (s: Script, id: string, vars: Record<string, string | number> = {}): void => s.cue('prop.text:warte_fernseher', { text: T(id, vars).toUpperCase() });
 
+/** Freie Stelle neben dem Spieler (nicht im Möbel, nicht in der Wand): Richtung `dir`, sonst etwas gedreht oder näher. */
+function freeSpot(s: Script, dir: THREE.Vector3, want: number): THREE.Vector3 {
+  const p = s.ctx.player.position;
+  const boxes = s.ctx.services.get('world').getColliders();
+  const free = (x: number, z: number): boolean => !boxes.some((c) => c.min.y < 1.2 && c.max.y > 0.2 && x > c.min.x - 0.25 && x < c.max.x + 0.25 && z > c.min.z - 0.25 && z < c.max.z + 0.25);
+  for (const dist of [want, want * 0.8, want * 0.6]) for (const deg of [0, 35, -35, 70, -70, 110, -110, 180]) {
+    const r = THREE.MathUtils.degToRad(deg), c = Math.cos(r), sn = Math.sin(r);
+    const x = p.x + (dir.x * c - dir.z * sn) * dist, z = p.z + (dir.x * sn + dir.z * c) * dist;
+    if (free(x, z)) return new THREE.Vector3(x, 0, z);
+  }
+  return new THREE.Vector3(p.x + dir.x * want, 0, p.z + dir.z * want);
+}
+/** Richtung „links neben dem Spieler“, leicht nach vorn. */
+const beside = (s: Script): THREE.Vector3 => { const f = s.ctx.player.forward(); return new THREE.Vector3(-f.z + f.x * 0.3, 0, f.x + f.z * 0.3).normalize(); };
+
 // ------------------------------------------------------------------ Akt 1: Begrüßungsfilm
 export async function welcomeFilm(s: Script): Promise<void> {
   await s.say('A1_FILM_01');
@@ -137,7 +152,7 @@ export const extraPhases: PhaseDef[] = [
     const away = new THREE.Vector3(ctx.player.position.x - door.x, 0, ctx.player.position.z - door.z);
     if (away.lengthSq() < 0.01) away.set(1, 0, 0);
     away.normalize();
-    const m = new THREE.Vector3(ctx.player.position.x + away.x * 1.35, 0, ctx.player.position.z + away.z * 1.35);
+    const m = freeSpot(s, away, 1.6);
     const place = (): void => s.cue('actor.place:margit', { room: 'teekueche', wx: m.x, wz: m.z, face: true, params: { scale: 0.97 } });
     place();
     s.sub('SUB_41');
@@ -156,14 +171,14 @@ export const extraPhases: PhaseDef[] = [
     void s.say('A2_KUE_05', { wait: false }).catch(() => {});
     s.ui('A2_KUE_06');
     // Sie kommt näher, wenn der Spieler blinzelt oder wegsieht. Summen lässt sie schlafen.
-    let steps = 0, awayFor = 0, grace = 3.5, said = false, caught = false;
+    let steps = 0, awayFor = 0, grace = 3.5, said = false, caught = false, rest = 0;
     let blinks = cam.blinkCount;
     const step = (): void => {
       const to = new THREE.Vector3(ctx.player.position.x - m.x, 0, ctx.player.position.z - m.z);
       const d = to.length();
-      if (d < 0.85) { caught = true; return; }
+      if (d < 0.8) { caught = true; return; }
       to.normalize();
-      m.addScaledVector(to, Math.min(0.55, d - 0.7));
+      m.addScaledVector(to, Math.min(0.4, d - 0.7));
       steps++;
       place();
       s.cue('actor.arms:margit', { l: Math.min(85, 15 + steps * 12) });
@@ -172,7 +187,8 @@ export const extraPhases: PhaseDef[] = [
     const stop = s.every((dt) => {
       if (grace > 0) { grace -= dt; blinks = cam.blinkCount; return; }
       if (ctx.sensors.mic.humming) { awayFor = 0; blinks = cam.blinkCount; return; }
-      if (cam.blinkCount > blinks) { blinks = cam.blinkCount; step(); }
+      rest -= dt;
+      if (cam.blinkCount > blinks) { blinks = cam.blinkCount; if (rest <= 0) { rest = 1.2; step(); } }
       if (!sees() || cam.eyesClosed) { awayFor += dt; if (awayFor > 0.6) { awayFor = 0; step(); } } else awayFor = 0;
     });
     const out = (): boolean => ctx.services.get('world').getObject?.('zone.hall') ? s.near('zone.hall') : steps > 6;
@@ -220,8 +236,8 @@ export const extraPhases: PhaseDef[] = [
     s.cue('prop.on:warte_fernseher', { on: false });
     s.cue('torch:off');
     await s.wait(1.6);
-    const p = ctx.player.position, f = ctx.player.forward();
-    s.cue('actor.place:tv_gast', { room: 'wartezimmer', wx: p.x - f.z * 0.95 + f.x * 0.3, wz: p.z + f.x * 0.95 + f.z * 0.3, face: true });
+    const g = freeSpot(s, beside(s), 1.0);
+    s.cue('actor.place:tv_gast', { room: 'wartezimmer', wx: g.x, wz: g.z, face: true });
     s.cue('torch:on');
     shock(s, 'sendeschluss', 0.8);
     await s.say('A3_TV_09');
@@ -265,8 +281,8 @@ export const extraPhases: PhaseDef[] = [
     await s.wait(3);
     await s.say('A3_STR_02');
     await s.wait(6); // völlige Stille
-    const p = ctx.player.position, f = ctx.player.forward();
-    s.cue('actor.place:strom_andenken', { room: 'sonnengang', wx: p.x - f.z * 0.9, wz: p.z + f.x * 0.9, face: true, params: { color: 'paper' } });
+    const g = freeSpot(s, beside(s), 0.95);
+    s.cue('actor.place:strom_andenken', { room: 'sonnengang', wx: g.x, wz: g.z, face: true, params: { color: 'paper' } });
     await s.say('A3_STR_03');
     s.cue('sfx:flicker'); s.cue('torch:on');
     await s.say('A3_STR_04');
