@@ -3,7 +3,7 @@ import { MicSource, SourceState } from './types';
 
 const WORKLET = `class Tap extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice());return true;}}registerProcessor('mic-tap',Tap);`;
 
-/** Echtes Mikrofon. Alle Aufbereitungen aus, sonst sind Pegel und Stille bedeutungslos. Nur Browser, hier nicht in Node testbar. */
+/** Echtes Mikrofon. Rausch- und Pegelautomatik aus, sonst sind Pegel und Stille bedeutungslos. Echounterdrückung an, sonst hört das Mikro die Spiellautsprecher mit. Nur Browser, hier nicht in Node testbar. */
 export class WebMicSource implements MicSource {
   readonly kind = 'web' as const;
   ctx: AudioContext | null = null;
@@ -14,7 +14,7 @@ export class WebMicSource implements MicSource {
   async start(onFrame: (s: Float32Array, sr: number) => void, onState: (s: SourceState) => void) {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(this.deviceId ? { deviceId: { exact: this.deviceId } } : {}) },
+        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(this.deviceId ? { deviceId: { exact: this.deviceId } } : {}) },
       });
     } catch (e: any) {
       onState({ permission: e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'denied' : 'prompt', error: String(e?.name ?? e) });

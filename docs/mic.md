@@ -56,6 +56,6 @@ Erzeugt synthetische Frames, die durch dieselbe Analyse laufen (`simulated: true
 
 ## Annahmen und offene Punkte
 - Frame 1024 Samples (bei 48 kHz ~21 ms), Verarbeitung im Hauptthread (AudioWorklet liefert nur Rohdaten). Kosten pro Frame gering.
-- AGC, Echounterdrückung und Rauschunterdrückung werden **ausgeschaltet** angefragt. Manche Browser/Geräte ignorieren das. Dann wirkt Stille weniger sauber, die Kalibrierung gleicht das teilweise aus.
+- AGC und Rauschunterdrückung werden **ausgeschaltet** angefragt, die Echounterdrückung bleibt **an**, damit das Mikro nicht den Ton der Spiellautsprecher aufnimmt. Manche Browser/Geräte ignorieren das. Dann wirkt Stille weniger sauber, die Kalibrierung gleicht das teilweise aus.
 - Wiedergabe der Spielsounds über Lautsprecher kann sich selbst als „Sprechen“ aufs Mikro legen. Empfehlung an Audio/Core: Kopfhörer im Einwilligungs-Dialog vorschlagen oder `vocal` für die Dauer lauter Spielsounds ignorieren (Fenster).
 - Noch offen: echte Hardware-Tests, Kalibrierungs-UI (Core/UI baut Anzeige aus `cal.prompt` und `cal.progress`), Anbindung an `HudState.sensors.mic` (`ok`/`lost`/`sim`: `sensor==='ok'` → ok, `simulated` → sim, sonst lost) und `micLevel = loudness`.
