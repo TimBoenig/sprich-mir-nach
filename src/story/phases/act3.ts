@@ -143,7 +143,7 @@ export const act3: PhaseDef[] = [
     const before = ctx.completeness.value;
     try {
       await s.task('Lächle 30 Sekunden, egal was passiert. Die letzten 5 Sekunden mit Augen zu.', () => horror(ctx).smileGate({ id: 'gate', duration: 30, eyesClosedLast: 5 }),
-        { kind: 'do', sense: 'smile', hint: 'Die Anzeige lügt manchmal. Einfach weiterlächeln.' });
+        { kind: 'do', sense: 'smile', hint: 'Der Monitor lügt. Die Anzeige rechts zeigt die Wahrheit: weiterlächeln.' });
     } finally { ctx.player.movementLocked = false; }
     if (ctx.completeness.value === before) ctx.bus.emit('story:achievement', { id: 'ERF_12' });
     s.cue('door.open:gate');

@@ -5,14 +5,16 @@
  * der eigene Schrei, ein Monitor meldet "LÄCHELN NICHT ERKANNT", obwohl man lächelt
  * (nur um zu verunsichern; die Anzeige `meter smile` zeigt die Wahrheit).
  * Die letzten 5 Sekunden: "Augen zu. Weiterlächeln."
- * Lächeln bricht ab: +5 %, Schleuse beginnt neu (story.md).
- * Fair: kurze Aussetzer < 0,3 s überbrückt das Signal, dazu 0,4 s Gnadenzeit hier.
+ * Lächeln bricht ab: +5 %, die Schleuse fällt um `setbackS` Sekunden zurück (nicht mehr ganz auf null:
+ * Tim fand den harten Neustart unverständlich, 21.12.).
+ * Fair: kurze Aussetzer überbrückt das Kamerasignal (0,45 s), dazu 1 s Gnadenzeit hier.
+ * Die Sensor-Anzeige (src/sensor/coach) zeigt den echten Fortschritt über `meter smile`.
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
 
-export interface SmileLockOptions { duration: number; eyesClosedLastS: number; graceS: number; distractions: boolean }
-const DEFAULTS: SmileLockOptions = { duration: 30, eyesClosedLastS: 5, graceS: 0.4, distractions: true };
+export interface SmileLockOptions { duration: number; eyesClosedLastS: number; graceS: number; setbackS: number; distractions: boolean }
+const DEFAULTS: SmileLockOptions = { duration: 30, eyesClosedLastS: 5, graceS: 1.0, setbackS: 10, distractions: true };
 
 type Beat = { at: number; fired: boolean; run: (ctx: MechanicContext) => void };
 
@@ -67,9 +69,11 @@ export class SmileLock implements Mechanic {
 
   private restart(s: Signals, ctx: MechanicContext, kind: 'smile' | 'eyesOpen'): MechanicStatus {
     this.restarts++;
-    this.held = 0; this.started = false; this.eyesPhase = false; this.openSince = -1;
-    this.resetBeats();
-    ctx.emit({ type: 'line', id: 'smile.restart', text: 'LÄCHELN ABGEBROCHEN. NEUSTART.', speaker: 'system' });
+    this.held = Math.max(0, this.held - this.o.setbackS);
+    this.started = false; this.eyesPhase = false; this.openSince = -1;
+    // Beats that lie behind the new position stay fired; the ones ahead come again.
+    for (const b of this.beats) if (b.at > this.held) b.fired = false;
+    ctx.emit({ type: 'line', id: 'smile.restart', text: kind === 'eyesOpen' ? 'AUGEN AUF. ZURÜCK.' : 'LÄCHELN VERLOREN. ZURÜCK.', speaker: 'system' });
     void s;
     return ctx.director.give(kind) ? 'failed' : 'running';
   }

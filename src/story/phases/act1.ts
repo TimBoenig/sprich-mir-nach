@@ -2,6 +2,7 @@
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { line } from '../lines';
+import { MORGENLIED, TONE } from '../hum';
 
 const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
 
@@ -45,9 +46,7 @@ export const act1: PhaseDef[] = [
     await s.say('A1_EMP_02');
     await s.say('A1_EMP_03');
     s.ui('A1_EMP_04');
-    const rec = ctx.services.get('clips').record('NAME', 2.5);
-    if (!(await s.speech(0.5, 10, undefined, 'Sag laut deinen Namen'))) { await s.say('A1_EMP_06'); await s.speech(0.5, 15, undefined, 'Sag laut deinen Namen'); }
-    await rec; s.check();
+    await s.takeVoice('NAME', (t) => s.speech(0.4, t ? 15 : 10, undefined, 'Sag laut deinen Namen'), 'A1_EMP_06');
     await s.say('A1_EMP_05');
     if (!ctx.settings.streamerMode && !ctx.settings.hideName) {
       const r = await ctx.services.get('ui').openMenu('nameEntry', { line: 'A1_EMP_07' });
@@ -64,7 +63,7 @@ export const act1: PhaseDef[] = [
     while (!(await s.until(() => ctx.sensors.camera.smiling, 6)) && nagged < 3) { nagged++; await s.say('A1_EMP_11'); }
     await s.say('A1_EMP_12', { wait: false });
     s.goal('Lächeln halten, bis es blitzt', { kind: 'do', sense: 'smile' });
-    await s.hold(() => ctx.sensors.camera.smiling, 3, 15);
+    await s.hold(() => ctx.sensors.camera.smiling, 2.5, 15, undefined, 0.6);
     s.clearGoal(); void gSmile;
     ctx.services.get('clips').snap('FOTO_LAECHELN');
     ctx.flags.set('photo_taken', true);
@@ -125,45 +124,59 @@ export const act1: PhaseDef[] = [
     await s.sayAll('A1_STI_03', 'A1_STI_04');
     s.cue('lamp.on:booth1'); s.sub('SUB_06');
     await s.say('A1_STI_05');
-    const praise = ['A1_STI_07', 'A1_STI_08', 'A1_STI_09'];
+    // Seven sentences, kept brisk (Tim 21.12.: the recording took too long and often missed the first try):
+    // any voice counts, the take runs until the player has finished, no hum before each sentence, praise twice.
+    const praise: Record<number, string> = { 3: 'A1_STI_08', 6: 'A1_STI_09' };
     for (let i = 1; i <= 7; i++) {
-      await s.say(`A1_STI_S${i}`);
+      await s.say(`A1_STI_S${i}`, i > 1 ? { hum: false, extraWait: 0.1 } : {});
       s.ui('A1_STI_06');
-      const rec = clips.record(`S${i}`, 3);
       const quote = /„(.+?)["“]?$/.exec(line(`A1_STI_S${i}`).text)?.[1];
       const repeat = quote ? `Sprich nach: „${quote}“` : 'Sprich Juna den Satz nach';
-      let ok = await s.speech(0.7, 8, undefined, repeat);
-      if (!ok) { await s.say('A1_STI_10'); ok = await s.speech(0.7, 10, undefined, repeat); }
-      await rec; s.check();
-      if (Math.random() < 0.45) await s.say(praise[(i + Math.floor(Math.random() * 3)) % 3]);
+      await s.takeVoice(`S${i}`, (t) => s.speech(0.5, t ? 10 : 8, undefined, repeat), 'A1_STI_10');
+      if (praise[i]) await s.say(praise[i], { hum: false });
     }
     await s.say('A1_STI_11');
     await s.say('A1_STI_12');
-    const recW = clips.record('FLUESTERN', 2.5);
-    await s.speech(0.4, 8, (c) => c === 'whisper' || c === 'speech', 'Flüstere etwas ins Mikrofon', 'whisper');
-    await recW; s.check();
+    await s.takeVoice('FLUESTERN', () => s.speech(0.4, 10, (c) => c === 'whisper' || c === 'speech' || c === 'breath', 'Flüstere „Schlaf gut“ ins Mikrofon', 'whisper'));
     await s.say('A1_STI_13');
     await s.say('A1_STI_14');
-    const recL = clips.record('LAUT', 2);
-    await s.task('Ruf laut ins Mikrofon', () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7, 10), { kind: 'do', sense: 'shout' });
-    await recL; s.check();
+    await s.takeVoice('LAUT', async () => {
+      const ok = await s.task('Ruf laut „Hallo?“ ins Mikrofon', () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7, 10), { kind: 'do', sense: 'shout' });
+      await s.wait(0.6);
+      return ok;
+    });
     await s.say('A1_STI_15');
-    await s.say('A1_STI_16');
-    await s.hum('full');
+    await s.say('A1_STI_16', { hum: false });
+    // Learn the Morgenlied: three tones like "Mor-gen-rot", shown as a staircase that lights up with
+    // Juna's hum, twice. Then the player hums it back; each tone lights up green when it is hit.
+    const demo = async () => { ctx.bus.emit('coach:melody', { mode: 'demo', toneS: TONE }); await s.hum('full'); await s.wait(0.5); };
+    await demo(); await demo();
     s.ui('A1_STI_17');
-    let tries = 0;
-    const gHum = s.goal('Summ die Melodie mit, Mund zu', { kind: 'do', sense: 'hum' });
-    while (!(await s.hold(() => ctx.sensors.mic.humming, 1.5, 12)) && tries < 2) { tries++; await s.say('A1_STI_18'); }
+    const melody = () => ctx.services.tryGet('mic')?.live.sys.melody;
+    const hitAll = () => ctx.sensors.mode !== 'live' ? ctx.sensors.mic.humming : (melody()?.progress(MORGENLIED) ?? 0) >= MORGENLIED.length;
+    let learned = false;
+    const gHum = s.goal('Summ die drei Töne nach: Mor – gen – rot', { kind: 'do', sense: 'hum', hint: 'Mund zu, „Mmm“. Hoch, Mitte, tief, wie eine Treppe abwärts.' });
+    for (let tries = 0; tries < 3 && !learned; tries++) {
+      ctx.bus.emit('coach:melody', { mode: 'you' });
+      learned = await s.until(hitAll, 12);
+      // After two tries any steady humming counts: nobody gets stuck on a melody.
+      if (!learned && tries >= 1) learned = await s.hold(() => ctx.sensors.mic.humming, 1.2, 6);
+      if (!learned && tries < 2) { await s.say('A1_STI_18', { hum: false }); await demo(); }
+    }
+    await s.wait(0.6);
+    ctx.bus.emit('coach:melody', { mode: 'off' });
     s.clearGoal(gHum);
-    await s.say('A1_STI_19', { wait: false });
-    const recH = clips.record('SUMMEN', 3.5);
+    await s.say('A1_STI_19', { wait: false, hum: false });
+    const takeH = clips.take('SUMMEN', 8);
     await s.hum('full');
-    await recH; s.check();
+    await s.wait(0.6);
+    await takeH.stop(); s.check();
     await s.say('A1_STI_20');
     await s.say('A1_STI_21');
-    const recLaugh = clips.record('LACHEN', 2.5);
-    const laughed = await s.task('Lach einmal laut', () => s.until(() => ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout', 2.5), { kind: 'do', sense: 'speak' });
-    await recLaugh; s.check();
+    const takeLaugh = clips.take('LACHEN', 6);
+    const laughed = await s.task('Lach einmal laut', () => s.until(() => ctx.sensors.mic.speaking || ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout', 3.5), { kind: 'do', sense: 'speak' });
+    if (laughed) await s.wait(0.8);
+    await takeLaugh.stop(); s.check();
     ctx.flags.set('laugh_recorded', laughed);
     await s.say(laughed ? 'A1_STI_22' : 'A1_STI_23');
     await s.say('A1_STI_24');
@@ -201,7 +214,7 @@ export const act1: PhaseDef[] = [
     try {
       await s.say('A1_LIC_02');
       await s.say('A1_LIC_03');
-      await s.task('Lächle und halte es, bis Juna Danke sagt', () => s.hold(() => cam.smiling, 5, 20), { kind: 'do', sense: 'smile' });
+      await s.task('Lächle und halte es, bis der Balken voll ist', () => s.hold(() => cam.smiling, 4, 20, undefined, 0.6), { kind: 'do', sense: 'smile' });
       await s.say('A1_LIC_04');
       await s.say('A1_LIC_05');
       await s.wait(2.5);
@@ -276,17 +289,20 @@ export const act1: PhaseDef[] = [
     const mirror = s.obj('mirror.glass');
     if (mirror) void ctx.player.lookAt(mirror.getWorldPosition(mirror.position.clone()), 1.2);
     await s.say('A1_ABG_02');
+    // The copy in the mirror wears the player's live webcam face (src/world/game/mirrorFace.ts) and
+    // follows the real head with a short delay. Each step says exactly what to do and shows if it is seen.
     s.cue('mirror.copy:on', { delay: 0.5 });
-    void ctx.services.tryGet('horror')?.mirror?.({ figure: 'copy' });
     await s.say('A1_ABG_03');
-    await s.say('A1_ABG_04');
-    await s.wait(5);
+    await s.say('A1_ABG_04', { wait: false });
+    const cam = ctx.sensors.camera;
+    const yaw0 = cam.head.yaw;
+    await s.task('Neig oder dreh den Kopf: Das Spiegelbild macht es nach', () => s.until(() => Math.abs(cam.head.roll) > 0.25 || Math.abs(cam.head.yaw - yaw0) > 0.3, 10), { kind: 'do', sense: 'head' });
+    await s.wait(2.5);
     await s.say('A1_ABG_05');
     await s.say('A1_ABG_06');
-    await s.task('Lächle in den Spiegel', () => s.until(() => ctx.sensors.camera.smiling, 12), { kind: 'do', sense: 'smile' });
-    await s.wait(1.2);
+    await s.task('Lächle in den Spiegel', () => s.hold(() => cam.smiling, 1.5, 15, undefined, 0.6), { kind: 'do', sense: 'smile' });
     await s.say('A1_ABG_07');
-    await s.task('Hör auf zu lächeln', () => s.until(() => !ctx.sensors.camera.smiling, 8), { kind: 'do', sense: 'stopSmile' });
+    await s.task('Hör auf zu lächeln, ganz neutral', () => s.hold(() => !cam.smiling, 0.8, 8), { kind: 'do', sense: 'stopSmile' });
     s.cue('mirror.copy:keepSmiling');
     s.cue('mirror.copy:delay', { delay: 1.4 });
     await s.wait(1.5);

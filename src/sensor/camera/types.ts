@@ -126,6 +126,8 @@ export interface CameraSignals {
   /** 0..1 blendshape-based expressions (lightly smoothed). */
   expression: {
     smile: number;
+    /** Current smile threshold (adapts to the resting face); smile above it counts as smiling. */
+    smileThreshold: number;
     /** Debounced smile, relative to the calibrated smile. */
     smiling: boolean;
     smilingForMs: number;

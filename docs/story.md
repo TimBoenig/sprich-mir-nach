@@ -71,7 +71,7 @@ Alle Auswertung lokal, Aufnahmen nur im Arbeitsspeicher. Jede Mechanik wird in A
 
 **Die faire Regel für Täuschungen:** Echt ist nur, was erst summt. Der Nachhall sagt deinen Namen, Juna nie. In Akt 4 lernt er zu summen, aber der letzte Ton ist einen Halbton zu tief.
 
-**Das Morgenlied:** fünf Töne, relativ in Halbtönen 0, −3, 0, +2, 0 (Sol Mi Sol La Sol, der Ruf, den jedes Kind kennt). Falsche Version: 0, −3, 0, +2, −1. Tempo ruhig, etwa 0,6 Sekunden je Ton, der letzte Ton doppelt so lang.
+**Das Morgenlied:** drei Töne wie „Mor-gen-rot“, relativ in Halbtönen 0, −3, −7 (Sol Mi Do, eine Treppe abwärts; geändert am 21.12.2026, weil fünf Töne schwer zu merken waren). Falsche Version des Nachhalls: 0, −3, −9, der letzte Ton fällt zu tief und klingt schief. Tempo ruhig, etwa 0,7 Sekunden je Ton, der letzte Ton doppelt so lang. Beim Lernen zeigt die Sensor-Anzeige die drei Töne als Treppe.
 
 ## 7. Enden (Kurzform)
 
@@ -100,7 +100,7 @@ Mehr in Abschnitt 15.
 
 ### Was wirklich geschah
 
-- **1960 bis 1979.** Albrecht Morgenroth ist Tonmeister beim Rundfunk und nimmt zu Hause alles auf: Frühstück, Geburtstage, das Summen seiner Tochter Juna. Juna spricht ab zwölf im Kinderfunk die Sendung „Guten Morgen mit Juna". Ihr Erkennungszeichen sind fünf gesummte Töne, das Morgenlied.
+- **1960 bis 1979.** Albrecht Morgenroth ist Tonmeister beim Rundfunk und nimmt zu Hause alles auf: Frühstück, Geburtstage, das Summen seiner Tochter Juna. Juna spricht ab zwölf im Kinderfunk die Sendung „Guten Morgen mit Juna". Ihr Erkennungszeichen sind drei gesummte Töne, das Morgenlied („Mor-gen-rot“).
 - **November 1979.** Juna ist neunzehn und will ausziehen. Ihr Vater bittet sie, noch ein letztes Mal ins Studio zu kommen, „nur für ein paar Sätze". Auf dem Weg dorthin verunglückt sie. Er hat über viertausend Stunden von ihr auf Band, aber kein einziges Mal, dass sie sich verabschiedet. In dieser Familie sagte man „Bis gleich".
 - **1980 bis 1981.** Morgenroth baut aus den Bändern das erste Andenken. Es antwortet. Es summt. Es ist Juna, soweit Bänder reichen. Wo etwas fehlt, ist eine Lücke, und Morgenroth merkt zu spät: **Was fehlt, will gefüllt werden.**
 - **1981 bis 1987.** Studio Morgenrot nimmt Spender auf: Menschen, die ihren Familien ein Andenken hinterlassen wollen. 416 kommen. Jedes Andenken ist unfertig, denn kein Aufnahmetag reicht für einen ganzen Menschen. Die unfertigen Andenken beginnen, sich voneinander zu nehmen, was ihnen fehlt. Dann nehmen sie es von den Lebenden. Erst gehen Spender nach Hause und haben etwas verloren, ein Lachen, einen Namen. Später gehen manche nicht mehr nach Hause. Aus allem, was übrig ist, wird ein einziges hungriges Etwas: **der Nachhall**.

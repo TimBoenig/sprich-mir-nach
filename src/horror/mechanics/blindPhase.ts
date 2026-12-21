@@ -9,7 +9,7 @@
  *   no_hum       Junas Stimme sagt "Jetzt", ohne vorher zu summen
  *   own_voice    die eigene Stimme: "Du kannst die Augen jetzt aufmachen" (Clip S4)
  *   whisper      das eigene Flüstern am Ohr: "Schlaf gut" (Clip FLUESTERN)
- *   wrong_hum    Akt 4: Summen mit dem letzten Ton einen Halbton zu tief, dann "Jetzt"
+ *   wrong_hum    Akt 4: Summen mit dem letzten Ton zu tief (schief), dann "Jetzt"
  *   long_silence lange Stille, die sich wie ein Fehler im Spiel anfühlt
  *
  * Clip-Moment für Streams: Solange die Augen zu sind, zeigt die Welt den Rohling direkt

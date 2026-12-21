@@ -583,9 +583,9 @@
   {
    "id": "A1_STI_16",
    "speaker": "JUNA",
-   "text": "Jetzt mein Lieblingsteil. Kennst du das Morgenlied? Fünf Töne, mehr nicht. Ich summe vor, du summst nach.",
+   "text": "Jetzt mein Lieblingsteil. Das Morgenlied. Drei Töne, wie „Mor-gen-rot“: hoch, Mitte, tief. Ich summe es dir zweimal vor, dann du.",
    "section": "A1.4 Stimmkabine (R05, R06)",
-   "direction": "summt es langsam vor",
+   "direction": "summt es zweimal langsam vor, die Töne leuchten mit",
    "hum": true
   },
   {
@@ -598,9 +598,9 @@
   {
    "id": "A1_STI_18",
    "speaker": "JUNA",
-   "text": "Fast. Der vierte geht nach oben, wie eine Frage. Nochmal.",
+   "text": "Fast. Es geht zweimal nach unten, wie eine Treppe: Mor, gen, rot. Hör noch mal.",
    "section": "A1.4 Stimmkabine (R05, R06)",
-   "direction": "summt. Bei falscher Melodie, höchstens zweimal, dann gilt es",
+   "direction": "Bei falscher Melodie, höchstens zweimal, dann gilt jedes Summen",
    "hum": true
   },
   {
@@ -2194,7 +2194,7 @@
   {
    "id": "A4_JUN_C8",
    "speaker": "JUNA",
-   "text": "Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht fünf Töne. Das ganze Lied, das es nie auf Band gab.",
+   "text": "Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht drei Töne. Das ganze Lied, das es nie auf Band gab.",
    "section": "A4.3 Junas Zimmer (R17)",
    "direction": "summt",
    "hum": true
@@ -2610,7 +2610,7 @@
    "speaker": "UI",
    "text": "Bis gleich.",
    "section": "Ende C „Auf Wiedersehen\"",
-   "direction": "nur wenn der Spieler im Abspann den fehlenden fünften Ton selbst summt"
+   "direction": "nur wenn der Spieler im Abspann den fehlenden dritten Ton selbst summt"
   },
   {
    "id": "ED_01",
@@ -3366,7 +3366,7 @@
   {
    "id": "ERF_21",
    "speaker": "UI",
-   "text": "Bis gleich · Den fünften Ton gesummt.",
+   "text": "Bis gleich · Den dritten Ton gesummt.",
    "section": "Erfolge"
   },
   {
