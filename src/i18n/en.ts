@@ -416,7 +416,4 @@ export const EN: Record<string, string> = {
   "Setz dich bequem hin, bevor du die Augen schließt. Atmen darfst du.": "Get comfortable before you close your eyes. You may breathe.",
   "KAM 4 REGIE": "CAM 4 CONTROL",
   "TON und BILD\nNovember 1979": "SOUND and VISION\nNovember 1979",
-  "Du hast dich bewegt, als es zählte.": "You moved while it was counting.",
-  "Setz dich bequem hin, bevor du die Augen schließt. Atmen darfst du.": "Get comfortable before you close your eyes. You may breathe.",
-  "KAM 4 REGIE": "CAM 4 CONTROL",
 };
