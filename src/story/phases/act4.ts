@@ -1,4 +1,5 @@
 /** Akt 4: Archiv und Ausgang (story.md §13, A4.1–A4.5) + the secret song (Ende C path). decay 0.9 → 1. */
+import { copyLines } from '../extras/margit';
 import type { PhaseDef } from '@core';
 import { scene } from '../script';
 import { horror } from '../horror';
@@ -114,7 +115,7 @@ export const act4: PhaseDef[] = [
   }),
 
   // A4.4 the way back: everything overlaid; the Nachhall hums now, only the last tone gives it away
-  scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.door', checkpoint: true, decay: 0.96 }, async (s) => {
+  scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.morning', checkpoint: true, decay: 0.96 }, async (s) => {
     const { ctx } = s;
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
     const songFailed = ctx.flags.get('song_result') === 'failed';
@@ -144,6 +145,7 @@ export const act4: PhaseDef[] = [
     const { ctx } = s;
     s.cue('memento.standBeside');
     s.cue('dawn.outside');
+    await copyLines(s);
     const r = await s.task(tr('Zeig der Tür zwei Grimassen, die das Haus noch nie gesehen hat'), () => horror(ctx).exitDoor({ id: 'door' }),
       { kind: 'do', sense: 'grimace', hint: tr('Zwinkern, Backen aufblasen, Kussmund oder Augenbrauen hoch. Jede kurz halten. Nicht lächeln, das kennt es schon.') });
     s.check();

@@ -28,7 +28,7 @@ const COLOR: Record<string, string> = {
 };
 /** Bei diesen Sprechern sprechen alle Lautsprecher im Raum zugleich. */
 const ALL = new Set(['HAUS', 'NACHHALL']);
-const FIGURES: Record<string, string[]> = { ANDENKEN: ['andenken', 'andenken_tuer'] };
+const FIGURES: Record<string, string[]> = { ANDENKEN: ['andenken', 'andenken_tuer', 'bett_0417'] };
 
 interface Active { line: string; speaker: string; text: string; seconds: number; props: PropInstance[]; at: THREE.Vector3 | null; kind: Kind; left: number; dir: Dir; tick: number }
 

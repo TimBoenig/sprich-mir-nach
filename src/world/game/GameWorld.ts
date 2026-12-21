@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { GameContext } from '@core/context';
 import type { SpawnPoint, WorldApi } from '@core/types';
-import { World, type MutationWhen } from '../World';
+import { World, type MutationWhen, type PropOverride } from '../World';
 import type { WorldStyle } from '../core/styleBridge';
 import type { Interactable, UseContext } from '../interact/types';
 import type { PropDef } from '../core/defs';
@@ -412,12 +412,20 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
   // ---------------------------------------------------------------- Signale der Story
   let lastLure: string | null = null;
+  /** Requisite unter ihrem Weltnamen (names.ts) oder ihrer eigenen ID. */
+  const propId = (name: string): string | null => {
+    const ref = OBJECTS[name] ?? name;
+    const id = ref.startsWith('prop:') ? ref.slice(5) : ref;
+    return world.prop(id) || world.hasProp(id) ? id : null;
+  };
   const cue = (id: string, data: unknown): void => {
     const [head, arg = ''] = id.split(/:(.*)/s);
     const d = (data ?? {}) as { delay?: number; volume?: number };
     switch (head) {
       case 'door.open': if (arg.startsWith('lure.')) lastLure = arg; openDoors(arg); break;
       case 'hatch.open': openDoors(arg); break;
+      case 'door.lock': for (const n of DOORS[arg] ?? [arg]) { world.door(n)?.close({ force: true }); world.door(n)?.lock(); } break;
+      case 'door.unlock': for (const n of DOORS[arg] ?? [arg]) world.door(n)?.unlock(); break;
       case 'lamp.on': recordLamps(arg, true); break;
       case 'lamp.off': recordLamps(arg, false); break;
       case 'lamp.click': world.setRoomLights('sonnengang', false); later(0.18, () => world.setRoomLights('sonnengang', true)); break;
@@ -468,6 +476,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
       case 'dawn.outside': case 'ending.b': night = false; dawn = true; setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'player.sitDown': seat(arg); break;
+      case 'player.standUp': standUp(); break;
       // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
       case 'actor.place': {
         // Rohling aufstellen. data: { room, x, z, rot?, params? } in Raumkoordinaten oder { room, wx, wz } in Weltkoordinaten; face: zum Spieler drehen
@@ -484,9 +493,12 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'actor.arms': { const a = (data ?? {}) as { l?: number; r?: number }; call(arg, 'setArms', a.l ?? 0, a.r ?? a.l ?? 0); break; }
       case 'room.lights': world.setRoomLights(arg, (data as { on?: boolean } | undefined)?.on !== false); break;
       case 'torch': setTorch(arg !== 'off'); break;
-      case 'prop.show': if (world.prop(arg)) world.changeProp(arg, { hidden: (data as { on?: boolean } | undefined)?.on === false }, 'now'); break;
-      case 'prop.on': call(arg, 'setOn', (data as { on?: boolean } | undefined)?.on !== false); break;
-      case 'prop.text': call(arg, 'setText', String((data as { text?: string } | undefined)?.text ?? '')); break;
+      case 'prop.show': if (propId(arg)) world.changeProp(propId(arg)!, { hidden: (data as { on?: boolean } | undefined)?.on === false }, 'now'); break;
+      case 'prop.on': call(propId(arg) ?? arg, 'setOn', (data as { on?: boolean } | undefined)?.on !== false); break;
+      // Fassung 3: Requisite umbauen (Ort, Drehung, Parameter, verstecken) und wieder in den Ausgangszustand setzen
+      case 'prop.change': if (propId(arg)) world.changeProp(propId(arg)!, (data ?? {}) as PropOverride, 'now'); break;
+      case 'prop.reset': if (propId(arg)) world.resetProp(propId(arg)!); break;
+      case 'prop.text': call(propId(arg) ?? arg, 'setText', String((data as { text?: string } | undefined)?.text ?? '')); break;
       case 'prop.image': {
         // Bild (z. B. das Lächelfoto) auf einen Monitor legen. data: { canvas } oder nichts zum Entfernen
         const cv = (data as { canvas?: HTMLCanvasElement } | undefined)?.canvas;
@@ -559,7 +571,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       const s = PHASES[i];
       for (const [room, v] of Object.entries(s.variants ?? {})) world.setRoomVariant(room, v, i === idx ? 'unseen' : 'now');
       for (const r of s.lightsOff ?? []) { if (r === '*') world.setAllLights(false); else world.setRoomLights(r, false); }
-      for (const r of s.lightsOn ?? []) world.setRoomLights(r, true);
+      for (const r of s.lightsOn ?? []) { if (r === '*') world.setAllLights(true); else world.setRoomLights(r, true); }
       for (const d of s.lock ?? []) { world.door(d)?.close({ force: true }); world.door(d)?.lock(); }
       for (const d of s.unlock ?? []) world.door(d)?.unlock();
       for (const d of s.open ?? []) world.door(d)?.open('script');
@@ -570,7 +582,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     for (let i = 0; i <= idx; i++) Object.assign(zoneOverride, PHASES[i].zones ?? {});
     for (const [name, obj] of markerCache) { const z = zoneDef(name); if (z) placeZone(obj, z); }
     const wasNight = night;
-    night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1');
+    night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1') && !PHASES[idx].day;
     dawn = false;
     if (night !== wasNight) setTorch(night); // wenn das Hauslicht ausgeht, ist das Taschenlicht an
     if (world.currentRoom) onRoom(world.currentRoom);
