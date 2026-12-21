@@ -9,6 +9,7 @@ Stand: Welt läuft im Spiel mit Kern, Story, Horror und dem Stil „Band 1979“
 |---|---|
 | `index.ts` | Spielmodul `world` (Priorität 20). Startet den Stil, baut die Welt, stellt den Dienst `world` bereit |
 | `game/GameWorld.ts` | Anbindung an Kern, Story und Horror (Signale, Sitzen, Figuren, Taschenlicht, Monitore) |
+| `game/surroundings.ts` | Die Straße vor dem Haus: Kulisse, Himmel, Nacht und Gestalten (siehe „Draußen“) |
 | `game/names.ts` | Alle Namen von außen: Objekte, Zonen, Türen, Lampen, Sitzplätze, Zustand je Story-Abschnitt |
 | `levels/studioMorgenrot.ts` | Der Schauplatz als Daten: 19 Räume, Türen, Requisiten, Varianten, Startpunkte |
 | `World.ts` | Baut Räume aus Daten, Sichtbarkeit, Licht, Veränderungen, Speichern |
@@ -79,11 +80,22 @@ Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.e
 
 ## Draußen
 
-Der Vorplatz reicht über die ganze Front (Empfang und Wartezimmer), mit Hecken an den Seiten und einer Dachkante. Die Südfenster von Empfang und Wartezimmer sind Verbindungen zum Vorplatz, man sieht also wirklich hinaus und hinein. Am Tag liegt eine Wiese um das Haus (`ground` in `GameWorld.ts`), nachts ist sie mit dem Himmel weg.
+Der Vorplatz reicht über die ganze Front (Empfang und Wartezimmer), mit Hecken an den Seiten und einer Dachkante. Die Fassade ist verputzt (vorher Tapete). Die Südfenster von Empfang und Wartezimmer sind Verbindungen zum Vorplatz, man sieht also wirklich hinaus und hinein.
+
+Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Tests `tests/surroundings.test.ts`): Jägerzaun mit offenem Tor, Briefkasten, Gehweg, Fahrbahn, Nachbarhäuser auf beiden Seiten, Tannen und Birken, Peitschenlaternen, Bushaltestelle, Litfaßsäule, Telefonzelle, parkende Autos, der Studiobus auf dem Parkplatz links, Wäscheleine im Garten rechts, Sendemast auf dem Dach, in der Ferne Kirchturm, Wohnblock, Strommasten und Wald. Der Himmel ist eine Kuppel mit Wolken und zieht mit der Kamera mit.
+
+- Reine Kulisse ohne Kollision: Der Spieler kommt nicht über den Vorplatz hinaus (die versteckte Südwand hält ihn).
+- Aufwand: 6 bis 7 Zeichenaufrufe, rund 15 000 Dreiecke. Fast alles ist ein Mesh mit Farben pro Eckpunkt (`MeshLambertMaterial`), nur Zaun, Gehweg und Wiese nutzen Stil-Materialien. Keine echten Lichtquellen: Laternenlicht ist eine additive Fläche, Fenster leuchten über Eckpunktfarben. Sichtbar nur in Räumen mit Tageslicht (nicht in `NO_SUN`).
+- Lageplan als Daten oben in der Datei (`HOUSES`, `TREES`, `LAMPS`, `STREET`, `WATCHER_STAGES`). Neues steht außerhalb von `HOUSE_KEEPOUT`.
+- Drei Zustände, gesetzt von `GameWorld.ts`: `day`, `night` (ab `act2.blind1`), `dawn` (Signal `dawn.outside` und `ending.b:outside`).
+- Tag: Mit dem Verfall wird der Himmel fahl.
+- Nacht: Fenster der Nachbarn leuchten und gehen mit steigendem Verfall aus, bis nur das Giebelfenster gegenüber bleibt (ab 0,7 steht dort ein Umriss) und ein Fernseher flimmert. Die Laternen fallen der Reihe nach aus, die letzte gegenüber der Tür stottert. Das Mastlicht blinkt rot, ab 0,9 leuchtet es dauernd.
+- Gestalten (schwarze Umrisse, nehmen auch das Taschenlicht nicht an): ab Verfall 0,65 eine unter der Laterne gegenüber, ab 0,8 eine am Gartentor, ab 0,92 mehrere am Zaun und je eine vor den Seitenfenstern. Sie ziehen nur um, wenn weder der alte noch der neue Platz im Bild ist oder die Augen zu sind.
+- Morgenrot: roter Himmel, die Straße als dunkler Umriss davor, niemand mehr da.
 
 ## Stil „Band 1979“
 
-Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `false` für Beton, Akustik und Studio). Formen eckig (`rbox` rundet nicht mehr). Deckenlicht als Leuchtstoffkasten. Schilder nehmen das Raumlicht an. Rohlinge in dunkler Kleidung mit bleichem Kopf, Maße wie `createRohling` des Stils, aber mit beweglichen Armen und Sitzhaltung. Draußen steht am Tag eine helle Himmelsfläche, nachts ist sie weg.
+Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `false` für Beton, Akustik und Studio). Formen eckig (`rbox` rundet nicht mehr). Deckenlicht als Leuchtstoffkasten. Schilder nehmen das Raumlicht an. Rohlinge in dunkler Kleidung mit bleichem Kopf, Maße wie `createRohling` des Stils, aber mit beweglichen Armen und Sitzhaltung.
 
 ## Abweichungen und offene Punkte
 

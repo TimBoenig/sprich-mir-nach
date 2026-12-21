@@ -54,7 +54,7 @@ const vorplatz: RoomDef = {
   wainscot: false,
   id: 'vorplatz', name: 'Vorplatz', x: -1.0, z: 6.2, ...vorplatzSize, open: true, surface: 'kies',
   floor: { color: 'mint', pattern: 'dots', patternColor: 'white', patternScale: 0.6, patternStrength: 0.12 },
-  wall: 'wall', walls: { s: { hidden: true }, e: { material: hecke }, w: { material: hecke } },
+  wall: { color: 'cream', pattern: 'none', grime: 1.3 }, walls: { s: { hidden: true }, e: { material: hecke }, w: { material: hecke } },
   triggers: [{ id: 'vorplatz_tuer', x: 3.8, z: 0, w: 2.4, d: 1.6 }],
   props: [
     { id: 'vorplatz_weg', type: 'teppich', x: 5.0, z: 2.5, params: { w: 1.6, d: 4.9, color: 'cream', inner: 'cream' } },
