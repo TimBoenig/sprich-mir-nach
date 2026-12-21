@@ -29,7 +29,10 @@ if (process.argv.includes('--fullscreen')) shown.fullscreen = true;
 if (process.argv.includes('--windowed')) shown.fullscreen = false;
 const vsyncActive = shown.vsync;
 if (!vsyncActive) { app.commandLine.appendSwitch('disable-gpu-vsync'); app.commandLine.appendSwitch('disable-frame-rate-limit'); }
-app.commandLine.appendSwitch('disable-component-update'); // das Spiel spricht mit keinem Server, auch Chromium nicht (Wörterbücher, Komponenten)
+// Das Spiel spricht mit keinem Server, auch Chromium nicht (Wörterbücher, Komponenten): kein Name außer localhost wird aufgelöst.
+app.commandLine.appendSwitch('disable-component-update');
+app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1');
+app.commandLine.appendSwitch('no-proxy-server');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // Ton auch, wenn der erste Druck vom Gamepad kommt
 
 const steam = createSteam({ appId: readAppId(pkg), packaged: app.isPackaged });
@@ -78,6 +81,8 @@ function registerAppProtocol() {
 
 function allowMediaOnly() {
   const ses = session.defaultSession;
+  ses.setSpellCheckerLanguages([]); // sonst will Chromium Wörterbücher von einem Google-Server laden
+  ses.setSpellCheckerEnabled(false);
   const ok = (perm) => perm === 'media' || perm === 'fullscreen' || perm === 'pointerLock' || perm === 'audioCapture' || perm === 'videoCapture';
   ses.setPermissionRequestHandler(async (_wc, perm, cb, details) => {
     // macOS fragt zusätzlich selbst; ohne diese Abfrage liefert die Kamera nur Schwarz.

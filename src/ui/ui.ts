@@ -71,7 +71,14 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (focus && document.activeElement !== target) target.focus({ preventScroll: still });
   }
   root.addEventListener('focusin', (e) => { const n = e.target as HTMLElement; if (n.matches?.(FOCUSABLE)) select(n, false); });
-  root.addEventListener('mouseover', (e) => { const n = (e.target as HTMLElement).closest?.<HTMLElement>('button:not(:disabled)'); if (n && activeScreen()?.contains(n)) select(n, true, true); });
+  // Nur echte Mausbewegung wählt aus: Wechselt die Seite unter einem ruhenden Zeiger, bleibt die Auswahl von Tastatur und Gamepad stehen.
+  let mouseAt = '';
+  root.addEventListener('mousemove', (e) => {
+    const at = `${e.clientX},${e.clientY}`, moved = mouseAt !== '' && at !== mouseAt;
+    mouseAt = at;
+    const n = moved ? (e.target as HTMLElement).closest?.<HTMLElement>('button:not(:disabled)') : null;
+    if (n && !n.classList.contains('sel') && activeScreen()?.contains(n)) select(n, true, true);
+  });
   function moveSelection(dir: 1 | -1): void {
     const scr = activeScreen();
     if (!scr) return;
