@@ -124,6 +124,10 @@ export interface UiCallbacks {
   onPauseRestart?(): void;
   /** Wenn gesetzt, öffnet Einstellungen von außen und „Zurück“ ruft dies auf. */
   onSettingsBack?(): void;
+  /** Kurze Zusatzangaben an Menüeinträgen: Spielstand, Erfolge-Zähler, Bandzeit in der Pause. */
+  menuInfo?(): { continue?: string; achievements?: string; pause?: string };
+  /** Wenn gesetzt (Desktop-App), zeigt das Hauptmenü „Beenden“. */
+  onExit?(): void;
   /** Wenn gesetzt, zeigen Hauptmenü und Pause „Erfolge“; die Übersicht baut src/achievements. */
   buildAchievements?(onBack: () => void): HTMLElement;
   /** Esc schaltet Pause um (Standard true; false, wenn der Kern Esc selbst behandelt). */

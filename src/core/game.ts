@@ -169,6 +169,7 @@ export class Game {
         try { m.lateUpdate(dt, ctx); } catch (e) { console.error(`[game] ${m.id}.lateUpdate`, e); }
       }
     }
+    this.syncPointer();
     // P öffnet die Pause auch bei gesperrter Maus (Esc gibt der Browser selbst frei).
     if (ctx.input.enabled && ctx.input.wasKeyPressed('KeyP') && ctx.input.locked) ctx.unlockPointer();
     if (ctx.debug && ctx.input.wasKeyPressed('F2')) ctx.director.advance();
@@ -178,9 +179,44 @@ export class Game {
     ctx.input.endFrame();
   };
 
+  /** True, solange etwas Klickbares offen ist (Menü, Formular, Minispiel, Mappe, Album, Pause, Titel). */
+  private pointerFree(): boolean {
+    const ctx = this.ctx;
+    return ctx.time.paused || ctx.director.act === 'boot' || !!ctx.services.tryGet('ui')?.isMenuOpen();
+  }
+  private wasFree = true;
+  private needLock = false;
+  /**
+   * Zentrale Zeigerregel, jedes Bild geprüft: Ist ein Menü oder Overlay offen, wird die Maus sofort freigegeben;
+   * schließt es, fängt das Spiel sie wieder ein. So muss kein Menü selbst daran denken.
+   */
+  private syncPointer(): void {
+    if (typeof document === 'undefined') return;
+    const ctx = this.ctx;
+    const free = this.pointerFree();
+    if (free) {
+      this.needLock = false;
+      if (document.pointerLockElement) document.exitPointerLock?.();
+    } else if (this.wasFree) {
+      this.needLock = true;
+      ctx.lockPointer();
+    }
+    this.wasFree = free;
+  }
+
   /** Pointer-lock loss during gameplay -> pause menu. */
   private wireFlow(): void {
     const ctx = this.ctx;
+    // Lehnt der Browser das Einfangen ab (z. B. kurz nach Esc), holt es die nächste Taste oder der nächste Klick nach.
+    const retry = (e: Event): void => {
+      if (document.pointerLockElement === ctx.render.canvas) { this.needLock = false; return; }
+      if (!this.needLock || this.pointerFree()) return;
+      const code = (e as KeyboardEvent).code;
+      if (code === 'Escape' || code === 'KeyP') { this.needLock = false; void this.openPause(); return; }
+      ctx.lockPointer();
+    };
+    document.addEventListener('mousedown', retry, true);
+    document.addEventListener('keydown', retry, true);
     let wasLocked = false;
     document.addEventListener('pointerlockchange', () => {
       const locked = document.pointerLockElement === ctx.render.canvas;
