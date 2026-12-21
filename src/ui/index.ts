@@ -47,6 +47,8 @@ export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Setting
     streamSafe: c.streamerMode,
     reduceFlashes: c.reduceFlashes,
     subtitles: c.subtitles,
+    voiceover: c.voiceover,
+    dialogSubtitles: c.dialogSubtitles,
     consent: { given: c.sensorConsent, camera: c.sensorConsent && c.sensorMode === 'live', mic: c.sensorConsent && c.sensorMode === 'live', at: null },
   });
 }
@@ -58,6 +60,8 @@ export function toCore(s: Settings): Partial<CoreSettings> {
     streamerMode: s.streamSafe,
     reduceFlashes: s.reduceFlashes,
     subtitles: s.subtitles,
+    voiceover: s.voiceover,
+    dialogSubtitles: s.dialogSubtitles,
     sensorConsent: s.consent.given,
   };
 }

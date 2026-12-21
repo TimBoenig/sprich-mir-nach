@@ -117,8 +117,20 @@ export class Script {
     const text = fill(l.text, { prozent: Math.round(this.ctx.completeness.value), ...o.vars });
     const secs = speakSeconds(l);
     this.ctx.bus.emit('story:line', { id, speaker: l.speaker, text, seconds: secs });
-    this.ctx.services.get('ui').subtitle(text, { speaker: SPEAKER_LABEL[l.speaker], duration: secs + 0.8 });
-    if (o.wait !== false) await this.wait(secs + (o.extraWait ?? 0.35));
+    // Spricht die Figur mit echter Stimme (Aufnahme oder System-Stimme), richtet sich alles nach ihrer Länge.
+    const audio = this.ctx.services.get('audio');
+    const voiced = audio.voiceBusy?.() === true;
+    const voiceSecs = voiced ? audio.voiceEstimate?.({ id, text, speaker: l.speaker, lang: this.ctx.settings.language }) ?? secs : secs;
+    if (!voiced || this.ctx.settings.dialogSubtitles !== false) {
+      this.ctx.services.get('ui').subtitle(text, { speaker: SPEAKER_LABEL[l.speaker], duration: Math.max(secs, voiceSecs) + 0.8 });
+    }
+    if (o.wait !== false) {
+      if (voiced) {
+        await this.wait(0.3);
+        await this.until(() => audio.voiceBusy?.() !== true, voiceSecs * 2.5 + 6);
+        await this.wait(o.extraWait ?? 0.35);
+      } else await this.wait(secs + (o.extraWait ?? 0.35));
+    }
   }
 
   /** Say several lines in a row. */

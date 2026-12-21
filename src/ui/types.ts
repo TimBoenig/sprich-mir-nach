@@ -19,6 +19,10 @@ export interface Settings {
   streamSafe: boolean;
   reduceFlashes: boolean;
   subtitles: boolean;
+  /** Figuren sprechen mit echter Stimme. */
+  voiceover: boolean;
+  /** Gesprochene Zeilen zusätzlich als Untertitel. */
+  dialogSubtitles: boolean;
   uiScale: number; // 0.8..1.4
   /** Störimpuls-Regler (0..1): skaliert Intensität der Schocks, z. B. durch Chat gesteuert. */
   dreadScale: number;

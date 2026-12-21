@@ -148,6 +148,10 @@ export interface Settings {
   invertY: boolean;
   fov: number;
   subtitles: boolean;
+  /** Figuren sprechen mit echter Stimme (Aufnahme oder System-Stimme). */
+  voiceover: boolean;
+  /** Gesprochene Zeilen zusätzlich als Untertitel zeigen. */
+  dialogSubtitles: boolean;
   /** Streamer mode: hides the webcam image in-game, softer flashes, overlay hooks. */
   streamerMode: boolean;
   /** Reduce strobe/flash intensity. */
@@ -173,6 +177,8 @@ export const DEFAULT_SETTINGS: Settings = {
   invertY: false,
   fov: 72,
   subtitles: true,
+  voiceover: true,
+  dialogSubtitles: true,
   streamerMode: false,
   reduceFlashes: false,
   debug: false,
@@ -220,6 +226,10 @@ export interface SoundHandle {
 /** Implemented by src/audio. */
 export interface AudioApi {
   readonly context: AudioContext | null;
+  /** Spricht gerade eine Figur mit echter Stimme? */
+  voiceBusy?(): boolean;
+  /** Etwa so lange (Sekunden) dauert die laufende Zeile in echter Stimme; null = keine echte Stimme. */
+  voiceEstimate?(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null;
   /** Must be called from a user gesture (title screen click). */
   resume(): Promise<void>;
   play(id: string, opts?: SoundOptions): SoundHandle | null;

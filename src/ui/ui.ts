@@ -137,6 +137,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     p.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
     p.append(...check(t('set.stream'), settings.streamSafe, (v) => { commit({ streamSafe: v, dmcaSafeAudio: v ? true : settings.dmcaSafeAudio }); renderSettings(); show('settings'); }, t('set.stream.hint')));
     p.append(...check(t('set.flashes'), settings.reduceFlashes, (v) => commit({ reduceFlashes: v })));
+    p.append(...check(t('set.voiceover'), settings.voiceover, (v) => commit({ voiceover: v }), t('set.voiceover.hint')));
+    p.append(...check(t('set.dialogSubs'), settings.dialogSubtitles, (v) => commit({ dialogSubtitles: v })));
     p.append(...check(t('set.subtitles'), settings.subtitles, (v) => commit({ subtitles: v })));
     p.append(...slider(t('set.dread'), settings.dreadScale, 0, 1, 0.05, (v) => commit({ dreadScale: v }), t('set.dread.hint')));
     p.append(...check(t('set.dmca'), settings.dmcaSafeAudio, (v) => commit({ dmcaSafeAudio: v })));
