@@ -65,3 +65,8 @@ Erzeugt synthetische Frames, die durch dieselbe Analyse laufen (`simulated: true
 - **Aufnahmen als Take:** `live.startTake(maxS).stop()` nimmt auf, bis die Story stoppt, und schneidet auf die gesprochene Stelle zu (`trimTake`, 0,2 s davor, 0,35 s danach). Story: `clips.take(name)`, `Script.takeVoice(...)`. Später Einsatz wird nicht mehr abgeschnitten.
 - **Morgenlied neu:** drei Töne wie „Mor-gen-rot“, `MORGENLIED = [0, −3, −7]`, falsch `[0, −3, −9]` (fällt zu tief, klingt schief). `melody.progress(pattern, tol=1.5)` sagt, wie viele Töne gerade getroffen sind (für die Anzeige).
 - **Sensor-Anzeige** `src/sensor/coach`: zeigt bei jedem Sensor-Ziel Pegel, Schwelle, „erkannt“ und Fortschritt (Bus `coach:progress`, `coach:melody`).
+
+## Nachsicht beim Einstieg
+- Nachsprechen (`Script.speech`): Nach 3 s zählt auch eine leise Stimme unter der Schwelle (`relDb > 5` und stimmhaft). Der Satz bleibt stehen („Du bist dran“, 1/7), in Akt 1 überspringt Enter die Aufgabe.
+- Regler „Mikrofon-Empfindlichkeit“ wirkt jetzt wirklich: ±8 dB auf die Schwellen (`MicAnalyzer.setSensitivity`).
+- Morgenlied lernen: `MelodyTracker.contour` prüft nur die Richtung (zweimal hörbar tiefer), `current` liefert den Punkt für die eigene Tonhöhe. R summt noch einmal vor.

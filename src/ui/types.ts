@@ -26,6 +26,12 @@ export interface Settings {
   voiceover: boolean;
   /** Gesprochene Zeilen zusätzlich als Untertitel. */
   dialogSubtitles: boolean;
+  /** Schriftgröße der Untertitel. */
+  subtitleSize: 'm' | 'l' | 'xl';
+  /** Deckkraft des Untertitel-Hintergrunds (0.4..1). */
+  subtitleBackdrop: number;
+  /** Lesezeit-Faktor (1..1.8). */
+  subtitlePace: number;
   uiScale: number; // 0.8..1.4
   /** Störimpuls-Regler (0..1): skaliert Intensität der Schocks, z. B. durch Chat gesteuert. */
   dreadScale: number;

@@ -154,6 +154,12 @@ export interface Settings {
   voiceover: boolean;
   /** Gesprochene Zeilen zusätzlich als Untertitel zeigen. */
   dialogSubtitles: boolean;
+  /** Schriftgröße der Untertitel. */
+  subtitleSize: 'm' | 'l' | 'xl';
+  /** Deckkraft des Untertitel-Hintergrunds (0.4..1). */
+  subtitleBackdrop: number;
+  /** Lesezeit: 1 = normal, größer = Untertitel stehen länger und die Story wartet länger. */
+  subtitlePace: number;
   /** Streamer mode: hides the webcam image in-game, softer flashes, overlay hooks. */
   streamerMode: boolean;
   /** Reduce strobe/flash intensity. */
@@ -181,7 +187,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fov: 72,
   subtitles: true,
   voiceover: true,
-  dialogSubtitles: true,
+  dialogSubtitles: true, subtitleSize: 'l', subtitleBackdrop: 0.88, subtitlePace: 1,
   streamerMode: false,
   reduceFlashes: false,
   debug: false,

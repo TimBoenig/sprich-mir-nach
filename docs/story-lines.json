@@ -3810,6 +3810,153 @@
    "direction": "Zähler auf dem Reiter Fundstücke"
   },
   {
+   "id": "MAPPE_13",
+   "speaker": "UI",
+   "text": "Was bisher geschah",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Reiter: Rückblick"
+  },
+  {
+   "id": "MAPPE_14",
+   "speaker": "UI",
+   "text": "Zuletzt gesagt",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Reiter: letzte gesprochene Zeilen"
+  },
+  {
+   "id": "MAPPE_15",
+   "speaker": "UI",
+   "text": "Wer ist wer",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Zwischenüberschrift im Rückblick"
+  },
+  {
+   "id": "MAPPE_16",
+   "speaker": "UI",
+   "text": "Jetzt: {text}",
+   "section": "Mappe 0417: Notizen",
+   "direction": "aktuelles Ziel oben im Rückblick"
+  },
+  {
+   "id": "MAPPE_17",
+   "speaker": "UI",
+   "text": "R: Junas Melodie anhören",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Fußzeile, sobald das Morgenlied gelernt ist"
+  },
+  {
+   "id": "MAPPE_18",
+   "speaker": "UI",
+   "text": "Der Aufnahmetag hat gerade erst begonnen.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "leerer Rückblick"
+  },
+  {
+   "id": "MAPPE_19",
+   "speaker": "UI",
+   "text": "Noch hat niemand etwas gesagt.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "leerer Reiter"
+  },
+  {
+   "id": "RUECK_1",
+   "speaker": "UI",
+   "text": "Ich bin Gast Nummer 0417 im Studio Morgenrot. Hier baut man aus meiner Stimme und meinem Gesicht eine Kopie von mir, ein „Andenken“. Juna, die Stimme aus den Lautsprechern, führt mich durch den Tag.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act1.booth`"
+  },
+  {
+   "id": "RUECK_2",
+   "speaker": "UI",
+   "text": "Ich habe sieben Sätze nachgesprochen, gesummt, gelächelt und mit geschlossenen Augen Modell gesessen. Alles davon ist jetzt auf Band.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act1.tea`"
+  },
+  {
+   "id": "RUECK_3",
+   "speaker": "UI",
+   "text": "Im Spiegel hat meine Kopie weitergelächelt, als ich schon aufgehört hatte. Dann ging das Licht aus, und Juna sagte: Augen zu.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act2.backhouse`"
+  },
+  {
+   "id": "RUECK_4",
+   "speaker": "UI",
+   "text": "Im dunklen Haus wohnt der Nachhall. Er sieht durch meine Augen und hört durch mein Mikrofon. Mit allem, was er von mir bekommt, wird meine Kopie vollständiger.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act2.blanks`"
+  },
+  {
+   "id": "RUECK_5",
+   "speaker": "UI",
+   "text": "Juna hilft mir heimlich hinaus. Margit, der Gast vor mir, hat es nicht geschafft: Bei 100 % ist ihre Kopie nach Hause gegangen, und sie selbst blieb als Rohling hier.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act2.phone`"
+  },
+  {
+   "id": "RUECK_6",
+   "speaker": "UI",
+   "text": "Der Nachhall benutzt jetzt meine Aufnahmen. Er ruft mich mit meiner eigenen Stimme und gibt sich als Juna aus. Die echte Juna erkenne ich am Summen.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act3.booth2`"
+  },
+  {
+   "id": "RUECK_7",
+   "speaker": "UI",
+   "text": "Ich bin durch den Gang, den Stromausfall und die Lächel-Schleuse gekommen. Meine Kopie spricht jetzt selbst. Sie glaubt, sie sei ich.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act4.stairs`"
+  },
+  {
+   "id": "RUECK_8",
+   "speaker": "UI",
+   "text": "Juna war die Tochter von Dr. Morgenroth. Sie ist auf dem Weg zu einer Aufnahme gestorben, und aus ihren Bändern hat er das erste Andenken gebaut. Jetzt muss ich zur Ausgangstür und dort zeigen, dass ich das Original bin.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act4.song`"
+  },
+  {
+   "id": "WER_JUNA",
+   "speaker": "UI",
+   "text": "Juna: die Stimme, die mich führt. Sie summt immer, bevor sie spricht.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act1.reception`"
+  },
+  {
+   "id": "WER_ANDENKEN",
+   "speaker": "UI",
+   "text": "Mein Andenken (0417): die Kopie von mir. Die Prozentzahl zeigt, wie fertig sie ist.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act1.booth`"
+  },
+  {
+   "id": "WER_MORGENROTH",
+   "speaker": "UI",
+   "text": "Dr. Morgenroth: hat das Studio gegründet. Man hört ihn nur auf alten Diktatbändern.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act1.booth`"
+  },
+  {
+   "id": "WER_NACHHALL",
+   "speaker": "UI",
+   "text": "Der Nachhall (???): der Rest aller Gäste vor mir. Er will meine Kopie fertigstellen.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act2.blanks`"
+  },
+  {
+   "id": "WER_MARGIT",
+   "speaker": "UI",
+   "text": "Margit Sander (0416): der Gast vor mir. Sie hat mir Sprachnotizen versteckt.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act2.phone`"
+  },
+  {
+   "id": "WER_ROHLINGE",
+   "speaker": "UI",
+   "text": "Die Rohlinge: frühere Gäste. Sie bewegen sich, wenn ich nicht hinsehe.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act2.phone`"
+  },
+  {
    "id": "NOTIZ_FILM",
    "speaker": "UI",
    "text": "Studio Morgenrot baut aus meiner Stimme und meinem Gesicht eine Kopie von mir: mein Andenken.",
@@ -3938,7 +4085,7 @@
   {
    "id": "NOTIZ_FALSCH",
    "speaker": "UI",
-   "text": "Der Nachhall kann jetzt fast summen. Sein letzter Ton fällt ab. Junas letzter Ton bleibt oben.",
+   "text": "Der Nachhall kann jetzt fast summen. Sein letzter Ton rutscht zu tief und klingt schief. Junas Melodie klingt sauber.",
    "section": "Mappe 0417: Notizen",
    "direction": "nach `A4_TRE_05`"
   },

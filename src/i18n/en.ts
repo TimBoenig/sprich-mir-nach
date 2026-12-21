@@ -301,7 +301,6 @@ export const EN: Record<string, string> = {
   "Hör auf zu lächeln": "Stop smiling",
   "Kalender ansehen": "Look at the calendar",
   "Lach einmal laut": "Laugh out loud once",
-  "Lächle in den Spiegel": "Smile into the mirror",
   "Lächle und halte es, bis Juna Danke sagt": "Smile and hold it until Juna says thank you",
   "Ruf laut ins Mikrofon": "Call out loudly into the microphone",
   "Schließ die Augen und lass sie zu": "Close your eyes and keep them closed",
@@ -320,8 +319,6 @@ export const EN: Record<string, string> = {
   "Summ die drei Töne nach: Mor – gen – rot": "Hum the three notes back: Mor – ning – red",
   "Mund zu, „Mmm“. Hoch, Mitte, tief, wie eine Treppe abwärts.": "Mouth closed, “Mmm”. High, middle, low, like stairs going down.",
   "Lächle und halte es, bis der Balken voll ist": "Smile and hold it until the bar is full",
-  "Neig oder dreh den Kopf: Das Spiegelbild macht es nach": "Tilt or turn your head: the reflection copies you",
-  "Hör auf zu lächeln, ganz neutral": "Stop smiling, completely neutral",
   "Der Monitor lügt. Die Anzeige rechts zeigt die Wahrheit: weiterlächeln.": "The monitor lies. The meter on the right tells the truth: keep smiling.",
   // Story Fassung 2: Fundstücke in der Welt
   "Werbefilm": "Promotional film",
@@ -335,4 +332,11 @@ export const EN: Record<string, string> = {
   "Diktiergerät 0416": "Dictaphone 0416",
   "Einladung": "Invitation",
   "Tagebuch": "Diary",
+  "Du bist dran": "Your turn",
+  "„{q}“": "“{q}”",
+  "Spiegel 1 von 3: Beweg den Kopf. Das Spiegelbild macht es nach.": "Mirror 1 of 3: Move your head. The reflection copies you.",
+  "Spiegel 2 von 3: Lächle, bis der Balken voll ist": "Mirror 2 of 3: Smile until the bar is full",
+  "Spiegel 3 von 3: Hör auf zu lächeln": "Mirror 3 of 3: Stop smiling",
+  "Du lächelst nicht mehr. Dein Spiegelbild schon.": "You are not smiling anymore. Your reflection is.",
+  "Sieh dein Spiegelbild an": "Look at your reflection",
 };
