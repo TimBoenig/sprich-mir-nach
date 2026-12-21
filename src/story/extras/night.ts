@@ -25,6 +25,7 @@ export async function watchMonitor(s: Script): Promise<void> {
     const f = ctx.player.forward().setY(0);
     return to.length() < 3.4 && f.normalize().angleTo(to.normalize()) < THREE.MathUtils.degToRad(36);
   };
+  s.cue('situation.on');
   try {
     s.cue('sfx:static_burst');
     await s.say('HOR_KAM_01');
@@ -39,6 +40,7 @@ export async function watchMonitor(s: Script): Promise<void> {
     let blinks = cam.blinkCount;
     const blinked = (): boolean => cam.blinkCount > blinks;
     await s.until(blinked, 5);
+    s.cue('torch:off');
     ctx.services.get('audio').duck?.(0.7, 6);
     s.cue('sfx:sub_boom');
     cctv.intruder(2.4);
@@ -64,7 +66,7 @@ export async function watchMonitor(s: Script): Promise<void> {
     cctv.empty();
     await s.wait(1.8);
     await s.say('HOR_KAM_05');
-  } finally { cctv.stop(); }
+  } finally { cctv.stop(); s.cue('torch:on'); s.cue('situation.off'); }
 }
 
 export async function inventory(s: Script): Promise<void> {

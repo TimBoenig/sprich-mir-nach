@@ -43,7 +43,6 @@ void main() {
   float l = dot(s, vec3(0.35, 0.5, 0.15)) * uGain;
   l = pow(l / (l + 0.6), 0.8);
   l += (h(floor(uv * vec2(${W}.0, ${H}.0))) - 0.5) * 0.1;
-  l *= 0.88 + 0.12 * sin(uv.y * ${H}.0 * 1.57);
   l *= smoothstep(0.85, 0.35, length(c));
   vec4 t = texture2D(tLabel, vUv);
   vec3 col = mix(vec3(0.72, 1.0, 0.84) * clamp(l, 0.0, 1.0), vec3(0.8, 1.0, 0.9), t.a);
@@ -101,6 +100,10 @@ export function createCctv(ctx: GameContext, stage: () => WorldStage | null): Cc
       const z = THREE.MathUtils.clamp(pl.position.z + Math.cos(pl.yaw) * behind, d.z + 0.4, d.z + d.d - 0.4);
       undo.push(show(OTHER, x, z, Math.atan2(pl.position.x - x, pl.position.z - z)));
     }
+    // Die Kamera folgt dem Spieler. Steht jemand hinter ihm, nimmt sie beide ins Bild.
+    const back = (behind ?? 0) * 0.5, floor = s.world.room(run.room)!.def.y ?? 0;
+    run.cam.lookAt(pl.position.x + Math.sin(pl.yaw) * back, floor + 0.95, pl.position.z + Math.cos(pl.yaw) * back);
+    run.cam.updateMatrixWorld(true);
     const target = r.getRenderTarget(), shadows = r.shadowMap.autoUpdate;
     try {
       r.shadowMap.autoUpdate = false;
@@ -123,10 +126,8 @@ export function createCctv(ctx: GameContext, stage: () => WorldStage | null): Cc
       if (!s || !room || !mon || mon.roomId !== room.id) return false;
       api.stop();
       const d = room.def, y = d.y ?? 0;
-      const cam = new THREE.PerspectiveCamera(84, W / H, 0.05, 30);
+      const cam = new THREE.PerspectiveCamera(50, W / H, 0.05, 30);
       cam.position.set(d.x + o.corner[0], y + (d.h ?? 2.8) - 0.25, d.z + o.corner[1]);
-      cam.lookAt(d.x + d.w / 2, y + 0.7, d.z + d.d / 2);
-      cam.updateMatrixWorld(true);
       for (const id of [YOU, OTHER]) {
         s.world.removeProp(id);
         const p = s.world.spawnProp(room.id, { id, type: 'rohling', x: d.w / 2, z: d.d / 2, params: { solid: false, pose: 'gerade' } });
@@ -138,7 +139,7 @@ export function createCctv(ctx: GameContext, stage: () => WorldStage | null): Cc
       const raw = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
       const out = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false });
       const mat = new THREE.ShaderMaterial({
-        uniforms: { tScene: { value: raw.texture }, tLabel: { value: tex }, uSeed: { value: 0 }, uGain: { value: 14 } },
+        uniforms: { tScene: { value: raw.texture }, tLabel: { value: tex }, uSeed: { value: 0 }, uGain: { value: 9 } },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
         fragmentShader: FRAG, depthTest: false, depthWrite: false, toneMapped: false,
       });
