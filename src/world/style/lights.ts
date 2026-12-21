@@ -261,6 +261,7 @@ export class StyleLights {
       this.sun.shadow.map = null;
     }
     for (const lamp of this.lamps) lamp.light.castShadow = this.shadows && lamp.opts.castShadow;
+    this.shadowLamp = null;
     for (const f of this.flashlights) f.light.castShadow = this.shadows;
   }
 
@@ -295,6 +296,7 @@ export class StyleLights {
   removeLamp(lamp: Lamp): void {
     const impl = lamp as LampImpl;
     if (!this.lamps.delete(impl)) return;
+    if (this.shadowLamp === impl) this.shadowLamp = null;
     this.scene.remove(impl.light);
     if ((impl.light as SpotLight).isSpotLight) this.scene.remove((impl.light as SpotLight).target);
     impl.light.dispose();
@@ -329,6 +331,7 @@ export class StyleLights {
     this.fog.density = p.fogDensity * this.fogScale;
     for (const lamp of this.lamps) lamp.update(dt, time, p);
     this.pinLightCount(this.tmp2.setFromMatrixPosition(camera.matrixWorld));
+    this.updateLampShadow(dt, this.tmp2);
     for (const f of this.flashlights) f.update(time);
   }
 
@@ -352,6 +355,51 @@ export class StyleLights {
       const n = isSpot ? ++spots : ++points;
       l.light.visible = n <= (isSpot ? this.limit.spot : this.limit.point);
     }
+  }
+
+  private shadowLamp: LampImpl | null = null;
+  private shadowTick = 0;
+
+  /**
+   * Schlagschatten vom Hauslicht: immer genau eine Deckenlampe wirft Schatten, und zwar die nächste leuchtende.
+   * Die Zahl der Schattenlichter bleibt so gleich (kein Neuübersetzen der Shader). Beim Wechsel blendet der alte Schatten aus
+   * und der neue ein. Gerechnet wird nur jedes vierte Bild und gar nicht, wenn das Hauslicht aus ist.
+   */
+  private updateLampShadow(dt: number, cam: Vector3): void {
+    if (!this.shadows) return;
+    const lit = (l: LampImpl | null): boolean => !!l && l.light.visible && l.light.intensity > 0.5;
+    let best: LampImpl | null = null, bd = Infinity;
+    for (const l of this.lamps) {
+      if (!(l.light as SpotLight).isSpotLight || !l.light.visible) continue;
+      const p = l.light.position;
+      const dy = p.y - cam.y;
+      const d = p.distanceTo(cam) + (lit(l) ? 0 : 100) + (dy < 0 || dy > 4 ? 50 : 0);
+      if (d < bd) { bd = d; best = l; }
+    }
+    const cur = this.shadowLamp && this.lamps.has(this.shadowLamp) ? this.shadowLamp : null;
+    if (cur && best && best !== cur && cur.light.visible) {
+      const curD = cur.light.position.distanceTo(cam) + (lit(cur) ? 0 : 100);
+      if (curD < bd + 0.7) best = cur;
+    }
+    const strength = 0.78;
+    if (cur && best !== cur && cur.light.visible && lit(cur) && cur.light.shadow.intensity > 0) {
+      cur.light.shadow.intensity = Math.max(0, cur.light.shadow.intensity - dt * 4);
+      best = cur;
+    }
+    if (!best) return;
+    if (best !== cur || !best.light.castShadow) {
+      for (const l of this.lamps) if (l !== best && (l.light as SpotLight).isSpotLight) l.light.castShadow = false;
+      const sh = best.light.shadow as SpotLight['shadow'];
+      if (sh.mapSize.x !== 1024) sh.mapSize.set(1024, 1024);
+      sh.bias = -0.0015; sh.normalBias = 0.03; sh.radius = 3.5; sh.autoUpdate = false; sh.needsUpdate = true;
+      sh.camera.near = 0.15;
+      sh.intensity = 0;
+      best.light.castShadow = true;
+      this.shadowLamp = best;
+      return;
+    }
+    if (bd < 1e8 && best.light.shadow.intensity < strength) best.light.shadow.intensity = Math.min(strength, best.light.shadow.intensity + dt * 4);
+    if (lit(best) && ++this.shadowTick % 4 === 0) best.light.shadow.needsUpdate = true;
   }
 
   dispose(): void {

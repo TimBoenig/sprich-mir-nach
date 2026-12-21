@@ -1,5 +1,6 @@
 import { Color, NoToneMapping, Vector2, type PerspectiveCamera, type Scene, type WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { decayParams, decayStage, type DecayParams } from './decay';
+import { Dust } from './dust';
 import { StyleLights, type Quality } from './lights';
 import { StyleMaterials } from './materials';
 import { COLOR_NAMES, Palette, type ColorName } from './palette';
@@ -72,6 +73,7 @@ export class Style {
   private readonly scene: Scene;
   private readonly camera: PerspectiveCamera;
   private readonly post: StylePost;
+  private readonly dust: Dust;
   private readonly opts: Required<Pick<StyleOptions, 'decaySpeed' | 'controlFov' | 'reduceFlashing'>>;
   private readonly bufferSize = new Vector2();
   private readonly glitches: Envelope[] = [];
@@ -112,6 +114,8 @@ export class Style {
     this.materials = new StyleMaterials(this.palette, anisotropy);
     this.lights = new StyleLights(this.scene, this.palette, this.renderer, quality);
     this.post = new StylePost(this.renderer, quality);
+    this.dust = new Dust(this.scene);
+    this.dust.setVisible(quality !== 'low');
     this.fx = this.createFx();
     this.update(0);
   }
@@ -154,6 +158,7 @@ export class Style {
   setQuality(quality: Quality): void {
     this.lights.setQuality(quality);
     this.post.setQuality(quality);
+    this.dust.setVisible(quality !== 'low');
   }
 
   /** Einmal pro Bild, vor `render()`. */
@@ -197,6 +202,9 @@ export class Style {
 
     this.materials.update(this.time, p, changed, this.state.tape + glitch);
     this.lights.update(dt, this.time, p, this.camera);
+    let torch = 0;
+    for (const f of this.lights.flashlights) torch = Math.max(torch, f.light.intensity / 26);
+    this.dust.update(this.time, this.camera, torch, p.lamp * (1 - this.current));
     this.post.apply(this.time, p, this.state);
   }
 
@@ -228,6 +236,7 @@ export class Style {
     this.materials.dispose();
     this.lights.dispose();
     this.post.dispose();
+    this.dust.dispose();
     if (this.opts.controlFov) {
       this.camera.fov = this.baseFov;
       this.camera.updateProjectionMatrix();

@@ -303,7 +303,7 @@ export class World implements WorldContext {
     for (const l of d.lamps ?? []) {
       const pos = new THREE.Vector3(d.x + l.x, by + (l.y ?? h - 0.08), d.z + l.z);
       const top = by + h;
-      const handle = this.addLamp({ position: pos, kind: 'ceiling', color: l.color ?? 'cream', range: l.range ?? 9, intensity: l.intensity ?? 0.7 });
+      const handle = this.addLamp({ position: pos, kind: l.kind ?? 'ceiling', color: l.color ?? 'cream', range: l.range ?? 9, intensity: l.intensity ?? 0.7, immune: !!l.always, flicker: l.flicker ?? 1 });
       let fixture: THREE.Object3D | undefined;
       if ((l.fixture ?? 'ceiling') === 'ceiling') {
         fixture = new THREE.Group();
@@ -326,7 +326,9 @@ export class World implements WorldContext {
     const ov = def.id ? rt.overrides.get(def.id) : undefined;
     if (ov?.hidden) return null;
     const merged: PropDef = ov ? { ...def, ...ov, params: { ...def.params, ...ov.params } } : def;
-    const inst = buildProp(merged, rt.id, rt.def.x, rt.def.z, this, rt.def.y ?? 0);
+    // Requisiten auf einem Podest stehen von selbst auf dessen Höhe
+    const base = rt.def.platforms ? floorHeightIn(rt.def, rt.def.x + merged.x, rt.def.z + merged.z) : rt.def.y ?? 0;
+    const inst = buildProp(merged, rt.id, rt.def.x, rt.def.z, this, base);
     rt.props.set(inst.id, inst);
     this.propGroup(rt).add(inst.group);
     for (const i of inst.interactables) this.addInteractable(i);
@@ -398,9 +400,8 @@ export class World implements WorldContext {
   }
 
   private applyLights(rt: RoomRuntime): void {
-    const on = rt.lightsOn && rt.visible;
     for (const l of rt.lamps) {
-      l.handle.setOn?.(on);
+      l.handle.setOn?.(rt.visible && (rt.lightsOn || !!l.def.always));
       const bulb = l.fixture?.getObjectByName('bulb');
       if (bulb) bulb.visible = rt.lightsOn;
     }

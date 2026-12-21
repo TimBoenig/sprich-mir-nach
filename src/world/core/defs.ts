@@ -47,6 +47,11 @@ export interface LampDef {
   color?: string;
   range?: number;
   intensity?: number;
+  /** 'ceiling' strahlt als Kegel nach unten (Standard), 'point' in alle Richtungen (Wandlampe, Feuer). */
+  kind?: 'ceiling' | 'point';
+  /** Bleibt an, auch wenn das Raumlicht aus ist, und stirbt nicht mit dem Verfall (Ofenglut, Notlicht). */
+  always?: boolean;
+  flicker?: number;
   /** Sichtbarer Lampenkörper. 'none' für reines Licht. */
   fixture?: 'ceiling' | 'none';
 }
@@ -98,6 +103,8 @@ export interface RoomDef extends RoomPatch {
   y?: number;
   /** Macht den Raum zum Treppenhaus. Die Raumhöhe h zählt ab der unteren Ebene. */
   stairs?: StairsDef;
+  /** Podeste (Bühne): erhöhte Flächen in Raumkoordinaten, ringsum mit einer kurzen Rampe begehbar. */
+  platforms?: { x: number; z: number; w: number; d: number; h: number }[];
   /** Geräuschname des Bodens für Schritte: 'teppich', 'linoleum', 'fliese', 'holz', 'beton'. */
   surface?: string;
   /** Kein Dach (Außenbereich). */
@@ -119,7 +126,13 @@ export interface StairsDef {
 
 /** Bodenhöhe eines Raums an einer Stelle (Weltkoordinaten). */
 export function floorHeightIn(r: RoomDef, x: number, z: number): number {
-  const base = r.y ?? 0;
+  let base = r.y ?? 0;
+  for (const p of r.platforms ?? []) {
+    const lx = x - r.x, lz = z - r.z;
+    // Abstand zum Podest, 25 cm Rampe außen herum
+    const out = Math.max(p.x - lx, lx - p.x - p.w, p.z - lz, lz - p.z - p.d);
+    base = Math.max(base, (r.y ?? 0) + p.h * Math.max(0, Math.min(1, 1 - out / 0.25)));
+  }
   const s = r.stairs;
   if (!s) return base;
   const alongZ = s.high === 'n' || s.high === 's';

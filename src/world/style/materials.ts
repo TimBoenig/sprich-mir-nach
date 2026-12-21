@@ -30,6 +30,8 @@ export interface MaterialSpec {
   /** 0 spiegelnd glatt, 1 stumpf. Standard 0.85. Glatte Böden glänzen im Taschenlicht. */
   roughness?: number;
   metalness?: number;
+  /** Relief aus dem gemalten Muster (Fugen, Dielen, Teppich): 0 glatt, 1 normal. */
+  bump?: number;
   /** Selbstleuchten als Palettenname (Leuchtflächen, Aufnahme-Lampen). */
   emissive?: ColorName;
   emissiveIntensity?: number;
@@ -159,6 +161,8 @@ uniform float uSbGrimeAmount;
 uniform float uSbGhosts;
 uniform float uSbGhostAmount;
 uniform float uSbRim;
+uniform float uSbBump;
+uniform float uSbWet;
 varying vec3 vSbWorldPos;
 varying vec3 vSbObjPos;
 varying vec3 vSbWorldNormal;
@@ -168,6 +172,8 @@ ${NOISE_GLSL}
 
 /** Ersetzt die normale Textur-Abfrage: Die Textur wird aus der Lage im Raum aufgelegt, Geometrie braucht keine UVs. */
 const FRAGMENT_MAP = /* glsl */ `
+float sbHeight = 0.0;
+float sbDamp = 0.0;
 float sbWallness = 1.0 - abs(normalize(vSbWorldNormal).y);
 #if defined( USE_MAP ) && defined( SB_PATTERN_UV )
   diffuseColor *= texture2D(map, vMapUv);
@@ -186,7 +192,9 @@ float sbWallness = 1.0 - abs(normalize(vSbWorldNormal).y);
     vec3 wp = sbP * 0.9;
     sbUv += (vec2(sbNoise3(wp), sbNoise3(wp + 31.7)) - 0.5) * uSbPatternWarp;
   }
-  diffuseColor *= texture2D(map, sbUv);
+  vec4 sbTex = texture2D(map, sbUv);
+  sbHeight = dot(sbTex.rgb, vec3(0.3, 0.6, 0.1));
+  diffuseColor *= sbTex;
 }
 #endif
 {
@@ -202,6 +210,9 @@ float sbWallness = 1.0 - abs(normalize(vSbWorldNormal).y);
     float g = smoothstep(1.02 - sbG * 0.75, 1.12 - sbG * 0.42, base + low * min(sbG * 1.6, 1.0) + sbG * 0.3);
     vec3 dirty = diffuseColor.rgb * mix(0.6, 0.4, sbG) + uSbGrimeColor * 0.5;
     diffuseColor.rgb = mix(diffuseColor.rgb, dirty, g * min(sbG * 1.25, 1.0) * 0.9);
+    // Feuchte Stellen auf dem Boden: glänzen im Taschenlicht
+    sbDamp = uSbWet * smoothstep(0.45, 0.62, blotch) * smoothstep(0.25, 0.7, sbG) * (1.0 - sbWallness);
+    diffuseColor.rgb *= 1.0 - 0.45 * sbDamp;
   }
   // Rußschatten: als hätte hier lange jemand gestanden
   float sbGh = uSbGhosts * uSbGhostAmount;
@@ -235,6 +246,17 @@ const RIM_MAIN = /* glsl */ `
 if (uSbRim > 0.0) {
   float sbFres = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
   totalEmissiveRadiance += diffuseColor.rgb * sbFres * uSbRim;
+}
+`;
+
+/** Relief: Helligkeit der Textur als Höhe, wie eine Bump-Map, aber ohne zweite Texturabfrage. */
+const BUMP_MAIN = /* glsl */ `
+if (uSbBump > 0.0) {
+  vec3 sbSx = normalize(dFdx(-vViewPosition)), sbSy = normalize(dFdy(-vViewPosition));
+  vec2 sbDh = vec2(dFdx(sbHeight), dFdy(sbHeight)) * uSbBump * (1.0 - sbDamp);
+  vec3 sbR1 = cross(sbSy, normal), sbR2 = cross(normal, sbSx);
+  float sbDet = dot(sbSx, sbR1) * faceDirection;
+  normal = normalize(abs(sbDet) * normal - sign(sbDet) * (sbDh.x * sbR1 + sbDh.y * sbR2));
 }
 `;
 
@@ -303,6 +325,8 @@ export class StyleMaterials {
       uSbGrimeAmount: { value: spec.grime ?? 1 },
       uSbGhostAmount: { value: spec.ghosts ? 1 : 0 },
       uSbRim: { value: spec.rim ?? 0 },
+      uSbBump: { value: spec.map ? 0 : (spec.bump ?? 1) * 1.6 },
+      uSbWet: { value: spec.patternInObjectSpace || spec.map || pattern === 'carpet' ? 0 : 1 },
     };
     const shared = this.uniforms;
     material.onBeforeCompile = (shader) => {
@@ -313,6 +337,8 @@ export class StyleMaterials {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`)
         .replace('#include <map_fragment>', FRAGMENT_MAP)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, sbDamp);')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${BUMP_MAIN}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${RIM_MAIN}`);
     };
     material.customProgramCacheKey = () => `band79:${spec.patternInObjectSpace ? 1 : 0}:${spec.map ? 1 : 0}`;
