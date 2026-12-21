@@ -2,7 +2,7 @@
  * Real webcam sensor: getUserMedia + MediaPipe Tasks Vision, all local.
  * No frame, landmark or image ever leaves the browser.
  */
-import { FaceLandmarker, FilesetResolver, GestureRecognizer, type WasmFileset } from '@mediapipe/tasks-vision';
+import { FaceLandmarker, FilesetResolver, GestureRecognizer, type FaceLandmarkerResult, type WasmFileset } from '@mediapipe/tasks-vision';
 import type { CameraStatus } from './types';
 import { SensorBase, type SensorOptions } from './sensorBase';
 import { computeFrameStats, type FrameStats } from './analysis/frameStats';
@@ -29,6 +29,10 @@ export interface WebcamSensorOptions extends SensorOptions {
 
 const STATS_W = 64;
 const STATS_H = 48;
+/** Neustarts der Kamera nach einem Abbruch: Versuche und Pause (ms × Versuch). */
+const RECOVER_TRIES = 4;
+const RECOVER_PAUSE_MS = 700;
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export class WebcamSensor extends SensorBase {
   readonly source = 'webcam' as const;
@@ -52,6 +56,9 @@ export class WebcamSensor extends SensorBase {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private trackLost = false;
   private loggedError = false;
+  private recovering: Promise<void> | null = null;
+  private nextRecoverAt = 0;
+  private faceFailures = 0;
 
   constructor(opts: WebcamSensorOptions = {}) {
     super('webcam', opts);
@@ -71,46 +78,26 @@ export class WebcamSensor extends SensorBase {
   }
 
   async start(): Promise<CameraStatus> {
-    if (this.running) return this.signals.status;
+    if (this.running) {
+      // Läuft schon, aber die Kamera-Spur ist tot (z. B. nach einem Abbruch): frisch holen.
+      if (!this.trackAlive()) await this.recover();
+      return this.signals.status;
+    }
     if (!WebcamSensor.isSupported()) {
       this.setStatus('unavailable');
       return 'unavailable';
     }
     this.setStatus('requesting');
+    let stream: MediaStream;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-          frameRate: { ideal: 30 },
-          ...(this.opts.deviceId ? { deviceId: { exact: this.opts.deviceId } } : { facingMode: 'user' }),
-        },
-      });
+      stream = await navigator.mediaDevices.getUserMedia(this.constraints());
     } catch (err) {
       const name = (err as DOMException)?.name;
       const status: CameraStatus = name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable';
       this.setStatus(status);
       return status;
     }
-
-    const track = this.stream.getVideoTracks()[0];
-    track.addEventListener('ended', () => (this.trackLost = true));
-    track.addEventListener('mute', () => (this.trackLost = true));
-    track.addEventListener('unmute', () => (this.trackLost = false));
-
-    const video = document.createElement('video');
-    video.playsInline = true;
-    video.muted = true;
-    video.autoplay = true;
-    video.srcObject = this.stream;
-    this.video = video;
-    try {
-      await video.play();
-    } catch {
-      /* autoplay of a muted inline video is allowed; ignore odd browsers */
-    }
-    await waitForVideo(video);
+    await this.bindStream(stream);
 
     this.setStatus('loading');
     try {
@@ -128,6 +115,81 @@ export class WebcamSensor extends SensorBase {
     this.setStatus('running');
     this.loop();
     return 'running';
+  }
+
+  private constraints(): MediaStreamConstraints {
+    return {
+      audio: false,
+      video: {
+        width: { ideal: 640 },
+        height: { ideal: 480 },
+        frameRate: { ideal: 30 },
+        ...(this.opts.deviceId ? { deviceId: { exact: this.opts.deviceId } } : { facingMode: 'user' }),
+      },
+    };
+  }
+
+  /** Hängt einen Kamerastrom an (beim Start oder nach einem Neustart) und lässt das Bild laufen. */
+  private async bindStream(stream: MediaStream): Promise<void> {
+    this.stream = stream;
+    this.trackLost = false;
+    this.lastVideoTime = -1;
+    this.lastNewFrameAt = performance.now();
+    const track = stream.getVideoTracks()[0];
+    track.addEventListener('ended', () => { if (this.stream === stream) this.onTrackEnded(); });
+    track.addEventListener('mute', () => { if (this.stream === stream) this.trackLost = true; });
+    track.addEventListener('unmute', () => { if (this.stream === stream) this.trackLost = false; });
+
+    const video = this.video ?? document.createElement('video');
+    video.playsInline = true;
+    video.muted = true;
+    video.autoplay = true;
+    this.video = video;
+    video.srcObject = stream;
+    try {
+      await video.play();
+    } catch {
+      /* autoplay of a muted inline video is allowed; ignore odd browsers */
+    }
+    await waitForVideo(video);
+  }
+
+  private onTrackEnded(): void {
+    this.trackLost = true;
+    if (this.running) void this.recover();
+  }
+
+  private trackAlive(): boolean {
+    return this.stream?.getVideoTracks()[0]?.readyState === 'live';
+  }
+
+  /** Holt die Kamera nach einem Abbruch neu, mit Pausen. Bis dahin meldet das Spiel „kein Signal“. */
+  private recover(): Promise<void> {
+    if (!this.recovering) this.recovering = this.reacquire().finally(() => { this.recovering = null; });
+    return this.recovering;
+  }
+
+  private async reacquire(): Promise<void> {
+    for (let attempt = 1; attempt <= RECOVER_TRIES && this.running; attempt++) {
+      if (attempt > 1) await sleep(RECOVER_PAUSE_MS * (attempt - 1));
+      if (!this.running) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(this.constraints());
+        if (!this.running) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        this.stream?.getTracks().forEach((t) => t.stop());
+        await this.bindStream(stream);
+        if (this.signals.status !== 'running') this.setStatus('running');
+        console.info(`[camera] Kamera nach Abbruch wieder da (Versuch ${attempt})`);
+        return;
+      } catch (err) {
+        console.warn(`[camera] Neustart ${attempt} fehlgeschlagen`, err);
+        if ((err as DOMException)?.name === 'NotAllowedError') break;
+      }
+    }
+    if (this.running && !this.trackAlive()) this.setStatus('unavailable');
   }
 
   stop(): void {
@@ -172,7 +234,7 @@ export class WebcamSensor extends SensorBase {
 
   // ------------------------------------------------------------------
 
-  private async createFace(): Promise<FaceLandmarker> {
+  private async createFace(forceCpu = false): Promise<FaceLandmarker> {
     const make = (delegate: 'GPU' | 'CPU') =>
       FaceLandmarker.createFromOptions(this.fileset!, {
         baseOptions: { modelAssetPath: this.opts.assetBase + 'face_landmarker.task', delegate },
@@ -184,7 +246,7 @@ export class WebcamSensor extends SensorBase {
         outputFaceBlendshapes: true,
         outputFacialTransformationMatrixes: true,
       });
-    if (this.opts.gpu) {
+    if (this.opts.gpu && !forceCpu) {
       try {
         return await make('GPU');
       } catch (err) {
@@ -242,7 +304,12 @@ export class WebcamSensor extends SensorBase {
   private analyse(now: number): void {
     const v = this.video;
     if (!v) return;
-    const ended = this.trackLost || this.stream?.getVideoTracks()[0]?.readyState === 'ended';
+    const dead = !this.trackAlive();
+    if (dead && !this.recovering && now >= this.nextRecoverAt) {
+      this.nextRecoverAt = now + 4000;
+      void this.recover();
+    }
+    const ended = this.trackLost || dead;
     if (ended || v.readyState < 2 || !v.videoWidth) {
       this.ingest({ t: now, stats: null, faceCount: -1, face: null, hands: null, trackLost: ended });
       return;
@@ -269,9 +336,9 @@ export class WebcamSensor extends SensorBase {
     let faceCount = -1;
     let face: FaceRaw | null = null;
     if (this.face && this.features.face) {
-      const r = this.face.detectForVideo(v, ts);
-      faceCount = r.faceLandmarks.length;
-      if (faceCount > 0) {
+      const r = this.detectFace(v, ts);
+      faceCount = r ? r.faceLandmarks.length : -1;
+      if (r && faceCount > 0) {
         const aspect = v.videoWidth / v.videoHeight;
         // Pick the largest face: that is the player; others are "extra".
         let best = 0;
@@ -301,11 +368,46 @@ export class WebcamSensor extends SensorBase {
 
     let hands: HandRaw[] | null = null;
     if (this.hands && this.features.hands && this.frameNo % this.opts.handEvery === 0) {
-      const r = this.hands.recognizeForVideo(v, ts);
-      hands = r.landmarks.map((lm, i) => reduceHand(lm, r.gestures?.[i]?.[0]));
+      try {
+        const r = this.hands.recognizeForVideo(v, ts);
+        hands = r.landmarks.map((lm, i) => reduceHand(lm, r.gestures?.[i]?.[0]));
+      } catch {
+        hands = null;
+      }
     }
 
     this.ingest({ t: now, stats, faceCount, face, hands });
+  }
+
+  /** Gesichtserkennung. Ein Fehler (z. B. verlorener GPU-Kontext) lässt nur diesen Frame aus. */
+  private detectFace(v: HTMLVideoElement, ts: number): FaceLandmarkerResult | null {
+    try {
+      const r = this.face!.detectForVideo(v, ts);
+      this.faceFailures = 0;
+      return r;
+    } catch (err) {
+      this.faceFailures++;
+      if (this.faceFailures === 1) console.warn('[camera] Gesichtserkennung hat einen Frame ausgelassen', err);
+      if (this.faceFailures >= 5) {
+        this.faceFailures = 0;
+        void this.rebuildFace();
+      }
+      return null;
+    }
+  }
+
+  /** Erkenner nach wiederholtem Fehler neu bauen, auf dem CPU-Pfad. */
+  private async rebuildFace(): Promise<void> {
+    console.warn('[camera] Gesichtserkennung wird neu aufgebaut (CPU)');
+    const old = this.face;
+    this.face = null;
+    try { old?.close(); } catch { /* schon kaputt */ }
+    try {
+      this.face = await this.createFace(true);
+      if (!this.running) { this.face.close(); this.face = null; }
+    } catch (err) {
+      console.error('[camera] Gesichtserkennung konnte nicht neu aufgebaut werden', err);
+    }
   }
 
   private readStats(v: HTMLVideoElement): FrameStats | null {

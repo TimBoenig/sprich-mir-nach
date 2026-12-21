@@ -93,6 +93,8 @@ export class Speech {
   private voices: SpeechSynthesisVoice[] = [];
   private _busy = false;
   private base: string;
+  /** Systemstimmen erst nach der Einwilligung (Formular). Vorher bleibt es still bzw. beim Gemurmel. */
+  canUseSystemVoice: () => boolean = () => true;
 
   constructor(private getEngine: () => AudioEngine | null, base = '/') {
     this.base = base.endsWith('/') ? base : `${base}/`;
@@ -144,6 +146,7 @@ export class Speech {
   }
 
   private speakSystem(req: SpeakRequest, prof: Profile): boolean {
+    if (!this.canUseSystemVoice()) return false;
     const synth = this.synth;
     if (!synth) return false;
     if (!this.voices.length) this.voices = synth.getVoices();
