@@ -321,4 +321,16 @@ export const EN: Record<string, string> = {
   "Neig oder dreh den Kopf: Das Spiegelbild macht es nach": "Tilt or turn your head: the reflection copies you",
   "Hör auf zu lächeln, ganz neutral": "Stop smiling, completely neutral",
   "Der Monitor lügt. Die Anzeige rechts zeigt die Wahrheit: weiterlächeln.": "The monitor lies. The meter on the right tells the truth: keep smiling.",
+  // Story Fassung 2: Fundstücke in der Welt
+  "Werbefilm": "Promotional film",
+  "Kinderfunk 1972": "Children's Radio 1972",
+  "17. November 1979\nRundfunksprecherin\nverunglückt": "17 November 1979\nRadio announcer\nkilled in accident",
+  "Hausordnung\nfür das Personal\n1986": "House rules\nfor staff\n1986",
+  "Akte 0416\nSander, M.": "File 0416\nSander, M.",
+  "Schlafbilder\n0409 bis 0417": "Sleep pictures\n0409 to 0417",
+  "Schnittplan\n0417": "Cutting plan\n0417",
+  "0416, vollständig.": "0416, complete.",
+  "Diktiergerät 0416": "Dictaphone 0416",
+  "Einladung": "Invitation",
+  "Tagebuch": "Diary",
 };

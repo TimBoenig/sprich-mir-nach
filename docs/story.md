@@ -448,3 +448,41 @@ Flags, die die Story braucht:
 | `song_result` | `none`, `passed`, `failed` | Ausgang des letzten Lieds |
 | `grimaces_used` | Zahl 0 bis 4 | an der Tür |
 | `endings_seen` | Liste | für Menütexte und Erfolge |
+
+## 19. Fassung 2: klarer und länger
+
+Anlass: Tim hat die erste Fassung in etwa 30 Minuten durchgespielt, die Geschichte nicht ganz verstanden und sich mehr Spielzeit gewünscht. Am stärksten fand er den ersten Ausfall und die Augen-zu-Momente. Fassung 2 baut genau darauf. Ziel sind 60 bis 90 Minuten. Alle Texte stehen in `story-skript.md`, die neuen IDs für Stimmen und Englisch in `story-v2-ids.md`.
+
+### Roter Faden
+
+Die Geschichte wird jetzt dreimal gesagt, jedes Mal einfacher:
+
+1. **Begrüßungsfilm** im Wartezimmer (Pflicht, eine Minute): was ein Andenken ist, was „geben“ heißt, was die Prozentzahl zeigt, was der Abgleich ist. Im dritten Akt läuft derselbe Film noch einmal, mit der Stimme und dem Foto des Spielers.
+2. **Mappe 0417** (Taste M): Das Spiel schreibt nach jedem wichtigen Moment einen einzigen klaren Satz hinein („Die Prozentzahl zeigt, wie fertig meine Kopie ist.“). Wer den Faden verliert, liest dort in einer Minute alles nach.
+3. **Margit Sander, Nummer 0416**: die Besucherin vom Vortag. Sie hat sechs Sprachnotizen auf ihrem eigenen Diktiergerät im Haus versteckt. Sie erklärt die Regeln aus Sicht eines Gastes, einen Schritt bevor der Spieler sie braucht. Ihre Tasse steht in der Teeküche, ihre Akte hängt in der Regie, sie selbst steht als Rohling im Haus. Ihre letzte Notiz ist nicht mehr von ihr.
+
+Dazu kommen Fundstücke zum Ansehen (Einladung, Zeitschrift, Kinderfunk-Foto, Zeitungsausschnitt, Hausordnung, Akte 0416, Kontaktbogen, Schnittplan, Junas Tagebuch). Juna sagt zu jedem einen Satz, tagsüber einen anderen als nachts.
+
+### Neue Abschnitte
+
+| Abschnitt | Wo | Was passiert | Baut auf |
+|---|---|---|---|
+| Begrüßungsfilm (in `act1.waiting`) | Wartezimmer | Fernseher erklärt das Andenken | Klarheit |
+| `act2.kitchen` Teeküche bei Nacht | Teeküche | Margits erste Notiz, das Band bleibt stehen, das Licht fällt aus, der Stuhl ist leer, sie steht hinter dir. Rückwärts zur Tür, ohne zu blinzeln und ohne wegzusehen | erster Ausfall |
+| Zwischenabgleich (in `act2.phone`) | Empfang, Tür | Die Tür vergleicht Gast und Kopie. Wer mitmacht, gibt. Juna erklärt die Zahl | Klarheit |
+| `act3.tv` Sendeschluss | Wartezimmer | Der Film läuft wieder, das Andenken spricht die Sätze des Spielers. Licht aus, jemand sitzt neben dir | Wiedereinspielen der Stimme |
+| `act3.blindwalk` Blindgang | Sonnengang | Mit geschlossenen Augen durch den Gang voller Rohlinge, immer auf Junas Summen zu. Hinter dir summt es falsch | Augen zu |
+| `act3.blackout` Stromausfall | Sonnengang, Lager | Juna bricht mitten im Satz ab. Stille. Das Andenken hilft: vier Sicherungen im Lager, im Dunkeln, zwischen den Rohlingen | erster Ausfall |
+| Die Regale (in `act4.archive`) | Archiv | Blindgang im offenen Raum, das falsche Summen lockt in die falschen Gänge | Augen zu |
+
+### Reihenfolge
+
+`act2.control` → **`act2.kitchen`** → `act2.phone` (mit Zwischenabgleich) → **`act3.tv`** → `act3.lures` … `act3.booth2` → **`act3.blindwalk`** → `act3.light` → **`act3.blackout`** → `act3.dontlook` … `act4.archive` (mit Regalen) → `act4.room`.
+
+### Änderungen an Bestehendem
+
+- Ende C ist jetzt auch erreichbar, wer Band 5 gehört und Junas Tagebuch gelesen hat (vorher nur mit allen fünf Bändern).
+- Ende A sagt am Schluss in einem Satz, was passiert ist (`EA_07`).
+- Juna wiederholt in der ersten sicheren Kabine die drei Regeln in einfachen Worten (`A2_KAB_R1`).
+- Zeile `A1_EMP_02`: 417 ist keine Primzahl. Juna sagt jetzt: „Die hatte bei uns noch niemand.“
+- Das Morgenlied hat seit der Testversion drei Töne. Die neuen Texte sagen „drei Töne“.

@@ -2,7 +2,7 @@
 import data from '../../docs/story-lines.json';
 import { storyText, tr } from '../i18n/lang';
 
-export type Speaker = 'JUNA' | 'UI' | 'SCHILD' | 'NACHHALL' | 'HAUS' | 'ANDENKEN' | 'DU_CLIP' | 'FALSCHE_JUNA' | 'MORGENROTH' | 'RADIO';
+export type Speaker = 'JUNA' | 'UI' | 'SCHILD' | 'NACHHALL' | 'HAUS' | 'ANDENKEN' | 'DU_CLIP' | 'FALSCHE_JUNA' | 'MORGENROTH' | 'RADIO' | 'FILM' | 'VORGAENGER';
 
 export interface Line {
   id: string;
@@ -38,6 +38,7 @@ export function fill(text: string, vars: Record<string, string | number> = {}): 
 export const SPEAKER_LABEL: Record<Speaker, string | undefined> = {
   JUNA: 'Juna', FALSCHE_JUNA: 'Juna', NACHHALL: '???', HAUS: tr('Durchsage'), ANDENKEN: '0417',
   DU_CLIP: tr('Du'), MORGENROTH: 'Dr. Morgenroth', RADIO: 'Radio', UI: undefined, SCHILD: undefined,
+  FILM: tr('Werbefilm'), VORGAENGER: 'Margit (0416)',
 };
 
 /** Rough spoken duration in seconds. Nachhall syllables (a / b) are slower. */

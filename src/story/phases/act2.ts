@@ -3,6 +3,8 @@ import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { playTape } from './act1';
+import { interimCheck } from '../extras/scenes';
+import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 
 /** "Band löschen" in a safe booth: 15 s eyes closed and total silence, −8 %, once per visit. */
@@ -105,6 +107,7 @@ export const act2: PhaseDef[] = [
     safeRoom(s);
     await s.say('A2_KAB_01');
     s.ui('A2_KAB_02');
+    await s.say('A2_KAB_R1');
     await s.sayAll('A2_KAB_03', 'A2_KAB_04', 'A2_KAB_05', 'A2_KAB_06');
     await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
     s.offer('booth1.tape2', tr('Diktatband 2 anhören'), () => void playTape(s, 2));
@@ -114,7 +117,7 @@ export const act2: PhaseDef[] = [
     s.next();
   }),
 
-  scene('act2.control', 'act2', { spawn: 'control', next: 'act2.phone', decay: 0.66 }, async (s) => {
+  scene('act2.control', 'act2', { spawn: 'control', next: 'act2.kitchen', decay: 0.66 }, async (s) => {
     const { ctx } = s;
     s.sign('A2_REG_01'); s.sign('A2_REG_02');
     s.offer('control.reel', tr('Spule ansehen'), () => void s.say('A2_REG_08').catch(() => {}));
@@ -125,11 +128,11 @@ export const act2: PhaseDef[] = [
       await s.task(tr('Sprich zur Tür, aber nur, wenn die Lampe aus ist'), () => horror(ctx).voiceLock({ id: 'control', door: 'control', seconds: 1.2, listen: true }),
         { kind: 'do', sense: 'speak', hint: tr('Irgendein Satz reicht. Warte, bis die AUFNAHME-Lampe aus ist, dann sprich deutlich.') });
     } finally { off(); }
-    await s.reach('zone.reception', { fallbackWait: 1, goal: tr('Geh zurück zum Empfang') });
+    await s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_GANG') });
     s.next();
   }),
 
-  scene('act2.phone', 'act2', { spawn: 'reception', next: 'act3.lures', decay: 0.7 }, async (s) => {
+  scene('act2.phone', 'act2', { spawn: 'reception', next: 'act3.tv', decay: 0.7 }, async (s) => {
     const { ctx } = s;
     s.sign('A2_TEL_01'); s.sign('A2_TEL_02');
     s.cue('frame0417:sleepPhoto');
@@ -137,6 +140,7 @@ export const act2: PhaseDef[] = [
     s.offer('waiting.aquarium', tr('Aquarium'), () => void s.say('A2_TEL_04').catch(() => {}));
     await s.reach('zone.reception.door', { radius: 2, fallbackWait: 2, goal: tr('Geh zur Eingangstür, nach draußen') });
     await s.say('A2_TEL_05');
+    await interimCheck(s);
     await s.say('A2_TEL_06', { wait: false });
     await s.wait(1.6);
     s.sub('SUB_07');

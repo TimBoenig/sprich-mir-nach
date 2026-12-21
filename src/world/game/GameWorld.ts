@@ -473,6 +473,37 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
       case 'dawn.outside': case 'ending.b': night = false; if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'player.sitDown': seat(arg); break;
+      // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
+      case 'actor.place': {
+        // Rohling aufstellen. data: { room, x, z, rot?, params? } in Raumkoordinaten oder { room, wx, wz } in Weltkoordinaten; face: zum Spieler drehen
+        const a = (data ?? {}) as { room: string; x?: number; z?: number; wx?: number; wz?: number; rot?: number; face?: boolean; params?: Record<string, unknown> };
+        if (!world.room(a.room)) break;
+        const l = a.wx !== undefined && a.wz !== undefined ? local(a.room, a.wx, a.wz) : null;
+        const lw = local(a.room, 0, 0);
+        const x = clamp(l ? l.x : a.x ?? 1, 0.4, lw.w - 0.4), z = clamp(l ? l.z : a.z ?? 1, 0.4, lw.d - 0.4);
+        const pl = local(a.room, core.position.x, core.position.z);
+        actor(arg, a.room, x, z, a.face ? facing(x, z, pl.x, pl.z) : a.rot ?? 0, { solid: false, ...a.params });
+        break;
+      }
+      case 'actor.hide': hideActor(arg); break;
+      case 'actor.arms': { const a = (data ?? {}) as { l?: number; r?: number }; call(arg, 'setArms', a.l ?? 0, a.r ?? a.l ?? 0); break; }
+      case 'room.lights': world.setRoomLights(arg, (data as { on?: boolean } | undefined)?.on !== false); break;
+      case 'torch': setTorch(arg !== 'off'); break;
+      case 'prop.show': if (world.prop(arg)) world.changeProp(arg, { hidden: (data as { on?: boolean } | undefined)?.on === false }, 'now'); break;
+      case 'prop.on': call(arg, 'setOn', (data as { on?: boolean } | undefined)?.on !== false); break;
+      case 'prop.text': call(arg, 'setText', String((data as { text?: string } | undefined)?.text ?? '')); break;
+      case 'prop.image': {
+        // Bild (z. B. das Lächelfoto) auf einen Monitor legen. data: { canvas } oder nichts zum Entfernen
+        const cv = (data as { canvas?: HTMLCanvasElement } | undefined)?.canvas;
+        if (cv) { const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; call(arg, 'setTexture', tex); } else call(arg, 'setTexture', null);
+        break;
+      }
+      case 'fuses.set': {
+        // Sicherungskasten im Lager stellen. data: { values: boolean[] }
+        const st = (world.prop('sicherungen') as unknown as { station?: { set(v: boolean[]): void } } | undefined)?.station;
+        st?.set(((data as { values?: boolean[] } | undefined)?.values ?? [true, true, true, true]).slice(0, 4));
+        break;
+      }
     }
   };
 

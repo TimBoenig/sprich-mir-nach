@@ -12,6 +12,8 @@ import { endings } from './phases/endings';
 import { createClipStore } from './clips';
 import { Script, bumpGeneration } from './script';
 import { horror } from './horror';
+import { extraPhases } from './extras/scenes';
+import { installClues } from './extras/clues';
 
 export { line, fill } from './lines';
 import { hasLine } from './lines';
@@ -33,7 +35,8 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, ...endings]);
+    installClues(ctx);
 
     const inStory = () => actNum(ctx.director.act) >= 2 && ctx.director.act !== 'ending';
     /** src/horror present: it runs the house's senses (sensor loss, screams, two faces) itself. */

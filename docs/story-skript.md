@@ -1,10 +1,10 @@
 # SPRICH MIR NACH — Skript: alle Texte und Dialoge
 
-Stand: Fassung 1.0. Gehört zu `docs/story.md`. Abschnittsnummern entsprechen den Szenen dort.
+Stand: Fassung 2.0 (alle Zeilen der Fassung 1.0 unverändert, neue Abschnitte tragen ein „b“ oder „0“ in der Nummer; Liste der neuen IDs in `docs/story-v2-ids.md`). Gehört zu `docs/story.md`. Abschnittsnummern entsprechen den Szenen dort.
 
 ## Lesehilfe
 
-- Jede Zeile hat eine feste **ID**. Code, Untertitel und Tonaufnahmen beziehen sich nur auf IDs. `docs/story-lines.json` enthält dieselben Zeilen maschinenlesbar und wird aus dieser Datei erzeugt.
+- Jede Zeile hat eine feste **ID**. Code, Untertitel und Tonaufnahmen beziehen sich nur auf IDs. `docs/story-lines.json` enthält dieselben Zeilen maschinenlesbar und wird aus dieser Datei erzeugt (`node tools/build-story-lines.mjs`).
 - **Sprecher:**
   - `JUNA`: warm, wach, duzt. Vor jeder Zeile nach dem Kipp-Moment summt sie das Morgenlied oder wenigstens die ersten zwei Töne. Die Angabe `summt` in der Regie-Spalte ist Pflicht, sie ist Spielregel.
   - `FALSCHE_JUNA`: der Nachhall mit Junas Bändern. Klingt gleich, summt nicht (Akt 3) oder falsch (Akt 4).
@@ -12,6 +12,8 @@ Stand: Fassung 1.0. Gehört zu `docs/story.md`. Abschnittsnummern entsprechen de
   - `ANDENKEN`: deine Kopie. Bis 75 % spielt sie nur Clips von dir ab. Danach freie Sätze (zur Stimme siehe `notes-story.md`).
   - `DU_CLIP`: eine Aufnahme des Spielers wird abgespielt. Der Text ist der Satz, der in Akt 1 vorgegeben war. Untertitel zeigen ihn in Anführungszeichen mit dem Zusatz „(deine Stimme)".
   - `MORGENROTH`: Diktatbänder. Ruhig, müde, genau.
+  - `FILM`: der Sprecher des Begrüßungsfilms von 1979. Warmer Werbe-Bariton, siezt, nie in Eile. In Akt 3 läuft derselbe Film leiernd und zu langsam. (Neu in Fassung 2.)
+  - `VORGAENGER`: Margit Sander, Spenderin 0416, auf ihrem eigenen Taschen-Diktiergerät. Um die sechzig, trocken, genau, wird von Notiz zu Notiz stiller. Siezt den „Nächsten“. Kein Hall, kleines Gerät, man hört den Knopf. (Neu in Fassung 2.)
   - `HAUS`: die Automatenstimme des Studios (Tür, Durchsagen). Siezt. Freundlich wie eine Zeitansage.
   - `SCHILD`: Text in der Welt (Schilder, Formulare, Etiketten, Monitore).
   - `UI`: Text der Oberfläche. Wo `src/ui/i18n.ts` schon einen Schlüssel hat, steht er in der Regie-Spalte.
@@ -76,7 +78,7 @@ Ton: Juna ist hinreißend. Wer ihr zuhört, mag sie. Jede Zeile beginnt mit Summ
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
 | A1_EMP_01 | JUNA | Guten Morgen im Studio Morgenrot! Ich bin Juna. Ich bin heute deine Stimme im Ohr, den ganzen Tag. | summt das ganze Morgenlied, zum ersten Mal vollständig |
-| A1_EMP_02 | JUNA | Du bist Nummer vierhundertsiebzehn. Das ist eine schöne Zahl. Sie lässt sich durch nichts teilen außer durch sich selbst. | summt |
+| A1_EMP_02 | JUNA | Du bist Nummer vierhundertsiebzehn. Das ist eine schöne Zahl. Die hatte bei uns noch niemand. | summt |
 | A1_EMP_03 | JUNA | Siehst du das kleine Mikrofon auf dem Tresen? Das ist neugierig. Sag ihm, wie du heißt. | summt. Start Aufnahme `NAME` |
 | A1_EMP_04 | UI | Sag deinen Namen ins Mikrofon. | |
 | A1_EMP_05 | JUNA | Schön. Den hebe ich gut auf. | summt. Nach erkannter Stimme. Sie wiederholt den Namen nicht |
@@ -110,6 +112,27 @@ Ton: Juna ist hinreißend. Wer ihr zuhört, mag sie. Jede Zeile beginnt mit Summ
 | A1_WAR_13 | JUNA | {n} Sekunden ohne Blinzeln. Das hat hier noch niemand geschafft. Merk dir, wie das geht. | summt. Nur wenn länger als 20 Sekunden |
 | A1_WAR_14 | HAUS | Nummer vier-eins-sieben, bitte in die Stimmkabine. Nummer vier-eins-sieben. | Gong, Durchsage |
 
+### A1.3b Begrüßungsfilm (R03)
+
+Pflichtszene vor dem Fisch. Der Film sagt dem Spieler in einer Minute, was hier gebaut wird, und pflanzt die Wörter „geben“, „vollständig“ und „Abgleich“, auf denen später alles steht. Der Fernseher zeigt nur Texttafeln.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A1_FILM_01 | JUNA | Oh, bevor ich es vergesse: Stell dich kurz vor den Fernseher. Den Film zeigen wir allen. Dann weißt du, was wir heute mit dir vorhaben. | summt |
+| A1_FILM_K0 | SCHILD | STUDIO MORGENROT zeigt: Ihr Andenken | Texttafel auf dem Fernseher, Sonnenlogo |
+| A1_FILM_02 | FILM | Guten Tag! Sie fragen sich: Was ist ein Andenken? | Jingle davor, die drei Töne auf dem Vibrafon |
+| A1_FILM_K1 | SCHILD | Was ist ein Andenken? | Texttafel |
+| A1_FILM_03 | FILM | Ein Andenken ist eine Kopie von Ihnen. Gebaut aus Ihrer Stimme und aus Ihrem Gesicht. Es spricht wie Sie. Es lächelt wie Sie. |  |
+| A1_FILM_K2 | SCHILD | Eine Kopie von Ihnen | Texttafel |
+| A1_FILM_04 | FILM | Wenn Ihre Familie Sie eines Tages vermisst, ist Ihr Andenken da. Und antwortet. |  |
+| A1_FILM_05 | FILM | Dafür brauchen wir heute nur Kleinigkeiten von Ihnen: Ihren Namen. Sieben Sätze. Ein Lächeln. Und ein Bild mit geschlossenen Augen. |  |
+| A1_FILM_06 | FILM | Je mehr Sie uns geben, desto vollständiger wird Ihr Andenken. Wir zeigen es Ihnen in Prozent. |  |
+| A1_FILM_K3 | SCHILD | Je mehr Sie geben, desto vollständiger | Texttafel |
+| A1_FILM_07 | FILM | Am Ende des Tages vergleichen wir Sie beide. Das nennen wir den Abgleich. Keine Sorge: Es tut nicht weh. |  |
+| A1_FILM_K4 | SCHILD | Am Ende: der Abgleich | Texttafel |
+| A1_FILM_08 | FILM | Studio Morgenrot. Stimmen, die bleiben. | Schlussjingle |
+| A1_FILM_09 | JUNA | Den Sprecher mochte ich nie. Aber es stimmt alles, was er sagt. Alles. | summt. Das zweite „Alles“ eine Spur zu leise |
+
 ### A1.4 Stimmkabine (R05, R06)
 
 | ID | Sprecher | Text | Regie |
@@ -138,7 +161,7 @@ Ton: Juna ist hinreißend. Wer ihr zuhört, mag sie. Jede Zeile beginnt mit Summ
 | A1_STI_15 | JUNA | Huch! Da hat sich der Zeiger erschrocken. | summt, lacht |
 | A1_STI_16 | JUNA | Jetzt mein Lieblingsteil. Das Morgenlied. Drei Töne, wie „Mor-gen-rot“: hoch, Mitte, tief. Ich summe es dir zweimal vor, dann du. | summt es zweimal langsam vor, die Töne leuchten mit |
 | A1_STI_17 | UI | Summ mit. Der Mund bleibt zu. | `prompt.hum` |
-| A1_STI_18 | JUNA | Fast. Es geht zweimal nach unten, wie eine Treppe: Mor, gen, rot. Hör noch mal. | Bei falscher Melodie, höchstens zweimal, dann gilt jedes Summen |
+| A1_STI_18 | JUNA | Fast. Es geht zweimal nach unten, wie eine Treppe: Mor, gen, rot. Hör noch mal. | summt. Bei falscher Melodie, höchstens zweimal, dann gilt jedes Summen |
 | A1_STI_19 | JUNA | Ja! Und jetzt zusammen. | summt die zweite Stimme. Aufnahme `SUMMEN` |
 | A1_STI_20 | JUNA | Das habe ich früher jeden Morgen im Radio gesummt. Wer es hört, weiß: Ich bin's. Merk dir das. Ich summe immer zuerst. | summt. Die Regel, beiläufig gesagt |
 | A1_STI_21 | JUNA | Kleine Pause für die Ohren. Was sagt ein Tonband, wenn es müde ist? … „Ich spul mich mal kurz zurück." | summt. Wartet zwei Sekunden auf Lachen, Aufnahme `LACHEN` |
@@ -280,6 +303,14 @@ Ton: Juna flüstert. Sie summt vor jeder Zeile, manchmal nur zwei Töne, weil di
 | A2_KAB_10 | JUNA | Du musst zum Empfang. Die Tür nach draußen ist die einzige. Durch die Regie, dann vorn herum. | summt |
 | A2_KAB_11 | JUNA | Ihr seid ja viele. Ich hör euch nicht, aber ich merk es, wenn jemand für andere spricht. Sagt ihm, er soll still sein, wenn die Lampe brennt. Auf mich hört er ja nicht. | summt. [Stream] |
 
+### A2.5b Wiederholung in der Kabine (R05)
+
+Direkt nach `A2_KAB_01`. Drei Regeln in einem Atemzug, damit sie nach dem Durcheinander der ersten Minuten sitzen.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A2_KAB_R1 | JUNA | Noch einmal, ganz einfach, weil vorhin alles so schnell ging. Erstens: Augen zu, wenn ich es sage. Zweitens: still, wenn die rote Lampe brennt. Drittens: Ich summe immer zuerst. Mehr musst du dir nicht merken. | summt |
+
 ### A2.6 Regie (R06): erstes Stimmschloss
 
 | ID | Sprecher | Text | Regie |
@@ -292,6 +323,22 @@ Ton: Juna flüstert. Sie summt vor jeder Zeile, manchmal nur zwei Töne, weil di
 | A2_REG_06 | HAUS | Stimme nicht erkannt. Bitte sprechen Sie lauter. | bei Flüstern unter der Schlossschwelle. Gemein, aber fair angekündigt |
 | A2_REG_07 | JUNA | Flüstern reicht dem Schloss manchmal nicht. Dann musst du die Lücke zwischen zwei Aufnahmen treffen. | summt. Nach dem ersten Fehlversuch |
 | A2_REG_08 | JUNA | Siehst du, wie voll deine Spule schon ist? Das meiste hast du ihm heute Morgen geschenkt. Mit mir. | summt. Wenn man die Spule ansieht |
+
+### A2.6b Teeküche bei Nacht (R08)
+
+Neu in Fassung 2. Zweiter Ausfall des Lichts. Der Spieler holt Margits erstes Diktiergerät. Sie sitzt am Tisch, wie alle Rohlinge reglos. Mitten in der Notiz erlischt das Taschenlicht. Als es wiederkommt, ist der Stuhl leer.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A2_KUE_01 | JUNA | Warte. Geh noch nicht nach vorn. In der Teeküche liegt etwas, das nicht dem Haus gehört. Die Vierhundertsechzehn hat es dort gelassen. Für dich. | summt. Im Sonnengang, nach der Regie |
+| A2_KUE_02 | JUNA | Erschrick nicht. Am Tisch sitzt eine. Sie tut nichts, solange du hinsiehst. Das Gerät liegt vor ihr. | summt zwei Töne. Beim Betreten |
+| A2_KUE_03 | SCHILD | 0416 · privat | Aufkleber auf dem Diktiergerät |
+| A2_KUE_04 | JUNA | Der Stuhl ist leer. Sie steht hinter dir. Dreh dich um. Langsam. | summt zwei Töne, flüstert. Wenn das Licht wiederkommt |
+| A2_KUE_05 | JUNA | Das ist sie. Margit. Sie merkt, wenn du wegsiehst. Geh rückwärts zur Tür. Lass sie nicht aus den Augen. Und blinzle nicht. | summt zwei Töne |
+| A2_KUE_06 | UI | Sieh sie an und geh rückwärts zur Tür. Nicht blinzeln. |  |
+| A2_KUE_07 | JUNA | Sie kommt näher. Augen auf. Weiter zurück. | summt zwei Töne. Nach ihrem ersten Schritt |
+| A2_KUE_08 | JUNA | Sie will dir nichts tun. Sie sucht nur, was ihr fehlt. Das tun sie alle. Das sind keine Puppen, hörst du? Das waren Gäste. | summt. Draußen im Gang, Tür zu |
+| A2_KUE_09 | JUNA | Sie war gestern da, wo du jetzt bist. Sie hat mehr von diesen Geräten versteckt, im ganzen Haus. Such sie. Sie sagt dir Dinge, die ich nicht sagen darf. | summt |
 
 ### A2.7 Wartezimmer und Empfang (R03, R02): das Telefon
 
@@ -312,9 +359,43 @@ Ton: Juna flüstert. Sie summt vor jeder Zeile, manchmal nur zwei Töne, weil di
 
 ---
 
+### A2.7b Zwischenabgleich an der Tür (R02)
+
+Neu in Fassung 2. Nach `A2_TEL_05`, bevor das Telefon klingelt. Die Tür vergleicht den Spieler zum ersten Mal mit seiner Kopie und sagt die Zahl laut. Wer mitmacht, gibt. Wer sich weigert, hat die Regel verstanden.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A2_ZWI_01 | HAUS | Zwischenabgleich. Probe A ist der Gast. Probe B ist das Andenken. | Türautomat, freundlich |
+| A2_ZWI_02 | HAUS | Probe A: Bitte lächeln. | wartet acht Sekunden |
+| A2_ZWI_03 | HAUS | Probe B: Bitte lächeln. … Übereinstimmung. | Blitz. Auf dem Schild über der Tür erscheint das Lächelfoto |
+| A2_ZWI_04 | HAUS | Probe A: Bitte sagen Sie Ihren Namen. | wartet acht Sekunden |
+| A2_ZWI_05 | HAUS | Probe B. | danach Clip `NAME` |
+| A2_ZWI_06 | HAUS | Übereinstimmung. |  |
+| A2_ZWI_07 | HAUS | Andenken null-vier-eins-sieben ist zu {prozent} Prozent vollständig. Der Abgleich ist nicht abgeschlossen. Die Tür bleibt geschlossen. |  |
+| A2_ZWI_08 | JUNA | Hast du es gemerkt? Du hast ihm gerade wieder etwas gegeben. Die Tür fragt so höflich. Sie will nur wissen, ob es schon alles kann, was du kannst. Bei hundert macht sie auf. Für es, nicht für dich. | summt. Wenn der Spieler mitgemacht hat |
+| A2_ZWI_09 | JUNA | Du hast nicht mitgemacht. Gut. Genau so. Was du nicht gibst, kann es nicht. Bei hundert macht die Tür auf. Für es, nicht für dich. | summt. Wenn der Spieler beides verweigert hat |
+| A2_ZWI_10 | HAUS | Probe A fehlt. Es wird die vorhandene Aufnahme verwendet. | wenn der Spieler eine Probe verweigert |
+| A2_ZWI_11 | SCHILD | ZWISCHENABGLEICH · 0417: {prozent} % | Leuchtschild über der Tür |
+
 ## A3 Abgleich
 
 Ton: Das Haus benutzt jetzt dich. Juna ist seltener da. Wenn sie da ist, hält sie sich kurz.
+
+### A3.0 Sendeschluss (R03)
+
+Neu in Fassung 2. Nach dem Telefon springt im Wartezimmer der Fernseher an. Der Begrüßungsfilm läuft noch einmal, aber die Antworten gibt jetzt die Stimme des Spielers. Danach sagt Juna in zwei Sätzen, was das Haus vorhat.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A3_TV_01 | FILM | Guten Tag! Sie fragen sich: Was ist ein Andenken? | leiert, zu langsam, Bild rollt |
+| A3_TV_02 | DU_CLIP | Guten Morgen, ich bin's. | Clip `S1`, aus dem Fernseher |
+| A3_TV_03 | FILM | Es spricht wie Sie. |  |
+| A3_TV_04 | DU_CLIP | Ich bin es wirklich. | Clip `S7` |
+| A3_TV_05 | FILM | Es lächelt wie Sie. | Der Fernseher zeigt das Lächelfoto vom Empfang |
+| A3_TV_06 | FILM | Und wenn Ihre Familie Sie vermisst: Es ist schon unterwegs. | das Band wird schneller, dann reißt es |
+| A3_TV_07 | SCHILD | ANDENKEN 0417: {prozent} % · SENDESCHLUSS | Texttafel, Testbild-Ton |
+| A3_TV_08 | JUNA | Das ist kein Film mehr. Das ist der Plan. Es will mit deiner Stimme und deinem Gesicht nach Hause gehen. Zu deinen Leuten. Und du bleibst hier, bei uns. | summt |
+| A3_TV_09 | JUNA | Auf dem Sofa saß eben noch keiner. Sieh nicht hin. Geh in den Gang. | summt zwei Töne. Fernseher aus, im Dunkeln sitzt ein Rohling neben dem Spieler |
 
 ### A3.1 Lockrufe
 
@@ -362,6 +443,27 @@ Ton: Das Haus benutzt jetzt dich. Juna ist seltener da. Wenn sie da ist, hält s
 | A3_FAL_10 | JUNA | Es kann mich schneiden, bis ich alles sage. Nur summen kann es nicht. Das Lied war nie auf Band. Das war immer live. | summt. In Stimmkabine 2 |
 | A3_FAL_11 | SCHILD | Stimmkabine 2. Hier trägt kein Ton hinaus. | Türschild, Speicherpunkt |
 
+### A3.3b Blindgang (R04)
+
+Neu in Fassung 2. Augen zu wird zum Laufen: Im Sonnengang stehen Rohlinge an beiden Wänden. Mit offenen Augen steigt die Zahl. Mit geschlossenen Augen ist das Bild schwarz, und man geht auf Junas Summen zu (es kommt hörbar von links, rechts oder vorn). In der Mitte hält der Nachhall ihr Band an und summt von hinten, mit dem falschen letzten Ton.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A3_BLG_01 | JUNA | Im Gang stehen sie jetzt. Auf beiden Seiten. Mit offenen Augen kommst du da nicht durch: Es sieht sie durch dich, und dann greifen sie zu. | summt |
+| A3_BLG_02 | JUNA | Also machen wir es anders. Augen zu, und geh. Ich summe am anderen Ende. Geh immer auf mein Summen zu. | summt |
+| A3_BLG_03 | UI | Augen zu und gehen. Folge dem Summen. |  |
+| A3_BLG_04 | JUNA | Gut so. Geradeaus. Du streifst sie nur. Sie merken es nicht. | summt zwei Töne. Nach dem ersten Drittel |
+| A3_BLG_05 | FALSCHE_JUNA | Hier bin ich. Du bist an mir vorbeigelaufen. Dreh dich um. | summt, letzter Ton zu tief. Von hinten, nachdem Junas Band stehen geblieben ist |
+| A3_BLG_06 | JUNA | Nicht umdrehen! Das war ich nicht. Weiter nach vorn. | summt zwei Töne |
+| A3_BLG_07 | DU_CLIP | Schlaf gut. | Clip `FLUESTERN`. Ganz nah, kurz vor dem Ziel |
+| A3_BLG_08 | NACHHALL | Da / bist / du / ja. | wenn der Spieler im Gang die Augen öffnet. Die Rohlinge haben die Arme gehoben |
+| A3_BLG_09 | JUNA | Jetzt. Du bist durch. Mach auf. | summt das ganze Lied |
+| A3_BLG_10 | JUNA | Du bist blind durch einen ganzen Gang voll von ihnen gegangen. Das hat sich vor dir keiner getraut. | summt |
+| A3_BLG_L | JUNA | Weiter links. | summt zwei Töne. Richtungshilfe, wenn der Spieler nicht vorankommt |
+| A3_BLG_R | JUNA | Weiter rechts. | summt zwei Töne. Richtungshilfe |
+| A3_BLG_U | JUNA | Du läufst von mir weg. Dreh dich um. | summt zwei Töne. Richtungshilfe |
+| A3_BLG_V | JUNA | Geradeaus. Auf mich zu. | summt zwei Töne. Richtungshilfe |
+
 ### A3.4 Lichtstudio (R07): drei Entwarnungen
 
 | ID | Sprecher | Text | Regie |
@@ -374,6 +476,26 @@ Ton: Das Haus benutzt jetzt dich. Juna ist seltener da. Wenn sie da ist, hält s
 | A3_ENT_06 | JUNA | Jetzt. | summt das ganze Lied, dann das Wort. Sekunde 45 |
 | A3_ENT_07 | JUNA | Du hast auf niemanden gehört. Nicht mal auf dich. | summt. Bei Erfolg |
 | A3_ENT_08 | ANDENKEN | Du kannst die Augen jetzt aufmachen. | bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt |
+
+### A3.4b Stromausfall (R04, R11)
+
+Neu in Fassung 2. Der Strom fällt aus, und zum ersten Mal ist Juna weg: Ohne Strom läuft kein Band. Das Andenken braucht keinen Strom. Es steht neben dem Spieler und hilft ihm freundlich zum Sicherungskasten im Lager, weil es ihn noch braucht. Vier Schalter: Gang, Studio, Kabine, Archiv. „Kabine“ bringt Juna zurück.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A3_STR_01 | JUNA | Gut gemacht. Jetzt den Gang hinunter bis zur | summt. Bricht mitten im Satz ab. Alle Geräte aus, das Taschenlicht flackert und erlischt |
+| A3_STR_02 | HAUS | Störung der Stromversorgung. Bitte bewahren Sie Ruhe. Fräulein Juna meldet sich in Kürze. | Notstrom, leiert, wird langsamer und bleibt stehen |
+| A3_STR_03 | ANDENKEN | Sie meldet sich nicht. Ohne Strom ist sie nur ein Band, das nicht läuft. | ganz nah, ohne Lautsprecher, nach sechs Sekunden völliger Stille |
+| A3_STR_04 | ANDENKEN | Ich brauche keinen Strom. Ich stehe ja neben dir. |  |
+| A3_STR_05 | ANDENKEN | Die Sicherungen sind im Lager, an der hinteren Wand. Vier Schalter. Mach Licht. Ich mag das Dunkle auch nicht. |  |
+| A3_STR_06 | UI | Juna ist stumm. Schalte im Lager die Sicherungen ein. |  |
+| A3_STR_07 | ANDENKEN | Sie stehen hier überall. Aber das weißt du ja. Nicht blinzeln, hat sie gesagt. Hat sie mir auch gesagt. | im Lager |
+| A3_STR_S1 | HAUS | Sicherung Gang: ein. | Schalter 1 |
+| A3_STR_S2 | HAUS | Sicherung Studio: ein. | Schalter 2. Im Lager geht das Licht an: Alle Rohlinge schauen zum Sicherungskasten |
+| A3_STR_S3 | JUNA | Da bin ich. Da bin ich wieder. Wer hat dir gesagt, wo die Sicherungen sind? Sag es nicht. Ich weiß es. | summt, das Band läuft hörbar an. Schalter 3 „Kabine“ |
+| A3_STR_S4 | HAUS | Sicherung Archiv: ein. Die Aufnahme wird fortgesetzt. | Schalter 4 |
+| A3_STR_08 | JUNA | Es hat dir geholfen, weil es dich noch braucht. Solange es nicht fertig ist, darf dir nichts passieren. Vergiss das nie: Es ist freundlich, bis es dich nicht mehr braucht. | summt. Wenn alle vier Schalter an sind |
+| A3_STR_09 | JUNA | Jetzt sind sie wach. Zurück in den Gang. Augen auf. | summt zwei Töne. Das Licht im Lager geht wieder aus |
 
 ### A3.5 Sonnengang (R04): Sieh nicht hin
 
@@ -447,6 +569,20 @@ Ton: Das Haus benutzt jetzt dich. Juna ist seltener da. Wenn sie da ist, hält s
 | A4_ARC_09 | SCHILD | Spenderkartei 0417. Empfohlen von: 0417. | Karteikarte auf dem Tisch |
 | A4_ARC_10 | JUNA | Die Einladungen schreibt es selbst. Es schneidet sie aus dem, was es schon hat. Deine war fast leer. Sie hat auf dich gewartet. | summt. Wenn man die Karte liest |
 | A4_ARC_11 | SCHILD | Platz frei. | Zettel auf dem zweiten Sessel |
+
+### A4.2b Die Regale (R16)
+
+Neu in Fassung 2. Zweiter Blindgang, diesmal im offenen Raum: Zwischen Morgenroths Sessel und Junas Zimmer stehen die Regale, und in jedem Gang stehen Rohlinge. Der Nachhall summt mit, aus einer anderen Richtung, mit dem falschen letzten Ton. Wer dem falschen Summen folgt, gibt.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A4_REG_01 | JUNA | Mein Zimmer ist hinter den Regalen. Dazwischen stehen sie, in jedem Gang. Mit offenen Augen kommst du nicht durch. | summt |
+| A4_REG_02 | JUNA | Du kennst das schon. Augen zu, und auf mein Summen zu. Nur summt es jetzt mit. Meins bleibt am Ende oben. Seins fällt. | summt |
+| A4_REG_03 | UI | Augen zu. Geh auf das richtige Summen zu. |  |
+| A4_REG_04 | FALSCHE_JUNA | Hier. Hier bin ich. | summt, letzter Ton zu tief. Aus der falschen Richtung |
+| A4_REG_05 | JUNA | Hier. | summt das ganze Lied. Aus der richtigen Richtung |
+| A4_REG_06 | NACHHALL | Fast / rich-tig. / Dan-ke. | wenn der Spieler beim falschen Summen ankommt. Ein Rohling steht direkt vor ihm |
+| A4_REG_07 | JUNA | Jetzt. Komm rein. | summt das ganze Lied. Am Durchgang zur Kulisse |
 
 ### A4.3 Junas Zimmer (R17)
 
@@ -578,6 +714,12 @@ Das letzte Lied (60 Sekunden Blind-Phase und Lauschen zugleich):
 
 ---
 
+### Ende A, Zusatz Fassung 2
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| EA_07 | UI | Du bist das Original. Deine Kopie blieb bei {prozent} % stehen und im Haus. | nach `EA_05` |
+
 ## Diktatbänder (Dr. Morgenroth)
 
 Fünf Bänder. Man hört sie über das tragbare Gerät, während man weitergeht. Sie laufen in den sicheren Räumen ungestört und werden draußen unterbrochen, wenn AUFNAHME angeht.
@@ -591,6 +733,178 @@ Fünf Bänder. Man hört sie über das tragbare Gerät, während man weitergeht.
 | BAND_5 | MORGENROTH | Kein Diktat. Juna. Falls du das hörst, und du hörst ja alles. Ich habe dich an dem Morgen angerufen, weil mir sieben Sätze gefehlt haben. Sieben. Ich hatte viertausend Stunden und wollte sieben Sätze mehr. Du bist losgefahren, weil ich nicht aufhören konnte zu sammeln. Absatz. Ich habe nie aufgenommen, wie du dich verabschiedest. Du hast es nie getan. Wir haben immer Bis gleich gesagt. Ich habe gedacht, wenn es das Wort nicht gibt, gibt es die Sache nicht. Neue Zeile. Wenn dir jemand das Wort gibt, nimm es. Ich kann es nicht sein. Wenn ich spreche, ist es fertig mit mir. Aber ich würde es gern hören. Einmal. Ende. | Fundort: Junas Zimmer (R17), im Plattenspieler. Das Geständnis |
 
 ---
+
+## Margits Sprachnotizen (Spenderin 0416)
+
+Neu in Fassung 2. Sechs Notizen auf sechs Taschen-Diktiergeräten, im Haus versteckt. Margit war einen Tag vor dem Spieler da und ist jetzt der Rohling mit dem halben Mund im Lager (`A2_ROH_09`), ihre Tasse steht in der Teeküche (`A1_TEE_07`). Sie erklärt jede Regel noch einmal in Alltagssprache und erzählt nebenbei, wie es ausgeht, wenn man verliert. Notiz 1 ist Pflicht (Teeküche bei Nacht), die anderen sind Fundstücke.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| M416_1A | VORGAENGER | Margit Sander, Nummer vierhundertsechzehn. Ich spreche das auf mein eigenes Gerät. Das Haus muss ja nicht alles haben. Für den Nächsten, falls es einen gibt: Der Tag fängt nett an. Glauben Sie dem Tag nicht. | Teeküche. Danach leiert das Band und bleibt stehen, das Licht fällt aus |
+| M416_1B | VORGAENGER | Wenn das Mädchen sagt Augen zu, dann lassen Sie sie zu. Ich habe geblinzelt. Seitdem steht da eine Zahl. | läuft von allein weiter, als das Licht wiederkommt |
+| M416_2 | VORGAENGER | Sander, zweite Notiz. Ich habe es verstanden, glaube ich. Hier wird nichts gestohlen. Man gibt es her. Jedes Mal, wenn ich hinschaue, wo ich nicht soll, und jedes Mal, wenn ich rede, wo ich nicht soll, wird die Zahl größer. Die Zahl bin nicht ich. Die Zahl ist die andere. Bei hundert ist sie fertig. | Empfang, auf dem Tresen |
+| M416_3 | VORGAENGER | Dritte Notiz. Es hat jetzt meine Stimme. Es ruft mich aus Zimmern, in denen ich nicht bin. Regel für den Nächsten: Das Mädchen summt, bevor es spricht. Drei Töne. Was nicht summt, ist nicht das Mädchen. Ich bin einmal darauf hereingefallen. Einmal reicht für fünfzehn Prozent. | Lichtstudio, am Boden bei den Lampen |
+| M416_4 | VORGAENGER | Vierte. Achtundsechzig Prozent. Ich habe sie heute gesehen. Sie hat mein Gesicht und meinen Mantel. Sie hat mich gefragt, warum ich vor ihr weglaufe. Das Schlimme ist: Sie ist freundlich. Sie hat Angst vor mir. Sie glaubt, sie ist die Echte. | Schneideraum, auf dem Tisch |
+| M416_5 | VORGAENGER | Fünfte. Unten ist ein Archiv, und im Archiv sitzt der Alte. Der hat begriffen, wie man gewinnt: nichts mehr geben. Augen zu, Mund zu, für immer. Das ist mir zu teuer. Ich gehe zur Tür. Die Tür lässt die raus, die mehr ich ist. Ich war mein Leben lang ich. Das werde ich ja wohl noch können. | Treppenhaus, unterste Stufe |
+| M416_6 | VORGAENGER | Sechste Notiz. Ich bin draußen. Die Sonne scheint, die Vögel, alles. Ich habe es geschafft. … Ich halte nur gerade kein Gerät in der Hand. Ich weiß nicht, wer das hier aufnimmt. | Archiv, neben einem Paar Schuhe. Etikett: „0416, vollständig.“ Die Stimme ist dieselbe, aber ohne Knopfgeräusch |
+| M416_6J | JUNA | Das ist nicht ihr Gerät. Das ist eins von unseren Bändern. Sie hat an der Tür gelächelt, ihren Namen gesagt, gesummt. Lauter Dinge, die es schon von ihr hatte. | summt. Nach Notiz 6. Hinweis auf die Lösung an der Tür |
+
+## Fundstücke
+
+Neu in Fassung 2. Jedes Fundstück hat einen Titel (`_T`, Oberfläche), meist ein Blatt zum Lesen (`_D`, wird groß eingeblendet, das Spiel hält dabei an), einen Satz von Juna (`_J1` in Akt 1, fröhlich ausweichend; `_J2` ab Akt 2, ehrlich) und eine Notiz für die Mappe (`_N`, ein Satz in Klartext). Die Notiz ist die Zusammenfassung für alle, die nicht mitlesen wollen.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| FUND_01_T | UI | Einladung | Empfangstresen |
+| FUND_01_D | SCHILD | STUDIO MORGENROT lädt Sie ein. Jemand, der Sie vermisst, hat Sie empfohlen. Aufnahmetag: heute. Bringen Sie nichts mit außer sich selbst. | Karte mit Sonnenlogo |
+| FUND_01_J1 | JUNA | Deine Einladung! Wer dich empfohlen hat? Das steht in der Kartei, ganz unten im Haus. Da kommt man als Gast eigentlich nicht hin. | summt |
+| FUND_01_J2 | JUNA | Niemand hat dich empfohlen. Die Einladungen schreibt das Haus selbst. Es sucht sich aus, wer ihm noch fehlt. | summt |
+| FUND_01_N | UI | Einladung: „Jemand, der Sie vermisst, hat Sie empfohlen.“ Wer das war, steht in der Kartei im Archiv. |  |
+| FUND_02_T | UI | Zeitschrift „Hör zu, bleib da“ | Wartezimmer, Couchtisch |
+| FUND_02_D | SCHILD | Hör zu, bleib da. Ausgabe November. Titelgeschichte: Nie wieder Abschied. Dr. Albrecht Morgenroth baut aus Tonbändern Menschen nach. „Ein Mensch ist, was er sagt und wie er dabei schaut. Beides kann man aufheben.“ |  |
+| FUND_02_J1 | JUNA | Der auf dem Titel ist mein Vater. Dr. Morgenroth. Ihm gehört das Studio. Auf Fotos lächelt er nie. Er sagt, dafür hat er ja mich. | summt |
+| FUND_02_N | UI | Dr. Albrecht Morgenroth hat das Studio gegründet. Juna ist seine Tochter. |  |
+| FUND_03_T | UI | Foto: Kinderfunk 1972 | Wartezimmer, Wand |
+| FUND_03_D | SCHILD | Kinderfunk, 1972. Juna Morgenroth, zwölf Jahre, am Mikrofon. Sendung: Guten Morgen mit Juna. | Bildunterschrift |
+| FUND_03_J1 | JUNA | Da war ich zwölf. Ich musste auf einer Kiste stehen, um ans Mikrofon zu kommen. Die drei Töne habe ich mir selbst ausgedacht. | summt |
+| FUND_03_J2 | JUNA | Zwölf. Das Mädchen auf dem Foto gibt es nicht mehr. Mich gibt es nur, weil er nie aufgehört hat, sie aufzunehmen. | summt |
+| FUND_03_N | UI | Juna war als Kind im Radio. Ihr Erkennungszeichen: drei gesummte Töne, das Morgenlied. |  |
+| FUND_05_T | UI | Zeitungsausschnitt, November 1979 | Hinterhaus, Wand |
+| FUND_05_D | SCHILD | 17. November 1979. Junge Rundfunksprecherin verunglückt. Juna M. (19), bekannt aus dem Kinderfunk, starb gestern auf der Fahrt zum Studio ihres Vaters. |  |
+| FUND_05_J2 | JUNA | Ja. Das bin ich. Neunzehn Jahre alt, an einem Freitag. Die Stimme, die du hörst, hat mein Vater danach gebaut. Aus Tonbändern. | summt |
+| FUND_05_N | UI | Juna ist 1979 gestorben. Die Stimme, die mich führt, ist ihr Andenken: eine Kopie aus alten Tonbändern. |  |
+| FUND_06_T | UI | Hausordnung für das Personal | Hinterhaus, Wand |
+| FUND_06_D | SCHILD | Hausordnung für das Personal, 1986. 1. Brennt AUFNAHME: nicht sprechen. 2. Im Lager: die Rohlinge nicht aus den Augen lassen. 3. Sagt Fräulein Juna „Augen zu“: Augen zu. 4. Bei Stromausfall: Sicherungen im Lager, hintere Wand. |  |
+| FUND_06_J2 | JUNA | Das Personal hat es also gewusst. Alle Regeln. Sie haben sie nur nie einem Gast gesagt. | summt |
+| FUND_06_N | UI | Hausordnung: Bei AUFNAHME nicht sprechen. Rohlinge im Blick behalten. Augen zu, wenn Juna es sagt. Die Sicherungen sind im Lager, hintere Wand. |  |
+| FUND_07_T | UI | Akte 0416 | Regie, Klemmbrett an der Wand |
+| FUND_07_D | SCHILD | Spenderin 0416. Sander, Margit. Vollständigkeit: 100 %. Abgleich: abgeschlossen. Andenken entlassen: ja. Bemerkung: Das Original verbleibt im Lager. |  |
+| FUND_07_J2 | JUNA | Entlassen heißt: Ihr Andenken ist nach Hause gegangen. Nicht sie. Sie steht im Lager, gleich bei der Tür. Du bist an ihr vorbeigelaufen. | summt |
+| FUND_07_N | UI | Nummer 0416 hieß Margit Sander. Bei 100 % ist ihre Kopie nach Hause gegangen. Sie selbst steht als Rohling im Lager. |  |
+| FUND_09_T | UI | Schnittplan 0417 | Schneideraum, Wand |
+| FUND_09_D | SCHILD | Schnittplan 0417. Vorhanden: Name, sieben Sätze, Flüstern, Rufen, Lächeln, Schlafbild. Fehlt: Angst. Fehlt: Blick. Fehlt: Abschied. Beschaffung: heute Nacht. |  |
+| FUND_09_J2 | JUNA | Deshalb erschreckt es dich. Nicht aus Bosheit. Ihm fehlt deine Angst für die Kopie, und es kennt nur einen Weg, sie zu bekommen. | summt |
+| FUND_09_N | UI | Es erschreckt mich mit Absicht. Jeder Schrei und jeder Blick macht meine Kopie echter. |  |
+| FUND_10_T | UI | Junas Tagebuch | Junas Zimmer, Tisch |
+| FUND_10_D | SCHILD | 16. November 1979. Papa will noch sieben Sätze von mir. Morgen fahre ich hin. Danach sage ich ihm, dass ich ausziehe. Ich habe es geübt: Auf Wiedersehen, Papa. Es klingt komisch. Bei uns sagt das keiner. | Schulheft, Mädchenschrift |
+| FUND_10_J2 | JUNA | Ich habe es geübt. Im Bad, vor dem Spiegel. Da hat ausnahmsweise kein Band mitgehört. Deshalb habe ich das Wort bis heute nicht. | summt |
+| FUND_10_N | UI | Juna wollte sich verabschieden und kam nie an. „Auf Wiedersehen“ gibt es von ihr auf keinem Band. Das Wort fehlt ihr. |  |
+| FUND_13_T | UI | Kontaktbogen: Schlafbilder | Lichtstudio, Wand |
+| FUND_13_D | SCHILD | Kontaktbogen. Schlafbilder 0409 bis 0417. Alle Augen geschlossen. Auf jedem Bild steht jemand hinter dem Hocker. |  |
+| FUND_13_J2 | JUNA | Beim Schlafbild steht es immer hinter einem. Bei dir auch, heute Morgen. Du hast die Schritte gehört. Ich habe weitergezählt, damit du nicht hinsiehst. | summt |
+| FUND_13_N | UI | Schon beim Schlafbild am Morgen stand es hinter mir. Juna hat weitergezählt, damit ich nicht hinsehe. |  |
+| FUND_M1_T | UI | Margits Notiz 1 | Teeküche |
+| FUND_M1_N | UI | Margit Sander (0416) war gestern hier. Sie hat Sprachnotizen für mich versteckt. Ihr Rat: Augen zulassen, wenn Juna es sagt. |  |
+| FUND_M2_T | UI | Margits Notiz 2 | Empfang |
+| FUND_M2_N | UI | Margit: Hier wird nichts gestohlen, man gibt es her. Die Zahl ist die Kopie. Bei 100 ist sie fertig. |  |
+| FUND_M3_T | UI | Margits Notiz 3 | Lichtstudio |
+| FUND_M3_N | UI | Margit: Wer nicht erst summt, ist nicht Juna. Darauf hereinfallen kostet 15 %. |  |
+| FUND_M4_T | UI | Margits Notiz 4 | Schneideraum |
+| FUND_M4_N | UI | Margit: Die Kopie ist freundlich und hat selbst Angst. Sie hält sich für die Echte. |  |
+| FUND_M5_T | UI | Margits Notiz 5 | Treppenhaus |
+| FUND_M5_N | UI | Margit: Der Alte im Archiv gibt nichts mehr her. Sie selbst wollte durch die Tür. Die Tür lässt raus, wer „mehr ich“ ist. |  |
+| FUND_M6_T | UI | Margits Notiz 6 | Archiv |
+| FUND_M6_N | UI | Margit hat an der Tür nur gezeigt, was das Haus schon von ihr hatte. Ich brauche dort etwas Neues. |  |
+| FUND_B1_T | UI | Diktatband 1 (1981) | Teeküche |
+| FUND_B1_N | UI | Band 1, 1981: Die Andenken antworten den Familien. Morgenroth ist stolz. Seine Tochter empfängt die Gäste. |  |
+| FUND_B2_T | UI | Diktatband 2 (1983) | Stimmkabine 1 |
+| FUND_B2_N | UI | Band 2, 1983: Die Andenken lernen dazu, ohne dass jemand aufnimmt. Was ihnen fehlt, holen sie sich von den Lebenden. |  |
+| FUND_B3_T | UI | Diktatband 3 (1986) | Schneideraum |
+| FUND_B3_N | UI | Band 3, 1986: Aus allen Andenken ist ein einziges Wesen geworden, der Nachhall. Es sieht und hört nur durch uns. |  |
+| FUND_B4_T | UI | Diktatband 4 (1987) | Archiv |
+| FUND_B4_N | UI | Band 4, 1987: Morgenroth schließt das Haus und setzt sich ins Archiv. Er gibt nichts mehr, damit es hungrig bleibt. |  |
+| FUND_B5_T | UI | Diktatband 5 | Junas Zimmer, Plattenspieler |
+| FUND_B5_N | UI | Band 5: Morgenroth rief Juna an jenem Morgen wegen sieben Sätzen ins Studio. Einen Abschied von ihr hat er nie aufgenommen. |  |
+
+## Mappe 0417: Notizen
+
+Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfahren hat. Jede Notiz wird einmal kurz eingeblendet, sobald die genannte Zeile gesprochen wurde. Wer keine Untertitel mitliest, hat hier die Geschichte in fünfzehn Sätzen.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| MAPPE_01 | UI | Mappe 0417 | Überschrift |
+| MAPPE_02 | UI | Was ich weiß | Reiter 1 |
+| MAPPE_03 | UI | Fundstücke | Reiter 2 |
+| MAPPE_04 | UI | Noch nichts notiert. | leere Seite |
+| MAPPE_05 | UI | Notiert: {text} | Einblendung bei neuer Notiz |
+| MAPPE_06 | UI | Fundstück {n} von {max}: {titel} | Einblendung bei neuem Fundstück |
+| MAPPE_07 | UI | M: Mappe öffnen | Hinweis nach der ersten Notiz |
+| MAPPE_08 | UI | A / D: blättern · W / S: rollen · M: schließen | Fußzeile der Mappe |
+| MAPPE_09 | UI | E: weiter | Fußzeile eines Fundstücks |
+| MAPPE_10 | UI | Ansehen | Bedienhinweis an Blättern und Fotos |
+| MAPPE_11 | UI | Anhören | Bedienhinweis an Diktiergeräten |
+| MAPPE_12 | UI | {n} von {max} gefunden | Zähler auf dem Reiter Fundstücke |
+| NOTIZ_FILM | UI | Studio Morgenrot baut aus meiner Stimme und meinem Gesicht eine Kopie von mir: mein Andenken. | nach `A1_FILM_08` |
+| NOTIZ_KIPP | UI | Mein Andenken hat allein weitergelächelt. Dann ist es aus dem Spiegel gekommen. | nach `A2_BLI_02` |
+| NOTIZ_AUGEN | UI | Es sieht nur, was ich sehe. Augen zu: Es ist blind. Erst wieder öffnen, wenn Juna summt und „Jetzt“ sagt. | nach `A2_BLI_03` |
+| NOTIZ_NACHHALL | UI | Im Haus wohnt der Nachhall. Er besteht aus den Resten aller Gäste vor mir. | nach `A2_HIN_03` |
+| NOTIZ_ZAHL | UI | Die Prozentzahl zeigt, wie fertig meine Kopie ist. Alles, was ich gebe, erhöht sie. Bei 100 % verlässt die Kopie das Haus, und ich bleibe. | nach `A2_HIN_07` |
+| NOTIZ_SUMMEN | UI | Juna summt immer, bevor sie spricht. Was nicht summt, ist nicht Juna. | nach `A2_HIN_09` |
+| NOTIZ_BLINZELN | UI | Rohlinge bewegen sich nur, wenn ich nicht hinsehe, also auch beim Blinzeln. Summen lässt sie schlafen. | nach `A2_ROH_05` |
+| NOTIZ_LAMPE | UI | Brennt die rote Lampe AUFNAHME, lauscht es. Dann kein Laut. Flüstern geht. | nach `A2_SON_02` |
+| NOTIZ_JUNA | UI | Juna ist das erste Andenken, gebaut von ihrem Vater. Sie hilft mir, aber der Nachhall hält ihre Bänder. | nach `A2_KAB_05` |
+| NOTIZ_KABINE | UI | In den Stimmkabinen bin ich sicher. Dort kann ich ein Stück meines Bandes löschen: 15 Sekunden Augen zu und still. | nach `A2_KAB_06` |
+| NOTIZ_ROHLING | UI | Die Rohlinge waren Gäste. Wer bei 100 % ankommt, bleibt als Rohling im Haus. | nach `A2_KUE_08` |
+| NOTIZ_ABGLEICH | UI | Die Tür nach draußen vergleicht mich mit meiner Kopie. Bei 100 % öffnet sie, aber für die Kopie. | nach `A2_ZWI_07` |
+| NOTIZ_PLAN | UI | Der Plan des Hauses: Meine Kopie geht mit meiner Stimme und meinem Gesicht zu mir nach Hause. | nach `A3_TV_08` |
+| NOTIZ_STIMME | UI | Es hat meine sieben Sätze und ruft mich mit meiner eigenen Stimme. Nicht darauf hören. | nach `A3_LOC_06` |
+| NOTIZ_NAME | UI | Juna sagt meinen Namen nie. Wer ihn sagt, ist nicht Juna. | nach `A3_FAL_09` |
+| NOTIZ_BLIND | UI | Mit geschlossenen Augen kann ich an ihnen vorbeigehen. Juna summt mir den Weg. | nach `A3_BLG_09` |
+| NOTIZ_STROM | UI | Ohne Strom ist Juna stumm. Meine Kopie hilft mir nur, solange sie mich noch braucht. | nach `A3_STR_08` |
+| NOTIZ_KOPIE | UI | Meine Kopie spricht jetzt selbst. Sie glaubt, sie sei ich, und sie hat Angst. | nach `A3_HIN_04` |
+| NOTIZ_FALSCH | UI | Der Nachhall kann jetzt fast summen. Sein letzter Ton fällt ab. Junas letzter Ton bleibt oben. | nach `A4_TRE_05` |
+| NOTIZ_ARCHIV | UI | Dr. Morgenroth sitzt seit 1987 im Archiv, Augen zu, stumm. Er gibt nichts mehr. | nach `A4_ARC_07` |
+| NOTIZ_SAETZE | UI | Meine sieben Sätze sind die, die Morgenroth von Juna noch wollte. Auf dem Weg zu ihm ist sie gestorben. | nach `A4_JUN_03` |
+| NOTIZ_TUER | UI | An der Tür steht die Kopie neben mir. Ich muss der Tür etwas zeigen, das das Haus noch nie von mir bekommen hat. | nach `A4_JUN_06` |
+
+## Ziele der neuen Abschnitte (Zielanzeige oben links)
+
+Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text im Code (`src/story/phases`), die der neuen hier, damit die englische Fassung sie mit übersetzen kann.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| ZIEL_GANG | UI | Geh hinaus in den Sonnengang | |
+| ZIEL_FILM | UI | Stell dich vor den Fernseher im Wartezimmer |  |
+| ZIEL_FILM_2 | UI | Sieh dir den Begrüßungsfilm an |  |
+| ZIEL_KUE_1 | UI | Geh in die Teeküche |  |
+| ZIEL_KUE_2 | UI | Hör dir das Diktiergerät auf dem Tisch an |  |
+| ZIEL_KUE_3 | UI | Dreh dich um |  |
+| ZIEL_KUE_4 | UI | Geh rückwärts zur Tür. Sieh Margit an und blinzle nicht |  |
+| ZIEL_KUE_4H | UI | Sie bewegt sich nur, wenn du blinzelst oder wegsiehst. Summen lässt sie schlafen. | Hinweis nach längerem Feststecken |
+| ZIEL_KUE_5 | UI | Geh nach vorn zum Empfang |  |
+| ZIEL_ZWI_1 | UI | Die Tür will ein Lächeln. Gib es ihr, oder nicht |  |
+| ZIEL_ZWI_2 | UI | Die Tür will deinen Namen. Sag ihn, oder schweig |  |
+| ZIEL_TV_1 | UI | Im Wartezimmer läuft der Fernseher. Sieh nach |  |
+| ZIEL_TV_2 | UI | Geh in den Sonnengang |  |
+| ZIEL_BLG_0 | UI | Geh durch den Abgleichraum zurück in den Sonnengang |  |
+| ZIEL_BLG_1 | UI | Augen zu und durch den Gang gehen. Folge Junas Summen |  |
+| ZIEL_BLG_1H | UI | Mit offenen Augen steigt die Zahl. Augen zu, vorwärts gehen, auf das Summen zu. Juna sagt dir, wenn du abkommst. | Hinweis |
+| ZIEL_BLG_2 | UI | Geh ins Lichtstudio, die Tür ist links |  |
+| ZIEL_STR_1 | UI | Geh ins Lager zum Sicherungskasten an der hinteren Wand |  |
+| ZIEL_STR_1H | UI | Die Tür „Lager“ ist im Sonnengang, auf der Seite des Lichtstudios, weiter hinten. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen. | Hinweis |
+| ZIEL_STR_2 | UI | Schalte alle vier Sicherungen ein ({n} von 4) |  |
+| ZIEL_STR_3 | UI | Geh zurück in den Sonnengang |  |
+| ZIEL_REG_1 | UI | Augen zu und zum richtigen Summen gehen |  |
+| ZIEL_REG_1H | UI | Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl. | Hinweis |
+
+### Untertitel für Geräusche, Fassung 2
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| SUB_30 | UI | [Das Band leiert und bleibt stehen] |  |
+| SUB_31 | UI | [Das Licht fällt aus] |  |
+| SUB_32 | UI | [Summen von links] | Blindgang, Richtung des Summens für Gehörlose |
+| SUB_33 | UI | [Summen von rechts] |  |
+| SUB_34 | UI | [Summen von vorn] |  |
+| SUB_35 | UI | [Summen von hinten] |  |
+| SUB_36 | UI | [Summen, letzter Ton zu tief, von links] |  |
+| SUB_37 | UI | [Summen, letzter Ton zu tief, von rechts] |  |
+| SUB_38 | UI | [Summen, letzter Ton zu tief, von vorn] |  |
+| SUB_39 | UI | [Summen, letzter Ton zu tief, von hinten] |  |
+| SUB_40 | UI | [Ein Stuhl rückt] |  |
+| SUB_41 | UI | [Schritte, barfuß, ganz nah] |  |
+| SUB_42 | UI | [Der Fernseher springt an] |  |
+| SUB_43 | UI | [Sicherung rastet ein] |  |
 
 ## Systemzeilen: Schummeln, Aufstehen, Umgebung
 

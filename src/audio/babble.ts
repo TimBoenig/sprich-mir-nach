@@ -29,7 +29,7 @@ const VOWELS: [number, number][] = [[750, 1250], [450, 1900], [300, 2250], [480,
 
 export const BABBLE_BY_SPEAKER: Record<string, BabbleVoice | undefined> = {
   JUNA: 'juna', FALSCHE_JUNA: 'juna', HAUS: 'haus', NACHHALL: 'nachhall', MORGENROTH: 'morgenroth',
-  ANDENKEN: 'andenken', RADIO: 'radio', juna: 'juna', nachhall: 'nachhall',
+  ANDENKEN: 'andenken', RADIO: 'radio', FILM: 'radio', VORGAENGER: 'andenken', juna: 'juna', nachhall: 'nachhall',
 };
 
 /** Silben aus dem Text: Vokalgruppen zählen, Satzzeichen werden Pausen. */

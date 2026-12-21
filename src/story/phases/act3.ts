@@ -4,6 +4,8 @@ import { scene } from '../script';
 import { horror } from '../horror';
 import { eraseTape, safeRoom } from './act2';
 import { playTape } from './act1';
+import { hallFigures } from '../extras/scenes';
+import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 
 export const act3: PhaseDef[] = [
@@ -89,18 +91,19 @@ export const act3: PhaseDef[] = [
     s.next();
   }),
 
-  scene('act3.booth2', 'act3', { spawn: 'booth2', next: 'act3.light', checkpoint: true, decay: 0.74 }, async (s) => {
+  scene('act3.booth2', 'act3', { spawn: 'booth2', next: 'act3.blindwalk', checkpoint: true, decay: 0.74 }, async (s) => {
     safeRoom(s);
+    hallFigures(s, true);
     s.sign('A3_FAL_11');
     await s.say('A3_FAL_09');
     await s.say('A3_FAL_10');
     await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
-    await s.reach('zone.light', { fallbackWait: 4, goal: tr('Geh weiter ins Lichtstudio'), hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
+    await s.reach('zone.hall', { fallbackWait: 4, goal: T('ZIEL_BLG_0'), hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
     s.next();
   }),
 
   // A3.4 three false all-clears in the dark
-  scene('act3.light', 'act3', { spawn: 'light', next: 'act3.dontlook', decay: 0.8 }, async (s) => {
+  scene('act3.light', 'act3', { spawn: 'light', next: 'act3.blackout', decay: 0.8 }, async (s) => {
     const { ctx } = s;
     await s.say('A3_ENT_01');
     ctx.player.movementLocked = true;
