@@ -14,6 +14,7 @@ import type { StoryGoal } from '../story/script';
 import { DRY_KEY, WHERE, goText } from './places';
 import { hintFor, showWay, StuckMeter } from './logic';
 import { agendaFor } from './agenda';
+import { tr } from '../i18n/lang';
 
 const ACT_NUM: Record<string, number> = { boot: 0, act1: 1, act2: 2, act3: 3, act4: 4, ending: 5 };
 const ASK_SECONDS = 8;
@@ -101,7 +102,7 @@ export default defineModule({
       const W = host.clientWidth || window.innerWidth, H = host.clientHeight || window.innerHeight;
       const edge = behind || Math.abs(x) > 0.92 || y > 0.85 || y < -0.92;
       const m = wp.final ? Math.round(dist ?? 0) : null;
-      label.textContent = wp.final ? `${m} m` : 'hier entlang';
+      label.textContent = wp.final ? `${m} m` : tr('hier entlang');
       if (edge) {
         // An den Bildrand schieben, Pfeil zeigt hin.
         if (behind) {
@@ -142,11 +143,11 @@ function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[
   let text = g.text ?? '';
   let detail: string | undefined;
   if (g.kind === 'use') {
-    text = g.text ?? g.prompt ?? 'Benutzen';
+    text = g.text ?? g.prompt ?? tr('Benutzen');
     const where = g.target ? WHERE[g.target] : undefined;
-    detail = `${where ? `${cap(where)} · ` : ''}hinsehen und E drücken`;
+    detail = `${where ? `${cap(where)} · ` : ''}${tr('hinsehen und E drücken')}`;
   } else if (g.kind === 'go' && !g.text && g.target) text = goText(g.target);
-  if (g.target && g.kind !== 'do' && !showWay(g, t) && t.act >= 2) detail = `${detail ? `${detail} · ` : ''}Q zeigt den Weg`;
+  if (g.target && g.kind !== 'do' && !showWay(g, t) && t.act >= 2) detail = `${detail ? `${detail} · ` : ''}${tr('Q zeigt den Weg')}`;
   return {
     id: g.id,
     text,

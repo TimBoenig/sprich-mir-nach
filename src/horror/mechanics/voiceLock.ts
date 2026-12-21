@@ -13,6 +13,7 @@
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+import { tr } from '../../i18n/lang';
 
 export interface VoiceLockOptions {
   doorId: string;
@@ -45,9 +46,9 @@ export class VoiceLock implements Mechanic {
   start(ctx: MechanicContext, t: number) {
     this.t0 = t; this.lampT = t; this.quietSince = t;
     if (this.o.trap) {
-      ctx.emit({ type: 'line', id: 'lock.fakeJuna', text: 'Sag einfach deinen Namen, dann geht sie auf.', speaker: 'juna' });
+      ctx.emit({ type: 'line', id: 'lock.fakeJuna', text: tr('Sag einfach deinen Namen, dann geht sie auf.'), speaker: 'juna' });
     } else {
-      ctx.emit({ type: 'line', id: 'lock.ask', text: 'STIMMPROBE ERFORDERLICH', speaker: 'system' });
+      ctx.emit({ type: 'line', id: 'lock.ask', text: tr('STIMMPROBE ERFORDERLICH'), speaker: 'system' });
       if (this.o.waves) this.setLamp(true, ctx);
     }
   }

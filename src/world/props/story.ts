@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
+import { tr } from '../../i18n/lang';
 
 /** Requisiten mit Bedeutung für die Geschichte (docs/story.md, Abschnitt 11). */
 
@@ -36,7 +37,7 @@ registerProp('aufnahme', (b) => {
   // AUFNAHME-Lampe. Leuchtet sie, lauscht der Nachhall in diesem Raum. api.setOn(true) schaltet Schild und rotes Licht.
   put(b.group, rbox(0.46, 0.16, 0.07, b.m('metal'), 0.02), 0, 0, 0.035);
   const holder = put(b.group, part('schrift'), 0, 0, 0.072);
-  const txt = put(holder, label('AUFNAHME', { width: 0.4, aspect: 3.3, bg: '#3a2a26', fg: '#6b4a40' }));
+  const txt = put(holder, label(tr('AUFNAHME'), { width: 0.4, aspect: 3.3, bg: '#3a2a26', fg: '#6b4a40' }));
   let on = false;
   const lamp = b.ctx.addLamp({ position: b.group.localToWorld(new THREE.Vector3(0, -0.1, 0.35)), color: 'coral', range: b.p('range', 4.5), intensity: 0.9, immune: true });
   lamp.setOn?.(false);
@@ -108,7 +109,7 @@ registerProp('aquarium', (b) => {
   b.api('setFishVisible', ((on: boolean) => { fish.visible = on; }) as never);
   b.anchor('fisch', fish);
   b.collide(0.9, 0.42, 1.3);
-  useEvent(b, 'aquarium', b.p('prompt', 'Fisch ansehen'));
+  useEvent(b, 'aquarium', b.p('prompt', tr('Fisch ansehen')));
 });
 
 registerProp('radio', (b) => {
@@ -143,7 +144,7 @@ registerProp('drucker', (b) => {
 registerProp('kalender', (b) => {
   put(b.group, rbox(0.34, 0.46, 0.015, b.m({ color: 'paper' }), 0.006), 0, 0, 0.008);
   put(b.group, rbox(0.34, 0.1, 0.018, b.m({ color: 'orange' }), 0.006), 0, 0.18, 0.009);
-  const t = put(b.group, b.sign(b.p('text', 'November\n1979'), { width: 0.3, aspect: 1.2 }), 0, -0.05, 0.017);
+  const t = put(b.group, b.sign(b.p('text', tr('November\n1979')), { width: 0.3, aspect: 1.2 }), 0, -0.05, 0.017);
   b.api('setText', ((s: string) => t.userData.setText(s)) as never);
 });
 
@@ -221,13 +222,13 @@ registerProp('kartei', (b) => {
   const drawer = put(b.group, part('lade'), 0, 0.2, 0.02);
   put(drawer, rbox(0.36, 0.2, 0.46, b.m({ color: 'cream' }), 0.015));
   put(drawer, rbox(0.12, 0.03, 0.03, b.m({ color: 'sun' }), 0.01), 0, 0, 0.24);
-  const card = put(drawer, b.sign(b.p('text', 'Empfohlen von:\n0417'), { width: 0.26, aspect: 1.6 }), 0, 0.105, -0.02, -Math.PI / 2);
+  const card = put(drawer, b.sign(b.p('text', tr('Empfohlen von:\n0417')), { width: 0.26, aspect: 1.6 }), 0, 0.105, -0.02, -Math.PI / 2);
   let out = 0, target = 0;
   b.onUpdate((dt) => { out += (target - out) * Math.min(1, dt * 4); drawer.position.z = 0.02 + out * 0.3; });
   b.api('open', ((on = true) => { target = on ? 1 : 0; }) as never);
   b.api('setText', ((s: string) => card.userData.setText(s)) as never);
   b.anchor('karte', card);
-  useEvent(b, 'kartei', b.p('prompt', 'Kartei öffnen'));
+  useEvent(b, 'kartei', b.p('prompt', tr('Kartei öffnen')));
 });
 
 registerProp('gelaender', (b) => {

@@ -10,6 +10,7 @@
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+import { tr } from '../../i18n/lang';
 
 export interface SmileLockOptions { duration: number; eyesClosedLastS: number; graceS: number; distractions: boolean }
 const DEFAULTS: SmileLockOptions = { duration: 30, eyesClosedLastS: 5, graceS: 0.4, distractions: true };
@@ -31,7 +32,7 @@ export class SmileLock implements Mechanic {
   constructor(opts: Partial<SmileLockOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; }
 
   start(ctx: MechanicContext) {
-    ctx.emit({ type: 'line', id: 'smile.ask', text: 'Bitte lächeln.', speaker: 'system' });
+    ctx.emit({ type: 'line', id: 'smile.ask', text: tr('Bitte lächeln.'), speaker: 'system' });
     this.resetBeats();
   }
 
@@ -49,7 +50,7 @@ export class SmileLock implements Mechanic {
 
     const left = this.o.duration - this.held;
     if (left <= this.o.eyesClosedLastS) {
-      if (!this.eyesPhase) { this.eyesPhase = true; ctx.emit({ type: 'line', id: 'smile.eyes', text: 'Augen zu. Weiterlächeln.', speaker: 'system' }); this.openSince = s.t + 1.5; }
+      if (!this.eyesPhase) { this.eyesPhase = true; ctx.emit({ type: 'line', id: 'smile.eyes', text: tr('Augen zu. Weiterlächeln.'), speaker: 'system' }); this.openSince = s.t + 1.5; }
       if (!s.eyesClosed) { if (this.openSince < 0) this.openSince = s.t; } else this.openSince = -1;
       if (this.openSince >= 0 && s.t - this.openSince > 0.4) return this.restart(s, ctx, 'eyesOpen');
     }
@@ -69,7 +70,7 @@ export class SmileLock implements Mechanic {
     this.restarts++;
     this.held = 0; this.started = false; this.eyesPhase = false; this.openSince = -1;
     this.resetBeats();
-    ctx.emit({ type: 'line', id: 'smile.restart', text: 'LÄCHELN ABGEBROCHEN. NEUSTART.', speaker: 'system' });
+    ctx.emit({ type: 'line', id: 'smile.restart', text: tr('LÄCHELN ABGEBROCHEN. NEUSTART.'), speaker: 'system' });
     void s;
     return ctx.director.give(kind) ? 'failed' : 'running';
   }
@@ -84,7 +85,7 @@ export class SmileLock implements Mechanic {
         if (scream) c.emit({ type: 'voice_echo', clip: scream, pan: 0, distance: 0.5, transform: 'none' });
         else c.emit({ type: 'sound', cue: 'nachhall_laugh_close', distance: 0.5 });
       } },
-      { at: d * 0.7, fired: false, run: c => c.emit({ type: 'line', id: 'smile.notDetected', text: 'LÄCHELN NICHT ERKANNT', speaker: 'system' }) },
+      { at: d * 0.7, fired: false, run: c => c.emit({ type: 'line', id: 'smile.notDetected', text: tr('LÄCHELN NICHT ERKANNT'), speaker: 'system' }) },
     ];
   }
 }

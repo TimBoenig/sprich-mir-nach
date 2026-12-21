@@ -15,6 +15,7 @@
  */
 import * as THREE from 'three';
 import type { GameContext, PhaseDef, ActId } from '@core';
+import { tr } from '../i18n/lang';
 import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
 import { hum, type HumKind } from './hum';
 
@@ -275,7 +276,7 @@ export class Script {
   /** Accumulate `seconds` of voiced sound (speech or louder). "Nachsprechen" without speech recognition. */
   async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak'): Promise<boolean> {
     let acc = 0;
-    const g = goal === false ? 0 : this.goal(goal ?? 'Sprich laut ins Mikrofon', { kind: 'do', sense });
+    const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense });
     const stop = this.every((dt) => { if (accept(this.ctx.sensors.mic.voiceClass) || (this.ctx.sensors.mode === 'mock' && this.ctx.sensors.mic.speaking)) acc += dt; });
     try { return await this.until(() => acc >= seconds, timeout); } finally { stop(); this.clearGoal(g); }
   }

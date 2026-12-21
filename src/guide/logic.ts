@@ -3,6 +3,7 @@
  * wann ein Tipp kommt. Getestet in tests/guide.test.ts.
  */
 import type { StoryGoal } from '../story/script';
+import { tr } from '../i18n/lang';
 
 export interface GuideTiming {
   /** Akt 1 zeigt den Weg sofort (freundlicher Tag), danach erst, wenn man feststeckt. */
@@ -33,8 +34,8 @@ export function hintFor(goal: StoryGoal, t: GuideTiming): string | undefined {
   const limit = goal.hiddenWay ? HIDDEN_WAY_S : STUCK_HINT_S;
   if (t.stuck < limit && !(t.asked && goal.hint)) return undefined;
   if (goal.hint) return goal.hint;
-  if (goal.kind === 'go') return 'Folge der Markierung im Bild. Türen öffnest du mit E.';
-  if (goal.kind === 'use') return 'Geh nah heran und schau es direkt an, bis der Hinweis erscheint. Dann E drücken.';
+  if (goal.kind === 'go') return tr('Folge der Markierung im Bild. Türen öffnest du mit E.');
+  if (goal.kind === 'use') return tr('Geh nah heran und schau es direkt an, bis der Hinweis erscheint. Dann E drücken.');
   return undefined;
 }
 

@@ -402,8 +402,10 @@ const SPEAKERS: Record<string, { cls: string; name?: string; role: string }> = {
   '???': { cls: 'nachhall', role: 'spk.nachhall' },
   nachhall: { cls: 'nachhall', name: '???', role: 'spk.nachhall' },
   durchsage: { cls: 'haus', role: 'spk.haus' },
+  announcement: { cls: 'haus', role: 'spk.haus' },
   '0417': { cls: 'andenken', role: 'spk.andenken' },
   du: { cls: 'du', role: 'spk.du' },
+  you: { cls: 'du', role: 'spk.du' },
   'dr. morgenroth': { cls: 'morgenroth', role: 'spk.morgenroth' },
   radio: { cls: 'radio', role: 'spk.radio' },
 };

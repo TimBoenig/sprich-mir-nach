@@ -11,6 +11,7 @@ import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
 import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
 import { attachVoiceSources } from './voiceSource';
+import { tr } from '../../i18n/lang';
 
 /**
  * Die Welt im Spiel: hängt World (Räume, Türen, Requisiten) an Kern, Story und Horror.
@@ -443,7 +444,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'mirror.broken': mirror.on = false; world.setRoomVariant('abgleich_spiegel', 'leer', 'now'); style?.fx?.glitch(0.8, 0.35); break;
       case 'monitor.completeness': monitorsOn = true; showCompleteness(); break;
       case 'monitors.face': startFaceMonitors(); break;
-      case 'monitor.blankOnYourSeat': stopFaceMonitors(); for (let i = 1; i <= 6; i++) call(`schnitt_monitor_${i}`, 'setText', i === 6 ? 'DEIN PLATZ\nIST BESETZT' : '0417'); break;
+      case 'monitor.blankOnYourSeat': stopFaceMonitors(); for (let i = 1; i <= 6; i++) call(`schnitt_monitor_${i}`, 'setText', i === 6 ? tr('DEIN PLATZ\nIST BESETZT') : '0417'); break;
       case 'frame0417': world.changeProp('portrait_0417', { params: { nr: 417, face: 'leer' } }, 'now'); later(0.05, () => { if (sleepPhoto) call('portrait_0417', 'setTexture', sleepPhoto); }); break;
       case 'phone.ring': call('empfang_telefon', 'ring', true); break;
       case 'phone.pickup': call('empfang_telefon', 'ring', false); call('empfang_telefon', 'setHandset', false); break;

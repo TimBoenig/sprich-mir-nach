@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, put, rbox } from '../build/shapes';
 import { registerProp, type PropBuild } from './registry';
+import { tr } from '../../i18n/lang';
 
 /** Möbel und Dekoration für Studio Morgenrot (Einrichtung um 1979). Lokale Achsen: +Z vorne, Ursprung am Boden. */
 
@@ -218,7 +219,7 @@ registerProp('telefon', (b) => {
   b.api('ring', ((on: boolean) => { ringing = on; }) as never);
   b.api('setHandset', ((on: boolean) => { hs.visible = on; }) as never);
   b.anchor('speaker', hs);
-  simpleUse(b, 'telefon', b.p('prompt', 'Abheben'));
+  simpleUse(b, 'telefon', b.p('prompt', tr('Abheben')));
 });
 
 registerProp('kiste', (b) => {
@@ -236,7 +237,7 @@ registerProp('lichtschalter', (b) => {
   const show = () => { rocker.rotation.x = b.ctx.roomLightsOn(room) ? deg(-10) : deg(10); };
   show();
   b.onUpdate(show);
-  b.interact({ id: b.id, kind: 'lichtschalter', object: b.group, enabled: true, range: 1.8, prompt: () => (b.ctx.roomLightsOn(room) ? 'Licht aus' : 'Licht an'), use: () => b.ctx.setRoomLights(room, !b.ctx.roomLightsOn(room), 'player') });
+  b.interact({ id: b.id, kind: 'lichtschalter', object: b.group, enabled: true, range: 1.8, prompt: () => (b.ctx.roomLightsOn(room) ? tr('Licht aus') : tr('Licht an')), use: () => b.ctx.setRoomLights(room, !b.ctx.roomLightsOn(room), 'player') });
 });
 
 registerProp('kuechenzeile', (b) => {

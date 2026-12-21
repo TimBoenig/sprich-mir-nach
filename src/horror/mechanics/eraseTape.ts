@@ -5,6 +5,7 @@
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+import { tr } from '../../i18n/lang';
 
 export interface EraseTapeOptions { needS: number; silentRelDb: number }
 const DEFAULTS: EraseTapeOptions = { needS: 15, silentRelDb: 4 };
@@ -18,7 +19,7 @@ export class EraseTape implements Mechanic {
   constructor(opts: Partial<EraseTapeOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; }
 
   start(ctx: MechanicContext) {
-    ctx.emit({ type: 'line', id: 'erase.start', text: 'Augen zu. Ganz still. Ich lösche, solange du nichts gibst.', speaker: 'juna' });
+    ctx.emit({ type: 'line', id: 'erase.start', text: tr('Augen zu. Ganz still. Ich lösche, solange du nichts gibst.'), speaker: 'juna' });
   }
 
   update(s: Signals, ctx: MechanicContext): MechanicStatus {

@@ -9,6 +9,7 @@
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+import { tr } from '../../i18n/lang';
 
 export interface DontLookOptions {
   /** Auge offen für [min, max] s, dann zu für [min, max] s. */
@@ -41,7 +42,7 @@ export class DontLook implements Mechanic {
   start(ctx: MechanicContext, t: number) {
     this.t0 = t;
     this.next = t + 2; // erstes Öffnen nach 2 s, mit Vorwarnung
-    ctx.emit({ type: 'line', id: 'look.rule', text: 'Sieh nicht hin.', speaker: 'juna' });
+    ctx.emit({ type: 'line', id: 'look.rule', text: tr('Sieh nicht hin.'), speaker: 'juna' });
   }
 
   complete() { this.done = true; }
