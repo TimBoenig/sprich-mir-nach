@@ -315,6 +315,7 @@ export const extraPhases: PhaseDef[] = [
     s.cue('room.lights:rohlingslager', { on: false }); s.cue('room.lights:sonnengang', { on: false }); s.cue('lamp.off:all');
     await s.say('A3_STR_09', { wait: false });
     if (!stubWorld) {
+      s.cue('door.open:tuer_keller'); s.cue('door.unlock:tuer_heizung');
       const cellar = s.obj('zone.kellertreppe') ? 'zone.kellertreppe' : 'zone.heizungskeller';
       await s.task(T('ZIEL_STR_3'), () => horror(ctx).blinkRoom({ id: 'blanks.back', blanks: ['blanks.*'], goal: () => s.near(cellar) || s.near('zone.heizungskeller') }), { kind: 'go', target: cellar });
       s.check();
