@@ -1,5 +1,6 @@
 import { defineModule } from '@core';
 import { AudioService } from './service';
+import { Babble, BABBLE_BY_SPEAKER } from './babble';
 
 const STRIDE = { walk: 1.7, run: 2.3, crouch: 1.2 };
 
@@ -39,6 +40,18 @@ export default defineModule({
       if (type === ('story:cue' as never)) svc.cue(String(p.id ?? p.cue ?? ''));
       else if (type === ('story:hum' as never)) svc.play(`hum.${p.fake && p.kind === 'full' ? 'wrong' : (p.kind ?? 'full')}`);
     });
+
+    // Sprechstimmen: die Welt sagt, wo die Quelle ist; dort murmelt die Stimme des Sprechers.
+    let babble: Babble | null = null;
+    ctx.bus.on('voice:source', (v) => {
+      if (v.update) return;
+      const e = svc.engine;
+      const voice = BABBLE_BY_SPEAKER[v.speaker];
+      if (!e || !voice || !v.text) return;
+      babble ??= new Babble(e);
+      babble.speak(voice, v.text, v.seconds, v.at);
+    });
+    ctx.bus.on('phase:change', () => babble?.stop());
 
     ctx.bus.on('game:start', () => {
       nextStep = ctx.player.stepDistance;

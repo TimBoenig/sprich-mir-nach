@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import { registerProp, type PropBuild } from './registry';
+import { talkIndicator } from './talk';
 
 /** Requisiten mit Bedeutung für die Geschichte (docs/story.md, Abschnitt 11). */
 
@@ -112,12 +113,13 @@ registerProp('aquarium', (b) => {
 
 registerProp('radio', (b) => {
   put(b.group, rbox(0.4, 0.24, 0.14, b.m('wood'), 0.03), 0, 0.12, 0);
-  put(b.group, rbox(0.2, 0.16, 0.01, b.m({ color: 'cream' }), 0.005), -0.08, 0.12, 0.071);
+  const grille = put(b.group, rbox(0.2, 0.16, 0.01, b.m({ color: 'cream' }), 0.005), -0.08, 0.12, 0.071);
   put(b.group, rbox(0.12, 0.05, 0.01, b.m({ color: 'sun' }), 0.005), 0.11, 0.16, 0.071);
   for (const x of [0.08, 0.14]) put(b.group, cyl(0.018, 0.018, 0.02, b.m({ color: 'ink' }), 8), x, 0.08, 0.075, Math.PI / 2);
   put(b.group, cyl(0.004, 0.004, 0.3, b.m('metal'), 4), 0.16, 0.36, -0.04, 0, 0, deg(-15));
   const sp = new THREE.Object3D(); put(b.group, sp, -0.08, 0.12, 0.08);
   b.anchor('speaker', sp);
+  talkIndicator(b, { x: -0.08, y: 0.12, z: 0.072, radius: 0.085, cones: [grille], led: [0.19, 0.04, 0] });
   useEvent(b, 'radio', b.p('prompt', 'Radio'));
 });
 

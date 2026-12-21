@@ -1,0 +1,213 @@
+import * as THREE from 'three';
+import type { GameContext } from '@core/context';
+import type { GameEvents } from '@core/events';
+import type { World } from '../World';
+import type { ConnectionDef, PropDef, RoomDef, Side } from '../core/defs';
+import type { PropInstance } from '../props/registry';
+
+/**
+ * Macht sichtbar und hörbar, wer spricht.
+ * - Jeder Raum hat einen Lautsprecher. Fehlt im Level einer, hängt diese Datei zur Laufzeit einen
+ *   an eine freie Wand (nicht über Türen). Das Level selbst bleibt unverändert.
+ * - Bei jeder Story-Zeile ('story:line') leuchtet die Quelle: Juna aus dem nächsten Lautsprecher,
+ *   Durchsagen und der Nachhall aus allen Lautsprechern des Raums, das Radio aus dem Radio,
+ *   Dr. Morgenroth aus seinem Sessel oder vom Band, das Andenken aus der Figur selbst.
+ * - 'voice:source' sagt Ton und Untertiteln, wo die Quelle ist und in welcher Richtung vom Spieler.
+ * Die falsche Juna sieht genau aus wie Juna (Story-Regel): gleiche Quelle, gleiche Farbe.
+ */
+
+type Kind = GameEvents['voice:source']['kind'];
+type Dir = GameEvents['voice:source']['dir'];
+
+const SOUND_TYPES = new Set(['lautsprecher', 'radio']);
+
+/** Farbe des Leuchtrings je Sprecher. Rot (coral) gehört allein der AUFNAHME-Lampe. */
+const COLOR: Record<string, string> = {
+  JUNA: 'sun', FALSCHE_JUNA: 'sun', HAUS: 'cream', NACHHALL: 'sky', ANDENKEN: 'paper',
+  DU_CLIP: 'mint', MORGENROTH: 'orange', RADIO: 'sun',
+};
+/** Bei diesen Sprechern sprechen alle Lautsprecher im Raum zugleich. */
+const ALL = new Set(['HAUS', 'NACHHALL']);
+const FIGURES: Record<string, string[]> = { ANDENKEN: ['andenken', 'andenken_tuer'] };
+
+interface Active { line: string; speaker: string; text: string; seconds: number; props: PropInstance[]; at: THREE.Vector3 | null; kind: Kind; left: number; dir: Dir; tick: number }
+
+export interface VoiceSources { update(dt: number): void; dispose(): void }
+
+export function attachVoiceSources(ctx: GameContext, world: World, connections: readonly ConnectionDef[], camera: THREE.Camera): VoiceSources {
+  ensureSpeakers(world, connections);
+
+  let active: Active | null = null;
+  const tmp = new THREE.Vector3();
+
+  const soundProps = (roomId: string | null): PropInstance[] => {
+    const rt = roomId ? world.rooms.get(roomId) : undefined;
+    return rt ? [...rt.props.values()].filter((p) => SOUND_TYPES.has(p.def.type) && p.group.visible) : [];
+  };
+  const posOf = (p: PropInstance, out = new THREE.Vector3()): THREE.Vector3 => {
+    const a = p.anchors.speaker;
+    if (a) return a.getWorldPosition(out);
+    p.group.getWorldPosition(out); out.y += 1.5; return out;
+  };
+  const playerPos = (): THREE.Vector3 => camera.getWorldPosition(new THREE.Vector3());
+  const nearest = (list: PropInstance[]): PropInstance | null => {
+    const me = playerPos();
+    let best: PropInstance | null = null, bd = Infinity;
+    for (const p of list) { const d = posOf(p, tmp).distanceToSquared(me); if (d < bd) { bd = d; best = p; } }
+    return best;
+  };
+  const everySound = (): PropInstance[] => [...world.rooms.keys()].flatMap((r) => soundProps(r));
+
+  const dirTo = (at: THREE.Vector3 | null): Dir => {
+    if (!at) return null;
+    const me = playerPos();
+    const dx = at.x - me.x, dz = at.z - me.z;
+    if (Math.hypot(dx, dz) < 1.1) return 'here';
+    const f = new THREE.Vector3(); camera.getWorldDirection(f);
+    const ang = Math.atan2(f.x * dz - f.z * dx, f.x * dx + f.z * dz); // >0: rechts (Blick in -z, x nach rechts)
+    const deg = THREE.MathUtils.radToDeg(ang);
+    if (Math.abs(deg) < 40) return 'front';
+    if (Math.abs(deg) > 125) return 'behind';
+    return deg > 0 ? 'right' : 'left';
+  };
+
+  const stop = (): void => {
+    if (!active) return;
+    for (const p of active.props) p.api.setTalking?.(false as never);
+    active = null;
+  };
+
+  const emit = (a: Active, update: boolean): void => {
+    ctx.bus.emit('voice:source', {
+      line: a.line, speaker: a.speaker, text: a.text, seconds: a.seconds,
+      at: a.at ? { x: a.at.x, y: a.at.y, z: a.at.z } : null, kind: a.kind, dir: a.dir, update,
+    });
+  };
+
+  const onLine = (e: { id: string; speaker: string; text: string; seconds: number }): void => {
+    if (e.speaker === 'UI' || e.speaker === 'SCHILD') return;
+    stop();
+    const room = world.currentRoom;
+    let props: PropInstance[] = [];
+    let at: THREE.Vector3 | null = null;
+    let kind: Kind = 'speaker';
+
+    const figure = (FIGURES[e.speaker] ?? []).map((id) => world.prop(id)).find((p) => p && p.group.visible && p.roomId === room);
+    const isBand = e.speaker === 'MORGENROTH' && e.id.startsWith('BAND');
+    const chair = e.speaker === 'MORGENROTH' && !isBand ? world.prop('morgenroth_sessel') : undefined;
+    if (figure) {
+      kind = 'figure'; at = figure.group.getWorldPosition(new THREE.Vector3()); at.y += 1.55;
+    } else if (chair && chair.roomId === room) {
+      kind = 'figure'; at = chair.group.getWorldPosition(new THREE.Vector3()); at.y += 1.2;
+    } else {
+      let here = soundProps(room);
+      if (e.speaker === 'RADIO') {
+        const radio = world.prop('radio');
+        here = radio ? [radio] : here; kind = 'radio';
+      } else if (e.speaker !== 'RADIO') {
+        // Lautsprecher sprechen; das Radio im Wartezimmer nur, wenn sonst keiner da ist.
+        const walls = here.filter((p) => p.def.type === 'lautsprecher');
+        if (walls.length) here = walls;
+      }
+      if (!here.length) { const n = nearest(everySound()); here = n ? [n] : []; }
+      if (ALL.has(e.speaker) && here.length > 1) { props = here; kind = 'all'; }
+      else { const n = nearest(here); props = n ? [n] : []; }
+      if (isBand) kind = 'tape';
+      const n = nearest(props);
+      at = n ? posOf(n, new THREE.Vector3()) : null;
+      if (!at) kind = 'none';
+    }
+    const color = COLOR[e.speaker] ?? 'sun';
+    for (const p of props) p.api.setTalking?.(true as never, color as never);
+    active = { line: e.id, speaker: e.speaker, text: e.text, seconds: e.seconds, props, at, kind, left: e.seconds + 0.4, dir: dirTo(at), tick: 0 };
+    emit(active, false);
+  };
+
+  const offs = [
+    ctx.bus.on('story:line' as never, onLine as never),
+    ctx.bus.on('phase:change', () => stop()),
+    ctx.bus.on('player:respawn', () => stop()),
+  ];
+
+  return {
+    update(dt) {
+      if (!active) return;
+      active.left -= dt;
+      if (active.left <= 0) { stop(); return; }
+      active.tick -= dt;
+      if (active.tick > 0) return;
+      active.tick = 0.2;
+      const d = dirTo(active.at);
+      if (d !== active.dir) { active.dir = d; emit(active, true); }
+    },
+    dispose() { stop(); for (const off of offs) off(); },
+  };
+}
+
+// ---------------------------------------------------------------- Lautsprecher für Räume ohne
+
+const OFF = 0.13;
+
+/** Mitte und Breite jeder Öffnung eines Raums, als Punkt auf seiner Wand (Weltkoordinaten). */
+function openingsOf(world: World, room: RoomDef, connections: readonly ConnectionDef[]): { x: number; z: number; half: number }[] {
+  const out: { x: number; z: number; half: number }[] = [];
+  for (const c of connections) {
+    if (c.a !== room.id && c.b !== room.id) continue;
+    const other = world.rooms.get(c.a === room.id ? c.b : c.a)?.def;
+    if (!other) continue;
+    const half = (c.width ?? 1.2) / 2;
+    const eps = 0.35; // Wände haben Dicke: Räume liegen bis zu ~0,2 m auseinander
+    const horiz = Math.abs(room.z - (other.z + other.d)) < eps ? room.z : Math.abs(room.z + room.d - other.z) < eps ? room.z + room.d : null;
+    const vert = Math.abs(room.x - (other.x + other.w)) < eps ? room.x : Math.abs(room.x + room.w - other.x) < eps ? room.x + room.w : null;
+    if (horiz !== null) {
+      const lo = Math.max(room.x, other.x), hi = Math.min(room.x + room.w, other.x + other.w);
+      out.push({ x: c.at ?? (lo + hi) / 2, z: horiz, half });
+    } else if (vert !== null) {
+      const lo = Math.max(room.z, other.z), hi = Math.min(room.z + room.d, other.z + other.d);
+      out.push({ x: vert, z: c.at ?? (lo + hi) / 2, half });
+    }
+  }
+  return out;
+}
+
+function ensureSpeakers(world: World, connections: readonly ConnectionDef[]): void {
+  for (const rt of world.rooms.values()) {
+    const has = [...rt.props.values()].some((p) => SOUND_TYPES.has(p.def.type)) || rt.extraProps.some((p: PropDef) => SOUND_TYPES.has(p.type));
+    if (has) continue;
+    const id = `auto_lautsprecher_${rt.id}`;
+    if (world.prop(id)) continue;
+    const def = placeSpeaker(world, rt.def, connections, [...rt.props.values()]);
+    if (def) world.spawnProp(rt.id, { ...def, id });
+  }
+}
+
+function placeSpeaker(world: World, r: RoomDef, connections: readonly ConnectionDef[], props: PropInstance[]): PropDef | null {
+  const h = r.h ?? 2.6;
+  const size = h < 2.7 ? 0.55 : 0.7;
+  const y = Math.max(1.6, Math.min(h, 3.4) - 0.36 * size - 0.18 - 0.23 * size);
+  const holes = openingsOf(world, r, connections);
+  const walls = r.walls as Partial<Record<Side, { hidden?: boolean }>> | undefined;
+  const fr = [0.5, 0.25, 0.75, 0.35, 0.65, 0.15, 0.85, 0.08, 0.92];
+  const sides: Side[] = ['n', 's', 'e', 'w'];
+  const busy = props.map((p) => p.group.getWorldPosition(new THREE.Vector3()));
+  // Zuerst gleich neben einer Tür (wie eine Sprechanlage), dann irgendwo frei an der Wand.
+  const tries: { side: Side; at: number }[] = [];
+  for (const o of holes) {
+    const side: Side | null = Math.abs(o.z - r.z) < 0.4 ? 'n' : Math.abs(o.z - r.z - r.d) < 0.4 ? 's' : Math.abs(o.x - r.x) < 0.4 ? 'w' : Math.abs(o.x - r.x - r.w) < 0.4 ? 'e' : null;
+    if (!side) continue;
+    const along = side === 'n' || side === 's' ? o.x - r.x : o.z - r.z;
+    tries.push({ side, at: along + o.half + 0.6 }, { side, at: along - o.half - 0.6 });
+  }
+  for (const side of sides) { const len = side === 'n' || side === 's' ? r.w : r.d; for (const f of fr) tries.push({ side, at: len * f }); }
+  for (const { side, at } of tries) {
+    if (walls?.[side]?.hidden) continue;
+    const len = side === 'n' || side === 's' ? r.w : r.d;
+    if (len < 1.2 || at < 0.35 || at > len - 0.35) continue;
+    const local = side === 'n' ? { x: at, z: OFF, rot: 0 } : side === 's' ? { x: at, z: r.d - OFF, rot: 180 } : side === 'w' ? { x: OFF, z: at, rot: 90 } : { x: r.w - OFF, z: at, rot: -90 };
+    const wx = r.x + local.x, wz = r.z + local.z;
+    if (holes.some((o) => Math.hypot(o.x - wx, o.z - wz) < o.half + 0.55)) continue;
+    if (busy.some((b) => Math.hypot(b.x - wx, b.z - wz) < 0.6 && b.y > (r.y ?? 0) + 1.2)) continue;
+    return { type: 'lautsprecher', x: local.x, z: local.z, y, rot: local.rot, params: { size } } as PropDef;
+  }
+  return null;
+}

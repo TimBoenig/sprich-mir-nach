@@ -10,6 +10,7 @@ import '../props';
 import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
 import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
+import { attachVoiceSources } from './voiceSource';
 
 /**
  * Die Welt im Spiel: hängt World (Räume, Türen, Requisiten) an Kern, Story und Horror.
@@ -609,11 +610,14 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     }),
   ];
   onRoom(studioMorgenrot.spawn.room);
+  // Wer spricht: leuchtende Lautsprecher und Richtung für Ton und Untertitel (voiceSource.ts)
+  const voices = attachVoiceSources(ctx, world, studioMorgenrot.connections, camera);
 
   // ---------------------------------------------------------------- Bild für Bild
   let holding: Interactable | null = null;
   let vuTimer = 0;
   const update = (dt: number): void => {
+    voices.update(dt);
     for (let i = timers.length - 1; i >= 0; i--) if ((timers[i].t -= dt) <= 0) { const t = timers.splice(i, 1)[0]; t.fn(); }
 
     world.setEyesClosed(ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
@@ -657,6 +661,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   };
 
   const dispose = (): void => {
+    voices.dispose();
     offWorld();
     for (const off of offBus) off();
     for (const off of offs.values()) off();

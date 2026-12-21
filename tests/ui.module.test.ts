@@ -100,7 +100,9 @@ describe('Menü-Verträge des Kerns', () => {
     const { ui } = fakeCtx();
     ui.subtitle('Bitte lächeln.', { speaker: 'Juna' });
     ui.showPrompt('Tür öffnen');
-    expect(document.body.textContent).toContain('Juna: Bitte lächeln.');
+    expect(document.querySelector('.caption .cap-name')?.textContent).toBe('Juna');
+    expect(document.querySelector('.caption .cap-text')?.textContent).toBe('Bitte lächeln.');
+    expect(document.querySelector('.caption')?.classList.contains('spk-juna')).toBe(true);
     expect(document.body.textContent).toContain('[E] Tür öffnen');
   });
 });
