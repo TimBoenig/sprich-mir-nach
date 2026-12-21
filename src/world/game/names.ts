@@ -235,8 +235,8 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.fakejuna' },
   { phase: 'act3.booth2', unlock: ['tuer_kabine_2'] },
   // Der Weg nach vorn ist zu: durch die Maske auf die Bühne, dann durchs Foyer hinaus.
-  { phase: 'act3.show', unlock: ['tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_lager'], variants: { foyer: 'nachhall' } },
-  { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal'], variants: { foyer: 'nachhall' } },
+  { phase: 'act3.show', unlock: ['tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
+  { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
   { phase: 'act3.light' },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
   { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },

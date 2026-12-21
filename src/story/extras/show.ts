@@ -141,6 +141,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'booth2', next
   } finally { ctx.player.movementLocked = false; }
   await s.say('A3_SHW_12');
   hallFigures(s, false);
+  s.cue('door.open:reception'); // war zu, damit der Weg über die Bühne führt
   await s.reach('zone.hall.end', { fallbackWait: 1, goal: T('ZIEL_SHW_5') });
   s.next();
 });
