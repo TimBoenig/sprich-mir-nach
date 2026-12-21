@@ -108,6 +108,13 @@ function createWindow() {
     if (input.key === 'F11') { setDisplay({ fullscreen: !win.isFullScreen() }); e.preventDefault(); }
     if (input.key === 'F12' && DEV_URL) win.webContents.toggleDevTools();
   });
+  // Stürzt die Spielseite ab, bliebe das Fenster leer: neu laden, das Spiel bietet dann „Weiterspielen“ an (src/core/crash.ts).
+  let lastReload = 0;
+  win.webContents.on('render-process-gone', (_e, details) => {
+    if (details.reason === 'clean-exit' || Date.now() - lastReload < 10000) return;
+    lastReload = Date.now();
+    win.webContents.reload();
+  });
   const debug = process.argv.includes('--debug');
   const query = debug ? '?debug=1' : '';
   void win.loadURL(DEV_URL ? DEV_URL + query : 'app://game/index.html' + query);

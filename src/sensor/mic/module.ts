@@ -24,6 +24,16 @@ export class LiveMic implements CoreMicSource {
   }
 
   async start(): Promise<boolean> {
+    await this.switching;
+    return this.open();
+  }
+  private async open(): Promise<boolean> {
+    if (this.started) {
+      // Titel → Weiterspielen ruft start() erneut: Ein zweiter Mikro-Strom würde neben dem ersten weiterlaufen.
+      if (this.web.alive) return true;
+      this.sys.stop();
+      this.started = false;
+    }
     this.state.status = 'requesting';
     this.sys.recorder.setConsent(true); // Opt-in ist beim Aufruf von start() bereits erfolgt (boot.ts)
     try { await this.sys.start(); this.started = true; this.state.status = 'live'; return true; }
@@ -42,7 +52,7 @@ export class LiveMic implements CoreMicSource {
       if (!this.started) return;
       this.sys.stop();
       this.started = false;
-      await this.start();
+      await this.open();
     });
     return this.switching;
   }
@@ -143,6 +153,13 @@ export default defineModule({
       live, signals: () => live.sys.signals,
       pickClip: (f) => live.sys.recorder.pick(f),
     });
+    // Regler „Mikrofon-Empfindlichkeit“ (0..1, Mitte = unverändert): bis zu 8 dB leiser oder lauter.
+    const sensitivity = () => {
+      const v = (ctx.save.data.modules.ui as { micSensitivity?: number } | undefined)?.micSensitivity;
+      live.sys.analyzer.setSensitivity(typeof v === 'number' ? (v - 0.5) * 16 : 0);
+    };
+    sensitivity();
+    ctx.bus.on('settings:change', sensitivity);
     live.sys.on('spike', (e) => ctx.bus.emit('mic:spike', { relDb: e.relDb }));
     live.sys.on('shout', (e) => ctx.bus.emit('mic:shout', { relDb: e.relDb }));
     live.sys.on('vocal-start', (e) => ctx.bus.emit('mic:vocal', { active: true, cls: e.cls }));

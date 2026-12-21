@@ -7,6 +7,7 @@ import { btn, el } from './dom';
 import { setLang, t, formatTime } from './i18n';
 import { applyStreamRules, loadSettings, saveSettings } from './settings';
 import { cardToBlob, drawFailCard } from './failcard';
+import { noticeSeconds, pageSeconds, paginate, readSeconds, PAGE_CHARS } from './captions';
 
 export * from './types';
 export { t, setLang, formatTime } from './i18n';
@@ -36,6 +37,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   let failAttempt = 1;
   let corruptStrength = 0;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Bis dahin wird ein längerer Hinweis gelesen: kurze Schadensmeldungen verdrängen ihn nicht. */
+  let toastReadUntil = 0;
   const timers = new Set<ReturnType<typeof setTimeout>>();
   const later = (fn: () => void, ms: number) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
 
@@ -89,6 +92,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     root.classList.toggle('stream', settings.streamSafe);
     root.classList.toggle('reduce-flashes', settings.reduceFlashes);
     root.classList.toggle('subtitles', settings.subtitles);
+    for (const z of ['m', 'l', 'xl']) root.classList.toggle(`sub-${z}`, settings.subtitleSize === z);
+    root.style.setProperty('--sub-bg', String(settings.streamSafe ? 1 : settings.subtitleBackdrop));
     overlay.classList.toggle('on', settings.showStreamOverlay && hudOn);
   }
 
@@ -196,8 +201,13 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     s.addEventListener('change', () => on(s.value));
     return el('div', 'row', el('label', '', label), s);
   }
+  /** Probezeile unter den Untertitel-Reglern: zeigt Größe und Hintergrund sofort. */
+  function captionPreview(): HTMLElement {
+    const box = el('div', 'caption on spk spk-juna preview', el('div', 'cap-head', el('span', 'cap-name', 'Juna')), el('div', 'cap-text', t('set.subPreview')));
+    return el('div', 'cap-stage', box);
+  }
   const extra = cb.extraTabs ?? [];
-  const TABS: string[] = ['general', ...extra.map((x) => x.id), 'sound', 'sensors', 'comfort', 'stream'];
+  const TABS: string[] = ['general', ...extra.map((x) => x.id), 'sound', 'subs', 'sensors', 'comfort', 'stream'];
   let tab = 'general';
   const widgets: Widgets = { slider, check, select: select$, redraw: (keep, note) => { renderSettings(keep); if (note) flash(note, 'dmg'); } };
   function renderSettings(keep?: string): void {
@@ -214,18 +224,25 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const body = el('div', 'tabbody');
     const again = (label: string) => renderSettings(label);
     const own = extra.find((x) => x.id === tab);
-    if (own) body.append(...own.build(widgets));
+    const graphicsRow = () => select$(t('set.graphics'), settings.graphics, (['auto', 'low', 'medium', 'high'] as const).map((q) => [q, t(`set.graphics.${q}`)]), (v) => commit({ graphics: v as Settings['graphics'] }));
+    if (own) body.append(...(own.id === 'display' ? [graphicsRow()] : []), ...own.build(widgets));
     else if (tab === 'general') {
       body.append(select$(t('set.language'), settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { commit({ lang: v as Settings['lang'] }); renderAll(); show('settings'); }));
       body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
+      if (!extra.some((x) => x.id === 'display')) body.append(graphicsRow());
     } else if (tab === 'sound') {
       body.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
       body.append(...slider(t('set.voiceVol'), settings.voiceVolume, 0, 1, 0.05, (v) => commit({ voiceVolume: v })));
       body.append(...slider(t('set.musicVol'), settings.musicVolume, 0, 1, 0.05, (v) => commit({ musicVolume: v })));
       body.append(...slider(t('set.sfxVol'), settings.sfxVolume, 0, 1, 0.05, (v) => commit({ sfxVolume: v })));
       body.append(...check(t('set.voiceover'), settings.voiceover, (v) => commit({ voiceover: v }), t('set.voiceover.hint')));
+    } else if (tab === 'subs') {
       body.append(...check(t('set.dialogSubs'), settings.dialogSubtitles, (v) => commit({ dialogSubtitles: v })));
       body.append(...check(t('set.subtitles'), settings.subtitles, (v) => commit({ subtitles: v })));
+      body.append(select$(t('set.subSize'), settings.subtitleSize, [['m', t('set.subSize.m')], ['l', t('set.subSize.l')], ['xl', t('set.subSize.xl')]], (v) => commit({ subtitleSize: v as Settings['subtitleSize'] })));
+      body.append(select$(t('set.subPace'), String(settings.subtitlePace), [['1', t('set.subPace.1')], ['1.35', t('set.subPace.2')], ['1.8', t('set.subPace.3')]], (v) => commit({ subtitlePace: Number(v) })), el('p', 'hint', t('set.subPace.hint')));
+      body.append(...slider(t('set.subBg'), settings.subtitleBackdrop, 0.4, 1, 0.05, (v) => commit({ subtitleBackdrop: v })));
+      body.append(captionPreview());
     } else if (tab === 'sensors') {
       body.append(select$(t('set.sensorMode'), settings.sensorMode, [['live', t('set.sensor.live')], ['simulated', t('set.sensor.simulated')]], (v) => { commit({ sensorMode: v as Settings['sensorMode'] }); again(t('set.sensorMode')); }));
       if (cb.sensorRows) body.append(...cb.sensorRows(widgets));
@@ -356,11 +373,15 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
         el('div', '', `${t('hud.eyes')}: ${s.sensors.eyesClosed ? t('hud.eyesClosed') : t('hud.eyesOpen')}`), el('div', '', `${t('hud.complete')}: ${pct} %`));
     }
   }
-  function flash(text: string, cls = ''): void {
+  function flash(text: string, cls = '', minor = false): void {
+    const now = performance.now();
+    if (minor && now < toastReadUntil) return;
+    const secs = noticeSeconds(text) * settings.subtitlePace;
+    toastReadUntil = minor || secs <= 2.5 ? 0 : now + secs * 1000;
     toast.textContent = text;
     toast.className = `toast on ${cls}`.trim();
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('on'), 1800);
+    toastTimer = setTimeout(() => toast.classList.remove('on'), secs * 1000);
   }
   function oneShotClass(cls: string, ms: number): void {
     root.classList.remove(cls);
@@ -446,16 +467,28 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     subtitle(text, opts = {}) {
       // Namensschild (wer), Rolle, Quelle und Richtung (woher), darunter der Text.
       const who = speakerInfo(opts.speaker);
+      if (capTimer) clearTimeout(capTimer);
+      if (!text) { caption.classList.remove('on'); capSrc.dataset.line = ''; return; }
       caption.className = `caption on ${who ? `spk spk-${who.cls}` : 'sound'}`;
-      capText.textContent = text;
+      // Lange Zeilen in Häppchen von höchstens zwei Zeilen, im Tempo der Stimme.
+      const pages = paginate(text, PAGE_CHARS[settings.subtitleSize]);
+      const total = Math.max(opts.duration ?? 4, readSeconds(text)) * (who ? settings.subtitlePace : 1);
+      const spoken = opts.duration ?? total;
+      const times = pageSeconds(pages, spoken, total);
+      const showPage = (i: number): void => {
+        capText.textContent = pages[i];
+        capTimer = setTimeout(() => {
+          if (i + 1 < pages.length) { showPage(i + 1); return; }
+          caption.classList.remove('on'); capSrc.dataset.line = '';
+        }, times[i] * 1000);
+      };
       capName.textContent = who?.name ?? '';
       capRole.textContent = who?.role ?? '';
       capHead.hidden = !who;
       // Die Welt meldet die Quelle kurz vor dem Untertitel (voice:source).
       if (!who || !capSrc.dataset.fresh || performance.now() - Number(capSrc.dataset.fresh) > 250) { capSrc.textContent = ''; capSrc.dataset.line = ''; }
       capSrc.dataset.fresh = '';
-      if (capTimer) clearTimeout(capTimer);
-      capTimer = setTimeout(() => { caption.classList.remove('on'); capSrc.dataset.line = ''; }, (opts.duration ?? 4) * 1000);
+      showPage(0);
     },
     voiceSource(v) {
       if (v.update && capSrc.dataset.line !== v.line) return;
@@ -476,10 +509,10 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       const k = Math.min(1, Math.max(0, intensity)) * settings.dreadScale;
       if (k <= 0) return;
       switch (kind) {
-        case 'flicker': oneShotClass('dmg-flicker', 1200); flash(t('dmg.flicker'), 'dmg'); break;
+        case 'flicker': oneShotClass('dmg-flicker', 1200); flash(t('dmg.flicker'), 'dmg', true); break;
         case 'distort': root.classList.add('dmg-distort'); break;
         case 'blackout': oneShotClass('dmg-blackout', settings.reduceFlashes ? 2000 : 900); break;
-        case 'completenessUp': flash(t('dmg.up', { n: Math.max(1, Math.round(k * 10)) }), 'dmg'); break;
+        case 'completenessUp': flash(t('dmg.up', { n: Math.max(1, Math.round(k * 10)) }), 'dmg', true); break;
         case 'taskCorrupt': corruptStrength = Math.max(corruptStrength, k); if (lastHud) renderHud(lastHud); break;
         case 'tapeTear': {
           // Waagerechter Riss wie bei kaputtem Magnetband, wächst mit der Stärke.
@@ -526,6 +559,9 @@ const SPEAKERS: Record<string, { cls: string; name?: string; role: string }> = {
   you: { cls: 'du', role: 'spk.du' },
   'dr. morgenroth': { cls: 'morgenroth', role: 'spk.morgenroth' },
   radio: { cls: 'radio', role: 'spk.radio' },
+  'margit (0416)': { cls: 'margit', role: 'spk.margit' },
+  'du bist dran': { cls: 'turn', role: 'spk.turn' },
+  'your turn': { cls: 'turn', role: 'spk.turn' },
 };
 
 function speakerInfo(label?: string): { cls: string; name: string; role: string } | null {

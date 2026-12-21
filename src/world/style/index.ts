@@ -150,6 +150,12 @@ export class Style {
     this.opts.reduceFlashing = on;
   }
 
+  /** Grafikstufe im laufenden Spiel wechseln. Übersetzt die Shader einmal neu (kurzer Ruckler). */
+  setQuality(quality: Quality): void {
+    this.lights.setQuality(quality);
+    this.post.setQuality(quality);
+  }
+
   /** Einmal pro Bild, vor `render()`. */
   update(dt: number): void {
     this.time += dt;

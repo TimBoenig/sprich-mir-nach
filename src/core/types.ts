@@ -3,6 +3,7 @@
  * Change only in the core thread; other threads extend via declaration merging
  * (GameEvents in events.ts, Services below) instead of editing this file.
  */
+import type { QualitySetting } from './quality';
 import type * as THREE from 'three';
 
 // ---------------------------------------------------------------- acts & flags
@@ -167,6 +168,12 @@ export interface Settings {
   voiceover: boolean;
   /** Gesprochene Zeilen zusätzlich als Untertitel zeigen. */
   dialogSubtitles: boolean;
+  /** Schriftgröße der Untertitel. */
+  subtitleSize: 'm' | 'l' | 'xl';
+  /** Deckkraft des Untertitel-Hintergrunds (0.4..1). */
+  subtitleBackdrop: number;
+  /** Lesezeit: 1 = normal, größer = Untertitel stehen länger und die Story wartet länger. */
+  subtitlePace: number;
   /** Streamer mode: hides the webcam image in-game, softer flashes, overlay hooks. */
   streamerMode: boolean;
   /** Reduce strobe/flash intensity. */
@@ -180,6 +187,10 @@ export interface Settings {
   softShocks: boolean;
   /** Hide the player's recorded name in streams. */
   hideName: boolean;
+  /** Grafikstufe (core/quality.ts). */
+  graphics: QualitySetting;
+  /** Was die Automatik auf diesem Rechner gefunden hat. */
+  graphicsAuto: 'low' | 'medium';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -202,7 +213,7 @@ export const DEFAULT_SETTINGS: Settings = {
   micId: '',
   subtitles: true,
   voiceover: true,
-  dialogSubtitles: true,
+  dialogSubtitles: true, subtitleSize: 'l', subtitleBackdrop: 0.88, subtitlePace: 1,
   streamerMode: false,
   reduceFlashes: false,
   debug: false,
@@ -210,6 +221,8 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: 'donation',
   softShocks: false,
   hideName: false,
+  graphics: 'auto',
+  graphicsAuto: 'medium',
 };
 
 // ---------------------------------------------------------------- services

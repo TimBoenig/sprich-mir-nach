@@ -90,7 +90,7 @@ export class GamepadDriver {
       if (key) { this.key('keydown', key); this.key('keyup', key); }
       return;
     }
-    const scr = document.querySelector<HTMLElement>('.screen.on');
+    const scr = document.querySelector<HTMLElement>('[data-crash]') ?? document.querySelector<HTMLElement>('.screen.on');
     if (i === PAD.A) {
       const el = document.activeElement as HTMLElement | null;
       if (scr && el && scr.contains(el) && el.matches('button, input[type=checkbox]')) { el.click(); return; }

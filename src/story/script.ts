@@ -59,12 +59,17 @@ export interface StoryGoal {
   hint?: string;
   /** Show the way marker only after the player was stuck (puzzles where the way is the riddle). */
   hiddenWay?: boolean;
+  /** Enter skips the task (friendly recording day only). The coach offers it once the player struggles. */
+  skip?: boolean;
   /** Interaction prompt (kind 'use'). */
   prompt?: string;
 }
 
 let goalSeq = 0;
 let goalNow = 0;
+/** Current goal may be skipped with Enter / when it was set (game time). */
+let goalSkip = false;
+let goalAt = 0;
 
 export interface SceneOpts { spawn?: string; next?: string; checkpoint?: boolean; decay?: number }
 
@@ -118,6 +123,8 @@ export class Script {
     else if (l.speaker === 'FALSCHE_JUNA' && /summt/.test(l.direction ?? '')) await this.hum('wrong', true);
     const text = fill(l.text, { prozent: Math.round(this.ctx.completeness.value), ...o.vars });
     const secs = speakSeconds(l);
+    // „Lesezeit“ (settings): extra time to finish reading before the story moves on.
+    const slow = Math.max(0, (this.ctx.settings.subtitlePace ?? 1) - 1) * secs;
     this.ctx.bus.emit('story:line', { id, speaker: l.speaker, text, seconds: secs });
     // Spricht die Figur mit echter Stimme (Aufnahme oder System-Stimme), richtet sich alles nach ihrer Länge.
     const audio = this.ctx.services.get('audio');
@@ -130,8 +137,8 @@ export class Script {
       if (voiced) {
         await this.wait(0.3);
         await this.until(() => audio.voiceBusy?.() !== true, voiceSecs * 2.5 + 6);
-        await this.wait(o.extraWait ?? 0.35);
-      } else await this.wait(secs + (o.extraWait ?? 0.35));
+        await this.wait((o.extraWait ?? 0.35) + slow * 0.6);
+      } else await this.wait(secs + slow + (o.extraWait ?? 0.35));
     }
   }
 
@@ -194,6 +201,8 @@ export class Script {
     if (text === null && !o.target) { this.clearGoal(); return 0; }
     const id = ++goalSeq;
     goalNow = id;
+    goalSkip = o.skip === true;
+    goalAt = this.ctx.time.now;
     this.ctx.bus.emit('story:goal', { id, ...(text !== null ? { text } : {}), ...o });
     return id;
   }
@@ -203,6 +212,7 @@ export class Script {
     if (!goalNow || (id !== undefined && id !== goalNow)) return;
     const cur = goalNow;
     goalNow = 0;
+    goalSkip = false;
     this.ctx.bus.emit('story:goal', { id: cur, clear: true });
   }
 
@@ -286,26 +296,54 @@ export class Script {
   }
 
   // ------------------------------------------------------------------ player input via sensors
+  /** Player pressed Enter on a goal that may be skipped (`skip: true`). */
+  skipped(): boolean { return goalSkip && this.ctx.input.wasKeyPressed('Enter'); }
+
+  /** Seconds since the current goal was set. */
+  private get goalAge(): number { return goalNow ? this.ctx.time.now - goalAt : 0; }
+
+  /**
+   * Smile check for the recording day: the normal threshold, and after 7 s on the same goal a weaker
+   * smile counts too. Situations with a price (smile gate) keep the strict `cam.smiling`.
+   */
+  smiles(): boolean {
+    const cam = this.ctx.sensors.camera;
+    if (cam.smiling) return true;
+    if (this.goalAge < 7 || !cam.faceVisible || this.ctx.sensors.mode !== 'live') return false;
+    const thr = this.ctx.services.tryGet('camera')?.signals.expression.smileThreshold;
+    return typeof thr === 'number' && cam.smile > thr * 0.7;
+  }
+
   /**
    * Accumulate `seconds` of voice. "Nachsprechen" without speech recognition: any voice counts
-   * (whisper, speech, shout), the level is learned from the room. Once enough was heard, waits until
+   * (whisper, speech, shout), the level is learned from the room. After 3 s without success a quiet but
+   * clearly voiced sound counts as well (soft speakers, distant mics). Enter skips. Once enough was heard, waits until
    * the player has finished the sentence (short pause, max 3 s) so nobody is talked over.
    */
   async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'whisper' || c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak'): Promise<boolean> {
+    const t0 = this.ctx.time.now;
+    let skipped = false;
     let acc = 0;
     let quiet = 0;
-    const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense });
+    const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense, skip: this.phaseId.startsWith('act1.') });
     const stop = this.every((dt) => {
       const m = this.ctx.sensors.mic;
-      const voiced = accept(m.voiceClass) || m.speaking;
+      const voiced = accept(m.voiceClass) || m.speaking || (this.ctx.time.now - t0 > 3 && this.softVoice());
       if (voiced) { acc += dt; quiet = 0; } else quiet += dt;
       this.ctx.bus.emit('coach:progress', { value: Math.min(1, acc / seconds) });
     });
     try {
-      const ok = await this.until(() => acc >= seconds, timeout);
-      if (ok) { const t0 = acc; await this.until(() => quiet >= 0.45 || acc - t0 > 3, 4); }
+      const ok = await this.until(() => acc >= seconds || (skipped ||= this.skipped()), timeout);
+      if (ok && !skipped) { const a0 = acc; await this.until(() => quiet >= 0.4 || acc - a0 > 3, 4); }
       return ok;
     } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); this.clearGoal(g); }
+  }
+
+  /** Quiet voice below the normal threshold: voiced (has a pitch), and above the room noise. */
+  private softVoice(): boolean {
+    if (this.ctx.sensors.mode !== 'live') return false;
+    const s = this.ctx.services.tryGet('mic')?.signals();
+    return !!s && s.sensor === 'ok' && s.relDb > 5 && s.voicing >= 0.5;
   }
 
   /**
@@ -343,7 +381,15 @@ export class Script {
       else { if (was && held < seconds) onBreak?.(); held = 0; was = false; off = 0; }
       this.ctx.bus.emit('coach:progress', { value: Math.min(1, held / seconds) });
     });
-    try { return await this.until(() => held >= seconds, timeout); } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); }
+    try { return await this.until(() => held >= seconds || this.skipped(), timeout); } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); }
+  }
+
+  /** Keep the sentence to repeat on screen while the player speaks ("Your turn · 3/7"). */
+  prompter(text: string, count?: string): () => void {
+    const ui = this.ctx.services.get('ui');
+    ui.subtitle(count ? `${text}  (${count})` : text, { speaker: tr('Du bist dran'), duration: 60 });
+    let on = true;
+    return () => { if (on) { on = false; ui.subtitle('', { duration: 0 }); } };
   }
 
   next(): void {
@@ -369,7 +415,11 @@ export function scene(id: string, act: ActId, o: SceneOpts, body: (s: Script) =>
     enter(ctx) {
       if (o.decay !== undefined) { ctx.flags.set('decay', o.decay); ctx.bus.emit('decay:set', { value: o.decay }); }
       const s = new Script(ctx, id);
-      body(s).catch((e) => { if (!(e instanceof Abort)) console.error(`[story] ${id}`, e); });
+      body(s).catch((e) => {
+        if (e instanceof Abort) return;
+        console.error(`[story] ${id}`, e);
+        ctx.bus.emit('game:stuck', { phase: id, error: e });
+      });
     },
   };
 }

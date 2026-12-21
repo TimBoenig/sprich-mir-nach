@@ -18,6 +18,9 @@ export class WebMicSource implements MicSource {
     });
   }
 
+  /** Läuft das Mikro noch wirklich? */
+  get alive(): boolean { return this.stream?.getAudioTracks()[0]?.readyState === 'live' && this.ctx?.state === 'running'; }
+
   async start(onFrame: (s: Float32Array, sr: number) => void, onState: (s: SourceState) => void) {
     try {
       this.stream = await this.open(this.deviceId).catch((e: any) => {
@@ -35,7 +38,7 @@ export class WebMicSource implements MicSource {
     track.onmute = push; track.onunmute = push; track.onended = push; push();
 
     const ctx = (this.ctx = new AudioContext({ latencyHint: 'interactive' }));
-    if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+    if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]); // resume() kann ohne Tonausgabe ewig warten
     const src = ctx.createMediaStreamSource(this.stream);
     this.analyser = ctx.createAnalyser(); this.analyser.fftSize = 1024; src.connect(this.analyser);
     const buf = new Float32Array(this.frameSize); let fill = 0;

@@ -64,6 +64,9 @@ declare module '@core/types' {
   }
 }
 
+/** Erkennungsrate je Grafikstufe. Blinzeln dauert 0,1 bis 0,3 s, 20 Bilder reichen dafür noch. */
+const FPS_BY_QUALITY = { low: 20, medium: 30, high: 30 } as const;
+
 /** Bus names of the camera events (kebab-case of CameraEventMap keys). */
 export const CAMERA_BUS_EVENTS = {
   status: 'camera:status',
@@ -217,7 +220,8 @@ class CameraModule implements CameraApi {
     const stored = ctx.save.data.modules[SAVE_KEY] as { calibration?: CalibrationProfile } | undefined;
     const calibration = stored?.calibration?.version === 1 ? { ...DEFAULT_CALIBRATION, ...stored.calibration } : { ...DEFAULT_CALIBRATION };
     const base = (import.meta.env?.BASE_URL ?? './') + 'mediapipe/';
-    this.webcam = new WebcamSensor({ assetBase: base, calibration, persistCalibration: false, deviceId: ctx.save.settings.cameraId || undefined });
+    this.webcam = new WebcamSensor({ assetBase: base, calibration, persistCalibration: false, deviceId: ctx.save.settings.cameraId || undefined, fps: FPS_BY_QUALITY[ctx.render?.quality ?? 'medium'] });
+    ctx.bus.on('graphics:quality', ({ level }) => this.webcam.setFps(FPS_BY_QUALITY[level]));
     ctx.bus.on('settings:change', ({ settings }) => { void this.webcam.setDevice(settings.cameraId ?? ''); });
     this.mock = new MockCameraSensor({ calibration, persistCalibration: false, manual: true, keys: GAME_MOCK_KEYS, devKeys: ctx.save.settings.debug });
     void this.mock.start();

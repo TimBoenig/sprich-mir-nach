@@ -45,3 +45,8 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 - Screenshots in Chrome geprüft (Menü, HUD, Verfall, Protokoll), 13 jsdom-Tests grün.
 - Demo: `demo-ui/` (Knöpfe unten, oder `#hud,decay+,fail` in der URL).
 - Gamepad-Navigation der Menüs fehlt, Tastatur/Maus funktionieren.
+
+## Untertitel (Fassung 3)
+- Einstellungen, Reiter „Untertitel“: Schriftgröße (Normal, Groß = Standard, Sehr groß), Lesezeit (1 / 1,35 / 1,8), dunkler Hintergrund, mit Probezeile. Liegt im Kern (`subtitleSize`, `subtitlePace`, `subtitleBackdrop`), damit die Story bei längerer Lesezeit auch länger wartet.
+- `captions.ts` teilt lange Zeilen in Seiten von etwa zwei Zeilen (an Satzenden) und wechselt im Tempo der Stimme.
+- Einblendungen unten rechts stehen so lange, wie man zum Lesen braucht (1,8 bis 9 s); „+n %“ verdrängt keinen Satz, den man gerade liest.

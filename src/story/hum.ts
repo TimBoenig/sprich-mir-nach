@@ -30,11 +30,14 @@ let ownCtx: AudioContext | null = null;
 
 /** Play the hum. Resolves when finished. */
 export async function hum(ctx: GameContext, kind: HumKind, opts: { volume?: number; baseHz?: number } = {}): Promise<void> {
-  const audio = ctx.services.tryGet('audio');
-  const dur = humSeconds(kind);
-  const handle = audio?.play(`hum.${kind}`, { bus: 'voice', volume: opts.volume ?? 1 });
+  playHum(ctx, kind, opts);
+  await ctx.timers.wait(humSeconds(kind));
+}
+
+/** Only the sound, without waiting (also works while the game is paused, e.g. in the folder). */
+export function playHum(ctx: GameContext, kind: HumKind, opts: { volume?: number; baseHz?: number } = {}): void {
+  const handle = ctx.services.tryGet('audio')?.play(`hum.${kind}`, { bus: 'voice', volume: opts.volume ?? 1 });
   if (!handle) synth(ctx, kind, opts);
-  await ctx.timers.wait(dur);
 }
 
 function synth(ctx: GameContext, kind: HumKind, opts: { volume?: number; baseHz?: number }): void {

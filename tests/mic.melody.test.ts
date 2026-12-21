@@ -27,6 +27,12 @@ describe('Summen / Morgenlied', () => {
     const up = sing([0, 4, 7], 200);
     expect(up.m.progress(MORGENLIED)).toBeLessThan(2);
   });
+  it('beim Lernen zählt nur die Richtung: zweimal tiefer reicht, egal wie weit', () => {
+    expect(sing([0, -1.5, -3], 170).m.contour(MORGENLIED)).toBe(3);
+    expect(sing([0, -5, -9], 220).m.contour(MORGENLIED)).toBe(3);
+    expect(sing([0, 0, 0], 200).m.contour(MORGENLIED)).toBeLessThan(2);
+    expect(sing([0, 4, 7], 200).m.contour(MORGENLIED)).toBeLessThan(2);
+  });
   it('Sprechen ist kein Summen', () => {
     const s = new Synth(SR, 8), a = new MicAnalyzer(); let any = false, t = 0;
     for (let i = 0; i < 100; i++) { const x = s.voiced(N, -34, 110 + 40 * Math.sin(i / 3)); any ||= a.push(x, SR, t).humming; t += DT; }

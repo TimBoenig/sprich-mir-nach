@@ -834,6 +834,27 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | MAPPE_10 | UI | Ansehen | Bedienhinweis an Blättern und Fotos |
 | MAPPE_11 | UI | Anhören | Bedienhinweis an Diktiergeräten |
 | MAPPE_12 | UI | {n} von {max} gefunden | Zähler auf dem Reiter Fundstücke |
+| MAPPE_13 | UI | Was bisher geschah | Reiter: Rückblick |
+| MAPPE_14 | UI | Zuletzt gesagt | Reiter: letzte gesprochene Zeilen |
+| MAPPE_15 | UI | Wer ist wer | Zwischenüberschrift im Rückblick |
+| MAPPE_16 | UI | Jetzt: {text} | aktuelles Ziel oben im Rückblick |
+| MAPPE_17 | UI | R: Junas Melodie anhören | Fußzeile, sobald das Morgenlied gelernt ist |
+| MAPPE_18 | UI | Der Aufnahmetag hat gerade erst begonnen. | leerer Rückblick |
+| MAPPE_19 | UI | Noch hat niemand etwas gesagt. | leerer Reiter |
+| RUECK_1 | UI | Ich bin Gast Nummer 0417 im Studio Morgenrot. Hier baut man aus meiner Stimme und meinem Gesicht eine Kopie von mir, ein „Andenken“. Juna, die Stimme aus den Lautsprechern, führt mich durch den Tag. | ab `act1.booth` |
+| RUECK_2 | UI | Ich habe sieben Sätze nachgesprochen, gesummt, gelächelt und mit geschlossenen Augen Modell gesessen. Alles davon ist jetzt auf Band. | ab `act1.tea` |
+| RUECK_3 | UI | Im Spiegel hat meine Kopie weitergelächelt, als ich schon aufgehört hatte. Dann ging das Licht aus, und Juna sagte: Augen zu. | ab `act2.backhouse` |
+| RUECK_4 | UI | Im dunklen Haus wohnt der Nachhall. Er sieht durch meine Augen und hört durch mein Mikrofon. Mit allem, was er von mir bekommt, wird meine Kopie vollständiger. | ab `act2.blanks` |
+| RUECK_5 | UI | Juna hilft mir heimlich hinaus. Margit, der Gast vor mir, hat es nicht geschafft: Bei 100 % ist ihre Kopie nach Hause gegangen, und sie selbst blieb als Rohling hier. | ab `act2.phone` |
+| RUECK_6 | UI | Der Nachhall benutzt jetzt meine Aufnahmen. Er ruft mich mit meiner eigenen Stimme und gibt sich als Juna aus. Die echte Juna erkenne ich am Summen. | ab `act3.booth2` |
+| RUECK_7 | UI | Ich bin durch den Gang, den Stromausfall und die Lächel-Schleuse gekommen. Meine Kopie spricht jetzt selbst. Sie glaubt, sie sei ich. | ab `act4.stairs` |
+| RUECK_8 | UI | Juna war die Tochter von Dr. Morgenroth. Sie ist auf dem Weg zu einer Aufnahme gestorben, und aus ihren Bändern hat er das erste Andenken gebaut. Jetzt muss ich zur Ausgangstür und dort zeigen, dass ich das Original bin. | ab `act4.song` |
+| WER_JUNA | UI | Juna: die Stimme, die mich führt. Sie summt immer, bevor sie spricht. | ab `act1.reception` |
+| WER_ANDENKEN | UI | Mein Andenken (0417): die Kopie von mir. Die Prozentzahl zeigt, wie fertig sie ist. | ab `act1.booth` |
+| WER_MORGENROTH | UI | Dr. Morgenroth: hat das Studio gegründet. Man hört ihn nur auf alten Diktatbändern. | ab `act1.booth` |
+| WER_NACHHALL | UI | Der Nachhall (???): der Rest aller Gäste vor mir. Er will meine Kopie fertigstellen. | ab `act2.blanks` |
+| WER_MARGIT | UI | Margit Sander (0416): der Gast vor mir. Sie hat mir Sprachnotizen versteckt. | ab `act2.phone` |
+| WER_ROHLINGE | UI | Die Rohlinge: frühere Gäste. Sie bewegen sich, wenn ich nicht hinsehe. | ab `act2.phone` |
 | NOTIZ_FILM | UI | Studio Morgenrot baut aus meiner Stimme und meinem Gesicht eine Kopie von mir: mein Andenken. | nach `A1_FILM_08` |
 | NOTIZ_KIPP | UI | Mein Andenken hat allein weitergelächelt. Dann ist es aus dem Spiegel gekommen. | nach `A2_BLI_02` |
 | NOTIZ_AUGEN | UI | Es sieht nur, was ich sehe. Augen zu: Es ist blind. Erst wieder öffnen, wenn Juna summt und „Jetzt“ sagt. | nach `A2_BLI_03` |
@@ -852,7 +873,7 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | NOTIZ_BLIND | UI | Mit geschlossenen Augen kann ich an ihnen vorbeigehen. Juna summt mir den Weg. | nach `A3_BLG_09` |
 | NOTIZ_STROM | UI | Ohne Strom ist Juna stumm. Meine Kopie hilft mir nur, solange sie mich noch braucht. | nach `A3_STR_08` |
 | NOTIZ_KOPIE | UI | Meine Kopie spricht jetzt selbst. Sie glaubt, sie sei ich, und sie hat Angst. | nach `A3_HIN_04` |
-| NOTIZ_FALSCH | UI | Der Nachhall kann jetzt fast summen. Sein letzter Ton fällt ab. Junas letzter Ton bleibt oben. | nach `A4_TRE_05` |
+| NOTIZ_FALSCH | UI | Der Nachhall kann jetzt fast summen. Sein letzter Ton rutscht zu tief und klingt schief. Junas Melodie klingt sauber. | nach `A4_TRE_05` |
 | NOTIZ_ARCHIV | UI | Dr. Morgenroth sitzt seit 1987 im Archiv, Augen zu, stumm. Er gibt nichts mehr. | nach `A4_ARC_07` |
 | NOTIZ_SAETZE | UI | Meine sieben Sätze sind die, die Morgenroth von Juna noch wollte. Auf dem Weg zu ihm ist sie gestorben. | nach `A4_JUN_03` |
 | NOTIZ_TUER | UI | An der Tür steht die Kopie neben mir. Ich muss der Tür etwas zeigen, das das Haus noch nie von mir bekommen hat. | nach `A4_JUN_06` |
