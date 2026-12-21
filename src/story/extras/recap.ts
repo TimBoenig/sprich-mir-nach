@@ -1,0 +1,23 @@
+/**
+ * Rückblick in der Mappe: welcher Absatz ab welchem Abschnitt dazukommt. Ein Absatz erscheint erst, wenn der
+ * Spieler das Erzählte hinter sich hat, damit nichts verraten wird. Texte: docs/story-skript.md (RUECK_*, WER_*).
+ */
+import { phaseIndex, type PHASE_ORDER } from './order';
+
+type Phase = (typeof PHASE_ORDER)[number];
+
+export const RECAP: [Phase, string][] = [
+  ['act1.booth', 'RUECK_1'], ['act1.tea', 'RUECK_2'], ['act2.backhouse', 'RUECK_3'], ['act2.blanks', 'RUECK_4'],
+  ['act2.phone', 'RUECK_5'], ['act3.booth2', 'RUECK_6'], ['act4.stairs', 'RUECK_7'], ['act4.song', 'RUECK_8'],
+];
+export const WHO: [Phase, string][] = [
+  ['act1.reception', 'WER_JUNA'], ['act1.booth', 'WER_ANDENKEN'], ['act1.booth', 'WER_MORGENROTH'],
+  ['act2.blanks', 'WER_NACHHALL'], ['act2.phone', 'WER_MARGIT'], ['act2.phone', 'WER_ROHLINGE'],
+];
+
+const upTo = (list: [Phase, string][], phase: string | null | undefined): string[] => {
+  const i = phaseIndex(phase);
+  return i < 0 ? [] : list.filter(([from]) => phaseIndex(from) <= i).map(([, id]) => id);
+};
+export const recapFor = (phase: string | null | undefined): string[] => upTo(RECAP, phase);
+export const whoFor = (phase: string | null | undefined): string[] => upTo(WHO, phase);

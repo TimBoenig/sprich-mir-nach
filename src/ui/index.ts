@@ -53,6 +53,9 @@ export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Setting
     subtitles: c.subtitles,
     voiceover: c.voiceover,
     dialogSubtitles: c.dialogSubtitles,
+    subtitleSize: c.subtitleSize,
+    subtitleBackdrop: c.subtitleBackdrop,
+    subtitlePace: c.subtitlePace,
     consent: { given: c.sensorConsent, camera: c.sensorConsent && c.sensorMode === 'live', mic: c.sensorConsent && c.sensorMode === 'live', at: null },
   });
 }
@@ -70,6 +73,9 @@ export function toCore(s: Settings): Partial<CoreSettings> {
     subtitles: s.subtitles,
     voiceover: s.voiceover,
     dialogSubtitles: s.dialogSubtitles,
+    subtitleSize: s.subtitleSize,
+    subtitleBackdrop: s.subtitleBackdrop,
+    subtitlePace: s.subtitlePace,
     sensorConsent: s.consent.given,
   };
 }
@@ -145,8 +151,9 @@ export default defineModule({
       onSettingsChange: (s) => {
         settings = s;
         // dreadScale reist im Kern-Settings-Objekt mit, damit der Horror-Bereich es über settings:change liest.
-        ctx.save.updateSettings({ ...toCore(s), dreadScale: s.dreadScale } as Partial<CoreSettings>);
+        // Extras zuerst: wer auf settings:change hört (Mikro-Empfindlichkeit), soll schon die neuen Werte finden.
         ctx.save.data.modules.ui = extrasOf(s);
+        ctx.save.updateSettings({ ...toCore(s), dreadScale: s.dreadScale } as Partial<CoreSettings>);
       },
       onConsent: (c) => {
         // Nur die Optin-Seite fragt; in den Einstellungen bedeutet given:false „widerrufen“.
@@ -228,7 +235,7 @@ export default defineModule({
     ctx.services.provide('ui', api);
 
     // Ereignisse anderer Bereiche in Anzeige übersetzen.
-    ctx.bus.on('game:start', ({ newGame }) => { ui.hideAll(); ui.hideFail(); ui.startHud(); if (newGame) ctx.completeness.clearProtocol(); });
+    ctx.bus.on('game:start', ({ newGame }) => { ui.hideAll(); ui.hideFail(); ui.startHud(); if (newGame) { ctx.completeness.clearProtocol(); ctx.save.data.modules.ui = extrasOf(settings); } });
     let lastUp = 0;
     ctx.bus.on('completeness:change', ({ from, to }) => {
       const now = performance.now();

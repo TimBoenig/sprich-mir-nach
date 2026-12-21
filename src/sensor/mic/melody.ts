@@ -38,6 +38,14 @@ export class MelodyTracker {
   }
   reset() { this.notes = []; this.cur = null; }
 
+  /** Fertige Noten plus der Ton, der gerade läuft, sobald er lang genug ist. */
+  private sequence(): Note[] {
+    const seq = [...this.notes];
+    const c = this.cur;
+    if (c && c.last - c.t0 >= this.o.minNoteS!) seq.push({ t: c.t0, durationS: c.last - c.t0, semitone: median(c.sts) });
+    return seq;
+  }
+
   /** 0..1: wie genau die letzten Noten dem Muster (relative Halbtöne) entsprechen; 0 wenn zu wenig Noten. */
   score(pattern: number[] = MORGENLIED): number {
     const n = pattern.length; if (this.notes.length < n) return 0;
@@ -53,14 +61,38 @@ export class MelodyTracker {
    * Läuft ein Ton gerade noch, zählt er mit, sobald er lang genug ist.
    */
   progress(pattern: number[] = MORGENLIED, tol = 1.5): number {
-    const seq = [...this.notes];
-    const c = this.cur;
-    if (c && c.last - c.t0 >= this.o.minNoteS!) seq.push({ t: c.t0, durationS: c.last - c.t0, semitone: median(c.sts) });
+    const seq = this.sequence();
     for (let k = Math.min(pattern.length, seq.length); k >= 1; k--) {
       const tail = seq.slice(-k), base = tail[0].semitone;
       if (tail.every((x, i) => Math.abs(x.semitone - base - pattern[i]) <= tol)) return k;
     }
     return 0;
+  }
+
+  /**
+   * Nachsicht beim Lernen: Es zählt nur die Richtung. Jeder Ton muss hörbar tiefer (oder höher) sein als der
+   * vorige, so wie im Muster; wie weit, ist egal (0,7 bis 9 Halbtöne). Liefert die Zahl der getroffenen Töne.
+   */
+  contour(pattern: number[] = MORGENLIED): number {
+    const seq = this.sequence();
+    for (let k = Math.min(pattern.length, seq.length); k >= 1; k--) {
+      const tail = seq.slice(-k);
+      const fits = tail.every((x, i) => {
+        if (i === 0) return true;
+        const step = (x.semitone - tail[i - 1].semitone) * Math.sign(pattern[i] - pattern[i - 1]);
+        return step >= 0.7 && step <= 9;
+      });
+      if (fits) return k;
+    }
+    return 0;
+  }
+
+  /** Tonhöhe des Tons, der gerade läuft, in Halbtönen zum ersten Ton des Anlaufs (für den Punkt in der Anzeige). */
+  current(pattern: number[] = MORGENLIED): number | null {
+    if (!this.cur) return null;
+    const now = median(this.cur.sts.slice(-6));
+    const k = this.contour(pattern), seq = this.sequence();
+    return k >= 2 ? now - seq[seq.length - k].semitone : 0;
   }
 
   /** true, wenn jede Note max. 0,8 Halbtöne vom Muster abweicht. */

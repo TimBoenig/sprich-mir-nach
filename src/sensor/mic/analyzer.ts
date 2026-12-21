@@ -3,7 +3,8 @@ import { DEFAULT_PROFILE, MicEvent, MicProfile, MicSignals, SensorState, SourceS
 
 export interface Thresholds { quietRel: number; silentRel: number; breathMaxRel: number; speechMinRel: number; shoutMinRel: number; }
 
-export function thresholdsFor(p: MicProfile): Thresholds {
+/** `sensitivityDb` > 0: quieter voices count (setting "microphone sensitivity"). */
+export function thresholdsFor(p: MicProfile, sensitivityDb = 0): Thresholds {
   const whisperRel = p.whisperDb - p.floorDb, speechRel = p.speechDb - p.floorDb;
   // Uncalibrated: the default profile guesses a loud speaker. Real laptop/headset mics are often much
   // quieter, so speech counts from 15 dB over the (adaptive) room floor instead of the guess.
@@ -11,9 +12,9 @@ export function thresholdsFor(p: MicProfile): Thresholds {
   return {
     quietRel: clamp(3 + p.floorSpreadDb, 4, 8),
     silentRel: clamp(1.5 + p.floorSpreadDb, 2.5, 4),
-    breathMaxRel: Math.max(whisperRel - 4, 9),
-    speechMinRel: speechMin,
-    shoutMinRel: Math.max(speechRel + 10, 30),
+    breathMaxRel: Math.max(Math.max(whisperRel - 4, 9) - sensitivityDb, 5),
+    speechMinRel: Math.max(speechMin - sensitivityDb, 8),
+    shoutMinRel: Math.max(speechRel + 10, 30) - sensitivityDb,
   };
 }
 
@@ -62,7 +63,9 @@ export class MicAnalyzer {
     this.floorDb = this.floorTarget = this.refFloor = this.profile.floorDb;
   }
 
-  setProfile(p: MicProfile) { this.profile = p; this.th = thresholdsFor(p); this.floorDb = this.floorTarget = this.refFloor = p.floorDb; this.floorHist = []; }
+  private sensitivityDb = 0;
+  setSensitivity(db: number) { this.sensitivityDb = db; this.th = thresholdsFor(this.profile, db); }
+  setProfile(p: MicProfile) { this.profile = p; this.th = thresholdsFor(p, this.sensitivityDb); this.floorDb = this.floorTarget = this.refFloor = p.floorDb; this.floorHist = []; }
   /** Room floor in use (dBFS): calibrated, or learned from the last seconds. */
   get floor(): number { return this.profile.confidence > 0 ? this.profile.floorDb : this.floorDb; }
 

@@ -135,6 +135,13 @@ export default defineModule({
       live, signals: () => live.sys.signals,
       pickClip: (f) => live.sys.recorder.pick(f),
     });
+    // Regler „Mikrofon-Empfindlichkeit“ (0..1, Mitte = unverändert): bis zu 8 dB leiser oder lauter.
+    const sensitivity = () => {
+      const v = (ctx.save.data.modules.ui as { micSensitivity?: number } | undefined)?.micSensitivity;
+      live.sys.analyzer.setSensitivity(typeof v === 'number' ? (v - 0.5) * 16 : 0);
+    };
+    sensitivity();
+    ctx.bus.on('settings:change', sensitivity);
     live.sys.on('spike', (e) => ctx.bus.emit('mic:spike', { relDb: e.relDb }));
     live.sys.on('shout', (e) => ctx.bus.emit('mic:shout', { relDb: e.relDb }));
     live.sys.on('vocal-start', (e) => ctx.bus.emit('mic:vocal', { active: true, cls: e.cls }));
