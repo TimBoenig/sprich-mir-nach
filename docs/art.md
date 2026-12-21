@@ -60,6 +60,17 @@ Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/ar
 - Lehre: Das Taschenlicht kommt von vorn und macht Relief flach. Gesichtszüge sind darum als Schatten in die Textur gemalt, Farben per eigener Textur dunkler als die Palette.
 - Testszene: `/src/world/style/demo/gestalten.html?v=maske&shot=nah`.
 
+## Licht und Oberfläche (Nacht 21./22.12.)
+
+- **Schlagschatten:** Genau eine Deckenlampe wirft Schatten, immer die nächste brennende (`style/lights.ts`). Vorher taten es mehrere, das war teurer und sah flacher aus.
+- **Kontaktschatten:** Ein Durchgang in halber Auflösung dunkelt Ecken und Fugen ab (`style/post.ts`). Auf Grafikstufe „niedrig“ aus.
+- **Relief:** Flächen bekommen Tiefe aus der Helligkeit ihrer Textur. Nasse, spiegelnde Flecken auf Böden wachsen mit dem Verfall (`style/materials.ts`).
+- **Staub** schwebt im Licht der Lampe und des Taschenlichts (`style/dust.ts`).
+- **Kanten:** `rbox` gibt allem über 9 cm eine schmale Fase. Rund wird es nur mit negativem Wert (Polster).
+- **Pflanzen** bestehen aus einzelnen Blättern, Bäume aus unregelmäßigen Ballen mit Blattbüscheln. Keine glatten Kugeln mehr.
+- **Plakate und Bilder** malt `picture()` in `build/shapes.ts` zur Laufzeit, keine Bilddateien nötig.
+- **Lampen aus** immer über `intensity` oder `setOn`, nie über `visible` (sonst übersetzt die Grafikkarte neu und das Spiel hakt).
+
 ## Menüs und Oberfläche (für `src/ui`)
 
 - Das Bild trägt eine Videorekorder-Einblendung (`createTapeOsd`): „PLAY ▶“ oben links, Datum unten links, Bandzähler unten rechts, weiße Blockschrift mit leichtem Farbsaum. Sie kippt zu „REC ●“ und kaputtem Datum. Die Menüs dürfen sie übernehmen oder ersetzen.

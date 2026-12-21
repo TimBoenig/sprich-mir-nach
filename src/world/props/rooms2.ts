@@ -814,6 +814,7 @@ registerProp('schlaefer', (b) => {
   put(head, ball(0.112, dark, 16)).scale.set(0.86, 0.95, 1.1);
   const mk = put(head, new THREE.Group(), 0, 0.012, 0, -Math.PI / 2); mk.scale.setScalar(1.12);
   const closed = put(mk, new THREE.Mesh(src.geo, src.closed)), open = put(mk, new THREE.Mesh(src.geoOpen, src.open)); open.visible = false; closed.castShadow = true;
+  head.scale.setScalar(1.22);
   let roll = (rnd() - 0.5) * 0.5, target = roll, up = b.p<string>('pose', 'liegen') === 'sitzen' ? 1 : 0, wantUp = up, wait = 1, phase = rnd() * 6, manual = false, hold = 0;
   const cam = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
   let tick = 0;
