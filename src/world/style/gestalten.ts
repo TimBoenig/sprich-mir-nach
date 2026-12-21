@@ -529,7 +529,8 @@ const basePos = new Vector3();
 export function groundGestalt(root: Group): void {
   const body = root.userData.body as Group;
   body.position.y = 0;
-  root.updateMatrixWorld(true);
+  // Eltern zuerst: Gerade aufgestellte Figuren in tiefer liegenden Räumen versinken sonst im Boden.
+  root.updateWorldMatrix(true, true);
   box.setFromObject(body);
   const base = root.getWorldPosition(basePos).y;
   body.position.y = (base - box.min.y) / (root.scale.y || 1);

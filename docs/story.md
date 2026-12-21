@@ -489,7 +489,7 @@ Dazu kommen Fundstücke zum Ansehen (Einladung, Zeitschrift, Kinderfunk-Foto, Ze
 
 ## 20. Fassung 3: rund zwei Stunden
 
-Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 3 fügt sieben Abschnitte ein. Jeder hat eine eigene Regel und eine eigene Wendung; keiner wiederholt eine alte Aufgabe nur länger. Räume dazu: Geräuschkammer, Maske, Sendesaal, Kellertreppe, Heizungskeller, Schlafsaal, Innenhof.
+Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 3 fügt neun Abschnitte ein. Jeder hat eine eigene Regel und eine eigene Wendung; keiner wiederholt eine alte Aufgabe nur länger. Räume dazu: Geräuschkammer, Maske, Sendesaal, Kellertreppe, Heizungskeller, Schlafsaal, Innenhof.
 
 ### Zwei neue Fäden
 
@@ -501,20 +501,23 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 | Abschnitt | Wo | Was passiert | Wendung |
 |---|---|---|---|
 | `act2.foley` | Geräuschkammer | Geräusche nachmachen, dann die Reihenfolge aus einem alten Hörspiel lesen und dem Nachhall vorspielen, man sei gegangen. Ausatmen, still bleiben | Auf dem Band sind sechs Geräusche statt fünf |
+| `act3.calls` | Empfang | Das Telefon klingelt. Nach jedem Anruf „Wie bitte?“ fragen: andere Worte heißt Mensch, Wort für Wort gleich heißt Band. Nicken hält die Leitung, Kopfschütteln legt auf | Der letzte Anrufer antwortet mit dem „Wie bitte?“ des Spielers. Wer Helga und das Taxi durchlässt, trifft sie in Ende A wieder |
 | `act3.mask` | Maske | Sechs Gipsmasken, fünf behaupten Margit zu sein. Buch und Sprachnotizen verraten die echte. Danach vier Witze lang ernst bleiben | Diesmal ist Lächeln der Fehler |
 | `act3.show` | Sendesaal | „Sprich mir nach“ live: gehorchen nur, wenn Juna vorher summt. 14 Runden, dazwischen eine Publikumsrunde | Bei Fehlern steht jemand im Publikum auf; wer spricht, hört sich im Chor |
 | `act3.boiler` | Heizungskeller | Drei Ventile, nur im Dröhnen des Kessels drehen. Dann eine von drei eigenen Aufnahmen verbrennen | Die verbrannte Aufnahme fehlt der Kopie später an der Tür |
 | `act3.dorm` | Schlafsaal | Aufwachende Andenken mit geflüstertem „Schlaf gut“ hinlegen, dann Fragen der eigenen Kopie mit Nicken oder Kopfschütteln beantworten | Ausgang durch eine Tür, die es am Morgen nicht gab |
+| `act4.erase` | Lichtstudio | Die Kopie geht nur, solange die Webcam den Spieler sieht. Hand vor die Kamera: Sie steht, aber es ist dunkel, und sie hört. Drei Bänder löschen, nur im Dunkeln | Was sonst Schummeln ist, ist hier die Lösung. Danach steht sie vor dem Spieler und findet kein Wort mehr |
 | `act4.morning` | Sonnengang, hell | Falsches Ende, dann derselbe Gang immer wieder. Stimmt alles, weitergehen; stimmt etwas nicht, umkehren. Sieben richtige Durchgänge | Das Spiel scheint gut ausgegangen zu sein |
 | `act4.margit` | Empfang | Maske und Schild zurückgeben, Margits Namen sagen | Zum ersten Mal hilft jemand |
 
 ### Reihenfolge
 
-`act2.control` → `act2.kitchen` → **`act2.foley`** → `act2.phone` → `act3.tv` → `act3.lures` → `act3.cutting` → **`act3.mask`** → `act3.fakejuna` → `act3.booth2` → **`act3.show`** → `act3.blindwalk` → `act3.light` → `act3.blackout` → **`act3.boiler`** → **`act3.dorm`** → `act3.dontlook` → `act3.smilegate` → `act3.meet` → Akt 4 bis `act4.return` → **`act4.morning`** → **`act4.margit`** → `act4.door`.
+`act2.control` → `act2.kitchen` → **`act2.foley`** → `act2.phone` → **`act3.calls`** → `act3.tv` → `act3.lures` → `act3.cutting` → **`act3.mask`** → `act3.fakejuna` → `act3.booth2` → **`act3.show`** → `act3.blindwalk` → `act3.light` → `act3.blackout` → **`act3.boiler`** → **`act3.dorm`** → `act3.dontlook` → `act3.smilegate` → `act3.meet` → Akt 4 bis `act4.return` → **`act4.erase`** → `act4.corridor` (früher zweite Hälfte von `act4.return`) → **`act4.morning`** → **`act4.margit`** → `act4.door`.
 
 ### Folgen
 
 - Flag `burned` (`NAME`, `LACHEN`, `FOTO_SCHLAF`): Die Kopie an der Tür kann ihren Namen nicht sagen, nicht lachen oder nicht schlafen.
 - Flag `dorm_q5` (`nod`, `shake`, `none`): Die Kopie erinnert den Spieler an der Tür an die Antwort, ob sie gehen darf.
+- Flags `helga`, `taxi`: Wer den Menschen am Telefon geglaubt hat, wird in Ende A abgeholt; Helga erkennt Margit nur, wenn sie befreit wurde.
 - Flag `margit_free`: Ende A und Ende D erwähnen Margit.
 - Nach Ende B beginnt der neue Versuch bei `act3.show` oder `act4.morning`, je nachdem, wie voll die Kopie dort war.

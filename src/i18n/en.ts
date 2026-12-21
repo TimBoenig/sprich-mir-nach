@@ -420,4 +420,5 @@ export const EN: Record<string, string> = {
   "Löschen": "Erase",
   "Anruf": "Caller",
   "Helga": "Helga",
+  "H antippen nicken            C   auch: Hand vor der Kamera": "tap H    nod              C   also: hand over camera",
 };

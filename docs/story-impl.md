@@ -55,9 +55,9 @@ Speicherstand: Flags `mappe_notes`, `mappe_funde` (Listen), `funde` (Anzahl), `k
 
 Prüfen: `tests/story.v2.test.ts` (Skript und JSON gleich, alle IDs vorhanden, Kette der Abschnitte, Fundstücke vollständig).
 
-## Fassung 3 (sieben Abschnitte)
+## Fassung 3 (neun Abschnitte)
 
-Konzept in `story.md` Abschnitt 20. Je Abschnitt eine Datei in `src/story/extras`: `foley`, `mask`, `show`, `boiler`, `dorm`, `morning`, `margit`; Helfer in `util.ts`, Nicken und Kopfschütteln in `gesture.ts`.
+Konzept in `story.md` Abschnitt 20. Je Abschnitt eine Datei in `src/story/extras`: `foley`, `mask`, `show`, `boiler`, `dorm`, `morning`, `margit`, `calls`, `erase`; Helfer in `util.ts`, Nicken und Kopfschütteln in `gesture.ts`.
 
 | Signal | Daten | Wirkung |
 |---|---|---|
@@ -67,6 +67,10 @@ Konzept in `story.md` Abschnitt 20. Je Abschnitt eine Datei in `src/story/extras
 | `prop.call:<id>` | `{ fn, args }` | Bewegung einer Requisite auslösen (Name aus ihrer `api`) |
 | `player.standUp` | | vom Stuhl aufstehen |
 | `situation.on:<id>`, `situation.off:<id>` | | Regie zwischen den Situationen (`src/dread`) schweigt dazwischen |
+
+Flag `camera_free` (`extras/blindcam.ts`): Solange es gesetzt ist, zählt eine verdeckte Kamera nicht als Schummeln (`horror/senses.ts`, `audio/module.ts`, `ui/index.ts`). Jeder Abschnittswechsel löscht es. Ziele mit `sense: 'cover'` zeigen „Hand vor die Kamera“; im Trockenlauf gilt Taste C.
+
+`s.say(id, { label })` setzt einen anderen Namen in den Untertitel (Stimmen am Telefon).
 
 `PHASES[].day: true` schaltet den hellen Morgen ein (`act4.morning`). Fehlt ein Raum in der Welt, überspringt der Abschnitt seine Aufgabe und erzählt weiter.
 

@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { groundGestalt } from '../src/world/style/gestalten';
 import { HeadGesture } from '../src/story/extras/gesture';
 import { makeRounds } from '../src/story/extras/show';
 import { ANOMALIES, nextPass } from '../src/story/extras/morning';
@@ -86,5 +88,17 @@ describe('Fassung 3', () => {
       'show.board', 'show.program', 'boiler.valve1', 'boiler.valve2', 'boiler.valve3', 'boiler.gauge', 'boiler.furnace', 'boiler.tape6', 'boiler.reel1', 'boiler.reel2', 'boiler.reel3',
       'dorm.bed0416', 'dorm.bed0417', 'dorm.file', 'dorm.chair']) expect(o in OBJECTS, o).toBe(true);
     for (const z of ['zone.geraeuschkammer', 'zone.maske', 'zone.sendesaal', 'zone.sendesaal.stage', 'zone.heizungskeller', 'zone.schlafsaal', 'zone.innenhof', 'zone.hall.back']) expect(z in ZONES, z).toBe(true);
+  });
+});
+
+describe('Figuren in tiefer liegenden Räumen', () => {
+  it('stehen auf dem Boden, auch wenn die Welt ihre Lage noch nicht berechnet hat', () => {
+    const cellar = new THREE.Group(), root = new THREE.Group(), body = new THREE.Group();
+    cellar.position.y = -3;
+    body.add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.8, 0.4)));
+    root.add(body); cellar.add(root);
+    root.userData.body = body;
+    groundGestalt(root);
+    expect(body.position.y).toBeCloseTo(0.9);
   });
 });
