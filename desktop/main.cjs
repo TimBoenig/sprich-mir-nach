@@ -1,10 +1,12 @@
 'use strict';
 // Desktop-Hülle für SPRICH MIR NACH. Lädt das gebaute Spiel (desktop/app) über ein eigenes app://-Schema,
 // damit Kamera, Mikrofon (sicherer Kontext), WebAssembly (MediaPipe) und localStorage wie im Browser funktionieren.
-const { app, BrowserWindow, protocol, session, Menu, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, screen, session, systemPreferences, Menu, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
-const { pathToFileURL } = require('node:url');
+const display = require('./display.cjs');
+const { createSteam, handle, readAppId } = require('./steam.cjs');
+const pkg = require('./package.json');
 
 const APP_DIR = path.join(__dirname, 'app');
 const DEV_URL = process.env.ELECTRON_START_URL || '';
@@ -20,9 +22,47 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
 ]);
 
-if (!app.requestSingleInstanceLock()) app.quit();
+// Schalter für Chromium gelten nur, wenn sie vor dem Start gesetzt sind.
+const displayFile = path.join(app.getPath('userData'), 'display.json');
+let shown = display.load(displayFile);
+if (process.argv.includes('--fullscreen')) shown.fullscreen = true;
+if (process.argv.includes('--windowed')) shown.fullscreen = false;
+const vsyncActive = shown.vsync;
+if (!vsyncActive) { app.commandLine.appendSwitch('disable-gpu-vsync'); app.commandLine.appendSwitch('disable-frame-rate-limit'); }
+// Das Spiel spricht mit keinem Server, auch Chromium nicht (Wörterbücher, Komponenten): kein Name außer localhost wird aufgelöst.
+app.commandLine.appendSwitch('disable-component-update');
+app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1');
+app.commandLine.appendSwitch('no-proxy-server');
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // Ton auch, wenn der erste Druck vom Gamepad kommt
+
+const steam = createSteam({ appId: readAppId(pkg), packaged: app.isPackaged });
+if ((steam && steam.restart) || !app.requestSingleInstanceLock()) app.exit(0);
 
 let win = null;
+
+function windowSize() {
+  // Nie größer als der Bildschirm, sonst liegt der Rand unerreichbar außerhalb.
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  return { width: Math.min(shown.width, area.width), height: Math.min(shown.height, area.height) };
+}
+function setDisplay(patch) {
+  const before = shown;
+  shown = display.sanitize(patch, shown);
+  display.save(displayFile, shown);
+  if (!win) return;
+  if (shown.fullscreen !== before.fullscreen) win.setFullScreen(shown.fullscreen);
+  if (!shown.fullscreen && (before.fullscreen || shown.width !== before.width || shown.height !== before.height)) {
+    const fit = () => { const s = windowSize(); win.setContentSize(s.width, s.height); win.center(); };
+    if (win.isFullScreen()) win.once('leave-full-screen', fit); else fit();
+  }
+}
+function registerIpc() {
+  ipcMain.on('display:get', (e) => { e.returnValue = { ...shown, vsyncActive }; });
+  ipcMain.on('display:set', (e, patch) => { setDisplay(patch); e.returnValue = true; });
+  ipcMain.on('app:quit', () => app.quit());
+  ipcMain.on('app:relaunch', () => { app.relaunch(); app.quit(); });
+  ipcMain.handle('steam', (_e, msg) => handle(steam, msg));
+}
 
 function registerAppProtocol() {
   protocol.handle('app', (request) => {
@@ -41,17 +81,28 @@ function registerAppProtocol() {
 
 function allowMediaOnly() {
   const ses = session.defaultSession;
+  ses.setSpellCheckerLanguages([]); // sonst will Chromium Wörterbücher von einem Google-Server laden
+  ses.setSpellCheckerEnabled(false);
   const ok = (perm) => perm === 'media' || perm === 'fullscreen' || perm === 'pointerLock' || perm === 'audioCapture' || perm === 'videoCapture';
-  ses.setPermissionRequestHandler((_wc, perm, cb) => cb(ok(perm)));
+  ses.setPermissionRequestHandler(async (_wc, perm, cb, details) => {
+    // macOS fragt zusätzlich selbst; ohne diese Abfrage liefert die Kamera nur Schwarz.
+    if (perm === 'media' && process.platform === 'darwin') {
+      const types = (details && details.mediaTypes) || ['video', 'audio'];
+      const granted = await Promise.all(types.map((x) => systemPreferences.askForMediaAccess(x === 'video' ? 'camera' : 'microphone')));
+      cb(granted.every(Boolean));
+      return;
+    }
+    cb(ok(perm));
+  });
   ses.setPermissionCheckHandler((_wc, perm) => ok(perm));
 }
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1600, height: 900, minWidth: 960, minHeight: 540,
+    ...windowSize(), useContentSize: true, minWidth: 960, minHeight: 540,
     backgroundColor: '#000000', title: 'SPRICH MIR NACH', autoHideMenuBar: true,
-    fullscreen: process.argv.includes('--fullscreen'),
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, preload: path.join(__dirname, 'preload.cjs') },
+    fullscreen: shown.fullscreen, icon: path.join(__dirname, 'icon.png'),
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.cjs'), additionalArguments: steam ? ['--steam-active'] : [] },
   });
   Menu.setApplicationMenu(null);
   // Fremde Links im Systembrowser, nie im Spielfenster.
@@ -59,7 +110,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://') && !(DEV_URL && url.startsWith(DEV_URL))) e.preventDefault(); });
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown') return;
-    if (input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    if (input.key === 'F11') { setDisplay({ fullscreen: !win.isFullScreen() }); e.preventDefault(); }
     if (input.key === 'F12' && DEV_URL) win.webContents.toggleDevTools();
   });
   // Stürzt die Spielseite ab, bliebe das Fenster leer: neu laden, das Spiel bietet dann „Weiterspielen“ an (src/core/crash.ts).
@@ -76,6 +127,7 @@ function createWindow() {
 
 app.whenReady().then(() => {
   registerAppProtocol();
+  registerIpc();
   allowMediaOnly();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

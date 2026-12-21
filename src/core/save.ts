@@ -1,5 +1,5 @@
 /**
- * Save data (localStorage). One autosave slot + settings stored separately.
+ * Save data (localStorage). Three slots (each autosaves at checkpoints) + settings stored separately.
  * Sensor data is NEVER saved except the numeric calibration baselines.
  */
 import type { EventBus } from './events';
@@ -53,40 +53,90 @@ function memoryStorage(): KeyValueStorage {
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) };
 }
 
+export interface SlotInfo {
+  slot: number;
+  /** false = nothing to continue here. */
+  used: boolean;
+  act: ActId;
+  completeness: number;
+  playTime: number;
+  updatedAt: number;
+}
+
 export class SaveManager {
+  /** Slot 1 keeps the old key, so saves from before the slots stay valid. */
   static readonly KEY = 'horrorgame.save.v1';
+  static readonly SLOT_KEY = 'horrorgame.slot.v1';
+  static readonly SLOTS = 3;
   static readonly SETTINGS_KEY = 'horrorgame.settings.v1';
 
   data: SaveData = newSave();
   settings: Settings = { ...DEFAULT_SETTINGS };
   private storage: KeyValueStorage;
+  private _slot = 1;
 
   constructor(private bus: EventBus, storage?: KeyValueStorage) {
     this.storage = storage ?? (typeof localStorage !== 'undefined' ? localStorage : memoryStorage());
+    const s = Number(this.storage.getItem(SaveManager.SLOT_KEY));
+    if (Number.isInteger(s) && s >= 1 && s <= SaveManager.SLOTS) this._slot = s;
   }
 
-  hasSave(): boolean { return this.storage.getItem(SaveManager.KEY) !== null; }
+  get slot(): number { return this._slot; }
+  private keyOf(slot: number): string { return slot === 1 ? SaveManager.KEY : `${SaveManager.KEY}.slot${slot}`; }
+
+  slots(): SlotInfo[] {
+    return Array.from({ length: SaveManager.SLOTS }, (_, i) => {
+      const slot = i + 1;
+      const d = this.read(slot);
+      return {
+        slot, used: !!d?.checkpoint, act: d?.act ?? 'boot',
+        completeness: Number(d?.flags.completeness) || 0, playTime: d?.stats.playTime ?? 0, updatedAt: d?.updatedAt ?? 0,
+      };
+    });
+  }
+
+  /** Switch slots. A used slot is loaded; an empty one waits for the new game (reset() keeps the calibration). */
+  selectSlot(slot: number): void {
+    if (!Number.isInteger(slot) || slot < 1 || slot > SaveManager.SLOTS) return;
+    this._slot = slot;
+    this.store(SaveManager.SLOT_KEY, slot);
+    const d = this.read(slot);
+    if (d) this.data = d;
+  }
+
+  deleteSlot(slot: number): void {
+    this.storage.removeItem(this.keyOf(slot));
+    // a later write() (e.g. after calibrating) must not bring the deleted run back
+    if (slot === this._slot) { const calibration = this.data.calibration; this.data = { ...newSave(), calibration }; }
+  }
+
+  hasSave(): boolean { return this.storage.getItem(this.keyOf(this._slot)) !== null; }
+
+  private read(slot: number): SaveData | null {
+    const raw = this.storage.getItem(this.keyOf(slot));
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as Partial<SaveData>;
+      if (parsed.version !== SAVE_VERSION) { console.warn('[save] version mismatch, starting fresh'); return null; }
+      const base = newSave();
+      return { ...base, ...parsed, calibration: { ...base.calibration, ...parsed.calibration }, stats: { ...base.stats, ...parsed.stats } };
+    } catch (e) {
+      console.warn('[save] corrupt save ignored', e);
+      return null;
+    }
+  }
 
   load(): boolean {
     const s = this.storage.getItem(SaveManager.SETTINGS_KEY);
     if (s) { try { this.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(s) }; } catch { /* keep defaults */ } }
-    const raw = this.storage.getItem(SaveManager.KEY);
-    if (!raw) return false;
-    try {
-      const parsed = JSON.parse(raw) as Partial<SaveData>;
-      if (parsed.version !== SAVE_VERSION) { console.warn('[save] version mismatch, starting fresh'); return false; }
-      const base = newSave();
-      this.data = { ...base, ...parsed, calibration: { ...base.calibration, ...parsed.calibration }, stats: { ...base.stats, ...parsed.stats } };
-      return true;
-    } catch (e) {
-      console.warn('[save] corrupt save ignored', e);
-      return false;
-    }
+    const d = this.read(this._slot);
+    if (d) this.data = d;
+    return !!d;
   }
 
   write(): void {
     this.data.updatedAt = Date.now();
-    if (this.store(SaveManager.KEY, this.data)) this.bus.emit('save:written', { slot: 'auto' });
+    if (this.store(this.keyOf(this._slot), this.data)) this.bus.emit('save:written', { slot: String(this._slot) });
   }
 
   /** Voller oder gesperrter Speicher darf das Spiel nicht anhalten. */
@@ -119,7 +169,7 @@ export class SaveManager {
     this.data = newSave();
     if (!full) this.data.calibration = calib;
     this.data.stats.runs = runs + 1;
-    this.storage.removeItem(SaveManager.KEY);
+    this.storage.removeItem(this.keyOf(this._slot));
   }
 
   updateSettings(patch: Partial<Settings>): void {

@@ -121,7 +121,7 @@ export const act3: PhaseDef[] = [
     s.ui('A3_SIE_03');
     const lines = ['A3_SIE_04', 'A3_SIE_05', 'A3_SIE_06', 'A3_SIE_07'];
     let i = 0;
-    const loop = (async () => { try { while (i < lines.length) { await s.wait(4); await s.say(lines[i++]); } } catch { /* */ } })();
+    const loop = (async () => { try { while (i < lines.length) { await s.wait(4); if (i < lines.length) await s.say(lines[i++]); } } catch { /* */ } })();
     let tilesWarned = false;
     const tiles = s.every(() => { if (!tilesWarned && s.near('zone.hall.tiles')) { tilesWarned = true; void s.say('A3_SIE_09').catch(() => {}); } });
     try {
