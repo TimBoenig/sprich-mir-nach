@@ -1,0 +1,159 @@
+/**
+ * Zielanzeige: sagt dem Spieler jederzeit, was er als Nächstes tun soll.
+ *
+ * - Die Story meldet Ziele als Bus-Ereignis `story:goal` (src/story/script.ts: goal, reach, interact, speech).
+ * - Oben links im Kasten „Heutiger Ablauf“: der Tagesplan aus Akt 1 und darunter „▶ JETZT“ mit dem Ziel,
+ *   im Trockenlauf mit der passenden Taste.
+ * - Im Bild eine Markierung in Camcorder-Schrift, die durch die richtigen Türen zum Ziel führt
+ *   (world.waypoint). Akt 1 zeigt sie sofort, später erst, wenn man feststeckt oder Q/Tab drückt.
+ * - Wer lange nicht weiterkommt, bekommt einen Tipp.
+ */
+import * as THREE from 'three';
+import { defineModule, type GameContext } from '@core';
+import type { StoryGoal } from '../story/script';
+import { DRY_KEY, WHERE, goText } from './places';
+import { hintFor, showWay, StuckMeter } from './logic';
+import { agendaFor } from './agenda';
+
+const ACT_NUM: Record<string, number> = { boot: 0, act1: 1, act2: 2, act3: 3, act4: 4, ending: 5 };
+const ASK_SECONDS = 8;
+
+let lateTick: ((dt: number) => void) | null = null;
+
+export default defineModule({
+  id: 'guide',
+  priority: 65,
+  init(ctx: GameContext) {
+    let goal: (StoryGoal & { phase: string | null; at: number }) | null = null;
+    let askedAt = -Infinity;
+    let lastAgenda = '';
+    const stuck = new StuckMeter();
+    const ui = () => ctx.services.tryGet('ui');
+
+    // ---------------------------------------------------------------- Ziele von der Story
+    ctx.bus.on('story:goal', (g) => {
+      if (g.clear) { if (goal?.id === g.id) goal = null; return; }
+      goal = { ...g, phase: ctx.director.current, at: ctx.time.now };
+      stuck.reset(ctx.time.now);
+    });
+    const reset = () => { goal = null; askedAt = -Infinity; };
+    ctx.bus.on('game:start', reset);
+    ctx.bus.on('player:respawn', reset);
+    ctx.bus.on('phase:change', () => {
+      // Ziele gehören ihrem Abschnitt. Der neue Abschnitt meldet sein Ziel selbst.
+      if (goal && goal.phase !== ctx.director.current) goal = null;
+      const agenda = agendaFor(ctx.director.current ?? '');
+      const key = JSON.stringify(agenda);
+      if (key !== lastAgenda) { lastAgenda = key; ui()?.setTasks?.(agenda); }
+    });
+
+    // ---------------------------------------------------------------- Markierung im Bild
+    const host = document.getElementById('ui-root') ?? document.body;
+    const mark = document.createElement('div');
+    mark.className = 'guide-mark';
+    const icon = document.createElement('span'); icon.className = 'gm-icon';
+    const label = document.createElement('span'); label.className = 'gm-label';
+    mark.append(icon, label);
+    host.append(mark);
+    const hideMark = () => mark.classList.remove('on');
+
+    const v = new THREE.Vector3();
+    const camSpace = new THREE.Vector3();
+    const lifted = new THREE.Vector3();
+    let acc = 0;
+    let lastPushed = '';
+
+    lateTick = (dt: number) => {
+      const now = ctx.time.now;
+      const u = ui();
+      const g = goal && goal.phase === ctx.director.current ? goal : null;
+      if (ctx.input.wasKeyPressed('KeyQ') || ctx.input.wasKeyPressed('Tab')) askedAt = now;
+      const asked = now - askedAt < ASK_SECONDS;
+
+      // Wegpunkt und Abstand
+      const world = ctx.services.tryGet('world');
+      const wp = g?.target ? world?.waypoint?.(g.target) ?? fallbackPoint(ctx, g.target) : null;
+      const feet = ctx.player.position;
+      const dist = wp ? Math.hypot(wp.point.x - feet.x, wp.point.z - feet.z) : null;
+      const stuckFor = g ? stuck.update(now, dist) : 0;
+      const act = ACT_NUM[ctx.director.act] ?? 1;
+      const timing = { act, age: g ? now - g.at : 0, stuck: stuckFor, asked };
+
+      // Kasten oben links (alle 0,1 s reicht)
+      acc += dt;
+      if (acc >= 0.1) {
+        acc = 0;
+        const view = g ? describe(ctx, g, timing) : null;
+        const key = JSON.stringify(view);
+        if (key !== lastPushed) { lastPushed = key; u?.setObjective?.(view); }
+      }
+
+      // Markierung
+      const menu = u?.isMenuOpen?.() ?? false;
+      if (!g || !wp || menu || ctx.player.movementLocked || !showWay(g, timing) || (wp.final && dist !== null && dist < 1.1)) { hideMark(); return; }
+      const cam = ctx.render.camera;
+      const p = wp.final && !g.target!.startsWith('zone.') ? lifted.copy(wp.point).setY(wp.point.y + 0.35) : wp.point;
+      v.copy(p).project(cam);
+      camSpace.copy(p).applyMatrix4(cam.matrixWorldInverse);
+      const behind = camSpace.z > 0;
+      let x = v.x, y = v.y;
+      if (behind) { x = -x; y = -y; }
+      const W = host.clientWidth || window.innerWidth, H = host.clientHeight || window.innerHeight;
+      const edge = behind || Math.abs(x) > 0.92 || y > 0.85 || y < -0.92;
+      const m = wp.final ? Math.round(dist ?? 0) : null;
+      label.textContent = wp.final ? `${m} m` : 'hier entlang';
+      if (edge) {
+        // An den Bildrand schieben, Pfeil zeigt hin.
+        if (behind) {
+          // Hinter dir: Pfeil links oder rechts auf halber Höhe, „umdrehen“.
+          x = (x < 0 ? -1 : 1) * 0.88; y = 0;
+        } else {
+          const k = Math.min(0.88 / Math.max(1e-3, Math.abs(x)), 0.8 / Math.max(1e-3, Math.abs(y)));
+          x *= k; y *= k;
+        }
+        y = Math.max(-0.55, Math.min(0.7, y)); // nicht unter die Kästen in den Ecken
+        const ang = Math.atan2(-y, x); // Bildschirm: y nach unten
+        icon.textContent = '➤';
+        icon.style.transform = `rotate(${ang}rad)`;
+        mark.classList.add('edge');
+      } else {
+        icon.textContent = '▼';
+        icon.style.transform = '';
+        mark.classList.remove('edge');
+      }
+      mark.style.left = `${((x + 1) / 2) * W}px`;
+      mark.style.top = `${((1 - y) / 2) * H - (edge ? 0 : 18)}px`;
+      mark.classList.add('on');
+    };
+  },
+  lateUpdate(dt: number) { lateTick?.(dt); },
+});
+
+/** Ohne world.waypoint (ältere Welt, Platzhalter): direkt aufs Ziel zeigen. */
+function fallbackPoint(ctx: GameContext, name: string): { point: THREE.Vector3; final: boolean } | null {
+  const o = ctx.services.tryGet('world')?.getObject?.(name);
+  if (!o) return null;
+  const point = name.startsWith('zone.') ? new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()) : o.getWorldPosition(new THREE.Vector3());
+  return { point, final: true };
+}
+
+function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[1]) {
+  const mock = ctx.sensors.mode === 'mock';
+  let text = g.text ?? '';
+  let detail: string | undefined;
+  if (g.kind === 'use') {
+    text = g.text ?? g.prompt ?? 'Benutzen';
+    const where = g.target ? WHERE[g.target] : undefined;
+    detail = `${where ? `${cap(where)} · ` : ''}hinsehen und E drücken`;
+  } else if (g.kind === 'go' && !g.text && g.target) text = goText(g.target);
+  if (g.target && g.kind !== 'do' && !showWay(g, t) && t.act >= 2) detail = `${detail ? `${detail} · ` : ''}Q zeigt den Weg`;
+  return {
+    id: g.id,
+    text,
+    detail,
+    key: mock && g.sense ? DRY_KEY[g.sense] : undefined,
+    hint: hintFor(g, t),
+  };
+}
+
+function cap(s: string): string { return s.charAt(0).toUpperCase() + s.slice(1); }

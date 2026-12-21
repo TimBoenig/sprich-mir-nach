@@ -458,6 +458,25 @@ export class World implements WorldContext {
     return this.detached.get(id);
   }
 
+  /**
+   * Begehbare Durchgänge (Türen und Bögen, keine Fenster) mit Mittelpunkt der Öffnung, für Wegweiser (src/guide).
+   * open: gerade passierbar (eingeschaltet und nicht abgeschlossen).
+   */
+  passages(): { id: string; a: string; b: string; x: number; z: number; open: boolean }[] {
+    const out: { id: string; a: string; b: string; x: number; z: number; open: boolean }[] = [];
+    for (const c of this.conns.values()) {
+      if (c.def.type === 'window') continue;
+      const ra = this.rooms.get(c.def.a), rb = this.rooms.get(c.def.b);
+      if (!ra || !rb) continue;
+      const e = sharedEdge(ra.def, rb.def);
+      if (!e) continue;
+      const at = c.def.at ?? (e.from + e.to) / 2;
+      const [x, z] = e.axis === 'z' ? [e.plane, at] : [at, e.plane]; // plane = Mitte der Wand zwischen beiden Räumen
+      out.push({ id: c.def.id, a: c.def.a, b: c.def.b, x, z, open: c.enabled && !c.door?.locked });
+    }
+    return out;
+  }
+
   roomAt(x: number, z: number): string | null {
     for (const rt of this.rooms.values()) if (pointInRect(x, z, rt.def)) return rt.id;
     return null;

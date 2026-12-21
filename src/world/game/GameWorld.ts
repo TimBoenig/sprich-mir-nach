@@ -8,6 +8,7 @@ import type { PropDef } from '../core/defs';
 import { SPIEGEL_Z, studioMorgenrot } from '../levels/studioMorgenrot';
 import '../props';
 import { setLabelMaterial } from '../build/shapes';
+import { nextWaypoint } from './route';
 import { DOORS, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES } from './names';
 
 /**
@@ -173,7 +174,14 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     return { position: new THREE.Vector3(x, world.floorHeight(x, z), z), yaw: rad(s.yaw ?? 0) };
   };
 
-  const api: WorldApi = { getColliders, getFloorHeight: (x, z) => world.floorHeight(x, z), getSpawn, getObject };
+  const waypoint = (name: string) => {
+    const o = getObject(name);
+    if (!o) return null;
+    const target = name.startsWith('zone.') ? new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()) : o.getWorldPosition(new THREE.Vector3());
+    return nextWaypoint(world, core.position, target);
+  };
+
+  const api: WorldApi = { getColliders, getFloorHeight: (x, z) => world.floorHeight(x, z), getSpawn, getObject, waypoint };
 
   // ---------------------------------------------------------------- Weltereignisse auf den Bus
   const offWorld = world.events.onAny((type, payload) => {

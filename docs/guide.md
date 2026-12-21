@@ -1,0 +1,18 @@
+# Zielanzeige (src/guide)
+
+Der Spieler soll jederzeit wissen, was er als Nächstes tun soll.
+
+- **Kasten oben links „Heutiger Ablauf“:** in Akt 1 der Tagesplan (zuletzt erledigt, jetzt, als Nächstes, Feierabend), ab Akt 2 nur noch „Abgleich ✓ / Feierabend“ (das Haus verfälscht ihn bei Schocks). Darunter **▶ JETZT** mit dem aktuellen Ziel, einer zweiten Zeile (wo, wie), im Trockenlauf der Taste und nach Feststecken einem Tipp.
+- **Markierung im Bild** (Camcorder-Schrift): zeigt durch die richtigen Türen zum Ziel (`world.waypoint`, Breitensuche über Räume und Durchgänge in `src/world/game/route.ts`). Akt 1 sofort, ab Akt 2 erst nach 20 s ohne Annäherung oder auf **Q / Tab** (8 s). Rätselwege (`hiddenWay`, Akt 3 „Folge dem Summen“) erst nach 60 s.
+- **Tipp** nach 35 s ohne Fortschritt (Rätselwege 60 s): der `hint` des Ziels oder ein allgemeiner.
+
+## Vertrag mit der Story
+
+Bus-Ereignis `story:goal` (`StoryGoal` in `src/story/script.ts`): `{ id, text?, kind?: 'go'|'use'|'do', target?, sense?, hint?, hiddenWay?, prompt?, clear? }`.
+
+- `s.reach(name)` und `s.interact(name, prompt)` setzen ihr Ziel selbst (Text aus `src/guide/places.ts`, mit `goal: '…'` überschreibbar, `goal: false` = keins) und räumen es danach ab.
+- `s.speech(…, goal, sense)` zeigt „Sprich …“.
+- Für alles andere: `s.task('Text', () => …, { kind: 'do', sense: 'smile' })` oder `s.goal(…)` / `s.clearGoal(id)`.
+- Ziele gelten nur in ihrem Story-Abschnitt.
+
+Die Welt kann auf `story:goal` hören (z. B. Türlampen); bei `hiddenWay` bitte nichts anzeigen.

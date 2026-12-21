@@ -40,6 +40,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   let pausedOn = false;
   let failOn = false;
   let lastHud: HudState | null = null;
+  let lastObjId = -1;
   let failAttempt = 1;
   let corruptStrength = 0;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -196,7 +197,23 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       if (state === 'open' && corrupted > 0) { state = 'corrupted'; key = corrupted > 0.6 ? 'task.corrupt2' : 'task.corrupt1'; corrupted = 0; }
       list.append(el('div', `task ${state}`, t(key)));
     }
-    tasksBox.replaceChildren(el('h3', '', t('hud.tasks')), list);
+    const o = s.objective;
+    const objBox: Node[] = [];
+    if (o) {
+      const box = el('div', 'obj');
+      box.append(el('div', 'obj-tag', t('hud.now')), el('div', 'obj-text', o.text));
+      if (o.detail) box.append(el('div', 'obj-detail', o.detail));
+      if (o.key) box.append(el('div', 'obj-key', `${t('hud.dryKey')}: ${o.key}`));
+      if (o.hint) box.append(el('div', 'obj-hint', o.hint));
+      objBox.push(box);
+    }
+    if (o && o.id !== lastObjId) {
+      lastObjId = o.id;
+      tasksBox.classList.remove('fresh'); void tasksBox.offsetWidth; tasksBox.classList.add('fresh');
+    }
+    tasksBox.classList.toggle('hinted', !!o?.hint);
+    tasksBox.classList.toggle('empty', !s.tasks.length && !o);
+    tasksBox.replaceChildren(el('h3', '', t('hud.tasks')), list, ...objBox);
     sensBox.replaceChildren(
       sensorRow(t('hud.cam'), s.sensors.cam),
       sensorRow(t('hud.mic'), s.sensors.mic),

@@ -57,6 +57,20 @@ export interface HudState {
   timer?: { labelKey: string; remainingMs: number; totalMs: number };
   /** Warnband oben (i18n-Schlüssel), z. B. 'warn.dark' bei abgedeckter Kamera. */
   warningKey?: string;
+  /** Was der Spieler jetzt tun soll (src/guide). Klartext, kein i18n-Schlüssel. */
+  objective?: HudObjective | null;
+}
+
+export interface HudObjective {
+  /** Laufende Nummer: ändert sie sich, blinkt der Kasten kurz auf. */
+  id: number;
+  text: string;
+  /** Zweite Zeile: wo, wie (z. B. „am Empfangstresen · E drücken“). */
+  detail?: string;
+  /** Tastatur-Ersatz im Trockenlauf, z. B. „N halten“. */
+  key?: string;
+  /** Tipp, wenn der Spieler feststeckt. */
+  hint?: string;
 }
 
 /** Ein Messpunkt für die Fail-Replay-Karte. Der Kern liefert ca. 10 pro Sekunde. */
