@@ -73,3 +73,9 @@ Im Spiel gelten die Tasten des Kerns (architecture.md). Zusätzlich mit `?debug=
 - GPU-Delegate wird bevorzugt, fällt bei Fehler auf CPU zurück. Auf schwachen Laptops ggf. `fps` senken (`WebcamSensor({ fps: 20 })`), Blinzeln wird dann unzuverlässiger.
 - Wird das Spiel im Hintergrund-Tab gedrosselt, sinkt die Messrate. Pausen-Menü abwarten lassen.
 - Dev-Override des Kerns (`?debug=1` im Live-Modus) ändert nur `ctx.sensors.camera`, nicht `cam.signals`.
+
+## Änderungen 21.12.2026 (nach Tims Test: Lächeln unzuverlässig)
+- **Lächel-Schwelle folgt dem Ruhegesicht:** gelernter Ruhewert (`smileBase`, langsam, nur bei nicht lächelndem Gesicht) + `smileDelta 0,12`, mindestens `smileMin 0,2`, höchstens wie bisher `max(smileMin, Kalibrierung × smileRelative)`. Kleine echte Lächeln zählen, ein freundliches Ruhegesicht nicht. Aktuelle Schwelle: `signals.expression.smileThreshold`.
+- `smileOffMs` 250 → 450: kurze Zuckungen beenden kein Lächeln.
+- Spiegel: Das Spiegelbild trägt das eigene Webcam-Gesicht (src/world/game/mirrorFace.ts), verzögert; bei `mirror.copy:keepSmiling` bleibt das letzte Lächel-Bild stehen.
+

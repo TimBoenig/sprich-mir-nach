@@ -136,9 +136,9 @@ Ton: Juna ist hinreißend. Wer ihr zuhört, mag sie. Jede Zeile beginnt mit Summ
 | A1_STI_13 | JUNA | Oh, das war sehr leise. Das war fast gar nicht da. Das kannst du gut. | summt |
 | A1_STI_14 | JUNA | Und jetzt das Gegenteil. Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?" | summt. Aufnahme `LAUT` |
 | A1_STI_15 | JUNA | Huch! Da hat sich der Zeiger erschrocken. | summt, lacht |
-| A1_STI_16 | JUNA | Jetzt mein Lieblingsteil. Kennst du das Morgenlied? Fünf Töne, mehr nicht. Ich summe vor, du summst nach. | summt es langsam vor |
+| A1_STI_16 | JUNA | Jetzt mein Lieblingsteil. Das Morgenlied. Drei Töne, wie „Mor-gen-rot“: hoch, Mitte, tief. Ich summe es dir zweimal vor, dann du. | summt es zweimal langsam vor, die Töne leuchten mit |
 | A1_STI_17 | UI | Summ mit. Der Mund bleibt zu. | `prompt.hum` |
-| A1_STI_18 | JUNA | Fast. Der vierte geht nach oben, wie eine Frage. Nochmal. | summt. Bei falscher Melodie, höchstens zweimal, dann gilt es |
+| A1_STI_18 | JUNA | Fast. Es geht zweimal nach unten, wie eine Treppe: Mor, gen, rot. Hör noch mal. | Bei falscher Melodie, höchstens zweimal, dann gilt jedes Summen |
 | A1_STI_19 | JUNA | Ja! Und jetzt zusammen. | summt die zweite Stimme. Aufnahme `SUMMEN` |
 | A1_STI_20 | JUNA | Das habe ich früher jeden Morgen im Radio gesummt. Wer es hört, weiß: Ich bin's. Merk dir das. Ich summe immer zuerst. | summt. Die Regel, beiläufig gesagt |
 | A1_STI_21 | JUNA | Kleine Pause für die Ohren. Was sagt ein Tonband, wenn es müde ist? … „Ich spul mich mal kurz zurück." | summt. Wartet zwei Sekunden auf Lachen, Aufnahme `LACHEN` |
@@ -470,7 +470,7 @@ Weg zu Ende C (nur wenn alle fünf Bänder gehört und unter 50 %):
 | A4_JUN_C5 | UI | Sprich ins Mikrofon: „Auf Wiedersehen." (kostet 10 %) | Wahl. Man kann auch gehen |
 | A4_JUN_C6 | JUNA | Du musst nicht. Die Tür gibt es trotzdem. | summt. Wenn der Spieler zögert |
 | A4_JUN_C7 | JUNA | … | Sie summt nicht. Lange Stille. Dann spielt sie den eben aufgenommenen Clip ab, in der Stimme des Spielers: „Auf Wiedersehen." Dann noch einmal, und beim zweiten Mal liegt ihre eigene Stimme darunter |
-| A4_JUN_C8 | JUNA | Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht fünf Töne. Das ganze Lied, das es nie auf Band gab. | summt |
+| A4_JUN_C8 | JUNA | Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht drei Töne. Das ganze Lied, das es nie auf Band gab. | summt |
 | A4_JUN_C9 | JUNA | Solange du hinsiehst und solange du sprichst, kann es mich halten. Also mach die Augen zu und sag nichts, bis es still ist. Es wird alles versuchen. Es wird klingen wie du. Wie ich. Wie ein Fehler. Bleib zu. | summt |
 | A4_JUN_C10 | JUNA | Augen zu. Bitte. Zum letzten Mal. | summt |
 
@@ -563,7 +563,7 @@ Das letzte Lied (60 Sekunden Blind-Phase und Lauschen zugleich):
 | EC_05 | UI | Ende C: Auf Wiedersehen. | |
 | EC_06 | UI | Du hast etwas gegeben, und es war das Richtige. | |
 | EC_07 | UI | Vierhundertsechzehn Bänder sind still. Eines läuft noch. Es ist leer. | |
-| EC_08 | UI | Bis gleich. | nur wenn der Spieler im Abspann den fehlenden fünften Ton selbst summt |
+| EC_08 | UI | Bis gleich. | nur wenn der Spieler im Abspann den fehlenden dritten Ton selbst summt |
 
 ### Ende D „Bleiben"
 
@@ -718,7 +718,7 @@ Viele dieser Texte stehen schon in `src/ui/i18n.ts`. Hier steht nur, was neu ist
 | ERF_18 | UI | Vollständig · Ende B. | |
 | ERF_19 | UI | Auf Wiedersehen · Ende C. | |
 | ERF_20 | UI | Platz frei · Ende D. | |
-| ERF_21 | UI | Bis gleich · Den fünften Ton gesummt. | |
+| ERF_21 | UI | Bis gleich · Den dritten Ton gesummt. | |
 | ERF_22 | UI | Teilbar nur durch sich selbst · Mit unter 17 % aus dem Haus. | |
 
 ### Abspann

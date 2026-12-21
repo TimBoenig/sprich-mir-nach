@@ -1,9 +1,12 @@
 import { MicSignals } from './types';
 
 export interface Note { t: number; durationS: number; semitone: number; }
-/** Das „Morgenlied“ aus docs/story.md: Sol Mi Sol La Sol, relative Halbtöne. */
-export const MORGENLIED = [0, -3, 0, 2, 0];
-export const MORGENLIED_FALSCH = [0, -3, 0, 2, -1];
+/**
+ * Das „Morgenlied“ aus docs/story.md: drei Töne wie „Mor-gen-rot“, Sol Mi Do (eine Treppe abwärts).
+ * Die falsche Version des Nachhalls fällt am Ende zu tief (Sol Mi Sib) und klingt schief.
+ */
+export const MORGENLIED = [0, -3, -7];
+export const MORGENLIED_FALSCH = [0, -3, -9];
 
 /**
  * Zerlegt gesummte Töne in Noten und vergleicht die letzten Noten relativ (Transposition egal).
@@ -44,6 +47,22 @@ export class MelodyTracker {
     const maxErr = 0.8 * n;
     return Math.max(0, 1 - err / (maxErr * 2));
   }
+  /**
+   * Wie viele Töne des Musters der Spieler gerade richtig gesummt hat (für die Anzeige): die längste
+   * Folge der letzten Noten, die zum Anfang des Musters passt (relativ, Toleranz `tol` Halbtöne).
+   * Läuft ein Ton gerade noch, zählt er mit, sobald er lang genug ist.
+   */
+  progress(pattern: number[] = MORGENLIED, tol = 1.5): number {
+    const seq = [...this.notes];
+    const c = this.cur;
+    if (c && c.last - c.t0 >= this.o.minNoteS!) seq.push({ t: c.t0, durationS: c.last - c.t0, semitone: median(c.sts) });
+    for (let k = Math.min(pattern.length, seq.length); k >= 1; k--) {
+      const tail = seq.slice(-k), base = tail[0].semitone;
+      if (tail.every((x, i) => Math.abs(x.semitone - base - pattern[i]) <= tol)) return k;
+    }
+    return 0;
+  }
+
   /** true, wenn jede Note max. 0,8 Halbtöne vom Muster abweicht. */
   matches(pattern: number[] = MORGENLIED): boolean {
     const n = pattern.length; if (this.notes.length < n) return false;

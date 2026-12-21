@@ -46,7 +46,7 @@ export class MirrorIntrusion implements Mechanic {
       return 'running';
     }
     // Umgedreht? (Kopf stark weg oder Gesicht weg). Dann beim Zurückdrehen kommentieren.
-    if (s.away && s.awayFor > 0.4) this.turnedAround = true;
+    if (s.away && s.awayFor > 1.0) this.turnedAround = true; // really turned around, not a glance at the keyboard
     if (this.turnedAround && !s.away) {
       ctx.emit({ type: 'mirror', action: 'hide' });
       ctx.profile.facts['lookedBehind'] = true;

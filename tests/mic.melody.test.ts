@@ -12,12 +12,20 @@ function sing(semis: number[], base = 196, noteS = 0.45, gapS = 0.2) {
 }
 describe('Summen / Morgenlied', () => {
   it('erkennt das richtige Lied, auch transponiert', () => {
-    for (const base of [196, 150, 261]) { const { m } = sing(MORGENLIED, base); expect(m.notes.length).toBe(5); expect(m.matches(MORGENLIED)).toBe(true); expect(m.matches(MORGENLIED_FALSCH)).toBe(false); }
+    for (const base of [196, 150, 261]) { const { m } = sing(MORGENLIED, base); expect(m.notes.length).toBe(MORGENLIED.length); expect(m.matches(MORGENLIED)).toBe(true); expect(m.matches(MORGENLIED_FALSCH)).toBe(false); }
   });
-  it('die falsche Version (letzter Ton einen Halbton tiefer) passt nur zum falschen Muster', () => {
+  it('die falsche Version (letzter Ton zu tief) passt nur zum falschen Muster', () => {
     const { m } = sing(MORGENLIED_FALSCH);
     expect(m.matches(MORGENLIED_FALSCH)).toBe(true); expect(m.matches(MORGENLIED)).toBe(false);
     expect(m.score(MORGENLIED_FALSCH)).toBeGreaterThan(m.score(MORGENLIED));
+  });
+  it('zeigt den Fortschritt Ton für Ton, tolerant', () => {
+    const { m } = sing([0, -3.8, -6.2], 170);
+    expect(m.progress(MORGENLIED)).toBe(3);
+    const two = sing([0, -2.5], 200);
+    expect(two.m.progress(MORGENLIED)).toBe(2);
+    const up = sing([0, 4, 7], 200);
+    expect(up.m.progress(MORGENLIED)).toBeLessThan(2);
   });
   it('Sprechen ist kein Summen', () => {
     const s = new Synth(SR, 8), a = new MicAnalyzer(); let any = false, t = 0;
