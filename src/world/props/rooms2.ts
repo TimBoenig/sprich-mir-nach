@@ -598,13 +598,13 @@ registerProp('gipsmaske', (b) => {
    * Gipsabdruck eines Spenders an der Wand, mit Nummer. Schaut man weg oder blinzelt, sind die Augen einen Moment offen.
    * params: nr (0 ohne Schild), scale. api: setOpen(true | false | null), setText
    */
-  const s = b.p('scale', 1.5), nr = b.p('nr', 0), src = maskParts(b);
-  const g = put(b.group, part('maske'), 0, 0, 0.012); g.scale.setScalar(s);
+  const s = b.p('scale', 1.95), nr = b.p('nr', 0), src = maskParts(b);
+  const g = put(b.group, part('maske'), 0, 0.02, 0.02); g.scale.setScalar(s);
   const closed = put(g, new THREE.Mesh(src.geo, src.closed), 0, 0, -0.035), open = put(g, new THREE.Mesh(src.geoOpen, src.open), 0, 0, -0.035);
   closed.castShadow = open.castShadow = true; open.visible = false;
-  put(b.group, rbox(0.3, 0.38, 0.015, b.m({ color: 'black', roughness: 0.6 } as never), 0), 0, 0, 0.007);
+  put(b.group, rbox(0.42, 0.52, 0.02, b.m({ color: 'brown', roughness: 0.45 } as never), 0), 0, 0, 0.01); put(b.group, rbox(0.37, 0.47, 0.006, b.m({ color: 'coral', grime: 1.6, roughness: 1 } as never), 0), 0, 0, 0.022);
   let plate: THREE.Mesh | null = null;
-  if (nr) plate = put(b.group, b.sign(String(nr).padStart(4, '0'), { width: 0.18, aspect: 3.2 }), 0, -0.225, 0.012);
+  if (nr) plate = put(b.group, b.sign(String(nr).padStart(4, '0'), { width: 0.2, aspect: 3.2 }), 0, -0.225, 0.027);
   b.api('setText', ((t: string) => plate?.userData.setText(t)) as never);
   const rnd = rng(b.id + 'x'), wp = new THREE.Vector3(), cam = new THREE.Vector3(), dir = new THREE.Vector3();
   let forced: boolean | null = null, hold = 0, away = 0;
@@ -807,7 +807,7 @@ registerProp('schlaefer', (b) => {
   put(head, ball(0.112, dark, 16)).scale.set(0.86, 0.95, 1.1);
   const mk = put(head, new THREE.Group(), 0, 0.012, 0, -Math.PI / 2); mk.scale.setScalar(1.12);
   const closed = put(mk, new THREE.Mesh(src.geo, src.closed)), open = put(mk, new THREE.Mesh(src.geoOpen, src.open)); open.visible = false; closed.castShadow = true;
-  let roll = (rnd() - 0.5) * 0.5, target = roll, up = b.p('pose', 'liegen') === 'sitzen' ? 1 : 0, wantUp = up, wait = 1, phase = rnd() * 6, manual = false, hold = 0;
+  let roll = (rnd() - 0.5) * 0.5, target = roll, up = b.p<string>('pose', 'liegen') === 'sitzen' ? 1 : 0, wantUp = up, wait = 1, phase = rnd() * 6, manual = false, hold = 0;
   const cam = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
   let tick = 0;
   b.onUpdate((dt) => {

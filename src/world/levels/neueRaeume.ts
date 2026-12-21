@@ -164,7 +164,7 @@ const heizungskeller: RoomDef = {
   id: 'heizungskeller', name: 'Heizungskeller', x: 13.4, z: -9.8, ...heizungSize, y: UNTEN, h: 3, surface: 'beton', wainscot: false, ...beton,
   lamps: [
     { x: 2.9, z: 2.2, y: 2.2, range: 6, fixture: 'none' }, { x: 8.0, z: 1.6, y: 2.2, range: 6, fixture: 'none' },
-    { x: 5.6, z: 3.7, y: 1.0, kind: 'point', color: 'orange', range: 6.5, intensity: 1.0, fixture: 'none', always: true, flicker: 2 },
+    { x: 5.6, z: 3.7, y: 0.75, kind: 'point', color: 'orange', range: 6, intensity: 0.7, fixture: 'none', always: true, flicker: 2 },
   ],
   triggers: [{ id: 'heizung_betreten', once: true }],
   props: [

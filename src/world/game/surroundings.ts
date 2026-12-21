@@ -31,7 +31,7 @@ export interface Surroundings {
 // ---------------------------------------------------------------- Lageplan (Weltkoordinaten: X Osten, Z Süden)
 
 /** Bereich, der dem Haus gehört. Dort darf nichts von der Umgebung stehen. */
-export const HOUSE_KEEPOUT = { x0: -17, x1: 16.5, z0: -42, z1: 11.3 };
+export const HOUSE_KEEPOUT = { x0: -17, x1: 18.6, z0: -42, z1: 11.3 };
 /** Straße: Gehweg, Fahrbahn, Gehweg. */
 export const STREET = { paveNear: 11.75, road0: 13.75, road1: 20.75, paveFar: 22.75, x0: -95, x1: 105 };
 const GATE = { x0: 3.15, x1: 4.85 };
@@ -105,9 +105,9 @@ export const TREES: TreeSpec[] = (() => {
     { x: -22.5, z: 25.2, kind: 'laub', s: 1.1 }, { x: -7.5, z: 25.4, kind: 'birke', s: 1.1 }, { x: 12.5, z: 25.2, kind: 'laub', s: 0.9 },
     { x: 27.5, z: 25.3, kind: 'birke', s: 1.2 }, { x: 43, z: 25, kind: 'laub', s: 1.2 }, { x: -38.5, z: 25, kind: 'tanne', s: 1.2 },
     // neben dem Studio
-    { x: 18.2, z: -1.8, kind: 'birke', s: 1.25 }, { x: 19.4, z: 8.2, kind: 'laub', s: 1.0 }, { x: 22.4, z: -6.5, kind: 'tanne', s: 1.5 },
-    { x: -15.2, z: 9.2, kind: 'laub', s: 1.15 }, { x: -18, z: -6, kind: 'tanne', s: 1.6 }, { x: -12.6, z: -2.5, kind: 'birke', s: 1.1 },
-    { x: 17.5, z: -14, kind: 'laub', s: 1.4 }, { x: -18.5, z: -18, kind: 'laub', s: 1.5 },
+    { x: 19.4, z: 2.0, kind: 'birke', s: 1.25 }, { x: 19.4, z: 8.2, kind: 'laub', s: 1.0 }, { x: 22.4, z: -6.5, kind: 'tanne', s: 1.5 },
+    { x: -15.2, z: 9.2, kind: 'laub', s: 1.15 }, { x: -18, z: -6, kind: 'tanne', s: 1.6 }, { x: -17.2, z: 1.5, kind: 'birke', s: 1.1 },
+    { x: 21.5, z: -15, kind: 'laub', s: 1.4 }, { x: -18.5, z: -18, kind: 'laub', s: 1.5 },
   ];
   // Pappelreihe hinter dem Haus: ragt über das Dach
   for (let x = -26; x <= 44; x += 7) out.push({ x: x + (x % 2 ? 0.8 : -0.6), z: -47 - ((x * 7) % 5), kind: 'pappel', s: 1 + ((x * 13) % 7) / 20 });
