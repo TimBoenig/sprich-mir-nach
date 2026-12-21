@@ -369,7 +369,11 @@ export function scene(id: string, act: ActId, o: SceneOpts, body: (s: Script) =>
     enter(ctx) {
       if (o.decay !== undefined) { ctx.flags.set('decay', o.decay); ctx.bus.emit('decay:set', { value: o.decay }); }
       const s = new Script(ctx, id);
-      body(s).catch((e) => { if (!(e instanceof Abort)) console.error(`[story] ${id}`, e); });
+      body(s).catch((e) => {
+        if (e instanceof Abort) return;
+        console.error(`[story] ${id}`, e);
+        ctx.bus.emit('game:stuck', { phase: id, error: e });
+      });
     },
   };
 }

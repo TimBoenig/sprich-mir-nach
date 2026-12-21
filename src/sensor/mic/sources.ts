@@ -11,6 +11,9 @@ export class WebMicSource implements MicSource {
   private stream: MediaStream | null = null; private node: AudioNode | null = null;
   constructor(private frameSize = 1024, private deviceId?: string) {}
 
+  /** Läuft das Mikro noch wirklich? */
+  get alive(): boolean { return this.stream?.getAudioTracks()[0]?.readyState === 'live' && this.ctx?.state === 'running'; }
+
   async start(onFrame: (s: Float32Array, sr: number) => void, onState: (s: SourceState) => void) {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({

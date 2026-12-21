@@ -80,10 +80,12 @@ export class Director {
       ctx.save.data.act = next.act;
       ctx.save.data.phase = id;
       if (next.checkpoint) ctx.save.checkpoint(id);
+      // Enden und Menüs haben keinen Startpunkt und sind kein Stand zum Weiterspielen.
+      else if (next.act !== 'boot' && next.act !== 'ending' && next.spawn) ctx.save.autosave(id);
       try {
         const r = next.enter?.(ctx, prev?.id ?? null);
-        if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch((e) => console.error(`[director] enter ${id}`, e));
-      } catch (e) { console.error(`[director] enter ${id}`, e); }
+        if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch((e) => this.enterFailed(id, e));
+      } catch (e) { this.enterFailed(id, e); }
     } finally {
       this.busy = false;
     }
@@ -92,6 +94,12 @@ export class Director {
       this.pending = null;
       this.goto(p);
     }
+  }
+
+  /** Ohne `enter` läuft der Abschnitt nicht weiter: melden, damit der Kern einen Neustart anbietet. */
+  private enterFailed(id: string, error: unknown): void {
+    console.error(`[director] enter ${id}`, error);
+    this.ctx.bus.emit('game:stuck', { phase: id, error });
   }
 
   /** Go to current phase's `next`. */

@@ -192,6 +192,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (tab === 'general') {
       body.append(select$(t('set.language'), settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { commit({ lang: v as Settings['lang'] }); renderAll(); show('settings'); }));
       body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
+      body.append(select$(t('set.graphics'), settings.graphics, (['auto', 'low', 'medium', 'high'] as const).map((q) => [q, t(`set.graphics.${q}`)]), (v) => commit({ graphics: v as Settings['graphics'] })));
     } else if (tab === 'sound') {
       body.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
       body.append(...slider(t('set.voiceVol'), settings.voiceVolume, 0, 1, 0.05, (v) => commit({ voiceVolume: v })));

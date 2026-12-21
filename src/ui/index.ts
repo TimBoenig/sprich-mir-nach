@@ -49,6 +49,7 @@ export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Setting
     sensorMode: c.sensorMode === 'mock' ? 'simulated' : 'live',
     streamSafe: c.streamerMode,
     reduceFlashes: c.reduceFlashes,
+    graphics: c.graphics,
     subtitles: c.subtitles,
     voiceover: c.voiceover,
     dialogSubtitles: c.dialogSubtitles,
@@ -65,6 +66,7 @@ export function toCore(s: Settings): Partial<CoreSettings> {
     sensorMode: s.sensorMode === 'simulated' ? 'mock' : 'live',
     streamerMode: s.streamSafe,
     reduceFlashes: s.reduceFlashes,
+    graphics: s.graphics,
     subtitles: s.subtitles,
     voiceover: s.voiceover,
     dialogSubtitles: s.dialogSubtitles,
@@ -126,7 +128,7 @@ export default defineModule({
       onQuitToMenu: () => { ui.hidePause(); settle('quit'); },
       onSettingsBack: () => settle('back', 'settings'),
       menuInfo: () => {
-        const cp = ctx.save.data.checkpoint ?? '';
+        const cp = ctx.save.data.resume ?? ctx.save.data.checkpoint ?? '';
         const actNo = /^act(\d)/.exec(cp)?.[1];
         const pct = `${Math.round(ctx.completeness.value)} %`;
         const c = (ctx.services.tryGet?.('achievements') as { counts?: () => { unlocked: number; total: number } } | undefined)?.counts?.();

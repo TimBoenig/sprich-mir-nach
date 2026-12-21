@@ -13,6 +13,8 @@ export interface SaveData {
   phase: string | null;
   /** Last checkpoint phase id (respawn target). */
   checkpoint: string | null;
+  /** Zuletzt begonnener Story-Abschnitt: hier geht es nach Beenden oder Abbruch weiter. */
+  resume: string | null;
   flags: Record<string, FlagValue>;
   calibration: CalibrationData;
   stats: { deaths: number; playTime: number; runs: number; resetCellsUsed: number };
@@ -37,6 +39,7 @@ export function newSave(): SaveData {
     act: 'boot',
     phase: null,
     checkpoint: null,
+    resume: null,
     flags: {},
     calibration: emptyCalibration(),
     stats: { deaths: 0, playTime: 0, runs: 0, resetCellsUsed: 0 },
@@ -83,12 +86,29 @@ export class SaveManager {
 
   write(): void {
     this.data.updatedAt = Date.now();
-    this.storage.setItem(SaveManager.KEY, JSON.stringify(this.data));
-    this.bus.emit('save:written', { slot: 'auto' });
+    if (this.store(SaveManager.KEY, this.data)) this.bus.emit('save:written', { slot: 'auto' });
+  }
+
+  /** Voller oder gesperrter Speicher darf das Spiel nicht anhalten. */
+  private store(key: string, value: unknown): boolean {
+    try {
+      this.storage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      console.warn('[save] Speichern fehlgeschlagen', e);
+      return false;
+    }
   }
 
   checkpoint(phaseId: string): void {
     this.data.checkpoint = phaseId;
+    this.data.resume = phaseId;
+    this.write();
+  }
+
+  /** Stand zu Beginn eines Abschnitts sichern, ohne den Rücksetzpunkt nach einem Scheitern zu verschieben. */
+  autosave(phaseId: string): void {
+    this.data.resume = phaseId;
     this.write();
   }
 
@@ -104,7 +124,7 @@ export class SaveManager {
 
   updateSettings(patch: Partial<Settings>): void {
     this.settings = { ...this.settings, ...patch };
-    this.storage.setItem(SaveManager.SETTINGS_KEY, JSON.stringify(this.settings));
+    this.store(SaveManager.SETTINGS_KEY, this.settings);
     this.bus.emit('settings:change', { settings: this.settings });
   }
 
