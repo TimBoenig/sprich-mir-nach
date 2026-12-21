@@ -25,7 +25,7 @@ const dry = flag('dry-run'), force = flag('force');
 const SPOKEN = new Set(['JUNA', 'FALSCHE_JUNA', 'HAUS', 'NACHHALL', 'MORGENROTH', 'ANDENKEN', 'RADIO', 'FILM', 'VORGAENGER']);
 const voices = JSON.parse(readFileSync(join(root, 'tools/voice/voices.json'), 'utf8'));
 
-const speakable = (t) => t.replace(/\[[^\]]*\]/g, ' ').replace(/\s*\/\s*/g, ', ').replace(/[*_~`]+/g, '').replace(/\s+/g, ' ').trim();
+const speakable = (t) => t.replace(/\[[^\]]*\]/g, ' ').replace(/([.?!…])\s*\/\s*/g, '$1 ').replace(/\s*\/\s*/g, ', ').replace(/[*_~`]+/g, '').replace(/\s+/g, ' ').trim();
 const hash = (s) => createHash('sha1').update(s).digest('hex').slice(0, 10);
 
 const manifestPath = join(root, 'public/voice/manifest.json');
@@ -74,7 +74,7 @@ for (const lang of langs) {
   manifest[lang] ??= {};
   for (const l of lines) {
     const text = speakable(l.text);
-    if (!text) continue;
+    if (!/[\p{L}\p{N}]/u.test(text)) continue;
     // {n}, {prozent} usw. kann man nicht vorab sprechen: solche Zeilen übernimmt die System-Stimme.
     if (/\{\w+\}/.test(text)) { delete manifest[lang][l.id]; continue; }
     const h = hash(`${provider}|${l.speaker}|${styleFor(l.speaker, lang)}|${text}`);
