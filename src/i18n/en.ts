@@ -352,6 +352,7 @@ export const EN: Record<string, string> = {
   "Du lächelst nicht mehr. Dein Spiegelbild schon.": "You are not smiling anymore. Your reflection is.",
   "Sieh dein Spiegelbild an": "Look at your reflection",
   "Diktatband 6 anhören": "Listen to dictation tape 6",
+  "Lach doch": "Go on, laugh",
   "Dunkelstudio": "Dark Studio",
   "Für immer": "Forever",
   "Margit, mitten im Empfang": "Margit, in the middle of reception",

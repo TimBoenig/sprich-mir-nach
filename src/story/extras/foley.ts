@@ -6,7 +6,7 @@ import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { T } from './text';
-import { around, sfx, shock, shuffle, situation } from './util';
+import { around, move, sfx, shock, shuffle, situation } from './util';
 
 const SOUNDS = {
   KEYS: { obj: 'foley.keys', sfx: 'keys', sub: 'SUB_60', label: 'A2_FOL_L_KEYS' },
@@ -20,7 +20,14 @@ const ALL = Object.keys(SOUNDS) as Sound[];
 /** Lösung des Hörspiels FUND_14_D. */
 export const STORY_ORDER: readonly Sound[] = ['KEYS', 'STAIRS', 'GRAVEL', 'THUNDER', 'DOOR'];
 
-const ring = (s: Script, k: Sound): void => { sfx(s, SOUNDS[k].sfx, SOUNDS[k].obj); s.sub(SOUNDS[k].sub); };
+/** Was sich dabei bewegt. */
+const MOVES: Partial<Record<Sound, string>> = { KEYS: 'jingle', THUNDER: 'shake', DOOR: 'knock' };
+
+const ring = (s: Script, k: Sound): void => {
+  sfx(s, SOUNDS[k].sfx, SOUNDS[k].obj); s.sub(SOUNDS[k].sub);
+  const fn = MOVES[k];
+  if (fn) move(s, SOUNDS[k].obj, fn);
+};
 
 /** Der Spieler macht `order` nach. Beim ersten falschen Geräusch ruft es `onWrong` und beginnt von vorn. */
 async function repeat(s: Script, order: readonly Sound[], pressed: Sound[], goal: (n: number) => string, hint: string | undefined, onWrong: (misses: number) => Promise<void>): Promise<void> {
@@ -91,7 +98,12 @@ export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next
   s.sub('SUB_65');
   s.cue('room.lights:geraeuschkammer', { on: false });
   await s.wait(2.2);
+  // Die Tür im Rahmen führt nirgendwohin. Sie geht trotzdem auf.
   sfx(s, 'knock', 'foley.door');
+  move(s, 'foley.door', 'knock');
+  await s.wait(1.4);
+  sfx(s, 'door_creak', 'foley.door');
+  move(s, 'foley.door', 'swing', 1);
   shock(s, 'foley_sechs', 0.6);
   await s.say('A2_FOL_14');
   await s.reach('zone.reception', { fallbackWait: 1, goal: T('ZIEL_FOL_7') });

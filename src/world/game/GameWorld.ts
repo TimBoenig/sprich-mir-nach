@@ -506,6 +506,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       // Fassung 3: Requisite umbauen (Ort, Drehung, Parameter, verstecken) und wieder in den Ausgangszustand setzen
       case 'prop.change': if (propId(arg)) world.changeProp(propId(arg)!, (data ?? {}) as PropOverride, 'now'); break;
       case 'prop.reset': if (propId(arg)) world.resetProp(propId(arg)!); break;
+      // Bewegung einer Requisite auslösen: data { fn, args }, fn = Name aus ihrer api (docs/world.md)
+      case 'prop.call': { const a = (data ?? {}) as { fn?: string; args?: unknown[] }; if (a.fn) call(propId(arg) ?? arg, a.fn, ...(a.args ?? [])); break; }
       case 'prop.text': call(propId(arg) ?? arg, 'setText', String((data as { text?: string } | undefined)?.text ?? '')); break;
       case 'prop.image': {
         // Bild (z. B. das Lächelfoto) auf einen Monitor legen. data: { canvas } oder nichts zum Entfernen
