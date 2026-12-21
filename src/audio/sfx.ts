@@ -16,6 +16,8 @@ export type SfxName =
   // Sensorik/UI des Spiels
   | 'cam_on' | 'cam_blip' | 'scan' | 'rec_start' | 'sensor_fail' | 'lockdown'
   | 'gesture_ok' | 'gesture_fail' | 'eyes_close' | 'eyes_open'
+  // Fassung 3: Hörspiel-Geräusche, Kessel, Schlafsaal
+  | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'boiler_roar' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
   // Horror-Texturen
   | 'gong' | 'kettle' | 'camera_flash' | 'printer' | 'breath_headphones' | 'barefoot_circle' | 'glass_crack' | 'dial_tone' | 'tape_play' | 'phone_ring'
   | 'flicker' | 'power_down' | 'power_up' | 'glitch' | 'static_burst' | 'sub_boom';
@@ -247,6 +249,47 @@ export class Sfx {
       door_creak: (d, t) => creak(d, t, rand(1.4, 2.4), rand(120, 190), 0.12),
       drawer: (d, t) => { noiseBurst(ctx, d, { kind: 'pink', t, dur: 0.5, gain: 0.12, filter: 'bandpass', freq: 600, freqEnd: 900, q: 0.8, decay: false }); thump(d, t + 0.5, 140, 0.3, 0.08); return 0.7; },
       keys: (d, t) => { for (let i = 0; i < 9; i++) tone(ctx, d, { freq: rand(2600, 6000), t: t + i * rand(0.02, 0.06), dur: 0.2, gain: 0.04, decay: true }); return 0.7; },
+      // ---------- Geräuschkammer
+      foley_stairs: (d, t) => { for (let i = 0; i < 6; i++) step(d, t + i * 0.24 + rand(0, 0.03), 'wood', 1.5 - i * 0.12); return 1.6; },
+      foley_gravel: (d, t) => {
+        for (let i = 0; i < 4; i++) {
+          const tt = t + i * 0.36;
+          for (let k = 0; k < 7; k++) noiseBurst(ctx, d, { t: tt + k * rand(0.012, 0.03), dur: rand(0.02, 0.06), gain: rand(0.08, 0.24), filter: 'bandpass', freq: rand(1800, 5200), q: 1.4 });
+          noiseBurst(ctx, d, { kind: 'brown', t: tt, dur: 0.12, gain: 0.3, filter: 'lowpass', freq: 380 });
+        }
+        return 1.6;
+      },
+      foley_thunder: (d, t) => {
+        // Ein Blech, das geschüttelt wird: tiefes Rollen mit metallischem Flattern.
+        noiseBurst(ctx, d, { t, dur: 0.2, gain: 0.4, filter: 'bandpass', freq: 1200, q: 0.7 });
+        for (let i = 0; i < 7; i++) noiseBurst(ctx, d, { kind: 'brown', t: t + i * rand(0.16, 0.26), dur: rand(0.4, 0.8), gain: 0.75 - i * 0.08, filter: 'lowpass', freq: rand(140, 420) });
+        for (let i = 0; i < 9; i++) tone(ctx, d, { type: 'triangle', freq: rand(90, 210), t: t + i * 0.16, dur: 0.22, gain: 0.07, decay: true });
+        return 2.4;
+      },
+      // ---------- Heizungskeller
+      boiler_roar: (d, t) => {
+        const dur = 7;
+        const swell = ctx.createGain();
+        swell.gain.setValueAtTime(0.0001, t);
+        swell.gain.linearRampToValueAtTime(1, t + 0.8);
+        swell.gain.setValueAtTime(1, t + dur - 0.9);
+        swell.gain.linearRampToValueAtTime(0.0001, t + dur);
+        swell.connect(d);
+        noiseBurst(ctx, swell, { kind: 'brown', t, dur, gain: 0.9, filter: 'lowpass', freq: 260, decay: false });
+        noiseBurst(ctx, swell, { kind: 'pink', t, dur, gain: 0.12, filter: 'bandpass', freq: 700, q: 0.7, decay: false });
+        for (const f of [41, 55.5, 83]) tone(ctx, swell, { type: 'sawtooth', freq: f, t, dur, gain: 0.05 });
+        for (let i = 0; i < 9; i++) thump(swell, t + 0.6 + i * 0.68, rand(60, 85), 0.35, 0.2);
+        return dur;
+      },
+      valve: (d, t) => { creak(d, t, 0.55, rand(420, 560), 0.16); click(d, t + 0.55, 0.2, 1500); return 0.7; },
+      pipes_scream: (d, t) => {
+        for (let i = 0; i < 7; i++) this.vocal(d, t + rand(0, 0.5), rand(240, 620), pick(['a', 'i', 'e']), rand(1.8, 3.2), 0.075, { wobble: 0.04, breath: 0.5, f0End: rand(180, 520) });
+        for (let i = 0; i < 8; i++) tone(ctx, d, { freq: rand(400, 1900), t: t + i * 0.3, dur: 0.7, gain: 0.03, decay: true });
+        return 3.6;
+      },
+      // ---------- Schlafsaal und Saal
+      bed_creak: (d, t) => { for (let i = 0; i < 3; i++) creak(d, t + i * rand(0.2, 0.34), rand(0.18, 0.36), rand(260, 420), 0.07); return 1.1; },
+      clap: (d, t) => { noiseBurst(ctx, d, { t, dur: 0.045, gain: 0.7, filter: 'bandpass', freq: 1300, q: 0.9 }); noiseBurst(ctx, d, { t: t + 0.008, dur: 0.09, gain: 0.3, filter: 'bandpass', freq: 700, q: 0.8 }); return 0.3; },
       creak: (d, t, o) => creak(d, t, rand(0.5, 1.4), rand(70, 160), 0.09 * (o.gain ?? 1)),
       drip: (d, t) => { tone(ctx, d, { freq: rand(1100, 1800), freqEnd: 500, t, dur: 0.07, gain: 0.12, decay: true }); tone(ctx, d, { freq: 2600, t, dur: 0.02, gain: 0.04, decay: true }); return 0.3; },
       knock: (d, t, o) => { const n = o.count ?? 3; for (let i = 0; i < n; i++) thump(d, t + i * rand(0.2, 0.32), 170, 0.5, 0.1); return n * 0.35; },

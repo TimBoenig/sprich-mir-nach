@@ -8,11 +8,18 @@ import { act1 } from './phases/act1';
 import { act2 } from './phases/act2';
 import { act3 } from './phases/act3';
 import { act4 } from './phases/act4';
-import { endings } from './phases/endings';
+import { endings, HALVES } from './phases/endings';
 import { createClipStore } from './clips';
 import { Script, bumpGeneration } from './script';
 import { horror } from './horror';
 import { extraPhases } from './extras/scenes';
+import { foley } from './extras/foley';
+import { mask } from './extras/mask';
+import { show } from './extras/show';
+import { boiler } from './extras/boiler';
+import { dorm } from './extras/dorm';
+import { morning } from './extras/morning';
+import { margit } from './extras/margit';
 import { installClues } from './extras/clues';
 
 export { line, fill } from './lines';
@@ -35,7 +42,7 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, mask, show, boiler, dorm, morning, margit, ...endings]);
     installClues(ctx);
 
     const inStory = () => actNum(ctx.director.act) >= 2 && ctx.director.act !== 'ending';
@@ -53,6 +60,9 @@ export default defineModule({
     // Situations belong to their phase: leaving it (normally, by death or debug jump) ends them.
     ctx.bus.on('phase:change', () => { ctx.player.movementLocked = false; horror(ctx).abortAll(); });
 
+    ctx.bus.on('phase:change', ({ to }) => {
+      if (HALVES.some((h) => h.phase === to) && !ctx.flags.has(`completeness_at_${to}`)) ctx.flags.set(`completeness_at_${to}`, ctx.completeness.value);
+    });
     // Value at first entry of each act (restart point after ending B).
     ctx.bus.on('act:change', ({ to }) => {
       if (STORY_ACTS.includes(to) && !ctx.flags.has(`completeness_at_${to}`)) ctx.flags.set(`completeness_at_${to}`, ctx.completeness.value);

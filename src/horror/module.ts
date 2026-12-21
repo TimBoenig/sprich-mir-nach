@@ -107,7 +107,7 @@ export default defineModule({
       mirror: o => situation(new MirrorIntrusion({ figure: o?.figure ?? 'copy' })),
       calibrate: (mode, clip, seconds) => sys.calibrate(mode, clip, seconds),
       finishCalibration: () => { sys.finishCalibration(); },
-      registerClip: (id, buffer) => { sys.hasClip(id); if (buffer) clipBuffers.set(id, buffer); },
+      registerClip: (id, buffer) => { sys.hasClip(id); if (buffer) clipBuffers.set(id, buffer); else if (buffer === null) clipBuffers.delete(id); },
       remember: (k, v) => sys.remember(k, v),
       scriptedShock: (id, intensity) => sys.scriptedShock(id, intensity),
     });

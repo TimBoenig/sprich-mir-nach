@@ -113,6 +113,8 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.hall': { room: 'sonnengang' },
   'zone.hall.tiles': { room: 'sonnengang', rect: [0, 2, 1.5, 13] },
   'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 3] },
+  // Fassung 3: hinter dem Startpunkt der Morgen-Schleife (umkehren)
+  'zone.hall.back': { room: 'sonnengang', rect: [0, 16.7, 3, 1.3] },
   'zone.control': { room: 'regie' },
   'zone.cutting': { room: 'schneideraum' },
   'zone.gate': { room: 'schleuse', rect: [0.8, 0.3, 2.6, 1.8] },
@@ -199,6 +201,8 @@ export interface PhaseStep {
   /** Durchgänge zumauern (false) oder erscheinen lassen (true), z. B. die Tür zum Innenhof. */
   connections?: Record<string, boolean>;
   monitors?: boolean;
+  /** Draußen und drinnen Tag, obwohl der Abschnitt nach Einbruch der Nacht liegt. */
+  day?: boolean;
   eye?: boolean;
 }
 
@@ -222,15 +226,21 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act2.booth1', unlock: ['tuer_kabine_regie'] },
   { phase: 'act2.control' },
   { phase: 'act2.kitchen', unlock: ['tuer_regie'] },
+  { phase: 'act2.foley', unlock: ['tuer_foyer', 'tuer_geraeusch'] },
   { phase: 'act2.phone', unlock: ['tuer_regie'], variants: { empfang: 'nachhall' } },
   { phase: 'act3.tv' },
   { phase: 'act3.lures', unlock: ['tuer_schnitt'] },
   { phase: 'act3.cutting' },
+  { phase: 'act3.mask', unlock: ['tuer_maske'] },
   { phase: 'act3.fakejuna' },
   { phase: 'act3.booth2', unlock: ['tuer_kabine_2'] },
-  { phase: 'act3.blindwalk' },
+  // Der Weg nach vorn ist zu: durch die Maske auf die Bühne, dann durchs Foyer hinaus.
+  { phase: 'act3.show', unlock: ['tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_schnitt', 'tuer_personal'] },
+  { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal'] },
   { phase: 'act3.light' },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
+  { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },
+  { phase: 'act3.dorm', unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'] },
   { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
   { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'] },
   { phase: 'act3.meet', unlock: ['schleuse_aus'] },
@@ -246,6 +256,13 @@ export const PHASES: PhaseStep[] = [
       'zone.hall.end': { room: 'sonnengang', rect: [0, 15, 3, 3] },
     },
   },
+  {
+    // Falscher Morgen: alles hell wie in Akt 1, jede Tür des Gangs zu.
+    phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: null, sonnengang: null, wartezimmer: null },
+    lock: ['tuer_empfang', 'tuer_regie', 'tuer_tee', 'tuer_kabine_1', 'tuer_lichtstudio', 'tuer_schnitt', 'tuer_lager', 'schleuse_ein', 'tuer_abgleich'],
+    zones: { 'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 2.4] } },
+  },
+  { phase: 'act4.margit', lightsOff: ['*'], unlock: ['tuer_empfang'], open: ['tuer_empfang'], lock: ['glastuer'], variants: { empfang: 'finale', sonnengang: 'nachhall' } },
   { phase: 'act4.door', unlock: ['tuer_empfang'], open: ['tuer_empfang'], variants: { empfang: 'finale' } },
 ];
 

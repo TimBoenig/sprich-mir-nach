@@ -66,7 +66,7 @@ export interface Mutation {
   apply(world: World): void;
 }
 
-type PropOverride = Partial<Pick<PropDef, 'x' | 'z' | 'y' | 'rot'>> & { hidden?: boolean; params?: Record<string, unknown> };
+export type PropOverride = Partial<Pick<PropDef, 'x' | 'z' | 'y' | 'rot'>> & { hidden?: boolean; params?: Record<string, unknown> };
 
 export interface RoomRuntime {
   readonly id: string;
@@ -589,6 +589,26 @@ export class World implements WorldContext {
   /** Requisite versetzen, drehen, verstecken oder ihre Parameter ändern. Standard: erst, wenn sie nicht im Bild ist. */
   changeProp(id: string, change: PropOverride, when: MutationWhen = 'offscreen'): void {
     this.queueMutation({ id: `prop:${id}`, when, prop: id, apply: () => this.applyPropChange(id, change) });
+  }
+
+  /** Gibt es die Requisite, auch wenn sie gerade versteckt ist? */
+  hasProp(id: string): boolean {
+    for (const rt of this.rooms.values()) if ([...(rt.def.props ?? []), ...rt.extraProps].some((p) => p.id === id)) return true;
+    return false;
+  }
+
+  /** Alle Änderungen an einer Requisite zurücknehmen. */
+  resetProp(id: string): void {
+    for (const rt of this.rooms.values()) {
+      const def = [...(rt.def.props ?? []), ...rt.extraProps].find((p) => p.id === id);
+      if (!def) continue;
+      rt.overrides.delete(id);
+      const inst = rt.props.get(id);
+      if (inst) this.teardownProp(rt, inst);
+      this.buildPropInto(rt, def);
+      this.player.unstick(this.colliders());
+      return;
+    }
   }
 
   private applyPropChange(id: string, change: PropOverride): void {

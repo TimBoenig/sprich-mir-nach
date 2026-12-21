@@ -21,6 +21,8 @@ export interface ClipStore {
   snap(name: string): boolean;
   getImage(name: string): HTMLCanvasElement | null;
   screams(): number;
+  /** Eine Aufnahme endgültig löschen (im Heizungskeller verbrannt). */
+  forget(name: string): void;
   wipe(): void;
 }
 
@@ -94,6 +96,7 @@ export function createClipStore(ctx: GameContext): ClipStore {
     },
     getImage: (n) => images.get(n) ?? null,
     screams: () => screamCount,
+    forget(name) { audio.delete(name); images.delete(name); ctx.services.tryGet('horror')?.registerClip?.(name, null); },
     wipe() { audio.clear(); images.clear(); screamCount = 0; },
   };
 }
