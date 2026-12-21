@@ -11,6 +11,7 @@ import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
 import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
 import { attachVoiceSources } from './voiceSource';
+import { createSurroundings } from './surroundings';
 import { MirrorFace } from './mirrorFace';
 import { tr } from '../../i18n/lang';
 
@@ -212,22 +213,15 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     }
   });
 
-  // Himmel: Der Stil lässt den Hintergrund schwarz. Am Tag steht draußen eine helle Fläche, nachts nichts.
-  let night = false;
-  const sky = new THREE.Mesh(new THREE.BoxGeometry(160, 60, 160), mats?.make ? mats.make({ color: 'sky', emissive: 'sky', emissiveIntensity: 0.9, grime: 0, doubleSided: true }) : new THREE.MeshBasicMaterial({ color: 0x9cc7d8, side: THREE.BackSide }));
-  sky.position.set(0, 20, -15);
-  sky.name = 'sky';
-  scene.add(sky);
-  // Wiese um das Haus, damit draußen nicht der Himmel bis unter den Horizont reicht
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mats?.make ? mats.make({ color: 'mint', pattern: 'dots', patternColor: 'white', patternScale: 0.6, patternStrength: 0.08, grime: 0.3 }) : new THREE.MeshBasicMaterial({ color: 0x8fbf9a }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.set(5, -0.03, 0);
-  ground.name = 'ground';
-  scene.add(ground);
+  // Draußen: Straße, Nachbarhäuser, Bäume, Himmel (surroundings.ts). Nachts und im Morgenrot verändert sich die Umgebung.
+  let night = false, dawn = false;
+  const outside = createSurroundings(scene, { make: mats?.make ? (spec) => mats.make!(spec) : undefined });
+  const outsideMode = (): void => outside.setMode(dawn ? 'dawn' : night ? 'night' : 'day');
   let guideRefresh: (() => void) | null = null;
   const onRoom = (room: string): void => {
     guideRefresh?.();
-    sky.visible = ground.visible = !night && !NO_SUN.has(room);
+    outside.setVisible(!NO_SUN.has(room));
+    outsideMode();
     if (!style?.lights) return;
     const d = world.room(room)?.def;
     style.lights.sunScale = NO_SUN.has(room) || night ? 0 : 1;
@@ -471,7 +465,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'morgenroth.eyesOpen': call('morgenroth', 'setHead', 0, -12, 0); call('morgenroth', 'setArms', 25, 25); break;
       case 'juna.song': call('juna_plattenspieler', 'run', true); break;
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
-      case 'dawn.outside': case 'ending.b': night = false; if (world.currentRoom) onRoom(world.currentRoom); break;
+      case 'dawn.outside': case 'ending.b': night = false; dawn = true; if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'player.sitDown': seat(arg); break;
       // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
       case 'actor.place': {
@@ -576,6 +570,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     for (const [name, obj] of markerCache) { const z = zoneDef(name); if (z) placeZone(obj, z); }
     const wasNight = night;
     night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1');
+    dawn = false;
     if (night !== wasNight) setTorch(night); // wenn das Hauslicht ausgeht, ist das Taschenlicht an
     if (world.currentRoom) onRoom(world.currentRoom);
     else guideRefresh?.();
@@ -659,6 +654,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
     world.setEyesClosed(ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     world.update(dt);
+    outside.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, camera, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
 
     // Gedrückt halten (Wasserkocher, Gießen)
     const f = ctx.interaction.focusedId;
@@ -706,7 +702,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     sleepPhoto?.dispose();
     torch.remove();
     void ownTorch;
-    scene.remove(markers, sky, ground);
+    scene.remove(markers);
+    outside.dispose();
     setLabelMaterial(null);
     hiddenMat.dispose();
     world.dispose();
