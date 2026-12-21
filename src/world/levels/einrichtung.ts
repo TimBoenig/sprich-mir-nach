@@ -30,7 +30,7 @@ const DEKO: Record<string, PropDef[]> = {
     p('gang_plakat_1', 'plakat', wall(S.gang, 'w', 3.6, 1.55, 0.005), { art: 'ruhe', w: 0.5 }),
     p('gang_plakat_2', 'plakat', wall(S.gang, 'e', 4.35, 1.55, 0.005), { art: 'stimme', w: 0.5 }),
   ],
-  regie: [p('regie_kabel', 'kabel', { x: 2.5, z: 2.4, rot: 10 }, { len: 2.4, n: 2 }), p('regie_stapel', 'stapel', { x: 0.35, z: 0.4 }, { n: 4 })],
+  regie: [p('regie_kabel', 'kabel', { x: 2.5, z: 2.4, rot: 10 }, { len: 2.4, n: 2 }), p('regie_stapel', 'stapel', { x: 0.5, z: 0.4 }, { n: 4 })],
   stimmkabine_1: [p('kabine1_kabel', 'kabel', { x: 2.0, z: 1.7, rot: -30 }, { len: 1.8, n: 2 })],
   teekueche: [p('tee_korb', 'papierkorb', { x: 3.3, z: 0.3 })],
   lichtstudio: [
