@@ -66,8 +66,10 @@ const vorplatz: RoomDef = {
     { id: 'vorplatz_busch_4', type: 'pflanze', x: 10.2, z: 4.4, params: { size: 1.2, pot: 'wood' } },
     { id: 'vorplatz_busch_5', type: 'pflanze', x: 13.6, z: 0.6, params: { size: 1.1, pot: 'wood' } },
     { id: 'vorplatz_dach', type: 'dachkante', ...wall(vorplatzSize, 'n', 7.1, 2.8, 0), params: { w: 14.6 } },
-    { id: 'vorplatz_logo', type: 'logo', ...wall(vorplatzSize, 'n', 3.0, 2.0, 0.03), params: { size: 0.7 } },
-    { id: 'vorplatz_schild', type: 'schild', ...wall(vorplatzSize, 'n', 6.9, 1.5), params: { text: 'Stimmen, die bleiben.\nHerzlich willkommen\nzum Aufnahmetag!', w: 1.1, aspect: 1.9 } },
+    // Über dem linken Fenster (Oberkante 2,2 m), unter der Dachkante
+    { id: 'vorplatz_logo', type: 'logo', ...wall(vorplatzSize, 'n', 2.5, 2.45, 0.03), params: { size: 0.5 } },
+    // Zwischen Glastür und rechtem Fenster steht massive Wand (Fenster 6.6 bis 8.4, Tür 4.35 bis 5.65).
+    { id: 'vorplatz_schild', type: 'schild', ...wall(vorplatzSize, 'n', 6.125, 1.5), params: { text: 'Stimmen, die bleiben.\nHerzlich willkommen\nzum Aufnahmetag!', w: 0.9, aspect: 1.9 } },
     { id: 'vorplatz_hinweis', type: 'schild', ...wall(vorplatzSize, 'n', 4.0, 1.35), params: { text: 'Bitte treten Sie vor die Tür\nund schauen Sie freundlich.', w: 0.62, aspect: 2.6 } },
   ],
 };
@@ -317,7 +319,7 @@ const teekueche: RoomDef = {
     { id: 'tee_kanne', type: 'gegenstand', x: 0.45, z: 3.5, params: { form: 'giesskanne', tags: ['giesskanne'] } },
     { id: 'tee_pflanze', type: 'st_halten', x: 0.45, z: 2.6, params: { visual: 'topf', seconds: 3, needs: 'giesskanne', prompt: 'Gießen' } },
     { id: 'tee_kalender', type: 'kalender', ...wall(teeSize, 's', 1.0, 1.6), params: { text: 'November\n1987' } },
-    { id: 'tee_zettel', type: 'schild', x: 4.47, z: 1.25, y: 1.25, rot: -90, params: { text: 'Liebe Gäste!\nDer Innenhof ist wegen\nAufnahmen geschlossen.', w: 0.42, aspect: 1.5 } },
+    { id: 'tee_zettel', type: 'schild', x: 4.47, z: 0.6, y: 1.25, rot: -90, params: { text: 'Liebe Gäste!\nDer Innenhof ist wegen\nAufnahmen geschlossen.', w: 0.42, aspect: 1.5 } },
     { id: 'tee_uhr', type: 'uhr', ...wall(teeSize, 'n', 3.9, 2.0) },
     { id: 'tee_schrank', type: 'regal', x: 4.0, z: 0.22, params: { w: 0.8, h: 1.2, fill: 'leer' } },
     { id: 'diktat_1', type: 'gegenstand', x: 4.0, z: 0.25, y: 0.46, params: { form: 'band', name: 'Diktatband 1', tags: ['band', 'diktat', 'diktat_1'] } },
@@ -529,7 +531,8 @@ const treppenhaus: RoomDef = {
   lamps: [{ x: 1.3, z: 7.2, y: 5.3, range: 5 }, { x: 1.3, z: 0.8, y: 2.3, range: 4.5, fixture: 'none' }],
   triggers: [{ id: 'treppe_oben', x: 0, z: 6.4, w: 2.6, d: 1.8 }, { id: 'treppe_mitte', x: 0, z: 3.2, w: 2.6, d: 1.6 }, { id: 'treppe_unten', x: 0, z: 0, w: 2.6, d: 1.4 }],
   props: [
-    { id: 'treppe_schild', type: 'schild', x: 2.58, z: 7.3, y: 4.7, rot: -90, params: { text: 'Archiv ↓', w: 0.6, aspect: 4 } },
+    // Über der Tür zum Archiv (Mitte 7,0; Tür bis ca. 2,2 m). Raumhöhe beginnt bei -3 m.
+    { id: 'treppe_schild', type: 'schild', x: 2.58, z: 7.0, y: 5.45, rot: -90, params: { text: 'Archiv ↓', w: 0.6, aspect: 4 } },
     { id: 'treppe_lautsprecher', type: 'lautsprecher', x: 1.3, z: 8.07, y: 5.0, rot: 180, params: { size: 0.75 } },
   ],
 };
@@ -554,7 +557,8 @@ const archiv: RoomDef = {
     { id: 'morgenroth_sessel', type: 'sessel', x: 9.6, z: 8.7, rot: 200, params: { color: 'wood' } },
     { id: 'morgenroth', type: 'rohling', x: 9.6, z: 8.62, rot: 200, params: { pose: 'sitzen', solid: false, color: 'paper' } },
     { id: 'archiv_sessel_frei', type: 'sessel', x: 8.1, z: 9.0, rot: 165, params: { color: 'wood' } },
-    { id: 'archiv_zettel_frei', type: 'schild', x: 8.14, z: 8.86, y: 0.93, rot: 165, params: { text: 'Platz frei.', w: 0.3, aspect: 2.6 } },
+    // Auf der Rückenlehne, Vorderseite (z -0,19 im Sessel), Mitte 0,70 m
+    { id: 'archiv_zettel_frei', type: 'schild', x: 8.05, z: 9.18, y: 0.7, rot: 165, params: { text: 'Platz frei.', w: 0.3, aspect: 2.6 } },
     { id: 'archiv_etikett', type: 'schild', x: 9.47, z: 8.33, y: 0.2, rot: 200, params: { text: '0001 Morgenroth, A.: 99 %', w: 0.42, aspect: 5 } },
     { id: 'archiv_tischchen', type: 'couchtisch', x: 10.6, z: 8.2, params: { r: 0.3 } },
     { id: 'diktat_4', type: 'gegenstand', x: 10.6, z: 8.2, y: 0.45, params: { form: 'band', name: 'Diktatband 4', tags: ['band', 'diktat', 'diktat_4'] } },

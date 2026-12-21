@@ -55,6 +55,16 @@ Nur gelesen, nie gespeichert oder verschickt: Augen zu (Welt darf sich dann ver�
 - Türschilder sind wieder lesbar (vorher leer, weil das Stil-Material die Schrift nicht annahm).
 - Wegweiser im Gang zwischen Lichtstudio und Teeküche.
 
+## Schilder und Ständer (21.12., Korrektur)
+
+Geprüft im Browser (Screenshots) und per Strahl: jedes Schild muss an einer Fläche hängen (Wand, Tür, Möbel), nicht über einem Fenster oder in der Luft.
+- Archiv: „Platz frei.“ sitzt auf der Vorderseite der Rückenlehne (vorher schwebte es vor dem Sessel).
+- Teeküche: Zettel „Liebe Gäste“ an massiver Wand neben dem Fenster (vorher über dem Fenster).
+- Vorplatz: Begrüßungsschild zwischen Glastür und rechtem Fenster, Sonnenlogo über dem linken Fenster.
+- Treppenhaus: „Archiv ↓“ über der Tür (vorher auf dem Türblatt).
+- Fotokamera (`buildCamera`, auch an den Stationen): Dreibein stand umgekehrt; die Füße sind jetzt außen, die Spitzen unter dem Gehäuse.
+- Noch nicht geprüft: alle Monitor-Ständer und Türschilder von Hand im Spiel.
+
 ## Rückweg in Akt 4
 
 Treppe hoch, Schleuse, Gang. Vier Rohlinge versperren den Gang nach Süden (Variante `rueckweg` des Sonnengangs). Durch die Lagertür ins Rohlingslager (Blinzel-Raum), Ausgang ist jetzt die Tür `tuer_lager_studio` ins Lichtstudio, von dort zurück in den Gang und nach Süden zur Tür `tuer_empfang`. Die war vorher ein offener Bogen; jetzt ist sie eine Tür, die beim Rückweg zu ist und vom Stimmschloss geöffnet wird (`horror:event door` `reception`).
