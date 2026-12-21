@@ -6,7 +6,7 @@ import type { PhaseDef } from '@core';
 import { tr } from '../../i18n/lang';
 import { scene, type Script } from '../script';
 import { T } from './text';
-import { shock, sfx, situation } from './util';
+import { move, shock, sfx, situation } from './util';
 
 const MASKS: { obj: string; line: string; real?: boolean }[] = [
   { obj: 'mask.0388', line: 'A3_MAS_M1' }, { obj: 'mask.0402', line: 'A3_MAS_M2' }, { obj: 'mask.0411', line: 'A3_MAS_M3' },
@@ -23,7 +23,13 @@ async function findMargit(s: Script): Promise<void> {
     if (busy || done) return;
     busy = true;
     try {
-      if (!heard.has(m.obj)) { await s.say(m.line); heard.add(m.obj); return; }
+      if (!heard.has(m.obj)) {
+        // Solange sie spricht, sind die Augen offen.
+        move(s, m.obj, 'setOpen', true);
+        try { await s.say(m.line); } finally { move(s, m.obj, 'setOpen', null); }
+        heard.add(m.obj);
+        return;
+      }
       if (m.real) { done = true; s.cue('prop.show:mask.0415', { on: false }); sfx(s, 'pickup'); return; }
       misses++;
       ctx.completeness.give('give.looked', 4);
@@ -85,6 +91,7 @@ export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', nex
     }, { kind: 'do', sense: 'stopSmile' }));
   } finally { ctx.player.movementLocked = false; s.cue('door.unlock:tuer_maske'); }
   s.cue('lamp.off:maske');
+  for (const i of [1, 2]) s.cue(`prop.text:maske_platz_${i}`, { text: tr('Lach doch') });
   await s.say('A3_MAS_10');
   if (smiles <= 1) { ctx.completeness.erase(smiles ? 3 : 5); await s.say('A3_MAS_11'); }
   await s.reach('zone.backhouse', { fallbackWait: 1, goal: tr('Geh zurück ins Hinterhaus') });

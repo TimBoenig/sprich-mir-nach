@@ -6,7 +6,7 @@ import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { T } from './text';
-import { around, sfx, shock, shuffle, situation } from './util';
+import { around, move, sfx, shock, shuffle, situation } from './util';
 
 const SOUNDS = {
   KEYS: { obj: 'foley.keys', sfx: 'keys', sub: 'SUB_60', label: 'A2_FOL_L_KEYS' },
@@ -91,7 +91,12 @@ export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next
   s.sub('SUB_65');
   s.cue('room.lights:geraeuschkammer', { on: false });
   await s.wait(2.2);
+  // Die Tür im Rahmen führt nirgendwohin. Sie geht trotzdem auf.
   sfx(s, 'knock', 'foley.door');
+  move(s, 'foley.door', 'knock');
+  await s.wait(1.4);
+  sfx(s, 'door_creak', 'foley.door');
+  move(s, 'foley.door', 'swing', 1);
   shock(s, 'foley_sechs', 0.6);
   await s.say('A2_FOL_14');
   await s.reach('zone.reception', { fallbackWait: 1, goal: T('ZIEL_FOL_7') });

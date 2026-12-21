@@ -40,6 +40,9 @@ export function freeSpot(s: Script, dir: THREE.Vector3, want: number): THREE.Vec
 /** Richtung „links neben dem Spieler“, leicht nach vorn. */
 export const beside = (s: Script): THREE.Vector3 => { const f = s.ctx.player.forward(); return new THREE.Vector3(-f.z + f.x * 0.3, 0, f.x + f.z * 0.3).normalize(); };
 
+/** Bewegung einer Requisite: ruft `fn` ihrer Welt-Schnittstelle auf. */
+export const move = (s: Script, prop: string, fn: string, ...args: unknown[]): void => s.cue(`prop.call:${prop}`, { fn, args });
+
 /** Regie zwischen den Situationen (src/dread) schweigt, solange eine Aufgabe volle Aufmerksamkeit braucht. */
 export async function situation<T>(s: Script, id: string, fn: () => Promise<T>): Promise<T> {
   s.cue(`situation.on:${id}`);

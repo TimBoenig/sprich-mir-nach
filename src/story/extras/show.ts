@@ -7,7 +7,7 @@ import { scene, type Script } from '../script';
 import { HeadGesture } from './gesture';
 import { hallFigures } from './scenes';
 import { T } from './text';
-import { sfx, shock, shuffle, situation } from './util';
+import { move, sfx, shock, shuffle, situation } from './util';
 
 export const SEATS = 14;
 /** Lächeln, Augen zu, wegsehen, Hallo sagen, nicken: Zeile A3_SHW_J<n> (echt) oder A3_SHW_F<n> (Falle). */
@@ -47,6 +47,8 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'booth2', next
   await s.say('A3_SHW_01');
   await s.reach('zone.sendesaal', { fallbackWait: 1, goal: T('ZIEL_SHW_1') });
   s.cue('room.lights:sendesaal', { on: true });
+  s.cue('prop.on:saal_kegel', { on: true });
+  move(s, 'show.board', 'setChase', true);
   board('A3_SHW_T0');
   await s.say('A3_SHW_02');
   await s.reach('zone.sendesaal.stage', { fallbackWait: 1, goal: T('ZIEL_SHW_2') });
@@ -74,6 +76,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'booth2', next
   };
   try {
     await s.say('A3_SHW_04');
+    move(s, 'show.board', 'setChase', false);
     board('A3_SHW_T2');
     const rounds = makeRounds();
     const play = async (r: Round, i: number, window: number): Promise<void> => {
@@ -95,6 +98,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'booth2', next
       s.clearGoal(g);
 
       // Publikumsrunde: Er hat nicht gesummt. Wer trotzdem spricht, hört sich gleich aus vierzehn Mündern.
+      move(s, 'saal_fluegel', 'press', true);
       await s.say('A3_SHW_05');
       const spoke = await s.task(T('ZIEL_SHW_4'), () => s.takeVoice('SAAL', () => s.speech(0.4, 8, undefined, false)), { kind: 'do' });
       if (spoke) {
@@ -109,6 +113,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'booth2', next
         await s.clip('NAME', undefined, undefined, 'choir');
         await s.say('A3_SHW_08');
       }
+      move(s, 'saal_fluegel', 'press', false);
       shock(s, 'saal_chor', 0.6);
       await s.say('A3_SHW_09');
       const g2 = s.goal(T('ZIEL_SHW_3'), { kind: 'do' });
@@ -124,7 +129,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'booth2', next
     if (wrong === 0) ctx.completeness.erase(5);
     // Licht aus. Als es wiederkommt, ist kein Stuhl mehr besetzt.
     s.cue('sfx:power_down');
-    s.cue('room.lights:sendesaal', { on: false }); s.cue('torch:off');
+    s.cue('room.lights:sendesaal', { on: false }); s.cue('prop.on:saal_kegel', { on: false }); s.cue('prop.on:show.board', { on: false }); s.cue('torch:off');
     await s.wait(1.2);
     s.sub('SUB_70');
     sfx(s, 'barefoot_circle');

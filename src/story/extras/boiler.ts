@@ -7,14 +7,14 @@ import { tr } from '../../i18n/lang';
 import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { T } from './text';
-import { aside, sfx, shock, situation } from './util';
+import { aside, move, sfx, shock, situation } from './util';
 
 const QUIET_S = 8, LOUD_S = 7, TURNS = 3;
 /** Aufnahme je Spule; Flag `burned` nennt die verbrannte. */
 const REELS = [
-  { obj: 'boiler.reel1', clip: 'NAME', label: 'A3_KEL_L1' },
-  { obj: 'boiler.reel2', clip: 'LACHEN', label: 'A3_KEL_L2' },
-  { obj: 'boiler.reel3', clip: 'FOTO_SCHLAF', label: 'A3_KEL_L3' },
+  { obj: 'boiler.reel1', clip: 'NAME', label: 'A3_KEL_L1', tag: '0417 A' },
+  { obj: 'boiler.reel2', clip: 'LACHEN', label: 'A3_KEL_L2', tag: '0417 B' },
+  { obj: 'boiler.reel3', clip: 'FOTO_SCHLAF', label: 'A3_KEL_L3', tag: '0417 C' },
 ] as const;
 
 async function valves(s: Script): Promise<void> {
@@ -24,7 +24,12 @@ async function valves(s: Script): Promise<void> {
   const turns = [0, 0, 0];
   const closed = (): number => turns.filter((t) => t >= TURNS).length;
   let loud = false, left = QUIET_S / 2, cycles = 0, block = 0, misses = 0;
-  const gauge = (): void => s.cue('prop.text:boiler.gauge', { text: `${T('A3_KEL_T1', { n: 9 - turns.reduce((a, b) => a + b, 0) })}\n${T(loud ? 'A3_KEL_T3' : 'A3_KEL_T2')}` });
+  const gauge = (): void => {
+    const rest = 9 - turns.reduce((a, b) => a + b, 0);
+    s.cue('prop.text:boiler.gauge', { text: `${T('A3_KEL_T1', { n: rest })}\n${T(loud ? 'A3_KEL_T3' : 'A3_KEL_T2')}` });
+    move(s, 'boiler.gauge', 'setLevel', 0.12 + rest * 0.085);
+    move(s, 'boiler.furnace', 'setGlow', loud ? 0.75 : 0.25);
+  };
   gauge();
   const stop = s.every((dt) => {
     block -= dt;
@@ -64,6 +69,8 @@ async function valves(s: Script): Promise<void> {
 
 async function burn(s: Script): Promise<void> {
   const { ctx } = s;
+  move(s, 'boiler.furnace', 'openDoor', true);
+  move(s, 'boiler.furnace', 'setGlow', 0.6);
   let pick: (typeof REELS)[number] | null = null;
   const offs = REELS.flatMap((r) => {
     const object = s.obj(r.obj);
@@ -80,7 +87,7 @@ async function burn(s: Script): Promise<void> {
   ctx.flags.set('burned', r.clip);
   ctx.services.get('clips').forget(r.clip);
   s.cue(`prop.show:${r.obj}`, { on: false });
-  s.cue('prop.on:boiler.furnace', { on: true });
+  move(s, 'boiler.furnace', 'setGlow', 1);
   sfx(s, 'boiler_roar', 'boiler.furnace');
   ctx.completeness.erase(8);
 }
@@ -88,6 +95,7 @@ async function burn(s: Script): Promise<void> {
 export const boiler: PhaseDef = scene('act3.boiler', 'act3', { spawn: 'heizungskeller', next: 'act3.dorm', checkpoint: true, decay: 0.83 }, async (s) => {
   const { ctx } = s;
   await s.reach('zone.heizungskeller', { fallbackWait: 1, goal: T('ZIEL_KEL_1') });
+  for (const r of REELS) s.cue(`prop.change:${r.obj}`, { params: { text: r.tag }, hidden: ctx.flags.get('burned') === r.clip });
   s.offer('boiler.tape6', tr('Diktatband 6 anhören'), () => { s.cue('sfx:tape_play'); void s.say('BAND_6').catch(() => {}); }, false);
   await s.say('A3_KEL_01');
   if (!ctx.flags.get('burned')) {

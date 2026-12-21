@@ -64,6 +64,7 @@ Konzept in `story.md` Abschnitt 20. Je Abschnitt eine Datei in `src/story/extras
 | `prop.change:<id>` | `{ x, z, rot, hidden, params }` | Gegenstand vorübergehend verändern (Suchspiel, Pose von Figuren) |
 | `prop.reset:<id>` | | zurück in den Zustand aus dem Level |
 | `door.lock:<tür>`, `door.unlock:<tür>` | | Tür schließen und verriegeln, entriegeln |
+| `prop.call:<id>` | `{ fn, args }` | Bewegung einer Requisite auslösen (Name aus ihrer `api`) |
 | `player.standUp` | | vom Stuhl aufstehen |
 | `situation.on:<id>`, `situation.off:<id>` | | Regie zwischen den Situationen (`src/dread`) schweigt dazwischen |
 
