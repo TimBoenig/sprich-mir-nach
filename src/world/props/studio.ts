@@ -126,7 +126,16 @@ export function buildMic(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
 
 /** Fotokamera auf Dreibein. */
 export function buildCamera(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
-  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.5; put(parent, cyl(0.016, 0.02, 1.3, b.m('wood'), 6), Math.sin(a) * 0.22, 0.62, Math.cos(a) * 0.22, deg(20) * Math.cos(a), 0, -deg(20) * Math.sin(a)); }
+  // Dreibein: Füße außen am Boden, Spitzen unter dem Gehäuse zusammen (vorher standen die Beine umgekehrt).
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.5;
+    const foot = new THREE.Vector3(Math.sin(a) * 0.26, 0, Math.cos(a) * 0.26);
+    const top = new THREE.Vector3(Math.sin(a) * 0.03, 1.25, Math.cos(a) * 0.03);
+    const dir = new THREE.Vector3().subVectors(top, foot);
+    const leg = put(parent, cyl(0.016, 0.02, dir.length(), b.m('wood'), 6), (foot.x + top.x) / 2, (foot.y + top.y) / 2, (foot.z + top.z) / 2);
+    leg.quaternion.setFromUnitVectors(up, dir.normalize());
+  }
   put(parent, rbox(0.3, 0.22, 0.24, b.m({ color: 'ink' }), 0.03), 0, 1.36, 0);
   put(parent, cyl(0.075, 0.085, 0.14, b.m('metal'), 14), 0, 1.36, 0.18, Math.PI / 2);
   put(parent, disc(0.06, b.m({ color: 'sky' }), 14), 0, 1.36, 0.252);
