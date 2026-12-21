@@ -1,0 +1,149 @@
+/** Akt 4: Archiv und Ausgang (story.md §13, A4.1–A4.5) + the secret song (Ende C path). decay 0.9 → 1. */
+import type { PhaseDef } from '@core';
+import { scene } from '../script';
+import { horror } from '../horror';
+import { playTape } from './act1';
+import { safeRoom } from './act2';
+
+export const act4: PhaseDef[] = [
+  scene('act4.stairs', 'act4', { spawn: 'stairs', next: 'act4.archive', checkpoint: true, decay: 0.9 }, async (s) => {
+    await s.say('A4_TRE_01');
+    await s.wait(3);
+    await s.say('A4_TRE_02');
+    await s.wait(3);
+    await s.say('A4_TRE_03');
+    await s.wait(2.5);
+    await s.say('A4_TRE_04');
+    await s.say('A4_TRE_05');
+    await s.reach('zone.archive', { fallbackWait: 2 });
+    s.next();
+  }),
+
+  scene('act4.archive', 'act4', { spawn: 'archive', next: 'act4.room', decay: 0.93 }, async (s) => {
+    const { ctx } = s;
+    s.sign('A4_ARC_01'); s.sign('A4_ARC_06'); s.sign('A4_ARC_11');
+    const whispers = ['A4_ARC_02', 'A4_ARC_03', 'A4_ARC_04', 'A4_ARC_05'];
+    void (async () => { try { for (const w of whispers) { await s.wait(5); await s.say(w); } } catch { /* */ } })();
+    await s.reach('archive.chair', { radius: 2.5, fallbackWait: 3 });
+    await s.say('A4_ARC_07');
+    await s.say('A4_ARC_08');
+    s.offer('archive.tape4', 'Diktatband 4 anhören', () => void playTape(s, 4));
+    s.offer('archive.card', 'Karteikarte lesen', () => { s.sign('A4_ARC_09'); void s.say('A4_ARC_10').catch(() => {}); });
+    s.offer('archive.seat', 'Hinsetzen', () => s.goto('ending.d'));
+    await s.reach('zone.juna', { fallbackWait: 6 });
+    s.next();
+  }),
+
+  scene('act4.room', 'act4', { spawn: 'juna', next: 'act4.return', checkpoint: true, decay: 0.88 }, async (s) => {
+    const { ctx } = s;
+    safeRoom(s);
+    await s.sayAll('A4_JUN_01', 'A4_JUN_02', 'A4_JUN_03', 'A4_JUN_04');
+    await s.say('A4_JUN_05', { wait: false });
+    await s.wait(1); await s.hum('full'); await s.hum('wrong', true);
+    await s.say('A4_JUN_06');
+    s.offer('juna.record', 'Platte auflegen', () => void playTape(s, 5));
+    // Ende C offer only when all five tapes were heard
+    if (Number(ctx.flags.get('tapes_heard', 0)) >= 5 || (await s.until(() => Number(ctx.flags.get('tapes_heard', 0)) >= 5, 40))) {
+      await s.sayAll('A4_JUN_C1', 'A4_JUN_C2', 'A4_JUN_C3', 'A4_JUN_C4');
+      s.ui('A4_JUN_C5');
+      s.cue('juna.mic:on');
+      const rec = ctx.services.get('clips').record('LEBWOHL', 3);
+      const spoke = await s.speech(0.6, 15);
+      if (!spoke) {
+        await s.say('A4_JUN_C6');
+        if (!(await s.speech(0.6, 15))) { await rec; s.cue('juna.mic:off'); await s.reach('zone.archive', { fallbackWait: 1 }); s.next(); return; }
+      }
+      await rec;
+      ctx.flags.set('farewell_given', true);
+      ctx.completeness.frozen = false;
+      ctx.completeness.give('give.farewell', 10);
+      ctx.completeness.frozen = true;
+      s.cue('juna.mic:off');
+      await s.say('A4_JUN_C7', { hum: false });
+      await s.wait(3);
+      await s.clip('LEBWOHL');
+      await s.sayAll('A4_JUN_C8', 'A4_JUN_C9', 'A4_JUN_C10');
+      s.goto('act4.song');
+      return;
+    }
+    await s.reach('zone.archive', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  // Juna's last song: 60 s of lies, then 10 s of silence. Eyes closed and silent the whole time = Ende C.
+  scene('act4.song', 'act4', { spawn: 'juna', next: 'act4.return', decay: 0.95 }, async (s) => {
+    const { ctx } = s;
+    ctx.player.movementLocked = true;
+    await s.until(() => ctx.sensors.camera.eyesClosed, 10);
+    await ctx.services.get('ui').fade?.(1, 1);
+    let failed = false;
+    const watch = s.every(() => {
+      const c = ctx.sensors.camera, m = ctx.sensors.mic;
+      if ((c.faceVisible && !c.eyesClosed) || (!['silent', 'breath'].includes(m.voiceClass) && !m.humming)) failed = true;
+    });
+    const beats: [number, () => Promise<void> | void][] = [
+      [0, () => { s.cue('juna.song:start'); void s.say('A4_LIED_01', { hum: false, wait: false }).catch(() => {}); }],
+      [8, () => s.say('A4_LIED_02')],
+      [15, () => s.say('A4_LIED_03')],
+      [22, () => s.say('A4_LIED_04')],
+      [30, () => s.say('A4_LIED_05')],
+      [36, () => s.say('A4_LIED_06')],
+      [42, () => { s.cue('fake.crash'); s.ui('A4_LIED_07'); }],
+      [50, async () => { await s.hum('wrong', true); await s.say('A4_LIED_08', { hum: false }); }],
+      [58, () => s.say('A4_LIED_09', { hum: false })],
+    ];
+    const t0 = ctx.time.now;
+    for (const [at, fn] of beats) {
+      await s.until(() => failed || ctx.time.now - t0 >= at);
+      if (failed) break;
+      await fn();
+    }
+    if (!failed) { s.sub('SUB_08'); await s.until(() => failed || ctx.time.now - t0 >= 70); }
+    watch();
+    ctx.player.movementLocked = false;
+    await ctx.services.get('ui').fade?.(0, 1.5);
+    ctx.flags.set('song_result', failed ? 'failed' : 'passed');
+    if (!failed) { s.goto('ending.c'); return; }
+    s.next();
+  }),
+
+  // A4.4 the way back: everything overlaid; the Nachhall hums now, only the last tone gives it away
+  scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.door', checkpoint: true, decay: 0.96 }, async (s) => {
+    const { ctx } = s;
+    s.offer('archive.seat', 'Hinsetzen', () => s.goto('ending.d'));
+    const songFailed = ctx.flags.get('song_result') === 'failed';
+    if (songFailed) await s.say('A4_RUE_08');
+    else await s.say('A4_RUE_07');
+    const h = horror(ctx);
+    await h.blindPhase({ id: 'act4.return.blind', duration: 25, fakes: songFailed ? ['playervoice', 'whisper'] : ['wronghum', 'playervoice'] });
+    s.check();
+    await s.say('A4_RUE_03');
+    await s.say('A4_RUE_04');
+    await h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true });
+    s.check();
+    await s.say('A4_RUE_05');
+    await s.say('A4_RUE_06');
+    await h.dontLook({ id: 'hall.return', goal: () => s.near('zone.hall.end') });
+    s.check();
+    await h.voiceLock({ id: 'control.return', door: 'reception', seconds: 1.2, listen: true });
+    s.check();
+    await s.reach('zone.reception', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  scene('act4.door', 'act4', { spawn: 'reception', checkpoint: true, decay: 1 }, async (s) => {
+    const { ctx } = s;
+    s.cue('memento.standBeside');
+    s.cue('dawn.outside');
+    const r = await horror(ctx).exitDoor({ id: 'door' });
+    s.check();
+    if (r === 'passed') {
+      if (Number(ctx.flags.get('grimaces_used', 0)) <= 1) ctx.bus.emit('story:achievement', { id: 'ERF_16' });
+      s.goto('ending.a');
+    } else {
+      await s.say('A4_TUE_11');
+      ctx.flags.set('ending_b_at_door', true);
+      s.goto('ending.b');
+    }
+  }),
+];

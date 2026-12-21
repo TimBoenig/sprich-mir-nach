@@ -1,0 +1,71 @@
+# Spielwelt: Studio Morgenrot
+
+Bereich `src/world` (ohne `src/world/style`, der gehört dem Grafik-Thread). Tests: `tests/world.test.ts`.
+Stand: Welt läuft im Spiel mit Kern, Story, Horror und dem Stil „Band 1979“. Geprüft im Browser (Chrome ohne Grafikkarte) über `?debug=1&mock=1&phase=…`, nicht mit echter Kamera und nicht von Hand durchgespielt.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `index.ts` | Spielmodul `world` (Priorität 20). Startet den Stil, baut die Welt, stellt den Dienst `world` bereit |
+| `game/GameWorld.ts` | Anbindung an Kern, Story und Horror (Signale, Sitzen, Figuren, Taschenlicht, Monitore) |
+| `game/names.ts` | Alle Namen von außen: Objekte, Zonen, Türen, Lampen, Sitzplätze, Zustand je Story-Abschnitt |
+| `levels/studioMorgenrot.ts` | Der Schauplatz als Daten: 19 Räume, Türen, Requisiten, Varianten, Startpunkte |
+| `World.ts` | Baut Räume aus Daten, Sichtbarkeit, Licht, Veränderungen, Speichern |
+| `build/` | Wände, Böden, Treppen (`roomShell.ts`), Grundformen und Schilder (`shapes.ts`) |
+| `props/` | Requisiten: Möbel, Studiotechnik, Stationen, Story-Dinge. Neue Art: `registerProp('name', (b) => …)` |
+| `interact/`, `stations/` | Türen, tragbare Dinge, Stationen (Platz, Schalter, Regler, Ablage, Halten, Tasten) |
+| `core/` | Datentypen, Kollision (reine Rechnung), Ereignisse, Brücke zum Stil |
+| `player/` | Eigene Steuerung nur für Tests ohne Kern. Im Spiel steuert der Kern |
+
+Achsen: X Osten, Z Süden, Y oben. Räume sind Rechtecke, Requisiten stehen in Raumkoordinaten (Ecke Nordwest = 0,0). Drehung in Grad, Blickrichtung 0 = Norden, 90 = Westen.
+
+## Dienst `world` (für den Kern)
+
+`getColliders()` (nur Quader im Umkreis von 3 m um den Spieler, im Sitzen leer), `getFloorHeight(x, z)` (Treppe ins Archiv), `getSpawn(id)`, `getObject(name)`.
+Im Entwicklermodus liegt die Welt zusätzlich unter `window.__world`.
+
+Startpunkte: `forecourt, reception, waiting, hall, booth1, control, light, kitchen, mirror, backhouse, blanks, cutting, booth2, gate, gate_out, stairs, archive, juna`.
+
+`getObject` kennt alle Namen aus `docs/story-impl.md` (Tabelle `OBJECTS` in `game/names.ts`), dazu jede Requisiten-ID und Tür-ID direkt. Zonen `zone.*` sind unsichtbare Quader (Tabelle `ZONES`).
+`booth.tape` ist das Tonband der Kabine, in der man steht. `lure.door1` ist die Lagertür im Gang, `lure.door2` die Tür zum Lichtstudio.
+
+## Ereignisse auf dem Bus
+
+Die Welt sendet: `world:room {room, from}`, `world:door {id, state, by}`, `world:trigger {id, room, inside}`, `world:light {room, on, by}`, `world:station {id, state, value}`, `world:item {id, action, target}`, `world:changed {id}`, `world:flashlight {on}`.
+
+Die Welt hört auf:
+- `phase:change`: stellt Türen, Licht und Raumvarianten für den Abschnitt her (Tabelle `PHASES`). Springt die Story zurück, wird die Welt auf Anfang gesetzt und bis dorthin neu aufgebaut. Ab `act2.blind1` ist Nacht, das Hauslicht aus und das Taschenlicht an.
+- `story:cue`: Türen (`door.open:*`, `hatch.open:*`), AUFNAHME-Lampen (`lamp.on|off:*`), `lamp.click:hall`, `lights.out:all`, `light.on|off`, `radio.on`, `headphones.on|off`, `stool.moved:light`, `mirror.copy:*`, `mirror.broken`, `monitor.completeness:on`, `monitors.face:parts`, `monitor.blankOnYourSeat`, `frame0417:sleepPhoto`, `phone.ring|pickup`, `lure:*`, `blank.behindDoor`, `blank.lens`, `eye.open|close`, `memento.*`, `morgenroth.eyesOpen`, `juna.song:start`, `fake.crash`, `dawn.outside`, `ending.b:outside`, `player.sitDown:archive.seat`. Reine Tonsignale (`sfx:*`, `ambience:*`) und `safe.*` ignoriert die Welt.
+- `story:sign`: nur die Schilder, die sich ändern (Namensschild aus dem Drucker, Prozentanzeige, Liste im Schneideraum, Karteikarte, Etiketten). Alle festen Schilder stehen schon im Level.
+- `horror:event`: `entity` (`blanks.*` rücken nach `progress` auf den Spieler zu, `copy` kommt im Gang von hinten näher, `blank_lens` steht in der Schleuse), `lamp` (`hall.*`, `record`), `door` (`smile_lock`, `exit`, `control`, `control_hatch`), `eye_sign`, `mirror` (`show`, `intrude`, `hide`), `eyelid`, `breath`, `glitch`, `flash`, `decay`, `meter noise` (Pegelanzeigen).
+- `decay:set`: geht an `style.setDecay`.
+- `interact:use`: Bei `light.stool`, `mirror.chair`, `cutting.chair`, `archive.seat` setzt die Welt den Spieler hin. Er steht auf, sobald die Story `movementLocked` wieder freigibt.
+
+Tasten der Welt: F Taschenlicht (Aktion `flashlight`), Q Gegenstand ablegen.
+
+## Kamera und Mikro
+
+Nur gelesen, nie gespeichert oder verschickt: Augen zu (Welt darf sich dann verändern), Kopfhaltung (Spiegelbild im Abgleichraum, mit Verzögerung), Pegel (Zeigerinstrumente an den Wänden). Das eigene Kamerabild erscheint in Stücken auf den sechs Monitoren im Schneideraum und als Schlafbild im Rahmen 0417. Im Streamer-Modus bleibt beides aus.
+
+## Welt verändern
+
+- Raumvariante: `world.setRoomVariant('wartezimmer', 'nachhall', 'unseen')`. Varianten stehen im Level unter `variants` (Requisiten dazu, weg, verändert, Licht).
+- Einzelnes Ding: `world.changeProp('studio_hocker', { x: 5.25 }, 'eyesClosed')`, `spawnProp`, `removeProp`.
+- Zeitpunkt: `now`, `unseen` (Raum nicht sichtbar), `offscreen` (nicht im Bild), `eyesClosed` (Augen zu, erfüllt alles).
+- Vorhandene Varianten: Empfang `nachhall`, `finale`. Wartezimmer, Teeküche, Innenhof, Lichtstudio `nachhall`. Sonnengang `geteilt`, `nachhall`. Spiegelraum `leer`.
+
+## Stil „Band 1979“
+
+Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `false` für Beton, Akustik und Studio). Formen eckig (`rbox` rundet nicht mehr). Deckenlicht als Leuchtstoffkasten. Schilder nehmen das Raumlicht an. Rohlinge in dunkler Kleidung mit bleichem Kopf, Maße wie `createRohling` des Stils, aber mit beweglichen Armen und Sitzhaltung. Draußen steht am Tag eine helle Himmelsfläche, nachts ist sie weg.
+
+## Abweichungen und offene Punkte
+
+- Der Sonnengang hat keine Fenster. Junas Zimmer liegt am Nordende des Archivs hinter einer Kulisse.
+- Der Spiegel im Abgleichraum ist ein Fenster in einen gespiegelt gebauten Raum, in dem die Kopie sitzt.
+- `mirror.copy:keepSmiling` und `copy_expression` haben noch keine Wirkung: Rohlinge haben kein Gesicht, das lächeln könnte. `<id>_unseen` (Figur nur bei geschlossenen Augen) wird nicht gezeigt, weil das Bild dann schwarz ist.
+- Rückweg in Akt 4: Die Story erwartet erst `zone.blanks.exit`, dann `zone.hall.end`. Vom Keller kommt man am Gangende heraus und muss dafür durchs Lager. Das sollte der Story-Thread prüfen.
+- Die Tür zur Regie ist in Akt 1 abgeschlossen (Personal). Sie öffnet mit dem Stimmschloss in Akt 2.
+- Die Bedienung prüft keine Wände. Eigene Dinge der Welt sind deshalb nur im eigenen Raum benutzbar.
+- Helligkeit: Nah an den Leuchtstoffkästen überstrahlen Wände leicht. Raumlampen laufen mit Stärke 0,7.
+- Kollision und Bodenhöhe sind getestet, ein Durchlauf von Hand mit echter Maus steht aus.

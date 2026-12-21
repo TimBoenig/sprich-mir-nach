@@ -1,0 +1,227 @@
+/**
+ * Brücke zwischen der reinen Horror-Logik (system.ts) und dem Spielkern.
+ *
+ * - liest ctx.sensors (+ Mikro-Service) und baut daraus jedes Bild einen SensorSnapshot
+ * - stellt den Service `horror` bereit (Vertrag HorrorApi in src/core/types.ts, plus Extras)
+ * - Vollständigkeit läuft über ctx.completeness (Kern)
+ * - alle HorrorEvents gehen als `horror:event` auf den Bus; Ton, UI-Schaden, Untertitel
+ *   und Tod werden hier direkt ausgelöst, Welt-Dinge (Rohlinge, Lampen, Türen) holt
+ *   sich die Welt vom Bus.
+ */
+import { defineModule, type GameContext } from '@core';
+import type { AudioApi, BlindFake, SituationResult } from '@core/types';
+import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Listen, MirrorIntrusion, SmileLock, VoiceLock, type FakeStyle, type Mechanic } from './mechanics';
+import type { Act } from './director';
+import { HorrorSystem } from './system';
+import type { HorrorEvent, SensorSnapshot } from './types';
+import type { CalibrationMode } from './calibration';
+
+declare module '@core/events' {
+  interface GameEvents {
+    /** Alles, was die Horror-Schicht anstößt. Filter auf `e.type` (siehe src/horror/types.ts). */
+    'horror:event': HorrorEvent;
+  }
+}
+
+declare module '@core/types' {
+  interface HorrorApi {
+    /** Band löschen in einer sicheren Kabine (15 s Augen zu + Stille, −8 %). Einmal je Besuch. */
+    eraseTape?(o?: { id?: string }): Promise<SituationResult>;
+    /** Sichere Kabine betreten/verlassen. */
+    safeRoom?(inside: boolean): void;
+    /** Spiegel/Monitor zeigt die echte Kamera; wer lange hinsieht, hat jemanden hinter sich. */
+    mirror?(o?: { id?: string; figure?: string }): Promise<SituationResult>;
+    /** Getarnte Kalibrierung im Aufnahmetag (siehe src/horror/calibration.ts). */
+    calibrate?(mode: CalibrationMode | null, clip?: string, seconds?: number): void;
+    finishCalibration?(): void;
+    /** Ein Clip (NAME, S1..S7, FLUESTERN, LAUT, SUMMEN, LACHEN) wurde aufgenommen; Puffer für die Wiedergabe. */
+    registerClip?(id: string, buffer?: AudioBuffer | null): void;
+    /** Merker aus dem Aufnahmetag (z. B. 'expressionsGiven', 'smile'). */
+    remember?(key: string, value: string | number | boolean): void;
+    /** Story-Schock (z. B. Kipp-Moment). Ignoriert das Budget. */
+    scriptedShock?(id: string, intensity?: number): void;
+  }
+}
+
+const FAKE_MAP: Record<BlindFake, FakeStyle> = { nohum: 'no_hum', playervoice: 'own_voice', whisper: 'whisper', wronghum: 'wrong_hum', longsilence: 'long_silence' };
+const ACT_MAP: Record<string, Act> = { boot: 1, act1: 1, act2: 2, act3: 3, act4: 4, ending: 4 };
+const DEG = 180 / Math.PI;
+
+/** Klang-IDs der Horror-Schicht -> vorhandene Klänge des Audio-Bereichs (src/audio/sfx.ts). */
+const SFX: Record<string, string> = {
+  blank_step: 'creak', blank_breath: 'breath', startle_bang: 'door_slam', sudden_bang: 'door_slam',
+  record_lamp_on: 'rec_start', record_lamp_off: 'switch', record_lamp_click: 'switch', lamp_buzz: 'flicker',
+  lights_out: 'power_down', eye_creak: 'door_creak', door_lock_click: 'keys', voice_lock_open: 'door_open',
+  lock_release: 'door_open', barefoot_steps: 'footstep', passage_start: 'breath', blind_approach: 'footstep',
+  blank_turns_to_you: 'breath', fake_whisper_ear: 'whisper', nachhall_snippets: 'whisper', room_tone_drop: 'sub_boom',
+  tape_erase: 'static_burst', sting_small: 'glitch', answer_accepted: 'gesture_ok', juna_laugh_too_long: 'child_laugh',
+};
+
+let tick: (() => void) | null = null;
+
+export default defineModule({
+  id: 'horror',
+  priority: 50,
+  init(ctx: GameContext) {
+    const clipBuffers = new Map<string, AudioBuffer>();
+    const sys = new HorrorSystem({
+      emit: e => dispatch(ctx, e, clipBuffers),
+      completeness: ctx.completeness,
+      seed: (Date.now() & 0xffff) || 1,
+    });
+    seedFromCalibration(ctx, sys);
+
+    const polls = new Set<() => void>();
+    const situation = (m: Mechanic, opts: { goal?: () => boolean; extra?: Mechanic[] } = {}): Promise<SituationResult> => {
+      const before = ctx.completeness.value;
+      const poll = () => { if (opts.goal?.()) { (m as { complete?: () => void }).complete?.(); for (const x of opts.extra ?? []) (x as { complete?: () => void }).complete?.(); } };
+      if (opts.goal) polls.add(poll);
+      for (const x of opts.extra ?? []) void sys.run(x);
+      return sys.run(m).then(r => {
+        polls.delete(poll);
+        for (const x of opts.extra ?? []) sys.abort(x);
+        return { ok: r === 'passed', gave: Math.max(0, ctx.completeness.value - before) };
+      });
+    };
+
+    ctx.services.provide('horror', {
+      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [] })),
+      listen: o => situation(new Listen({ duration: o.until ? 0 : o.duration, provocations: o.provocations ?? ['question', 'bang'], lamps: o.lamps ?? ['record'] }), {
+        // `until` beendet früher; ohne `until` läuft die Dauer ab.
+        goal: o.until ? (() => { const t0 = ctx.time.now; return () => o.until!() || ctx.time.now - t0 >= o.duration; })() : undefined,
+      }),
+      blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false }), {
+        goal: o.goal, extra: o.listen ? [new Listen({ duration: 0, waves: [6, 4], provocations: ['bang'] })] : [],
+      }),
+      voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null })),
+      dontLook: o => situation(new DontLook(), { goal: o.goal }),
+      smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5 })),
+      exitDoor: () => situation(new ExitDoor()).then(r => (r.ok ? 'passed' : 'failed')),
+      blankReached: () => sys.director.reached(),
+      abortAll: () => sys.abortAll(),
+      eraseTape: () => {
+        if (!sys.canErase || ctx.settings.difficulty === 'full') return Promise.resolve({ ok: false, gave: 0 });
+        return situation(new EraseTape()).then(r => { if (r.ok) sys.markErased(); return r; });
+      },
+      safeRoom: inside => (inside ? sys.enterSafeRoom() : sys.leaveSafeRoom()),
+      mirror: o => situation(new MirrorIntrusion({ figure: o?.figure ?? 'copy' })),
+      calibrate: (mode, clip, seconds) => sys.calibrate(mode, clip, seconds),
+      finishCalibration: () => { sys.finishCalibration(); },
+      registerClip: (id, buffer) => { sys.hasClip(id); if (buffer) clipBuffers.set(id, buffer); },
+      remember: (k, v) => sys.remember(k, v),
+      scriptedShock: (id, intensity) => sys.scriptedShock(id, intensity),
+    });
+
+    ctx.bus.on('act:change', ({ to }) => sys.setAct(ACT_MAP[to] ?? 1));
+    ctx.bus.on('player:respawn', () => sys.abortAll());
+    ctx.bus.on('game:start', () => sys.abortAll());
+    ctx.bus.on('settings:change', ({ settings }) => { sys.director.intensityScale = (settings as { dreadScale?: number }).dreadScale ?? 1; });
+    ctx.bus.on('completeness:change', ({ to }) => ctx.services.tryGet('ui')?.setHud?.({ completeness: to }));
+    sys.setAct(ACT_MAP[ctx.director.act] ?? 1);
+
+    tick = () => {
+      sys.update(snapshot(ctx));
+      for (const p of polls) p();
+    };
+    if (ctx.debug) (globalThis as { __horror?: HorrorSystem }).__horror = sys;
+  },
+  update(_dt: number, _ctx: GameContext) { tick?.(); },
+  dispose() { tick = null; },
+});
+
+/** Baut aus dem Kern-Zustand einen SensorSnapshot. */
+export function snapshot(ctx: GameContext): SensorSnapshot {
+  const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
+  const mock = ctx.sensors.mode === 'mock';
+  const sig = ctx.services.tryGet('mic' as never) as { signals?: () => { relDb: number; spike: boolean } | null } | null;
+  const ms = mock ? null : sig?.signals?.() ?? null;
+  const on = (st: string) => st === 'live' || st === 'mock';
+  return {
+    t: ctx.time.now,
+    simulated: mock,
+    camera: {
+      available: on(cam.status) || mock,
+      covered: cam.covered || ctx.sensors.isLost('camera'),
+      faceVisible: cam.faceVisible,
+      faceCount: cam.faceCount ?? (cam.faceVisible ? 1 : 0),
+      eyesClosed: cam.eyesClosed ? Math.max(0.95, 1 - cam.eyeOpenness) : 1 - cam.eyeOpenness,
+      blinkCount: cam.blinkCount ?? 0,
+      lookingAway: cam.lookingAway ?? false,
+      headYaw: cam.head.yaw * DEG,
+      headPitch: cam.head.pitch * DEG,
+      handRaised: cam.handRaised,
+      smiling: cam.smiling ?? false,
+      expression: cam.grimace ?? null,
+      brightness: cam.brightness,
+      confidence: mock ? (cam.faceVisible ? 1 : 0) : cam.confidence,
+    },
+    mic: {
+      available: on(mic.status) || mock,
+      muted: mic.muted || ctx.sensors.isLost('mic'),
+      levelDb: mic.db,
+      relDb: ms ? ms.relDb : null,
+      voice: mic.speaking,
+      whisper: mic.voiceClass === 'whisper',
+      shout: mic.screaming ?? false,
+      humming: mic.humming ?? false,
+      transient: ms ? ms.spike : mic.peak - mic.level > 0.3,
+    },
+  };
+}
+
+function seedFromCalibration(ctx: GameContext, sys: HorrorSystem) {
+  const c = ctx.save.data.calibration;
+  if (c.micNoiseFloorDb != null) sys.profile.noiseFloorDb = c.micNoiseFloorDb;
+  if (c.micVoiceDb != null) sys.profile.voiceDb = c.micVoiceDb;
+  if (c.camEyeOpenBaseline != null) sys.profile.eyesOpenBaseline = Math.max(0, 1 - c.camEyeOpenBaseline);
+  if (c.camHeadNeutral) { sys.profile.neutralYaw = c.camHeadNeutral.yaw * DEG; sys.profile.neutralPitch = c.camHeadNeutral.pitch * DEG; }
+}
+
+/** Führt ein HorrorEvent im Spiel aus und legt es auf den Bus. */
+function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuffer>) {
+  ctx.bus.emit('horror:event', e);
+  const audio = ctx.services.tryGet('audio') as (AudioApi & {
+    setTension?(v: number, r?: number): void; shock?(k: string, o?: { intensity?: number }): Promise<void>;
+    silence?(s: number): Promise<void>; setEyesClosed?(c: boolean): void;
+    engine?: { sfx?: { play(n: string, o?: { variant?: string; gain?: number }): number } } | null;
+  }) | null;
+  const ui = ctx.services.tryGet('ui');
+  switch (e.type) {
+    case 'tension': audio?.setTension?.(e.value, 2); break;
+    case 'shock':
+      ctx.bus.emit('horror:scare', { id: e.id, intensity: e.intensity });
+      void audio?.shock?.(e.intensity > 0.9 ? 'scream' : e.intensity > 0.7 ? 'hit' : 'static', { intensity: e.intensity });
+      break;
+    case 'silence': void audio?.silence?.(e.duration); break;
+    case 'eyelid': audio?.setEyesClosed?.(e.amount > 0.4); break;
+    case 'damage': ui?.applyDamage?.(e.kind, e.intensity); break;
+    case 'decay': ui?.setHud?.({ decay: e.target }); break;
+    case 'line': if (e.text) ui?.subtitle(e.text, { speaker: e.speaker }); break;
+    case 'sound': {
+      if (e.cue === 'juna_hum_true') { audio?.engine?.sfx?.play('morgenlied', { variant: 'real' }); break; }
+      if (e.cue.startsWith('morgenlied_wrong')) { audio?.engine?.sfx?.play('morgenlied', { variant: 'fake' }); break; }
+      const id = SFX[e.cue];
+      if (id) audio?.play(id, { volume: e.gain });
+      break;
+    }
+    case 'voice_echo': {
+      const buf = clips.get(e.clip) ?? pickMicClip(ctx, e.clip);
+      if (buf) audio?.playBuffer?.(buf, { effect: e.transform === 'none' ? 'mimic' : e.transform });
+      break;
+    }
+    case 'death':
+      if (e.cause === 'reached') ctx.killPlayer(e.card.causeKey, `${e.card.reason} ${e.card.hint}`);
+      break;
+  }
+}
+
+/** Ohne registrierten Puffer: passenden Schnipsel aus dem Mikro-Rekorder nehmen. */
+function pickMicClip(ctx: GameContext, id: string): AudioBuffer | null {
+  const mic = ctx.services.tryGet('mic' as never) as { pickClip?: (f: { cls?: string }) => { data: Float32Array; sampleRate: number } | null } | null;
+  const cls = id.startsWith('SCHREI') ? 'shout' : id === 'FLUESTERN' ? 'whisper' : 'speech';
+  const clip = mic?.pickClip?.({ cls });
+  if (!clip || typeof AudioBuffer === 'undefined') return null;
+  const buf = new AudioBuffer({ length: clip.data.length, sampleRate: clip.sampleRate, numberOfChannels: 1 });
+  buf.copyToChannel(clip.data as Float32Array<ArrayBuffer>, 0);
+  return buf;
+}

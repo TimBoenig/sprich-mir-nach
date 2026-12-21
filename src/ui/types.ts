@@ -1,0 +1,140 @@
+// Gemeinsame Typen der UI-Schicht. Der Kern (src/core) spricht NUR über diese Typen mit der UI.
+export type Lang = 'de' | 'en';
+export type SensorMode = 'live' | 'simulated';
+export type SensorStatus = 'ok' | 'lost' | 'sim';
+
+export interface Consent {
+  given: boolean;
+  camera: boolean;
+  mic: boolean;
+  at: number | null;
+}
+
+export interface Settings {
+  lang: Lang;
+  masterVolume: number; // 0..1
+  micSensitivity: number; // 0..1
+  sensorMode: SensorMode;
+  /** Stream-Modus: nichts Persönliches auf Bildschirm/Karte, Flash-Reduktion, Untertitel, kontrastreich. */
+  streamSafe: boolean;
+  reduceFlashes: boolean;
+  subtitles: boolean;
+  uiScale: number; // 0.8..1.4
+  /** Störimpuls-Regler (0..1): skaliert Intensität der Schocks, z. B. durch Chat gesteuert. */
+  dreadScale: number;
+  /** Lizenzfreie Musik erzwingen (Audio-Bereich liest dieses Flag). */
+  dmcaSafeAudio: boolean;
+  /** Optionales Overlay-Fenster mit Pegeln, zum Einbinden in OBS. */
+  showStreamOverlay: boolean;
+  consent: Consent;
+}
+
+export type TaskState = 'open' | 'done' | 'corrupted';
+export interface HudTask {
+  id: string;
+  /** Schlüssel in i18n, ODER literaler Text, wenn `literal` true ist (nach Korruption). */
+  textKey: string;
+  state: TaskState;
+}
+
+export interface HudState {
+  act: 1 | 2 | 3 | 4;
+  /** Gleicher Wert wie `style.setDecay`: 0 = heile Welt, 1 = völlig gekippt. Treibt das Aussehen der UI. */
+  decay: number;
+  tasks: HudTask[];
+  /** „Andenken 0417: N % vollständig“, 0..100. Bei 100 ist der Abgleich abgeschlossen. */
+  completeness: number;
+  sensors: {
+    cam: SensorStatus;
+    mic: SensorStatus;
+    micLevel: number; // 0..1
+    eyesClosed: boolean;
+    smiling?: boolean;
+    faceInFrame?: boolean;
+  };
+  /** Kurzer Hinweis am unteren Rand (i18n-Schlüssel). */
+  promptKey?: string;
+  timer?: { labelKey: string; remainingMs: number; totalMs: number };
+  /** Warnband oben (i18n-Schlüssel), z. B. 'warn.dark' bei abgedeckter Kamera. */
+  warningKey?: string;
+}
+
+/** Ein Messpunkt für die Fail-Replay-Karte. Der Kern liefert ca. 10 pro Sekunde. */
+export interface ReplaySample {
+  t: number; // ms relativ zum Scheitern, negativ = davor
+  micLevel: number; // 0..1
+  eyesClosed: boolean;
+  gazeOnTarget: boolean;
+  eventKey?: string; // z. B. 'fakeAllClear'
+}
+
+/** Eine Zeile im Abgleichsprotokoll: was dem Nachhall gegeben wurde. */
+export interface ProtocolEntry {
+  tMs: number; // Zeit seit Spielstart
+  kindKey: string; // i18n 'give.*'
+  gave: number; // Prozentpunkte Vollständigkeit
+}
+
+export interface FailReport {
+  causeKey: string; // i18n: Hauptgrund ('cause.*'); fehlt der Schlüssel, wird der Text selbst gezeigt
+  detail?: string; // erklärender Zusatz unter der Ursache
+  protocol: ProtocolEntry[];
+  completeness?: number; // Endstand 0..100, falls das Spiel die Zahl führt
+  act: 1 | 2 | 3 | 4;
+  sectorKey?: string; // i18n 'room.*'
+  runMs: number;
+  deaths: number;
+  samples: ReplaySample[];
+}
+
+export type DamageKind = 'flicker' | 'distort' | 'tapeTear' | 'completenessUp' | 'blackout' | 'taskCorrupt';
+
+export interface UiCallbacks {
+  onStart(): void; // Neues Spiel nach erfolgter Einwilligung
+  onContinue?(): void;
+  onResume(): void;
+  onRestart(): void;
+  onQuitToMenu(): void;
+  onSettingsChange(s: Settings): void;
+  /** Wird nach der Einwilligung aufgerufen, damit der Sensor-Bereich getUserMedia startet. */
+  onConsent(c: Consent): void;
+  /** Spieler markiert einen Clip-Moment (F9). */
+  onClipMarker?(tMs: number): void;
+  /** true: Hauptmenü-Start geht ohne Einwilligungsseite durch (der Kern ruft 'optin' selbst auf). */
+  skipConsentGate?: boolean;
+  /** Wenn gesetzt, zeigt die Pause „Neu beginnen“. */
+  onPauseRestart?(): void;
+  /** Wenn gesetzt, öffnet Einstellungen von außen und „Zurück“ ruft dies auf. */
+  onSettingsBack?(): void;
+  /** Esc schaltet Pause um (Standard true; false, wenn der Kern Esc selbst behandelt). */
+  handleEscape?: boolean;
+  /** Taste für Clip-Marker (event.code), Standard 'Insert'. */
+  clipKey?: string;
+}
+
+export interface Ui {
+  showMainMenu(): void;
+  showPause(): void;
+  hidePause(): void;
+  showSettings(external?: boolean): void;
+  showConsent(): void;
+  showGeneric(title: string, body: string, buttons: { label: string; value: string }[], onPick: (v: string) => void): void;
+  hideAll(): void;
+  achievement(title: string, text: string): void;
+  showCustom(node: HTMLElement): void;
+  setHasSave(v: boolean): void;
+  showPrompt(text: string | null): void;
+  subtitle(text: string, opts?: { duration?: number; speaker?: string }): void;
+  notice(text: string, kind?: 'info' | 'warn' | 'system'): void;
+  fade(to: number, seconds: number, color?: string): Promise<void>;
+  isMenuOpen(): boolean;
+  startHud(): void;
+  updateHud(s: HudState): void;
+  applyDamage(kind: DamageKind, intensity: number): void;
+  clearDamage(): void;
+  showFail(r: FailReport): void;
+  hideFail(): void;
+  setSettings(s: Partial<Settings>): void;
+  getSettings(): Settings;
+  destroy(): void;
+}

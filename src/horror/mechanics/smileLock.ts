@@ -1,0 +1,90 @@
+/**
+ * Situation 6: Lächel-Schleuse. "Bitte lächeln." 30 Sekunden.
+ *
+ * Lächeln halten, egal was passiert: Licht aus, ein Rohling direkt vor der Linse,
+ * der eigene Schrei, ein Monitor meldet "LÄCHELN NICHT ERKANNT", obwohl man lächelt
+ * (nur um zu verunsichern; die Anzeige `meter smile` zeigt die Wahrheit).
+ * Die letzten 5 Sekunden: "Augen zu. Weiterlächeln."
+ * Lächeln bricht ab: +5 %, Schleuse beginnt neu (story.md).
+ * Fair: kurze Aussetzer < 0,3 s überbrückt das Signal, dazu 0,4 s Gnadenzeit hier.
+ */
+import type { Signals } from '../signals';
+import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+
+export interface SmileLockOptions { duration: number; eyesClosedLastS: number; graceS: number; distractions: boolean }
+const DEFAULTS: SmileLockOptions = { duration: 30, eyesClosedLastS: 5, graceS: 0.4, distractions: true };
+
+type Beat = { at: number; fired: boolean; run: (ctx: MechanicContext) => void };
+
+export class SmileLock implements Mechanic {
+  readonly id = 'smile_lock';
+  readonly load = 0.35;
+  readonly needs = { camera: true, mic: false };
+  o: SmileLockOptions;
+  held = 0;
+  restarts = 0;
+  private started = false;
+  private beats: Beat[] = [];
+  private eyesPhase = false;
+  private openSince = -1;
+
+  constructor(opts: Partial<SmileLockOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; }
+
+  start(ctx: MechanicContext) {
+    ctx.emit({ type: 'line', id: 'smile.ask', text: 'Bitte lächeln.', speaker: 'system' });
+    this.resetBeats();
+  }
+
+  update(s: Signals, ctx: MechanicContext): MechanicStatus {
+    ctx.emit({ type: 'meter', id: 'smile', value: Math.min(1, this.held / this.o.duration), visible: true });
+    if (!this.started) {
+      if (s.smilingFor > 0.5) this.started = true;
+      return 'running';
+    }
+    const lost = !s.smiling && s.smileLostFor > this.o.graceS;
+    if (lost) return this.restart(s, ctx, 'smile');
+
+    this.held += s.dt;
+    if (this.o.distractions) for (const b of this.beats) if (!b.fired && this.held >= b.at) { b.fired = true; b.run(ctx); }
+
+    const left = this.o.duration - this.held;
+    if (left <= this.o.eyesClosedLastS) {
+      if (!this.eyesPhase) { this.eyesPhase = true; ctx.emit({ type: 'line', id: 'smile.eyes', text: 'Augen zu. Weiterlächeln.', speaker: 'system' }); this.openSince = s.t + 1.5; }
+      if (!s.eyesClosed) { if (this.openSince < 0) this.openSince = s.t; } else this.openSince = -1;
+      if (this.openSince >= 0 && s.t - this.openSince > 0.4) return this.restart(s, ctx, 'eyesOpen');
+    }
+    if (this.held >= this.o.duration) {
+      ctx.emit({ type: 'meter', id: 'smile', value: 0, visible: false });
+      ctx.emit({ type: 'door', id: 'smile_lock', open: true });
+      ctx.emit({ type: 'sound', cue: 'lock_release' });
+      return 'passed';
+    }
+    return 'running';
+  }
+
+  stop(ctx: MechanicContext) { ctx.emit({ type: 'meter', id: 'smile', value: 0, visible: false }); }
+  debug() { return { held: this.held, restarts: this.restarts }; }
+
+  private restart(s: Signals, ctx: MechanicContext, kind: 'smile' | 'eyesOpen'): MechanicStatus {
+    this.restarts++;
+    this.held = 0; this.started = false; this.eyesPhase = false; this.openSince = -1;
+    this.resetBeats();
+    ctx.emit({ type: 'line', id: 'smile.restart', text: 'LÄCHELN ABGEBROCHEN. NEUSTART.', speaker: 'system' });
+    void s;
+    return ctx.director.give(kind) ? 'failed' : 'running';
+  }
+
+  private resetBeats() {
+    const d = this.o.duration;
+    this.beats = [
+      { at: d * 0.17, fired: false, run: c => { c.emit({ type: 'damage', kind: 'blackout', intensity: 0.8 }); c.emit({ type: 'sound', cue: 'lights_out' }); } },
+      { at: d * 0.37, fired: false, run: c => c.emit({ type: 'entity', id: 'blank_lens', action: 'spawn', progress: 1 }) },
+      { at: d * 0.55, fired: false, run: c => {
+        const scream = c.profile.voiceClips.find(x => x.startsWith('SCHREI'));
+        if (scream) c.emit({ type: 'voice_echo', clip: scream, pan: 0, distance: 0.5, transform: 'none' });
+        else c.emit({ type: 'sound', cue: 'nachhall_laugh_close', distance: 0.5 });
+      } },
+      { at: d * 0.7, fired: false, run: c => c.emit({ type: 'line', id: 'smile.notDetected', text: 'LÄCHELN NICHT ERKANNT', speaker: 'system' }) },
+    ];
+  }
+}

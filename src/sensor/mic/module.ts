@@ -1,0 +1,119 @@
+import { defineModule } from '@core';
+import type { CalibrationData, MicSource as CoreMicSource, MicState } from '@core/types';
+import { MicSystem } from './system';
+import { WebMicSource } from './sources';
+import { DEFAULT_PROFILE, MicProfile, MicSignals } from './types';
+import { VoiceClip } from './recorder';
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+/** Brücke zwischen MicSystem und der Kern-Schnittstelle `MicSource` (src/core/types.ts). */
+export class LiveMic implements CoreMicSource {
+  readonly kind = 'mic' as const;
+  readonly state: MicState = { status: 'off', level: 0, db: -100, peak: 0, silent: true, speaking: false, muted: false, pitchHz: null,
+    voiceClass: 'silent', humming: false, semitone: null, quietFor: 0, screaming: false };
+  readonly sys: MicSystem;
+  private web: WebMicSource;
+  private denied = false; private failed = false; private started = false;
+  /** Letzte gespielte Peak-Hüllkurve (fällt schnell ab). */
+  private peak = 0;
+
+  constructor(profile?: MicProfile) {
+    this.web = new WebMicSource();
+    this.sys = new MicSystem(this.web, { profile });
+  }
+
+  async start(): Promise<boolean> {
+    this.state.status = 'requesting';
+    this.sys.recorder.setConsent(true); // Opt-in ist beim Aufruf von start() bereits erfolgt (boot.ts)
+    try { await this.sys.start(); this.started = true; this.state.status = 'live'; return true; }
+    catch (e: any) {
+      this.denied = e?.name === 'NotAllowedError' || e?.name === 'SecurityError';
+      this.failed = !this.denied;
+      this.state.status = this.denied ? 'denied' : 'error';
+      return false;
+    }
+  }
+  stop() { if (this.started) this.sys.stop(); this.started = false; this.sys.recorder.wipe(); this.state.status = 'off'; }
+
+  update(realDt: number) {
+    if (!this.started) return;
+    const s: MicSignals | null = this.sys.analyzer.tick(performance.now() / 1000) ?? this.sys.signals;
+    const st = this.state;
+    if (!s) return;
+    st.status = s.sensor === 'denied' ? 'denied' : s.sensor === 'lost' ? 'error' : 'live';
+    st.muted = s.sensor === 'muted';
+    st.db = Math.max(-100, s.levelDb);
+    st.level = st.muted ? 0 : clamp01((s.levelDb + 60) / 60);
+    this.peak = Math.max(clamp01((s.peakDb + 60) / 60), this.peak - realDt * 2);
+    st.peak = st.muted ? 0 : this.peak;
+    st.silent = st.muted || s.quietFor > 0 || s.relDb < this.sys.analyzer.th.quietRel;
+    st.speaking = s.vocal && s.sensor === 'ok';
+    st.voiceClass = st.muted ? 'silent' : s.cls;
+    st.humming = !st.muted && s.humming;
+    st.semitone = st.muted ? null : s.semitone;
+    st.quietFor = s.quietFor;
+    st.screaming = !st.muted && s.cls === 'shout';
+    st.pitchHz = s.f0 && s.voicing >= 0.5 && st.speaking ? s.f0 : null;
+  }
+
+  getAnalyser() { return this.web.analyser; }
+
+  async recordClip(seconds: number): Promise<AudioBuffer | null> {
+    const ctx = this.web.ctx; if (!ctx || !this.started) return null;
+    const chunks: Float32Array[] = []; let n = 0; const need = Math.floor(seconds * ctx.sampleRate);
+    await new Promise<void>((res) => { const off = this.sys.onRaw((x) => { chunks.push(Float32Array.from(x)); n += x.length; if (n >= need) { off(); res(); } }); });
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate), ch = buf.getChannelData(0); let o = 0;
+    for (const c of chunks) { ch.set(c, o); o += c.length; }
+    return buf;
+  }
+
+  /** Kalibrierung (Raum + Sprache + Flüstern). `seconds` = Dauer des Raumtons; liefert Baselines für save.calibration. */
+  async calibrate(seconds: number): Promise<Partial<CalibrationData>> {
+    const cal = this.sys.startCalibration({ roomS: seconds });
+    await new Promise<void>((res) => { const off = this.sys.onSignals(() => { if (cal.profile) { off(); res(); } }); });
+    const p = cal.profile!;
+    return { micNoiseFloorDb: p.floorDb, micVoiceDb: p.speechDb };
+  }
+
+  /** Aus gespeicherten Baselines ein Profil bauen (Rest aus Defaults). */
+  static profileFrom(c: Partial<CalibrationData>): MicProfile | undefined {
+    if (c.micNoiseFloorDb == null) return undefined;
+    const floorDb = c.micNoiseFloorDb, speechDb = c.micVoiceDb ?? floorDb + 26;
+    return { ...DEFAULT_PROFILE, floorDb, speechDb, whisperDb: Math.min(speechDb - 12, floorDb + 14), shoutDb: speechDb + 14, confidence: 0.5, measured: { room: true, speech: c.micVoiceDb != null, whisper: false } };
+  }
+}
+
+export interface MicService {
+  live: LiveMic;
+  /** Stimmschnipsel (nur Speicher), Verfremdung, Melodie, volle Signale. */
+  signals(): MicSignals | null;
+  pickClip(f?: { cls?: 'whisper' | 'speech' | 'shout'; minS?: number; maxS?: number }): VoiceClip | null;
+}
+
+declare module '@core/types' { interface Services { mic: MicService } }
+declare module '@core/events' {
+  interface GameEvents {
+    'mic:spike': { relDb: number };
+    'mic:shout': { relDb: number };
+    'mic:vocal': { active: boolean; cls: string };
+    'mic:hum-note': { semitone: number };
+  }
+}
+
+export default defineModule({
+  id: 'sensor.mic',
+  priority: 10,
+  init(ctx) {
+    const live = new LiveMic(LiveMic.profileFrom(ctx.save.data.calibration));
+    ctx.sensors.setMicSource(live);
+    ctx.services.provide('mic', {
+      live, signals: () => live.sys.signals,
+      pickClip: (f) => live.sys.recorder.pick(f),
+    });
+    live.sys.on('spike', (e) => ctx.bus.emit('mic:spike', { relDb: e.relDb }));
+    live.sys.on('shout', (e) => ctx.bus.emit('mic:shout', { relDb: e.relDb }));
+    live.sys.on('vocal-start', (e) => ctx.bus.emit('mic:vocal', { active: true, cls: e.cls }));
+    live.sys.on('vocal-end', (e) => ctx.bus.emit('mic:vocal', { active: false, cls: e.peakCls }));
+  },
+});

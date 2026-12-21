@@ -1,0 +1,269 @@
+import type { AudioEngine } from './engine';
+import { chance, clamp, lerp, mtof, noiseBurst, pick, rand, smoothstep, tone } from './synth';
+
+const SCALE = [0, 2, 4, 5, 7, 9, 11];
+// 4 Takte à 8 Achtel. Zahl = Stufe (7 = eine Oktave höher), null = Pause.
+// Takt 1 und 3 spielen das Morgenlied (Sol Mi Sol La Sol), Takt 2 und 4 beginnen mit dem Schlusston.
+const MOTIF: (number | null)[] = [
+  4, null, 2, null, 4, null, 5, null,
+  4, null, null, null, 2, null, 0, null,
+  4, null, 2, null, 4, null, 5, null,
+  4, null, null, null, null, null, null, null,
+];
+// Akkordgrundtöne (MIDI) pro Takt: C, Am, F, G
+const ROOTS = [48, 45, 41, 43];
+const BASE_MIDI = 72; // C5
+
+/**
+ * Generative Spieluhr-/Wohlfühlmusik, die mit steigender Spannung verstimmt,
+ * langsamer wird, Töne verliert und schließlich in ein Drohnenfeld kippt.
+ */
+export class Music {
+  private ctx: AudioContext;
+  private input: GainNode;
+  private wobble: DelayNode;
+  private wobbleDepth: GainNode;
+  private lowpass: BiquadFilterNode;
+  private out: GainNode;
+  private timer: number | undefined;
+  private nextTime = 0;
+  private step = 0;
+  private running = false;
+  private pausedUntil = 0;
+  private drone?: {
+    sub: OscillatorNode;
+    subG: GainNode;
+    clusterG: GainNode;
+    shimmerG: GainNode;
+    nodes: AudioScheduledSourceNode[];
+    clusterOscs: OscillatorNode[];
+  };
+  /** Zusätzlicher Pegel der Musik (0..1), z. B. für Stille vor dem Schock. */
+  private level = 1;
+
+  constructor(private engine: AudioEngine) {
+    const ctx = engine.ctx;
+    this.ctx = ctx;
+    this.input = ctx.createGain();
+    this.wobble = ctx.createDelay(0.1);
+    this.wobble.delayTime.value = 0.02;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.55;
+    this.wobbleDepth = ctx.createGain();
+    this.wobbleDepth.gain.value = 0;
+    lfo.connect(this.wobbleDepth).connect(this.wobble.delayTime);
+    lfo.start();
+    const lfo2 = ctx.createOscillator();
+    lfo2.frequency.value = 5.3;
+    const d2 = ctx.createGain();
+    d2.gain.value = 0.0004;
+    lfo2.connect(d2).connect(this.wobble.delayTime);
+    lfo2.start();
+    this.lowpass = ctx.createBiquadFilter();
+    this.lowpass.type = 'lowpass';
+    this.lowpass.frequency.value = 9000;
+    this.out = ctx.createGain();
+    this.out.gain.value = 0;
+    this.input.connect(this.wobble).connect(this.lowpass).connect(this.out).connect(engine.buses.music.input);
+  }
+
+  start(): void {
+    if (this.running) return;
+    this.running = true;
+    const t = this.ctx.currentTime;
+    this.out.gain.cancelScheduledValues(t);
+    this.out.gain.setTargetAtTime(this.level * 0.9, t, 0.4);
+    this.nextTime = t + 0.1;
+    this.step = 0;
+    this.buildDrone();
+    this.timer = window.setInterval(() => this.schedule(), 50);
+  }
+
+  stop(fade = 1.5): void {
+    if (!this.running) return;
+    this.running = false;
+    if (this.timer) clearInterval(this.timer);
+    const t = this.ctx.currentTime;
+    this.out.gain.setTargetAtTime(0, t, Math.max(0.01, fade / 3));
+    const d = this.drone;
+    this.drone = undefined;
+    if (d) {
+      window.setTimeout(() => d.nodes.forEach((n) => { try { n.stop(); } catch { /* schon gestoppt */ } }), fade * 1000 + 300);
+    }
+  }
+
+  /** Musik-Pegel von außen (z. B. 0 für "nur Stille und Atmen"). */
+  setLevel(v: number, rampSeconds = 0.5): void {
+    this.level = clamp(v, 0, 1.2);
+    this.out.gain.setTargetAtTime(this.running ? this.level * 0.9 : 0, this.ctx.currentTime, Math.max(0.01, rampSeconds / 3));
+  }
+
+  /** Bandstopp: Musik fällt in sich zusammen und setzt nach `seconds` zögerlich wieder ein. */
+  tapeStop(seconds = 3): void {
+    const t = this.ctx.currentTime;
+    this.pausedUntil = t + seconds;
+    this.lowpass.frequency.cancelScheduledValues(t);
+    this.lowpass.frequency.setTargetAtTime(90, t, 0.25);
+    this.input.gain.setTargetAtTime(0, t + 0.3, 0.2);
+    this.input.gain.setTargetAtTime(1, t + seconds, 0.5);
+  }
+
+  // -------------------------------------------------------------------------
+
+  private bpm(t: number): number {
+    return lerp(116, 54, Math.pow(t, 0.9));
+  }
+
+  private schedule(): void {
+    if (!this.running) return;
+    const ctx = this.ctx;
+    const ahead = ctx.currentTime + 0.25;
+    while (this.nextTime < ahead) {
+      const t = this.engine.tension;
+      const eighth = 60 / this.bpm(t) / 2;
+      if (this.nextTime >= this.pausedUntil) this.playStep(this.nextTime, this.step, eighth, t);
+      // Bei hoher Spannung stolpert das Timing
+      const jitter = t > 0.3 ? rand(-1, 1) * eighth * 0.35 * smoothstep(0.3, 1, t) : 0;
+      this.nextTime += eighth + (chance(0.04 * t) ? eighth * rand(0.5, 2.5) : jitter * 0.3);
+      this.step = (this.step + 1) % 32;
+    }
+  }
+
+  private playStep(time: number, step: number, eighth: number, t: number): void {
+    const happy = clamp(1 - t * 3);
+    const bar = Math.floor(step / 8);
+    const inBar = step % 8;
+    const root = ROOTS[bar];
+
+    // Pad zu Beginn jedes Takts
+    if (inBar === 0) this.pad(time, root, eighth * 8, t);
+
+    // Bass und Shaker nur im fröhlichen Bereich
+    if (happy > 0.02) {
+      if (inBar === 0 || inBar === 4) {
+        tone(this.ctx, this.input, { type: 'sine', freq: mtof(root - 12), t: time, dur: eighth * 1.6, gain: 0.22 * happy, attack: 0.004, decay: true });
+      }
+      if (inBar % 2 === 1) {
+        noiseBurst(this.ctx, this.input, { t: time, dur: 0.05, gain: 0.05 * happy, filter: 'highpass', freq: 6500, q: 0.5 });
+      }
+    }
+
+    // Melodie
+    const deg = MOTIF[step];
+    if (deg === null) return;
+    const playProb = 1 - smoothstep(0.5, 1, t) * 0.93;
+    if (!chance(playProb)) return;
+    let midi = BASE_MIDI + 12 * Math.floor(deg / 7) + SCALE[((deg % 7) + 7) % 7];
+    // Schlusston des Morgenlieds wird zum falschen Halbton, je kippiger die Welt ist
+    if ((step === 8 || step === 24) && chance(smoothstep(0.3, 0.6, t))) midi -= 1;
+    else if (chance(smoothstep(0.1, 0.8, t) * 0.45)) midi += pick([1, -1, 6, -2, 11, -6]);
+    if (t > 0.55 && chance(0.4)) midi -= 12;
+    const cents = rand(-1, 1) * smoothstep(0.06, 1, t) * 85 + Math.sin(time * 0.7) * 6 * t;
+    this.bell(time, mtof(midi), cents, lerp(0.17, 0.12, t), lerp(1.3, 2.6, t));
+  }
+
+  /** Spieluhr-Ton: drei inharmonische Teiltöne mit schnellem Abfall. */
+  private bell(time: number, f: number, cents: number, gain: number, len: number): void {
+    const parts: [number, number][] = [[1, 1], [2.01, 0.3], [3.99, 0.12], [5.4, 0.05]];
+    for (const [r, g] of parts) {
+      tone(this.ctx, this.input, { type: 'sine', freq: f * r, t: time, dur: len / (1 + r * 0.4), gain: gain * g, attack: 0.002, decay: true, detune: cents });
+    }
+  }
+
+  private pad(time: number, root: number, dur: number, t: number): void {
+    const third = 4 - smoothstep(0.12, 0.5, t) * 1.0 - smoothstep(0.6, 0.9, t) * 1.0;
+    const ivs: [number, number][] = [
+      [0, 1],
+      [7, 0.8 * (1 - smoothstep(0.7, 1, t) * 0.8)],
+      [third + 12, 0.7],
+      [12, 0.5],
+    ];
+    const b9 = smoothstep(0.35, 0.8, t);
+    const tri = smoothstep(0.55, 1, t);
+    if (b9 > 0.01) ivs.push([13, 0.6 * b9], [25, 0.3 * b9]);
+    if (tri > 0.01) ivs.push([6, 0.7 * tri], [18, 0.4 * tri]);
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = lerp(1500, 500, t);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(0.1, time + dur * 0.35);
+    g.gain.linearRampToValueAtTime(0.0001, time + dur * 1.15);
+    f.connect(g).connect(this.input);
+    const spread = 6 + t * 40;
+    for (const [iv, vol] of ivs) {
+      for (const dt of [-spread, spread]) {
+        tone(this.ctx, f, { type: 'triangle', freq: mtof(root + iv), t: time, dur: dur * 1.2, gain: (0.2 * vol) / Math.sqrt(ivs.length / 4), attack: 0.3, release: 0.4, detune: dt + rand(-4, 4) * t });
+      }
+    }
+    window.setTimeout(() => { f.disconnect(); g.disconnect(); }, (dur * 1.3 + 1) * 1000);
+  }
+
+  private buildDrone(): void {
+    if (this.drone) return;
+    const ctx = this.ctx;
+    const nodes: AudioScheduledSourceNode[] = [];
+    const subG = ctx.createGain();
+    subG.gain.value = 0;
+    const sub = ctx.createOscillator();
+    sub.type = 'sine';
+    sub.frequency.value = 41.2;
+    sub.connect(subG).connect(this.out);
+    sub.start();
+    nodes.push(sub);
+
+    const clusterG = ctx.createGain();
+    clusterG.gain.value = 0;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 420;
+    lp.Q.value = 3;
+    lp.connect(clusterG).connect(this.out);
+    const clusterOscs: OscillatorNode[] = [];
+    for (const f of [110, 116.5, 164.8, 233, 311]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = f;
+      o.detune.value = rand(-12, 12);
+      o.connect(lp);
+      o.start();
+      nodes.push(o);
+      clusterOscs.push(o);
+    }
+    const slow = ctx.createOscillator();
+    slow.frequency.value = 0.09;
+    const slowG = ctx.createGain();
+    slowG.gain.value = 260;
+    slow.connect(slowG).connect(lp.frequency);
+    slow.start();
+    nodes.push(slow);
+
+    const shimmerG = ctx.createGain();
+    shimmerG.gain.value = 0;
+    for (const f of [3110, 3128]) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f;
+      o.connect(shimmerG);
+      o.start();
+      nodes.push(o);
+    }
+    shimmerG.connect(this.out);
+    this.drone = { sub, subG, clusterG, shimmerG, nodes, clusterOscs };
+  }
+
+  update(_dt: number): void {
+    if (!this.running) return;
+    const t = this.engine.tension;
+    const now = this.ctx.currentTime;
+    this.lowpass.frequency.setTargetAtTime(this.pausedUntil > now ? 90 : lerp(9000, 650, Math.pow(t, 0.7)), now, 0.4);
+    this.wobbleDepth.gain.setTargetAtTime(smoothstep(0.1, 1, t) * 0.0045, now, 0.5);
+    const d = this.drone;
+    if (!d) return;
+    d.subG.gain.setTargetAtTime(smoothstep(0.2, 0.9, t) * 0.09, now, 0.6);
+    d.clusterG.gain.setTargetAtTime(smoothstep(0.38, 0.95, t) * 0.045, now, 0.8);
+    d.shimmerG.gain.setTargetAtTime(smoothstep(0.7, 1, t) * 0.012, now, 0.8);
+    // Cluster driftet auseinander, je mehr Spannung
+    d.clusterOscs.forEach((o, i) => o.detune.setTargetAtTime((i % 2 ? 1 : -1) * t * 35, now, 2));
+  }
+}

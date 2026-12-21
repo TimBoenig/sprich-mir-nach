@@ -1,0 +1,38 @@
+/**
+ * Spielwelt als Modul für den Kern (docs/architecture.md). Stellt den Dienst 'world' bereit,
+ * baut das Studio Morgenrot und zeichnet mit dem Stil aus src/world/style.
+ * Alles Weitere: docs/world.md.
+ */
+import { defineModule } from '@core/types';
+import type { WorldStyle } from './core/styleBridge';
+import { createGameWorld, type FullStyle, type GameWorld } from './game/GameWorld';
+
+type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(): void; dispose?(): void; setReduceFlashing?(on: boolean): void } };
+// Der Stil gehört dem Grafik-Thread. Fehlt er, läuft die Welt mit einem schlichten Ersatz weiter.
+const styles = import.meta.glob<StyleModule>('./style/index.ts', { eager: true });
+
+let game: GameWorld | null = null;
+let style: ReturnType<StyleModule['createStyle']> | undefined;
+
+export default defineModule({
+  id: 'world',
+  priority: 20,
+  init(ctx) {
+    const mod = Object.values(styles)[0];
+    if (mod?.createStyle) {
+      try {
+        style = mod.createStyle({ renderer: ctx.render.renderer, scene: ctx.render.scene, camera: ctx.render.camera, reduceFlashing: ctx.settings.reduceFlashes, controlFov: true });
+        const s = style;
+        ctx.render.setPipeline((dt) => { s.update(dt); s.render(); });
+      } catch (e) { console.error('[world] Stil konnte nicht starten, einfache Darstellung', e); style = undefined; }
+    }
+    game = createGameWorld(ctx, style as FullStyle | undefined);
+    ctx.services.provide('world', game.api);
+    if (ctx.debug) (globalThis as Record<string, unknown>).__world = game.world;
+  },
+  update(dt) { game?.update(dt); },
+  dispose() { game?.dispose(); game = null; style?.dispose?.(); style = undefined; },
+});
+
+export { World, createWorld } from './World';
+export type { WorldApi } from '@core/types';

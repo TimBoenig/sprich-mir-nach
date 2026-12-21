@@ -1,0 +1,152 @@
+/**
+ * Namen, unter denen Story und Horror die Welt ansprechen (Vertrag: docs/story-impl.md, docs/horror.md).
+ * Links der Name von außen, rechts was in der Welt gemeint ist. Alles Weitere steht in docs/world.md.
+ */
+
+/** world.getObject(name): Requisite ('prop:'), Tür ('door:') oder fester Punkt ('point:raum,x,y,z'). */
+export const OBJECTS: Record<string, string> = {
+  'reception.badge': 'prop:empfang_drucker',
+  'reception.phone': 'prop:empfang_telefon',
+  'waiting.aquarium': 'prop:aquarium',
+  'booth1.headphones': 'prop:kabine1_kopfhoerer',
+  'booth1.tape2': 'prop:diktat_2',
+  'light.stool': 'prop:studio_hocker',
+  'light.stool2': 'prop:studio_hocker',
+  'kitchen.cup': 'prop:tee_tasse',
+  'kitchen.cup0416': 'prop:tee_tasse_0416',
+  'kitchen.calendar': 'prop:tee_kalender',
+  'kitchen.window': 'prop:tee_zettel',
+  'kitchen.tape1': 'prop:diktat_1',
+  'mirror.chair': 'prop:abgleich_stuhl',
+  'mirror.glass': 'point:abgleich,2.5,1.3,-0.1',
+  'backhouse.shoes': 'prop:hinterhaus_schuhe',
+  'control.reel': 'prop:regie_band_0417',
+  'cutting.chair': 'prop:schnitt_stuhl',
+  'cutting.tape3': 'prop:diktat_3',
+  'fakejuna.lock': 'prop:hinterhaus_stimmschloss',
+  'lure.door1': 'door:tuer_lager',
+  'lure.door2': 'door:tuer_lichtstudio',
+  'archive.chair': 'prop:morgenroth_sessel',
+  'archive.seat': 'prop:archiv_sessel_frei',
+  'archive.card': 'prop:archiv_kartei',
+  'archive.tape4': 'prop:diktat_4',
+  'juna.record': 'prop:juna_plattenspieler',
+};
+
+/** Requisiten, deren eigene Bedienung im Spiel schweigt, weil die Story sie führt. */
+export const STORY_OWNED = new Set(
+  Object.values(OBJECTS).filter((v) => v.startsWith('prop:')).map((v) => v.slice(5)).concat(['kabine1_band', 'kabine2_band', 'diktat_5']),
+);
+
+/** Zonen: Raum und optional ein Ausschnitt in Raumkoordinaten [x, z, w, d]. */
+export const ZONES: Record<string, { room: string; rect?: [number, number, number, number] }> = {
+  'zone.forecourt.door': { room: 'vorplatz', rect: [1.8, 0, 3.4, 2.2] },
+  'zone.reception': { room: 'empfang' },
+  'zone.reception.door': { room: 'empfang', rect: [2.6, 3.6, 2.8, 2.4] },
+  'zone.waiting': { room: 'wartezimmer' },
+  'zone.booth1': { room: 'stimmkabine_1' },
+  'zone.booth2': { room: 'stimmkabine_2' },
+  'zone.light': { room: 'lichtstudio' },
+  'zone.kitchen': { room: 'teekueche' },
+  'zone.mirror': { room: 'abgleich' },
+  'zone.backhouse': { room: 'hinterhaus' },
+  'zone.blanks': { room: 'rohlingslager' },
+  'zone.blanks.middle': { room: 'rohlingslager', rect: [3, 2.5, 3, 2.4] },
+  'zone.blanks.exit': { room: 'rohlingslager', rect: [0, 5.0, 1.8, 2.4] },
+  'zone.hall': { room: 'sonnengang' },
+  'zone.hall.tiles': { room: 'sonnengang', rect: [0, 2, 1.5, 13] },
+  'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 3] },
+  'zone.control': { room: 'regie' },
+  'zone.cutting': { room: 'schneideraum' },
+  'zone.gate': { room: 'schleuse', rect: [0.8, 0.3, 2.6, 1.8] },
+  'zone.gate_out': { room: 'treppenhaus', rect: [0, 6.2, 2.6, 2.0] },
+  'zone.archive': { room: 'archiv' },
+  'zone.juna': { room: 'junas_zimmer' },
+};
+
+/** Türnamen aus 'story:cue' (door.open:<name>) und 'horror:event' (door). */
+export const DOORS: Record<string, string[]> = {
+  forecourt: ['glastuer'],
+  exit: ['glastuer'],
+  staff: ['tuer_personal'],
+  hall: ['tuer_schnitt'],
+  control: ['tuer_regie'],
+  control_hatch: ['tuer_regie'],
+  gate: ['schleuse_aus'],
+  smile_lock: ['schleuse_aus'],
+  'fakejuna.lock': ['tuer_kabine_2'],
+  fakejuna: ['tuer_kabine_2'],
+  'lure.door1': ['tuer_lager'],
+  'lure.door2': ['tuer_lichtstudio'],
+};
+
+/** AUFNAHME-Lampen pro Story-Ort. */
+export const RECORD_LAMPS: Record<string, string[]> = {
+  booth1: ['kabine1_aufnahme'],
+  reception: ['empfang_aufnahme'],
+  hall: ['gang_aufnahme_1', 'gang_aufnahme_2', 'gang_aufnahme_3', 'gang_aufnahme_4'],
+  all: [
+    'empfang_aufnahme', 'gang_aufnahme_1', 'gang_aufnahme_2', 'gang_aufnahme_3', 'gang_aufnahme_4', 'regie_aufnahme', 'kabine1_aufnahme',
+    'studio_aufnahme', 'abgleich_aufnahme', 'hinterhaus_aufnahme', 'lager_aufnahme', 'schnitt_aufnahme', 'schleuse_aufnahme', 'archiv_aufnahme',
+  ],
+};
+
+/** Stühle, auf die sich der Spieler setzt, sobald die Story sie benutzen lässt. yaw in Grad, 0 = Norden, 90 = Westen. */
+export const SEATS: Record<string, { prop: string; yaw: number; eye: number; back?: number }> = {
+  'light.stool': { prop: 'studio_hocker', yaw: 90, eye: 1.2 },
+  'mirror.chair': { prop: 'abgleich_stuhl', yaw: 0, eye: 1.2 },
+  'cutting.chair': { prop: 'schnitt_stuhl', yaw: 90, eye: 1.18 },
+  'archive.seat': { prop: 'archiv_sessel_frei', yaw: 15, eye: 1.05 },
+};
+
+/**
+ * Zustand der Welt je Story-Abschnitt. Wird der Reihe nach bis zum aktuellen Abschnitt angewendet,
+ * damit Speicherpunkte und Sprünge (Entwicklertasten) dieselbe Welt ergeben wie ein Durchlauf.
+ */
+export interface PhaseStep {
+  phase: string;
+  unlock?: string[];
+  open?: string[];
+  lock?: string[];
+  variants?: Record<string, string | null>;
+  /** Raumlicht aus bzw. an. '*' meint alle Räume. */
+  lightsOff?: string[];
+  lightsOn?: string[];
+  monitors?: boolean;
+  eye?: boolean;
+}
+
+export const PHASES: PhaseStep[] = [
+  { phase: 'act1.start' },
+  { phase: 'act1.reception', unlock: ['glastuer'] },
+  { phase: 'act1.waiting' },
+  { phase: 'act1.booth' },
+  { phase: 'act1.light' },
+  { phase: 'act1.tea' },
+  { phase: 'act1.mirror' },
+  {
+    phase: 'act2.blind1', lightsOff: ['*'], lightsOn: ['abgleich', 'stimmkabine_1', 'stimmkabine_2', 'junas_zimmer'], lock: ['glastuer'],
+    variants: { abgleich_spiegel: 'leer', wartezimmer: 'nachhall', teekueche: 'nachhall', innenhof: 'nachhall', lichtstudio: 'nachhall', sonnengang: 'nachhall' },
+    monitors: true,
+  },
+  { phase: 'act2.backhouse', unlock: ['tuer_personal'], open: ['tuer_personal'] },
+  { phase: 'act2.blanks', unlock: ['tuer_lager'] },
+  { phase: 'act2.listen1' },
+  { phase: 'act2.booth1', unlock: ['tuer_kabine_regie'] },
+  { phase: 'act2.control' },
+  { phase: 'act2.phone', unlock: ['tuer_regie'], variants: { empfang: 'nachhall' } },
+  { phase: 'act3.lures', unlock: ['tuer_schnitt'] },
+  { phase: 'act3.cutting' },
+  { phase: 'act3.fakejuna' },
+  { phase: 'act3.booth2', unlock: ['tuer_kabine_2'] },
+  { phase: 'act3.light' },
+  { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
+  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'] },
+  { phase: 'act3.meet', unlock: ['schleuse_aus'] },
+  { phase: 'act4.stairs' },
+  { phase: 'act4.archive' },
+  { phase: 'act4.room' },
+  { phase: 'act4.song' },
+  { phase: 'act4.return' },
+  { phase: 'act4.door', variants: { empfang: 'finale' } },
+];

@@ -1,0 +1,229 @@
+/**
+ * Andockpunkt des UI-Bereichs: implementiert UiApi aus @core/types und stellt die Menüs
+ * title / optin / pause / settings / death bereit (Verträge siehe docs/architecture.md).
+ * Die eigentliche Oberfläche steckt in ./ui.ts und kennt den Kern nicht.
+ */
+import { defineModule, type GameContext, type RecorderSample, type Settings as CoreSettings, type UiApi, type MenuId } from '@core';
+import { createUi, type DamageKind, type HudState, type HudTask, type FailReport, type Settings, type Ui } from './ui';
+import { defaultSettings, sanitize } from './settings';
+import { setLang, t } from './i18n';
+import { buildConsentForm, buildCredits, buildNameEntry, splitAchievement } from './story-menus';
+
+// Zusätzliche Methoden für andere Bereiche (Story, Horror). Erreichbar über ctx.services.get('ui').
+declare module '@core/types' {
+  interface UiApi {
+    /** Ablauf-Liste des Tages (harmloser Anfang). textKey ist ein i18n-Schlüssel oder Klartext. */
+    setTasks?(tasks: HudTask[]): void;
+    /** Teilweise HUD-Daten setzen (completeness wird ignoriert, es zählt ctx.completeness): decay (0..1), promptKey, timer, warningKey. */
+    setHud?(patch: Partial<Pick<HudState, 'completeness' | 'decay' | 'promptKey' | 'timer' | 'warningKey' | 'act'>>): void;
+    /** Schaden an der Anzeige nach Schocks. */
+    applyDamage?(kind: DamageKind, intensity: number): void;
+    clearDamage?(): void;
+    /** Eintrag im Abgleichsprotokoll („Das haben Sie ihm gegeben“), kindKey z. B. 'give.eyesOpen'. */
+    logGive?(kindKey: string, gave: number): void;
+    /** Ursache und Raum für das nächste Scheitern (i18n-Schlüssel), sonst wird aus killPlayer abgeleitet. */
+    setRoom?(sectorKey: string): void;
+  }
+}
+
+const ACT_NUM = { boot: 1, act1: 1, act2: 2, act3: 3, act4: 4, ending: 4 } as const;
+const ACT_DECAY = { boot: 0, act1: 0, act2: 0.5, act3: 0.75, act4: 1, ending: 1 } as const;
+const ACT_ROOM = { boot: 'room.reception', act1: 'room.booth', act2: 'room.house', act3: 'room.house', act4: 'room.archive', ending: 'room.archive' } as const;
+
+interface Extras { dreadScale: number; dmcaSafeAudio: boolean; showStreamOverlay: boolean; uiScale: number; micSensitivity: number }
+
+/** Reiner Abbildungs-Code, getrennt testbar. */
+export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Settings {
+  const d = defaultSettings();
+  return sanitize({
+    ...d,
+    ...extras,
+    lang: c.language,
+    masterVolume: c.masterVolume,
+    sensorMode: c.sensorMode === 'mock' ? 'simulated' : 'live',
+    streamSafe: c.streamerMode,
+    reduceFlashes: c.reduceFlashes,
+    subtitles: c.subtitles,
+    consent: { given: c.sensorConsent, camera: c.sensorConsent && c.sensorMode === 'live', mic: c.sensorConsent && c.sensorMode === 'live', at: null },
+  });
+}
+export function toCore(s: Settings): Partial<CoreSettings> {
+  return {
+    language: s.lang,
+    masterVolume: s.masterVolume,
+    sensorMode: s.sensorMode === 'simulated' ? 'mock' : 'live',
+    streamerMode: s.streamSafe,
+    reduceFlashes: s.reduceFlashes,
+    subtitles: s.subtitles,
+    sensorConsent: s.consent.given,
+  };
+}
+export function extrasOf(s: Settings): Extras {
+  return { dreadScale: s.dreadScale, dmcaSafeAudio: s.dmcaSafeAudio, showStreamOverlay: s.showStreamOverlay, uiScale: s.uiScale, micSensitivity: s.micSensitivity };
+}
+
+/** Wandelt die letzten Sekunden des Kerns in die Replay-Daten der Karte. */
+export function convertReplay(replay: RecorderSample[]): { samples: FailReport['samples']; protocol: FailReport['protocol'] } {
+  if (!replay.length) return { samples: [], protocol: [] };
+  const end = replay[replay.length - 1].t;
+  const samples = replay.map((r) => ({
+    t: (r.t - end) * 1000,
+    micLevel: r.micLevel,
+    eyesClosed: r.eyesClosed,
+    gazeOnTarget: r.faceVisible,
+    eventKey: r.events.find((e) => e.startsWith('horror:') || e.startsWith('sensor:lost')),
+  }));
+  const protocol: FailReport['protocol'] = [];
+  for (const r of replay) for (const e of r.events) {
+    if (e === 'horror:scare') protocol.push({ tMs: r.t * 1000, kindKey: 'give.scream', gave: 0 });
+    else if (e === 'sensor:lost') protocol.push({ tMs: r.t * 1000, kindKey: 'give.covered', gave: 0 });
+  }
+  return { samples, protocol };
+}
+
+let tick: ((dt: number) => void) | null = null;
+
+export default defineModule({
+  id: 'ui',
+  priority: 40,
+  init(ctx: GameContext) {
+    const host = document.getElementById('ui-root') ?? document.body;
+    let settings = fromCore(ctx.settings, { ...((ctx.save.data.modules.ui as Partial<Extras>) ?? {}), ...(typeof (ctx.settings as { dreadScale?: number }).dreadScale === 'number' ? { dreadScale: (ctx.settings as { dreadScale?: number }).dreadScale } : {}) });
+    let pending: { id: MenuId; resolve: (v: unknown) => void } | null = null;
+    let room: string | null = null;
+    let hudData: HudState = {
+      act: 1, decay: 0, tasks: [], completeness: 0,
+      sensors: { cam: 'ok', mic: 'ok', micLevel: 0, eyesClosed: false }, warningKey: undefined,
+    };
+    let tasksSet = false;
+    let acc = 0;
+
+    const settle = (v: unknown, id?: MenuId) => {
+      if (!pending || (id && pending.id !== id)) return;
+      const p = pending; pending = null; p.resolve(v);
+    };
+
+    const ui: Ui = createUi(host, {
+      skipConsentGate: true,
+      handleEscape: false, // Esc/P gehören dem Kern
+      onStart: () => settle('new', 'title'),
+      onContinue: () => settle('continue', 'title'),
+      onResume: () => settle('resume', 'pause'),
+      onRestart: () => settle('retry', 'death'),
+      onQuitToMenu: () => { settle('quit'); },
+      onSettingsBack: () => settle('back', 'settings'),
+      onSettingsChange: (s) => {
+        settings = s;
+        // dreadScale reist im Kern-Settings-Objekt mit, damit der Horror-Bereich es über settings:change liest.
+        ctx.save.updateSettings({ ...toCore(s), dreadScale: s.dreadScale } as Partial<CoreSettings>);
+        ctx.save.data.modules.ui = extrasOf(s);
+      },
+      onConsent: (c) => {
+        // Nur die Optin-Seite fragt; in den Einstellungen bedeutet given:false „widerrufen“.
+        if (c.given) settle(c.camera ? 'live' : 'mock', 'optin');
+      },
+    }, settings);
+    // Der Kern-Klick (Pointer-Lock) darf nicht an der HUD-Wurzel hängen bleiben.
+    (host.lastElementChild as HTMLElement | null)?.style.setProperty('pointer-events', 'none');
+
+    const api: UiApi = {
+      showPrompt: (text) => ui.showPrompt(text),
+      subtitle: (text, opts) => ui.subtitle(text, opts),
+      notice: (text, kind) => ui.notice(text, kind),
+      isMenuOpen: () => ui.isMenuOpen(),
+      closeMenu: () => { ui.hideAll(); ui.hideFail(); settle(undefined); },
+      fade: (to, s, c) => ui.fade(to, s, c),
+      openMenu(id, data) {
+        settle(undefined);
+        return new Promise((resolve) => {
+          pending = { id, resolve };
+          const d = (data ?? {}) as Record<string, any>;
+          switch (id) {
+            case 'title': ui.setHasSave(!!d.hasSave); ui.showMainMenu(); break;
+            case 'optin': ui.showConsent(); break;
+            case 'pause': ui.showPause(); break;
+            case 'settings': ui.showSettings(true); break;
+            case 'consentForm':
+              ui.showCustom(buildConsentForm((d.lines ?? []) as string[], () => settle('signed', 'consentForm')));
+              break;
+            case 'nameEntry':
+              ui.showCustom(buildNameEntry(d.line as string | undefined, (n) => settle(n, 'nameEntry')));
+              break;
+            case 'credits':
+              ui.showCustom(buildCredits(d as any, () => settle('ok', 'credits')));
+              break;
+            case 'death': {
+              ui.hideAll();
+              const rep = convertReplay((d.replay ?? []) as RecorderSample[]);
+              const act = ACT_NUM[ctx.director.act];
+              const known = typeof d.cause === 'string' && t(d.cause) !== d.cause;
+              const prot = ctx.completeness.protocol();
+              ui.showFail({
+                causeKey: known ? String(d.cause) : String(d.explanation || d.cause || ''),
+                detail: known && d.explanation ? String(d.explanation) : undefined,
+                protocol: prot.length ? prot : rep.protocol,
+                completeness: ctx.completeness.value > 0 ? ctx.completeness.value : undefined,
+                act, sectorKey: room ?? ACT_ROOM[ctx.director.act],
+                runMs: ctx.time.now * 1000, deaths: Number(d.deaths) || 1, samples: rep.samples,
+              });
+              break;
+            }
+            default:
+              ui.showGeneric(String(id), '', [{ label: 'OK', value: 'ok' }], (v) => settle(v));
+          }
+        });
+      },
+      setTasks: (tasks) => { hudData = { ...hudData, tasks }; tasksSet = true; },
+      setHud: (p) => { hudData = { ...hudData, ...p }; },
+      applyDamage: (k, i) => ui.applyDamage(k, i),
+      clearDamage: () => ui.clearDamage(),
+      logGive: (kindKey, gave) => { ctx.completeness.give(kindKey, gave); },
+      setRoom: (k) => { room = k; },
+    };
+    ctx.services.provide('ui', api);
+
+    // Ereignisse anderer Bereiche in Anzeige übersetzen.
+    ctx.bus.on('game:start', ({ newGame }) => { ui.hideAll(); ui.hideFail(); ui.startHud(); if (newGame) ctx.completeness.clearProtocol(); });
+    let lastUp = 0;
+    ctx.bus.on('completeness:change', ({ from, to }) => {
+      const now = performance.now();
+      if (to - from >= 1 && now - lastUp > 1200) { lastUp = now; ui.applyDamage('completenessUp', Math.min(1, (to - from) / 10)); }
+    });
+    ctx.bus.on('story:achievement', ({ id }) => { const a = splitAchievement(id); ui.achievement(a.title, a.text); });
+    ctx.bus.on('player:respawn', () => { ui.hideFail(); ui.hideAll(); ui.startHud(); });
+    ctx.bus.on('horror:scare', ({ intensity }) => {
+      ui.applyDamage(intensity > 0.7 ? 'tapeTear' : 'flicker', intensity);
+      if (intensity > 0.9) ui.applyDamage('blackout', intensity);
+    });
+    ctx.bus.on('sensor:lost', ({ kind, reason }) => {
+      hudData = { ...hudData, warningKey: reason === 'muted' || reason === 'silent-device' ? 'warn.mute' : 'warn.dark' };
+      void kind;
+    });
+    ctx.bus.on('sensor:restored', () => { hudData = { ...hudData, warningKey: undefined }; });
+    ctx.bus.on('settings:change', ({ settings: s }) => {
+      // Änderungen von außen (z. B. Debug) übernehmen, ohne Schleife.
+      const mine = fromCore(s, extrasOf(settings));
+      if (JSON.stringify(mine) !== JSON.stringify(settings)) { settings = mine; setLang(mine.lang); ui.setSettings(mine); }
+    });
+    tick = (dt: number) => {
+      acc += dt;
+      if (acc < 0.1) return;
+      acc = 0;
+      const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
+      const mock = ctx.sensors.mode === 'mock';
+      const st = (kind: 'camera' | 'mic') => (mock ? 'sim' : ctx.sensors.isLost(kind) ? 'lost' : 'ok') as 'ok' | 'lost' | 'sim';
+      const act = ACT_NUM[ctx.director.act];
+      hudData = {
+        ...hudData,
+        act,
+        completeness: ctx.completeness.value,
+        decay: hudData.decay > 0 ? hudData.decay : ACT_DECAY[ctx.director.act],
+        tasks: tasksSet ? hudData.tasks : [],
+        sensors: { cam: st('camera'), mic: st('mic'), micLevel: mic.level, eyesClosed: cam.eyesClosed, faceInFrame: cam.faceVisible },
+      };
+      ui.updateHud(hudData);
+    };
+  },
+  // Der Kern ruft update nur bei laufender Spielzeit; Anzeige-Aktualisierung genügt dort.
+  update(dt: number) { tick?.(dt); },
+});

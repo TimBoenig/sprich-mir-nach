@@ -1,0 +1,280 @@
+import * as THREE from 'three';
+import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
+import { registerProp, type PropBuild } from './registry';
+
+/** Requisiten mit Bedeutung für die Geschichte (docs/story.md, Abschnitt 11). */
+
+const deg = THREE.MathUtils.degToRad;
+
+function useEvent(b: PropBuild, kind: string, prompt: string | null): void {
+  if (!prompt) return;
+  let text: string | null = prompt;
+  b.interact({ id: b.id, kind, object: b.group, enabled: true, prompt: () => text, use: () => {} });
+  b.api('setPrompt', ((t: string | null) => { text = t; }) as never);
+}
+
+registerProp('vu', (b) => {
+  // Zeigerinstrument. Zeigt im Spiel den echten Mikro-Pegel (das Welt-Modul füttert alle sichtbaren). api.setLevel(0..1)
+  const s = b.p('size', 1);
+  put(b.group, rbox(0.3 * s, 0.2 * s, 0.05, b.m('wood'), 0.015), 0, 0, 0.025);
+  put(b.group, rbox(0.25 * s, 0.14 * s, 0.01, b.m({ color: 'paper' }), 0.006), 0, 0.01 * s, 0.052);
+  for (let i = 0; i < 7; i++) { const a = deg(-50 + i * (100 / 6)); put(b.group, rbox(0.006, 0.02 * s, 0.003, b.m({ color: i > 4 ? 'orange' : 'ink' }), 0), Math.sin(a) * 0.1 * s, -0.045 * s + Math.cos(a) * 0.1 * s, 0.058, 0, 0, -a); }
+  const needle = put(b.group, part('zeiger'), 0, -0.045 * s, 0.06);
+  put(needle, rbox(0.006, 0.1 * s, 0.003, b.m({ color: 'ink' }), 0), 0, 0.05 * s, 0);
+  let level = 0, shown = 0;
+  b.onUpdate((dt, t) => {
+    shown += (level - shown) * Math.min(1, dt * 14);
+    needle.rotation.z = deg(50 - 100 * Math.min(1, shown)) + Math.sin(t * 31 + b.group.position.x) * 0.012;
+  });
+  b.api('setLevel', ((v: number) => { level = v; }) as never);
+  b.inst.anchors.needle = needle;
+  b.group.userData.vu = true;
+});
+
+registerProp('aufnahme', (b) => {
+  // AUFNAHME-Lampe. Leuchtet sie, lauscht der Nachhall in diesem Raum. api.setOn(true) schaltet Schild und rotes Licht.
+  put(b.group, rbox(0.46, 0.16, 0.07, b.m('metal'), 0.02), 0, 0, 0.035);
+  const holder = put(b.group, part('schrift'), 0, 0, 0.072);
+  const txt = put(holder, label('AUFNAHME', { width: 0.4, aspect: 3.3, bg: '#3a2a26', fg: '#6b4a40' }));
+  let on = false;
+  const lamp = b.ctx.addLamp({ position: b.group.localToWorld(new THREE.Vector3(0, -0.1, 0.35)), color: 'coral', range: b.p('range', 4.5), intensity: 0.9, immune: true });
+  lamp.setOn?.(false);
+  b.group.userData.dispose = () => lamp.remove?.();
+  const set = (v: boolean) => { on = v; txt.userData.setColors(v ? '#ff8a7a' : '#3a2a26', v ? '#fffbf2' : '#6b4a40'); lamp.setOn?.(v); };
+  b.api('setOn', set as never);
+  b.api('isOn', (() => on) as never);
+  if (b.p('on', false)) set(true);
+});
+
+registerProp('portrait', (b) => {
+  /**
+   * Porträt der Wand „Unsere Stimmen“. params: nr (Nummer), face: 'lacht' | 'leer' | 'ohne' (kein Bild im Rahmen).
+   * anchors.bild ist die Bildfläche, api.setTexture hängt z. B. das Schlafbild hinein.
+   */
+  const w = 0.42, h = 0.52, face = b.p<string>('face', 'lacht');
+  put(b.group, rbox(w, h, 0.035, b.m('wood'), 0.012), 0, 0, 0.018);
+  const pic = put(b.group, part('bild'), 0, 0.03, 0.037);
+  const bgCols = ['sky', 'mint', 'lilac', 'sun'];
+  const nr = b.p('nr', 1);
+  put(pic, rbox(w - 0.07, h - 0.14, 0.006, b.m({ color: face === 'ohne' ? 'paper' : bgCols[nr % 4] }), 0.003));
+  if (face !== 'ohne') {
+    put(pic, ball(0.085, b.m({ color: 'cream' }), 12), 0, 0.035, 0.004).scale.z = 0.2;
+    put(pic, ball(0.15, b.m({ color: bgCols[(nr + 2) % 4] }), 10), 0, -0.17, 0.004).scale.set(1, 0.62, 0.15);
+    put(pic, ball(0.09, b.m({ color: nr % 3 ? 'wood' : 'ink' }), 10), 0, 0.085, 0.002).scale.set(1.02, 0.75, 0.2);
+    if (face === 'lacht') {
+      const ink = b.m({ color: 'ink' });
+      for (const s of [-1, 1]) put(pic, ball(0.011, ink, 6), s * 0.03, 0.045, 0.022);
+      put(pic, torus(0.03, 0.006, ink), 0, 0.022, 0.02).scale.set(1, 0.6, 0.4);
+      put(pic, rbox(0.09, 0.03, 0.01, b.m({ color: 'cream' }), 0.004), 0, 0.037, 0.02);
+    }
+  }
+  const plate = put(b.group, b.sign(String(nr).padStart(4, '0'), { width: 0.2, aspect: 3.4 }), 0, -h / 2 + 0.05, 0.037);
+  b.anchor('bild', pic);
+  b.api('setNumber', ((t: string) => plate.userData.setText(t)) as never);
+  let overlay: THREE.Mesh | null = null;
+  b.api('setTexture', ((tex: THREE.Texture | null) => {
+    if (overlay) { overlay.removeFromParent(); (overlay.material as THREE.Material).dispose(); overlay = null; }
+    if (!tex) return;
+    overlay = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.07, h - 0.14), new THREE.MeshBasicMaterial({ map: tex }));
+    overlay.userData.ownGeometry = true;
+    put(pic, overlay, 0, 0, 0.03);
+  }) as never);
+});
+
+registerProp('aquarium', (b) => {
+  // Aquarium mit einem Fisch, der nie blinzelt. anchors.fisch, api.setFishVisible
+  put(b.group, rbox(0.9, 0.7, 0.42, b.m('wood'), 0.02), 0, 0.35, 0);
+  put(b.group, rbox(0.86, 0.04, 0.4, b.m({ color: 'sun' }), 0.01), 0, 0.72, 0);
+  put(b.group, rbox(0.8, 0.02, 0.34, b.m({ color: 'cream' }), 0.008), 0, 0.75, 0);
+  for (const [x, hgt] of [[-0.28, 0.18], [-0.22, 0.26], [0.3, 0.2]] as const) put(b.group, capsule(0.018, hgt, b.m({ color: 'mint' })), x, 0.76 + hgt / 2, -0.08);
+  put(b.group, ball(0.06, b.m({ color: 'lilac' }), 8), 0.18, 0.78, 0.05).scale.y = 0.6;
+  const tank = put(b.group, part('glas'), 0, 1.0, 0);
+  put(tank, rbox(0.84, 0.5, 0.38, b.m('glass'), 0.02));
+  put(b.group, rbox(0.86, 0.04, 0.4, b.m({ color: 'sun' }), 0.01), 0, 1.27, 0);
+  const fish = put(b.group, part('fisch'), 0, 1.0, 0);
+  put(fish, ball(0.06, b.m({ color: 'orange' }), 10)).scale.set(1.5, 1, 0.6);
+  put(fish, cyl(0.001, 0.05, 0.07, b.m({ color: 'orange' }), 4), -0.115, 0, 0, 0, 0, -Math.PI / 2).scale.z = 0.3;
+  for (const s of [-1, 1]) { put(fish, ball(0.016, b.m({ color: 'paper' }), 8), 0.05, 0.012, s * 0.03); put(fish, ball(0.008, b.m({ color: 'ink' }), 6), 0.058, 0.012, s * 0.04); }
+  let stare = false;
+  b.onUpdate((_dt, t) => {
+    if (stare) { fish.position.set(0, 1.0, 0.1); fish.rotation.y = -Math.PI / 2; return; }
+    const a = t * 0.5;
+    fish.position.set(Math.sin(a) * 0.28, 1.0 + Math.sin(t * 0.9) * 0.08, Math.cos(a * 2) * 0.06);
+    fish.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI;
+  });
+  // stare(true): Der Fisch bleibt stehen und sieht den Spieler an (Blinzel-Duell).
+  b.api('stare', ((on: boolean) => { stare = on; }) as never);
+  b.api('setFishVisible', ((on: boolean) => { fish.visible = on; }) as never);
+  b.anchor('fisch', fish);
+  b.collide(0.9, 0.42, 1.3);
+  useEvent(b, 'aquarium', b.p('prompt', 'Fisch ansehen'));
+});
+
+registerProp('radio', (b) => {
+  put(b.group, rbox(0.4, 0.24, 0.14, b.m('wood'), 0.03), 0, 0.12, 0);
+  put(b.group, rbox(0.2, 0.16, 0.01, b.m({ color: 'cream' }), 0.005), -0.08, 0.12, 0.071);
+  put(b.group, rbox(0.12, 0.05, 0.01, b.m({ color: 'sun' }), 0.005), 0.11, 0.16, 0.071);
+  for (const x of [0.08, 0.14]) put(b.group, cyl(0.018, 0.018, 0.02, b.m({ color: 'ink' }), 8), x, 0.08, 0.075, Math.PI / 2);
+  put(b.group, cyl(0.004, 0.004, 0.3, b.m('metal'), 4), 0.16, 0.36, -0.04, 0, 0, deg(-15));
+  const sp = new THREE.Object3D(); put(b.group, sp, -0.08, 0.12, 0.08);
+  b.anchor('speaker', sp);
+  useEvent(b, 'radio', b.p('prompt', 'Radio'));
+});
+
+registerProp('drucker', (b) => {
+  // Schilddrucker am Empfang. api.print() lässt das Namensschild herausfahren (anchors.schild).
+  put(b.group, rbox(0.34, 0.16, 0.26, b.m({ color: 'cream' }), 0.03), 0, 0.08, 0);
+  put(b.group, rbox(0.2, 0.012, 0.02, b.m({ color: 'ink' }), 0), 0, 0.06, 0.131);
+  put(b.group, ball(0.014, b.m({ color: 'sun' }), 6), 0.12, 0.13, 0.12);
+  const card = put(b.group, part('schild'), 0, 0.06, 0.06);
+  put(card, rbox(0.16, 0.006, 0.11, b.m({ color: 'paper' }), 0.002));
+  const txt = put(card, b.sign('0417', { width: 0.12, aspect: 2.2 }), 0, 0.004, 0.02, -Math.PI / 2);
+  card.visible = false;
+  let out = 0, target = 0;
+  b.onUpdate((dt) => { out += (target - out) * Math.min(1, dt * 2.5); card.position.z = 0.06 + out * 0.14; card.position.x = out > 0.02 && out < 0.98 ? Math.sin(out * 80) * 0.002 : 0; });
+  b.api('print', ((text = '0417') => { txt.userData.setText(text); card.visible = true; out = 0; target = 1; }) as never);
+  b.api('takeCard', (() => { card.visible = false; target = 0; out = 0; }) as never);
+  b.anchor('schild', card);
+  useEvent(b, 'drucker', b.p('prompt', null as string | null));
+});
+
+registerProp('kalender', (b) => {
+  put(b.group, rbox(0.34, 0.46, 0.015, b.m({ color: 'paper' }), 0.006), 0, 0, 0.008);
+  put(b.group, rbox(0.34, 0.1, 0.018, b.m({ color: 'orange' }), 0.006), 0, 0.18, 0.009);
+  const t = put(b.group, b.sign(b.p('text', 'November\n1979'), { width: 0.3, aspect: 1.2 }), 0, -0.05, 0.017);
+  b.api('setText', ((s: string) => t.userData.setText(s)) as never);
+});
+
+registerProp('kopfhoerer', (b) => {
+  // Hängt am Haken. Als Requisite, das Aufsetzen ist Teil der Mikrofon-Station.
+  put(b.group, torus(0.09, 0.012, b.m({ color: 'ink' })), 0, 0, 0.03).scale.set(1, 1, 1);
+  for (const s of [-1, 1]) put(b.group, cyl(0.045, 0.045, 0.035, b.m({ color: 'sun' }), 12), s * 0.09, -0.02, 0.03, 0, 0, Math.PI / 2);
+  put(b.group, cyl(0.01, 0.01, 0.06, b.m('metal'), 6), 0, 0.09, 0.03, Math.PI / 2);
+});
+
+registerProp('textpult', (b) => {
+  // Notenständer mit dem Satz, der nachgesprochen wird. api.setText
+  put(b.group, cyl(0.15, 0.17, 0.03, b.m('metal'), 12), 0, 0.015, 0);
+  put(b.group, cyl(0.014, 0.014, 1.05, b.m('metal'), 6), 0, 0.54, 0);
+  const top = put(b.group, new THREE.Group(), 0, 1.12, 0, deg(-25));
+  put(top, rbox(0.46, 0.34, 0.02, b.m('wood'), 0.008));
+  put(top, rbox(0.46, 0.03, 0.05, b.m('wood'), 0.008), 0, -0.16, 0.025);
+  const t = put(top, b.sign(b.p('text', ''), { width: 0.4, aspect: 1.5 }), 0, 0.01, 0.012);
+  b.anchor('text', t);
+  b.api('setText', ((s: string) => t.userData.setText(s)) as never);
+  b.collide(0.3, 0.3, 1.3);
+});
+
+registerProp('schuhe', (b) => {
+  // Schuhe, paarweise, ordentlich. params: pairs, cols
+  const pairs = b.p('pairs', 6), cols = b.p('cols', 6);
+  const colors = ['ink', 'wood', 'cream', 'sky', 'orange', 'lilac'];
+  for (let i = 0; i < pairs; i++) {
+    const x = (i % cols) * 0.34, z = Math.floor(i / cols) * 0.42, m = b.m({ color: colors[(i * 5 + 2) % colors.length] }), sc = 0.8 + ((i * 7) % 5) * 0.06;
+    for (const s of [-1, 1]) {
+      const shoe = put(b.group, ball(0.05 * sc, m, 8), x + s * 0.07, 0.035, z); shoe.scale.set(0.9, 0.7, 2.3);
+      put(b.group, ball(0.045 * sc, m, 8), x + s * 0.07, 0.06, z - 0.06 * sc);
+    }
+  }
+});
+
+registerProp('bandschleifen', (b) => {
+  // Tonbandschleifen, die wie Girlanden von der Decke hängen. params: w, d, n
+  const w = b.p('w', 3), d = b.p('d', 3), n = b.p('n', 9), m = b.m({ color: 'wood' });
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807 + 3) % 2147483647; return (seed % 1000) / 1000; };
+  for (let i = 0; i < n; i++) {
+    const loop = put(b.group, torus(0.35 + rnd() * 0.3, 0.012, m), (rnd() - 0.5) * w, -0.35 - rnd() * 0.35, (rnd() - 0.5) * d, 0, rnd() * Math.PI, 0);
+    loop.scale.set(1, 1.5 + rnd(), 0.3);
+  }
+});
+
+registerProp('bett', (b) => {
+  put(b.group, rbox(0.95, 0.28, 2.0, b.m('wood'), 0.03), 0, 0.2, 0);
+  put(b.group, rbox(0.9, 0.16, 1.9, b.m({ color: 'paper' }), 0.05), 0, 0.42, 0);
+  put(b.group, rbox(0.92, 0.1, 1.25, b.m({ color: b.p('color', 'lilac') }), 0.05), 0, 0.5, 0.32);
+  put(b.group, rbox(0.6, 0.12, 0.36, b.m({ color: 'cream' }), 0.05), 0, 0.55, -0.72);
+  put(b.group, rbox(0.95, 0.75, 0.06, b.m('wood'), 0.03), 0, 0.5, -1.0);
+  b.collide(0.95, 2.05, 0.6);
+});
+
+registerProp('plattenspieler', (b) => {
+  put(b.group, rbox(0.42, 0.1, 0.34, b.m('wood'), 0.02), 0, 0.05, 0);
+  const plate = put(b.group, part('platte'), -0.04, 0.105, 0);
+  put(plate, cyl(0.14, 0.14, 0.008, b.m({ color: 'ink' }), 20));
+  put(plate, cyl(0.045, 0.045, 0.01, b.m({ color: 'orange' }), 12));
+  put(plate, rbox(0.02, 0.011, 0.01, b.m({ color: 'paper' }), 0), 0.03, 0, 0);
+  put(b.group, rbox(0.012, 0.012, 0.2, b.m('metal'), 0.004), 0.15, 0.13, 0.0, 0, deg(18));
+  let speed = 0, target = b.p('running', false) ? 1 : 0;
+  b.onUpdate((dt) => { speed += (target - speed) * Math.min(1, dt * 1.5); plate.rotation.y -= dt * 3.4 * speed; });
+  b.api('run', ((on: boolean) => { target = on ? 1 : 0; }) as never);
+  const sp = new THREE.Object3D(); put(b.group, sp, 0, 0.15, 0);
+  b.anchor('speaker', sp);
+  useEvent(b, 'plattenspieler', b.p('prompt', null as string | null));
+});
+
+registerProp('kartei', (b) => {
+  // Karteikasten: api.open() zieht die Schublade heraus, anchors.karte liegt darin.
+  put(b.group, rbox(0.42, 0.34, 0.5, b.m('wood'), 0.02), 0, 0.17, 0);
+  const drawer = put(b.group, part('lade'), 0, 0.2, 0.02);
+  put(drawer, rbox(0.36, 0.2, 0.46, b.m({ color: 'cream' }), 0.015));
+  put(drawer, rbox(0.12, 0.03, 0.03, b.m({ color: 'sun' }), 0.01), 0, 0, 0.24);
+  const card = put(drawer, b.sign(b.p('text', 'Empfohlen von:\n0417'), { width: 0.26, aspect: 1.6 }), 0, 0.105, -0.02, -Math.PI / 2);
+  let out = 0, target = 0;
+  b.onUpdate((dt) => { out += (target - out) * Math.min(1, dt * 4); drawer.position.z = 0.02 + out * 0.3; });
+  b.api('open', ((on = true) => { target = on ? 1 : 0; }) as never);
+  b.api('setText', ((s: string) => card.userData.setText(s)) as never);
+  b.anchor('karte', card);
+  useEvent(b, 'kartei', b.p('prompt', 'Kartei öffnen'));
+});
+
+registerProp('gelaender', (b) => {
+  // Geländer, das einen Flur der Länge nach teilt. params: len
+  const len = b.p('len', 4), m = b.m('wood');
+  put(b.group, rbox(0.06, 0.05, len, m, 0.02), 0, 0.95, 0);
+  const n = Math.max(2, Math.round(len / 1.1) + 1);
+  for (let i = 0; i < n; i++) put(b.group, cyl(0.025, 0.025, 0.95, b.m('metal'), 6), 0, 0.475, -len / 2 + 0.05 + (i * (len - 0.1)) / (n - 1));
+  put(b.group, rbox(0.03, 0.03, len, m, 0.01), 0, 0.5, 0);
+  b.collide(0.08, len, 1.0);
+});
+
+registerProp('baum', (b) => {
+  // Kleiner Baum für den Innenhof
+  put(b.group, cyl(0.07, 0.1, 1.5, b.m('wood'), 8), 0, 0.75, 0);
+  for (const [x, y, z, r] of [[0, 2.0, 0, 0.7], [0.4, 1.7, 0.2, 0.45], [-0.4, 1.75, -0.15, 0.5], [0.05, 2.5, -0.1, 0.45]] as const) put(b.group, ball(r, b.m({ color: 'mint' }), 10), x, y, z);
+  b.collide(0.3, 0.3, 2);
+});
+
+registerProp('kulissenwand', (b) => {
+  // Bemalte Stellwand mit Stützen dahinter: von vorn ein Zimmer, von hinten Sperrholz.
+  const w = b.p('w', 3), h = b.p('h', 2.4);
+  put(b.group, rbox(w, h, 0.04, b.m({ color: b.p('color', 'lilac'), pattern: b.p('pattern', 'dots') }), 0.01), 0, h / 2, 0.02);
+  put(b.group, rbox(w, h, 0.02, b.m('wood'), 0.005), 0, h / 2, -0.012);
+  for (const s of [-1, 1]) put(b.group, rbox(0.05, h * 0.9, 0.05, b.m('wood'), 0.01), s * (w / 2 - 0.3), h * 0.42, -0.35, deg(-22));
+  b.collide(w, 0.1, h);
+});
+
+registerProp('auge', (b) => {
+  // Leuchtschild mit Auge über dem Gangende. Offen heißt: Es schaut gerade hin. api.setOpen(true|false), api.setVisible.
+  put(b.group, rbox(0.9, 0.5, 0.06, b.m('metal'), 0.03), 0, 0, 0.03);
+  const eye = put(b.group, part('auge'), 0, 0, 0.065);
+  const white = put(eye, disc(0.19, b.glow('paper', 0.9), 28));
+  white.scale.set(1.9, 1, 1);
+  const iris = put(eye, disc(0.115, b.m({ color: 'petrol' }), 24), 0, 0, 0.004);
+  put(iris, disc(0.05, b.m({ color: 'ink' }), 16), 0, 0, 0.003);
+  const lids = [1, -1].map((s) => { const l = put(eye, rbox(0.8, 0.22, 0.02, b.m('metal'), 0.01), 0, s * 0.3, 0.012); return { l, s }; });
+  let open = 0, target = b.p('open', false) ? 1 : 0;
+  open = target;
+  const lamp = b.ctx.addLamp({ position: b.group.localToWorld(new THREE.Vector3(0, -0.2, 0.5)), color: 'coral', range: 6, intensity: 1.1, immune: true });
+  lamp.setOn?.(target > 0.5);
+  b.group.userData.dispose = () => lamp.remove?.();
+  const show = () => { for (const { l, s } of lids) l.position.y = s * (0.1 + open * 0.2); iris.visible = open > 0.15; };
+  show();
+  b.onUpdate((dt, time) => {
+    if (open !== target) { open += Math.sign(target - open) * Math.min(Math.abs(target - open), dt * 9); show(); }
+    iris.position.x = Math.sin(time * 0.9) * 0.05 * open;
+  });
+  b.api('setOpen', ((v: boolean) => { target = v ? 1 : 0; lamp.setOn?.(v); }) as never);
+  b.api('setVisible', ((v: boolean) => { b.group.visible = v; if (!v) lamp.setOn?.(false); }) as never);
+  if (b.p('hidden', false)) b.group.visible = false;
+});

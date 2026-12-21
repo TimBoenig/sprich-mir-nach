@@ -1,0 +1,309 @@
+/** Akt 1: Aufnahmetag (story.md §13, A1.1–A1.7). decay 0 → 0.2. Friendly; every mechanic is introduced here. */
+import type { PhaseDef } from '@core';
+import { scene, type Script } from '../script';
+
+const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
+
+export const act1: PhaseDef[] = [
+  // A0.2 form + A1.1 arrival
+  scene('act1.start', 'act1', { spawn: 'forecourt', next: 'act1.reception', checkpoint: true, decay: 0 }, async (s) => {
+    const { ctx } = s;
+    if (!ctx.flags.get('form_signed')) {
+      ctx.input.enabled = false;
+      ctx.unlockPointer();
+      const t0 = ctx.time.realNow;
+      await ctx.services.get('ui').openMenu('consentForm', { lines: ['A0_FORM_01', 'A0_FORM_02', 'A0_FORM_03', 'A0_FORM_04', 'A0_FORM_05', 'A0_FORM_06', 'A0_FORM_07', 'A0_FORM_08', 'A0_FORM_09', 'A0_FORM_10'] });
+      if (ctx.time.realNow - t0 > 20) ctx.flags.set('read_small_print', true);
+      ctx.flags.set('form_signed', true);
+      ctx.input.enabled = true;
+      ctx.lockPointer();
+      s.check();
+    }
+    if (ctx.sensors.mode === 'mock') { s.ui('SYS_TROCKEN_01'); }
+    s.cue('ambience:forecourt');
+    s.sign('A1_ANK_01');
+    s.sign('A1_ANK_02');
+    await s.reach('zone.forecourt.door', { radius: 2.5, fallbackWait: 1.5 });
+    if (!(await s.until(() => faceSeen(s), 8))) {
+      s.ui('A1_ANK_03');
+      await s.until(() => faceSeen(s) || ctx.sensors.mode === 'mock', 30);
+    }
+    if (ctx.sensors.camera.brightness < 0.15 && ctx.sensors.mode === 'live') await s.say('A1_ANK_05');
+    if (ctx.sensors.camera.faceCount >= 2) await s.say('A1_ANK_06');
+    s.cue('door.open:forecourt');
+    await s.say('A1_ANK_04');
+    if (ctx.sensors.mode === 'mock') await s.say('SYS_TROCKEN_02');
+    await s.reach('zone.reception', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  // A1.2 reception: name, smile photo, badge
+  scene('act1.reception', 'act1', { spawn: 'reception', next: 'act1.waiting', decay: 0 }, async (s) => {
+    const { ctx } = s;
+    await s.say('A1_EMP_01');
+    await s.say('A1_EMP_02');
+    await s.say('A1_EMP_03');
+    s.ui('A1_EMP_04');
+    const rec = ctx.services.get('clips').record('NAME', 2.5);
+    if (!(await s.speech(0.5, 10))) { await s.say('A1_EMP_06'); await s.speech(0.5, 15); }
+    await rec; s.check();
+    await s.say('A1_EMP_05');
+    if (!ctx.settings.streamerMode && !ctx.settings.hideName) {
+      const r = await ctx.services.get('ui').openMenu('nameEntry', { line: 'A1_EMP_07' });
+      if (typeof r === 'string' && r.trim()) ctx.save.data.modules['story.name'] = r.trim().slice(0, 24);
+      ctx.lockPointer();
+      s.check();
+    }
+    await s.say('A1_EMP_08');
+    await s.wait(2);
+    await s.say('A1_EMP_09');
+    s.sign('A1_EMP_10');
+    let nagged = 0;
+    while (!(await s.until(() => ctx.sensors.camera.smiling, 6)) && nagged < 3) { nagged++; await s.say('A1_EMP_11'); }
+    await s.say('A1_EMP_12', { wait: false });
+    await s.hold(() => ctx.sensors.camera.smiling, 3, 15);
+    ctx.services.get('clips').snap('FOTO_LAECHELN');
+    ctx.flags.set('photo_taken', true);
+    ctx.services.tryGet('horror')?.remember?.('expressionsGiven', 'smile');
+    ctx.bus.emit('story:achievement', { id: 'ERF_01' });
+    s.cue('sfx:camera_flash'); s.cue('sfx:printer');
+    await s.say('A1_EMP_13');
+    s.sign('A1_EMP_14');
+    await s.interact('reception.badge', 'Namensschild nehmen', { fallbackWait: 1 });
+    ctx.flags.set('badge', true);
+    await s.say('A1_EMP_15');
+    await s.reach('zone.waiting', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  // A1.3 waiting room: radio, portraits, staring contest with Herr Schuppe (blink calibration)
+  scene('act1.waiting', 'act1', { spawn: 'waiting', next: 'act1.booth', decay: 0.03 }, async (s) => {
+    const { ctx } = s;
+    s.sign('A1_WAR_01'); s.sign('A1_WAR_02'); s.sign('A1_WAR_03'); s.sign('A1_WAR_06'); s.sign('A1_WAR_07');
+    s.cue('radio.on:waiting');
+    await s.say('A1_WAR_04');
+    await s.hum('full');
+    await s.say('A1_WAR_05');
+    const t0 = ctx.time.now;
+    let rounds = 0;
+    const tryContest = async () => {
+      await s.say('A1_WAR_08');
+      for (rounds = 0; rounds < 2; rounds++) {
+        if (rounds === 0) await s.say('A1_WAR_09'); else await s.say('A1_WAR_11');
+        const startBlinks = ctx.sensors.camera.blinkCount;
+        const startT = ctx.time.now;
+        await s.until(() => ctx.sensors.camera.blinkCount > startBlinks, 60);
+        const secs = Math.round(ctx.time.now - startT);
+        if (secs > 20) { await s.say('A1_WAR_13', { vars: { n: secs } }); if (secs >= 30) ctx.bus.emit('story:achievement', { id: 'ERF_03' }); }
+        else if (rounds === 0) { await s.say('A1_WAR_10'); ctx.bus.emit('story:achievement', { id: 'ERF_02' }); }
+        else await s.say('A1_WAR_12', { vars: { n: secs } });
+      }
+    };
+    if (s.obj('waiting.aquarium')) {
+      await s.until(() => s.near('waiting.aquarium', 1.8), 90 - (ctx.time.now - t0));
+      if (s.near('waiting.aquarium', 1.8)) await tryContest();
+    } else {
+      await tryContest();
+    }
+    s.cue('sfx:gong');
+    await s.say('A1_WAR_14');
+    await s.reach('zone.booth1', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  // A1.4 voice booth: S1..S7, whisper, shout, Morgenlied, joke, room tone with a stranger's breath
+  scene('act1.booth', 'act1', { spawn: 'booth1', next: 'act1.light', checkpoint: true, decay: 0.08 }, async (s) => {
+    const { ctx } = s;
+    const clips = ctx.services.get('clips');
+    s.sign('A1_STI_01'); s.sign('A1_STI_02');
+    await s.interact('booth1.headphones', 'Kopfhörer aufsetzen', { fallbackWait: 0.5 });
+    s.cue('headphones.on');
+    await s.sayAll('A1_STI_03', 'A1_STI_04');
+    s.cue('lamp.on:booth1'); s.sub('SUB_06');
+    await s.say('A1_STI_05');
+    const praise = ['A1_STI_07', 'A1_STI_08', 'A1_STI_09'];
+    for (let i = 1; i <= 7; i++) {
+      await s.say(`A1_STI_S${i}`);
+      s.ui('A1_STI_06');
+      const rec = clips.record(`S${i}`, 3);
+      let ok = await s.speech(0.7, 8);
+      if (!ok) { await s.say('A1_STI_10'); ok = await s.speech(0.7, 10); }
+      await rec; s.check();
+      if (Math.random() < 0.45) await s.say(praise[(i + Math.floor(Math.random() * 3)) % 3]);
+    }
+    await s.say('A1_STI_11');
+    await s.say('A1_STI_12');
+    const recW = clips.record('FLUESTERN', 2.5);
+    await s.speech(0.4, 8, (c) => c === 'whisper' || c === 'speech');
+    await recW; s.check();
+    await s.say('A1_STI_13');
+    await s.say('A1_STI_14');
+    const recL = clips.record('LAUT', 2);
+    await s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7, 10);
+    await recL; s.check();
+    await s.say('A1_STI_15');
+    await s.say('A1_STI_16');
+    await s.hum('full');
+    s.ui('A1_STI_17');
+    let tries = 0;
+    while (!(await s.hold(() => ctx.sensors.mic.humming, 1.5, 12)) && tries < 2) { tries++; await s.say('A1_STI_18'); }
+    await s.say('A1_STI_19', { wait: false });
+    const recH = clips.record('SUMMEN', 3.5);
+    await s.hum('full');
+    await recH; s.check();
+    await s.say('A1_STI_20');
+    await s.say('A1_STI_21');
+    const recLaugh = clips.record('LACHEN', 2.5);
+    const laughed = await s.until(() => ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout', 2.5);
+    await recLaugh; s.check();
+    ctx.flags.set('laugh_recorded', laughed);
+    await s.say(laughed ? 'A1_STI_22' : 'A1_STI_23');
+    await s.say('A1_STI_24');
+    // Raumton: 10 s silence; at 6 s a breath that is not yours; Juna aborts at 7 s, without humming.
+    s.ui('A1_STI_25');
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let t = 0, noisy = false, breathed = false;
+      const stop = s.every((dt) => {
+        t += dt;
+        if (!['silent', 'breath'].includes(ctx.sensors.mic.voiceClass)) noisy = true;
+        if (t >= 6 && !breathed) { breathed = true; s.cue('sfx:breath_headphones'); s.sub('SUB_05'); }
+      });
+      await s.until(() => noisy || t >= 7);
+      stop();
+      if (!noisy) break;
+      await s.say('A1_STI_26');
+    }
+    await s.say('A1_STI_27', { hum: false });
+    s.cue('lamp.off:booth1');
+    s.cue('headphones.off');
+    await s.say('A1_STI_28');
+    await s.reach('zone.light', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  // A1.5 light studio: smile hold, neutral, head left/right, the sleep picture (eyes closed 5 s)
+  scene('act1.light', 'act1', { spawn: 'light', next: 'act1.tea', decay: 0.12 }, async (s) => {
+    const { ctx } = s;
+    const cam = ctx.sensors.camera;
+    s.sign('A1_LIC_01');
+    await s.interact('light.stool', 'Hinsetzen', { fallbackWait: 0.5 });
+    ctx.player.movementLocked = true;
+    try {
+      await s.say('A1_LIC_02');
+      await s.say('A1_LIC_03');
+      await s.hold(() => cam.smiling, 5, 20);
+      await s.say('A1_LIC_04');
+      await s.say('A1_LIC_05');
+      await s.wait(2.5);
+      await s.say('A1_LIC_06');
+      await s.until(() => cam.head.yaw > 0.3 || cam.lookingAway, 8);
+      await s.say('A1_LIC_07');
+      await s.until(() => cam.head.yaw < -0.3 || cam.lookingAway, 8);
+      await s.say('A1_LIC_08');
+      await s.say('A1_LIC_09');
+      await s.say('A1_LIC_10');
+      let firstTry = true;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        s.ui('A1_LIC_11');
+        await s.until(() => cam.eyesClosed, 10);
+        await ctx.services.get('ui').fade?.(1, 0.3);
+        let peeked = false;
+        const watch = s.every(() => { if (!cam.eyesClosed && cam.faceVisible) peeked = true; });
+        await s.say('A1_LIC_12', { wait: false });
+        await s.wait(2.6);
+        s.cue('sfx:barefoot_circle'); s.sub('SUB_04');
+        if (!peeked) { await s.say('A1_LIC_13'); }
+        watch();
+        if (peeked && attempt < 3) {
+          firstTry = false;
+          await ctx.services.get('ui').fade?.(0, 0.2);
+          await s.say('A1_LIC_14');
+          continue;
+        }
+        ctx.services.get('clips').snap('FOTO_SCHLAF');
+        s.cue('stool.moved:light');
+        await ctx.services.get('ui').fade?.(0, 0.6);
+        await s.say('A1_LIC_15');
+        break;
+      }
+      if (firstTry) ctx.bus.emit('story:achievement', { id: 'ERF_04' });
+    } finally { ctx.player.movementLocked = false; }
+    if (await s.hold(() => s.lookingAt('light.stool2'), 3, 6)) await s.say('A1_LIC_16');
+    await s.say('A1_LIC_17');
+    await s.reach('zone.kitchen', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  // A1.6 tea break: calendar 1987, cup 0416, courtyard without a door, tape 1
+  scene('act1.tea', 'act1', { spawn: 'kitchen', next: 'act1.mirror', checkpoint: true, decay: 0.16 }, async (s) => {
+    const { ctx } = s;
+    s.sign('A1_TEE_01'); s.sign('A1_TEE_02'); s.sign('A1_TEE_03'); s.sign('A1_TEE_04');
+    s.cue('sfx:kettle');
+    await s.say('A1_TEE_05');
+    s.offer('kitchen.calendar', 'Kalender ansehen', () => void s.say('A1_TEE_06').catch(() => {}));
+    s.offer('kitchen.cup0416', 'Tasse ansehen', () => void s.say('A1_TEE_07').catch(() => {}));
+    s.offer('kitchen.window', 'Hinaussehen', () => void s.say('A1_TEE_08').catch(() => {}));
+    s.offer('kitchen.tape1', 'Diktatband 1 anhören', () => void playTape(s, 1, 'A1_TEE_09'));
+    const drank = s.interact('kitchen.cup', 'Tee trinken', { timeout: 120, fallbackWait: 3 });
+    await drank;
+    ctx.flags.set('tea', true);
+    await s.say('A1_TEE_10');
+    s.cue('sfx:gong');
+    await s.say('A1_TEE_11');
+    s.cue('lamp.click:hall'); s.sub('SUB_06');
+    await s.reach('zone.mirror', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  // A1.7 the tipping point (Kipp-Moment)
+  scene('act1.mirror', 'act1', { spawn: 'mirror', next: 'act2.blind1', decay: 0.2 }, async (s) => {
+    const { ctx } = s;
+    s.sign('A1_ABG_01');
+    await s.interact('mirror.chair', 'Hinsetzen', { fallbackWait: 0.5 });
+    ctx.player.movementLocked = true;
+    const mirror = s.obj('mirror.glass');
+    if (mirror) void ctx.player.lookAt(mirror.getWorldPosition(mirror.position.clone()), 1.2);
+    await s.say('A1_ABG_02');
+    s.cue('mirror.copy:on', { delay: 0.5 });
+    void ctx.services.tryGet('horror')?.mirror?.({ figure: 'copy' });
+    await s.say('A1_ABG_03');
+    await s.say('A1_ABG_04');
+    await s.wait(5);
+    await s.say('A1_ABG_05');
+    await s.say('A1_ABG_06');
+    await s.until(() => ctx.sensors.camera.smiling, 12);
+    await s.wait(1.2);
+    await s.say('A1_ABG_07');
+    await s.until(() => !ctx.sensors.camera.smiling, 8);
+    s.cue('mirror.copy:keepSmiling');
+    s.cue('mirror.copy:delay', { delay: 1.4 });
+    await s.wait(1.5);
+    s.cue('mirror.copy:tiltAlone');
+    await s.say('A1_ABG_08', { hum: false });
+    await s.hum('broken');
+    s.sub('SUB_07');
+    await s.say('A1_ABG_09', { hum: false });
+    await s.say('A1_ABG_10', { hum: false, wait: false });
+    s.cue('lights.out:all');
+    s.decay(0.6, true);
+    const h = ctx.services.tryGet('horror');
+    if (h?.scriptedShock) h.scriptedShock('kipp_moment', 1); else ctx.bus.emit('horror:scare', { id: 'tipping', intensity: 0.6 });
+    await s.wait(1.5);
+    s.next();
+  }),
+];
+
+export async function playTape(s: Script, n: number, junaLine?: string): Promise<void> {
+  const ctx = s.ctx;
+  const key = `tape_${n}`;
+  if (!ctx.flags.get(key)) {
+    ctx.flags.set(key, true);
+    ctx.flags.inc('tapes_heard');
+    if (Number(ctx.flags.get('tapes_heard')) >= 5) ctx.bus.emit('story:achievement', { id: 'ERF_15' });
+  }
+  try {
+    if (junaLine) await s.say(junaLine);
+    s.cue('sfx:tape_play');
+    await s.say(`BAND_${n}`);
+  } catch { /* phase left while listening */ }
+}

@@ -1,0 +1,61 @@
+# Mikrofon (src/sensor/mic)
+
+Stand: Version 2, im Spielgerüst geprüft (typecheck, 42 Tests, vite build grün). Reines TypeScript, keine Laufzeit-Abhängigkeiten, alles lokal, Audio nur im Arbeitsspeicher. **Echtes Mikro im Browser ist noch nicht gegengetestet** (nur synthetisches Audio in Node). Beim ersten Lauf mit echter Hardware die Schwellen prüfen.
+
+## Einbindung (Stand: an Kern angedockt)
+`src/sensor/mic/index.ts` hat den default export `defineModule({ id: 'sensor.mic', priority: 10 })`. `init` meldet `LiveMic` (implementiert `MicSource` aus `@core/types`) per `ctx.sensors.setMicSource` an. Gameplay liest wie vorgesehen `ctx.sensors.mic` (`level, db, peak, silent, speaking, muted, pitchHz`). Muted ⇒ `status` bleibt `live`, `muted=true` (Kern entprellt und sendet `sensor:lost`); Gerät verloren ⇒ `status: 'error'`, verweigert ⇒ `'denied'`. Der Tastatur-Ersatz kommt im Kern (V/B/F7), `KeyboardMicSource` bleibt nur für eigenständige Tests.
+
+Für alles, was `MicState` nicht hergibt (Flüstern/Schrei, Summen, Stimmclips, `relDb`), gibt es den Service `ctx.services.get('mic')`: `signals()` (volle `MicSignals`), `pickClip({cls,minS,maxS})`, `live.sys.melody.matches(MORGENLIED)`, `live.sys.recorder`, `applyEffect(...)`. Zusatz-Ereignisse auf dem Bus: `mic:spike`, `mic:shout`, `mic:vocal {active, cls}`.
+`calibrate(seconds)` (Raumton `seconds`, dann Begrüßungstext, dann Flüstern) liefert `micNoiseFloorDb`/`micVoiceDb` für `save.setCalibration`; beim Start wird das Profil daraus wiederhergestellt. Aufnahmen: `start()` setzt den Recorder-Consent (Opt-in ist da bereits erfolgt), `stop()` löscht alle Clips.
+```ts
+const m = ctx.services.get('mic');       // MicService
+m.signals()?.relDb; m.signals()?.cls;    // 'whisper' | 'speech' | 'shout' …
+```
+Standalone-Variante (ohne Kern): `new MicSystem(new WebMicSource())` mit `onSignals`, `on('spike', …)` etc.
+
+## Signale (`MicSignals`)
+| Feld | Bedeutung |
+|---|---|
+| `relDb` | geglätteter Pegel minus kalibrierter Ruhepegel, **die Hauptgröße** |
+| `loudness` | 0..1 (Ruhepegel bis Schrei-Pegel), z. B. für HUD `micLevel` und `art.fx.setBreath` |
+| `cls` | `silent`, `breath`, `whisper`, `speech`, `shout`, `noise` (laut, unstimmhaft) |
+| `vocal`, `vocalFor` | Flüstern/Sprechen/Schreien aktiv, seit wie vielen s |
+| `quietFor` | s ohne Pegel über Ruheschwelle (Atmen erlaubt, Knall/Stimme setzt zurück) |
+| `silentFor` | s fast lautlos (strenger, Atmen kann es brechen) |
+| `spike` | plötzliches unstimmhaftes Geräusch genau in diesem Frame (auch Event) |
+| `humming`, `semitone` | stabiler gehaltener Ton, Tonhöhe in Halbtönen rel. A4 |
+| `sensor` | `ok`, `muted`, `lost`, `denied`, `idle` |
+| `coveredSuspect` | Pegel > 10 dB unter Ruhepegel seit > 3 s |
+| `breathsPerMin`, `sinceBreath` | Atemschätzung |
+| `simulated` | Daten kommen vom Tastatur-Ersatz |
+
+**Regel für alle Mechaniken:** zuerst `sensor` prüfen. Ist es nicht `ok`, darf Stille nie als Erfolg zählen. Dann greift der Sensorausfall-Pfad (Story: „So still kann niemand sein“, Vollständigkeit steigt).
+
+## Was ist verlässlich genug für Mechaniken?
+| Signal | Urteil | Hinweise |
+|---|---|---|
+| Stille halten (`quietFor`) | **verlässlich** | gegen Ruhepegel kalibriert, Atmen und leises Tippen erlaubt. Schwelle 4 bis 8 dB über Ruhepegel. Lüfter, die anspringen, können reißen (Toleranz-Puffer im Spiel einbauen). |
+| Spike / Knall | **verlässlich** | Husten, Klatschen, Tür, Tastaturschlag nah am Mikro. Kein Unterschied zwischen Ursachen. |
+| Schrei (`shout`) | **verlässlich** | stimmhaft und ≥ Sprechpegel + 10 dB. Ein sehr lautes Lachen kann auch zählen (passt zur Story). |
+| Sprechen vs. Flüstern | **brauchbar** | Unterscheidung über Stimmhaftigkeit plus Pegel. Leises Sprechen nah am Mikro kann als Flüstern zählen und umgekehrt. Für „Flüstern ist leise genug, Sprechen nicht“ lieber `relDb`-Schwelle statt `cls` nutzen. |
+| Sprechen/Stille-Zustand allgemein (`vocal`) | **verlässlich** | Wortlücken < 0,25 s werden überbrückt. |
+| Mute-Erkennung | **brauchbar** | Browser-Track `muted`/`enabled=false`/`ended` ist sicher. Digitale Stille (exakt 0 für 1,2 s) fängt Hardware- und OS-Mute ab. Mikros mit hartem Noise-Gate können fälschlich als `muted` gelten (selten). Ein stummgeschaltetes Mikro im Chat-Programm ändert das Signal nicht. |
+| Mikro abgedeckt | **schwach** | `coveredSuspect` nur als Hinweis (Daumen auf Mikro dämpft nicht immer 10 dB). Nicht allein für harte Strafen verwenden. |
+| Summen / Morgenlied | **brauchbar** | Ruhiges, klares Summen oder „Mmm“ funktioniert, auch transponiert. Toleranz ±0,8 Halbtöne pro Ton. Der Unterschied „letzter Ton einen Halbton zu tief“ ist im Test erkennbar, aber bei verstimmten Spielern grenzwertig: der Ablauf sollte ein Echo vorspielen, damit man sich einhört. Kopfhörer empfohlen, Lautsprecher erzeugen Rückkopplung. |
+| Atmen (`breath`, `breathsPerMin`) | **unzuverlässig** | Nur bei Headset oder nahem Mikro und ruhigem Raum. Nur als Atmosphäre oder Bonus nutzen (Atem lauter machen, wenn erkannt), nie als Pflicht („Atem anhalten“). |
+| Lautstärke als Bild-Effekt (`loudness`) | **verlässlich** | glatt, gut für Atmen des Bildes. |
+
+## Kalibrierung (als „Mikrofon-Check“ getarnt)
+Drei Schritte, Texte in `CAL_PROMPTS`: Raumton (4 s still), Begrüßungstext vorlesen (2,5 s Stimme), Seriennummer flüstern (2 s). Daraus entsteht `MicProfile` (Ruhepegel, Streuung, Flüster-, Sprech-, Schreipegel, `confidence`). Fehlt ein Schritt (Timeout 15 s), greifen Defaults und `confidence` sinkt. Mute oder Ausfall pausieren die Kalibrierung. Das Profil kann gespeichert (`mic.profile`) und mit `mic.setProfile()` wiederhergestellt werden. Die Aufnahme in diesen Schritten ist die erste Stimmprobe, wenn `recorder.setConsent(true)` vorher gesetzt war.
+
+## Stimmaufnahmen
+`VoiceRecorder`: nimmt Flüstern, Sprechen und Schreien als kurze Clips auf (0,35 bis 8 s, max. 16, 0,25 s Vorlauf), nur im Speicher, nur nach `setConsent(true)`; `setConsent(false)` oder `wipe()` löscht alles. `pick({cls, minS, maxS})` liefert einen Clip. `applyEffect(name, data, sr)` verfremdet: `reverse`, `demon` (tiefer + Echo), `child`, `ring`, `stutter`, `whisper` (Tonhöhe zerstört), `echo`, `crush`. `playSamples(ctx, data, sr, {gain, pan})` spielt über WebAudio ab (Pan für „hinter dir“). Audio-Bereich kann damit über den eigenen Kontext/Bus abspielen.
+
+## Tastatur-Ersatz (`KeyboardMicSource`)
+Erzeugt synthetische Frames, die durch dieselbe Analyse laufen (`simulated: true`). Tasten (frei änderbar über `DEFAULT_KEYS`, WASD bleibt frei): **J** flüstern (halten), **K** sprechen, **L** schreien, **H** atmen, **U** Knall (einmal), **I** Mute an/aus. Für Summen gibt es keine Taste, `mic.melody` kann im Test über `Synth.hum` gefüttert werden. Der Raumpegel ist -60 dBFS, passend zum Standardprofil.
+
+## Annahmen und offene Punkte
+- Frame 1024 Samples (bei 48 kHz ~21 ms), Verarbeitung im Hauptthread (AudioWorklet liefert nur Rohdaten). Kosten pro Frame gering.
+- AGC, Echounterdrückung und Rauschunterdrückung werden **ausgeschaltet** angefragt. Manche Browser/Geräte ignorieren das. Dann wirkt Stille weniger sauber, die Kalibrierung gleicht das teilweise aus.
+- Wiedergabe der Spielsounds über Lautsprecher kann sich selbst als „Sprechen“ aufs Mikro legen. Empfehlung an Audio/Core: Kopfhörer im Einwilligungs-Dialog vorschlagen oder `vocal` für die Dauer lauter Spielsounds ignorieren (Fenster).
+- Noch offen: echte Hardware-Tests, Kalibrierungs-UI (Core/UI baut Anzeige aus `cal.prompt` und `cal.progress`), Anbindung an `HudState.sensors.mic` (`ok`/`lost`/`sim`: `sensor==='ok'` → ok, `simulated` → sim, sonst lost) und `micLevel = loudness`.

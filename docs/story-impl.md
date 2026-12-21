@@ -1,0 +1,27 @@
+# Story-Umsetzung (src/story, Kern-Thread)
+
+Stand: alle 34 Phasen aus `story.md` §18 sind gebaut (Akt 1–4, Lied, vier Enden) und starten fehlerfrei; Akt 1 läuft im Trockenlauf bis in die Stimmkabine durch. Texte kommen ausschließlich aus `docs/story-lines.json`.
+
+## Wie es läuft
+- Jede Phase ist ein Skript (`src/story/phases/act*.ts`). Verlässt man die Phase (Tod, Respawn, Debug-Sprung), bricht das Skript ab und `horror.abortAll()` beendet laufende Situationen.
+- Juna summt vor jeder `hum`-Zeile (zwei Töne, „ganze Lied" laut Regieanweisung voll). Ohne Ton-Modul synthetisiert `src/story/hum.ts` das Morgenlied. Ton-Modul kann es ersetzen mit Sounds `hum.full`, `hum.two`, `hum.wrong`, `hum.broken`.
+- Jede gesprochene Zeile: Bus-Ereignis `story:line {id, speaker, text, seconds}` + Untertitel. Ton-Modul spielt `voice.<id>`, falls vorhanden.
+- Schild-Zeilen (`SCHILD`): `story:sign {id, text}`. Die Welt zeigt sie am passenden Objekt.
+- Spieler-Aufnahmen: Service `clips` (`record`, `play`, `snap`, `getAudio`, `getImage`), nur Arbeitsspeicher, wird an `horror.registerClip` weitergereicht.
+- Fehlt der Horror-Service, nutzt die Story einfache Ersatz-Situationen (`fallback-horror.ts`). Mit `src/horror` übernimmt der Horror-Thread auch Sensorausfall, Schreie und zwei Gesichter; die Story spielt dann die Zeilen, die Horror per `horror:event` `line` mit leerem Text anfragt, und reicht `horror:event` `decay` als `decay:set` weiter.
+- Story selbst führt: Akt-Startwerte (`completeness_at_act2..4`), Ende B bei 100 % mit Neustart am Akt-Anfang, Schwellen-Zeilen `SYS_PROZ_*`, Erfolge (`story:achievement {id: 'ERF_xx'}`), Enden (`story:ending`).
+
+## Vertrag mit der Welt (`src/world`)
+`world.getObject(name)` muss diese Namen liefern. Fehlt ein Name, wartet die Story kurz und macht weiter (spielbar ohne Welt, aber ohne Laufen).
+
+**Interaktiv (Story legt die Interaktion selbst an):** `reception.badge`, `reception.phone`, `waiting.aquarium`, `booth1.headphones`, `booth1.tape2`, `booth.tape` (Band löschen, in beiden Kabinen), `light.stool`, `light.stool2`, `kitchen.cup`, `kitchen.cup0416`, `kitchen.calendar`, `kitchen.window`, `kitchen.tape1`, `mirror.chair`, `mirror.glass`, `backhouse.shoes`, `control.reel`, `cutting.chair`, `cutting.tape3`, `fakejuna.lock`, `lure.door1`, `lure.door2`, `archive.chair` (Morgenroth), `archive.seat` (zweiter Sessel, Ende D), `archive.card`, `archive.tape4`, `juna.record`.
+
+**Zonen (Box-Volumen, Name beginnt mit `zone.`; Spieler „betritt" sie):** `zone.forecourt.door`, `zone.reception`, `zone.reception.door`, `zone.waiting`, `zone.booth1`, `zone.booth2`, `zone.light`, `zone.kitchen`, `zone.mirror`, `zone.backhouse`, `zone.blanks`, `zone.blanks.middle`, `zone.blanks.exit`, `zone.hall`, `zone.hall.tiles`, `zone.hall.end`, `zone.control`, `zone.cutting`, `zone.gate`, `zone.gate_out`, `zone.archive`, `zone.juna`.
+
+**Spawns** (`getSpawn(id)`): `forecourt`, `reception`, `waiting`, `booth1`, `booth2`, `light`, `kitchen`, `mirror`, `backhouse`, `blanks`, `hall`, `control`, `cutting`, `gate`, `gate_out`, `stairs`, `archive`, `juna`.
+
+**Cues** (`story:cue {id, data}`), Welt/Ton setzen um, was zu ihnen passt:
+`door.open:<forecourt|staff|hall|gate|exit|fakejuna.lock>`, `hatch.open:fakejuna`, `lamp.on|off:<booth1|reception|all>`, `lamp.click:hall`, `lights.out:all`, `light.off`, `light.on`, `radio.on:waiting`, `headphones.on|off`, `stool.moved:light`, `mirror.copy:on|keepSmiling|delay|tiltAlone`, `mirror.broken`, `monitor.completeness:on`, `monitors.face:parts`, `monitor.blankOnYourSeat`, `frame0417:sleepPhoto`, `phone.ring {volume}`, `phone.pickup`, `lure:wrong1|wrong2|behind|right`, `blank.behindDoor`, `blank.lens`, `eye.open|close`, `memento.appear:stairs|walkBackDown|standBeside`, `morgenroth.eyesOpen`, `juna.mic:on|off`, `juna.song:start`, `fake.crash`, `dawn.outside`, `ending.b:outside`, `player.sitDown:archive.seat`, `safe.enter|leave`, `ambience:forecourt`, `completeness:50|75|90`, `sfx:<gong|kettle|camera_flash|printer|breath_headphones|barefoot_circle|glass_crack|dial_tone|tape_play>`.
+
+## Menüs, die die Story öffnet (UI)
+`consentForm` (data `{lines: A0_FORM_*}`, Ergebnis egal), `nameEntry` (data `{line}`, Ergebnis = eingegebener Name oder ''), `credits` (data `{ending, lines: ABS_*, completeness, protocol}`).

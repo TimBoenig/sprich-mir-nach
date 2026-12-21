@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Sonntagsbild: Stil-Testszene</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, sans-serif; }
+  canvas { display: block; }
+  #ui { position: fixed; left: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; padding: 10px 14px;
+        background: var(--c-paper); color: var(--c-ink); border-radius: var(--radius); letter-spacing: var(--letter-spacing);
+        box-shadow: 0 6px 0 rgba(90, 70, 54, var(--shadow-alpha)); }
+  #ui button { border: 0; padding: 6px 12px; border-radius: var(--radius); background: var(--c-sun); color: var(--c-ink); font: inherit; cursor: pointer; }
+  #label { min-width: 9em; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="ui"><span id="label"></span><input id="decay" type="range" min="0" max="1" step="0.01"></div>
+<script type="module" src="./demo.ts"></script>
+</body>
+</html>

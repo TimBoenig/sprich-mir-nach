@@ -1,0 +1,155 @@
+/** Akt 3: Abgleich (story.md §13, A3.1–A3.7). decay 0.7 → 0.9. It uses your recordings against you. */
+import type { PhaseDef } from '@core';
+import { scene } from '../script';
+import { horror } from '../horror';
+import { eraseTape, safeRoom } from './act2';
+import { playTape } from './act1';
+
+export const act3: PhaseDef[] = [
+  // A3.1 lures: your voice calls from the wrong doors, the right way is where the hum comes from
+  scene('act3.lures', 'act3', { spawn: 'hall', next: 'act3.cutting', checkpoint: true, decay: 0.72 }, async (s) => {
+    const { ctx } = s;
+    await s.say('A3_LOC_06');
+    s.cue('lure:wrong1'); await s.say('A3_LOC_01');
+    s.cue('lure:wrong2'); await s.say('A3_LOC_02');
+    s.cue('lure:behind'); await s.say('A3_LOC_03');
+    s.cue('lure:right'); await s.say('A3_LOC_04');
+    let wrong = 0;
+    const offers = ['lure.door1', 'lure.door2'].map((d) => s.offer(d, 'Öffnen', () => {
+      wrong++;
+      s.cue(`door.open:${d}`); s.cue('blank.behindDoor');
+      ctx.bus.emit('horror:scare', { id: 'lure.wrong', intensity: 0.8 });
+      void s.say('A3_LOC_05').catch(() => {});
+      horror(ctx).blankReached?.('lure');
+    }));
+    void offers; void wrong;
+    let humAgain = 0;
+    const ok = await s.reach('zone.cutting', { fallbackWait: 2, timeout: 120 });
+    while (!ok && humAgain++ < 3) { s.cue('lure:right'); await s.say('A3_LOC_04'); if (await s.reach('zone.cutting', { timeout: 60 })) break; }
+    s.next();
+  }),
+
+  // A3.2 cutting room: interrogation while listening, your scream and laugh played back, tape 3
+  scene('act3.cutting', 'act3', { spawn: 'cutting', next: 'act3.fakejuna', decay: 0.75 }, async (s) => {
+    const { ctx } = s;
+    const clips = ctx.services.get('clips');
+    s.sign('A3_SCH_01'); s.sign('A3_SCH_02'); s.sign('A3_SCH_03', { n: clips.screams() });
+    s.cue('monitors.face:parts');
+    if (ctx.completeness.value >= 50) s.sign('A3_SCH_14');
+    await s.interact('cutting.chair', 'Hinsetzen', { fallbackWait: 0.5 });
+    ctx.player.movementLocked = true;
+    try {
+      await s.say('A3_SCH_04');
+      const provocations = ['A3_SCH_05', 'A3_SCH_06', 'A3_SCH_07', 'A3_SCH_08', 'clip:NAME', 'clip:NAME', 'A3_SCH_09',
+        clips.screams() ? 'clip:SCHREI_1' : 'clip:LAUT'];
+      if (ctx.flags.get('laugh_recorded')) provocations.push('A3_SCH_10', 'clip:LACHEN');
+      provocations.push('A3_SCH_11', 'A3_SCH_12');
+      await horror(ctx).listen({ id: 'cutting', duration: 70, provocations });
+    } finally { ctx.player.movementLocked = false; }
+    await s.say('A3_SCH_13');
+    s.offer('cutting.tape3', 'Diktatband 3 anhören', () => void playTape(s, 3));
+    await s.reach('zone.backhouse', { fallbackWait: 3 });
+    s.next();
+  }),
+
+  // A3.3 the false Juna: doesn't hum. Obey = +15 %. Stay silent 20 s = real Juna hums behind the wall.
+  scene('act3.fakejuna', 'act3', { spawn: 'backhouse', next: 'act3.booth2', decay: 0.78 }, async (s) => {
+    const { ctx } = s;
+    await s.say('A3_FAL_01');
+    await s.say('A3_FAL_02');
+    await s.reach('fakejuna.lock', { radius: 2, fallbackWait: 1 });
+    await s.say('A3_FAL_03');
+    const spoke = () => ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.speaking;
+    const t0 = ctx.time.now;
+    let said8 = false, said16 = false;
+    const obeyed = await s.until(() => {
+      const t = ctx.time.now - t0;
+      if (t > 8 && !said8) { said8 = true; void s.say('A3_FAL_04', { wait: false }).catch(() => {}); }
+      if (t > 16 && !said16) { said16 = true; void s.say('A3_FAL_05', { wait: false }).catch(() => {}); }
+      return spoke();
+    }, 20);
+    if (obeyed) {
+      ctx.flags.set('obeyed_fake_juna', true);
+      await s.say('A3_FAL_06');
+      await s.clip('NAME');
+      ctx.completeness.give('give.fakeJuna', 15);
+      await s.say('A2_SON_07');
+      s.cue('door.open:fakejuna.lock');
+      await s.say('A3_FAL_07');
+    } else {
+      ctx.bus.emit('story:achievement', { id: 'ERF_10' });
+      s.cue('hatch.open:fakejuna');
+      await s.say('A3_FAL_08');
+    }
+    await s.reach('zone.booth2', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  scene('act3.booth2', 'act3', { spawn: 'booth2', next: 'act3.light', checkpoint: true, decay: 0.74 }, async (s) => {
+    safeRoom(s);
+    s.sign('A3_FAL_11');
+    await s.say('A3_FAL_09');
+    await s.say('A3_FAL_10');
+    await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
+    await s.reach('zone.light', { fallbackWait: 4 });
+    s.next();
+  }),
+
+  // A3.4 three false all-clears in the dark
+  scene('act3.light', 'act3', { spawn: 'light', next: 'act3.dontlook', decay: 0.8 }, async (s) => {
+    const { ctx } = s;
+    await s.say('A3_ENT_01');
+    ctx.player.movementLocked = true;
+    const r = await horror(ctx).blindPhase({ id: 'act3.light', duration: 45, fakes: ['nohum', 'playervoice', 'whisper', 'longsilence'] });
+    ctx.player.movementLocked = false;
+    if (r.ok) { await s.say('A3_ENT_07'); ctx.bus.emit('story:achievement', { id: 'ERF_11' }); }
+    else await s.say('A3_ENT_08');
+    await s.reach('zone.hall', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  // A3.5 don't look: physically turn away from the screen and keep walking
+  scene('act3.dontlook', 'act3', { spawn: 'hall', next: 'act3.smilegate', checkpoint: true, decay: 0.83 }, async (s) => {
+    const { ctx } = s;
+    await s.say('A3_SIE_01');
+    await s.say('A3_SIE_02');
+    s.ui('A3_SIE_03');
+    const lines = ['A3_SIE_04', 'A3_SIE_05', 'A3_SIE_06', 'A3_SIE_07'];
+    let i = 0;
+    const loop = (async () => { try { while (i < lines.length) { await s.wait(4); await s.say(lines[i++]); } } catch { /* */ } })();
+    let tilesWarned = false;
+    const tiles = s.every(() => { if (!tilesWarned && s.near('zone.hall.tiles')) { tilesWarned = true; void s.say('A3_SIE_09').catch(() => {}); } });
+    try { await horror(ctx).dontLook({ id: 'hall', goal: () => s.near('zone.hall.end') }); } finally { tiles(); i = lines.length; }
+    void loop;
+    await s.say('A3_SIE_10');
+    s.next();
+  }),
+
+  // A3.6 smile gate: 30 s, lights out, blank at the lens, last 5 s eyes closed
+  scene('act3.smilegate', 'act3', { spawn: 'gate', next: 'act3.meet', decay: 0.86 }, async (s) => {
+    const { ctx } = s;
+    s.sign('A3_LAE_01'); s.sign('A3_LAE_02');
+    await s.reach('zone.gate', { fallbackWait: 1 });
+    ctx.player.movementLocked = true;
+    await s.say('A3_LAE_03');
+    await s.say('A3_LAE_04');
+    const before = ctx.completeness.value;
+    try { await horror(ctx).smileGate({ id: 'gate', duration: 30, eyesClosedLast: 5 }); } finally { ctx.player.movementLocked = false; }
+    if (ctx.completeness.value === before) ctx.bus.emit('story:achievement', { id: 'ERF_12' });
+    s.cue('door.open:gate');
+    await s.say('A3_LAE_12');
+    await s.reach('zone.gate_out', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  // A3.7 your memento speaks for the first time
+  scene('act3.meet', 'act3', { spawn: 'gate_out', next: 'act4.stairs', decay: 0.9 }, async (s) => {
+    s.cue('memento.appear:stairs');
+    await s.sayAll('A3_HIN_01', 'A3_HIN_02', 'A3_HIN_03', 'A3_HIN_04');
+    s.cue('memento.walkBackDown');
+    await s.say('A3_HIN_05');
+    s.ui('A3_HIN_06');
+    await s.wait(2);
+    s.next();
+  }),
+];

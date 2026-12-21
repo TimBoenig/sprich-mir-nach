@@ -1,0 +1,101 @@
+/** Endings (story.md §14). After the lines: credits menu, then back to title. */
+import type { PhaseDef } from '@core';
+import { scene, type Script } from '../script';
+
+async function credits(s: Script, id: 'a' | 'b' | 'c' | 'd'): Promise<void> {
+  const { ctx } = s;
+  const seen = String(ctx.flags.get('endings_seen', '')).split(',').filter(Boolean);
+  if (!seen.includes(id)) seen.push(id);
+  ctx.flags.set('endings_seen', seen.join(','));
+  ctx.bus.emit('story:ending', { id });
+  ctx.save.write();
+  ctx.input.enabled = false;
+  ctx.unlockPointer();
+  await ctx.services.get('ui').openMenu('credits', { ending: id, lines: ['ABS_01', 'ABS_02', 'ABS_03', 'ABS_04'], completeness: ctx.completeness.value, protocol: ctx.completeness.protocol() });
+  ctx.input.enabled = true;
+  ctx.director.goto('boot.title');
+}
+
+export const endings: PhaseDef[] = [
+  scene('ending.a', 'ending', { decay: 0 }, async (s) => {
+    const { ctx } = s;
+    s.cue('door.open:exit'); s.decay(0);
+    await s.say('EA_01');
+    const low = ctx.completeness.value < 25;
+    if (!ctx.flags.get('farewell_given')) await s.say('EA_02');
+    if (low) await s.say('EA_03', { hum: 'full' });
+    s.ui('EA_04');
+    await s.wait(2);
+    s.ui('EA_05');
+    if (low) { await s.wait(3); s.ui('EA_06'); ctx.bus.emit('story:achievement', { id: 'ERF_17' }); }
+    if (ctx.completeness.value < 17) ctx.bus.emit('story:achievement', { id: 'ERF_22' });
+    await s.wait(4);
+    await credits(s, 'a');
+  }),
+
+  scene('ending.b', 'ending', { decay: 1 }, async (s) => {
+    const { ctx } = s;
+    ctx.player.movementLocked = true;
+    await s.say('EB_01');
+    if (ctx.flags.get('ending_b_at_door')) await s.say('EB_02');
+    s.cue('ending.b:outside');
+    await s.say('EB_03');
+    s.sign('EB_04');
+    s.ui('EB_05'); await s.wait(2);
+    s.ui('EB_06'); await s.wait(2);
+    s.ui('EB_07'); await s.wait(3);
+    ctx.bus.emit('story:achievement', { id: 'ERF_18' });
+    ctx.player.movementLocked = false;
+    // Hard rule (§12): restart at the beginning of the current act, with the value from first entering it.
+    const act = String(ctx.flags.get('ending_b_act', 'act2'));
+    const startOf: Record<string, string> = { act2: 'act2.blind1', act3: 'act3.lures', act4: 'act4.stairs' };
+    const restart = ctx.settings.difficulty === 'full' ? 'act2.blind1' : startOf[act] ?? 'act2.blind1';
+    const back = Number(ctx.flags.get(`completeness_at_${ctx.settings.difficulty === 'full' ? 'act2' : act}`, 10));
+    ctx.completeness.set(back);
+    ctx.flags.set('ending_b_at_door', false);
+    ctx.save.data.checkpoint = restart;
+    await credits(s, 'b');
+  }),
+
+  scene('ending.c', 'ending', { decay: 0.3 }, async (s) => {
+    const { ctx } = s;
+    s.cue('morgenroth.eyesOpen');
+    await s.say('EC_01');
+    if (await s.reach('archive.chair', { radius: 2, timeout: 15, fallbackWait: 1 })) await s.say('EC_02');
+    s.sign('EC_03'); s.sign('EC_04');
+    s.cue('door.open:exit'); s.decay(0);
+    s.ui('EC_05'); await s.wait(2);
+    s.ui('EC_06'); await s.wait(3);
+    s.ui('EC_07'); await s.wait(3);
+    ctx.bus.emit('story:achievement', { id: 'ERF_19' });
+    // secret: hum the missing fifth tone during the credits
+    const credit = credits(s, 'c');
+    const hummed = await s.until(() => ctx.sensors.mic.humming, 30).catch(() => false);
+    if (hummed) { s.ui('EC_08'); ctx.bus.emit('story:achievement', { id: 'ERF_21' }); }
+    await credit;
+  }),
+
+  scene('ending.d', 'ending', {}, async (s) => {
+    const { ctx } = s;
+    ctx.player.movementLocked = true;
+    s.cue('player.sitDown:archive.seat');
+    const t0 = ctx.time.now;
+    // Stop giving: completeness frozen while seated
+    ctx.completeness.frozen = true;
+    let stood = false;
+    const off = ctx.bus.on('interact:use', () => { stood = true; });
+    try {
+      await s.until(() => stood || ctx.time.now - t0 >= 30);
+      if (!stood) await s.say('ED_02');
+      await s.until(() => stood || ctx.time.now - t0 >= 120);
+      if (!stood) await s.say('ED_03');
+      await s.until(() => stood || ctx.time.now - t0 >= 300);
+    } finally { off(); ctx.completeness.frozen = false; ctx.player.movementLocked = false; }
+    if (stood) { s.goto(ctx.save.data.checkpoint ?? 'act4.return'); return; }
+    s.ui('ED_04'); await s.wait(2);
+    s.ui('ED_05'); s.sign('ED_06');
+    ctx.bus.emit('story:achievement', { id: 'ERF_20' });
+    await s.wait(4);
+    await credits(s, 'd');
+  }),
+];

@@ -1,0 +1,77 @@
+import type { Settings, Consent } from './types';
+
+const KEY = 'schicht.settings.v1';
+
+export const defaultConsent: Consent = { given: false, camera: false, mic: false, at: null };
+
+export function defaultSettings(): Settings {
+  const nav = typeof navigator !== 'undefined' ? navigator.language : 'de';
+  return {
+    lang: nav.toLowerCase().startsWith('de') ? 'de' : 'en',
+    masterVolume: 0.8,
+    micSensitivity: 0.5,
+    sensorMode: 'live',
+    streamSafe: false,
+    reduceFlashes: false,
+    subtitles: false,
+    uiScale: 1,
+    dreadScale: 1,
+    dmcaSafeAudio: false,
+    showStreamOverlay: false,
+    consent: { ...defaultConsent }
+  };
+}
+
+const clamp = (n: unknown, lo: number, hi: number, d: number) =>
+  typeof n === 'number' && isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
+
+/** Bereinigt beliebige Eingaben (z. B. manipulierter localStorage) zu gültigen Einstellungen. */
+export function sanitize(raw: unknown): Settings {
+  const d = defaultSettings();
+  if (!raw || typeof raw !== 'object') return d;
+  const r = raw as Record<string, any>;
+  const c = (r.consent ?? {}) as Record<string, any>;
+  const s: Settings = {
+    lang: r.lang === 'en' || r.lang === 'de' ? r.lang : d.lang,
+    masterVolume: clamp(r.masterVolume, 0, 1, d.masterVolume),
+    micSensitivity: clamp(r.micSensitivity, 0, 1, d.micSensitivity),
+    sensorMode: r.sensorMode === 'simulated' ? 'simulated' : 'live',
+    streamSafe: r.streamSafe === true,
+    reduceFlashes: r.reduceFlashes === true,
+    subtitles: r.subtitles === true,
+    uiScale: clamp(r.uiScale, 0.8, 1.4, 1),
+    dreadScale: clamp(r.dreadScale, 0, 1, 1),
+    dmcaSafeAudio: r.dmcaSafeAudio === true,
+    showStreamOverlay: r.showStreamOverlay === true,
+    consent: {
+      given: c.given === true,
+      camera: c.camera === true,
+      mic: c.mic === true,
+      at: typeof c.at === 'number' ? c.at : null
+    }
+  };
+  return applyStreamRules(s);
+}
+
+/** Stream-Modus erzwingt sichere Werte. */
+export function applyStreamRules(s: Settings): Settings {
+  if (s.streamSafe) return { ...s, reduceFlashes: true, subtitles: true };
+  return s;
+}
+
+export function loadSettings(storage: Pick<Storage, 'getItem'> | undefined = safeStorage()): Settings {
+  try {
+    const v = storage?.getItem(KEY);
+    return sanitize(v ? JSON.parse(v) : null);
+  } catch {
+    return defaultSettings();
+  }
+}
+
+export function saveSettings(s: Settings, storage: Pick<Storage, 'setItem'> | undefined = safeStorage()): void {
+  try { storage?.setItem(KEY, JSON.stringify(s)); } catch { /* Speicher gesperrt: ignorieren */ }
+}
+
+function safeStorage(): Storage | undefined {
+  try { return typeof localStorage !== 'undefined' ? localStorage : undefined; } catch { return undefined; }
+}

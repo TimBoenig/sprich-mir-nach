@@ -1,0 +1,170 @@
+/** Akt 2: Nachhall (story.md §13, A2.1–A2.7). decay 0.55 → 0.7. The player learns the rules. */
+import type { PhaseDef } from '@core';
+import { scene, type Script } from '../script';
+import { horror } from '../horror';
+import { playTape } from './act1';
+
+/** "Band löschen" in a safe booth: 15 s eyes closed and total silence, −8 %, once per visit. */
+export async function eraseTape(s: Script, okLine: string, failLine: string): Promise<void> {
+  const { ctx } = s;
+  if (ctx.settings.difficulty === 'full') return;
+  const used = { v: false };
+  s.offer('booth.tape', 'Band löschen', () => {
+    if (used.v) return;
+    used.v = true;
+    void (async () => {
+      try {
+        s.ui('A2_KAB_07');
+        await s.until(() => ctx.sensors.camera.eyesClosed, 10);
+        const h = ctx.services.tryGet('horror');
+        const ok = h?.eraseTape
+          ? (await h.eraseTape({ id: s.phaseId })).ok
+          : (await s.hold(() => ctx.sensors.camera.eyesClosed && ['silent', 'breath'].includes(ctx.sensors.mic.voiceClass) && !ctx.sensors.mic.speaking, 15, 25)) && ctx.completeness.erase(8);
+        s.check();
+        if (ok) await s.say(okLine);
+        else await s.say(failLine);
+      } catch { /* left */ }
+    })();
+  });
+}
+
+/** Safe room: frozen completeness, recover decay one step. */
+export function safeRoom(s: Script): void {
+  const h = s.ctx.services.tryGet('horror');
+  s.ctx.completeness.frozen = true;
+  h?.safeRoom?.(true);
+  s.cue('safe.enter');
+  s.ctx.bus.once('phase:change', () => { s.ctx.completeness.frozen = false; h?.safeRoom?.(false); s.cue('safe.leave'); });
+}
+
+export const act2: PhaseDef[] = [
+  scene('act2.blind1', 'act2', { spawn: 'mirror', next: 'act2.backhouse', checkpoint: true, decay: 0.6 }, async (s) => {
+    const { ctx } = s;
+    ctx.player.movementLocked = true;
+    s.cue('sfx:glass_crack');
+    const r = await horror(ctx).blindPhase({ id: 'act2.blind1', duration: 20, lines: ['A2_BLI_01', 'A2_BLI_02', 'A2_BLI_03'] });
+    s.check();
+    ctx.player.movementLocked = false;
+    if (r.ok) { await s.say('A2_BLI_05'); ctx.bus.emit('story:achievement', { id: 'ERF_06' }); }
+    else await s.say('A2_BLI_06');
+    if (ctx.completeness.value < 10) ctx.completeness.set(10); // story §12: act 1 gave at least 10 %
+    s.cue('mirror.broken');
+    s.cue('monitor.completeness:on');
+    s.sign('A2_BLI_07');
+    s.cue('door.open:staff');
+    await s.reach('zone.backhouse', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  scene('act2.backhouse', 'act2', { spawn: 'backhouse', next: 'act2.blanks', decay: 0.6 }, async (s) => {
+    s.sign('A2_HIN_01');
+    await s.sayAll('A2_HIN_02', 'A2_HIN_03', 'A2_HIN_04', 'A2_HIN_05', 'A2_HIN_06', 'A2_HIN_07');
+    s.offer('backhouse.shoes', 'Schuhe ansehen', () => void s.say('A2_HIN_08').catch(() => {}));
+    await s.say('A2_HIN_09');
+    await s.reach('zone.blanks', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  scene('act2.blanks', 'act2', { spawn: 'blanks', next: 'act2.listen1', checkpoint: true, decay: 0.62 }, async (s) => {
+    const { ctx } = s;
+    s.sign('A2_ROH_01'); s.sign('A2_ROH_08'); s.sign('A2_ROH_09');
+    s.ui('SYS_BLINK_01');
+    await s.sayAll('A2_ROH_02', 'A2_ROH_03', 'A2_ROH_04', 'A2_ROH_05');
+    s.ui('SYS_SUMM_01');
+    let firstBlink = true;
+    const off = ctx.bus.on('sensor:blink', () => { if (firstBlink) { firstBlink = false; void s.say('A2_ROH_06').catch(() => {}); } });
+    let midSaid = false;
+    const stopMid = s.every(() => { if (!midSaid && s.near('zone.blanks.middle')) { midSaid = true; void s.say('A2_ROH_07').then(() => s.sub('SUB_07')).catch(() => {}); } });
+    const startBlinks = ctx.sensors.camera.blinkCount;
+    try {
+      await horror(ctx).blinkRoom({ id: 'blanks', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit') });
+    } finally { off(); stopMid(); }
+    if (ctx.sensors.camera.blinkCount === startBlinks) ctx.bus.emit('story:achievement', { id: 'ERF_07' });
+    s.next();
+  }),
+
+  scene('act2.listen1', 'act2', { spawn: 'hall', next: 'act2.booth1', decay: 0.64 }, async (s) => {
+    const { ctx } = s;
+    await s.say('A2_SON_01');
+    await s.say('A2_SON_02');
+    s.sign('A2_SON_03');
+    const thanks = ctx.bus.on('completeness:change', (e) => { if (e.kind === 'give.noise' && Math.floor(e.to) !== Math.floor(e.from)) void s.say('A2_SON_07', { wait: false }).catch(() => {}); });
+    try {
+      await horror(ctx).listen({ id: 'hall', duration: 40, provocations: ['A2_SON_04', 'A2_SON_05', 'A2_SON_08', 'A2_SON_09'], lamps: ['hall.*'] });
+    } finally { thanks(); }
+    if (!ctx.flags.get('act2_noise')) ctx.flags.set('act2_quiet', true);
+    await s.say('A2_SON_10');
+    await s.reach('zone.booth1', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  scene('act2.booth1', 'act2', { spawn: 'booth1', next: 'act2.control', checkpoint: true, decay: 0.58 }, async (s) => {
+    safeRoom(s);
+    await s.say('A2_KAB_01');
+    s.ui('A2_KAB_02');
+    await s.sayAll('A2_KAB_03', 'A2_KAB_04', 'A2_KAB_05', 'A2_KAB_06');
+    await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
+    s.offer('booth1.tape2', 'Diktatband 2 anhören', () => void playTape(s, 2));
+    await s.say('A2_KAB_11');
+    await s.say('A2_KAB_10');
+    await s.reach('zone.control', { fallbackWait: 4 });
+    s.next();
+  }),
+
+  scene('act2.control', 'act2', { spawn: 'control', next: 'act2.phone', decay: 0.66 }, async (s) => {
+    const { ctx } = s;
+    s.sign('A2_REG_01'); s.sign('A2_REG_02');
+    s.offer('control.reel', 'Spule ansehen', () => void s.say('A2_REG_08').catch(() => {}));
+    await s.say('A2_REG_03');
+    let hinted = false;
+    const off = ctx.bus.on('story:line', (l) => { if (l.id === 'A2_REG_06' && !hinted) { hinted = true; void s.say('A2_REG_07', { wait: false }).catch(() => {}); } });
+    try { await horror(ctx).voiceLock({ id: 'control', door: 'control', seconds: 1.2, listen: true }); } finally { off(); }
+    await s.reach('zone.reception', { fallbackWait: 1 });
+    s.next();
+  }),
+
+  scene('act2.phone', 'act2', { spawn: 'reception', next: 'act3.lures', decay: 0.7 }, async (s) => {
+    const { ctx } = s;
+    s.sign('A2_TEL_01'); s.sign('A2_TEL_02');
+    s.cue('frame0417:sleepPhoto');
+    await s.say('A2_TEL_03');
+    s.offer('waiting.aquarium', 'Aquarium', () => void s.say('A2_TEL_04').catch(() => {}));
+    await s.reach('zone.reception.door', { radius: 2, fallbackWait: 2 });
+    await s.say('A2_TEL_05');
+    await s.say('A2_TEL_06', { wait: false });
+    await s.wait(1.6);
+    s.sub('SUB_07');
+    let rings = 0;
+    s.cue('phone.ring'); s.sub('SUB_11');
+    let answered = false;
+    const pickup = s.interact('reception.phone', line07(), { fallbackWait: 3 }).then(() => { answered = true; });
+    while (!answered) {
+      await s.until(() => answered, 4);
+      if (answered) break;
+      rings++;
+      s.cue('phone.ring', { volume: Math.min(1, 0.5 + rings * 0.15) }); s.sub('SUB_11');
+      if (rings === 3) { await s.say('A2_TEL_11'); s.cue('lamp.on:reception'); }
+      if (rings >= 3) ctx.completeness.give('give.noise', 1);
+      if (rings > 12) break;
+    }
+    await pickup.catch(() => {});
+    if (answered) {
+      ctx.flags.set('phone_answered', true);
+      s.cue('phone.pickup');
+      await s.say('A2_TEL_08'); await s.wait(2);
+      await s.say('A2_TEL_09'); await s.wait(2);
+      await s.say('A2_TEL_10');
+      s.cue('sfx:dial_tone');
+    } else {
+      ctx.bus.emit('story:achievement', { id: 'ERF_09' });
+    }
+    s.cue('lamp.off:reception');
+    if (ctx.flags.get('act2_quiet')) ctx.bus.emit('story:achievement', { id: 'ERF_08' });
+    s.cue('door.open:hall');
+    s.ui('A2_TEL_12');
+    await s.wait(2);
+    s.next();
+  }),
+];
+
+function line07(): string { return 'Abnehmen'; }

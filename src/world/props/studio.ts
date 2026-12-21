@@ -1,0 +1,218 @@
+import * as THREE from 'three';
+import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
+import { registerProp, type PropBuild } from './registry';
+
+/** Studiotechnik und die Rohlinge. */
+
+const deg = THREE.MathUtils.degToRad;
+
+function useEvent(b: PropBuild, kind: string, prompt: string | null): void {
+  if (!prompt) return;
+  let text: string | null = prompt;
+  b.interact({ id: b.id, kind, object: b.group, enabled: true, prompt: () => text, use: () => {} });
+  b.api('setPrompt', ((t: string | null) => { text = t; }) as never);
+}
+
+registerProp('tonband', (b) => {
+  // Tonbandmaschine auf Unterschrank. Spulen drehen sich mit api.run(true).
+  const h = b.p('h', 0.8);
+  put(b.group, rbox(0.7, h, 0.5, b.m('wood'), 0.02), 0, h / 2, 0);
+  const deck = put(b.group, new THREE.Group(), 0, h + 0.2, -0.05, deg(-65));
+  put(deck, rbox(0.62, 0.5, 0.12, b.m({ color: 'cream' }), 0.02));
+  const reels: THREE.Group[] = [];
+  for (const s of [-1, 1]) {
+    const reel = put(deck, part('spule'), s * 0.16, 0.08, 0.07);
+    put(reel, cyl(0.125, 0.125, 0.012, b.m({ color: 'paper' }), 18), 0, 0, 0, Math.PI / 2);
+    put(reel, cyl(0.09, 0.09, 0.016, b.m({ color: 'wood' }), 16), 0, 0, 0, Math.PI / 2);
+    put(reel, cyl(0.03, 0.03, 0.03, b.m('metal'), 8), 0, 0, 0, Math.PI / 2);
+    for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; put(reel, cyl(0.022, 0.022, 0.02, b.m({ color: 'ink' }), 8), Math.cos(a) * 0.06, Math.sin(a) * 0.06, 0, Math.PI / 2); }
+    reels.push(reel);
+  }
+  for (let i = 0; i < 5; i++) put(deck, rbox(0.06, 0.035, 0.03, b.m({ color: i === 2 ? 'orange' : 'sun' }), 0.01), -0.2 + i * 0.1, -0.17, 0.07);
+  const lampMat = { off: b.m({ color: 'ink' }), on: b.glow('coral') };
+  const lampHolder = put(deck, part('lampe'), 0.25, -0.05, 0.065);
+  const lamp = put(lampHolder, ball(0.02, lampMat.off, 8));
+  let speed = 0, target = b.p('running', false) ? 1 : 0;
+  b.onUpdate((dt) => {
+    speed += (target - speed) * Math.min(1, dt * 3);
+    if (Math.abs(speed) < 0.001) return;
+    reels[0].rotation.z -= dt * 3.2 * speed; reels[1].rotation.z -= dt * 2.3 * speed;
+  });
+  b.api('run', ((on: boolean, factor = 1) => { target = on ? factor : 0; lamp.material = on ? lampMat.on : lampMat.off; }) as never);
+  const speaker = new THREE.Object3D(); put(b.group, speaker, 0, h + 0.2, 0.1);
+  b.anchor('speaker', speaker);
+  b.collide(0.7, 0.5, h + 0.45);
+  useEvent(b, 'tonband', b.p('prompt', null as string | null));
+});
+
+registerProp('monitor', (b) => {
+  // Röhrenmonitor. anchors.screen ist die Bildfläche: api.setText für Schrift, api.setTexture z. B. für das Webcam-Bild.
+  const s = b.p('size', 1), stand = b.p('stand', 0);
+  if (stand > 0) {
+    put(b.group, cyl(0.03, 0.03, stand, b.m('metal'), 8), 0, stand / 2, 0);
+    put(b.group, cyl(0.22, 0.25, 0.03, b.m('metal'), 14), 0, 0.015, 0);
+    put(b.group, rbox(0.4, 0.03, 0.36, b.m('metal'), 0.01), 0, stand, 0);
+    b.collide(0.5, 0.5, stand + 0.45 * s);
+  }
+  const y = stand + 0.21 * s + (stand > 0 ? 0.015 : 0);
+  put(b.group, rbox(0.52 * s, 0.42 * s, 0.4 * s, b.m({ color: b.p('color', 'cream') }), 0.045), 0, y, 0);
+  put(b.group, rbox(0.3 * s, 0.26 * s, 0.2 * s, b.m({ color: b.p('color', 'cream') }), 0.04), 0, y, -0.26 * s);
+  put(b.group, rbox(0.42 * s, 0.33 * s, 0.02, b.m({ color: 'ink' }), 0.02), 0, y + 0.015 * s, 0.195 * s);
+  const screen = b.screen(b.p('text', ''), { width: 0.38 * s, aspect: 1.3, bg: b.p('bg', '#1b2b2a'), fg: b.p('fg', '#a8e6cf') });
+  put(b.group, screen, 0, y + 0.015 * s, 0.2 * s + 0.012);
+  screen.visible = b.p('on', true);
+  b.anchor('screen', screen);
+  b.api('setText', ((t: string) => screen.userData.setText(t)) as never);
+  b.api('setColors', ((bg: string, fg: string) => screen.userData.setColors(bg, fg)) as never);
+  b.api('setOn', ((on: boolean) => { screen.visible = on; }) as never);
+  b.api('setTexture', ((tex: THREE.Texture | null) => {
+    const mat = screen.material as THREE.MeshBasicMaterial;
+    if (tex) { screen.userData.ownMap ??= mat.map; mat.map = tex; } else if (screen.userData.ownMap) mat.map = screen.userData.ownMap;
+    mat.needsUpdate = true;
+  }) as never);
+  useEvent(b, 'monitor', b.p('prompt', null as string | null));
+});
+
+registerProp('lautsprecher', (b) => {
+  const s = b.p('size', 1);
+  put(b.group, rbox(0.3 * s, 0.46 * s, 0.24 * s, b.m('wood'), 0.02), 0, 0.23 * s, 0);
+  put(b.group, rbox(0.25 * s, 0.4 * s, 0.01, b.m({ color: 'ink' }), 0.004), 0, 0.23 * s, 0.122 * s);
+  put(b.group, disc(0.09 * s, b.m({ color: 'lilac' }), 14), 0, 0.17 * s, 0.13 * s);
+  put(b.group, disc(0.04 * s, b.m({ color: 'lilac' }), 10), 0, 0.35 * s, 0.13 * s);
+  const sp = new THREE.Object3D(); put(b.group, sp, 0, 0.23 * s, 0.14 * s);
+  b.anchor('speaker', sp);
+});
+
+registerProp('mischpult', (b) => {
+  const w = b.p('w', 1.6);
+  put(b.group, rbox(w, 0.7, 0.7, b.m('wood'), 0.02), 0, 0.35, 0);
+  const top = put(b.group, new THREE.Group(), 0, 0.78, 0.0, deg(-14));
+  put(top, rbox(w, 0.08, 0.72, b.m({ color: 'cream' }), 0.02));
+  const n = Math.floor((w - 0.2) / 0.1);
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + 0.15 + i * ((w - 0.3) / Math.max(1, n - 1));
+    put(top, rbox(0.012, 0.004, 0.26, b.m({ color: 'ink' }), 0), x, 0.042, 0.14);
+    put(top, rbox(0.04, 0.03, 0.05, b.m({ color: i % 4 === 0 ? 'orange' : 'sun' }), 0.008), x, 0.055, 0.04 + ((i * 37) % 20) / 100);
+    put(top, cyl(0.02, 0.02, 0.03, b.m({ color: 'mint' }), 8), x, 0.055, -0.12);
+    put(top, cyl(0.02, 0.02, 0.03, b.m({ color: 'sky' }), 8), x, 0.055, -0.22);
+  }
+  b.collide(w, 0.75, 0.95);
+});
+
+registerProp('akustik', (b) => {
+  // Schallschluck-Platten an der Wand
+  const w = b.p('w', 2), h = b.p('h', 1.5), t = b.p('tile', 0.3);
+  const nx = Math.max(1, Math.round(w / t)), ny = Math.max(1, Math.round(h / t));
+  const a = b.m({ color: b.p('color', 'lilac') }), c = b.m({ color: b.p('color2', 'sky') });
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const alt = (i + j) % 2 === 0;
+    put(b.group, rbox(w / nx - 0.015, h / ny - 0.015, alt ? 0.07 : 0.04, alt ? a : c, 0.02), -w / 2 + (i + 0.5) * (w / nx), -h / 2 + (j + 0.5) * (h / ny), alt ? 0.035 : 0.02);
+  }
+});
+
+/** Mikrofon am Stativ mit Poppschutz. */
+export function buildMic(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
+  put(parent, cyl(0.17, 0.19, 0.03, b.m('metal'), 14), 0, 0.015, 0);
+  put(parent, cyl(0.014, 0.014, 1.35, b.m('metal'), 6), 0, 0.69, 0);
+  put(parent, cyl(0.011, 0.011, 0.45, b.m('metal'), 6), 0, 1.4, 0.16, deg(62));
+  put(parent, capsule(0.04, 0.12, b.m({ color: 'cream' })), 0, 1.47, 0.36);
+  put(parent, torus(0.085, 0.008, b.m('metal')), 0, 1.48, 0.47);
+  put(parent, disc(0.08, b.m({ color: 'ink', opacity: 0.4 }), 14), 0, 1.48, 0.47);
+  const head = new THREE.Object3D(); put(parent, head, 0, 1.48, 0.4);
+  return head;
+}
+
+/** Fotokamera auf Dreibein. */
+export function buildCamera(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.5; put(parent, cyl(0.016, 0.02, 1.3, b.m('wood'), 6), Math.sin(a) * 0.22, 0.62, Math.cos(a) * 0.22, deg(20) * Math.cos(a), 0, -deg(20) * Math.sin(a)); }
+  put(parent, rbox(0.3, 0.22, 0.24, b.m({ color: 'ink' }), 0.03), 0, 1.36, 0);
+  put(parent, cyl(0.075, 0.085, 0.14, b.m('metal'), 14), 0, 1.36, 0.18, Math.PI / 2);
+  put(parent, disc(0.06, b.m({ color: 'sky' }), 14), 0, 1.36, 0.252);
+  put(parent, rbox(0.1, 0.05, 0.08, b.m({ color: 'sun' }), 0.015), 0.07, 1.49, 0);
+  const lens = new THREE.Object3D(); put(parent, lens, 0, 1.36, 0.26);
+  return lens;
+}
+
+registerProp('mikro', (b) => { b.anchor('head', buildMic(b, b.group)); b.collide(0.3, 0.3, 1.5); });
+registerProp('kamera', (b) => { b.anchor('lens', buildCamera(b, b.group)); b.collide(0.5, 0.5, 1.5); });
+
+registerProp('softbox', (b) => {
+  put(b.group, cyl(0.2, 0.22, 0.03, b.m('metal'), 12), 0, 0.015, 0);
+  put(b.group, cyl(0.016, 0.016, 1.7, b.m('metal'), 6), 0, 0.86, 0);
+  const head = put(b.group, new THREE.Group(), 0, 1.75, 0, deg(b.p('tilt', 12)));
+  put(head, rbox(0.7, 0.7, 0.25, b.m({ color: 'ink' }), 0.04));
+  const face = put(head, part('face'), 0, 0, 0.13);
+  const glow = { on: b.glow('paper'), off: b.m({ color: 'cream' }) };
+  const pane = put(face, rbox(0.62, 0.62, 0.02, b.p('on', true) ? glow.on : glow.off, 0.01));
+  b.api('setOn', ((on: boolean) => { pane.material = on ? glow.on : glow.off; }) as never);
+  b.anchor('light', face);
+  b.collide(0.45, 0.45, 2.1);
+});
+
+registerProp('hintergrund', (b) => {
+  // Fotohintergrund: aufgehängte Papierbahn, die auf den Boden ausläuft.
+  const w = b.p('w', 3), h = b.p('h', 2.4), col = b.m({ color: b.p('color', 'sky') });
+  put(b.group, rbox(w, h, 0.03, col, 0.01), 0, h / 2, 0);
+  put(b.group, rbox(w, 0.02, 1.6, col, 0.008), 0, 0.01, 0.8);
+  put(b.group, cyl(0.04, 0.04, w + 0.3, b.m('metal'), 8), 0, h + 0.02, 0, 0, 0, Math.PI / 2);
+  for (const s of [-1, 1]) put(b.group, cyl(0.02, 0.02, h + 0.05, b.m('metal'), 6), s * (w / 2 + 0.12), (h + 0.05) / 2, 0);
+  b.collide(w + 0.3, 0.1, h);
+});
+
+registerProp('rohling', (b) => {
+  /**
+   * Unfertige Figur ohne Gesicht, wie aus Knete. Steht am Anfang als „Musterpuppe“ harmlos herum.
+   * anchors.head: Kopf (drehbar über api.setHead), anchors.face: Fläche vor dem Gesicht für das Webcam-Bild.
+   */
+  // Maße wie createRohling in src/world/style/figures.ts: 1,95 m, dunkle Kleidung, bleicher Kopf ohne Gesicht, Arme etwas zu lang.
+  const s = b.p('scale', 1) * (1.95 / 1.87), pose = b.p<string>('pose', 'stehen');
+  const bare = b.p('bare', false) || !!b.p<string | null>('color', null);
+  const skin = b.m('rohling'), cloth = bare ? skin : b.m('cloth');
+  // Rumpf und Beine werden zu einem Mesh zusammengefasst, nur Kopf und Arme bleiben beweglich.
+  const body = put(b.group, new THREE.Group(), 0, 0, 0);
+  body.scale.setScalar(s);
+  const sit = pose === 'sitzen';
+  const hip = sit ? 0.5 : 0.9;
+  put(body, capsule(0.2, 0.42, cloth), 0, hip + 0.3, 0).scale.set(1, 1, 0.6);
+  put(body, capsule(0.048, 0.1, skin), 0, hip + 0.69, 0);
+  const head = put(body, part('head'), 0, hip + 0.76, 0.01);
+  put(head, ball(0.105, skin, 16), 0, 0.11, 0).scale.set(0.9, 1.22, 1);
+  const face = new THREE.Object3D(); put(head, face, 0, 0.11, 0.106);
+  if (b.p('smile', false)) {
+    put(head, rbox(0.11, 0.008, 0.01, b.m({ color: 'black', grime: 0 })), 0, 0.075, 0.1);
+  }
+  const arms: THREE.Group[] = [];
+  for (const sd of [-1, 1]) {
+    const arm = put(body, part('arm'), sd * 0.27, hip + 0.5, 0);
+    put(arm, capsule(0.055, 0.84, cloth), 0, -0.42, 0);
+    put(arm, capsule(0.04, 0.07, skin), 0, -0.9, 0);
+    arm.rotation.z = sd * 0.06;
+    if (sit) arm.rotation.x = -deg(18);
+    arms.push(arm);
+    if (sit) { put(body, capsule(0.085, 0.36, cloth), sd * 0.1, hip, 0.22, Math.PI / 2); put(body, capsule(0.075, 0.36, cloth), sd * 0.1, hip - 0.25, 0.45); }
+    else put(body, capsule(0.085, 0.72, cloth), sd * 0.1, 0.45, 0);
+  }
+  b.anchor('head', head); b.anchor('face', face); b.anchor('body', body);
+  b.api('setHead', ((yawDeg: number, pitchDeg = 0, rollDeg = 0) => { head.rotation.set(deg(pitchDeg), deg(yawDeg), deg(rollDeg)); }) as never);
+  b.api('setArms', ((leftDeg: number, rightDeg: number) => { arms[0].rotation.x = -deg(leftDeg); arms[1].rotation.x = -deg(rightDeg); }) as never);
+  /** Kopf dreht sich zu einem Weltpunkt (nur um die Hochachse, höchstens limit Grad). */
+  b.api('lookAt', ((x: number, z: number, limit = 80) => {
+    const p = new THREE.Vector3(); b.group.getWorldPosition(p);
+    const world = Math.atan2(x - p.x, z - p.z) - b.group.rotation.y;
+    head.rotation.y = THREE.MathUtils.clamp(Math.atan2(Math.sin(world), Math.cos(world)), -deg(limit), deg(limit));
+  }) as never);
+  if (b.p('solid', true)) b.collide(0.46 * s, 0.4 * s, (hip + 1.0) * s);
+});
+
+registerProp('spiegelmarke', (b) => {
+  // Bodenmarkierung „Hier stehen“
+  put(b.group, cyl(0.32, 0.32, 0.008, b.m({ color: 'sun' }), 22), 0, 0.004, 0);
+  for (const s of [-1, 1]) put(b.group, rbox(0.09, 0.01, 0.22, b.m({ color: 'ink' }), 0.004), s * 0.09, 0.008, 0, 0, s * deg(-8));
+});
+
+registerProp('text', (b) => {
+  // Reine Schrift an Wand oder Boden, ohne Rahmen.
+  const t = put(b.group, b.sign(b.p('text', ''), { width: b.p('w', 1), aspect: b.p('aspect', 5), bg: b.p('bg', '#FFF4DC'), fg: b.p('fg', '#5A4636') }), 0, 0, 0.006);
+  b.anchor('text', t);
+  b.api('setText', ((s: string) => t.userData.setText(s)) as never);
+});

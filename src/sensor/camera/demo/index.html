@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<title>Kamera-Sensor – Testseite</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; background: #1b1714; color: #f3e9dc; margin: 0; padding: 16px; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  #stage { position: relative; width: 480px; height: 360px; background: #000; border-radius: 8px; overflow: hidden; }
+  #stage video, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #stage video { transform: scaleX(-1); object-fit: cover; }
+  table { border-collapse: collapse; }
+  td { padding: 1px 8px; border-bottom: 1px solid #3a322b; font-variant-numeric: tabular-nums; }
+  td:first-child { color: #c9b8a4; }
+  .on { color: #7fe0a8; font-weight: 600; } .off { color: #8a7a6a; } .bad { color: #ff7a6b; font-weight: 600; }
+  #log { height: 300px; width: 320px; overflow: auto; background: #120f0d; padding: 6px; border-radius: 6px; font: 12px ui-monospace, monospace; }
+  button { background: #ffcf6b; border: 0; border-radius: 6px; padding: 6px 12px; margin: 0 6px 8px 0; font-weight: 600; cursor: pointer; }
+  #cal { margin-top: 8px; min-height: 1.4em; }
+  .hint { color: #a89683; font-size: 12px; max-width: 480px; }
+</style>
+</head>
+<body>
+<h1>Kamera-Sensor – Testseite</h1>
+<p class="hint">Alles läuft lokal im Browser. Kein Bild verlässt diesen Rechner. Tastatur-Ersatz: Z Augen zu (halten), X wegsehen, C Gesicht weg, B lächeln, N Grimasse (T wechselt), V Hand (G wechselt Geste). Alt+1…5 Zustand ok/abgedeckt/dunkel/eingefroren/verloren, Alt+E zweites Gesicht, Alt+L Licht, Alt+M Bewegung, Alt+F Zucken.</p>
+<div>
+  <button id="startCam">Webcam starten</button>
+  <button id="startMock">Tastatur-Ersatz</button>
+  <button id="calib">Kalibrieren</button>
+  <button id="hands">Hände an/aus</button>
+  <button id="still">Standbild</button>
+</div>
+<div class="row">
+  <div>
+    <div id="stage"><canvas id="overlay" width="480" height="360"></canvas></div>
+    <div id="cal"></div>
+    <div id="stillBox"></div>
+  </div>
+  <table id="sig"></table>
+  <div id="log"></div>
+</div>
+<script type="module" src="./demo.ts"></script>
+</body>
+</html>

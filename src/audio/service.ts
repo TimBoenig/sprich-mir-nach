@@ -1,0 +1,161 @@
+import type { AudioApi, SoundHandle, SoundOptions } from '@core/types';
+import { AudioEngine } from './engine';
+import type { Scene } from './ambience';
+import type { Surface, SfxName } from './sfx';
+import type { ShockKind, ShockOpts } from './shocks';
+import type { VoiceMode } from './voice';
+
+const SCENES: readonly string[] = ['outdoor', 'interior', 'corridor', 'basement', 'void'];
+const STAGE_BY_ACT = { boot: 0, act1: 0, act2: 0.45, act3: 0.7, act4: 0.88, ending: 0.1 } as const;
+
+const EFFECT_TO_MODE: Record<string, VoiceMode> = {
+  whisper: 'whisper', reverse: 'reverse', demon: 'demon', stutter: 'stutter', child: 'child',
+  ring: 'demon', tape: 'mimic', 'whisper-left': 'whisper', echo: 'mimic', crush: 'stutter', mimic: 'mimic', choir: 'choir',
+};
+
+const NOOP_HANDLE: SoundHandle = { stop() {}, setVolume() {}, playing: false };
+
+/**
+ * Implementiert `AudioApi` des Kerns und legt die ganze Horror-Steuerung dazu:
+ * `setTension`, `shock`, `silence`, `setEyesClosed`, `stalker`, `voice`, `engine`.
+ */
+export class AudioService implements AudioApi {
+  engine: AudioEngine | null = null;
+  surface: Surface = 'wood';
+  private pendingTension = 0;
+  private pendingScene: Scene | null = null;
+  private pendingMusic = true;
+  private starting?: Promise<void>;
+
+  get context(): AudioContext | null {
+    return this.engine?.ctx ?? null;
+  }
+
+  /** Aus einer Nutzergeste aufrufen (Klick auf dem Titelbildschirm / Opt-in). */
+  async resume(): Promise<void> {
+    if (this.engine) {
+      if (this.engine.ctx.state !== 'running') await this.engine.ctx.resume();
+      return;
+    }
+    this.starting ??= (async () => {
+      const e = await AudioEngine.create();
+      this.engine = e;
+      e.setTension(this.pendingTension, 0);
+      if (this.pendingScene) e.ambience.setScene(this.pendingScene, 0.1);
+      e.start();
+      if (!this.pendingMusic) e.music.setLevel(0, 0);
+      this.onReady?.(e);
+    })();
+    await this.starting;
+  }
+
+  onReady?: (e: AudioEngine) => void;
+
+  // ------------------------------------------------------------ AudioApi
+
+  play(id: string, opts: SoundOptions = {}): SoundHandle | null {
+    const e = this.engine;
+    if (!e) return null;
+    const p = opts.position;
+    id = id.replace(/^sfx:/, '').replace('phone.ring', 'phone_ring');
+    let variant: string | undefined;
+    if (id.startsWith('hum.')) {
+      variant = id.slice(4);
+      id = 'morgenlied';
+    }
+    const dur = e.sfx.play(id as SfxName, {
+      variant,
+      at: p ? { x: p.x, y: p.y, z: p.z } : undefined,
+      gain: opts.volume,
+      surface: id === 'footstep' ? this.surface : undefined,
+    });
+    if (!dur) return NOOP_HANDLE;
+    const t0 = performance.now();
+    return {
+      stop() {},
+      setVolume() {},
+      get playing() {
+        return performance.now() - t0 < dur * 1000;
+      },
+    };
+  }
+
+  /** Story-Cues: Raum-Umschaltung und Sonderfälle. Gibt true zurück, wenn behandelt. */
+  cue(id: string): boolean {
+    const e = this.engine;
+    if (!e) return false;
+    if (id === 'safe.enter') { e.setRoom('closet'); e.ambience.setHeartbeat(false); e.duckBuses(0.5, 1); return true; }
+    if (id === 'safe.leave') { e.setRoom('room'); e.ambience.setHeartbeat(true); return true; }
+    if (id === 'headphones.on') { e.sfx.play('breath_headphones'); return true; }
+    if (id === 'headphones.off') { e.setMuffle(0, 0.2); return true; }
+    if (id.startsWith('ambience:')) return true; // Szene setzt die Story über setAmbience
+    if (id.startsWith('radio.on')) { e.sfx.play('static_burst', { gain: 0.5 }); return true; }
+    this.play(id);
+    return true;
+  }
+
+  /** `id` ist ein Szenenname (outdoor, interior, corridor, basement, void) oder null. */
+  setAmbience(id: string | null, fade = 3): void {
+    if (id === null) {
+      this.pendingScene = 'void';
+    } else if (SCENES.includes(id)) {
+      this.pendingScene = id as Scene;
+    } else return;
+    this.engine?.ambience.setScene(this.pendingScene, fade);
+  }
+
+  /** `null` = Musik aus, jede andere ID = Musik ein (die Musik ist generativ und folgt der Spannung). */
+  setMusic(id: string | null, fade = 2): void {
+    this.pendingMusic = id !== null;
+    this.engine?.music.setLevel(id === null ? 0 : 1, fade);
+  }
+
+  duck(amount: number, seconds: number): void {
+    this.engine?.duckBuses(amount, seconds);
+  }
+
+  /** Spielerstimme verfremdet abspielen. `effect`: whisper, reverse, demon, stutter, child, ring, echo, crush, mimic, choir. */
+  playBuffer(buffer: AudioBuffer, opts: SoundOptions & { effect?: string } = {}): SoundHandle | null {
+    const e = this.engine;
+    if (!e) return null;
+    const mode = EFFECT_TO_MODE[opts.effect ?? 'mimic'] ?? 'mimic';
+    const p = opts.position;
+    const ok = e.voice.playBack(
+      { mode, gain: opts.volume, sampleRate: buffer.sampleRate, at: p ? { x: p.x, y: p.y, z: p.z } : undefined },
+      buffer.getChannelData(0),
+    );
+    return ok ? NOOP_HANDLE : null;
+  }
+
+  // ----------------------------------------------------- Horror-Steuerung
+
+  /** 0 = fröhlich, 1 = Terror. Wirkt auf Musik, Raumklang, Herzschlag, Zufallsgeräusche. */
+  setTension(v: number, rampSeconds = 4): void {
+    this.pendingTension = v;
+    this.engine?.setTension(v, rampSeconds);
+  }
+
+  setStage(stage: Parameters<AudioEngine['setStage']>[0], rampSeconds = 6): void {
+    this.engine?.setStage(stage, rampSeconds);
+  }
+
+  shock(kind: ShockKind, opts?: ShockOpts): Promise<void> {
+    return this.engine?.shocks.trigger(kind, opts) ?? Promise.resolve();
+  }
+
+  silence(seconds: number): Promise<void> {
+    return this.engine?.silence(seconds) ?? Promise.resolve();
+  }
+
+  setEyesClosed(closed: boolean): void {
+    this.engine?.setEyesClosed(closed);
+  }
+
+  setSurface(s: Surface): void {
+    this.surface = s;
+  }
+
+  static actTension(act: keyof typeof STAGE_BY_ACT): number {
+    return STAGE_BY_ACT[act];
+  }
+}

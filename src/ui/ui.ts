@@ -1,0 +1,357 @@
+import './styles.css';
+import type { Consent, DamageKind, FailReport, HudState, Settings, Ui, UiCallbacks } from './types';
+import { setLang, t, formatTime } from './i18n';
+import { applyStreamRules, loadSettings, saveSettings } from './settings';
+import { cardToBlob, drawFailCard } from './failcard';
+
+export * from './types';
+export { t, setLang, formatTime } from './i18n';
+export { loadSettings, saveSettings, sanitize, defaultSettings } from './settings';
+
+type Child = Node | string;
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...kids: Child[]): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  for (const k of kids) e.append(k); // Strings werden als Text eingefügt, nie als HTML.
+  return e;
+}
+export function btn(label: string, cls: string, onClick: () => void): HTMLButtonElement {
+  const b = el('button', `btn ${cls}`.trim(), label);
+  b.type = 'button';
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings): Ui {
+  let settings = applyStreamRules(initial ?? loadSettings());
+  setLang(settings.lang);
+
+  const root = el('div', 'ui-root');
+  host.append(root);
+  const screens = { main: el('div', 'screen'), consent: el('div', 'screen'), settings: el('div', 'screen'), pause: el('div', 'screen'), fail: el('div', 'screen fail') };
+  const hud = el('div', 'hud');
+  root.append(screens.main, screens.consent, screens.settings, screens.pause, screens.fail, hud);
+
+  let settingsReturn: 'main' | 'pause' = 'main';
+  let settingsExternal = false;
+  let menuOpen = false;
+  let hasSave = false;
+  let hudOn = false;
+  let pausedOn = false;
+  let failOn = false;
+  let lastHud: HudState | null = null;
+  let failAttempt = 1;
+  let corruptStrength = 0;
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  const timers = new Set<ReturnType<typeof setTimeout>>();
+  const later = (fn: () => void, ms: number) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
+
+  function show(name: keyof typeof screens | null): void {
+    menuOpen = name !== null;
+    (Object.keys(screens) as (keyof typeof screens)[]).forEach((k) => screens[k].classList.toggle('on', k === name));
+  }
+  function commit(patch: Partial<Settings>): void {
+    settings = applyStreamRules({ ...settings, ...patch });
+    setLang(settings.lang);
+    saveSettings(settings);
+    applyGlobal();
+    cb.onSettingsChange(settings);
+  }
+  function applyGlobal(): void {
+    root.style.setProperty('--scale', String(settings.uiScale * (settings.streamSafe ? 1.1 : 1)));
+    root.classList.toggle('stream', settings.streamSafe);
+    root.classList.toggle('reduce-flashes', settings.reduceFlashes);
+    root.classList.toggle('subtitles', settings.subtitles);
+    overlay.classList.toggle('on', settings.showStreamOverlay && hudOn);
+  }
+
+  // ---------- Hauptmenü ----------
+  function renderMain(): void {
+    const p = el('div', 'panel');
+    p.append(el('div', 'brand', t('brand')), el('h1', 'logo', t('title')), el('p', 'tag', t('tagline')));
+    p.append(btn(t('menu.start'), '', () => (settings.consent.given || cb.skipConsentGate ? cb.onStart() : (renderConsent(), show('consent')))));
+    if (cb.onContinue && hasSave) p.append(btn(t('menu.continue'), 'ghost', () => cb.onContinue!()));
+    p.append(btn(t('menu.settings'), 'ghost', () => { settingsReturn = 'main'; ui.showSettings(); }));
+    screens.main.replaceChildren(p);
+  }
+
+  // ---------- Einwilligung ----------
+  function renderConsent(): void {
+    const p = el('div', 'panel wide');
+    p.append(el('h2', '', t('consent.title')), el('p', '', t('consent.lead')));
+    p.append(el('div', 'safe', t('consent.local')));
+    p.append(el('ul', 'facts', ...[t('consent.cam'), t('consent.mic')].map((s) => el('li', '', s))));
+    if (settings.streamSafe) p.append(el('p', 'hint', t('consent.stream')));
+    p.append(btn(t('consent.allow'), '', () => {
+      const c: Consent = { given: true, camera: true, mic: true, at: Date.now() };
+      commit({ consent: c, sensorMode: 'live' });
+      cb.onConsent(c);
+      cb.onStart();
+    }));
+    p.append(btn(t('consent.sim'), 'ghost', () => {
+      const c: Consent = { given: true, camera: false, mic: false, at: Date.now() };
+      commit({ consent: c, sensorMode: 'simulated' });
+      cb.onConsent(c);
+      cb.onStart();
+    }));
+    p.append(el('p', 'hint', t('consent.simHint')));
+    p.append(btn(t('menu.back'), 'ghost', () => ui.showMainMenu()));
+    screens.consent.replaceChildren(p);
+  }
+
+  // ---------- Einstellungen ----------
+  function slider(label: string, value: number, min: number, max: number, step: number, on: (v: number) => void, hint?: string): Node[] {
+    const input = el('input');
+    input.type = 'range'; input.min = String(min); input.max = String(max); input.step = String(step); input.value = String(value);
+    input.setAttribute('aria-label', label);
+    input.addEventListener('input', () => on(Number(input.value)));
+    const out: Node[] = [el('div', 'row', el('label', '', label), input)];
+    if (hint) out.push(el('p', 'hint', hint));
+    return out;
+  }
+  function check(label: string, value: boolean, on: (v: boolean) => void, hint?: string): Node[] {
+    const input = el('input');
+    input.type = 'checkbox'; input.checked = value;
+    input.setAttribute('aria-label', label);
+    input.addEventListener('change', () => on(input.checked));
+    const out: Node[] = [el('div', 'row', el('label', '', label), input)];
+    if (hint) out.push(el('p', 'hint', hint));
+    return out;
+  }
+  function select(label: string, value: string, opts: [string, string][], on: (v: string) => void): Node {
+    const s = el('select');
+    s.setAttribute('aria-label', label);
+    for (const [v, text] of opts) { const o = el('option', '', text); o.value = v; o.selected = v === value; s.append(o); }
+    s.addEventListener('change', () => on(s.value));
+    return el('div', 'row', el('label', '', label), s);
+  }
+  function renderSettings(): void {
+    const p = el('div', 'panel wide');
+    p.append(el('h2', '', t('set.title')));
+    p.append(select(t('set.language'), settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { commit({ lang: v as Settings['lang'] }); renderAll(); show('settings'); }));
+    p.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
+    p.append(...slider(t('set.micSens'), settings.micSensitivity, 0, 1, 0.05, (v) => commit({ micSensitivity: v })));
+    p.append(select(t('set.sensorMode'), settings.sensorMode, [['live', t('set.sensor.live')], ['simulated', t('set.sensor.simulated')]], (v) => commit({ sensorMode: v as Settings['sensorMode'] })));
+    p.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
+    p.append(...check(t('set.stream'), settings.streamSafe, (v) => { commit({ streamSafe: v, dmcaSafeAudio: v ? true : settings.dmcaSafeAudio }); renderSettings(); show('settings'); }, t('set.stream.hint')));
+    p.append(...check(t('set.flashes'), settings.reduceFlashes, (v) => commit({ reduceFlashes: v })));
+    p.append(...check(t('set.subtitles'), settings.subtitles, (v) => commit({ subtitles: v })));
+    p.append(...slider(t('set.dread'), settings.dreadScale, 0, 1, 0.05, (v) => commit({ dreadScale: v }), t('set.dread.hint')));
+    p.append(...check(t('set.dmca'), settings.dmcaSafeAudio, (v) => commit({ dmcaSafeAudio: v })));
+    p.append(...check(t('set.overlay'), settings.showStreamOverlay, (v) => commit({ showStreamOverlay: v })));
+    if (settings.consent.given) {
+      p.append(btn(t('set.revoke'), 'danger', () => {
+        commit({ consent: { given: false, camera: false, mic: false, at: null } });
+        cb.onConsent({ given: false, camera: false, mic: false, at: null });
+        renderSettings(); show('settings');
+      }));
+    }
+    p.append(btn(t('menu.back'), 'ghost', () => (settingsExternal && cb.onSettingsBack ? cb.onSettingsBack() : settingsReturn === 'pause' ? ui.showPause() : ui.showMainMenu())));
+    screens.settings.replaceChildren(p);
+  }
+
+  // ---------- Pause ----------
+  function renderPause(): void {
+    const p = el('div', 'panel');
+    p.append(el('h2', '', t('pause.title')), el('p', 'tag', t('pause.sub')));
+    p.append(btn(t('menu.resume'), '', () => cb.onResume()));
+    p.append(btn(t('menu.settings'), 'ghost', () => { settingsReturn = 'pause'; ui.showSettings(); }));
+    if (cb.onPauseRestart) p.append(btn(t('menu.restart'), 'ghost', () => cb.onPauseRestart!()));
+    p.append(btn(t('menu.quit'), 'ghost', () => cb.onQuitToMenu()));
+    screens.pause.replaceChildren(p);
+  }
+
+  // ---------- HUD ----------
+  const tasksBox = el('div', 'tasks');
+  const sensBox = el('div', 'sens');
+  const cellsBox = el('div', 'complete');
+  const promptBox = el('div', 'prompt');
+  const timerBox = el('div', 'timer');
+  const lockBox = el('div', 'lockdown');
+  const toast = el('div', 'toast');
+  const caption = el('div', 'caption');
+  const overlay = el('div', 'overlay');
+  const ipt = el('div', 'ipt');
+  const fader = el('div', 'fader');
+  let capTimer: ReturnType<typeof setTimeout> | undefined;
+  hud.append(tasksBox, sensBox, cellsBox, promptBox, timerBox, lockBox);
+  root.append(caption, toast, ipt, overlay, fader);
+
+  function meter(v: number, hot: boolean): HTMLElement {
+    const i = el('i', hot ? 'hot' : '');
+    i.style.width = `${Math.round(Math.min(1, Math.max(0, v)) * 100)}%`;
+    return el('div', 'meter', i);
+  }
+  function sensorRow(label: string, st: 'ok' | 'lost' | 'sim'): HTMLElement {
+    return el('div', '', el('span', '', label), el('span', st === 'lost' ? 'lost' : '', t(`hud.sensor.${st}`)));
+  }
+  function renderHud(s: HudState): void {
+    const decay = Math.min(1, Math.max(0, s.decay));
+    root.style.setProperty('--decay', String(decay));
+    const list = el('div');
+    let corrupted = corruptStrength;
+    for (const task of s.tasks) {
+      let state = task.state, key = task.textKey;
+      if (state === 'open' && corrupted > 0) { state = 'corrupted'; key = corrupted > 0.6 ? 'task.corrupt2' : 'task.corrupt1'; corrupted = 0; }
+      list.append(el('div', `task ${state}`, t(key)));
+    }
+    tasksBox.replaceChildren(el('h3', '', t('hud.tasks')), list);
+    sensBox.replaceChildren(
+      sensorRow(t('hud.cam'), s.sensors.cam),
+      sensorRow(t('hud.mic'), s.sensors.mic),
+      meter(s.sensors.micLevel, s.sensors.micLevel > 0.7),
+      el('div', '', el('span', '', t('hud.eyes')), el('span', '', s.sensors.eyesClosed ? t('hud.eyesClosed') : t('hud.eyesOpen')))
+    );
+    // Im Stream-Modus zeigt die UI nie Gerätenamen oder Vorschau; hier gibt es sowieso keine.
+    const pct = Math.round(Math.min(100, Math.max(0, s.completeness)));
+    const bar = el('i'); bar.style.width = `${pct}%`;
+    cellsBox.classList.toggle('high', pct >= 70);
+    cellsBox.replaceChildren(el('div', '', `${t('hud.complete')}: ${pct} ${t('hud.completeSuffix')}`), el('div', 'meter', bar));
+    promptBox.textContent = s.promptKey ? t(s.promptKey) : '';
+    if (s.timer) {
+      const i = el('i'); i.style.width = `${Math.round((s.timer.remainingMs / Math.max(1, s.timer.totalMs)) * 100)}%`;
+      timerBox.replaceChildren(el('div', '', `${t(s.timer.labelKey)} ${formatTime(s.timer.remainingMs)}`), el('div', 'meter', i));
+    } else timerBox.replaceChildren();
+    lockBox.classList.toggle('on', !!s.warningKey);
+    lockBox.textContent = s.warningKey ? t(s.warningKey) : '';
+    if (settings.showStreamOverlay) {
+      overlay.replaceChildren(el('div', '', `${t('hud.mic')}: ${Math.round(s.sensors.micLevel * 100)}%`), meter(s.sensors.micLevel, s.sensors.micLevel > 0.7),
+        el('div', '', `${t('hud.eyes')}: ${s.sensors.eyesClosed ? t('hud.eyesClosed') : t('hud.eyesOpen')}`), el('div', '', `${t('hud.complete')}: ${pct} %`));
+    }
+  }
+  function flash(text: string, cls = ''): void {
+    toast.textContent = text;
+    toast.className = `toast on ${cls}`.trim();
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('on'), 1800);
+  }
+  function oneShotClass(cls: string, ms: number): void {
+    root.classList.remove(cls);
+    void root.offsetWidth; // Animation neu starten
+    root.classList.add(cls);
+    later(() => root.classList.remove(cls), ms);
+  }
+
+  // ---------- Scheitern ----------
+  function renderFail(r: FailReport): void {
+    const p = el('div', 'panel wide');
+    p.append(el('h2', '', t('fail.title')), el('div', 'cause', t(r.causeKey)));
+    if (r.detail) p.append(el('p', 'hint', r.detail));
+    if (r.completeness !== undefined) p.append(el('p', 'hint', t('fail.percent', { n: Math.round(r.completeness) })));
+    if (r.protocol.length) {
+      p.append(el('p', 'hint', t('fail.gave')));
+      p.append(el('ol', '', ...r.protocol.map((e) => el('li', '', `${formatTime(e.tMs)}  ${t(e.kindKey)}${e.gave !== 0 ? `  ${e.gave > 0 ? '+' : '−'}${Math.abs(Math.round(e.gave))} %` : ''}`))));
+    }
+    const canvas = el('canvas');
+    drawFailCard(canvas, r, failAttempt);
+    p.append(canvas);
+    const row = el('div', 'btnrow');
+    row.append(btn(t('fail.again'), '', () => cb.onRestart()));
+    row.append(btn(t('fail.share'), 'ghost', async () => {
+      const blob = await cardToBlob(canvas);
+      if (!blob) return;
+      const file = new File([blob], 'schicht-karte.png', { type: 'image/png' });
+      try {
+        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+        if (navigator.clipboard && 'write' in navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          flash(t('fail.copied')); return;
+        }
+      } catch { /* Abgebrochen oder nicht erlaubt: auf Download zurückfallen */ }
+      download(blob);
+    }));
+    row.append(btn(t('fail.download'), 'ghost', async () => { const b = await cardToBlob(canvas); if (b) download(b); }));
+    row.append(btn(t('fail.menu'), 'ghost', () => cb.onQuitToMenu()));
+    p.append(row);
+    screens.fail.replaceChildren(p);
+  }
+  function download(blob: Blob): void {
+    const a = el('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'schicht-karte.png';
+    a.click();
+    later(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function renderAll(): void { renderMain(); renderConsent(); renderSettings(); renderPause(); if (lastHud) renderHud(lastHud); }
+
+  // ---------- Tasten ----------
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape' && cb.handleEscape !== false && hudOn && !failOn) { pausedOn ? cb.onResume() : ui.showPause(); }
+    if (e.code === (cb.clipKey ?? 'Insert') && hudOn) { e.preventDefault(); cb.onClipMarker?.(performance.now()); flash(t('hud.clip')); }
+  };
+  document.addEventListener('keydown', onKey);
+
+  const ui: Ui = {
+    showMainMenu() { hudOn = false; pausedOn = false; failOn = false; hud.classList.remove('on'); renderMain(); show('main'); applyGlobal(); },
+    showPause() { pausedOn = true; renderPause(); show('pause'); },
+    hidePause() { pausedOn = false; show(null); },
+    showSettings(external = false) { settingsExternal = external; renderSettings(); show('settings'); },
+    showConsent() { renderConsent(); show('consent'); },
+    showGeneric(title, body, buttons, onPick) {
+      const p = el('div', 'panel');
+      p.append(el('h2', '', title), el('p', '', body));
+      for (const b of buttons) p.append(btn(b.label, '', () => onPick(b.value)));
+      screens.pause.replaceChildren(p);
+      show('pause');
+    },
+    hideAll() { show(null); },
+    achievement(title, text) { flash(`${t('ach.title')}: ${title}${text ? ' · ' + text : ''}`, 'ach'); },
+    showCustom(node) { screens.pause.replaceChildren(node); show('pause'); },
+    setHasSave(v) { hasSave = v; },
+    isMenuOpen() { return menuOpen; },
+    showPrompt(text) { ipt.textContent = text ? `[E] ${text}` : ''; },
+    subtitle(text, opts = {}) {
+      caption.textContent = opts.speaker ? `${opts.speaker}: ${text}` : text;
+      caption.classList.add('on');
+      if (capTimer) clearTimeout(capTimer);
+      capTimer = setTimeout(() => caption.classList.remove('on'), (opts.duration ?? 4) * 1000);
+    },
+    notice(text, kind = 'info') { flash(text, kind === 'warn' ? 'dmg' : ''); },
+    fade(to, seconds, color = '#000') {
+      fader.style.background = color;
+      fader.style.transition = `opacity ${seconds}s linear`;
+      fader.style.opacity = String(to);
+      return new Promise((r) => later(r, seconds * 1000));
+    },
+    startHud() { hudOn = true; pausedOn = false; failOn = false; show(null); hud.classList.add('on'); ui.clearDamage(); applyGlobal(); },
+    updateHud(s) { lastHud = s; if (hudOn) renderHud(s); },
+    applyDamage(kind: DamageKind, intensity: number) {
+      const k = Math.min(1, Math.max(0, intensity)) * settings.dreadScale;
+      if (k <= 0) return;
+      switch (kind) {
+        case 'flicker': oneShotClass('dmg-flicker', 1200); flash(t('dmg.flicker'), 'dmg'); break;
+        case 'distort': root.classList.add('dmg-distort'); break;
+        case 'blackout': oneShotClass('dmg-blackout', settings.reduceFlashes ? 2000 : 900); break;
+        case 'completenessUp': flash(t('dmg.up', { n: Math.max(1, Math.round(k * 10)) }), 'dmg'); break;
+        case 'taskCorrupt': corruptStrength = Math.max(corruptStrength, k); if (lastHud) renderHud(lastHud); break;
+        case 'tapeTear': {
+          // Waagerechter Riss wie bei kaputtem Magnetband, wächst mit der Stärke.
+          const d = el('div', 'tear'); d.style.top = `${10 + Math.random() * 80}%`; d.style.height = `${Math.ceil(k * 14)}px`; hud.append(d);
+          later(() => d.remove(), settings.reduceFlashes ? 1500 : 500);
+          break;
+        }
+      }
+    },
+    clearDamage() {
+      root.classList.remove('dmg-flicker', 'dmg-distort', 'dmg-blackout');
+      corruptStrength = 0;
+      hud.querySelectorAll('.tear').forEach((n) => n.remove());
+    },
+    showFail(r) { failOn = true; failAttempt = r.deaths; renderFail(r); show('fail'); },
+    hideFail() { failOn = false; show(null); },
+    setSettings(p) { commit(p); renderAll(); },
+    getSettings() { return settings; },
+    destroy() {
+      document.removeEventListener('keydown', onKey);
+      timers.forEach(clearTimeout);
+      if (toastTimer) clearTimeout(toastTimer);
+      root.remove();
+    }
+  };
+
+  applyGlobal();
+  renderAll();
+  ui.showMainMenu();
+  return ui;
+}

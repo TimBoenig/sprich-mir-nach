@@ -1,0 +1,248 @@
+import { describe, expect, it } from 'vitest';
+import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Listen, MirrorIntrusion, SmileLock, VoiceLock } from '../src/horror';
+import { Sim, blinking } from './horror.sim';
+
+const act = (n: 1 | 2 | 3 | 4, seed = 7, profile = {}) => { const s = new Sim(seed, profile); s.sys.setAct(n); s.run(1); return s; };
+const closed = { eyesClosed: 0.95 };
+
+describe('Situation 1: Blind-Phase', () => {
+  it('Augen zu und still bis Summen + "Jetzt" = bestanden, nichts gegeben', async () => {
+    const sim = act(2);
+    const p = sim.sys.run(new BlindPhase({ passage: 12 }));
+    sim.run(18.5, closed);
+    expect(sim.of('sound').some(e => e.cue === 'juna_hum_true')).toBe(true);
+    expect(sim.of('line').some(e => e.id === 'blind.now')).toBe(true);
+    sim.run(1, {});
+    await expect(p).resolves.toBe('passed');
+    expect(sim.pct).toBe(0);
+  });
+
+  it('der Chat sieht den Rohling, solange die Augen zu sind', () => {
+    const sim = act(2);
+    void sim.sys.run(new BlindPhase({ passage: 12 }));
+    sim.run(3, closed);
+    expect(sim.of('entity').filter(e => e.id.endsWith('_unseen')).at(-1)!.action).toBe('spawn');
+  });
+
+  it('zu früh öffnen: +5 sofort, dann +3 je Sekunde (story.md)', () => {
+    const sim = act(2);
+    void sim.sys.run(new BlindPhase({ passage: 20 }));
+    sim.run(4, closed);
+    sim.run(2.25, {});
+    expect(sim.gave('give.eyesOpen')).toBeGreaterThan(5 + 3 * 1.8);
+    expect(sim.gave('give.eyesOpen')).toBeLessThan(5 + 3 * 2.2);
+    expect(sim.of('entity').some(e => e.action === 'lunge')).toBe(true);
+  });
+
+  it('falsche Entwarnung ohne Summen geglaubt = fakeJuna', () => {
+    const sim = act(3, 3);
+    const m = new BlindPhase({ passage: 20, fakes: ['no_hum'] });
+    void sim.sys.run(m);
+    let openAt = -1;
+    sim.run(22, t => {
+      if (openAt < 0 && sim.of('sound').some(e => e.cue === 'fake_juna_now')) openAt = t + 0.5;
+      return openAt > 0 && t > openAt && t < openAt + 0.6 ? {} : closed;
+    });
+    expect(m.fooled).toBe(1);
+    expect(sim.gave('give.fakeJuna')).toBe(5);
+  });
+
+  it('Geräusch während des Durchgangs kostet', () => {
+    const sim = act(2);
+    void sim.sys.run(new BlindPhase({ passage: 12 }));
+    sim.run(2, closed);
+    sim.run(1, { ...closed, rel: 20 });
+    expect(sim.gave('give.noise')).toBeGreaterThan(2);
+  });
+
+  it('Story-Zeilen werden während des Durchgangs gespielt', () => {
+    const sim = act(2);
+    void sim.sys.run(new BlindPhase({ passage: 12, lines: ['A2_BLIND_01', 'A2_BLIND_02'] }));
+    sim.run(14, closed);
+    expect(sim.of('line').map(l => l.id)).toEqual(expect.arrayContaining(['A2_BLIND_01', 'A2_BLIND_02']));
+  });
+});
+
+describe('Situation 2: Lauschen', () => {
+  it('Stille besteht; Lärm über der Schwelle kostet +2 je halbe Sekunde', async () => {
+    const sim = act(2);
+    const p = sim.sys.run(new Listen({ duration: 20, provocations: [] }));
+    sim.run(5, {});
+    expect(sim.pct).toBe(0);
+    sim.run(2.3, { rel: 15 });
+    expect(sim.gave('give.noise')).toBeGreaterThan(2 + 4 * 1.8);
+    sim.run(14, {});
+    await expect(p).resolves.toBe('passed');
+  });
+
+  it('Lampe in Wellen: aus = Fenster ohne Strafe', () => {
+    const sim = act(2);
+    const m = new Listen({ duration: 0, waves: [3, 3], provocations: [] });
+    void sim.sys.run(m);
+    sim.run(3.2, {});
+    expect(m.lampOn).toBe(false);
+    sim.run(2, { rel: 20, voice: true });
+    expect(sim.pct).toBe(0);
+  });
+
+  it('provoziert mit dem eigenen Lachen, wenn es aufgenommen wurde', () => {
+    const sim = act(3, 7, { voiceClips: ['LACHEN'] });
+    void sim.sys.run(new Listen({ duration: 30, provocations: ['own_laugh'] }));
+    sim.run(20, {});
+    expect(sim.of('voice_echo').some(e => e.clip === 'LACHEN')).toBe(true);
+  });
+
+  it('Mikro stumm schalten hilft nicht: Lockdown und nach 8 s steigt die Zahl', () => {
+    const sim = act(2);
+    void sim.sys.run(new Listen({ duration: 0, provocations: [] }));
+    sim.run(12, { muted: true });
+    expect(sim.of('lockdown').some(e => e.active && e.reason === 'mic')).toBe(true);
+    expect(sim.gave('give.muted')).toBeGreaterThan(2);
+  });
+});
+
+describe('Situation 3: Blinzel-Raum', () => {
+  it('Starren hält sie auf; normales Blinzeln bis zum Ausgang überlebt', async () => {
+    const sim = act(2, 1, { blinkRatePerMin: 15 });
+    const m = new BlinkRoom({ provoke: false, expectedS: 30 });
+    const p = sim.sys.run(m);
+    sim.run(5, {});
+    expect(m.nearest).toBeCloseTo(9);
+    sim.run(25, blinking(4));
+    m.complete(); sim.run(0.1);
+    await expect(p).resolves.toBe('passed');
+  });
+
+  it('Summen lässt sie schlafen: Blinzeln kostet dann nichts', () => {
+    const sim = act(2);
+    const m = new BlinkRoom({ provoke: false });
+    void sim.sys.run(m);
+    sim.run(10, blinking(0.8, { hum: true }));
+    expect(m.nearest).toBeCloseTo(9);
+    expect(m.asleep).toBe(true);
+  });
+
+  it('erreicht: +12 % und Tod mit Abgleichsprotokoll', async () => {
+    const sim = act(2);
+    const p = sim.sys.run(new BlinkRoom({ provoke: false, startDistance: 3 }));
+    sim.run(6, { away: true });
+    await expect(p).resolves.toBe('failed');
+    expect(sim.gave('give.reached')).toBe(12);
+    const d = sim.of('death')[0]!;
+    expect(d.cause).toBe('reached');
+    expect(d.card.samples.length).toBeGreaterThan(20);
+  });
+
+  it('Kamera abdecken hilft nicht', () => {
+    const sim = act(2);
+    const m = new BlinkRoom({ provoke: false });
+    void sim.sys.run(m);
+    sim.run(3, { covered: true });
+    expect(m.nearest).toBeLessThan(8);
+  });
+
+  it('Schrittweite passt sich an Vielblinzler an', () => {
+    const a = act(2, 1, { blinkRatePerMin: 10 }), b = act(2, 1, { blinkRatePerMin: 30 });
+    const ma = new BlinkRoom(), mb = new BlinkRoom();
+    void a.sys.run(ma); void b.sys.run(mb);
+    expect(mb.step).toBeLessThan(ma.step);
+  });
+});
+
+describe('Situation 4: Stimmschloss', () => {
+  it('Stimme lang genug = Tür auf', async () => {
+    const sim = act(2);
+    const p = sim.sys.run(new VoiceLock({ doorId: 'regie', needS: 1.5 }));
+    sim.run(2, { voice: true, rel: 15 });
+    await expect(p).resolves.toBe('passed');
+    expect(sim.of('door').some(d => d.id === 'regie' && d.open)).toBe(true);
+  });
+
+  it('bei leuchtender Lampe: flüstern geht, sprechen kostet', () => {
+    const a = act(2); void a.sys.run(new VoiceLock({ needS: 1.5, waves: [10, 3] }));
+    a.run(2, { whisper: true, rel: 4 });
+    expect(a.pct).toBe(0);
+    const b = act(2); void b.sys.run(new VoiceLock({ needS: 5, waves: [10, 3] }));
+    b.run(2, { voice: true, rel: 18 });
+    expect(b.pct).toBeGreaterThan(2);
+  });
+
+  it('falsche Juna: Namen sagen = +15 %, schweigen = Klappe geht auf', async () => {
+    const a = act(3); const la = new VoiceLock({ trap: true });
+    const pa = a.sys.run(la); a.run(1, { voice: true });
+    await expect(pa).resolves.toBe('passed');
+    expect(la.obeyed).toBe(true); expect(a.gave('give.fakeJuna')).toBe(15);
+    const b = act(3); const lb = new VoiceLock({ trap: true });
+    const pb = b.sys.run(lb); b.run(21, {});
+    await expect(pb).resolves.toBe('passed');
+    expect(lb.obeyed).toBe(false); expect(b.pct).toBe(0);
+  });
+});
+
+describe('Situation 5: Sieh nicht hin', () => {
+  it('Auge offen + hinsehen kostet +4/s, weggedreht nichts; Vorwarnung vor dem Öffnen', () => {
+    const sim = act(3);
+    const m = new DontLook({ openS: [10, 10], closedS: [3, 3] });
+    void sim.sys.run(m);
+    sim.run(1.5, {});
+    expect(sim.of('sound').some(e => e.cue === 'eye_creak')).toBe(true);
+    sim.run(1, { away: true, yaw: 60 });
+    expect(m.eyeOpen).toBe(true);
+    sim.run(4, { away: true, yaw: 60 });
+    expect(sim.pct).toBe(0);
+    sim.run(2.4, {});
+    expect(sim.gave('give.looked')).toBeGreaterThan(7);
+  });
+});
+
+describe('Situation 6: Lächel-Schleuse', () => {
+  it('30 s lächeln, letzte 5 s Augen zu = offen; Abbruch = +5 und Neustart', async () => {
+    const sim = act(3);
+    const m = new SmileLock({ duration: 30 });
+    const p = sim.sys.run(m);
+    sim.run(10, { smile: true });
+    sim.run(1, { smile: false });
+    expect(m.restarts).toBe(1);
+    expect(sim.gave('give.smile')).toBe(5);
+    sim.run(26.5, { smile: true });
+    sim.run(6, { smile: true, eyesClosed: 0.95 });
+    await expect(p).resolves.toBe('passed');
+    expect(sim.of('line').some(l => l.id === 'smile.notDetected')).toBe(true);
+  });
+});
+
+describe('Band löschen und Ausgangstür', () => {
+  it('15 s Augen zu und Stille = −8 %', async () => {
+    const sim = act(2);
+    sim.sys.completeness.give('give.noise', 20);
+    const p = sim.sys.run(new EraseTape());
+    sim.run(16, { eyesClosed: 0.95 });
+    await expect(p).resolves.toBe('passed');
+    expect(sim.pct).toBe(12);
+  });
+
+  it('Ausgangstür: neue Grimassen öffnen; ab 75 % kennt es die erste', async () => {
+    const low = act(4); const dl = new ExitDoor();
+    const pl = low.sys.run(dl);
+    low.run(1, { expr: 'wink' }); low.run(0.3, {}); low.run(1, { expr: 'puff' });
+    await expect(pl).resolves.toBe('passed');
+    const high = act(4); high.sys.completeness.give('give.noise', 80);
+    const dh = new ExitDoor(); const ph = high.sys.run(dh);
+    high.run(1, { expr: 'wink' }); high.run(0.3, {}); high.run(1, { expr: 'puff' }); high.run(0.3, {}); high.run(1, { expr: 'kiss' });
+    await expect(ph).resolves.toBe('passed');
+    expect(dh.stolen).toEqual(['wink']);
+    expect(high.gave('give.copied')).toBe(4);
+  });
+});
+
+describe('Spiegel', () => {
+  it('lange hinsehen = jemand hinter dir, auf deiner Wegseh-Seite; umdrehen wird kommentiert', async () => {
+    const sim = act(3, 1, { lookAwaySide: -1 });
+    const p = sim.sys.run(new MirrorIntrusion());
+    sim.run(3, {});
+    expect(sim.of('mirror').find(e => e.action === 'intrude')?.side).toBe(-1);
+    sim.run(1, { away: true }); sim.run(0.5, {});
+    await expect(p).resolves.toBe('passed');
+    expect(sim.sys.profile.facts['lookedBehind']).toBe(true);
+  });
+});

@@ -1,0 +1,262 @@
+/**
+ * Phase scripting. Each story phase is an async function that runs while the phase is active:
+ *
+ *   scene('act1.reception', 'act1', { spawn: 'reception', next: 'act1.waiting' }, async (s) => {
+ *     await s.say('A1_EMP_01');
+ *     await s.interact('reception.badge', 'Namensschild nehmen');
+ *     s.next();
+ *   });
+ *
+ * When the phase is left (death, respawn, debug jump), every helper throws `Abort` at its next await,
+ * so scripts never keep running in the wrong phase.
+ *
+ * World contract: objects/zones are looked up by name via world.getObject(name). Missing ones are
+ * skipped after a short wait so the story stays playable before the world exists (see docs/story-impl.md).
+ */
+import * as THREE from 'three';
+import type { GameContext, PhaseDef, ActId } from '@core';
+import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
+import { hum, type HumKind } from './hum';
+
+export class Abort extends Error { constructor() { super('phase left'); } }
+
+declare module '@core/events' {
+  interface GameEvents {
+    /** A story line starts. Audio plays `voice.<id>` if it has it; UI shows the subtitle (story does it already). */
+    'story:line': { id: string; speaker: string; text: string; seconds: number };
+    /** A sign/label text for the world to show (SCHILD lines). */
+    'story:sign': { id: string; text: string };
+    /** Named cue for world/audio/horror ('door.open:reception', 'sfx:glass_crack', 'lamp.on:hall', ...). */
+    'story:cue': { id: string; data?: unknown };
+    /** Juna (or a fake) hums. */
+    'story:hum': { kind: HumKind; fake: boolean };
+    /** Achievement unlocked (ERF_xx line id). */
+    'story:achievement': { id: string };
+    /** An ending was reached. */
+    'story:ending': { id: 'a' | 'b' | 'c' | 'd' };
+  }
+}
+
+export interface SceneOpts { spawn?: string; next?: string; checkpoint?: boolean; decay?: number }
+
+let generation = 0;
+export function bumpGeneration(): void { generation++; }
+
+export class Script {
+  private gen = generation;
+  constructor(readonly ctx: GameContext, readonly phaseId: string) {}
+
+  get alive(): boolean { return this.ctx.director.current === this.phaseId && this.gen === generation; }
+  check(): void { if (!this.alive) throw new Abort(); }
+
+  // ------------------------------------------------------------------ time
+  async wait(seconds: number): Promise<void> {
+    if (seconds > 0) await this.ctx.timers.wait(seconds, this.phaseId);
+    this.check();
+  }
+
+  /** true when pred() became true, false on timeout. */
+  async until(pred: () => boolean, timeout: number | null = null): Promise<boolean> {
+    const ok = await this.ctx.timers.waitFor(pred, timeout, this.phaseId);
+    this.check();
+    return ok;
+  }
+
+  /** Run `fn` every frame (game time) until the phase ends or the returned stop() is called. */
+  every(fn: (dt: number) => void): () => void {
+    let stopped = false;
+    let last = this.ctx.time.now;
+    const h = this.ctx.timers.every(0.05, () => {
+      if (stopped || !this.alive) return;
+      const now = this.ctx.time.now;
+      fn(now - last);
+      last = now;
+    }, this.phaseId);
+    return () => { stopped = true; h.cancel(); };
+  }
+
+  // ------------------------------------------------------------------ speech
+  /** Speak a line: hum first if the line says so, subtitle, wait for its length. */
+  async say(id: string, o: { vars?: Record<string, string | number>; wait?: boolean; hum?: HumKind | false; extraWait?: number } = {}): Promise<void> {
+    this.check();
+    const l = line(id);
+    if (l.streamOnly && !this.ctx.settings.streamerMode) return;
+    if (l.speaker === 'SCHILD') { this.sign(id, o.vars); return; }
+    if (l.speaker === 'UI') { this.ui(id, o.vars); if (o.wait !== false) await this.wait(Math.min(3, speakSeconds(l))); return; }
+    if (l.clip) { await this.clipLine(l); return; }
+    const humKind = o.hum !== undefined ? o.hum : l.hum ? defaultHum(l) : false;
+    if (humKind) await this.hum(humKind, l.speaker === 'FALSCHE_JUNA' || l.speaker === 'NACHHALL');
+    else if (l.speaker === 'FALSCHE_JUNA' && /summt/.test(l.direction ?? '')) await this.hum('wrong', true);
+    const text = fill(l.text, { prozent: Math.round(this.ctx.completeness.value), ...o.vars });
+    const secs = speakSeconds(l);
+    this.ctx.bus.emit('story:line', { id, speaker: l.speaker, text, seconds: secs });
+    this.ctx.services.get('ui').subtitle(text, { speaker: SPEAKER_LABEL[l.speaker], duration: secs + 0.8 });
+    if (o.wait !== false) await this.wait(secs + (o.extraWait ?? 0.35));
+  }
+
+  /** Say several lines in a row. */
+  async sayAll(...ids: string[]): Promise<void> { for (const id of ids) await this.say(id); }
+
+  async hum(kind: HumKind, fake = false): Promise<void> {
+    this.check();
+    this.ctx.bus.emit('story:hum', { kind, fake });
+    if (this.ctx.settings.subtitles) {
+      const sub = kind === 'wrong' ? 'SUB_02' : kind === 'full' ? 'SUB_01' : 'SUB_03';
+      this.ctx.services.get('ui').subtitle(line(sub).text, { duration: 2 });
+    }
+    await hum(this.ctx, kind);
+    this.check();
+  }
+
+  /** UI instruction line. */
+  ui(id: string, vars?: Record<string, string | number>): void {
+    this.ctx.services.get('ui').notice(fill(line(id).text, { prozent: Math.round(this.ctx.completeness.value), ...vars }), 'system');
+  }
+
+  sign(id: string, vars?: Record<string, string | number>): void {
+    const text = fill(line(id).text, { prozent: Math.round(this.ctx.completeness.value), ...vars });
+    this.ctx.bus.emit('story:sign', { id, text });
+    if (this.ctx.services.isStub('world')) this.ctx.services.get('ui').notice(text, 'info');
+  }
+
+  /** Subtitle for a sound (SUB_xx), only if subtitles on. */
+  sub(id: string): void {
+    if (this.ctx.settings.subtitles) this.ctx.services.get('ui').subtitle(line(id).text, { duration: 2.5 });
+  }
+
+  private async clipLine(l: Line): Promise<void> {
+    const name = l.clip === 'SCHREI_n' ? `SCHREI_${Math.max(1, this.ctx.services.get('clips').screams())}` : l.clip!;
+    await this.clip(name, l.text, l.id);
+  }
+
+  /** Play a recorded player clip; falls back to subtitle "[deine Stimme] …" when not recorded. */
+  async clip(name: string, text?: string, lineId?: string, effect = 'tape'): Promise<void> {
+    this.check();
+    const clips = this.ctx.services.get('clips');
+    let fallbackName = name;
+    if (!clips.hasAudio(name) && name.startsWith('SCHREI_')) fallbackName = 'LAUT';
+    const buf = clips.getAudio(fallbackName);
+    const h = clips.play(fallbackName, { effect });
+    const secs = buf ? buf.duration : text ? speakSeconds({ text } as Line) : 1.5;
+    this.ctx.bus.emit('story:line', { id: lineId ?? `clip:${name}`, speaker: 'DU_CLIP', text: text ?? '', seconds: secs });
+    if (this.ctx.settings.subtitles || !h) {
+      const sub = line('SUB_09').text;
+      this.ctx.services.get('ui').subtitle(text ? `${sub} ${text}` : sub, { duration: secs + 0.5 });
+    }
+    await this.wait(secs + 0.3);
+  }
+
+  // ------------------------------------------------------------------ world
+  cue(id: string, data?: unknown): void { this.ctx.bus.emit('story:cue', { id, data }); }
+
+  decay(value: number, instant = false): void {
+    this.ctx.flags.set('decay', value);
+    this.ctx.bus.emit('decay:set', { value, instant });
+  }
+
+  obj(name: string): THREE.Object3D | null {
+    return this.ctx.services.get('world').getObject?.(name) ?? null;
+  }
+
+  /**
+   * Wait until the player uses world object `name`. Missing object: continue after `fallbackWait` s
+   * (story stays playable without the world). Returns false on timeout.
+   */
+  async interact(name: string, prompt: string, o: { timeout?: number; fallbackWait?: number; range?: number } = {}): Promise<boolean> {
+    this.check();
+    const obj = this.obj(name);
+    if (!obj) { await this.wait(o.fallbackWait ?? 2); return true; }
+    let used = false;
+    const id = `${this.phaseId}:${name}`;
+    const off = this.ctx.interaction.add({ id, object: obj, prompt, range: o.range, onInteract: () => { used = true; } });
+    try {
+      return await this.until(() => used, o.timeout ?? null);
+    } finally { off(); }
+  }
+
+  /** Register a looping optional interaction for the phase (tapes, calendar...). */
+  offer(name: string, prompt: string, fn: () => void, once = true): void {
+    const obj = this.obj(name);
+    if (!obj) return;
+    const id = `${this.phaseId}:${name}`;
+    const off = this.ctx.interaction.add({ id, object: obj, prompt, onInteract: () => { if (once) off(); fn(); } });
+    this.ctx.bus.once('phase:change', () => off());
+  }
+
+  /** Player within `radius` m of object `name` (or inside its bounding box for zones named 'zone.*'). */
+  near(name: string, radius = 1.6): boolean {
+    const o = this.obj(name);
+    if (!o) return false;
+    const p = this.ctx.player.position;
+    if (name.startsWith('zone.')) {
+      const b = new THREE.Box3().setFromObject(o);
+      return b.containsPoint(new THREE.Vector3(p.x, b.min.y + 0.01, p.z));
+    }
+    const w = o.getWorldPosition(new THREE.Vector3());
+    return Math.hypot(w.x - p.x, w.z - p.z) <= radius;
+  }
+
+  /** Wait until the player reaches a zone/object. Missing in the world: continue after fallbackWait. */
+  async reach(name: string, o: { radius?: number; timeout?: number; fallbackWait?: number } = {}): Promise<boolean> {
+    this.check();
+    if (!this.obj(name)) { await this.wait(o.fallbackWait ?? 2); return true; }
+    return this.until(() => this.near(name, o.radius), o.timeout ?? null);
+  }
+
+  /** Player is looking at object `name` (within `deg` degrees). */
+  lookingAt(name: string, deg = 14): boolean {
+    const o = this.obj(name);
+    if (!o) return false;
+    const eye = this.ctx.player.eyePosition();
+    const to = o.getWorldPosition(new THREE.Vector3()).sub(eye);
+    if (to.length() > 6) return false;
+    const fwd = this.ctx.player.forward();
+    return fwd.angleTo(to.normalize()) < THREE.MathUtils.degToRad(deg);
+  }
+
+  // ------------------------------------------------------------------ player input via sensors
+  /** Accumulate `seconds` of voiced sound (speech or louder). "Nachsprechen" without speech recognition. */
+  async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'speech' || c === 'shout'): Promise<boolean> {
+    let acc = 0;
+    const stop = this.every((dt) => { if (accept(this.ctx.sensors.mic.voiceClass) || (this.ctx.sensors.mode === 'mock' && this.ctx.sensors.mic.speaking)) acc += dt; });
+    try { return await this.until(() => acc >= seconds, timeout); } finally { stop(); }
+  }
+
+  /** Hold a condition continuously for `seconds`. onBreak is called when it breaks after having started. */
+  async hold(pred: () => boolean, seconds: number, timeout: number | null = null, onBreak?: () => void): Promise<boolean> {
+    let held = 0;
+    let was = false;
+    const stop = this.every((dt) => {
+      if (pred()) { held += dt; was = true; }
+      else { if (was && held < seconds) onBreak?.(); held = 0; was = false; }
+    });
+    try { return await this.until(() => held >= seconds, timeout); } finally { stop(); }
+  }
+
+  next(): void {
+    if (!this.alive) return;
+    const def = this.ctx.director.currentDef;
+    if (def?.next) this.ctx.director.goto(def.next);
+  }
+
+  goto(id: string): void { if (this.alive) this.ctx.director.goto(id); }
+}
+
+function defaultHum(l: Line): HumKind {
+  const d = l.direction ?? '';
+  if (/ganze Lied|ganze Morgenlied|deutlich/.test(d)) return 'full';
+  if (/letzte Ton .*(tief|zu tief)/.test(d)) return 'wrong';
+  return 'two';
+}
+
+/** Build a PhaseDef from a script body. */
+export function scene(id: string, act: ActId, o: SceneOpts, body: (s: Script) => Promise<void>): PhaseDef {
+  return {
+    id, act, spawn: o.spawn, next: o.next, checkpoint: o.checkpoint,
+    enter(ctx) {
+      if (o.decay !== undefined) { ctx.flags.set('decay', o.decay); ctx.bus.emit('decay:set', { value: o.decay }); }
+      const s = new Script(ctx, id);
+      body(s).catch((e) => { if (!(e instanceof Abort)) console.error(`[story] ${id}`, e); });
+    },
+  };
+}

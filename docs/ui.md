@@ -1,0 +1,37 @@
+# UI-Bereich (src/ui)
+
+Angepasst an story.md („SPRICH MIR NACH“, Studio Morgenrot) und art.md („Sonntagsbild“).
+
+Stand: erste Version. Reines DOM/CSS über dem Three.js-Canvas, keine Laufzeit-Abhängigkeiten.
+
+## Einbindung (angedockt an den Kern)
+`src/ui/index.ts` ist das GameModule (`id: 'ui'`, Priorität 40) und stellt `UiApi` bereit. Die eigentliche Oberfläche liegt in `src/ui/ui.ts` (`createUi`, kennt den Kern nicht).
+
+Menü-Verträge (alle getestet in `tests/ui.module.test.ts`): `title` {hasSave} → `'new'|'continue'`, `optin` → `'live'|'mock'`, `pause` → `'resume'|'quit'`, `death` → `'retry'|'quit'`, `settings` → `'back'`. Story-Menüs (`story-menus.ts`, Texte aus `docs/story-lines.json`): `consentForm` {lines} → `'signed'` (Unterschreiben erst nach allen drei Kästchen), `nameEntry` {line} → Name oder `''`, `credits` {ending, lines, completeness, protocol} → `'ok'`. Erfolge: Ereignis `story:achievement` → Einblendung „Erfolg: Titel · Text“. Vollständigkeit und Protokoll kommen aus `ctx.completeness` (HUD, Todeskarte, Abspann); `logGive` ruft nur `completeness.give`. `dreadScale` wird zusätzlich ins Kern-Settings-Objekt geschrieben, damit Horror es über `settings:change` liest. Death-Menü: kennt der i18n-Katalog `data.cause` (z. B. `cause.reached`), steht das als Überschrift und `explanation` als Zusatz. Unbekannte Menü-IDs (`calibration`, `credits`) zeigen eine schlichte OK-Seite → `'ok'`. Esc/P bleibt beim Kern.
+Einstellungen laufen über `ctx.save.updateSettings` (Sprache, Lautstärke, Untertitel, Stream-Modus, Flash-Reduktion, Sensormodus, Einwilligung). Nur UI-eigene Extras (`dreadScale`, `dmcaSafeAudio`, `showStreamOverlay`, `uiScale`, `micSensitivity`) liegen in `save.data.modules.ui`. Wunsch an den Kern: diese Felder in `Settings` aufnehmen.
+
+Zusätzliche, optionale Methoden auf `ctx.services.get('ui')` für Story/Horror:
+- `setTasks(tasks)` Ablaufliste (harmloser Anfang), `setHud({completeness, decay, promptKey, timer, warningKey})`
+- `applyDamage(kind, intensity)`, `clearDamage()`: `flicker`, `distort` (bleibt bis `clearDamage`), `tapeTear`, `completenessUp`, `blackout`, `taskCorrupt`
+- `logGive(kindKey, gave)` trägt ins Abgleichsprotokoll ein und erhöht die Vollständigkeit (`give.*`-Schlüssel in `i18n.ts`)
+- `setRoom('room.booth')` für die Anzeige im Protokoll (sonst aus dem Akt abgeleitet)
+Automatisch: `horror:scare` → Flackern/Magnetband-Riss/Blackout je nach Stärke; `sensor:lost|restored` → Warnband `warn.dark`/`warn.mute`; `game:start`/`player:respawn` → HUD an. HUD-Sensorwerte kommen aus `ctx.sensors` (10 Hz); `decay` fällt ohne `setHud` auf Aktwerte zurück (0 / 0,5 / 0,75 / 1).
+Das Protokoll im `death`-Menü nimmt `data.explanation` (Klartext oder i18n-Schlüssel) als Ursache und `data.replay` (Recorder) für die Zeitleiste.
+Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
+
+## Streamer-Funktionen
+- **Stream-Modus:** erzwingt Flash-Reduktion und Untertitel, größere fette Schrift, lizenzfreie Musik; Karte und Overlay enthalten nie Kamerabild, Gerätenamen oder Nutzernamen.
+- **Ohne Kamera/Mikro:** Einwilligungs-Seite hat gleichwertigen Button, Spiel bleibt komplett spielbar (Simulation).
+- **Störimpuls-Regler** (`dreadScale` 0..1) skaliert alle `applyDamage`-Aufrufe. Von außen setzbar mit `ui.setSettings({dreadScale})`, z. B. durch ein Chat-Overlay.
+- **Fail-Replay-Karte:** 1200x675 PNG mit Zeitleiste (Pegel, Augen zu, Blick), Ursache, Akt, Zeit, Versuch. Teilen per Web Share, sonst Zwischenablage, sonst Download. Alles lokal im Canvas.
+- **OBS-Overlay:** kleine Pegelanzeige im Spiel (Einstellung), als Fensterausschnitt in OBS verwendbar.
+
+## Stil
+- Farben als CSS-Variablen `--c-paper/ink/sun/mint/coral/orange` mit Fallback auf die Palette aus art.md. Sobald `style.cssVars()` die Variablen auf `document.documentElement` setzt, übernimmt die UI sie. Eigene `--decay` wird von `HudState.decay` gesetzt.
+- Schriften: `Fredoka` und `Nunito` stehen im Font-Stack, sind aber noch nicht lokal eingebunden (Fallback System-Schrift). TODO: Dateien lokal in `public/fonts` ablegen.
+- Zweites „Morgenrot-Formular“ der Einwilligung (Akt 0) und der Namens-Empfang gehören zu core/world; die echte Einwilligung steckt hier.
+
+## Offen
+- Screenshots in Chrome geprüft (Menü, HUD, Verfall, Protokoll), 13 jsdom-Tests grün.
+- Demo: `demo-ui/` (Knöpfe unten, oder `#hud,decay+,fail` in der URL).
+- Gamepad-Navigation der Menüs fehlt, Tastatur/Maus funktionieren.

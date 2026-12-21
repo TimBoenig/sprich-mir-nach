@@ -1,0 +1,91 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { keys, t, setLang, formatTime } from '../src/ui/i18n';
+import { sanitize, defaultSettings, applyStreamRules } from '../src/ui/settings';
+import { bucketSamples } from '../src/ui/failcard';
+import { createUi } from '../src/ui/ui';
+
+describe('i18n', () => {
+  it('DE und EN haben dieselben Schlüssel', () => {
+    expect(keys('de').sort()).toEqual(keys('en').sort());
+  });
+  it('ersetzt Variablen und fällt auf den Schlüssel zurück', () => {
+    setLang('en');
+    expect(t('fail.percent', { n: 94 })).toBe('Keepsake 0417: 94% complete');
+    expect(t('does.not.exist')).toBe('does.not.exist');
+    setLang('de');
+  });
+  it('formatiert Zeit', () => { expect(formatTime(754000)).toBe('12:34'); });
+});
+
+describe('settings', () => {
+  it('bereinigt manipulierte Werte', () => {
+    const s = sanitize({ masterVolume: 99, uiScale: -4, lang: 'xx', consent: { given: 'yes' }, streamSafe: true });
+    expect(s.masterVolume).toBe(1);
+    expect(s.uiScale).toBe(0.8);
+    expect(s.consent.given).toBe(false);
+    expect(s.reduceFlashes && s.subtitles).toBe(true);
+  });
+  it('Stream-Modus erzwingt Flash-Reduktion', () => {
+    const s = applyStreamRules({ ...defaultSettings(), streamSafe: true });
+    expect(s.reduceFlashes).toBe(true);
+  });
+  it('Einwilligung ist standardmäßig nicht erteilt', () => { expect(defaultSettings().consent.given).toBe(false); });
+});
+
+describe('Replay-Karte', () => {
+  it('bündelt Messpunkte und erhält Spitzen und Ereignisse', () => {
+    const s = Array.from({ length: 100 }, (_, i) => ({ t: i * 100, micLevel: i === 50 ? 1 : 0.1, eyesClosed: false, gazeOnTarget: true, eventKey: i === 70 ? 'x' : undefined }));
+    const b = bucketSamples(s, 10);
+    expect(b).toHaveLength(10);
+    expect(Math.max(...b.map((x) => x.micLevel))).toBe(1);
+    expect(b.some((x) => x.eventKey === 'x')).toBe(true);
+  });
+  it('leere Eingabe ergibt leere Ausgabe', () => { expect(bucketSamples([], 5)).toEqual([]); });
+});
+
+describe('createUi', () => {
+  beforeEach(() => { document.body.innerHTML = ''; localStorage.clear(); });
+  const mk = () => {
+    const log: string[] = [];
+    const ui = createUi(document.body, { onStart: () => log.push('start'), onResume: () => log.push('resume'), onRestart: () => {}, onQuitToMenu: () => {}, onSettingsChange: () => {}, onConsent: (c) => log.push(`consent:${c.camera}`) });
+    ui.setSettings({ lang: 'de' });
+    return { ui, log };
+  };
+  const click = (label: string) => [...document.querySelectorAll('button')].find((b) => b.textContent === label)!.click();
+  it('verlangt Einwilligung vor dem ersten Start', () => {
+    const { log } = mk();
+    click('Aufnahmetag beginnen');
+    expect(log).toEqual([]);
+    expect(document.body.textContent).toContain('nichts hochgeladen');
+    click('Einverstanden, Sensoren nutzen');
+    expect(log).toEqual(['consent:true', 'start']);
+  });
+  it('Modus ohne Kamera und Mikro startet simuliert', () => {
+    const { ui, log } = mk();
+    click('Aufnahmetag beginnen');
+    click('Trockenlauf: ohne Kamera und Mikrofon');
+    expect(ui.getSettings().sensorMode).toBe('simulated');
+    expect(log).toEqual(['consent:false', 'start']);
+  });
+  it('zeigt Scheitern, Ursache, Karte und gefährliche Texte nur als Text', () => {
+    const { ui } = mk();
+    ui.showFail({ causeKey: '<img src=x onerror=1>', protocol: [{ tMs: 1000, kindKey: '<b>x</b>', gave: 5 }], completeness: 100, act: 1, sectorKey: 'room.booth', runMs: 1000, deaths: 1, samples: [] });
+    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('.fail.on canvas')).not.toBeNull();
+  });
+  it('Schäden setzen Klassen, clearDamage entfernt sie', () => {
+    const { ui } = mk();
+    ui.startHud();
+    ui.applyDamage('distort', 1);
+    expect(document.querySelector('.ui-root')!.classList.contains('dmg-distort')).toBe(true);
+    ui.clearDamage();
+    expect(document.querySelector('.ui-root')!.classList.contains('dmg-distort')).toBe(false);
+  });
+  it('Störimpuls-Regler 0 unterdrückt Schäden', () => {
+    const { ui } = mk();
+    ui.setSettings({ dreadScale: 0 });
+    ui.startHud();
+    ui.applyDamage('distort', 1);
+    expect(document.querySelector('.ui-root')!.classList.contains('dmg-distort')).toBe(false);
+  });
+});

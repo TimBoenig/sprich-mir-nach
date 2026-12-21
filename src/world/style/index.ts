@@ -1,0 +1,268 @@
+import { Color, NoToneMapping, Vector2, type PerspectiveCamera, type Scene, type WebGLRenderTarget, type WebGLRenderer } from 'three';
+import { decayParams, decayStage, type DecayParams } from './decay';
+import { StyleLights, type Quality } from './lights';
+import { StyleMaterials } from './materials';
+import { COLOR_NAMES, Palette, type ColorName } from './palette';
+import { StylePost, type PostFx } from './post';
+
+export { DECAY_STAGES, decayParams, decayStage } from './decay';
+export type { DecayParams, DecayStageId } from './decay';
+export { createRohling } from './figures';
+export type { RohlingOptions } from './figures';
+export { StyleLights } from './lights';
+export type { Flashlight, Lamp, LampOptions, Quality } from './lights';
+export { createTapeOsd } from './osd';
+export type { TapeOsd } from './osd';
+export { MATERIAL_PRESETS, StyleMaterials } from './materials';
+export type { MaterialSpec, PatternName, PresetName } from './materials';
+export { COLOR_NAMES, PALETTE_KEYS, Palette } from './palette';
+export type { ColorName } from './palette';
+
+export interface StyleOptions {
+  renderer: WebGLRenderer;
+  scene: Scene;
+  camera: PerspectiveCamera;
+  /** `low` ohne Schatten und Lichthöfe, 420 Bildzeilen. `medium` 540 Zeilen, `high` 720. Standard `medium`. */
+  quality?: Quality;
+  /** Startwert des Verfalls, Standard 0. */
+  decay?: number;
+  /** Wie schnell der Verfall seinem Zielwert folgt, in Einheiten pro Sekunde. Standard 0.05. */
+  decaySpeed?: number;
+  /** Der Stil zieht das Sichtfeld bei hohem Verfall leicht zu. Standard an. */
+  controlFov?: boolean;
+  /** Blitze und Bildrisse abschwächen und zeitlich begrenzen (Lichtempfindlichkeit). */
+  reduceFlashing?: boolean;
+}
+
+export interface StyleFx {
+  /** Bandriss: Stärke 0 bis 1, Dauer in Sekunden. Für Schocks. */
+  glitch(strength?: number, duration?: number): void;
+  /** Kurzer Farbblitz über das ganze Bild. */
+  flash(color?: ColorName, duration?: number, strength?: number): void;
+  /** Augenlid: 0 offen, 1 zu. Für Augen-zu-Phasen, direkt aus dem Kamerawert. */
+  setEyelid(amount: number): void;
+  /** Bild atmet: 0 ruhig, 1 stark. Zum Beispiel aus dem Mikro-Pegel. */
+  setBreath(amount: number): void;
+  /** Dauerhafte Bandstörung zusätzlich zum Verfall: 0 aus, 1 stark. */
+  setTape(amount: number): void;
+  /** Bild abdunkeln: 0 normal, 1 schwarz. Für Licht-aus und Blenden. */
+  setDarkness(amount: number): void;
+}
+
+interface Envelope {
+  strength: number;
+  duration: number;
+  age: number;
+}
+
+const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+
+/** Der gesamte Look des Spiels hinter einer Schnittstelle. */
+export class Style {
+  readonly palette = new Palette();
+  readonly materials: StyleMaterials;
+  readonly lights: StyleLights;
+  readonly fx: StyleFx;
+  /** Aktuelle Stellgrößen, nur lesen. */
+  readonly params: DecayParams;
+  /** Laufzeit in Sekunden, treibt alle Animationen des Looks. */
+  time = 0;
+
+  private readonly renderer: WebGLRenderer;
+  private readonly scene: Scene;
+  private readonly camera: PerspectiveCamera;
+  private readonly post: StylePost;
+  private readonly opts: Required<Pick<StyleOptions, 'decaySpeed' | 'controlFov' | 'reduceFlashing'>>;
+  private readonly bufferSize = new Vector2();
+  private readonly glitches: Envelope[] = [];
+  private readonly state: PostFx = {
+    tape: 0,
+    glitch: 0,
+    breath: 0,
+    eyelid: 0,
+    flash: 0,
+    flashColor: new Color(),
+    darkness: 0,
+  };
+  private flashEnv: Envelope | null = null;
+  private lastFlashAt = -10;
+  private current: number;
+  private target: number;
+  private speed: number;
+  private appliedDecay = -1;
+  private baseFov: number;
+
+  constructor(options: StyleOptions) {
+    this.renderer = options.renderer;
+    // Die Farbstimmung macht der Stil selbst, eine zweite Tonwertkurve würde die Pastelltöne verfälschen.
+    this.renderer.toneMapping = NoToneMapping;
+    const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.scene = options.scene;
+    this.camera = options.camera;
+    this.opts = {
+      decaySpeed: options.decaySpeed ?? 0.05,
+      controlFov: options.controlFov ?? true,
+      reduceFlashing: options.reduceFlashing ?? false,
+    };
+    const quality = options.quality ?? 'medium';
+    this.current = this.target = clamp01(options.decay ?? 0);
+    this.speed = this.opts.decaySpeed;
+    this.baseFov = this.camera.fov;
+    this.params = decayParams(this.current);
+    this.materials = new StyleMaterials(this.palette, anisotropy);
+    this.lights = new StyleLights(this.scene, this.palette, this.renderer, quality);
+    this.post = new StylePost(this.renderer, quality);
+    this.fx = this.createFx();
+    this.update(0);
+  }
+
+  /** Aktueller Verfall 0 bis 1 (folgt dem Zielwert weich). */
+  get decay(): number {
+    return this.current;
+  }
+
+  get decayTarget(): number {
+    return this.target;
+  }
+
+  /** Benannte Stufe, die dem aktuellen Wert am nächsten liegt. */
+  get stage() {
+    return decayStage(this.current);
+  }
+
+  /**
+   * Zielwert setzen. Ohne Optionen wandert der Look langsam dorthin.
+   * `instant` springt sofort (Schock), `speed` gibt das Tempo in Einheiten pro Sekunde vor.
+   */
+  setDecay(value: number, options: { instant?: boolean; speed?: number } = {}): void {
+    this.target = clamp01(value);
+    this.speed = options.speed ?? this.opts.decaySpeed;
+    if (options.instant) this.current = this.target;
+  }
+
+  /** Sichtfeld, von dem der Stil ausgeht. Aufrufen, wenn das Spiel das Sichtfeld selbst ändert. */
+  setBaseFov(fov: number): void {
+    this.baseFov = fov;
+    this.appliedDecay = -1;
+  }
+
+  setReduceFlashing(on: boolean): void {
+    this.opts.reduceFlashing = on;
+  }
+
+  /** Einmal pro Bild, vor `render()`. */
+  update(dt: number): void {
+    this.time += dt;
+    if (this.current !== this.target) {
+      const step = this.speed * dt;
+      this.current =
+        this.current < this.target ? Math.min(this.target, this.current + step) : Math.max(this.target, this.current - step);
+    }
+    const changed = this.current !== this.appliedDecay;
+    if (changed) {
+      this.appliedDecay = this.current;
+      this.palette.setDecay(this.current);
+      decayParams(this.current, this.params);
+      if (this.opts.controlFov) {
+        this.camera.fov = this.baseFov * this.params.fovScale;
+        this.camera.updateProjectionMatrix();
+      }
+    }
+
+    // Bandrisse: ausgelöste und zufällige kleine bei hohem Verfall
+    const p = this.params;
+    if (p.tears > 0.02 && !this.opts.reduceFlashing && Math.random() < p.tears * 0.35 * dt) {
+      this.glitches.push({ strength: 0.25 + Math.random() * 0.4 * p.tears, duration: 0.06 + Math.random() * 0.2, age: 0 });
+    }
+    let glitch = 0;
+    for (let i = this.glitches.length - 1; i >= 0; i--) {
+      const g = this.glitches[i];
+      g.age += dt;
+      if (g.age >= g.duration) this.glitches.splice(i, 1);
+      else glitch = Math.max(glitch, g.strength * Math.sqrt(1 - g.age / g.duration));
+    }
+    this.state.glitch = glitch;
+    if (this.flashEnv) {
+      this.flashEnv.age += dt;
+      const k = 1 - this.flashEnv.age / this.flashEnv.duration;
+      this.state.flash = k > 0 ? this.flashEnv.strength * k * k : 0;
+      if (k <= 0) this.flashEnv = null;
+    }
+
+    this.materials.update(this.time, p, changed, this.state.tape + glitch);
+    this.lights.update(dt, this.time, p, this.camera);
+    this.post.apply(this.time, p, this.state);
+  }
+
+  /** Ersetzt `renderer.render(scene, camera)`. Optional in ein eigenes Ziel. */
+  render(target: WebGLRenderTarget | null = null): void {
+    this.renderer.getDrawingBufferSize(this.bufferSize);
+    this.post.setSize(this.bufferSize.x, this.bufferSize.y);
+    this.post.render(this.scene, this.camera, target);
+  }
+
+  /**
+   * Farben und Maße für Menüs als CSS-Variablen. Beispiel:
+   * `for (const [k, v] of Object.entries(style.cssVars())) root.style.setProperty(k, v)`
+   */
+  cssVars(): Record<string, string> {
+    const vars: Record<string, string> = {};
+    for (const name of COLOR_NAMES) vars[`--c-${name}`] = this.palette.css(name);
+    const p = this.params;
+    vars['--decay'] = this.current.toFixed(3);
+    vars['--radius'] = `${p.uiRadius.toFixed(1)}px`;
+    vars['--shadow-alpha'] = (0.25 * (1 - this.current)).toFixed(3);
+    vars['--grain'] = p.noise.toFixed(3);
+    vars['--wobble'] = `${(p.lineJitter * 1000).toFixed(2)}px`;
+    vars['--letter-spacing'] = `${(-0.03 * this.current).toFixed(3)}em`;
+    return vars;
+  }
+
+  dispose(): void {
+    this.materials.dispose();
+    this.lights.dispose();
+    this.post.dispose();
+    if (this.opts.controlFov) {
+      this.camera.fov = this.baseFov;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
+  private createFx(): StyleFx {
+    return {
+      glitch: (strength = 0.7, duration = 0.3) => {
+        const s = this.opts.reduceFlashing ? Math.min(strength, 0.35) : strength;
+        this.glitches.push({ strength: clamp01(s), duration: Math.max(0.02, duration), age: 0 });
+      },
+      flash: (color = 'white', duration = 0.15, strength = 0.85) => {
+        if (this.opts.reduceFlashing) {
+          // höchstens ein schwacher Blitz pro Sekunde
+          if (this.time - this.lastFlashAt < 1) return;
+          strength = Math.min(strength, 0.3);
+          duration = Math.max(duration, 0.4);
+        }
+        this.lastFlashAt = this.time;
+        // Blitze behalten ihre heile Farbe, damit Rot auch im Dunkeln knallt
+        this.palette.at(color, 0, this.state.flashColor).convertLinearToSRGB();
+        this.flashEnv = { strength: clamp01(strength), duration: Math.max(0.02, duration), age: 0 };
+      },
+      setEyelid: (amount) => {
+        this.state.eyelid = clamp01(amount);
+      },
+      setBreath: (amount) => {
+        this.state.breath = clamp01(amount);
+      },
+      setTape: (amount) => {
+        this.state.tape = clamp01(amount);
+      },
+      setDarkness: (amount) => {
+        this.state.darkness = clamp01(amount);
+      },
+    };
+  }
+}
+
+/** Baut den Look auf und hängt Licht, Nebel und Hintergrund in die Szene. */
+export function createStyle(options: StyleOptions): Style {
+  return new Style(options);
+}

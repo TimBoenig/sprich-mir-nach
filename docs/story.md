@@ -1,0 +1,450 @@
+# SPRICH MIR NACH — Story und Spielkonzept
+
+Stand: Fassung 1.0. Zuständig: Thread „Schreibe Story und Spielkonzept".
+Englischer Titel: REPEAT AFTER ME. Wiederkehrender Slogan im Spiel: „Bitte lächeln."
+
+Dazu gehören:
+- `docs/story-skript.md`: alle Texte und Dialoge mit festen IDs.
+- `docs/story-lines.json`: dieselben Zeilen maschinenlesbar (wird aus dem Skript erzeugt, nicht von Hand ändern).
+- `docs/notes-story.md`: Annahmen, offene Punkte, Wünsche an andere Bereiche.
+
+Abschnitte 1 bis 8 sind die Kurzfassung, die für die meisten Bereiche reicht. Ab Abschnitt 9 steht die Ausarbeitung.
+
+---
+
+## 1. Prämisse in drei Sätzen
+
+Du bist Spender:in Nr. 0417 und verbringst einen freundlichen Aufnahmetag im **Studio Morgenrot**, einer Firma, die aus Stimme und Gesicht eines Menschen ein „Andenken" baut, damit Familien nie Abschied nehmen müssen. Du sprichst Sätze nach, lächelst in die Kamera, schließt für das „Schlafbild" die Augen. Dann merkst du: Im Haus wohnt etwas, das aus allen unfertigen Andenken besteht, es **sieht durch deine Augen und hört durch dein Mikrofon**, und alles, was du ihm gibst, macht deine Kopie vollständiger, bis sie statt dir das Haus verlässt.
+
+Thema: kopiert und ersetzt werden; nicht loslassen können. Der Horror ist, dass das Spiel dich wirklich sieht und hört, und dass es dich mit deinem eigenen Gesicht und deiner eigenen Stimme bedroht.
+
+## 2. Schauplatz und Ton
+
+- **Studio Morgenrot**, ein westdeutsches Aufnahmestudio, eingerichtet um 1979 und nie modernisiert. Sonnenaufgangs-Logo, runde Ecken, Teppich, Zimmerpflanzen, Tonbandmaschinen, Röhrenmonitore, Zeigerinstrumente. Es fühlt sich an wie Kinderfernsehen und Wartezimmer zugleich.
+- **Vor dem Kippen:** warm, hell, liebevoll, leicht albern. Man soll sich wohlfühlen und gern mitmachen. Passt zum Stil „Sonntagsbild" aus `docs/art.md` bei `decay` 0.
+- **Nach dem Kippen:** dieselben Räume, aber das Licht ist weg, die Farben sind krank, Proportionen stimmen knapp nicht mehr, und überall stehen **Rohlinge**: gesichtslose, unfertige Figuren früherer Spender. Kein Blut, keine Monster mit Zähnen. Der Schrecken sind leere Gesichter, die eigene Stimme und Stille.
+- **Farbregel:** Rot (`coral`) gehört im ganzen Spiel einer einzigen Sache: der Lampe **AUFNAHME**. Am Anfang ist sie ein nettes Studiodetail, später heißt sie „es lauscht".
+
+## 3. Figuren (Kurzform)
+
+- **Du, Nr. 0417.** Namenlos, bis du deinen Namen am Empfang selbst sagst.
+- **Juna.** Die warme, verspielte Stimme, die durch den Tag führt. Sie ist das erste Andenken überhaupt: die verstorbene Tochter des Gründers. Sie ist auf deiner Seite, darf es aber nicht offen sagen. **Regel: Juna summt immer erst das Morgenlied, bevor sie spricht. Und sie sagt nie deinen Namen.**
+- **Dr. Albrecht Morgenroth.** Gründer, früher Tonmeister beim Rundfunk. Nur auf Diktatbändern zu hören. Sitzt seit Jahrzehnten im Archiv, mit geschlossenen Augen, stumm.
+- **Der Nachhall.** Der Antagonist. Die Summe aller unfertigen Andenken. Kann nur sagen, was je aufgenommen wurde, und setzt Stimmen aus Schnipseln zusammen. Will „ganz werden". Ahmt Juna nach, später dich.
+- **Dein Andenken.** Deine Kopie. Erst ein Rohling mit deinem Webcam-Gesicht, der dich verzögert nachmacht, am Ende jemand, der glaubt, das Original zu sein.
+
+## 4. Die Akte (Ziel 90 bis 120 Minuten)
+
+| Akt | Dauer | `decay` | Inhalt |
+|---|---|---|---|
+| 0 Einverständnis | 2 min | 0 | Echte, klare Zustimmung zu Kamera und Mikro, danach dieselbe Zustimmung noch einmal als freundliches Morgenrot-Formular. Dieses Formular kommt später böse zurück. |
+| 1 Aufnahmetag | 15 bis 20 min | 0 → 0.2 | Fröhliche Stationen: Empfang, Wartezimmer, Stimmkabine, Lichtstudio, Teepause. Tutorial und Kalibrierung zugleich. Alles Aufgenommene wird später gegen dich verwendet. |
+| **Kipp-Moment** | 2 min | 0.2 → 0.7 (Sprung) | Abgleichraum. Das Spiegelbild, das weiterlächelt. Licht aus. „Augen zu. Jetzt. Bitte." |
+| 2 Nachhall | 25 min | 0.55 → 0.7 | Das dunkle Haus. Du lernst die Regeln. Rohlinge, AUFNAHME-Lampe, erste sichere Kabine. Am Ende ruft dich deine eigene Stimme an. |
+| 3 Abgleich | 30 min | 0.7 → 0.9 | Es benutzt deine Aufnahmen. Falsche Junas. Dein Gesicht auf Monitoren. „Sieh nicht hin". Die Lächel-Schleuse. |
+| 4 Archiv und Ausgang | 20 min | 0.9 → 1.0 | Wahrheit über Juna und Morgenroth. Alle Regeln überlagern sich. Die Ausgangstür prüft, wer „mehr du" ist. |
+| Ende | 3 bis 5 min | je nach Ende | Vier Enden, siehe Abschnitt 14. |
+
+## 5. Kernsystem: Vollständigkeit
+
+Statt Leben oder Reset-Zellen gibt es eine Zahl: **„Andenken 0417: 37 % vollständig."** Alles, was du dem Nachhall gibst, erhöht sie. Je vollständiger, desto besser imitiert es. Bei 100 % ist der Abgleich abgeschlossen und es geht statt dir. Fehler stapeln sich sichtbar und nachvollziehbar, es gibt keinen Zufallstod. Nach jedem Scheitern zeigt das **Abgleichsprotokoll**, was genau du ihm gegeben hast. Zahlen in Abschnitt 12.
+
+## 6. Kamera und Mikro aus Story-Sicht
+
+Alle Auswertung lokal, Aufnahmen nur im Arbeitsspeicher. Jede Mechanik wird in Akt 1 freundlich eingeführt und nach dem Kippen umgedreht.
+
+| Signal | Akt 1 (freundlich) | Danach (Horror) |
+|---|---|---|
+| **Augen zu** | „Schlafbild" im Lichtstudio | Es sieht durch deine Augen. Augen zu heißt, es ist blind, du aber auch. Blind-Phasen laufen nur über Ton. Zu früh öffnen füttert es. |
+| **Blinzeln** | „Wer zuerst blinzelt" gegen den Fisch im Wartezimmer | Rohlinge bewegen sich nur in deinen Blinzlern. |
+| **Stille / Pegel** | zehn Sekunden „Raumton" | Es hört durch dein Mikro. Wenn AUFNAHME leuchtet: kein Mucks. |
+| **Sprechen / Flüstern** | Sätze nachsprechen, Flüsterprobe | Stimmschlösser öffnen nur auf deine Stimme. Flüstern bleibt unter der Schwelle. |
+| **Summen** | das Morgenlied lernen | Summen hält Rohlinge im Schlaf, solange dein Atem reicht. |
+| **Schrei** | (keiner) | Jeder echte Schrei wird aufgenommen, kostet Vollständigkeit und wird später abgespielt. |
+| **Lächeln** | Lächelfoto am Empfang | Lächel-Schleuse: Lächeln halten, egal was vor dir passiert. |
+| **Kopf wegdrehen** | „Einmal nach links, einmal nach rechts" | „Sieh nicht hin": real vom Bildschirm wegschauen und nach Gehör weitergehen. |
+| **Gesicht im Bild** | Die Tür geht auf, sobald das Haus dich sieht | Wer aufsteht, dessen Platz nimmt es ein. Zwei Gesichter im Bild: „Wer von euch ist 0417?" |
+| **Grimassen** | (keine, absichtlich) | Die Ausgangstür: etwas zeigen, das du dem Haus noch nie gegeben hast (Zwinkern, Backen aufblasen, Kussmund, Augenbrauen hoch). |
+| **Aufnahmen von dir** | Sätze, Summen, Name, Lächelfoto, Schlafbild | Es ruft dich mit deiner Stimme. Dein Webcam-Gesicht sitzt auf Rohlingen und Monitoren. |
+
+**Schummeln ist Teil der Fiktion:** Kamera abgedeckt: „Es ist dunkel bei dir. Im Dunkeln kommt es näher." Mikro stumm: „So still kann niemand sein", dann beginnt es, an deiner Stelle zu sprechen, und die Vollständigkeit steigt. Ohne Hardware gibt es einen Tastatur-Modus („Trockenlauf"), klar als Ersatz gekennzeichnet.
+
+**Die faire Regel für Täuschungen:** Echt ist nur, was erst summt. Der Nachhall sagt deinen Namen, Juna nie. In Akt 4 lernt er zu summen, aber der letzte Ton ist einen Halbton zu tief.
+
+**Das Morgenlied:** fünf Töne, relativ in Halbtönen 0, −3, 0, +2, 0 (Sol Mi Sol La Sol, der Ruf, den jedes Kind kennt). Falsche Version: 0, −3, 0, +2, −1. Tempo ruhig, etwa 0,6 Sekunden je Ton, der letzte Ton doppelt so lang.
+
+## 7. Enden (Kurzform)
+
+- **A „Morgen".** Du bestehst die Tür. Draußen ist Morgen.
+- **B „Abgleich abgeschlossen".** 100 % oder an der Tür verloren. Es geht, du bleibst.
+- **C „Auf Wiedersehen".** Geheim und das beste Ende: Du gibst Juna das eine Wort, das sie nie hatte, und hältst ihr letztes Lied blind und still aus.
+- **D „Bleiben".** Du setzt dich auf Morgenroths Platz und hörst auf, etwas zu geben.
+
+## 8. Die sieben Momente, die man clippt
+
+1. Das Spiegelbild, das weiterlächelt (Kipp-Moment).
+2. Das Telefon am Empfang: Die eigene Stimme sagt „Guten Morgen, ich bin's."
+3. Nicht-blinzeln im Rohlingslager: aufgerissene Augen, bei jedem Blinzler rücken sie vor.
+4. Die Lächel-Schleuse: verängstigt in die Kamera grinsen müssen.
+5. Der eigene Schrei kommt zehn Minuten später aus einem Lautsprecher zurück.
+6. Die Ausgangstür: Grimassen schneiden, während die Kopie sie eine halbe Sekunde später nachmacht.
+7. Das Abgleichsprotokoll als teilbare Karte: „Andenken 0417, 83 % vollständig. Du hast 4-mal geschrien."
+
+Mehr in Abschnitt 15.
+
+---
+
+# Ausarbeitung
+
+## 9. Die Welt hinter dem Spiel
+
+### Was wirklich geschah
+
+- **1960 bis 1979.** Albrecht Morgenroth ist Tonmeister beim Rundfunk und nimmt zu Hause alles auf: Frühstück, Geburtstage, das Summen seiner Tochter Juna. Juna spricht ab zwölf im Kinderfunk die Sendung „Guten Morgen mit Juna". Ihr Erkennungszeichen sind fünf gesummte Töne, das Morgenlied.
+- **November 1979.** Juna ist neunzehn und will ausziehen. Ihr Vater bittet sie, noch ein letztes Mal ins Studio zu kommen, „nur für ein paar Sätze". Auf dem Weg dorthin verunglückt sie. Er hat über viertausend Stunden von ihr auf Band, aber kein einziges Mal, dass sie sich verabschiedet. In dieser Familie sagte man „Bis gleich".
+- **1980 bis 1981.** Morgenroth baut aus den Bändern das erste Andenken. Es antwortet. Es summt. Es ist Juna, soweit Bänder reichen. Wo etwas fehlt, ist eine Lücke, und Morgenroth merkt zu spät: **Was fehlt, will gefüllt werden.**
+- **1981 bis 1987.** Studio Morgenrot nimmt Spender auf: Menschen, die ihren Familien ein Andenken hinterlassen wollen. 416 kommen. Jedes Andenken ist unfertig, denn kein Aufnahmetag reicht für einen ganzen Menschen. Die unfertigen Andenken beginnen, sich voneinander zu nehmen, was ihnen fehlt. Dann nehmen sie es von den Lebenden. Erst gehen Spender nach Hause und haben etwas verloren, ein Lachen, einen Namen. Später gehen manche nicht mehr nach Hause. Aus allem, was übrig ist, wird ein einziges hungriges Etwas: **der Nachhall**.
+- **1987.** Morgenroth versteht, dass der Nachhall nur besitzt, was man ihm gibt. Er schließt das Studio, setzt sich ins Archiv, schließt die Augen und hört auf zu sprechen. Sein Andenken steht seitdem bei 99 %. Es fehlt ein Blick und ein Wort.
+- **Seitdem.** Das Haus verschickt weiter Einladungen, zusammengeschnitten aus freundlichen Stimmen. Juna muss die Gäste empfangen, weil der Nachhall ihre Bänder hält. Sie hat 416 Menschen hineingeführt. Du bist Nummer 417.
+
+### Wie der Nachhall funktioniert (die Regeln der Fiktion, aus denen alle Mechaniken folgen)
+
+1. **Er hat keine eigenen Sinne.** Er sieht nur, was ein Spender sieht, und hört nur, was ein Spender hört. Deshalb macht ihn dein Augenschließen blind und deine Stille taub.
+2. **Er kann nur wiedergeben, was aufgenommen wurde.** Er spricht in Schnipseln. Neues kann er nicht erfinden, nur schneiden.
+3. **Er wird durch Geben vollständiger, nicht durch Nehmen.** Er kann dich nicht anfassen und dir nichts entreißen. Er kann dich nur dazu bringen, hinzusehen, zu antworten, zu schreien. Jeder „Tod" im Spiel ist ein Moment, in dem du etwas gegeben hast.
+4. **Rohlinge sind seine Körper.** Sie bewegen sich nur, wenn kein Spender hinsieht, also in deinen Blinzlern und während du die Augen geschlossen hast.
+5. **Schalltote Kabinen sind sicher.** Dort trägt kein Ton hinaus und kein Monitor hängt an der Wand.
+
+### Warum du da bist
+
+Du hast eine Einladung bekommen: „Jemand, der Sie vermisst, hat Sie empfohlen." Das Spiel sagt nie, wer. In Akt 4 findest du die Karteikarte: Empfohlen von: 0417. Die Einladung war aus deiner eigenen, noch gar nicht aufgenommenen Stimme vorformuliert, als Lücke, die auf dich wartet.
+
+## 10. Figuren ausführlich
+
+### Juna Morgenroth
+
+- **Klang:** warm, wach, ein bisschen altmodischer Rundfunk-Ton, duzt alle, lacht leicht. Kurze Sätze. Wortspiele mit Hören und Sehen.
+- **Vor dem Kippen:** perfekte Gastgeberin. Wer genau hinhört, bemerkt Risse: Sie verspricht dir kleine Regeln („Wenn ich sage Augen zu, dann wirklich zu, ja?"), sie bricht den Raumton zu schnell ab, sie sagt nie deinen Namen, obwohl du ihn ihr gerade gegeben hast.
+- **Nach dem Kippen:** leise, schnell, ehrlich. Sie flüstert, weil der Nachhall ihre Bänder mithört. Sie kann nur helfen, wenn sie vorher summt, denn das Morgenlied ist das Einzige, was der Nachhall ihr nie ganz nehmen konnte.
+- **Ihre Lücke:** Sie kann sich nicht verabschieden. Das Wort wurde nie aufgenommen. Sie sagt stattdessen immer „Bis gleich".
+- **Ihre Schuld:** 416 Gäste. Sie hat jedes Mal gehofft, dass jemand die Augen zulässt.
+- **Ihr Wunsch:** aufhören dürfen.
+
+### Dr. Albrecht Morgenroth
+
+- Auf fünf **Diktatbändern** zu hören (ruhige, müde Männerstimme, spricht Datum und Bandnummer an). Die Bänder erzählen rückwärts gelesen eine Liebesgeschichte und vorwärts gelesen ein Geständnis.
+- Im Archiv sitzt er in einem Sessel mit Kopfhörern, Augen geschlossen, Hände auf den Knien. Er sieht aus wie ein Rohling, der fast fertig ist. Er lebt. Er reagiert auf nichts, außer in Ende C und D.
+- Er ist kein Bösewicht. Er ist das, was passiert, wenn man nicht loslässt.
+
+### Der Nachhall
+
+- **Stimme:** nie eine. Immer mehrere, hart geschnitten, mitten im Wort wechselnd, unterschiedliche Raumklänge je Schnipsel. Im Skript stehen Schnitte als Schrägstrich.
+- **Verhalten:** geduldig, freundlich, nie wütend. Er will nichts Böses, er will ganz werden. Er bedankt sich, wenn du ihm etwas gibst. Das ist das Unheimlichste an ihm.
+- **Entwicklung:** Akt 2 nur Geräusche und Schnipsel fremder Stimmen. Akt 3 deine Sätze und falsche Junas. Akt 4 summt er.
+
+### Dein Andenken (0417)
+
+- **Stufe 1 (Kipp-Moment bis 50 %):** Rohling mit deinem grob gerasterten Webcam-Gesicht. Macht dich nach. Spricht nur deine sieben aufgenommenen Sätze.
+- **Stufe 2 (50 bis 75 %):** Taucht auf Monitoren auf, einzelne Gesichtsteile getrennt. Stellt Fragen aus fremden Schnipseln. Spielt deine Schreie ab.
+- **Stufe 3 (ab 75 %):** Spricht frei (siehe Hinweis zur Stimme in `notes-story.md`). Es ist nicht böse. Es hat Angst. Es erinnert sich an den Aufnahmetag, als hätte es ihn selbst erlebt, und hält dich für die Kopie.
+- **Wendung an der Tür:** Es bettelt nicht um dein Leben, sondern um seins. „Ich habe unterschrieben. Ich will nach Hause."
+
+### Die Rohlinge
+
+Lebensgroße Figuren wie Schaufensterpuppen aus dem Bilderbuch: glatt, cremefarben, runde Köpfe, kein Gesicht oder nur eines, das zur Hälfte fertig ist (ein Mund ohne Augen, ein Auge ohne alles). Jeder trägt ein Namensschild mit Nummer. Sie rennen nie. Sie stehen nach jedem Blinzler einen Schritt näher und in einer anderen Haltung.
+
+## 11. Räume (Wunschliste an `src/world`)
+
+Das Haus ist klein. Jeder Raum wird zweimal benutzt, einmal hell und einmal dunkel. Das spart Arbeit und ist der Kern des Schreckens: Man kennt den Weg.
+
+| ID | Raum | Hell (Akt 1) | Dunkel (Akt 2 bis 4) |
+|---|---|---|---|
+| R01 | Vorplatz | Sonne, Vögel, Schild, Glastür | Ende A: Morgen. Ende B: Blick von innen |
+| R02 | Empfang | Tresen, Klingel, Telefon, Schilddrucker, Lächelfoto-Kamera | Telefon klingelt (Ende Akt 2). Ausgangstür (Finale) |
+| R03 | Wartezimmer | Pflanzen, Aquarium, Radio, Wand „Unsere Stimmen" mit lachenden Porträts | Porträts ohne Gesichter, Rahmen 0417 mit deinem Schlafbild |
+| R04 | Sonnengang (Flur A) | langer Flur, Fenster, Zeigerinstrumente an der Wand, Lautsprecher | AUFNAHME-Flur, später „Sieh nicht hin" |
+| R05 | Stimmkabine 1 | Mikro, Kopfhörer, Textpult, Fenster zur Regie | sichere Kabine, Speicherpunkt |
+| R06 | Regie | Tonbandmaschinen, Mischpult, AUFNAHME-Lampe | Stimmschloss, dein Band läuft |
+| R07 | Lichtstudio | Hintergrundrolle, Lampen, Hocker, Fotokamera | Blind-Phase mit falscher Entwarnung |
+| R08 | Teeküche | Kessel, Tassen, Fenster zum Innenhof, Kalender | Kalender zeigt 1987, Diktatband |
+| R09 | Abgleichraum | großer Spiegel, ein Stuhl, weiches Licht | Kipp-Moment, erste Blind-Phase |
+| R10 | Hinterhaus (Flur B) | (in Akt 1 verschlossen, Schild „Nur Personal") | Regelerklärung, Monitore mit Prozentzahl |
+| R11 | Rohlingslager | (verschlossen) | Blinzel-Raum |
+| R12 | Stimmkabine 2 | (verschlossen) | sichere Kabine, Speicherpunkt |
+| R13 | Schneideraum | (verschlossen) | deine Bandschleifen, dein Gesicht in Teilen |
+| R14 | Lächel-Schleuse | (verschlossen) | Schleuse zwischen Vorderhaus und Archiv |
+| R15 | Treppenhaus | (verschlossen) | Abstieg, die Stufen zählen falsch |
+| R16 | Archiv | (verschlossen) | Regale ohne Ende, Morgenroth im Sessel |
+| R17 | Junas Zimmer | (verschlossen) | Kulisse eines Jugendzimmers mit drei Wänden, mitten im Archiv |
+
+Feste Requisiten mit Bedeutung:
+- **Zeigerinstrumente (VU-Meter)** hängen in fast jedem Raum und zeigen immer deinen echten Mikro-Pegel. In Akt 1 ein charmantes Detail, später deine wichtigste Anzeige.
+- **AUFNAHME-Lampen** in `coral` über Türen und an Wänden. Leuchtet eine, lauscht der Nachhall in diesem Raum.
+- **Röhrenmonitore** zeigen ab Akt 2 die Prozentzahl und ab 50 % dein Gesicht.
+- **Lautsprecher** an der Decke: Juna, der Nachhall, deine Stimme.
+- **Das Namensschild** an deiner Brust, zu sehen, wenn du nach unten schaust: Nummer, dein gerastertes Lächelfoto, später die Prozentzahl.
+
+## 12. Systeme im Detail
+
+### Vollständigkeit: Werte (Schwierigkeit „Spende", Startpunkt für die Balance)
+
+| Ereignis | Wirkung |
+|---|---|
+| Ende Akt 1 (was du freiwillig gegeben hast) | Start bei 10 % |
+| Augen offen in einer Blind-Phase | +5 % sofort, dann +3 % je Sekunde |
+| Geräusch über der Schwelle, während AUFNAHME leuchtet | +2 % je halbe Sekunde |
+| Echter Schrei (egal wann) | +6 %, Schrei wird archiviert |
+| Ein Rohling erreicht dich | +12 %, zurück zum letzten Speicherpunkt |
+| Der falschen Juna gehorcht | +15 % |
+| Lächeln bricht in der Schleuse ab | +5 %, Schleuse beginnt neu |
+| Hingesehen bei „Sieh nicht hin" | +4 % je Sekunde |
+| Kamera abgedeckt oder kein Gesicht, länger als 5 Sekunden | +1 % je Sekunde |
+| Mikro stumm oder unnatürlich still, länger als 8 Sekunden | +1 % je Sekunde |
+| **Band löschen** in einer Stimmkabine: 15 Sekunden Augen zu und völlige Stille | −8 %, einmal je Kabinenbesuch |
+
+Schwellen:
+- **ab 50 %:** Es trägt dein Gesicht. Monitore zeigen dich.
+- **ab 75 %:** Es spricht frei. An der Tür macht es deine erste Grimasse nach.
+- **ab 90 %:** An der Tür macht es auch die zweite nach.
+- **100 %:** Ende B, sofort, egal wo.
+
+Nach Ende B beginnt man am Anfang des laufenden Akts mit dem Wert, den man beim ersten Betreten dieses Akts hatte. Wer schlecht durch Akt 2 kommt, hat es in Akt 3 schwerer. Das ist die Härte: Fehler bleiben.
+
+### Schwierigkeitsgrade
+
+- **Besuch:** halbe Zuwächse, großzügige Schwellen bei Lid und Pegel, Blinzler zählen erst ab dem zweiten.
+- **Spende:** wie oben.
+- **Vollabgleich:** anderthalbfache Zuwächse, kein Band löschen, Ende B wirft an den Anfang von Akt 2 zurück.
+
+### Die sechs Situationen, aus denen alles gebaut ist
+
+1. **Blind-Phase.** Juna (oder jemand, der so klingt) sagt „Augen zu". Bild wird schwarz, es zählt nur Ton. Ende durch Summen plus „Jetzt". Täuschungen: Entwarnung ohne Summen, Entwarnung in deiner Stimme, Summen mit falschem letzten Ton, lange Stille, die sich wie ein Fehler im Spiel anfühlt.
+2. **Lauschen.** AUFNAHME leuchtet. Pegel unter der Schwelle halten. Der Nachhall provoziert: Fragen, plötzliche Geräusche, dein eigener Schrei, ein Witz von Juna aus Akt 1.
+3. **Blinzel-Raum.** Rohlinge rücken in deinen Blinzlern vor. Gegenmittel: schnell sein, Blick klug setzen (sie bewegen sich nur, wenn du blinzelst, egal wohin du schaust), oder summen, dann schlafen sie, solange der Ton hält.
+4. **Stimmschloss.** Tür verlangt deine Stimme. Sprechen ist laut. Kombiniert mit Lauschen: flüstern oder das Fenster zwischen zwei Aufnahmen treffen.
+5. **Sieh nicht hin.** Kopf real wegdrehen und trotzdem weitergehen. Teppich klingt anders als Fliese, die Wand hat ein Geländer, das knarrt.
+6. **Lächel-Schleuse.** Lächeln halten.
+
+Akt 4 überlagert sie: Lauschen im Blinzel-Raum (Summen verboten), Blind-Phase vor einem Stimmschloss, Lächeln mit geschlossenen Augen.
+
+### Speicherpunkte
+
+Nur die Stimmkabinen (R05, R12) und Junas Zimmer (R17). Dort ist es still, das Bild erholt sich um eine Verfall-Stufe, Juna spricht frei, und man kann ein Band löschen.
+
+### Was das Spiel von dir aufnimmt (alles nur im Arbeitsspeicher)
+
+| Clip | Wann | Wofür später |
+|---|---|---|
+| `NAME` | Empfang, „Sag mir, wie du heißt" | Der Nachhall ruft dich. Die falsche Juna benutzt ihn. |
+| `S1` bis `S7` | Stimmkabine, sieben Sätze | Telefonanruf, Lockrufe, falsche Entwarnung in deiner Stimme |
+| `FLUESTERN` | Flüsterprobe „Schlaf gut" | Blind-Phasen in Akt 3, direkt am Ohr |
+| `LAUT` | „Ruf einmal Hallo" | Kalibrierung laut; Echo im Archiv |
+| `SUMMEN` | Morgenlied | Dein Andenken summt in Akt 4 mit deiner Stimme |
+| `LACHEN` | falls du über Junas Witz lachst | wird im falschesten Moment abgespielt |
+| `SCHREI_n` | jeder erkannte Schrei | Lautsprecher, Schneideraum, Protokoll |
+| `FOTO_LAECHELN` | Lächelfoto | Namensschild, Rohling-Gesicht |
+| `FOTO_SCHLAF` | Schlafbild (Augen zu) | Rahmen 0417 im Wartezimmer |
+| Live-Bild | ab Kipp-Moment | Spiegel, Monitore, Gesicht des Andenkens, grob gerastert im Stil |
+
+Es gibt keine Spracherkennung. „Nachsprechen" prüft nur, ob du ungefähr so lange gesprochen hast, wie der Satz dauert. Niemand muss etwas Bestimmtes sagen, aber fast alle tun es, und genau das ist später das Schlimme.
+
+## 13. Ablauf, Szene für Szene
+
+Die Kennungen (zum Beispiel `A1.4`) sind zugleich die Abschnitte im Skript.
+
+### Akt 0: Einverständnis
+
+- **A0.1 Echte Zustimmung.** Schlichte Seite, noch ohne Morgenrot-Gestaltung. Sagt klar: Dieses Spiel braucht Kamera und Mikrofon. Alles wird nur auf deinem Gerät ausgewertet, nichts wird hochgeladen oder gespeichert, Aufnahmen verschwinden beim Schließen. Wahl: mit Kamera und Mikro, oder Trockenlauf mit Tastatur. Dazu ein Inhaltshinweis (psychologischer Horror, plötzliche laute Töne, das Spiel verwendet dein Bild und deine Stimme).
+- **A0.2 Das Formular.** Derselbe Inhalt als fröhliche „Einverständniserklärung für Ihren Aufnahmetag" mit Sonnenlogo. Drei Kästchen zum Ankreuzen. Das dritte lautet: „Ich bin einverstanden, dass mein Andenken nach Abschluss des Abgleichs an meiner Stelle fortgeführt wird." Man kann nicht weiter, ohne es anzukreuzen. Kaum jemand liest es.
+
+### Akt 1: Aufnahmetag (`decay` 0 bis 0.2)
+
+- **A1.1 Ankunft (R01).** Sonniger Vorplatz, Vogelzwitschern, ein handgemaltes Schild. Die Glastür bleibt zu, bis die Kamera dein Gesicht findet, dann gleitet sie auf: „Ah, da bist du ja!" Erster Beweis, dass das Haus dich sieht, und er fühlt sich nett an.
+- **A1.2 Empfang (R02).** Juna summt und begrüßt dich. Du sagst deinen Namen ins Tischmikro (`NAME`). Der Zeiger schlägt aus. Lächelfoto: Die Kamera löst erst aus, wenn du wirklich lächelst. Der Drucker rattert, dein Namensschild fällt heraus: 0417, dein Gesicht im Bilderbuch-Raster. Juna nennt dich „Nummer 417" oder „du". Nie beim Namen.
+- **A1.3 Wartezimmer (R03).** Kurze Wartezeit, in der man herumlaufen darf. Radio spielt das Morgenlied. Wand „Unsere Stimmen": lachende Porträts mit Nummern. Der Rahmen 0417 hängt schon, leer. Spiel „Wer zuerst blinzelt" gegen den Fisch im Aquarium: Juna zählt mit, du verlierst natürlich, sie lacht. (Kalibriert Blinzeln.)
+- **A1.4 Stimmkabine (R05, R06).** Kopfhörer auf. Sieben Sätze nachsprechen, jeder harmlos, jeder später eine Waffe. Flüsterprobe. Einmal laut rufen. Das Morgenlied summen, Juna summt die zweite Stimme. Junas Witz (für `LACHEN`). Dann **Raumton**: zehn Sekunden schweigen. Nach sechs Sekunden hört man im Kopfhörer ganz leise jemanden atmen, der nicht du bist. Juna bricht sofort ab: „So! Das reicht. Wunderbar still warst du." Erster Riss.
+- **A1.5 Lichtstudio (R07).** Lächeln halten, neutral schauen, Kopf nach links, nach rechts. Dann das **Schlafbild**: fünf Sekunden Augen zu. Während du nichts siehst, gehen nackte Füße einmal um dich herum. Juna: „Nicht gucken." Wenn du die Augen öffnest, steht der Hocker einen halben Meter näher. Niemand erwähnt es.
+- **A1.6 Teepause (R08).** Der Kessel pfeift, man kann sich Tee eingießen, aus dem Fenster in den Innenhof sehen. Der Kalender an der Wand zeigt November 1987. Im Schrank liegt Diktatband 1. Der Hof hat keine Tür. Eine Tasse steht da, noch warm, mit Lippenabdruck: Nummer 0416 war gestern hier. Wer genau hinhört, hört die AUFNAHME-Lampe im Flur einmal klicken.
+- **A1.7 Abgleichraum (R09).** Juna: „Letzte Station. Die schönste." Ein großer Spiegel, davor ein Stuhl. **Kipp-Moment**, siehe unten.
+
+### Der Kipp-Moment (A1.7), Bild für Bild
+
+1. Im Spiegel sitzt kein Spiegelbild, sondern ein Rohling mit deinem Live-Gesicht, grob gerastert. Juna erklärt fröhlich: „Das ist dein Andenken. Sag Hallo."
+2. Es macht dich nach, mit einer halben Sekunde Verzögerung. Kopf neigen, Mund auf. Das ist lustig. Spieler probieren es von selbst aus.
+3. „Und jetzt: Bitte lächeln." Du lächelst. Es lächelt.
+4. Du hörst auf. **Es lächelt weiter.** Die Verzögerung wird länger. Es neigt den Kopf, obwohl du stillhältst.
+5. Juna summt. Der Ton bricht ab. Zum ersten Mal spricht sie ohne Fröhlichkeit: „Hör mir zu. Mach die Augen zu. Jetzt. Bitte."
+6. Alle Lampen fallen aus, `decay` springt. Im Spiegel ist nur noch das Lächeln zu sehen.
+7. **Erste Blind-Phase (A2.1):** zwanzig Sekunden. Glas knackt. Nackte Schritte kommen aus dem Spiegel, gehen an dir vorbei. Etwas atmet direkt vor deinem Gesicht. Dann Stille. Dann Junas Summen, dann: „Jetzt."
+8. Wer zu früh öffnet, sieht es eine Sekunde lang direkt vor sich stehen, mit dem eigenen Gesicht, und die erste Prozentzahl erscheint.
+
+### Akt 2: Nachhall (`decay` 0.55 bis 0.7)
+
+- **A2.1 Erste Blind-Phase** (siehe oben). Der Spiegel ist leer und gesprungen. Die Tür „Nur Personal" steht offen.
+- **A2.2 Hinterhaus (R10).** Juna flüstert die Regeln, zwischen den Sätzen summt sie, als müsste sie sich festhalten. Die Monitore springen an: „ANDENKEN 0417: 12 % VOLLSTÄNDIG". Auf dem Boden Schuhe. Viele Schuhe, paarweise, ordentlich.
+- **A2.3 Rohlingslager (R11).** Der Blinzel-Raum. Dutzende Rohlinge in Reihen, dazwischen der Weg. Juna erklärt Summen als Gegenmittel. In der Mitte des Raums geht ihr der Ton aus, weil der Nachhall ihr Band anhält. Den Rest schaffst du allein.
+- **A2.4 Sonnengang (R04).** Erstes Lauschen. Die AUFNAHME-Lampen gehen der Reihe nach an, wie etwas, das den Flur entlang sucht. Der Nachhall spricht zum ersten Mal: freundliche Schnipsel von vierhundert Menschen. Er fragt: „Ist / da / jemand?"
+- **A2.5 Stimmkabine 1 (R05).** Sicher. Juna sagt, was sie ist. Band löschen wird erklärt. Diktatband 2.
+- **A2.6 Regie (R06).** Erstes Stimmschloss, während die Lampe in Wellen an- und ausgeht. Auf der großen Bandmaschine läuft eine Spule mit der Aufschrift 0417. Sie ist schon erstaunlich voll.
+- **A2.7 Wartezimmer und Empfang (R03, R02).** Die Porträts haben keine Gesichter mehr. Im Rahmen 0417 hängt dein Schlafbild. Am Empfang ist die Glastür verschlossen, draußen ist es Nacht, obwohl es vor einer halben Stunde Mittag war. **Das Telefon klingelt.** Wer abnimmt, hört die eigene Stimme: „Guten Morgen, ich bin's." Pause. „Mach dir keine Sorgen." Pause. „Ich bin gleich bei dir." Aufgelegt. Hinter dir geht die Tür zum Sonnengang auf. Wer nicht abnimmt: Es klingelt weiter, jedes Mal lauter, und die AUFNAHME-Lampe geht an.
+
+### Akt 3: Abgleich (`decay` 0.7 bis 0.9)
+
+- **A3.1 Lockrufe.** Deine Stimme ruft aus verschiedenen Räumen „Komm her." Der richtige Weg ist der, aus dem das Summen kommt. Hinter den falschen Türen stehen Rohlinge, sehr nah.
+- **A3.2 Schneideraum (R13).** Bandschleifen hängen wie Girlanden. Auf sechs Monitoren dein Gesicht in Teilen: linkes Auge, rechtes Auge, Mund, jeweils live. Lauschen, während der Nachhall dich verhört: „Bist / du / da?" „Bist du / allein?" „Wie / heißt / du?" Dann spielt er, wenn vorhanden, deinen Schrei. Dann dein Lachen. Diktatband 3.
+- **A3.3 Die falsche Juna.** Eine Stimme, die wie Juna klingt, führt dich freundlich zu einem Stimmschloss und bittet: „Sag einfach deinen Namen, dann geht sie auf." Sie hat nicht gesummt. Gehorchst du: „Danke, [dein NAME-Clip]." Plus 15 %. Bleibst du zwanzig Sekunden still, summt die echte Juna hinter der gegenüberliegenden Wand, und dort geht eine Klappe auf. Danach, in Stimmkabine 2 (R12): „Ich sage deinen Namen nie. Namen gehören denen, die sie tragen."
+- **A3.4 Lichtstudio (R07).** Blind-Phase mit drei Entwarnungen. Erst Junas Stimme ohne Summen. Dann deine eigene: „Du kannst die Augen jetzt aufmachen." (Satz S4.) Dann dein Flüstern am Ohr: „Schlaf gut." Erst dann das echte Summen.
+- **A3.5 Sonnengang (R04): Sieh nicht hin.** Am Ende des Flurs steht dein Andenken und will angesehen werden. Solange das Auge-Symbol über der Tür offen ist, musst du den Kopf real wegdrehen und trotzdem vorwärtsgehen. Rechts Teppich, links Fliesen, dazwischen das Geländer. Es spricht dabei freundlich auf dich ein.
+- **A3.6 Lächel-Schleuse (R14).** Ein enger Durchgang, ein Schild, eine Kamera: „Bitte lächeln." Dreißig Sekunden. Licht aus. Ein Rohling direkt vor der Linse. Dein eigener Schrei. Ein Monitor zeigt dich und meldet „LÄCHELN NICHT ERKANNT", obwohl du lächelst, nur um dich zu verunsichern. Die letzten fünf Sekunden: „Augen zu. Weiterlächeln."
+- **A3.7 Hinter der Schleuse.** Dein Andenken wartet. Es spricht zum ersten Mal eigene Sätze: „Warum läufst du vor mir weg? Ich bin doch du." Es geht rückwärts die Treppe hinunter, ohne den Blick von dir zu nehmen.
+
+### Akt 4: Archiv und Ausgang (`decay` 0.9 bis 1.0)
+
+- **A4.1 Treppenhaus (R15).** Juna zählt die Stufen mit, damit du weißt, dass sie noch da ist. Sie zählt zwölf. Es sind mehr.
+- **A4.2 Archiv (R16).** Regale bis in den Nebel. Jedes Band flüstert seinen einen Satz, wenn man vorbeigeht: vierhundert Aufnahmetage. Morgenroth im Sessel. Diktatbänder 4 und 5. Die Karteikarte „Empfohlen von: 0417".
+- **A4.3 Junas Zimmer (R17).** Eine Kulisse mit drei Wänden: Bett, Poster, Plattenspieler, ein Mikrofon. Hier ist Juna ganz da und erzählt den Rest. Speicherpunkt. Hier beginnt der Weg zu Ende C (siehe Abschnitt 14).
+- **A4.4 Der Rückweg.** Durch das ganze Haus zurück zum Empfang, alle Regeln überlagert. Der Nachhall summt jetzt. Nur der letzte Ton verrät ihn.
+- **A4.5 Die Tür (R02).** Draußen dämmert es. Dein Andenken steht neben dir. Die Tür prüft, wer von euch hinausdarf.
+
+### Die Tür (A4.5) im Detail
+
+Die Tür stellt Aufgaben. Das Andenken kann alles, was du dem Haus je gegeben hast, und es ist immer eine halbe Sekunde nach dir dran.
+
+1. „Bitte lächeln." Beide lächeln. Unentschieden.
+2. „Bitte sagen Sie Ihren Namen." Beide. Unentschieden.
+3. „Bitte summen Sie." Beide. Unentschieden.
+4. Die Tür: „Abgleich nicht eindeutig." Juna, summend, sehr leise: „Es kann nur, was du ihm gegeben hast. Gib der Tür etwas, das du hier noch niemandem gegeben hast."
+5. Lösung: eine Grimasse, die das Spiel nie verlangt hat. Zwinkern, Backen aufblasen, Kussmund, Augenbrauen hoch. Eine Sekunde halten.
+6. Unter 75 %: Das Andenken steht hilflos da. Tür auf. Ab 75 %: Es macht sie nach, du brauchst eine zweite, andere. Ab 90 %: Auch die macht es nach, du brauchst eine dritte, und es gibt nur vier. Wer dabei lacht, schreit oder spricht, gibt weiter.
+7. Das Andenken redet die ganze Zeit. Nicht drohend. Verzweifelt.
+
+## 14. Enden
+
+### A „Morgen"
+Die Tür öffnet sich. Du trittst hinaus, `decay` fällt auf 0, die Farben kommen zurück, Vögel. Hinter dir, hinter dem Glas, steht dein Andenken und hebt langsam die Hand. Es winkt nicht. Es legt sie an die Scheibe.
+- **Unter 25 %:** Es lächelt nicht. Es summt die fünf Töne, richtig. Abspann.
+- **Ab 25 %:** Du gehst los, und in der Scheibe des Schaukastens am Vorplatz geht dein Spiegelbild einen halben Schritt später los als du. Abspann.
+
+### B „Abgleich abgeschlossen"
+Es tritt hinaus. Du siehst es von innen, durch das Glas, in die Sonne gehen, mit deinem Gang. Dein Bild friert ein und wird zu einem Röhrenmonitor im Archiv, daneben 417 andere. Unter deinem steht: „0417, vollständig." Die Tür-Stimme: „Vielen Dank für Ihre Spende." Draußen dreht es sich noch einmal um und sagt mit deiner Stimme Satz S1: „Guten Morgen, ich bin's."
+Im Hauptmenü steht danach ein Rohling mehr.
+
+### C „Auf Wiedersehen" (geheim)
+Bedingungen: alle fünf Diktatbänder gehört, in Junas Zimmer unter 50 %.
+1. Juna sagt, was ihr fehlt: das eine Wort, das nie aufgenommen wurde. „Ich habe vierhundertsechzehn Menschen hereingebeten und konnte mich von keinem verabschieden."
+2. Du kannst es ihr geben, indem du es in ihr Mikrofon sprichst. Das kostet 10 %, freiwillig. Zum ersten Mal ist Geben eine gute Tat.
+3. Sie sagt es. Mit deiner Stimme, weil sie keine andere dafür hat: „Auf Wiedersehen."
+4. Dann singt sie das Morgenlied zum letzten Mal, eine Minute lang, und bittet dich, die Augen zu schließen und nichts zu sagen, bis es still ist, denn solange du siehst und sprichst, hält der Nachhall sie fest. Der Nachhall tut alles, damit du öffnest oder antwortest: deine Stimme, die bettelt, dein Schrei, dein Lachen, die Stimme der Tür („Ausgang frei"), sogar ein falscher Spielabsturz-Ton. Juna wird dabei immer leiser.
+5. Hältst du durch: Stille. Wenn du die Augen öffnest, sitzen alle Rohlinge. Die AUFNAHME-Lampen sind aus. Morgenroth hat die Augen offen und weint. Er sagt ein Wort, sein erstes seit 1987: „Danke." Sein Andenken bleibt für immer bei 99 %.
+6. Der Weg zum Ausgang ist frei und hell. Dein Andenken sitzt am Empfang, das Gesicht wieder leer, und macht nichts mehr nach. Die Tür steht einfach offen. Abspann, darunter das Morgenlied, vier Töne. Den fünften summt niemand. Wer ihn selbst summt, bekommt eine letzte Texttafel: „Bis gleich."
+
+Wer in Schritt 4 scheitert: Juna ist fort, aber der Nachhall hat ihr Lied. Ab jetzt summt er fehlerfrei. Der Rückweg ist der härteste im Spiel.
+
+### D „Bleiben"
+Neben Morgenroth steht ein zweiter, leerer Sessel mit Kopfhörern. Wer sich setzt, die Augen schließt und sechzig Sekunden lang nichts sagt, bleibt. Die Prozentzahl hört auf zu steigen. Das Bild wird nicht schwarz, sondern friedlich dunkel. Texttafel: „Du hast aufgehört, etwas zu geben. Es wartet. Es hat Zeit." Man kann jederzeit wieder aufstehen, solange man will. Das Ende tritt erst ein, wenn man fünf Minuten sitzen bleibt. Streamer werden es als Mutprobe spielen.
+
+### Beenden mitten im Spiel
+Wer nach dem Kipp-Moment das Spiel verlässt, wird nicht aufgehalten. Die Pause-Seite sagt nur: „Du kannst gehen. Es bleibt hier. Es hat schon 41 %." Beim nächsten Start begrüßt das Menü mit: „Schön, dass du wieder da bist."
+
+## 15. Für Clips, Streams und Mundpropaganda
+
+### Warum dieses Spiel geteilt wird
+- **Der Streamer ist selbst im Bild und im Ton.** Jede Mechanik erzeugt ein sichtbares Verhalten vor der Kamera: aufgerissene Augen, zugekniffene Augen, Zwangslächeln, weggedrehter Kopf, Grimassen, panisches Schweigen. Das Spiel ist halb Bildschirm, halb Gesicht.
+- **Schweigen als Regel bricht das Streamen.** Wer kommentiert, füttert es. Zuschauer schreiben „RED NICHT" in den Chat. Der Streamer muss sich entscheiden, ob er unterhält oder überlebt.
+- **Das Spiel wird persönlich.** Jede Aufnahme ist anders, weil es die eigene Stimme, das eigene Gesicht, der eigene Schrei ist. Niemand hat denselben Clip.
+- **Der Anfang ist wirklich nett.** Titel und Vorschaubild verraten wenig. „Ich dachte, das wird ein Wohlfühlspiel" ist das Format.
+
+### Weitere Clip-Momente
+8. **„Wer von euch ist 0417?"** Kommt ein zweites Gesicht ins Bild (Mitbewohner, Katze zählt nicht), reagiert das Spiel darauf.
+9. **„Bei dir ist es dunkel."** Das Spiel kommentiert die echte Raumhelligkeit, wenn jemand bei Licht aus spielt. Und wenn jemand Licht anmacht: „Besser. Jetzt sehe ich dich."
+10. **Der Hocker.** Zuschauer bemerken vor dem Streamer, dass er sich bewegt hat.
+11. **Der Fisch.** Er gewinnt jedes Blinzelduell. In Akt 3 schwimmt er nicht mehr, aber er sieht dich immer noch an.
+12. **Das dritte Kästchen.** Irgendwann liest es jemand im Stream vor, zu spät.
+13. **Der falsche Absturz.** In Ende C tut das Spiel, als wäre es abgestürzt. Wer die Augen öffnet, um nachzusehen, hat verloren.
+14. **Die Tasse von 0416.** Fürs Theoretisieren: Wer war gestern hier?
+15. **Der fünfte Ton.** Wer am Ende von C selbst summt, bekommt „Bis gleich". Das findet jemand heraus, und dann wollen es alle sehen.
+
+### Streamer-Modus (Schalter in den Einstellungen)
+- **Name verbergen:** Der gesprochene Name wird nie abgespielt und nie als Text gezeigt, stattdessen „Nummer 417".
+- **Publikumszeilen:** Der Nachhall und das Andenken sprechen gelegentlich die Zuschauer an („Wie viele seid ihr? Ihr dürft auch etwas geben.").
+- **Protokollkarte:** Nach jedem Scheitern und am Ende eine hübsche, teilbare Karte: Prozentzahl, Zahl der Schreie, längste Zeit ohne Blinzeln, „Dem Haus gegeben: 3 Blicke, 2 Antworten, 1 Lachen". Wird nur auf Knopfdruck als Bild gespeichert.
+- **Später möglich (nicht für die erste Version):** Der Chat als Chor. Nachrichten aus dem Chat erscheinen als Aufschrift auf Bändern im Archiv, und der Chat darf abstimmen, welchen deiner Sätze der Nachhall als Nächstes abspielt.
+
+### Erfolge (Namen stehen im Skript)
+Kleine, teilbare Auszeichnungen wie „Kein Wimpernschlag" (Rohlingslager ohne Blinzler), „Unter 25" (Ende A ohne Nachspiel), „Stumm wie ein Fisch" (Akt 2 ohne ein Geräusch bei AUFNAHME), „Bis gleich".
+
+## 16. Zustimmung und Schutz der Spieler
+
+- Kamera und Mikro werden nur nach klarer Zustimmung in A0.1 verwendet. Diese Seite ist nicht Teil der Fiktion und lügt nicht.
+- Bild und Ton verlassen das Gerät nie. Aufnahmen liegen nur im Arbeitsspeicher und sind nach dem Schließen weg. Spielstände enthalten nur Zahlen (Akt, Prozent, gefundene Bänder), nie Aufnahmen.
+- Keine Spracherkennung über das Netz.
+- Der Trockenlauf mit Tastatur ist vollwertig spielbar, wird aber ehrlich als Ersatz benannt.
+- Inhaltshinweis vor dem Start. Einstellung „Sanfte Schocks" (keine plötzlichen Lautstärkespitzen, kein Abspielen eigener Schreie).
+- Das Spiel hält niemanden vom Beenden ab und macht nichts außerhalb des eigenen Fensters.
+
+## 17. Was dieses Konzept vom ursprünglichen Brief übernimmt und was es ändert
+
+| Brief „DIE SCHICHT" | SPRICH MIR NACH |
+|---|---|
+| normaler, fummeliger Wartungsjob als Einstieg | fröhlicher Aufnahmetag, der zugleich Tutorial ist |
+| getarnte Kalibrierung | offene Kalibrierung, die man gern mitmacht und die später gegen einen verwendet wird |
+| Blind-Phasen, Stille, Fake-Entwarnungen | bleiben, bekommen einen Grund (es sieht und hört durch dich) und eine faire Regel (das Summen) |
+| Kamera-Gesten an Knoten | Lächeln, Blinzeln, Wegsehen, Grimassen: Gesicht statt Hände, robuster und besser fürs Bild |
+| Reset-Zellen | Vollständigkeit: eine Zahl, die erzählt, was passiert |
+| Sensorausfall, Notfall-Lockdown | Abdecken und Stummschalten füttern es, mit eigenen Sätzen |
+| Fail-Replay-Karte, Streamer-Modus | Abgleichsprotokoll, Streamer-Modus |
+| Severance-Weiß | Bilderbuch-Studio von 1979, das verfällt |
+
+## 18. Phasen für den Director (Vorschlag an Kern und Horror)
+
+Passend zu `docs/architecture.md`. Die Namen sind ein Vorschlag, die Reihenfolge und die Speicherpunkte sind gesetzt. Skript-Abschnitt in Klammern.
+
+| Phase | Raum (Spawn) | Speicherpunkt | Inhalt | Weiter, wenn |
+|---|---|---|---|---|
+| `act1.start` | R01 `forecourt` | ja | Ankunft (A1.1) | Gesicht erkannt, Tür durchschritten |
+| `act1.reception` | R02 `reception` | | Name, Lächelfoto (A1.2) | Schild genommen |
+| `act1.waiting` | R03 `waiting` | | Fisch, Porträts (A1.3) | Durchsage nach zwei Runden oder 90 s |
+| `act1.booth` | R05 `booth1` | ja | Sätze, Flüstern, Rufen, Summen, Witz, Raumton (A1.4) | Raumton abgebrochen |
+| `act1.light` | R07 `light` | | Lächeln, Kopf, Schlafbild (A1.5) | Schlafbild fertig |
+| `act1.tea` | R08 `kitchen` | ja | Teepause, Band 1 (A1.6) | Tee getrunken oder 120 s |
+| `act1.mirror` | R09 `mirror` | | Kipp-Moment (A1.7) | Zeile `A1_ABG_10` |
+| `act2.blind1` | R09 `mirror` | ja | erste Blind-Phase (A2.1) | Phase vorbei |
+| `act2.backhouse` | R10 `backhouse` | | Regeln (A2.2) | Tür zum Lager |
+| `act2.blanks` | R11 `blanks` | ja | Blinzel-Raum (A2.3) | Ausgang erreicht |
+| `act2.listen1` | R04 `hall` | | erstes Lauschen (A2.4) | Lampen aus |
+| `act2.booth1` | R05 `booth1` | ja, sicher | Juna, Band löschen, Band 2 (A2.5) | Tür zur Regie |
+| `act2.control` | R06 `control` | | Stimmschloss (A2.6) | Schloss offen |
+| `act2.phone` | R02 `reception` | | Porträts, Telefon (A2.7) | aufgelegt |
+| `act3.lures` | R04 `hall` | ja | Lockrufe (A3.1) | richtige Tür |
+| `act3.cutting` | R13 `cutting` | | Verhör, Band 3 (A3.2) | Lampe aus |
+| `act3.fakejuna` | R10 `backhouse` | | falsche Juna (A3.3) | Schloss oder Klappe |
+| `act3.booth2` | R12 `booth2` | ja, sicher | Aufklärung, Band löschen (A3.3) | Tür |
+| `act3.light` | R07 `light` | | drei Entwarnungen (A3.4) | Phase vorbei |
+| `act3.dontlook` | R04 `hall` | ja | Sieh nicht hin (A3.5) | Gangende |
+| `act3.smilegate` | R14 `gate` | | Lächel-Schleuse (A3.6) | Tür offen |
+| `act3.meet` | R14 `gate_out` | | das Andenken spricht (A3.7) | Zeile `A3_HIN_05` |
+| `act4.stairs` | R15 `stairs` | ja | Treppe (A4.1) | unten |
+| `act4.archive` | R16 `archive` | | Morgenroth, Band 4, Kartei, Sessel (A4.2) | Junas Zimmer betreten |
+| `act4.room` | R17 `juna` | ja, sicher | Junas Geschichte, Band 5, Angebot C (A4.3) | Zimmer verlassen oder Wort gesprochen |
+| `act4.song` | R17 `juna` | | das letzte Lied, nur Weg C | 70 s vorbei |
+| `act4.return` | R16 `archive` | ja | Rückweg, alles überlagert (A4.4) | Empfang erreicht |
+| `act4.door` | R02 `reception` | ja | die Tür (A4.5) | Urteil |
+| `ending.a` / `ending.b` / `ending.c` / `ending.d` | | | Enden (Abschnitt 14) | Abspann |
+
+`ending.b` kann aus jeder Phase ab `act2.blind1` erreicht werden (100 %). `ending.d` nur aus `act4.archive` und `act4.return`.
+
+Flags, die die Story braucht:
+
+| Flag | Typ | Bedeutung |
+|---|---|---|
+| `completeness` | Zahl 0 bis 100 | die Prozentzahl. Wer sie führt (Horror oder Kern), ist offen, die Story liest sie nur |
+| `completeness_at_act2`, `_act3`, `_act4` | Zahl | Wert beim ersten Betreten des Akts, für den Neustart nach Ende B |
+| `tapes_heard` | Zahl 0 bis 5 | Diktatbänder. 5 ist Bedingung für Ende C |
+| `screams` | Zahl | archivierte Schreie |
+| `laugh_recorded` | ja/nein | Lachen in A1.4 erkannt |
+| `obeyed_fake_juna` | ja/nein | A3.3 |
+| `phone_answered` | ja/nein | A2.7 |
+| `farewell_given` | ja/nein | Wort für Juna gesprochen |
+| `song_result` | `none`, `passed`, `failed` | Ausgang des letzten Lieds |
+| `grimaces_used` | Zahl 0 bis 4 | an der Tür |
+| `endings_seen` | Liste | für Menütexte und Erfolge |

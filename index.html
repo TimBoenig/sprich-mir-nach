@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="./favicon.svg" />
+    <title>Sprich mir nach</title>
+    <meta name="claude:search" content="Ein psychologisches Horrorspiel in der Ego-Perspektive: ein freundlicher Aufnahmetag im Studio Morgenrot, der kippt. Man läuft durch ein 70er-Jahre-Studio im Videokassetten-Look, spricht nach, lächelt und schließt die Augen. Im Browser mit Tastatur-Ersatz für Kamera und Mikrofon spielbar." />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #eee; font-family: system-ui, sans-serif; }
+      #game { position: fixed; inset: 0; }
+      #game canvas { display: block; width: 100%; height: 100%; }
+      #ui-root { position: fixed; inset: 0; pointer-events: none; }
+      #ui-root > * { pointer-events: auto; }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="ui-root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
