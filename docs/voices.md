@@ -14,3 +14,12 @@ Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
 - **Ton** (`src/audio/babble.ts`): Silben-Gemurmel je Sprecher, so lang wie die Zeile, räumlich an der Quelle.
   Keine Worte, nur Stimmfarbe: Juna hell, Durchsage flach mit Hall, Nachhall zerhackt und doppelt, Morgenroth tief mit Bandrauschen.
 - Farben: Juna gelb, Durchsage creme, Nachhall kaltblau, Morgenroth orange, Du mint. Rot bleibt allein der AUFNAHME-Lampe.
+
+## Echte Sprechstimmen (ElevenLabs, eleven_v4)
+
+- Alle Sprechzeilen DE und EN liegen als `public/voice/<de|en>/<id>.mp3` mit `public/voice/manifest.json` (Dauer `s`, Hash `h`). Zeilen mit `{platzhalter}` bleiben System-Stimme.
+- Stimmen (in ElevenLabs gespeichert, IDs in `tools/voice/voices.json`): SMN Juna (auch falsche Juna), Haus Durchsage, Nachhall, Morgenroth, Andenken, Film, Margit (Vorgänger), Radio.
+- Erzeugung: pro Sprache und Figur ein langer Text (≤ ~25 Zeilen) mit Spielanweisungen wie `[softly]`, Zeilen durch `[long pause]` getrennt; danach in Stücke geschnitten (Stille-Erkennung) und mit Tonband-Klang versehen (Hochpass, Tiefpass, leichtes Eiern, 12-Bit, Rauschen). Werkzeuge: `tools/voice/elevenlabs-batch/` (`plan.py`, `split.py`, `fetch.py`, `qa.py`, `mkfix.py`; Pfade dort sind die der Sandbox und müssen angepasst werden).
+- Klang pro Figur (Tiefpass Hz, Rauschen, Eiern) steht in `split.py` (`TAPE`). Änderbar, ohne neu zu erzeugen, wenn man die Rohdateien hat.
+- Nicht nach Gehör geprüft. Der Schnitt wurde nur über Sprechtempo je Zeile kontrolliert; auffällige Zeilen wurden einzeln neu erzeugt.
+- Zusätzlich legt `speech.ts` je Figur noch einen Filter (lo/hi) über die Aufnahmen. Falls es zu dumpf klingt: `PROFILES` für Clips lockern.
