@@ -26,6 +26,8 @@ export interface CameraSnapshot {
   headPitch: number;
   handRaised: boolean;
   smiling: boolean;
+  /** Bewegung vor der Kamera 0..1 (fehlt: 0). */
+  motion?: number;
   /** Erkannter Gesichtsausdruck/Geste für die Ausgangstür (z. B. 'wink', 'puff', 'kiss', 'brows_up'). */
   expression: string | null;
   brightness: number;
@@ -62,7 +64,7 @@ export interface SensorSnapshot {
  */
 export type GiveKind =
   | 'eyesOpen' | 'noise' | 'scream' | 'blink' | 'reached' | 'covered' | 'muted'
-  | 'smile' | 'fakeJuna' | 'looked' | 'voice' | 'copied' | 'left' | 'full';
+  | 'smile' | 'fakeJuna' | 'looked' | 'voice' | 'copied' | 'left' | 'moved' | 'full';
 
 /** UI-Schadensarten (src/ui/types.ts DamageKind). */
 export type UiDamage = 'flicker' | 'distort' | 'tapeTear' | 'completenessUp' | 'blackout' | 'taskCorrupt';
@@ -83,13 +85,14 @@ export type HorrorEvent =
   // Schock: kurz, hart, immer mit Ursache
   | { type: 'shock'; id: string; intensity: number; cause: GiveKind | 'scripted' }
   // Audio
-  | { type: 'sound'; cue: string; pan?: number; distance?: number; gain?: number }
+  /** `angle` in Grad um den Spieler: 0 vorn, 90 rechts, 180 hinten. Sonst zählt `pan` (-1 links, 1 rechts). */
+  | { type: 'sound'; cue: string; pan?: number; angle?: number; distance?: number; gain?: number }
   | { type: 'voice_echo'; clip: VoiceClipId; pan: number; distance: number; transform: EchoTransform }
   | { type: 'silence'; duration: number }
   /** Bitte ans Mikro: die nächsten `seconds` als Clip `clip` im Speicher halten (nie speichern/hochladen). */
   | { type: 'record_voice'; clip: VoiceClipId; seconds: number }
   // Welt
-  | { type: 'entity'; id: string; action: 'spawn' | 'step' | 'despawn' | 'lunge' | 'freeze' | 'sleep' | 'wake'; progress?: number }
+  | { type: 'entity'; id: string; action: 'spawn' | 'step' | 'despawn' | 'lunge' | 'freeze' | 'sleep' | 'wake'; progress?: number; angle?: number; distance?: number }
   | { type: 'lamp'; id: string; on: boolean }
   | { type: 'eye_sign'; open: boolean }
   | { type: 'door'; id: string; open: boolean }

@@ -6,6 +6,7 @@ import { horror } from '../horror';
 import { playTape } from './act1';
 import { safeRoom } from './act2';
 import { shelves } from '../extras/scenes';
+import { inventory } from '../extras/night';
 import { tr } from '../../i18n/lang';
 
 export const act4: PhaseDef[] = [
@@ -127,6 +128,7 @@ export const act4: PhaseDef[] = [
     s.check();
     await s.say('A4_RUE_03');
     await s.say('A4_RUE_04');
+    await inventory(s);
     await s.task(tr('Durchquere das Lager bis zum Ausgang'), () => h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true }),
       { kind: 'go', target: 'zone.blanks.exit', hint: tr('Diesmal hilft Summen nicht, und es hört zu. Nicht blinzeln, leise bleiben.') });
     s.check();

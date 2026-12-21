@@ -8,3 +8,4 @@ export { SmileLock, type SmileLockOptions } from './smileLock';
 export { EraseTape, type EraseTapeOptions } from './eraseTape';
 export { ExitDoor, type ExitDoorOptions } from './exitDoor';
 export { MirrorIntrusion, type MirrorOptions } from './mirror';
+export { Inventory, type InventoryOptions } from './inventory';

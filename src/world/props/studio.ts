@@ -76,7 +76,12 @@ registerProp('monitor', (b) => {
   b.api('setOn', ((on: boolean) => { screen.visible = on; }) as never);
   b.api('setTexture', ((tex: THREE.Texture | null) => {
     const mat = screen.material as THREE.MeshBasicMaterial;
-    if (tex) { screen.userData.ownMap ??= mat.map; mat.map = tex; } else if (screen.userData.ownMap) mat.map = screen.userData.ownMap;
+    // Das Röhrenbild des Stils (makeScreen) liest die Textur aus seiner Uniform, nicht aus `map`
+    const slot = (mat as unknown as THREE.ShaderMaterial).uniforms?.tMap as { value: THREE.Texture | null } | undefined;
+    screen.userData.ownMap ??= slot ? slot.value : mat.map;
+    const next: THREE.Texture | null = tex ?? screen.userData.ownMap ?? null;
+    if (slot) { slot.value = next; return; }
+    mat.map = next;
     mat.needsUpdate = true;
   }) as never);
   // E am Bildschirm: Vollbild-Ansicht. Hat die Story einen eigenen Prompt gesetzt, hat der Vorrang.

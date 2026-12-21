@@ -33,6 +33,7 @@ export const GIVE_TABLE: Record<GiveKind, { once?: number; perS?: number }> = {
   voice: { once: 2 },            // gesprochen, als es lauschte (zählt wie Geräusch)
   copied: { once: 4 },
   left: { perS: 1 },             // kein Gesicht im Bild, ab 5 s ("Wer aufsteht, dessen Platz nimmt es ein")           // Ausgangstür: es hat deine Grimasse nachgemacht
+  moved: { once: 3 },            // Inventur: vor der Kamera bewegt
   full: {},
 };
 export const ERASE_TAPE = 8;
