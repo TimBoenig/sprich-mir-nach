@@ -260,14 +260,21 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     core.standEye = s.eye;
     core.crouchEye = s.eye;
   };
-  const standUp = (): void => {
+  /** step: einen Schritt vor den Stuhl treten. false, wenn der Spieler schon woanders hingesetzt wurde (Speicherpunkt). */
+  const standUp = (step = true): void => {
     if (!seated) return;
     const s = seated;
     seated = null;
     core.standEye = s.stand;
     core.crouchEye = s.crouch;
+    if (!step) return;
     const p = core.position;
-    const x = p.x - Math.sin(s.yaw) * 0.65, z = p.z - Math.cos(s.yaw) * 0.65;
+    // Nach vorn aufstehen. Steht dort etwas (Schneidetisch), zur Seite oder nach hinten, sonst klemmt der Spieler fest.
+    const r = core.radius + 0.02, y = world.floorHeight(p.x, p.z);
+    const spot = (deg: number) => ({ x: p.x - Math.sin(s.yaw + rad(deg)) * 0.65, z: p.z - Math.cos(s.yaw + rad(deg)) * 0.65 });
+    const free = (q: { x: number; z: number }): boolean => !world.colliders().some((b) => b.enabled !== false && b.minY < y + core.height && b.maxY > y + 0.3
+      && Math.hypot(q.x - clamp(q.x, b.minX, b.maxX), q.z - clamp(q.z, b.minZ, b.maxZ)) < r);
+    const { x, z } = [0, 90, -90, 180, 45, -45, 135, -135].map(spot).find(free) ?? spot(0);
     core.teleport(new THREE.Vector3(x, world.floorHeight(x, z), z), core.yaw, core.pitch);
   };
 
@@ -547,7 +554,10 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     let from = phaseIndex + 1;
     if (idx <= phaseIndex) {
       // Zurück (neues Spiel, Speicherpunkt): Welt auf Anfang und alles bis hierher neu anwenden
+      // setState stellt auch den Spieler an den Weltanfang (Vorplatz). Er steht aber schon am Speicherpunkt.
+      const at = core.position.clone(), yaw = core.yaw, pitch = core.pitch;
       world.setState(initial);
+      core.teleport(at, yaw, pitch);
       for (const a of actors) hideActor(a);
       for (const [bid, h] of blankHome) world.changeProp(bid, { ...h }, 'now');
       stopFaceMonitors();
@@ -637,7 +647,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     ctx.bus.on('phase:change', (e) => applyPhase(e.to)),
     ctx.bus.on('story:goal', (e) => onGoal(e)),
     ctx.bus.on('completeness:change', () => { if (monitorsOn) showCompleteness(); }),
-    ctx.bus.on('player:respawn', () => standUp()),
+    ctx.bus.on('player:respawn', () => standUp(false)),
     ctx.bus.on('interact:use', (e) => {
       const name = e.id.slice(e.id.indexOf(':') + 1);
       if (e.id.startsWith('world:')) return;
@@ -679,7 +689,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
     // Taschenlampe nur im Horror-Modus (ab Akt 2, Hauslicht aus). Im fröhlichen Anfang bleibt sie aus.
     if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night) setTorch(true); }
-    if (world.held() && ctx.input.wasKeyPressed('KeyQ')) world.dropItem();
+    if (world.held() && ctx.input.wasPressed('drop')) world.dropItem();
 
     updateMirror(dt);
 

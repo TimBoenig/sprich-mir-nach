@@ -108,6 +108,7 @@ export class AchievementView {
     p.append(list);
     const back = el('button', 'btn ghost', TX[L].back);
     back.type = 'button';
+    back.dataset.back = '1'; // Gamepad: B
     back.addEventListener('click', onBack);
     p.append(back);
     return p;

@@ -13,7 +13,7 @@
 - Anzeige: Kassettenrecorder-Einblendung unten rechts (`view.ts`), Übersicht im Hauptmenü und in der Pause („Erfolge“). Versteckte Erfolge zeigen `???`.
 
 ## Steam später
-Der Desktop-Rahmen (Electron/Tauri) setzt vor dem Spielstart `window.steamBridge` (Typ `SteamBridge` in `backend.ts`):
+Die Schicht dafür steht in `desktop/steam.cjs`, Einschalten siehe `docs/desktop.md`. Der Desktop-Rahmen setzt vor dem Spielstart `window.steamBridge` (Typ `SteamBridge` in `backend.ts`):
 `activateAchievement(apiName)`, optional `setStat(apiName, wert)`, `storeStats()`. Mit steamworks.js: `client.achievement.activate(name)`.
 - Steam-API-Name = `ACH_<ID>` (Großbuchstaben), Zählungen `STAT_<NAME>`.
 - Beim Start werden alle lokal freigeschalteten Erfolge nachgemeldet (idempotent).

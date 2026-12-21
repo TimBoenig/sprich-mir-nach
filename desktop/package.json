@@ -4,18 +4,76 @@
   "private": true,
   "description": "SPRICH MIR NACH – Desktop-Version (Electron)",
   "main": "main.cjs",
-  "scripts": { "start": "electron ." },
+  "scripts": {
+    "start": "electron ."
+  },
   "author": "Studio Morgenrot",
   "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "de.studiomorgenrot.sprichmirnach",
     "productName": "Sprich mir nach",
-    "directories": { "output": "release" },
-    "files": ["main.cjs", "preload.cjs", "app/**/*"],
-    "win": { "target": ["zip"], "signAndEditExecutable": false },
-    "asar": true
-  }
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "display.cjs",
+      "steam.cjs",
+      "preload.cjs",
+      "icon.png",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        "zip"
+      ],
+      "icon": "icon.png",
+      "signExecutable": false
+    },
+    "asar": true,
+    "artifactName": "SprichMirNach-${version}-${os}-${arch}.${ext}",
+    "asarUnpack": [
+      "node_modules/steamworks.js/**"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "public.app-category.games",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "entitlements.mac.plist",
+      "entitlementsInherit": "entitlements.mac.plist",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Das Spiel reagiert auf dein Gesicht: Blick, Lächeln, geschlossene Augen. Das Bild bleibt auf diesem Gerät. / The game reacts to your face. The image stays on this device.",
+        "NSMicrophoneUsageDescription": "Das Spiel reagiert auf deine Stimme und Stille. Der Ton bleibt auf diesem Gerät. / The game reacts to your voice and silence. The sound stays on this device."
+      },
+      "notarize": false
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "Game",
+      "executableName": "sprich-mir-nach"
+    },
+    "publish": null
+  },
+  "steamAppId": null
 }
