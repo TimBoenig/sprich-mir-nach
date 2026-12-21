@@ -139,6 +139,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'booth2', next
     await s.wait(3);
     s.cue('sfx:flicker'); s.cue('torch:on');
   } finally { ctx.player.movementLocked = false; }
+  s.cue('door.unlock:tuer_empfang');
   await s.say('A3_SHW_12');
   hallFigures(s, false);
   await s.reach('zone.hall.end', { fallbackWait: 1, goal: T('ZIEL_SHW_5') });
