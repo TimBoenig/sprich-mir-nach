@@ -144,6 +144,8 @@ class LampImpl implements Lamp {
   }
 }
 
+const MAX_SPOT_LAMPS = 10;
+const MAX_POINT_LAMPS = 6;
 const COLD = new Color(0.62, 0.82, 0.72);
 
 class FlashlightImpl implements Flashlight {
@@ -298,7 +300,8 @@ export class StyleLights {
     this.hemi.color.set(0xfff4e0).lerp(COLD, this.palette.decay * 0.6);
 
     this.sun.intensity = p.sun * this.sunScale;
-    this.sun.visible = this.sun.intensity > 0.01;
+    // Anzahl sichtbarer Lichter muss gleich bleiben, sonst baut three.js beim Raumwechsel alle Materialien neu (Ruckler).
+    this.sun.visible = true;
     // Schattenbereich wandert in Meterschritten mit der Kamera
     camera.getWorldPosition(this.tmp);
     this.tmp.set(Math.round(this.tmp.x), 0, Math.round(this.tmp.z));
@@ -308,7 +311,30 @@ export class StyleLights {
 
     this.fog.density = p.fogDensity * this.fogScale;
     for (const lamp of this.lamps) lamp.update(dt, time, p);
+    this.pinLightCount(this.tmp2.setFromMatrixPosition(camera.matrixWorld));
     for (const f of this.flashlights) f.update(time);
+  }
+
+  private readonly tmp2 = new Vector3();
+  private readonly pool: LampImpl[] = [];
+
+  /**
+   * Hält die Zahl der sichtbaren Lampenlichter konstant (Deckenlampen und Punktlichter getrennt).
+   * three.js übersetzt alle Shader neu, sobald sich diese Zahl ändert; das war der Ruckler an jeder Tür.
+   * Leuchtende Lampen zuerst, dann die nächsten ausgeschalteten als Platzhalter (Helligkeit 0).
+   */
+  private pinLightCount(cam: Vector3): void {
+    const pool = this.pool;
+    pool.length = 0;
+    for (const l of this.lamps) pool.push(l);
+    const dist = (l: LampImpl): number => l.light.position.distanceToSquared(cam);
+    pool.sort((a, b) => (Number(b.light.visible) - Number(a.light.visible)) || dist(a) - dist(b));
+    let spots = 0, points = 0;
+    for (const l of pool) {
+      const isSpot = !!(l.light as SpotLight).isSpotLight;
+      const n = isSpot ? ++spots : ++points;
+      l.light.visible = n <= (isSpot ? MAX_SPOT_LAMPS : MAX_POINT_LAMPS);
+    }
   }
 
   dispose(): void {

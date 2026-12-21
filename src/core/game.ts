@@ -168,6 +168,8 @@ export class Game {
         try { m.lateUpdate(dt, ctx); } catch (e) { console.error(`[game] ${m.id}.lateUpdate`, e); }
       }
     }
+    // P öffnet die Pause auch bei gesperrter Maus (Esc gibt der Browser selbst frei).
+    if (ctx.input.enabled && ctx.input.wasKeyPressed('KeyP') && ctx.input.locked) ctx.unlockPointer();
     if (ctx.debug && ctx.input.wasKeyPressed('F2')) ctx.director.advance();
     this.debugOverlay?.update();
     this.keyHelp?.update();

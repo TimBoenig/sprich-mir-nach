@@ -108,9 +108,9 @@ export default defineModule({
       handleEscape: false, // Esc/P gehören dem Kern
       onStart: () => settle('new', 'title'),
       onContinue: () => settle('continue', 'title'),
-      onResume: () => settle('resume', 'pause'),
+      onResume: () => { ui.hidePause(); settle('resume', 'pause'); },
       onRestart: () => settle('retry', 'death'),
-      onQuitToMenu: () => { settle('quit'); },
+      onQuitToMenu: () => { ui.hidePause(); settle('quit'); },
       onSettingsBack: () => settle('back', 'settings'),
       onSettingsChange: (s) => {
         settings = s;
@@ -125,6 +125,14 @@ export default defineModule({
     }, settings);
     // Der Kern-Klick (Pointer-Lock) darf nicht an der HUD-Wurzel hängen bleiben.
     (host.lastElementChild as HTMLElement | null)?.style.setProperty('pointer-events', 'none');
+
+    // Pause per Taste schließen (Esc, P, Enter, Leertaste), damit man die Maus nicht treffen muss.
+    document.addEventListener('keydown', (e) => {
+      if (pending?.id !== 'pause' || !ui.isMenuOpen() || e.repeat) return;
+      const active = document.activeElement;
+      if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); ui.hidePause(); settle('resume', 'pause'); return; }
+      if ((e.code === 'Enter' || e.code === 'Space') && (!active || active === document.body)) { e.preventDefault(); ui.hidePause(); settle('resume', 'pause'); }
+    });
 
     const api: UiApi = {
       showPrompt: (text) => ui.showPrompt(text),
