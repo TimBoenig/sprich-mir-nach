@@ -201,7 +201,7 @@ describe('game module (mock mode mirrors the core keyboard stand-in)', () => {
       save: { data: { modules: {} as Record<string, unknown> }, settings: { debug: false }, write() {} },
       sensors: { mode: 'mock', mock: { camera: coreCam, covered: false }, setCameraSource: (s: typeof source) => (source = s) },
       services: { provide: (_n: string, v: typeof service) => (service = v) },
-      bus: { emit: (e: string) => emitted.push(e) },
+      bus: { emit: (e: string) => emitted.push(e), on: () => () => {} },
     };
     cameraModule.init(ctx as never);
     expect(source).not.toBeNull();

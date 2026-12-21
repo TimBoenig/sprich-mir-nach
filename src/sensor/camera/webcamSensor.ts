@@ -32,6 +32,10 @@ const STATS_H = 48;
 /** Neustarts der Kamera nach einem Abbruch: Versuche und Pause (ms × Versuch). */
 const RECOVER_TRIES = 4;
 const RECOVER_PAUSE_MS = 700;
+/** Nach einem Grafik-Aussetzer erst warten, bis der Treiber wieder da ist. */
+const GPU_PAUSE_MS = 1500;
+/** Ohne Grafikkarte rechnet die Erkennung auf dem Prozessor, dann reichen weniger Bilder. */
+const CPU_FPS = 20;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export class WebcamSensor extends SensorBase {
@@ -59,6 +63,9 @@ export class WebcamSensor extends SensorBase {
   private recovering: Promise<void> | null = null;
   private nextRecoverAt = 0;
   private faceFailures = 0;
+  private gpuLosses = 0;
+  private rebuilding = false;
+  private onCpu = false;
 
   constructor(opts: WebcamSensorOptions = {}) {
     super('webcam', opts);
@@ -71,6 +78,9 @@ export class WebcamSensor extends SensorBase {
     };
     if (!this.opts.assetBase.endsWith('/')) this.opts.assetBase += '/';
   }
+
+  /** Bilder pro Sekunde für die Erkennung (Grafikstufe). */
+  setFps(fps: number): void { this.opts.fps = fps; }
 
   /** Whether this browser can do webcam capture at all. */
   static isSupported(): boolean {
@@ -194,6 +204,7 @@ export class WebcamSensor extends SensorBase {
 
   stop(): void {
     this.running = false;
+    this.canvases.clear();
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.releaseStream();
@@ -234,9 +245,29 @@ export class WebcamSensor extends SensorBase {
 
   // ------------------------------------------------------------------
 
+  /**
+   * Eigene Zeichenfläche für MediaPipe, um einen Grafik-Aussetzer zu bemerken. Danach wirft die Erkennung
+   * keinen Fehler, sondern findet still nie wieder ein Gesicht; das Spiel hielt den Spieler für verschwunden.
+   */
+  private visionCanvas(): HTMLCanvasElement {
+    const c = document.createElement('canvas');
+    c.addEventListener('webglcontextlost', () => { if (this.canvases.has(c)) this.onGpuLost(); });
+    this.canvases.add(c);
+    return c;
+  }
+  /** Flächen der aktuellen Erkenner; alte Flächen melden nichts mehr. */
+  private canvases = new Set<HTMLCanvasElement>();
+
+  private onGpuLost(): void {
+    if (!this.running || this.rebuilding) return;
+    this.gpuLosses++;
+    void this.rebuildFace(this.gpuLosses > 1, GPU_PAUSE_MS);
+  }
+
   private async createFace(forceCpu = false): Promise<FaceLandmarker> {
     const make = (delegate: 'GPU' | 'CPU') =>
       FaceLandmarker.createFromOptions(this.fileset!, {
+        canvas: this.visionCanvas(),
         baseOptions: { modelAssetPath: this.opts.assetBase + 'face_landmarker.task', delegate },
         runningMode: 'VIDEO',
         numFaces: 3,
@@ -248,11 +279,14 @@ export class WebcamSensor extends SensorBase {
       });
     if (this.opts.gpu && !forceCpu) {
       try {
-        return await make('GPU');
+        const f = await make('GPU');
+        this.onCpu = false;
+        return f;
       } catch (err) {
         console.warn('[camera] GPU delegate failed, using CPU', err);
       }
     }
+    this.onCpu = true;
     return make('CPU');
   }
 
@@ -261,6 +295,7 @@ export class WebcamSensor extends SensorBase {
     if (!this.handsLoading && this.fileset) {
       const make = (delegate: 'GPU' | 'CPU') =>
         GestureRecognizer.createFromOptions(this.fileset!, {
+          canvas: this.visionCanvas(),
           baseOptions: { modelAssetPath: this.opts.assetBase + 'gesture_recognizer.task', delegate },
           runningMode: 'VIDEO',
           numHands: 2,
@@ -296,7 +331,7 @@ export class WebcamSensor extends SensorBase {
         this.loggedError = true;
       }
     }
-    const budget = 1000 / this.opts.fps;
+    const budget = 1000 / (this.onCpu ? Math.min(CPU_FPS, this.opts.fps) : this.opts.fps);
     const spent = performance.now() - started;
     this.timer = setTimeout(this.loop, Math.max(0, budget - spent));
   };
@@ -390,23 +425,35 @@ export class WebcamSensor extends SensorBase {
       if (this.faceFailures === 1) console.warn('[camera] Gesichtserkennung hat einen Frame ausgelassen', err);
       if (this.faceFailures >= 5) {
         this.faceFailures = 0;
-        void this.rebuildFace();
+        void this.rebuildFace(true);
       }
       return null;
     }
   }
 
-  /** Erkenner nach wiederholtem Fehler neu bauen, auf dem CPU-Pfad. */
-  private async rebuildFace(): Promise<void> {
-    console.warn('[camera] Gesichtserkennung wird neu aufgebaut (CPU)');
-    const old = this.face;
+  /** Erkenner nach wiederholtem Fehler oder Grafik-Aussetzer neu bauen, bei `cpu` ohne Grafikkarte. */
+  private async rebuildFace(cpu: boolean, pauseMs = 0): Promise<void> {
+    if (this.rebuilding) return;
+    this.rebuilding = true;
+    console.warn(`[camera] Gesichtserkennung wird neu aufgebaut${cpu ? ' (CPU)' : ''}`);
+    this.canvases.clear();
+    const old = [this.face, this.hands];
     this.face = null;
-    try { old?.close(); } catch { /* schon kaputt */ }
+    this.hands = null;
+    this.handsLoading = null;
+    for (const o of old) { try { o?.close(); } catch { /* schon kaputt */ } }
     try {
-      this.face = await this.createFace(true);
-      if (!this.running) { this.face.close(); this.face = null; }
+      if (pauseMs) await sleep(pauseMs);
+      if (!this.running) return;
+      if (cpu) this.opts.gpu = false;
+      const face = await this.createFace(cpu);
+      if (!this.running) { face.close(); return; }
+      this.face = face;
+      if (this.features.hands) void this.ensureHands();
     } catch (err) {
       console.error('[camera] Gesichtserkennung konnte nicht neu aufgebaut werden', err);
+    } finally {
+      this.rebuilding = false;
     }
   }
 

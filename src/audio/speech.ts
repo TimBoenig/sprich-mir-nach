@@ -85,6 +85,9 @@ export function pickVoice(voices: readonly SpeechSynthesisVoice[], lang: Lang, g
 
 interface Manifest { [lang: string]: { [id: string]: { s: number; h?: string } } }
 
+/** So viele entpackte Aufnahmen bleiben im Speicher. Alle zusammen wären über 300 MB; gebraucht wird fast jede nur einmal. */
+const KEEP_CLIPS = 8;
+
 export class Speech {
   enabled = true;
   private manifest: Manifest = {};
@@ -183,8 +186,9 @@ export class Speech {
           return await e.ctx.decodeAudioData(await r.arrayBuffer());
         } catch { return null; }
       })();
-      this.buffers.set(key, p);
-    }
+    } else this.buffers.delete(key); // hinten wieder anhängen: zuletzt gebraucht
+    this.buffers.set(key, p);
+    for (const old of this.buffers.keys()) { if (this.buffers.size <= KEEP_CLIPS) break; this.buffers.delete(old); }
     return p;
   }
 

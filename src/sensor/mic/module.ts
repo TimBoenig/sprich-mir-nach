@@ -24,6 +24,12 @@ export class LiveMic implements CoreMicSource {
   }
 
   async start(): Promise<boolean> {
+    if (this.started) {
+      // Titel → Weiterspielen ruft start() erneut: Ein zweiter Mikro-Strom würde neben dem ersten weiterlaufen.
+      if (this.web.alive) return true;
+      this.sys.stop();
+      this.started = false;
+    }
     this.state.status = 'requesting';
     this.sys.recorder.setConsent(true); // Opt-in ist beim Aufruf von start() bereits erfolgt (boot.ts)
     try { await this.sys.start(); this.started = true; this.state.status = 'live'; return true; }

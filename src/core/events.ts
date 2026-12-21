@@ -13,6 +13,10 @@ export interface GameEvents {
   'game:ready': {};
   'game:pause': { reason: string };
   'game:resume': {};
+  /** Ein Story-Abschnitt ist mit einem Fehler abgebrochen und käme allein nicht weiter. */
+  'game:stuck': { phase: string; error: unknown };
+  /** Wirksame Grafikstufe hat sich geändert (Einstellung oder Automatik). */
+  'graphics:quality': { level: import('./quality').QualityLevel };
   'game:start': { newGame: boolean };
   'act:change': { from: ActId | null; to: ActId };
   'phase:change': { from: string | null; to: string; act: ActId };

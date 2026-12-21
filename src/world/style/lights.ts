@@ -77,7 +77,7 @@ class LampImpl implements Lamp {
   constructor(
     private readonly owner: StyleLights,
     private readonly palette: Palette,
-    private readonly opts: Required<Omit<LampOptions, 'position'>>,
+    readonly opts: Required<Omit<LampOptions, 'position'>>,
     position: Vector3,
     shadows: boolean,
   ) {
@@ -94,8 +94,8 @@ class LampImpl implements Lamp {
       this.candela = POINT_CANDELA;
     }
     this.light.name = 'style:lamp';
-    if (opts.castShadow && shadows) {
-      this.light.castShadow = true;
+    if (opts.castShadow) {
+      this.light.castShadow = shadows;
       this.light.shadow.mapSize.set(1024, 1024);
       this.light.shadow.bias = -0.002;
       this.light.shadow.normalBias = 0.03;
@@ -144,8 +144,12 @@ class LampImpl implements Lamp {
   }
 }
 
-const MAX_SPOT_LAMPS = 10;
-const MAX_POINT_LAMPS = 6;
+/** So viele Lampen leuchten höchstens gleichzeitig (die nächsten). Jede kostet Rechenzeit in jedem Bildpunkt. */
+const MAX_LAMPS: Record<Quality, { spot: number; point: number }> = {
+  low: { spot: 5, point: 3 },
+  medium: { spot: 10, point: 6 },
+  high: { spot: 10, point: 6 },
+};
 const COLD = new Color(0.62, 0.82, 0.72);
 
 class FlashlightImpl implements Flashlight {
@@ -164,11 +168,9 @@ class FlashlightImpl implements Flashlight {
     // leicht versetzt wie eine Lampe neben dem Objektiv: gibt sichtbare Schatten
     this.light.position.set(0.25, -0.2, 0);
     this.light.target.position.set(0.05, -0.12, -6);
-    if (shadows) {
-      this.light.castShadow = true;
-      this.light.shadow.mapSize.set(1024, 1024);
-      this.light.shadow.bias = -0.002;
-    }
+    this.light.castShadow = shadows;
+    this.light.shadow.mapSize.set(1024, 1024);
+    this.light.shadow.bias = -0.002;
     parent.add(this.light, this.light.target);
   }
 
@@ -194,7 +196,9 @@ class FlashlightImpl implements Flashlight {
       if (r < (weak - 0.3) * 0.5) f = 0.2;
     }
     this.light.intensity = this.on ? 26 * (0.25 + 0.75 * this.battery) * f : 0;
-    this.light.visible = this.light.intensity > 0;
+    // Bleibt auch ausgeschaltet angemeldet: Ändert sich die Zahl der Lichter, übersetzt three.js alle Shader neu,
+    // und das Spiel steht beim ersten Einschalten sekundenlang. Nur der Schatten wird dann nicht gerechnet.
+    this.light.shadow.autoUpdate = this.on;
   }
 }
 
@@ -208,7 +212,8 @@ export class StyleLights {
   private readonly sunOffset = new Vector3(-6, 14, 5);
   private readonly tmp = new Vector3();
   private readonly background = new Color(0x000000);
-  private readonly shadows: boolean;
+  private shadows = false;
+  private limit = MAX_LAMPS.medium;
   /** 1 normal. Die Welt kann die Sonne drinnen dimmen oder ganz ausschalten. Standard 0: das Studio hat Kunstlicht. */
   sunScale = 0;
   /** 1 normal. Zusätzlicher Faktor auf die Nebeldichte, zum Beispiel für einzelne Räume. */
@@ -222,31 +227,41 @@ export class StyleLights {
     renderer: WebGLRenderer,
     quality: Quality,
   ) {
-    this.shadows = quality !== 'low';
     this.hemi = new HemisphereLight(0xfff4e0, 0xc9a882, 1);
     this.hemi.name = 'style:hemi';
     this.sun = new DirectionalLight(0xfff1d0, 0);
     this.sun.name = 'style:sun';
-    if (this.shadows) {
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = PCFShadowMap;
-      this.sun.castShadow = true;
-      const size = quality === 'high' ? 2048 : 1024;
-      this.sun.shadow.mapSize.set(size, size);
-      const cam = this.sun.shadow.camera;
-      cam.left = -14;
-      cam.right = 14;
-      cam.top = 14;
-      cam.bottom = -14;
-      cam.near = 0.5;
-      cam.far = 50;
-      this.sun.shadow.bias = -0.0006;
-      this.sun.shadow.normalBias = 0.03;
-    }
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFShadowMap;
+    const cam = this.sun.shadow.camera;
+    cam.left = -14;
+    cam.right = 14;
+    cam.top = 14;
+    cam.bottom = -14;
+    cam.near = 0.5;
+    cam.far = 50;
+    this.sun.shadow.bias = -0.0006;
+    this.sun.shadow.normalBias = 0.03;
+    this.setQuality(quality);
     this.fog = new FogExp2(0x000000, 0);
     scene.add(this.hemi, this.sun, this.sun.target);
     scene.fog = this.fog;
     scene.background = this.background;
+  }
+
+  /** Schatten und Lampenzahl für eine Grafikstufe. */
+  setQuality(quality: Quality): void {
+    this.shadows = quality !== 'low';
+    this.limit = MAX_LAMPS[quality];
+    this.sun.castShadow = this.shadows;
+    const size = quality === 'high' ? 2048 : 1024;
+    if (this.sun.shadow.mapSize.x !== size) {
+      this.sun.shadow.mapSize.set(size, size);
+      this.sun.shadow.map?.dispose();
+      this.sun.shadow.map = null;
+    }
+    for (const lamp of this.lamps) lamp.light.castShadow = this.shadows && lamp.opts.castShadow;
+    for (const f of this.flashlights) f.light.castShadow = this.shadows;
   }
 
   /** Richtung, aus der die Sonne kommt (wird normalisiert und auf Abstand gesetzt). */
@@ -300,6 +315,8 @@ export class StyleLights {
     this.hemi.color.set(0xfff4e0).lerp(COLD, this.palette.decay * 0.6);
 
     this.sun.intensity = p.sun * this.sunScale;
+    // Ohne Sonne (drinnen, nachts) muss ihr Schatten nicht jedes Bild neu gerechnet werden.
+    this.sun.shadow.autoUpdate = this.sun.intensity > 0;
     // Anzahl sichtbarer Lichter muss gleich bleiben, sonst baut three.js beim Raumwechsel alle Materialien neu (Ruckler).
     this.sun.visible = true;
     // Schattenbereich wandert in Meterschritten mit der Kamera
@@ -333,7 +350,7 @@ export class StyleLights {
     for (const l of pool) {
       const isSpot = !!(l.light as SpotLight).isSpotLight;
       const n = isSpot ? ++spots : ++points;
-      l.light.visible = n <= (isSpot ? MAX_SPOT_LAMPS : MAX_POINT_LAMPS);
+      l.light.visible = n <= (isSpot ? this.limit.spot : this.limit.point);
     }
   }
 
