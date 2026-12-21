@@ -260,12 +260,14 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     core.standEye = s.eye;
     core.crouchEye = s.eye;
   };
-  const standUp = (): void => {
+  /** step: einen Schritt vor den Stuhl treten. false, wenn der Spieler schon woanders hingesetzt wurde (Speicherpunkt). */
+  const standUp = (step = true): void => {
     if (!seated) return;
     const s = seated;
     seated = null;
     core.standEye = s.stand;
     core.crouchEye = s.crouch;
+    if (!step) return;
     const p = core.position;
     const x = p.x - Math.sin(s.yaw) * 0.65, z = p.z - Math.cos(s.yaw) * 0.65;
     core.teleport(new THREE.Vector3(x, world.floorHeight(x, z), z), core.yaw, core.pitch);
@@ -547,7 +549,10 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     let from = phaseIndex + 1;
     if (idx <= phaseIndex) {
       // Zurück (neues Spiel, Speicherpunkt): Welt auf Anfang und alles bis hierher neu anwenden
+      // setState stellt auch den Spieler an den Weltanfang (Vorplatz). Er steht aber schon am Speicherpunkt.
+      const at = core.position.clone(), yaw = core.yaw, pitch = core.pitch;
       world.setState(initial);
+      core.teleport(at, yaw, pitch);
       for (const a of actors) hideActor(a);
       for (const [bid, h] of blankHome) world.changeProp(bid, { ...h }, 'now');
       stopFaceMonitors();
@@ -637,7 +642,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     ctx.bus.on('phase:change', (e) => applyPhase(e.to)),
     ctx.bus.on('story:goal', (e) => onGoal(e)),
     ctx.bus.on('completeness:change', () => { if (monitorsOn) showCompleteness(); }),
-    ctx.bus.on('player:respawn', () => standUp()),
+    ctx.bus.on('player:respawn', () => standUp(false)),
     ctx.bus.on('interact:use', (e) => {
       const name = e.id.slice(e.id.indexOf(':') + 1);
       if (e.id.startsWith('world:')) return;
