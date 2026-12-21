@@ -72,6 +72,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     p.append(el('div', 'brand', t('brand')), el('h1', 'logo', t('title')), el('p', 'tag', t('tagline')));
     p.append(btn(t('menu.start'), '', () => (settings.consent.given || cb.skipConsentGate ? cb.onStart() : (renderConsent(), show('consent')))));
     if (cb.onContinue && hasSave) p.append(btn(t('menu.continue'), 'ghost', () => cb.onContinue!()));
+    if (cb.buildAchievements) p.append(btn(t('menu.achievements'), 'ghost', () => openAchievements('main')));
     p.append(btn(t('menu.settings'), 'ghost', () => { settingsReturn = 'main'; ui.showSettings(); }));
     screens.main.replaceChildren(p);
   }
@@ -154,11 +155,18 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     screens.settings.replaceChildren(p);
   }
 
+  // ---------- Erfolge ----------
+  function openAchievements(from: 'main' | 'pause'): void {
+    const node = cb.buildAchievements!(() => (from === 'pause' ? ui.showPause() : ui.showMainMenu()));
+    ui.showCustom(node);
+  }
+
   // ---------- Pause ----------
   function renderPause(): void {
     const p = el('div', 'panel');
     p.append(el('h2', '', t('pause.title')), el('p', 'tag', t('pause.sub')));
     p.append(btn(t('menu.resume'), '', () => cb.onResume()));
+    if (cb.buildAchievements) p.append(btn(t('menu.achievements'), 'ghost', () => openAchievements('pause')));
     p.append(btn(t('menu.settings'), 'ghost', () => { settingsReturn = 'pause'; ui.showSettings(); }));
     if (cb.onPauseRestart) p.append(btn(t('menu.restart'), 'ghost', () => cb.onPauseRestart!()));
     p.append(btn(t('menu.quit'), 'ghost', () => cb.onQuitToMenu()));
