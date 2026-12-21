@@ -11,6 +11,11 @@ export interface ClipStore {
   getAudio(name: string): AudioBuffer | null;
   /** Record `seconds` of the mic into `name`. Resolves false without a live mic. */
   record(name: string, seconds: number): Promise<boolean>;
+  /**
+   * Record into `name` until `stop()`; keeps only the part where the player spoke, so a late start
+   * is never cut off. stop() resolves false without a live mic or when nothing was said.
+   */
+  take(name: string, maxS?: number): { stop(): Promise<boolean> };
   play(name: string, opts?: { effect?: string; volume?: number }): SoundHandle | null;
   /** Grab the current camera frame into `name` (small canvas). */
   snap(name: string): boolean;
@@ -44,6 +49,22 @@ export function createClipStore(ctx: GameContext): ClipStore {
         console.warn('[clips] record failed', e);
         return false;
       }
+    },
+    take(name, maxS = 12) {
+      const live = ctx.sensors.mode === 'live' ? ctx.services.tryGet('mic')?.live : undefined;
+      if (!live?.startTake) return { stop: async () => false };
+      const t = live.startTake(maxS);
+      return {
+        async stop() {
+          try {
+            const buf = await t.stop();
+            if (!buf) return false;
+            audio.set(name, buf);
+            ctx.services.tryGet('horror')?.registerClip?.(name, buf);
+            return true;
+          } catch (e) { console.warn('[clips] take failed', e); return false; }
+        },
+      };
     },
     play(name, opts = {}) {
       const buf = audio.get(name);

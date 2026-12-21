@@ -9,7 +9,7 @@
  *   no_hum       Junas Stimme sagt "Jetzt", ohne vorher zu summen
  *   own_voice    die eigene Stimme: "Du kannst die Augen jetzt aufmachen" (Clip S4)
  *   whisper      das eigene Flüstern am Ohr: "Schlaf gut" (Clip FLUESTERN)
- *   wrong_hum    Akt 4: Summen mit dem letzten Ton einen Halbton zu tief, dann "Jetzt"
+ *   wrong_hum    Akt 4: Summen mit dem letzten Ton zu tief (schief), dann "Jetzt"
  *   long_silence lange Stille, die sich wie ein Fehler im Spiel anfühlt
  *
  * Clip-Moment für Streams: Solange die Augen zu sind, zeigt die Welt den Rohling direkt
@@ -18,6 +18,7 @@
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+import { tr } from '../../i18n/lang';
 
 export type FakeStyle = 'no_hum' | 'own_voice' | 'whisper' | 'wrong_hum' | 'long_silence';
 
@@ -67,7 +68,7 @@ export class BlindPhase implements Mechanic {
 
   start(ctx: MechanicContext, t: number) {
     this.stageT = t;
-    ctx.emit({ type: 'line', id: 'blind.close', text: 'Augen zu. Jetzt. Bitte.', speaker: 'juna' });
+    ctx.emit({ type: 'line', id: 'blind.close', text: tr('Augen zu. Jetzt. Bitte.'), speaker: 'juna' });
     ctx.emit({ type: 'sound', cue: 'blind_intro' });
     const silence = this.o.fakes.filter(f => f === 'long_silence').length;
     this.passageLen = this.o.passage + silence * 8;
@@ -91,7 +92,7 @@ export class BlindPhase implements Mechanic {
       if (!this.warned && since > this.o.closeWithinS * 0.6) {
         this.warned = true;
         ctx.emit({ type: 'sound', cue: 'blind_approach' });
-        ctx.emit({ type: 'line', id: 'blind.close2', text: 'Bitte.', speaker: 'juna' });
+        ctx.emit({ type: 'line', id: 'blind.close2', text: tr('Bitte.'), speaker: 'juna' });
       }
       // Wer nicht schließt, sieht es kommen: gibt Augen-offen wie in der Phase selbst.
       if (since > this.o.closeWithinS && !s.eyesClosed) return this.eyesOpen(s, ctx, false);
@@ -182,7 +183,7 @@ export class BlindPhase implements Mechanic {
 
   private playFake(style: FakeStyle, ctx: MechanicContext) {
     const clips = ctx.profile.voiceClips;
-    const noHum = () => { ctx.emit({ type: 'sound', cue: 'fake_juna_now' }); ctx.emit({ type: 'line', id: 'blind.fakeNow', text: 'Okay. Jetzt.', speaker: 'juna' }); };
+    const noHum = () => { ctx.emit({ type: 'sound', cue: 'fake_juna_now' }); ctx.emit({ type: 'line', id: 'blind.fakeNow', text: tr('Okay. Jetzt.'), speaker: 'juna' }); };
     if (style === 'own_voice') {
       if (clips.includes('S4')) ctx.emit({ type: 'voice_echo', clip: 'S4', pan: 0, distance: 1, transform: 'none' });
       else noHum();

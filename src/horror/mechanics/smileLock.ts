@@ -5,14 +5,17 @@
  * der eigene Schrei, ein Monitor meldet "LÄCHELN NICHT ERKANNT", obwohl man lächelt
  * (nur um zu verunsichern; die Anzeige `meter smile` zeigt die Wahrheit).
  * Die letzten 5 Sekunden: "Augen zu. Weiterlächeln."
- * Lächeln bricht ab: +5 %, Schleuse beginnt neu (story.md).
- * Fair: kurze Aussetzer < 0,3 s überbrückt das Signal, dazu 0,4 s Gnadenzeit hier.
+ * Lächeln bricht ab: +5 %, die Schleuse fällt um `setbackS` Sekunden zurück (nicht mehr ganz auf null:
+ * Tim fand den harten Neustart unverständlich, 21.12.).
+ * Fair: kurze Aussetzer überbrückt das Kamerasignal (0,45 s), dazu 1 s Gnadenzeit hier.
+ * Die Sensor-Anzeige (src/sensor/coach) zeigt den echten Fortschritt über `meter smile`.
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+import { tr } from '../../i18n/lang';
 
-export interface SmileLockOptions { duration: number; eyesClosedLastS: number; graceS: number; distractions: boolean }
-const DEFAULTS: SmileLockOptions = { duration: 30, eyesClosedLastS: 5, graceS: 0.4, distractions: true };
+export interface SmileLockOptions { duration: number; eyesClosedLastS: number; graceS: number; setbackS: number; distractions: boolean }
+const DEFAULTS: SmileLockOptions = { duration: 30, eyesClosedLastS: 5, graceS: 1.0, setbackS: 10, distractions: true };
 
 type Beat = { at: number; fired: boolean; run: (ctx: MechanicContext) => void };
 
@@ -31,7 +34,7 @@ export class SmileLock implements Mechanic {
   constructor(opts: Partial<SmileLockOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; }
 
   start(ctx: MechanicContext) {
-    ctx.emit({ type: 'line', id: 'smile.ask', text: 'Bitte lächeln.', speaker: 'system' });
+    ctx.emit({ type: 'line', id: 'smile.ask', text: tr('Bitte lächeln.'), speaker: 'system' });
     this.resetBeats();
   }
 
@@ -49,7 +52,7 @@ export class SmileLock implements Mechanic {
 
     const left = this.o.duration - this.held;
     if (left <= this.o.eyesClosedLastS) {
-      if (!this.eyesPhase) { this.eyesPhase = true; ctx.emit({ type: 'line', id: 'smile.eyes', text: 'Augen zu. Weiterlächeln.', speaker: 'system' }); this.openSince = s.t + 1.5; }
+      if (!this.eyesPhase) { this.eyesPhase = true; ctx.emit({ type: 'line', id: 'smile.eyes', text: tr('Augen zu. Weiterlächeln.'), speaker: 'system' }); this.openSince = s.t + 1.5; }
       if (!s.eyesClosed) { if (this.openSince < 0) this.openSince = s.t; } else this.openSince = -1;
       if (this.openSince >= 0 && s.t - this.openSince > 0.4) return this.restart(s, ctx, 'eyesOpen');
     }
@@ -67,9 +70,11 @@ export class SmileLock implements Mechanic {
 
   private restart(s: Signals, ctx: MechanicContext, kind: 'smile' | 'eyesOpen'): MechanicStatus {
     this.restarts++;
-    this.held = 0; this.started = false; this.eyesPhase = false; this.openSince = -1;
-    this.resetBeats();
-    ctx.emit({ type: 'line', id: 'smile.restart', text: 'LÄCHELN ABGEBROCHEN. NEUSTART.', speaker: 'system' });
+    this.held = Math.max(0, this.held - this.o.setbackS);
+    this.started = false; this.eyesPhase = false; this.openSince = -1;
+    // Beats that lie behind the new position stay fired; the ones ahead come again.
+    for (const b of this.beats) if (b.at > this.held) b.fired = false;
+    ctx.emit({ type: 'line', id: 'smile.restart', text: kind === 'eyesOpen' ? tr('AUGEN AUF. ZURÜCK.') : tr('LÄCHELN VERLOREN. ZURÜCK.'), speaker: 'system' });
     void s;
     return ctx.director.give(kind) ? 'failed' : 'running';
   }
@@ -84,7 +89,7 @@ export class SmileLock implements Mechanic {
         if (scream) c.emit({ type: 'voice_echo', clip: scream, pan: 0, distance: 0.5, transform: 'none' });
         else c.emit({ type: 'sound', cue: 'nachhall_laugh_close', distance: 0.5 });
       } },
-      { at: d * 0.7, fired: false, run: c => c.emit({ type: 'line', id: 'smile.notDetected', text: 'LÄCHELN NICHT ERKANNT', speaker: 'system' }) },
+      { at: d * 0.7, fired: false, run: c => c.emit({ type: 'line', id: 'smile.notDetected', text: tr('LÄCHELN NICHT ERKANNT'), speaker: 'system' }) },
     ];
   }
 }

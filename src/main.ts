@@ -1,3 +1,4 @@
+import './i18n/boot'; // zuerst: Sprache setzen, bevor Module Texte bauen
 import { Game } from '@core/game';
 import { collectModules } from './modules';
 

@@ -66,12 +66,18 @@ export const DEFAULT_TUNING = {
   /** A big smile squints the eyes (eyeBlink ≈ 0.25). Raise the close threshold by smile × this. */
   eyesSmileCompensation: 0.15,
   // --- expressions ---
-  /** Smiling when smile > max(smileMin, calibrated smile * smileRelative). */
-  smileMin: 0.3,
+  /**
+   * Smiling when smile > threshold. The threshold follows the player's own resting face:
+   * resting smile (learned while not smiling) + smileDelta, never below smileMin and never above
+   * max(smileMin, calibrated smile * smileRelative). Faces with a "friendly" resting mouth and
+   * faces that smile only a little both work without an explicit calibration.
+   */
+  smileMin: 0.2,
+  smileDelta: 0.12,
   smileRelative: 0.6,
   /** Smile must drop below the threshold for this long before smiling ends (tolerance for twitches). */
   smileOnMs: 150,
-  smileOffMs: 250,
+  smileOffMs: 450,
   winkClosed: 0.7,
   winkOpen: 0.4,
   puckerAt: 0.55,
@@ -133,7 +139,7 @@ export function createSignals(source: CameraSourceKind): CameraSignals {
     head: { yaw: 0, pitch: 0, roll: 0, speed: 0, stillness: 0 },
     gaze: { x: 0, y: 0, onScreen: false, offScreenForMs: 0, direction: 'center' },
     expression: {
-      smile: 0, smiling: false, smilingForMs: 0, mouthOpen: 0, browUp: 0, frown: 0,
+      smile: 0, smileThreshold: DEFAULT_TUNING.smileMin, smiling: false, smilingForMs: 0, mouthOpen: 0, browUp: 0, frown: 0,
       cheekPuff: 0, pucker: 0, wink: 'none', grimace: 'none', grimaceForMs: 0,
     },
     hand: { tracking: false, present: false, count: 0, gesture: 'none', gestureForMs: 0, fingers: 0, raised: false, x: 0.5, y: 0.5 },
@@ -174,6 +180,8 @@ export class CameraSignalProcessor {
   private blinks = new WindowCounter(60_000);
   // expressions
   private smiling = new DebouncedBool(0, 0);
+  /** Learned resting smile value (slow average while not smiling). */
+  private smileBase = -1;
   private grimace = new Debounced<GrimaceName>('none', 0);
   private grimaceFired = false;
   private browOuter = 0;
@@ -449,7 +457,15 @@ export class CameraSignalProcessor {
     // ---------------- smile + grimaces ----------------
     const ex = s.expression;
     const faceOk = present && eyeState !== 'unknown';
-    const smileAt = Math.max(k.smileMin, cal.smile * k.smileRelative);
+    const calAt = Math.max(k.smileMin, cal.smile * k.smileRelative);
+    if (faceOk && !this.smiling.value) {
+      // Resting face: learn slowly, only downwards fast (a smile must never become the new "rest").
+      if (this.smileBase < 0) this.smileBase = Math.min(0.12, calAt - k.smileDelta);
+      else if (ex.smile < this.smileBase) this.smileBase = ema(this.smileBase, ex.smile, dt, 800);
+      else if (ex.smile < this.smileBase + k.smileDelta * 0.5) this.smileBase = ema(this.smileBase, ex.smile, dt, 6000);
+    }
+    const smileAt = this.smileBase < 0 ? calAt : Math.min(calAt, Math.max(k.smileMin, this.smileBase + k.smileDelta));
+    ex.smileThreshold = smileAt;
     const prevSmiling = this.smiling.value;
     const smiling = this.smiling.update(faceOk && ex.smile > smileAt, t);
     if (smiling && !prevSmiling) {

@@ -196,18 +196,31 @@ describe('Situation 5: Sieh nicht hin', () => {
 });
 
 describe('Situation 6: Lächel-Schleuse', () => {
-  it('30 s lächeln, letzte 5 s Augen zu = offen; Abbruch = +5 und Neustart', async () => {
+  it('30 s lächeln, letzte 5 s Augen zu = offen; Abbruch = +5 und Rückfall', async () => {
     const sim = act(3);
     const m = new SmileLock({ duration: 30 });
     const p = sim.sys.run(m);
     sim.run(10, { smile: true });
-    sim.run(1, { smile: false });
+    sim.run(0.6, { smile: false }); // a short dip is forgiven
+    expect(m.restarts).toBe(0);
+    sim.run(2, { smile: false });
     expect(m.restarts).toBe(1);
     expect(sim.gave('give.smile')).toBe(5);
     sim.run(26.5, { smile: true });
     sim.run(6, { smile: true, eyesClosed: 0.95 });
     await expect(p).resolves.toBe('passed');
     expect(sim.of('line').some(l => l.id === 'smile.notDetected')).toBe(true);
+  });
+
+  it('Rückfall kostet nur 10 s, nicht alles', () => {
+    const sim = act(3);
+    const m = new SmileLock({ duration: 30 });
+    void sim.sys.run(m);
+    sim.run(16, { smile: true });
+    sim.run(2.5, { smile: false });
+    expect(m.restarts).toBe(1);
+    expect(m.held).toBeGreaterThan(4);
+    expect(m.held).toBeLessThan(6.5);
   });
 });
 
@@ -241,7 +254,7 @@ describe('Spiegel', () => {
     const p = sim.sys.run(new MirrorIntrusion());
     sim.run(3, {});
     expect(sim.of('mirror').find(e => e.action === 'intrude')?.side).toBe(-1);
-    sim.run(1, { away: true }); sim.run(0.5, {});
+    sim.run(2, { away: true }); sim.run(0.5, {}); // a real turn (>1 s), not a glance
     await expect(p).resolves.toBe('passed');
     expect(sim.sys.profile.facts['lookedBehind']).toBe(true);
   });

@@ -427,7 +427,7 @@
    "speaker": "FILM",
    "text": "Guten Tag! Sie fragen sich: Was ist ein Andenken?",
    "section": "A1.3b Begrüßungsfilm (R03)",
-   "direction": "Jingle davor, fünf Töne auf dem Vibrafon"
+   "direction": "Jingle davor, die drei Töne auf dem Vibrafon"
   },
   {
    "id": "A1_FILM_K1",
@@ -678,9 +678,9 @@
   {
    "id": "A1_STI_16",
    "speaker": "JUNA",
-   "text": "Jetzt mein Lieblingsteil. Kennst du das Morgenlied? Fünf Töne, mehr nicht. Ich summe vor, du summst nach.",
+   "text": "Jetzt mein Lieblingsteil. Das Morgenlied. Drei Töne, wie „Mor-gen-rot“: hoch, Mitte, tief. Ich summe es dir zweimal vor, dann du.",
    "section": "A1.4 Stimmkabine (R05, R06)",
-   "direction": "summt es langsam vor",
+   "direction": "summt es zweimal langsam vor, die Töne leuchten mit",
    "hum": true
   },
   {
@@ -693,9 +693,9 @@
   {
    "id": "A1_STI_18",
    "speaker": "JUNA",
-   "text": "Fast. Der vierte geht nach oben, wie eine Frage. Nochmal.",
+   "text": "Fast. Es geht zweimal nach unten, wie eine Treppe: Mor, gen, rot. Hör noch mal.",
    "section": "A1.4 Stimmkabine (R05, R06)",
-   "direction": "summt. Bei falscher Melodie, höchstens zweimal, dann gilt es",
+   "direction": "summt. Bei falscher Melodie, höchstens zweimal, dann gilt jedes Summen",
    "hum": true
   },
   {
@@ -2761,7 +2761,7 @@
   {
    "id": "A4_JUN_C8",
    "speaker": "JUNA",
-   "text": "Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht fünf Töne. Das ganze Lied, das es nie auf Band gab.",
+   "text": "Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht drei Töne. Das ganze Lied, das es nie auf Band gab.",
    "section": "A4.3 Junas Zimmer (R17)",
    "direction": "summt",
    "hum": true
@@ -3177,7 +3177,7 @@
    "speaker": "UI",
    "text": "Bis gleich.",
    "section": "Ende C „Auf Wiedersehen\"",
-   "direction": "nur wenn der Spieler im Abspann den fehlenden fünften Ton selbst summt"
+   "direction": "nur wenn der Spieler im Abspann den fehlenden dritten Ton selbst summt"
   },
   {
    "id": "ED_01",
@@ -3287,7 +3287,7 @@
   {
    "id": "M416_3",
    "speaker": "VORGAENGER",
-   "text": "Dritte Notiz. Es hat jetzt meine Stimme. Es ruft mich aus Zimmern, in denen ich nicht bin. Regel für den Nächsten: Das Mädchen summt, bevor es spricht. Fünf Töne. Was nicht summt, ist nicht das Mädchen. Ich bin einmal darauf hereingefallen. Einmal reicht für fünfzehn Prozent.",
+   "text": "Dritte Notiz. Es hat jetzt meine Stimme. Es ruft mich aus Zimmern, in denen ich nicht bin. Regel für den Nächsten: Das Mädchen summt, bevor es spricht. Drei Töne. Was nicht summt, ist nicht das Mädchen. Ich bin einmal darauf hereingefallen. Einmal reicht für fünfzehn Prozent.",
    "section": "Margits Sprachnotizen (Spenderin 0416)",
    "direction": "Lichtstudio, am Boden bei den Lampen"
   },
@@ -3400,7 +3400,7 @@
   {
    "id": "FUND_03_J1",
    "speaker": "JUNA",
-   "text": "Da war ich zwölf. Ich musste auf einer Kiste stehen, um ans Mikrofon zu kommen. Die fünf Töne habe ich mir selbst ausgedacht.",
+   "text": "Da war ich zwölf. Ich musste auf einer Kiste stehen, um ans Mikrofon zu kommen. Die drei Töne habe ich mir selbst ausgedacht.",
    "section": "Fundstücke",
    "direction": "summt",
    "hum": true
@@ -3416,7 +3416,7 @@
   {
    "id": "FUND_03_N",
    "speaker": "UI",
-   "text": "Juna war als Kind im Radio. Ihr Erkennungszeichen: fünf gesummte Töne, das Morgenlied.",
+   "text": "Juna war als Kind im Radio. Ihr Erkennungszeichen: drei gesummte Töne, das Morgenlied.",
    "section": "Fundstücke"
   },
   {
@@ -4101,7 +4101,7 @@
   {
    "id": "ZIEL_REG_1H",
    "speaker": "UI",
-   "text": "Das echte Lied endet auf dem Ton, mit dem es anfängt. Das falsche fällt am Ende ab. Mit offenen Augen steigt die Zahl.",
+   "text": "Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
    "direction": "Hinweis"
   },
@@ -4867,7 +4867,7 @@
   {
    "id": "ERF_21",
    "speaker": "UI",
-   "text": "Bis gleich · Den fünften Ton gesummt.",
+   "text": "Bis gleich · Den dritten Ton gesummt.",
    "section": "Erfolge"
   },
   {

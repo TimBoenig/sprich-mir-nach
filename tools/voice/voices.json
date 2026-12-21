@@ -1,0 +1,10 @@
+{
+  "_hinweis": "Stimme und Spielanweisung je Figur. openai: Stimmenname + Regieanweisung (gpt-4o-mini-tts). elevenlabs: voice_id selbst eintragen.",
+  "JUNA":         { "openai": { "voice": "nova",    "style": "Warm, hell, freundlich und ein bisschen zu fröhlich, wie eine Studio-Assistentin. Klare Aussprache. | Warm, bright, friendly, slightly too cheerful, like a studio assistant." }, "elevenlabs": { "voice_id": "" } },
+  "FALSCHE_JUNA": { "openai": { "voice": "nova",    "style": "Genau wie Juna, aber eine Spur zu gleichmäßig, als würde sie vorlesen. | Exactly like Juna, but a touch too even, as if reading aloud." }, "elevenlabs": { "voice_id": "" } },
+  "HAUS":         { "openai": { "voice": "onyx",    "style": "Flache Lautsprecher-Durchsage, ruhig, ohne Gefühl, freundlich-leer. | Flat public-address announcement, calm, emotionless, politely hollow." }, "elevenlabs": { "voice_id": "" } },
+  "NACHHALL":     { "openai": { "voice": "shimmer", "style": "Flüsternd, dünn, brüchig, wie ein Echo, das Wörter nachahmt und nicht ganz versteht. | Whispering, thin, brittle, like an echo imitating words without quite understanding." }, "elevenlabs": { "voice_id": "" } },
+  "MORGENROTH":   { "openai": { "voice": "ash",     "style": "Tief, müde, väterlich, vom Tonband, leise erschöpft. | Deep, tired, fatherly, from a tape, quietly exhausted." }, "elevenlabs": { "voice_id": "" } },
+  "ANDENKEN":     { "openai": { "voice": "coral",   "style": "Kindlich, leise, monoton, als wiederhole sie nur. | Childlike, quiet, monotone, as if merely repeating." }, "elevenlabs": { "voice_id": "" } },
+  "RADIO":        { "openai": { "voice": "echo",    "style": "Munterer Radiosprecher, alte Sendung. | Perky radio announcer, old broadcast." }, "elevenlabs": { "voice_id": "" } }
+}

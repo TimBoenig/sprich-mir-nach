@@ -120,7 +120,7 @@ Pflichtszene vor dem Fisch. Der Film sagt dem Spieler in einer Minute, was hier 
 |---|---|---|---|
 | A1_FILM_01 | JUNA | Oh, bevor ich es vergesse: Stell dich kurz vor den Fernseher. Den Film zeigen wir allen. Dann weißt du, was wir heute mit dir vorhaben. | summt |
 | A1_FILM_K0 | SCHILD | STUDIO MORGENROT zeigt: Ihr Andenken | Texttafel auf dem Fernseher, Sonnenlogo |
-| A1_FILM_02 | FILM | Guten Tag! Sie fragen sich: Was ist ein Andenken? | Jingle davor, fünf Töne auf dem Vibrafon |
+| A1_FILM_02 | FILM | Guten Tag! Sie fragen sich: Was ist ein Andenken? | Jingle davor, die drei Töne auf dem Vibrafon |
 | A1_FILM_K1 | SCHILD | Was ist ein Andenken? | Texttafel |
 | A1_FILM_03 | FILM | Ein Andenken ist eine Kopie von Ihnen. Gebaut aus Ihrer Stimme und aus Ihrem Gesicht. Es spricht wie Sie. Es lächelt wie Sie. |  |
 | A1_FILM_K2 | SCHILD | Eine Kopie von Ihnen | Texttafel |
@@ -159,9 +159,9 @@ Pflichtszene vor dem Fisch. Der Film sagt dem Spieler in einer Minute, was hier 
 | A1_STI_13 | JUNA | Oh, das war sehr leise. Das war fast gar nicht da. Das kannst du gut. | summt |
 | A1_STI_14 | JUNA | Und jetzt das Gegenteil. Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?" | summt. Aufnahme `LAUT` |
 | A1_STI_15 | JUNA | Huch! Da hat sich der Zeiger erschrocken. | summt, lacht |
-| A1_STI_16 | JUNA | Jetzt mein Lieblingsteil. Kennst du das Morgenlied? Fünf Töne, mehr nicht. Ich summe vor, du summst nach. | summt es langsam vor |
+| A1_STI_16 | JUNA | Jetzt mein Lieblingsteil. Das Morgenlied. Drei Töne, wie „Mor-gen-rot“: hoch, Mitte, tief. Ich summe es dir zweimal vor, dann du. | summt es zweimal langsam vor, die Töne leuchten mit |
 | A1_STI_17 | UI | Summ mit. Der Mund bleibt zu. | `prompt.hum` |
-| A1_STI_18 | JUNA | Fast. Der vierte geht nach oben, wie eine Frage. Nochmal. | summt. Bei falscher Melodie, höchstens zweimal, dann gilt es |
+| A1_STI_18 | JUNA | Fast. Es geht zweimal nach unten, wie eine Treppe: Mor, gen, rot. Hör noch mal. | summt. Bei falscher Melodie, höchstens zweimal, dann gilt jedes Summen |
 | A1_STI_19 | JUNA | Ja! Und jetzt zusammen. | summt die zweite Stimme. Aufnahme `SUMMEN` |
 | A1_STI_20 | JUNA | Das habe ich früher jeden Morgen im Radio gesummt. Wer es hört, weiß: Ich bin's. Merk dir das. Ich summe immer zuerst. | summt. Die Regel, beiläufig gesagt |
 | A1_STI_21 | JUNA | Kleine Pause für die Ohren. Was sagt ein Tonband, wenn es müde ist? … „Ich spul mich mal kurz zurück." | summt. Wartet zwei Sekunden auf Lachen, Aufnahme `LACHEN` |
@@ -606,7 +606,7 @@ Weg zu Ende C (nur wenn alle fünf Bänder gehört und unter 50 %):
 | A4_JUN_C5 | UI | Sprich ins Mikrofon: „Auf Wiedersehen." (kostet 10 %) | Wahl. Man kann auch gehen |
 | A4_JUN_C6 | JUNA | Du musst nicht. Die Tür gibt es trotzdem. | summt. Wenn der Spieler zögert |
 | A4_JUN_C7 | JUNA | … | Sie summt nicht. Lange Stille. Dann spielt sie den eben aufgenommenen Clip ab, in der Stimme des Spielers: „Auf Wiedersehen." Dann noch einmal, und beim zweiten Mal liegt ihre eigene Stimme darunter |
-| A4_JUN_C8 | JUNA | Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht fünf Töne. Das ganze Lied, das es nie auf Band gab. | summt |
+| A4_JUN_C8 | JUNA | Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht drei Töne. Das ganze Lied, das es nie auf Band gab. | summt |
 | A4_JUN_C9 | JUNA | Solange du hinsiehst und solange du sprichst, kann es mich halten. Also mach die Augen zu und sag nichts, bis es still ist. Es wird alles versuchen. Es wird klingen wie du. Wie ich. Wie ein Fehler. Bleib zu. | summt |
 | A4_JUN_C10 | JUNA | Augen zu. Bitte. Zum letzten Mal. | summt |
 
@@ -699,7 +699,7 @@ Das letzte Lied (60 Sekunden Blind-Phase und Lauschen zugleich):
 | EC_05 | UI | Ende C: Auf Wiedersehen. | |
 | EC_06 | UI | Du hast etwas gegeben, und es war das Richtige. | |
 | EC_07 | UI | Vierhundertsechzehn Bänder sind still. Eines läuft noch. Es ist leer. | |
-| EC_08 | UI | Bis gleich. | nur wenn der Spieler im Abspann den fehlenden fünften Ton selbst summt |
+| EC_08 | UI | Bis gleich. | nur wenn der Spieler im Abspann den fehlenden dritten Ton selbst summt |
 
 ### Ende D „Bleiben"
 
@@ -743,7 +743,7 @@ Neu in Fassung 2. Sechs Notizen auf sechs Taschen-Diktiergeräten, im Haus verst
 | M416_1A | VORGAENGER | Margit Sander, Nummer vierhundertsechzehn. Ich spreche das auf mein eigenes Gerät. Das Haus muss ja nicht alles haben. Für den Nächsten, falls es einen gibt: Der Tag fängt nett an. Glauben Sie dem Tag nicht. | Teeküche. Danach leiert das Band und bleibt stehen, das Licht fällt aus |
 | M416_1B | VORGAENGER | Wenn das Mädchen sagt Augen zu, dann lassen Sie sie zu. Ich habe geblinzelt. Seitdem steht da eine Zahl. | läuft von allein weiter, als das Licht wiederkommt |
 | M416_2 | VORGAENGER | Sander, zweite Notiz. Ich habe es verstanden, glaube ich. Hier wird nichts gestohlen. Man gibt es her. Jedes Mal, wenn ich hinschaue, wo ich nicht soll, und jedes Mal, wenn ich rede, wo ich nicht soll, wird die Zahl größer. Die Zahl bin nicht ich. Die Zahl ist die andere. Bei hundert ist sie fertig. | Empfang, auf dem Tresen |
-| M416_3 | VORGAENGER | Dritte Notiz. Es hat jetzt meine Stimme. Es ruft mich aus Zimmern, in denen ich nicht bin. Regel für den Nächsten: Das Mädchen summt, bevor es spricht. Fünf Töne. Was nicht summt, ist nicht das Mädchen. Ich bin einmal darauf hereingefallen. Einmal reicht für fünfzehn Prozent. | Lichtstudio, am Boden bei den Lampen |
+| M416_3 | VORGAENGER | Dritte Notiz. Es hat jetzt meine Stimme. Es ruft mich aus Zimmern, in denen ich nicht bin. Regel für den Nächsten: Das Mädchen summt, bevor es spricht. Drei Töne. Was nicht summt, ist nicht das Mädchen. Ich bin einmal darauf hereingefallen. Einmal reicht für fünfzehn Prozent. | Lichtstudio, am Boden bei den Lampen |
 | M416_4 | VORGAENGER | Vierte. Achtundsechzig Prozent. Ich habe sie heute gesehen. Sie hat mein Gesicht und meinen Mantel. Sie hat mich gefragt, warum ich vor ihr weglaufe. Das Schlimme ist: Sie ist freundlich. Sie hat Angst vor mir. Sie glaubt, sie ist die Echte. | Schneideraum, auf dem Tisch |
 | M416_5 | VORGAENGER | Fünfte. Unten ist ein Archiv, und im Archiv sitzt der Alte. Der hat begriffen, wie man gewinnt: nichts mehr geben. Augen zu, Mund zu, für immer. Das ist mir zu teuer. Ich gehe zur Tür. Die Tür lässt die raus, die mehr ich ist. Ich war mein Leben lang ich. Das werde ich ja wohl noch können. | Treppenhaus, unterste Stufe |
 | M416_6 | VORGAENGER | Sechste Notiz. Ich bin draußen. Die Sonne scheint, die Vögel, alles. Ich habe es geschafft. … Ich halte nur gerade kein Gerät in der Hand. Ich weiß nicht, wer das hier aufnimmt. | Archiv, neben einem Paar Schuhe. Etikett: „0416, vollständig.“ Die Stimme ist dieselbe, aber ohne Knopfgeräusch |
@@ -766,9 +766,9 @@ Neu in Fassung 2. Jedes Fundstück hat einen Titel (`_T`, Oberfläche), meist ei
 | FUND_02_N | UI | Dr. Albrecht Morgenroth hat das Studio gegründet. Juna ist seine Tochter. |  |
 | FUND_03_T | UI | Foto: Kinderfunk 1972 | Wartezimmer, Wand |
 | FUND_03_D | SCHILD | Kinderfunk, 1972. Juna Morgenroth, zwölf Jahre, am Mikrofon. Sendung: Guten Morgen mit Juna. | Bildunterschrift |
-| FUND_03_J1 | JUNA | Da war ich zwölf. Ich musste auf einer Kiste stehen, um ans Mikrofon zu kommen. Die fünf Töne habe ich mir selbst ausgedacht. | summt |
+| FUND_03_J1 | JUNA | Da war ich zwölf. Ich musste auf einer Kiste stehen, um ans Mikrofon zu kommen. Die drei Töne habe ich mir selbst ausgedacht. | summt |
 | FUND_03_J2 | JUNA | Zwölf. Das Mädchen auf dem Foto gibt es nicht mehr. Mich gibt es nur, weil er nie aufgehört hat, sie aufzunehmen. | summt |
-| FUND_03_N | UI | Juna war als Kind im Radio. Ihr Erkennungszeichen: fünf gesummte Töne, das Morgenlied. |  |
+| FUND_03_N | UI | Juna war als Kind im Radio. Ihr Erkennungszeichen: drei gesummte Töne, das Morgenlied. |  |
 | FUND_05_T | UI | Zeitungsausschnitt, November 1979 | Hinterhaus, Wand |
 | FUND_05_D | SCHILD | 17. November 1979. Junge Rundfunksprecherin verunglückt. Juna M. (19), bekannt aus dem Kinderfunk, starb gestern auf der Fahrt zum Studio ihres Vaters. |  |
 | FUND_05_J2 | JUNA | Ja. Das bin ich. Neunzehn Jahre alt, an einem Freitag. Die Stimme, die du hörst, hat mein Vater danach gebaut. Aus Tonbändern. | summt |
@@ -885,7 +885,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_STR_2 | UI | Schalte alle vier Sicherungen ein ({n} von 4) |  |
 | ZIEL_STR_3 | UI | Geh zurück in den Sonnengang |  |
 | ZIEL_REG_1 | UI | Augen zu und zum richtigen Summen gehen |  |
-| ZIEL_REG_1H | UI | Das echte Lied endet auf dem Ton, mit dem es anfängt. Das falsche fällt am Ende ab. Mit offenen Augen steigt die Zahl. | Hinweis |
+| ZIEL_REG_1H | UI | Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl. | Hinweis |
 
 ### Untertitel für Geräusche, Fassung 2
 
@@ -1032,7 +1032,7 @@ Viele dieser Texte stehen schon in `src/ui/i18n.ts`. Hier steht nur, was neu ist
 | ERF_18 | UI | Vollständig · Ende B. | |
 | ERF_19 | UI | Auf Wiedersehen · Ende C. | |
 | ERF_20 | UI | Platz frei · Ende D. | |
-| ERF_21 | UI | Bis gleich · Den fünften Ton gesummt. | |
+| ERF_21 | UI | Bis gleich · Den dritten Ton gesummt. | |
 | ERF_22 | UI | Teilbar nur durch sich selbst · Mit unter 17 % aus dem Haus. | |
 
 ### Abspann

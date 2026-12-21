@@ -3,6 +3,7 @@ import { WALL_T, type DoorOptions } from '../core/defs';
 import { makeBox, type Box } from '../core/collision';
 import { ball, cyl, disc, label, put, rbox, torus } from '../build/shapes';
 import type { Interactable, UseContext, WorldContext } from './types';
+import { tr } from '../../i18n/lang';
 
 export interface DoorPlacement {
   id: string;
@@ -112,9 +113,9 @@ export class Door implements Interactable {
   get openness(): number { return Math.min(1, Math.abs(this.angle) / OPEN_ANGLE); }
 
   prompt(): string | null {
-    if (this.target !== 0) return 'Schließen';
-    if (this.locked && this.knownLocked) return 'Verschlossen';
-    return 'Öffnen';
+    if (this.target !== 0) return tr('Schließen');
+    if (this.locked && this.knownLocked) return tr('Verschlossen');
+    return tr('Öffnen');
   }
 
   use(ctx: UseContext): void {

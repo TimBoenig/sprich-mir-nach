@@ -106,4 +106,21 @@ describe('MicAnalyzer', () => {
     expect(r.last.coveredSuspect).toBe(true);
     expect(r.last.sensor).toBe('ok');
   });
+
+  it('leises Mikro: Raum wird gelernt, normale Stimme zählt als Sprechen', () => {
+    const s = new Synth(SR, 21), a = new MicAnalyzer();
+    run(a, 0, 6, () => s.room(N, -76));
+    expect(a.floor).toBeLessThan(-72);
+    const sp = run(a, 6, 1.2, () => s.voiced(N, -55, 140));
+    expect(['speech', 'shout']).toContain(sp.last.cls);
+  });
+
+  it('lauter Raum: Rauschen ist still, Stimme darüber ist Sprechen', () => {
+    const s = new Synth(SR, 22), a = new MicAnalyzer();
+    run(a, 0, 6, () => s.room(N, -46));
+    const q = run(a, 6, 2, () => s.room(N, -46));
+    expect(q.last.cls).toBe('silent');
+    const sp = run(a, 8, 1.2, () => s.voiced(N, -28, 140));
+    expect(sp.last.cls).toBe('speech');
+  });
 });

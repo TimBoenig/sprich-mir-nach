@@ -11,6 +11,8 @@ import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
 import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
 import { attachVoiceSources } from './voiceSource';
+import { MirrorFace } from './mirrorFace';
+import { tr } from '../../i18n/lang';
 
 /**
  * Die Welt im Spiel: hängt World (Räume, Türen, Requisiten) an Kern, Story und Horror.
@@ -329,8 +331,11 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
   // ---------------------------------------------------------------- Spiegel
   const mirror = { on: false, delay: 0.5, tiltAlone: 0, tilting: false, buf: [] as { t: number; yaw: number; pitch: number; roll: number }[] };
+  const mirrorFace = new MirrorFace(ctx); // eigenes Webcam-Gesicht auf dem Spiegelbild (src/world/game/mirrorFace.ts)
   const updateMirror = (dt: number): void => {
-    if (!mirror.on || !world.prop('spiegelbild')) return;
+    if (!mirror.on || !world.prop('spiegelbild')) { mirrorFace.detach(); return; }
+    mirrorFace.delay = mirror.delay;
+    mirrorFace.update(dt, world.prop('spiegelbild')?.anchors.face);
     const cam = ctx.sensors.camera;
     const now = ctx.time.now;
     mirror.buf.push({ t: now, yaw: cam.head.yaw, pitch: cam.head.pitch, roll: cam.head.roll });
@@ -439,11 +444,12 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
         if (arg === 'on') { mirror.on = true; mirror.delay = d.delay ?? 0.5; mirror.tiltAlone = 0; mirror.tilting = false; }
         else if (arg === 'delay') mirror.delay = d.delay ?? 1.4;
         else if (arg === 'tiltAlone') mirror.tilting = true;
+        else if (arg === 'keepSmiling') mirrorFace.freezeSmile();
         break;
       case 'mirror.broken': mirror.on = false; world.setRoomVariant('abgleich_spiegel', 'leer', 'now'); style?.fx?.glitch(0.8, 0.35); break;
       case 'monitor.completeness': monitorsOn = true; showCompleteness(); break;
       case 'monitors.face': startFaceMonitors(); break;
-      case 'monitor.blankOnYourSeat': stopFaceMonitors(); for (let i = 1; i <= 6; i++) call(`schnitt_monitor_${i}`, 'setText', i === 6 ? 'DEIN PLATZ\nIST BESETZT' : '0417'); break;
+      case 'monitor.blankOnYourSeat': stopFaceMonitors(); for (let i = 1; i <= 6; i++) call(`schnitt_monitor_${i}`, 'setText', i === 6 ? tr('DEIN PLATZ\nIST BESETZT') : '0417'); break;
       case 'frame0417': world.changeProp('portrait_0417', { params: { nr: 417, face: 'leer' } }, 'now'); later(0.05, () => { if (sleepPhoto) call('portrait_0417', 'setTexture', sleepPhoto); }); break;
       case 'phone.ring': call('empfang_telefon', 'ring', true); break;
       case 'phone.pickup': call('empfang_telefon', 'ring', false); call('empfang_telefon', 'setHandset', false); break;

@@ -12,6 +12,7 @@
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+import { tr } from '../../i18n/lang';
 
 export interface MirrorOptions { figure: string; lookS: number; holdS: number }
 const DEFAULTS: MirrorOptions = { figure: 'visitor', lookS: 2.5, holdS: 6 };
@@ -46,11 +47,11 @@ export class MirrorIntrusion implements Mechanic {
       return 'running';
     }
     // Umgedreht? (Kopf stark weg oder Gesicht weg). Dann beim Zurückdrehen kommentieren.
-    if (s.away && s.awayFor > 0.4) this.turnedAround = true;
+    if (s.away && s.awayFor > 1.0) this.turnedAround = true; // really turned around, not a glance at the keyboard
     if (this.turnedAround && !s.away) {
       ctx.emit({ type: 'mirror', action: 'hide' });
       ctx.profile.facts['lookedBehind'] = true;
-      ctx.emit({ type: 'line', id: 'mirror.lookedBehind', text: 'Du hast nachgesehen.', speaker: 'self' });
+      ctx.emit({ type: 'line', id: 'mirror.lookedBehind', text: tr('Du hast nachgesehen.'), speaker: 'self' });
       return 'passed';
     }
     if (s.t - this.intrudedAt > this.o.holdS) {

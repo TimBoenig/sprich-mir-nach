@@ -1,5 +1,6 @@
 /** Story text lines (docs/story-lines.json, generated from docs/story-skript.md, never edit by hand). */
 import data from '../../docs/story-lines.json';
+import { storyText, tr } from '../i18n/lang';
 
 export type Speaker = 'JUNA' | 'UI' | 'SCHILD' | 'NACHHALL' | 'HAUS' | 'ANDENKEN' | 'DU_CLIP' | 'FALSCHE_JUNA' | 'MORGENROTH' | 'RADIO' | 'FILM' | 'VORGAENGER';
 
@@ -15,7 +16,7 @@ export interface Line {
 }
 
 const LINES = new Map<string, Line>();
-for (const l of (data as { lines: Line[] }).lines) LINES.set(l.id, l);
+for (const l of (data as { lines: Line[] }).lines) LINES.set(l.id, { ...l, text: storyText(l.id, l.text) });
 
 export function line(id: string): Line {
   const l = LINES.get(id);
@@ -35,9 +36,9 @@ export function fill(text: string, vars: Record<string, string | number> = {}): 
 
 /** What the subtitle shows as speaker. The false Juna must look exactly like Juna. */
 export const SPEAKER_LABEL: Record<Speaker, string | undefined> = {
-  JUNA: 'Juna', FALSCHE_JUNA: 'Juna', NACHHALL: '???', HAUS: 'Durchsage', ANDENKEN: '0417',
-  DU_CLIP: 'Du', MORGENROTH: 'Dr. Morgenroth', RADIO: 'Radio', UI: undefined, SCHILD: undefined,
-  FILM: 'Film', VORGAENGER: 'Margit (0416)',
+  JUNA: 'Juna', FALSCHE_JUNA: 'Juna', NACHHALL: '???', HAUS: tr('Durchsage'), ANDENKEN: '0417',
+  DU_CLIP: tr('Du'), MORGENROTH: 'Dr. Morgenroth', RADIO: 'Radio', UI: undefined, SCHILD: undefined,
+  FILM: tr('Werbefilm'), VORGAENGER: 'Margit (0416)',
 };
 
 /** Rough spoken duration in seconds. Nachhall syllables (a / b) are slower. */

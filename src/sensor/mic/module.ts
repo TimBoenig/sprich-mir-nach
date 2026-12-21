@@ -59,6 +59,24 @@ export class LiveMic implements CoreMicSource {
 
   getAnalyser() { return this.web.analyser; }
 
+  /**
+   * Start a take that runs until `stop()` (or `maxS`). `stop()` resolves to the take trimmed to the
+   * part where the player actually spoke (0,2 s before, 0,35 s after), so a late start or a pause
+   * before speaking never cuts the sentence off. null without a live mic or if nothing was said.
+   */
+  startTake(maxS = 12): { stop(): Promise<AudioBuffer | null> } {
+    const ctx = this.web.ctx;
+    if (!ctx || !this.started) return { stop: async () => null };
+    const chunks: Float32Array[] = []; let n = 0; const max = Math.floor(maxS * ctx.sampleRate);
+    const off = this.sys.onRaw((x) => { if (n < max) { chunks.push(Float32Array.from(x)); n += x.length; } });
+    return {
+      stop: async () => {
+        off();
+        return trimTake(ctx, chunks, this.sys.analyzer.floor);
+      },
+    };
+  }
+
   async recordClip(seconds: number): Promise<AudioBuffer | null> {
     const ctx = this.web.ctx; if (!ctx || !this.started) return null;
     const chunks: Float32Array[] = []; let n = 0; const need = Math.floor(seconds * ctx.sampleRate);
@@ -117,3 +135,23 @@ export default defineModule({
     live.sys.on('vocal-end', (e) => ctx.bus.emit('mic:vocal', { active: false, cls: e.peakCls }));
   },
 });
+
+/** Cut a take to its voiced part. Exported for tests. */
+export function trimTake(ac: BaseAudioContext, chunks: Float32Array[], floorDb: number): AudioBuffer | null {
+  if (!chunks.length) return null;
+  const sr = ac.sampleRate;
+  const loud = chunks.map((c) => { let e = 0; for (const v of c) e += v * v; return 20 * Math.log10(Math.sqrt(e / Math.max(1, c.length)) + 1e-9) > floorDb + 9; });
+  const first = loud.indexOf(true), last = loud.lastIndexOf(true);
+  if (first < 0) return null;
+  const offs: number[] = []; let o = 0; for (const c of chunks) { offs.push(o); o += c.length; }
+  const a = Math.max(0, offs[first] - Math.round(0.2 * sr));
+  const b = Math.min(o, offs[last] + chunks[last].length + Math.round(0.35 * sr));
+  const buf = ac.createBuffer(1, Math.max(1, b - a), sr), ch = buf.getChannelData(0);
+  for (let i = 0; i < chunks.length; i++) {
+    const c = chunks[i], s0 = offs[i];
+    if (s0 + c.length <= a || s0 >= b) continue;
+    const from = Math.max(0, a - s0), to = Math.min(c.length, b - s0);
+    ch.set(c.subarray(from, to), s0 + from - a);
+  }
+  return buf;
+}

@@ -339,13 +339,14 @@ export class Sfx {
         });
         return LULLABY.length * slow + 1;
       },
-      // Juna summt echt: Sol Mi Sol La Sol. Die Fälschung des Nachhalls: letzter Ton einen Halbton zu tief.
+      // Juna summt echt: Sol Mi Do („Mor-gen-rot“, src/story/hum.ts). Die Fälschung des Nachhalls fällt
+      // am Ende zu tief (Sol Mi Sib) und klingt schief. 'broken' bricht nach zwei Tönen ab.
       morgenlied: (d, t, o) => {
         const fake = o.variant === 'fake' || o.variant === 'wrong';
         const two = o.variant === 'two';
         const broken = o.variant === 'broken';
-        const notes = two ? [67, 64] : [67, 64, 67, broken ? 63 : 69, fake ? 66 : 67].slice(0, broken ? 4 : 5);
-        const lens = [0.55, 0.55, 0.55, 0.7, 1.4];
+        const notes = two || broken ? [67, 64] : [67, 64, fake ? 58 : 60];
+        const lens = two ? [0.4, 0.5] : broken ? [0.56, 0.25] : [0.66, 0.66, 1.4];
         let tt = t;
         notes.forEach((m, i) => {
           this.vocal(d, tt, mtof(m), fake ? 'u' : 'o', lens[i], (fake ? 0.2 : 0.26) * (o.gain ?? 1), {

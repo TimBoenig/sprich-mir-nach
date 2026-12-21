@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
+import { createGestalt, type GestaltVariant } from '../style/gestalten';
+import { createGestaltMotion } from '../style/gestaltMotion';
 
 /** Studiotechnik und die Rohlinge. */
 
@@ -126,7 +128,16 @@ export function buildMic(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
 
 /** Fotokamera auf Dreibein. */
 export function buildCamera(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
-  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.5; put(parent, cyl(0.016, 0.02, 1.3, b.m('wood'), 6), Math.sin(a) * 0.22, 0.62, Math.cos(a) * 0.22, deg(20) * Math.cos(a), 0, -deg(20) * Math.sin(a)); }
+  // Dreibein: Füße außen am Boden, Spitzen unter dem Gehäuse zusammen (vorher standen die Beine umgekehrt).
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.5;
+    const foot = new THREE.Vector3(Math.sin(a) * 0.26, 0, Math.cos(a) * 0.26);
+    const top = new THREE.Vector3(Math.sin(a) * 0.03, 1.25, Math.cos(a) * 0.03);
+    const dir = new THREE.Vector3().subVectors(top, foot);
+    const leg = put(parent, cyl(0.016, 0.02, dir.length(), b.m('wood'), 6), (foot.x + top.x) / 2, (foot.y + top.y) / 2, (foot.z + top.z) / 2);
+    leg.quaternion.setFromUnitVectors(up, dir.normalize());
+  }
   put(parent, rbox(0.3, 0.22, 0.24, b.m({ color: 'ink' }), 0.03), 0, 1.36, 0);
   put(parent, cyl(0.075, 0.085, 0.14, b.m('metal'), 14), 0, 1.36, 0.18, Math.PI / 2);
   put(parent, disc(0.06, b.m({ color: 'sky' }), 14), 0, 1.36, 0.252);
@@ -163,47 +174,48 @@ registerProp('hintergrund', (b) => {
 
 registerProp('rohling', (b) => {
   /**
-   * Unfertige Figur ohne Gesicht, wie aus Knete. Steht am Anfang als „Musterpuppe“ harmlos herum.
-   * anchors.head: Kopf (drehbar über api.setHead), anchors.face: Fläche vor dem Gesicht für das Webcam-Bild.
+   * Die Schlafenden: dunkler Kittel, Kopf in Tuch gewickelt, davor die Gipsmaske eines Spenders mit geschlossenen Augen.
+   * Gebaut in src/world/style/gestalten.ts, bewegt von gestaltMotion.ts (still, solange man hinsieht).
+   * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('maske' | 'verhuellt' | 'belegschaft'), color/bare (heller Kittel), solid.
+   * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
+   * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit), setPose(name | null), releaseHead().
    */
-  // Maße wie createRohling in src/world/style/figures.ts: 1,95 m, dunkle Kleidung, bleicher Kopf ohne Gesicht, Arme etwas zu lang.
-  const s = b.p('scale', 1) * (1.95 / 1.87), pose = b.p<string>('pose', 'stehen');
-  const bare = b.p('bare', false) || !!b.p<string | null>('color', null);
-  const skin = b.m('rohling'), cloth = bare ? skin : b.m('cloth');
-  // Rumpf und Beine werden zu einem Mesh zusammengefasst, nur Kopf und Arme bleiben beweglich.
-  const body = put(b.group, new THREE.Group(), 0, 0, 0);
-  body.scale.setScalar(s);
+  const pose = b.p<string>('pose', 'stehen');
   const sit = pose === 'sitzen';
-  const hip = sit ? 0.5 : 0.9;
-  put(body, capsule(0.2, 0.42, cloth), 0, hip + 0.3, 0).scale.set(1, 1, 0.6);
-  put(body, capsule(0.048, 0.1, skin), 0, hip + 0.69, 0);
-  const head = put(body, part('head'), 0, hip + 0.76, 0.01);
-  put(head, ball(0.105, skin, 16), 0, 0.11, 0).scale.set(0.9, 1.22, 1);
-  const face = new THREE.Object3D(); put(head, face, 0, 0.11, 0.106);
-  if (b.p('smile', false)) {
-    put(head, rbox(0.11, 0.008, 0.01, b.m({ color: 'black', grime: 0 })), 0, 0.075, 0.1);
-  }
-  const arms: THREE.Group[] = [];
-  for (const sd of [-1, 1]) {
-    const arm = put(body, part('arm'), sd * 0.27, hip + 0.5, 0);
-    put(arm, capsule(0.055, 0.84, cloth), 0, -0.42, 0);
-    put(arm, capsule(0.04, 0.07, skin), 0, -0.9, 0);
-    arm.rotation.z = sd * 0.06;
-    if (sit) arm.rotation.x = -deg(18);
-    arms.push(arm);
-    if (sit) { put(body, capsule(0.085, 0.36, cloth), sd * 0.1, hip, 0.22, Math.PI / 2); put(body, capsule(0.075, 0.36, cloth), sd * 0.1, hip - 0.25, 0.45); }
-    else put(body, capsule(0.085, 0.72, cloth), sd * 0.1, 0.45, 0);
-  }
-  b.anchor('head', head); b.anchor('face', face); b.anchor('body', body);
-  b.api('setHead', ((yawDeg: number, pitchDeg = 0, rollDeg = 0) => { head.rotation.set(deg(pitchDeg), deg(yawDeg), deg(rollDeg)); }) as never);
-  b.api('setArms', ((leftDeg: number, rightDeg: number) => { arms[0].rotation.x = -deg(leftDeg); arms[1].rotation.x = -deg(rightDeg); }) as never);
+  const scale = b.p('scale', 1);
+  let hash = 7;
+  for (let i = 0; i < b.id.length; i++) hash = (hash * 31 + b.id.charCodeAt(i)) % 100003;
+  const fig = createGestalt(b.ctx.style.materials, {
+    variant: b.p<GestaltVariant>('variant', 'maske'), sit, height: 1.93 * scale, seed: (hash % 1000) / 1000, number: 100 + (hash % 880),
+    pale: b.p('bare', false) || !!b.p<string | null>('color', null),
+  });
+  fig.userData.keep = true; // nicht zu einem Stück verschmelzen, die Gelenke bewegen sich
+  b.group.add(fig);
+  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit });
+  if (!sit && pose !== 'stehen') motion.setPose(pose);
+  const dir = new THREE.Vector3(), pos = new THREE.Vector3();
+  const sense = { camPos: pos, camDir: dir, eyesClosed: false, liveliness: 0 };
+  b.onUpdate((dt, time) => {
+    if (!b.group.visible) return;
+    const cam = b.ctx.camera;
+    cam.getWorldPosition(pos); cam.getWorldDirection(dir);
+    sense.eyesClosed = b.ctx.eyesClosed;
+    const decay = (b.ctx.style as { decay?: number }).decay ?? 0;
+    sense.liveliness = THREE.MathUtils.clamp((decay - 0.1) / 0.5, 0, 1);
+    motion.update(dt, time, sense);
+  });
+  b.anchor('head', fig.userData.head); b.anchor('face', fig.userData.face); b.anchor('body', fig.userData.body);
+  b.api('setHead', ((yawDeg: number, pitchDeg = 0, rollDeg = 0) => { motion.setHead(deg(yawDeg), deg(pitchDeg), deg(rollDeg)); }) as never);
+  b.api('releaseHead', (() => motion.releaseHead()) as never);
+  b.api('setArms', ((leftDeg: number, rightDeg: number) => { motion.setArms(deg(leftDeg), deg(rightDeg)); }) as never);
+  b.api('setPose', ((name: string | null) => motion.setPose(name)) as never);
   /** Kopf dreht sich zu einem Weltpunkt (nur um die Hochachse, höchstens limit Grad). */
   b.api('lookAt', ((x: number, z: number, limit = 80) => {
     const p = new THREE.Vector3(); b.group.getWorldPosition(p);
     const world = Math.atan2(x - p.x, z - p.z) - b.group.rotation.y;
-    head.rotation.y = THREE.MathUtils.clamp(Math.atan2(Math.sin(world), Math.cos(world)), -deg(limit), deg(limit));
+    motion.setHead(THREE.MathUtils.clamp(Math.atan2(Math.sin(world), Math.cos(world)), -deg(limit), deg(limit)), 0, 0);
   }) as never);
-  if (b.p('solid', true)) b.collide(0.46 * s, 0.4 * s, (hip + 1.0) * s);
+  if (b.p('solid', true)) b.collide(0.46 * scale, 0.4 * scale, (sit ? 1.5 : 1.9) * scale);
 });
 
 registerProp('spiegelmarke', (b) => {

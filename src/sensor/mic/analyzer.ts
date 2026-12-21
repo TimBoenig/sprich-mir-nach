@@ -5,11 +5,14 @@ export interface Thresholds { quietRel: number; silentRel: number; breathMaxRel:
 
 export function thresholdsFor(p: MicProfile): Thresholds {
   const whisperRel = p.whisperDb - p.floorDb, speechRel = p.speechDb - p.floorDb;
+  // Uncalibrated: the default profile guesses a loud speaker. Real laptop/headset mics are often much
+  // quieter, so speech counts from 15 dB over the (adaptive) room floor instead of the guess.
+  const speechMin = p.confidence > 0 ? Math.max((whisperRel + speechRel) / 2, 14) : 15;
   return {
     quietRel: clamp(3 + p.floorSpreadDb, 4, 8),
     silentRel: clamp(1.5 + p.floorSpreadDb, 2.5, 4),
     breathMaxRel: Math.max(whisperRel - 4, 9),
-    speechMinRel: Math.max((whisperRel + speechRel) / 2, 14),
+    speechMinRel: speechMin,
     shoutMinRel: Math.max(speechRel + 10, 30),
   };
 }
@@ -42,15 +45,44 @@ export class MicAnalyzer {
   private vocalPeak: VoiceClass = 'silent'; private vocalStartT = 0;
   private bMax = 0; private bMin = 0; private bMaxT = 0; private lastBreathT = -Infinity; private breaths: number[] = [];
   private last: MicSignals | null = null; private pitchHist: { t: number; st: number }[] = [];
+  /**
+   * Adaptive room floor (dBFS), used while the profile is uncalibrated: the 15th percentile of the
+   * frame levels of the last ~6 s, moving at most 4 dB/s up and 3 dB/s down. Every mic and room
+   * then works without a "be quiet now" step, and speech pauses keep it honest.
+   */
+  private floorDb: number; private floorHist: number[] = []; private floorTarget: number; private floorAcc = 0;
+  /** Very slow floor (drops 0.3 dB/s) for the "mic covered" check, so covering is not learned as the new room. */
+  private refFloor: number;
 
   constructor(opts: AnalyzerOptions = {}) {
     this.profile = opts.profile ?? DEFAULT_PROFILE;
     this.th = thresholdsFor(this.profile);
     this.muteAfterS = opts.muteAfterS ?? 1.2;
     this.simulated = opts.simulated ?? false;
+    this.floorDb = this.floorTarget = this.refFloor = this.profile.floorDb;
   }
 
-  setProfile(p: MicProfile) { this.profile = p; this.th = thresholdsFor(p); }
+  setProfile(p: MicProfile) { this.profile = p; this.th = thresholdsFor(p); this.floorDb = this.floorTarget = this.refFloor = p.floorDb; this.floorHist = []; }
+  /** Room floor in use (dBFS): calibrated, or learned from the last seconds. */
+  get floor(): number { return this.profile.confidence > 0 ? this.profile.floorDb : this.floorDb; }
+
+  private trackFloor(rawDb: number, dt: number, ok: boolean) {
+    if (this.profile.confidence > 0) return;
+    if (ok && rawDb > -95) {
+      this.floorHist.push(rawDb);
+      const keep = Math.round(6 / dt);
+      if (this.floorHist.length > keep) this.floorHist.splice(0, this.floorHist.length - keep);
+    }
+    this.floorAcc += dt;
+    if (this.floorAcc >= 0.25 && this.floorHist.length >= Math.round(1 / dt)) {
+      this.floorAcc = 0;
+      const sorted = [...this.floorHist].sort((a, b) => a - b);
+      this.floorTarget = clamp(sorted[Math.floor(sorted.length * 0.15)], -90, -30);
+    }
+    const d = this.floorTarget - this.floorDb;
+    this.floorDb += d > 0 ? Math.min(d, 4 * dt) : Math.max(d, -3 * dt);
+    this.refFloor = this.floorDb > this.refFloor ? this.floorDb : Math.max(this.floorDb, this.refFloor - 0.3 * dt);
+  }
   setSourceState(s: SourceState) { this.source = { ...this.source, ...s }; if (s.simulated !== undefined) this.simulated = s.simulated; }
   drainEvents(): MicEvent[] { const e = this.events; this.events = []; return e; }
   get signals(): MicSignals | null { return this.last; }
@@ -84,11 +116,13 @@ export class MicAnalyzer {
     this.lastFrameT = t;
     const st = levelStats(samples);
     const rawDb = toDb(st.rms), peakDb = toDb(st.peak);
-    const th = this.th, floor = this.profile.floorDb;
+    const th = this.th;
 
     // Mute: digitale Stille
     this.mutedFor = st.rms < 1e-5 ? this.mutedFor + dt : 0;
     const sensor = this.sensorState();
+    this.trackFloor(rawDb, dt, sensor === 'ok');
+    const floor = this.floor;
     this.setSensor(t, sensor);
 
     // Pegelglättung
@@ -158,7 +192,8 @@ export class MicAnalyzer {
     this.silentFor = relDb >= th.silentRel || spike ? 0 : this.silentFor + dt;
 
     // Abdeckung: Pegel klar unter Ruhepegel
-    this.lowFor = sensor === 'ok' && relDb < -10 ? this.lowFor + dt : 0;
+    const coverRef = this.profile.confidence > 0 ? floor : this.refFloor;
+    this.lowFor = sensor === 'ok' && this.levelDb - coverRef < -10 ? this.lowFor + dt : 0;
     const covered = this.lowFor > 3;
     if (covered !== this.covered) { this.covered = covered; this.emit({ type: 'covered', t, covered }); }
 
