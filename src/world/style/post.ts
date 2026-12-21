@@ -2,6 +2,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  DepthTexture,
   HalfFloatType,
   LinearFilter,
   Mesh,
@@ -12,6 +13,7 @@ import {
   Vector2,
   WebGLRenderTarget,
   type Camera,
+  type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three';
 import type { DecayParams } from './decay';
@@ -51,11 +53,51 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }`;
 
+/**
+ * Kontaktschatten (Umgebungsverdeckung) aus der Tiefe: dunkelt Raumecken, Fugen und die Stellen ab, an denen Möbel stehen.
+ * Halbe Auflösung, 10 Proben auf einer Spirale. Das Restrauschen verschwindet im Weichzeichner und im Bandrauschen.
+ */
+const AO_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D tDepth;
+uniform vec2 uTexel, uProj, uClip;
+uniform float uRadius;
+varying vec2 vUv;
+float viewZ(vec2 uv) {
+  float d = texture2D(tDepth, uv).x * 2.0 - 1.0;
+  return 2.0 * uClip.x * uClip.y / (uClip.y + uClip.x - d * (uClip.y - uClip.x));
+}
+vec3 viewPos(vec2 uv, float z) { return vec3((uv * 2.0 - 1.0) * uProj * z, -z); }
+void main() {
+  float z = viewZ(vUv);
+  if (z > 26.0) { gl_FragColor = vec4(1.0); return; }
+  vec3 p = viewPos(vUv, z);
+  // Kleinere Differenz nehmen, damit Kanten keine falschen Normalen bekommen
+  vec2 ex = vec2(uTexel.x, 0.0), ey = vec2(0.0, uTexel.y);
+  vec3 r = viewPos(vUv + ex, viewZ(vUv + ex)) - p, l = p - viewPos(vUv - ex, viewZ(vUv - ex));
+  vec3 u = viewPos(vUv + ey, viewZ(vUv + ey)) - p, b = p - viewPos(vUv - ey, viewZ(vUv - ey));
+  vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(b.z) ? u : b));
+  float a = 6.2832 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  float occ = 0.0;
+  for (int i = 0; i < 10; i++) {
+    float k = (float(i) + 0.5) / 10.0;
+    float ang = a + float(i) * 2.4;
+    vec2 q = vUv + vec2(cos(ang), sin(ang)) * (k * uRadius / z) / uProj * 0.5;
+    vec3 v = viewPos(q, viewZ(q)) - p;
+    float d2 = dot(v, v);
+    occ += max(0.0, dot(v, n) / sqrt(d2 + 1e-4) - 0.12) * smoothstep(uRadius * uRadius * 1.6, 0.0, d2);
+  }
+  float ao = clamp(1.0 - occ * 0.24, 0.0, 1.0);
+  gl_FragColor = vec4(vec3(mix(ao, 1.0, smoothstep(14.0, 26.0, z))), 1.0);
+}`;
+
 /** Das Bild läuft einmal durch eine alte Kamera und über ein altes Band. */
 const TAPE_FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D tColor;
 uniform sampler2D tBloom;
+uniform sampler2D tAo;
+uniform float uUseAo;
 uniform vec2 uRes;
 uniform float uTime, uUseBloom;
 uniform float uGain, uSaturation, uRedKeep, uWarm, uNight, uNoise, uBleed, uRinging, uLineJitter, uTape;
@@ -125,6 +167,9 @@ void main() {
   vec3 chroma = cb - luma(cb);
   float redness = smoothstep(0.08, 0.3, cb.r - max(cb.g, cb.b) * 1.15);
   vec3 col = vec3(y) + chroma * mix(uSaturation, max(uSaturation, 1.3), redness * uRedKeep);
+
+  // Kontaktschatten, auf hellen Leuchtflächen schwächer
+  if (uUseAo > 0.5) col *= mix(texture2D(tAo, uv).r, 1.0, smoothstep(0.86, 1.0, y) * 0.7);
 
   // Lichthöfe
   if (uUseBloom > 0.5) {
@@ -197,6 +242,9 @@ export class StylePost {
   private rtScene!: WebGLRenderTarget;
   private rtBloomA: WebGLRenderTarget | null = null;
   private rtBloomB: WebGLRenderTarget | null = null;
+  private rtAoA: WebGLRenderTarget | null = null;
+  private rtAoB: WebGLRenderTarget | null = null;
+  private readonly ao: ShaderMaterial;
   private readonly bright: ShaderMaterial;
   private readonly blur: ShaderMaterial;
   private readonly tape: ShaderMaterial;
@@ -225,12 +273,19 @@ export class StylePost {
       fragmentShader: BLUR_FRAG,
       uniforms: { tColor: { value: null }, uDir: { value: new Vector2() } },
     });
+    this.ao = new ShaderMaterial({
+      ...base,
+      fragmentShader: AO_FRAG,
+      uniforms: { tDepth: { value: null }, uTexel: { value: new Vector2() }, uProj: { value: new Vector2() }, uClip: { value: new Vector2() }, uRadius: { value: 0.55 } },
+    });
     this.tape = new ShaderMaterial({
       ...base,
       fragmentShader: TAPE_FRAG,
       uniforms: {
         tColor: { value: null },
         tBloom: { value: null },
+        tAo: { value: null },
+        uUseAo: { value: 0 },
         uRes: { value: new Vector2(1, 1) },
         uTime: { value: 0 },
         uUseBloom: { value: 0 },
@@ -271,6 +326,12 @@ export class StylePost {
       samples: quality === 'low' ? 0 : 4,
       depthBuffer: true,
     });
+    if (quality !== 'low') {
+      this.rtScene.depthTexture = new DepthTexture(1, 1);
+      const aoOpts = { minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false };
+      this.rtAoA = new WebGLRenderTarget(1, 1, aoOpts);
+      this.rtAoB = new WebGLRenderTarget(1, 1, aoOpts);
+    } else this.rtAoA = this.rtAoB = null;
     const bloomOpts = { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false };
     this.rtBloomA = quality === 'low' ? null : new WebGLRenderTarget(1, 1, bloomOpts);
     this.rtBloomB = quality === 'low' ? null : new WebGLRenderTarget(1, 1, bloomOpts);
@@ -278,11 +339,16 @@ export class StylePost {
     u.tColor.value = this.rtScene.texture;
     u.tBloom.value = this.rtBloomA?.texture ?? null;
     u.uUseBloom.value = this.rtBloomA ? 1 : 0;
+    u.tAo.value = this.rtAoA?.texture ?? null;
+    u.uUseAo.value = this.rtAoA ? 1 : 0;
     this.size.set(0, 0); // nächstes setSize() gibt den neuen Puffern ihre Größe
   }
 
   private disposeTargets(): void {
+    this.rtScene?.depthTexture?.dispose();
     this.rtScene?.dispose();
+    this.rtAoA?.dispose();
+    this.rtAoB?.dispose();
     this.rtBloomA?.dispose();
     this.rtBloomB?.dispose();
   }
@@ -296,6 +362,8 @@ export class StylePost {
     const iw = Math.max(1, Math.round((w / h) * ih));
     this.inner.set(iw, ih);
     this.rtScene.setSize(iw, ih);
+    this.rtAoA?.setSize(Math.max(1, iw >> 1), Math.max(1, ih >> 1));
+    this.rtAoB?.setSize(Math.max(1, iw >> 1), Math.max(1, ih >> 1));
     this.rtBloomA?.setSize(Math.max(1, iw >> 2), Math.max(1, ih >> 2));
     this.rtBloomB?.setSize(Math.max(1, iw >> 2), Math.max(1, ih >> 2));
     this.tape.uniforms.uRes.value.set(w, h);
@@ -332,6 +400,23 @@ export class StylePost {
     r.clear();
     r.render(scene, camera);
 
+    if (this.rtAoA && this.rtAoB) {
+      const cam = camera as PerspectiveCamera;
+      const u = this.ao.uniforms, m = cam.projectionMatrix.elements;
+      u.tDepth.value = this.rtScene.depthTexture;
+      u.uTexel.value.set(1 / this.inner.x, 1 / this.inner.y);
+      u.uProj.value.set(1 / m[0], 1 / m[5]);
+      u.uClip.value.set(cam.near, cam.far);
+      this.pass(this.ao, this.rtAoB);
+      this.blur.uniforms.tColor.value = this.rtAoB.texture;
+      this.blur.uniforms.uDir.value.set(1 / this.rtAoB.width, 0);
+      this.pass(this.blur, this.rtAoA);
+      this.blur.uniforms.tColor.value = this.rtAoA.texture;
+      this.blur.uniforms.uDir.value.set(0, 1 / this.rtAoB.height);
+      this.pass(this.blur, this.rtAoB);
+      this.tape.uniforms.tAo.value = this.rtAoB.texture;
+    }
+
     if (this.rtBloomA && this.rtBloomB) {
       const tx = 1 / this.rtBloomA.width;
       const ty = 1 / this.rtBloomA.height;
@@ -353,6 +438,7 @@ export class StylePost {
   dispose(): void {
     this.disposeTargets();
     this.bright.dispose();
+    this.ao.dispose();
     this.blur.dispose();
     this.tape.dispose();
     this.quad.geometry.dispose();

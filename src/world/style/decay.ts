@@ -55,9 +55,9 @@ const CURVES = {
 
   // Licht
   sun: [2.2, 2.0, 0.9, 0.1, 0.0],
-  hemi: [1.5, 1.4, 0.55, 0.1, 0.012],
+  hemi: [1.12, 1.04, 0.48, 0.1, 0.012],
   /** Hauslicht stirbt. Lampen mit `immune` und das Taschenlicht bleiben. */
-  lamp: [1.0, 1.0, 0.7, 0.3, 0.0],
+  lamp: [1.2, 1.18, 0.75, 0.3, 0.0],
   lampFlicker: [0.0, 0.02, 0.25, 0.7, 1.0],
   fogDensity: [0.0, 0.0, 0.005, 0.012, 0.018],
 
