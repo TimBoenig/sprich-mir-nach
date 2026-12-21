@@ -44,6 +44,18 @@ export interface GameEvents {
   'completeness:full': {};
   'settings:change': { settings: Settings };
   'ui:subtitle': { text: string; duration?: number; speaker?: string };
+  /**
+   * Woher eine gesprochene Zeile kommt. Die Welt sucht die Quelle (Lautsprecher, Radio, Figur),
+   * der Ton spielt dort eine Stimme, die Untertitel zeigen Richtung und Quelle.
+   * update: true = dieselbe Zeile, nur neue Richtung (Spieler hat sich gedreht).
+   */
+  'voice:source': {
+    line: string; speaker: string; text: string; seconds: number;
+    at: { x: number; y: number; z: number } | null;
+    kind: 'speaker' | 'all' | 'radio' | 'figure' | 'tape' | 'none';
+    dir: 'front' | 'left' | 'right' | 'behind' | 'here' | null;
+    update?: boolean;
+  };
   'ui:notice': { text: string; kind?: 'info' | 'warn' | 'system' };
 }
 

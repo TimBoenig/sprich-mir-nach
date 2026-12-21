@@ -171,6 +171,13 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   const lockBox = el('div', 'lockdown');
   const toast = el('div', 'toast');
   const caption = el('div', 'caption');
+  const capName = el('span', 'cap-name');
+  const capRole = el('span', 'cap-role');
+  const capSrc = el('span', 'cap-src');
+  const capWave = el('span', 'cap-wave', el('i'), el('i'), el('i'), el('i'));
+  const capHead = el('div', 'cap-head', capWave, capName, capRole, capSrc);
+  const capText = el('div', 'cap-text');
+  caption.append(capHead, capText);
   const overlay = el('div', 'overlay');
   const ipt = el('div', 'ipt');
   const fader = el('div', 'fader');
@@ -303,10 +310,24 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     isMenuOpen() { return menuOpen; },
     showPrompt(text) { ipt.textContent = text ? `[E] ${text}` : ''; },
     subtitle(text, opts = {}) {
-      caption.textContent = opts.speaker ? `${opts.speaker}: ${text}` : text;
-      caption.classList.add('on');
+      // Namensschild (wer), Rolle, Quelle und Richtung (woher), darunter der Text.
+      const who = speakerInfo(opts.speaker);
+      caption.className = `caption on ${who ? `spk spk-${who.cls}` : 'sound'}`;
+      capText.textContent = text;
+      capName.textContent = who?.name ?? '';
+      capRole.textContent = who?.role ?? '';
+      capHead.hidden = !who;
+      // Die Welt meldet die Quelle kurz vor dem Untertitel (voice:source).
+      if (!who || !capSrc.dataset.fresh || performance.now() - Number(capSrc.dataset.fresh) > 250) { capSrc.textContent = ''; capSrc.dataset.line = ''; }
+      capSrc.dataset.fresh = '';
       if (capTimer) clearTimeout(capTimer);
-      capTimer = setTimeout(() => caption.classList.remove('on'), (opts.duration ?? 4) * 1000);
+      capTimer = setTimeout(() => { caption.classList.remove('on'); capSrc.dataset.line = ''; }, (opts.duration ?? 4) * 1000);
+    },
+    voiceSource(v) {
+      if (v.update && capSrc.dataset.line !== v.line) return;
+      capSrc.dataset.line = v.line;
+      if (!v.update) capSrc.dataset.fresh = String(performance.now());
+      capSrc.textContent = sourceText(v.kind, v.dir);
     },
     notice(text, kind = 'info') { flash(text, kind === 'warn' ? 'dmg' : ''); },
     fade(to, seconds, color = '#000') {
@@ -355,4 +376,31 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   renderAll();
   ui.showMainMenu();
   return ui;
+}
+
+// ---------- Wer spricht ----------
+/** Sprecher-Etikett aus dem Untertitel: Name, Rolle, Farbklasse. Die falsche Juna sieht aus wie Juna. */
+const SPEAKERS: Record<string, { cls: string; name?: string; role: string }> = {
+  juna: { cls: 'juna', name: 'Juna', role: 'spk.juna' },
+  '???': { cls: 'nachhall', role: 'spk.nachhall' },
+  nachhall: { cls: 'nachhall', name: '???', role: 'spk.nachhall' },
+  durchsage: { cls: 'haus', role: 'spk.haus' },
+  '0417': { cls: 'andenken', role: 'spk.andenken' },
+  du: { cls: 'du', role: 'spk.du' },
+  'dr. morgenroth': { cls: 'morgenroth', role: 'spk.morgenroth' },
+  radio: { cls: 'radio', role: 'spk.radio' },
+};
+
+function speakerInfo(label?: string): { cls: string; name: string; role: string } | null {
+  if (!label || label === 'system') return null;
+  const hit = SPEAKERS[label.toLowerCase()];
+  if (!hit) return { cls: 'other', name: label, role: '' };
+  return { cls: hit.cls, name: hit.name ?? label, role: t(hit.role) };
+}
+
+function sourceText(kind: string, dir: string | null): string {
+  const where = kind === 'none' ? '' : t(`src.${kind}`);
+  const arrow = dir ? t(`dir.${dir}`) : '';
+  if (kind === 'all') return where;
+  return [where, arrow].filter(Boolean).join(' · ');
 }

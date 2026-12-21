@@ -56,8 +56,34 @@ ul.facts { padding-left: 20px; margin: 14px 0; line-height: 1.5; }
 .toast.on { opacity: 1; }
 .toast.dmg { color: var(--blood); font-weight: 800; letter-spacing: .1em; }
 .hud .tear { position: absolute; left: 0; right: 0; background: linear-gradient(90deg, rgba(0,0,0,.85), rgba(255,138,122,.5), rgba(0,0,0,.85)); mix-blend-mode: multiply; }
-.caption { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); max-width: 70%; padding: 6px 14px; background: rgba(0,0,0,.75); color: var(--cream); display: none; pointer-events: none; }
+.caption { position: absolute; bottom: max(4%, 108px); left: 50%; transform: translateX(-50%); max-width: 70%; padding: 6px 14px; background: rgba(0,0,0,.75); color: var(--cream); display: none; pointer-events: none; }
 .caption.on { display: block; }
+/* Wer spricht: Namensschild mit Farbe, Rolle, Quelle und Richtung */
+.caption { --spk: var(--c-sun); }
+.caption.spk { padding: 8px 18px 10px; border-left: 5px solid var(--spk); border-radius: 4px; min-width: min(420px, 70vw); }
+.caption .cap-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; font-size: .78em; white-space: nowrap; }
+.caption .cap-head[hidden] { display: none; }
+.caption .cap-name { color: var(--spk); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; font-size: 1.15em; }
+.caption .cap-role { opacity: .7; font-style: italic; }
+.caption .cap-src { margin-left: auto; padding: 1px 8px; border: 1px solid var(--spk); color: var(--spk); border-radius: 3px; font-family: 'Courier New', monospace; letter-spacing: .04em; }
+.caption .cap-src:empty { display: none; }
+.caption .cap-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.caption .cap-wave i { width: 3px; height: 100%; background: var(--spk); transform-origin: bottom; animation: capwave .5s ease-in-out infinite alternate; }
+.caption .cap-wave i:nth-child(2) { animation-delay: -.2s; } .caption .cap-wave i:nth-child(3) { animation-delay: -.35s; } .caption .cap-wave i:nth-child(4) { animation-delay: -.1s; }
+@keyframes capwave { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.reduce-flashes .caption .cap-wave i { animation: none; transform: scaleY(.6); }
+.caption .cap-text { font-size: 1.05em; line-height: 1.35; }
+.caption.sound .cap-text { font-style: italic; opacity: .85; }
+.caption.spk-juna { --spk: #FFD166; }
+.caption.spk-haus { --spk: #F2E6C9; }
+.caption.spk-radio { --spk: #FFD166; }
+.caption.spk-morgenroth { --spk: #FF9A3C; }
+.caption.spk-du { --spk: #A8E6CF; }
+.caption.spk-andenken { --spk: #FFFBF2; }
+.caption.spk-other { --spk: #F2E6C9; }
+.caption.spk-nachhall { --spk: #A9DCF0; }
+.caption.spk-nachhall .cap-name { animation: jit .18s steps(2) infinite; }
+.reduce-flashes .caption.spk-nachhall .cap-name { animation: none; }
 
 /* Schäden an der Anzeige */
 .ui-root.dmg-flicker .hud .tasks, .ui-root.dmg-flicker .hud .sens { animation: flick .12s steps(2) 8; }

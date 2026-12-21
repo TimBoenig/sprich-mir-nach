@@ -208,6 +208,7 @@ export default defineModule({
       hudData = { ...hudData, warningKey: reason === 'muted' || reason === 'silent-device' ? 'warn.mute' : 'warn.dark' };
       void kind;
     });
+    ctx.bus.on('voice:source', (v) => ui.voiceSource(v));
     ctx.bus.on('sensor:restored', () => { hudData = { ...hudData, warningKey: undefined }; });
     ctx.bus.on('settings:change', ({ settings: s }) => {
       // Änderungen von außen (z. B. Debug) übernehmen, ohne Schleife.

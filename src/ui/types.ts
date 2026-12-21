@@ -125,6 +125,8 @@ export interface Ui {
   setHasSave(v: boolean): void;
   showPrompt(text: string | null): void;
   subtitle(text: string, opts?: { duration?: number; speaker?: string }): void;
+  /** Woher die laufende Zeile kommt (Bus 'voice:source'); erscheint im Namensschild des Untertitels. */
+  voiceSource(v: { line: string; kind: string; dir: string | null; update?: boolean }): void;
   notice(text: string, kind?: 'info' | 'warn' | 'system'): void;
   fade(to: number, seconds: number, color?: string): Promise<void>;
   isMenuOpen(): boolean;

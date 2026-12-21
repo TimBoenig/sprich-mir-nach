@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import { registerProp, type PropBuild } from './registry';
+import { talkIndicator } from './talk';
 
 /** Studiotechnik und die Rohlinge. */
 
@@ -77,10 +78,11 @@ registerProp('lautsprecher', (b) => {
   const s = b.p('size', 1);
   put(b.group, rbox(0.3 * s, 0.46 * s, 0.24 * s, b.m('wood'), 0.02), 0, 0.23 * s, 0);
   put(b.group, rbox(0.25 * s, 0.4 * s, 0.01, b.m({ color: 'ink' }), 0.004), 0, 0.23 * s, 0.122 * s);
-  put(b.group, disc(0.09 * s, b.m({ color: 'lilac' }), 14), 0, 0.17 * s, 0.13 * s);
-  put(b.group, disc(0.04 * s, b.m({ color: 'lilac' }), 10), 0, 0.35 * s, 0.13 * s);
+  const woofer = put(b.group, disc(0.09 * s, b.m({ color: 'lilac' }), 14), 0, 0.17 * s, 0.13 * s);
+  const tweeter = put(b.group, disc(0.04 * s, b.m({ color: 'lilac' }), 10), 0, 0.35 * s, 0.13 * s);
   const sp = new THREE.Object3D(); put(b.group, sp, 0, 0.23 * s, 0.14 * s);
   b.anchor('speaker', sp);
+  talkIndicator(b, { x: 0, y: 0.17 * s, z: 0.13 * s, radius: 0.105 * s, cones: [woofer, tweeter], led: [0.09 * s, 0.25 * s, 0] });
 });
 
 registerProp('mischpult', (b) => {
