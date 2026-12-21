@@ -50,9 +50,15 @@ Flächen werden mit dem Verfall nur etwas grauer und schmutziger. Dunkel wird es
 
 Der Wert soll langsam wandern (über Minuten) und nur bei Schocks springen. Vorschlag: Der Kern leitet ihn aus Akt und Vollständigkeit ab (Akt 1 bei 0 bis 0.2, Kipp-Moment Sprung auf 0.7, danach 0.6 bis 1) und gibt denselben Wert an `HudState.decay`.
 
-## Rohlinge
+## Rohlinge: „Die Schlafenden“ (Fassung 2, 21.12.)
 
-`createRohling(style.materials, { smile, headTilt, height, bare })`: dunkle Kleidung, bleicher Kopf ohne Gesicht, Arme etwas zu lang, 1,95 m. Aus der Ferne und auf Band liest man sie als Menschen. `userData.face` ist der Punkt für das Webcam-Gesicht, `userData.head` die Kopf-Gruppe.
+Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/art/figuren-entwuerfe.jpg`) wurden die Schlafenden gewählt: menschlich gebaute Figur im dunklen Kittel, der Kopf in Tuch gewickelt, davor die Gipsmaske eines Spenders mit geschlossenen Augen. Schild „ANDENKEN NR. …“ an der Brust.
+
+- Bauen: `createGestalt(style.materials, { variant: 'maske', sit, height, pale })` in `src/world/style/gestalten.ts`. In der Welt weiter als Requisite `rohling` (Parameter und api wie vorher, dazu `setPose`, `releaseHead`, `variant`).
+- Bewegen: `createGestaltMotion` in `gestaltMotion.ts`. Man sieht sie nie gehen. Beim Hinsehen stehen sie still und drehen den Kopf unmerklich nach. Beim Wegsehen wechseln sie ruckartig die Haltung. Beim Blinzeln und kurz danach sind die Augen der Maske offen. Selten zuckt der Kopf. Die Stärke hängt am Verfall (unter 0.1 reine Musterfigur).
+- Zwei weitere Varianten sind fertig nutzbar: `verhuellt` (Mensch unter Laken, Gesicht dreht sich unter dem Stoff nach) und `belegschaft` (Uniform von 1979, verschmiertes Gesicht).
+- Lehre: Das Taschenlicht kommt von vorn und macht Relief flach. Gesichtszüge sind darum als Schatten in die Textur gemalt, Farben per eigener Textur dunkler als die Palette.
+- Testszene: `/src/world/style/demo/gestalten.html?v=maske&shot=nah`.
 
 ## Menüs und Oberfläche (für `src/ui`)
 

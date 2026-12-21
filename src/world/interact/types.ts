@@ -44,6 +44,10 @@ export interface WorldContext {
   /** Lampe über das Lichtgerüst des Stils anlegen. */
   addLamp(spec: LampSpec): LampHandle;
   readonly playerPosition: { x: number; y: number; z: number };
+  /** Kamera des Spielers, für Dinge, die wissen müssen, ob man hinsieht. */
+  readonly camera: THREE.PerspectiveCamera;
+  /** Der Spieler hat gerade die Augen zu (Webcam). */
+  readonly eyesClosed: boolean;
   /** Spieler an einen Platz binden (Stationen) und wieder lösen. */
   pinPlayer(pin: PlayerPin | null, owner?: string): void;
   setRoomLights(roomId: string, on: boolean, by?: 'player' | 'script'): void;
