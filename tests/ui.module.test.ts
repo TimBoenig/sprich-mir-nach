@@ -118,6 +118,7 @@ describe('Story-Menüs', () => {
     expect(sign.disabled).toBe(false);
     sign.click();
     expect(await p).toBe('signed');
+    expect(ui.isMenuOpen()).toBe(false); // Formular muss nach der Unterschrift zu sein
   });
   it('Namenseingabe liefert Namen oder leer', async () => {
     const { ui } = fakeCtx();

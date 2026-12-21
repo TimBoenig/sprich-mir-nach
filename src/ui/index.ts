@@ -144,13 +144,14 @@ export default defineModule({
             case 'pause': ui.showPause(); break;
             case 'settings': ui.showSettings(true); break;
             case 'consentForm':
-              ui.showCustom(buildConsentForm((d.lines ?? []) as string[], () => settle('signed', 'consentForm')));
+              // Story-Menüs schließen ihre Ansicht selbst, sonst bleibt das Formular nach dem Resolve offen.
+              ui.showCustom(buildConsentForm((d.lines ?? []) as string[], () => { ui.hideAll(); settle('signed', 'consentForm'); }));
               break;
             case 'nameEntry':
-              ui.showCustom(buildNameEntry(d.line as string | undefined, (n) => settle(n, 'nameEntry')));
+              ui.showCustom(buildNameEntry(d.line as string | undefined, (n) => { ui.hideAll(); settle(n, 'nameEntry'); }));
               break;
             case 'credits':
-              ui.showCustom(buildCredits(d as any, () => settle('ok', 'credits')));
+              ui.showCustom(buildCredits(d as any, () => { ui.hideAll(); settle('ok', 'credits'); }));
               break;
             case 'death': {
               ui.hideAll();
