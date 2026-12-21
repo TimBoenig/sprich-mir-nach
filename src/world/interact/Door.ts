@@ -90,7 +90,8 @@ export class Door implements Interactable {
     }
     if (opts.label) {
       for (const s of [-1, 1]) {
-        const plate = label(opts.label, { width: Math.min(0.6, pw - 0.2), aspect: 4, material: ctx.style.materials.make({ color: 'white', grime: 0.6 } as never) });
+        // Ohne eigenes Material: Mit dem Material des Stils blieb das Schild leer (die Schrift kam nicht an).
+        const plate = label(opts.label, { width: Math.min(0.62, pw - 0.16), aspect: 3.6 });
         if (s > 0) this.sign = plate;
         put(this.pivot, plate, pw / 2, opts.porthole ? 1.2 : 1.6, s * (thick / 2 + 0.004), 0, s > 0 ? 0 : Math.PI);
       }

@@ -39,8 +39,9 @@ export const STORY_OWNED = new Set(
 );
 
 /** Zonen: Raum und optional ein Ausschnitt in Raumkoordinaten [x, z, w, d]. */
-export const ZONES: Record<string, { room: string; rect?: [number, number, number, number] }> = {
-  'zone.forecourt.door': { room: 'vorplatz', rect: [1.8, 0, 3.4, 2.2] },
+export type ZoneDef = { room: string; rect?: [number, number, number, number] };
+export const ZONES: Record<string, ZoneDef> = {
+  'zone.forecourt.door': { room: 'vorplatz', rect: [3.3, 0, 3.4, 2.2] },
   'zone.reception': { room: 'empfang' },
   'zone.reception.door': { room: 'empfang', rect: [2.6, 3.6, 2.8, 2.4] },
   'zone.waiting': { room: 'wartezimmer' },
@@ -67,6 +68,7 @@ export const ZONES: Record<string, { room: string; rect?: [number, number, numbe
 /** Türnamen aus 'story:cue' (door.open:<name>) und 'horror:event' (door). */
 export const DOORS: Record<string, string[]> = {
   forecourt: ['glastuer'],
+  reception: ['tuer_empfang'],
   exit: ['glastuer'],
   staff: ['tuer_personal'],
   hall: ['tuer_schnitt'],
@@ -109,6 +111,8 @@ export interface PhaseStep {
   open?: string[];
   lock?: string[];
   variants?: Record<string, string | null>;
+  /** Zonen, die ab hier woanders liegen (gilt bis zum nächsten Abschnitt, der sie wieder ändert). */
+  zones?: Record<string, ZoneDef>;
   /** Raumlicht aus bzw. an. '*' meint alle Räume. */
   lightsOff?: string[];
   lightsOn?: string[];
@@ -119,10 +123,11 @@ export interface PhaseStep {
 export const PHASES: PhaseStep[] = [
   { phase: 'act1.start' },
   { phase: 'act1.reception', unlock: ['glastuer'] },
-  { phase: 'act1.waiting' },
-  { phase: 'act1.booth' },
-  { phase: 'act1.light' },
-  { phase: 'act1.tea' },
+  // Die Stationen öffnen der Reihe nach, damit man nicht in Räume läuft, in denen noch nichts passiert.
+  { phase: 'act1.waiting', unlock: ['tuer_kabine_1'] },
+  { phase: 'act1.booth', unlock: ['tuer_lichtstudio'] },
+  { phase: 'act1.light', unlock: ['tuer_tee'] },
+  { phase: 'act1.tea', unlock: ['tuer_abgleich'] },
   { phase: 'act1.mirror' },
   {
     phase: 'act2.blind1', lightsOff: ['*'], lightsOn: ['abgleich', 'stimmkabine_1', 'stimmkabine_2', 'junas_zimmer'], lock: ['glastuer'],
@@ -147,6 +152,31 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act4.archive' },
   { phase: 'act4.room' },
   { phase: 'act4.song' },
-  { phase: 'act4.return' },
-  { phase: 'act4.door', variants: { empfang: 'finale' } },
+  {
+    // Rückweg: Der Gang ist nach Süden versperrt. Durchs Lager (Ausgang jetzt die Tür ins Lichtstudio), dann den Gang hinunter zum Empfang.
+    phase: 'act4.return', unlock: ['tuer_lager_studio', 'tuer_lager', 'schleuse_ein', 'schleuse_aus'], lock: ['tuer_empfang'], variants: { sonnengang: 'rueckweg' },
+    zones: {
+      'zone.blanks.exit': { room: 'rohlingslager', rect: [5.3, 6.1, 2.0, 1.3] },
+      'zone.hall.end': { room: 'sonnengang', rect: [0, 15, 3, 3] },
+    },
+  },
+  { phase: 'act4.door', unlock: ['tuer_empfang'], open: ['tuer_empfang'], variants: { empfang: 'finale' } },
 ];
+
+/**
+ * Leitsystem: Fahnenschilder über den Türen. Gilt ein Ziel der Geschichte (story:goal) in einem dieser Räume,
+ * leuchtet das Schild, sofern seine Tür offen oder aufgeschlossen ist.
+ */
+export const GUIDE: Record<string, { sign: string; door: string | null }[]> = {
+  wartezimmer: [{ sign: 'empfang_schild_warten', door: null }],
+  empfang: [{ sign: 'gang_schild_empfang', door: 'tuer_empfang' }],
+  regie: [{ sign: 'gang_schild_regie', door: 'tuer_regie' }],
+  teekueche: [{ sign: 'gang_schild_tee', door: 'tuer_tee' }],
+  stimmkabine_1: [{ sign: 'gang_schild_kabine1', door: 'tuer_kabine_1' }],
+  lichtstudio: [{ sign: 'gang_schild_licht', door: 'tuer_lichtstudio' }],
+  schneideraum: [{ sign: 'gang_schild_schnitt', door: 'tuer_schnitt' }],
+  rohlingslager: [{ sign: 'gang_schild_lager', door: 'tuer_lager' }, { sign: 'hinterhaus_schild_lager', door: 'tuer_hinterhaus_lager' }],
+  schleuse: [{ sign: 'gang_schild_archiv', door: 'schleuse_ein' }],
+  abgleich: [{ sign: 'gang_schild_abgleich', door: 'tuer_abgleich' }],
+  stimmkabine_2: [{ sign: 'hinterhaus_schild_kabine2', door: 'tuer_kabine_2' }],
+};
