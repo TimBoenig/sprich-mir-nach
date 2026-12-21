@@ -1,6 +1,6 @@
 /**
  * Testszene für die neuen Figuren. /src/world/style/demo/gestalten.html
- * ?v=abguss|verhuellt|belegschaft &shot=fern|nah|hell &decay=0.8 &pose=schief|blick|greifen
+ * ?v=maske|verhuellt|belegschaft &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1
  */
 import { BoxGeometry, Mesh, PerspectiveCamera, Scene, WebGLRenderer, type Material } from 'three';
 import { createStyle, createTapeOsd, type Quality } from '../index';
@@ -50,7 +50,8 @@ for (const z of [1, -4, -9]) {
 
 const pose = POSES[q.get('pose') ?? (variant === 'belegschaft' ? 'blick' : variant === 'maske' ? 'schief' : 'schief')];
 const dist = shot === 'fern' ? 7.5 : shot === 'portrait' ? 1.9 : 2.5;
-const fig = createGestalt(M, { variant, pose });
+const fig = createGestalt(M, { variant, pose: q.has('sit') ? undefined : pose, sit: q.has('sit') });
+if (q.has('sit')) box(0.5, 0.47, 0.5, M.get('wood'), 0.08, 0.235, -dist - 0.12);
 fig.position.set(shot === 'fern' ? 0.25 : 0.08, 0, -dist);
 fig.rotation.y = variant === 'belegschaft' ? -0.75 : 0.12;
 scene.add(fig);

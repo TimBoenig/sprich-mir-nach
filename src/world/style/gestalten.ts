@@ -10,16 +10,23 @@ import {
   SRGBColorSpace,
   SphereGeometry,
   Box3,
+  Vector3,
   type Material,
   type Object3D,
+  type Texture,
 } from 'three';
-import type { StyleMaterials } from './materials';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { MaterialSpec } from './materials';
+
+/** Was die Figur vom Stil braucht. Passt auf `style.materials` und auf den einfachen Ersatz-Stil der Welt. */
+export interface GestaltMaterials { make(spec: never): Material }
 
 /**
  * Die neuen Gruselfiguren. Drei Entwürfe auf demselben Körpergerüst:
  *  - `maske`:       dunkler Kittel, Kopf in Tuch gewickelt, davor die Gipsmaske eines Spenders mit geschlossenen Augen
  *  - `verhuellt`:   Mensch unter einem Abdecklaken, das Gesicht drückt sich durch den Stoff
  *  - `belegschaft`: Angestellte von 1979, deren Gesicht das Band nicht halten kann
+ * Im Spiel stehen die Schlafenden (`maske`), die anderen beiden sind als Abwechslung nutzbar.
  * Die Figur steht mit den Füßen im Ursprung und schaut nach +Z.
  * `userData.rig` enthält die Gelenke, `userData.head` und `userData.face` wie bei den alten Rohlingen.
  */
@@ -49,6 +56,10 @@ export interface GestaltOptions {
   number?: number;
   /** Zufallszahl 0 bis 1 für kleine Abweichungen. */
   seed?: number;
+  /** Sitzend: kurzer Kittel, Hände auf den Knien. */
+  sit?: boolean;
+  /** Heller Kittel (Morgenroth). */
+  pale?: boolean;
 }
 
 export interface GestaltRig {
@@ -58,6 +69,35 @@ export interface GestaltRig {
 }
 
 type Ring = [y: number, rx: number, rz: number, cx?: number, cz?: number];
+
+// Bilder, Formen und Flächen werden nur einmal gebaut und von allen Figuren geteilt.
+const texCache = new Map<string, Texture | undefined>();
+const geoCache = new Map<string, BufferGeometry>();
+const matCache = new WeakMap<object, Map<string, Material>>();
+function tex(key: string, build: () => Texture | undefined): Texture | undefined {
+  if (!texCache.has(key)) {
+    let t: Texture | undefined;
+    try { t = typeof document === 'undefined' ? undefined : build(); } catch { t = undefined; }
+    texCache.set(key, t);
+  }
+  return texCache.get(key);
+}
+function geo(key: string, build: () => BufferGeometry): BufferGeometry {
+  let g = geoCache.get(key);
+  if (!g) geoCache.set(key, (g = build()));
+  return g;
+}
+function canvas(w: number, h: number): { c: HTMLCanvasElement; g: CanvasRenderingContext2D } | null {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  return g ? { c, g } : null;
+}
+function toTexture(c: HTMLCanvasElement): CanvasTexture {
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
 
 /** Schlauch aus Ellipsen-Ringen entlang der Hochachse, oben und unten geschlossen. */
 function loft(input: Ring[], seg = 14): BufferGeometry {
@@ -419,26 +459,58 @@ export function sheetGeometry(look = 0, breath = 0.6, reach = 0.5, target?: Buff
 
 // ---------------------------------------------------------------- Figur
 
+/** Haltungen ohne Kopf: den Kopf führt die Bewegung (gestaltMotion.ts). */
 export const POSES: Record<string, GestaltPose> = {
-  /** Steht schief: Kopf hängt und kippt, eine Schulter fällt ab, Knie leicht weich. */
+  /** Steht schief: eine Schulter fällt ab, Knie leicht weich. */
   schief: {
-    spine: [0.16, 0.08, -0.09], neck: [0.32, 0, 0.2], head: [0.1, 0.12, 0.38],
+    spine: [0.16, 0.08, -0.09], neck: [0.3, 0, 0.18],
     shoulderL: [0.1, 0, -0.1], shoulderR: [-0.12, 0, 0.12], elbowL: 0.12, elbowR: 0.45,
     hipL: [-0.05, 0.1, -0.03], hipR: [-0.1, -0.22, 0.04], kneeL: 0.08, kneeR: 0.2,
   },
-  /** Sieht dich an: Körper weggedreht, Kopf zu weit herum. */
+  /** Kerzengerade, Arme angelegt. Zu ordentlich. */
+  gerade: {
+    spine: [0, 0, 0], neck: [0, 0, 0],
+    shoulderL: [0, 0, -0.03], shoulderR: [0, 0, 0.03], elbowL: 0.03, elbowR: 0.03,
+    hipL: [0, 0.04, 0], hipR: [0, -0.04, 0], kneeL: 0, kneeR: 0,
+  },
+  /** Körper weggedreht, als hätte sie gerade woanders hingesehen. */
   blick: {
-    spine: [0.04, -0.3, 0], neck: [0.05, 0.5, -0.1], head: [-0.08, 0.6, -0.3],
+    spine: [0.04, -0.3, 0], neck: [0.05, 0.2, -0.1],
     shoulderL: [0, 0, -0.05], shoulderR: [0.1, 0, 0.06], elbowL: 0.1, elbowR: 0.1,
     hipL: [0, 0.05, -0.02], hipR: [-0.04, -0.1, 0.03], kneeL: 0.04, kneeR: 0.1,
   },
-  /** Arm halb gehoben, als würde gleich gegriffen. */
+  /** Vornüber gesackt, Arme baumeln. */
+  haengend: {
+    spine: [0.52, 0.05, 0.06], neck: [0.35, 0, -0.1],
+    shoulderL: [-0.45, 0, -0.05], shoulderR: [-0.5, 0, 0.08], elbowL: 0.08, elbowR: 0.16,
+    hipL: [-0.12, 0.12, -0.04], hipR: [-0.08, -0.15, 0.05], kneeL: 0.2, kneeR: 0.14,
+  },
+  /** Nach hinten gelehnt, Hände leicht geöffnet. */
+  zurueck: {
+    spine: [-0.2, -0.06, 0.05], neck: [-0.12, 0, 0.12],
+    shoulderL: [0.12, 0, -0.16], shoulderR: [0.1, 0, 0.18], elbowL: 0.3, elbowR: 0.22,
+    hipL: [0.08, 0.1, -0.03], hipR: [0.02, -0.14, 0.04], kneeL: 0.05, kneeR: 0.02,
+  },
+  /** Ein Arm halb gehoben, ein Schritt nach vorn. */
   greifen: {
-    spine: [0.14, 0.1, 0.03], neck: [0.1, -0.1, 0.15], head: [-0.05, -0.1, 0.3],
+    spine: [0.14, 0.1, 0.03], neck: [0.1, -0.1, 0.15],
     shoulderL: [0, 0, -0.06], shoulderR: [-1.05, 0, 0.12], elbowL: 0.1, elbowR: 0.5,
     hipL: [-0.2, 0.1, -0.03], hipR: [0.12, -0.1, 0.04], kneeL: 0.25, kneeR: 0.06,
   },
+  /** Mitten im Schritt eingefroren. */
+  schritt: {
+    spine: [0.1, -0.12, 0], neck: [0.12, 0.1, 0.08],
+    shoulderL: [-0.3, 0, -0.06], shoulderR: [0.28, 0, 0.07], elbowL: 0.35, elbowR: 0.15,
+    hipL: [0.3, 0.05, -0.02], hipR: [-0.38, -0.08, 0.03], kneeL: 0.5, kneeR: 0.1,
+  },
+  sitzen: {
+    spine: [0.06, 0, 0], neck: [0.1, 0, 0],
+    shoulderL: [-0.5, 0, -0.04], shoulderR: [-0.5, 0, 0.04], elbowL: 0.75, elbowR: 0.75,
+    hipL: [-1.5, 0.06, 0], hipR: [-1.5, -0.06, 0], kneeL: 1.5, kneeR: 1.5,
+  },
 };
+/** Haltungen, zwischen denen eine stehende Figur wechselt, wenn niemand hinsieht. */
+export const STANDING_POSES = ['schief', 'gerade', 'blick', 'haengend', 'zurueck', 'schritt'] as const;
 
 export function applyPose(rig: GestaltRig, pose: GestaltPose): void {
   const set = (g: Group, r?: [number, number, number]): void => { if (r) g.rotation.set(r[0], r[1], r[2]); };
@@ -451,143 +523,177 @@ export function applyPose(rig: GestaltRig, pose: GestaltPose): void {
   if (pose.kneeR !== undefined) rig.kneeR.rotation.x = pose.kneeR;
 }
 
-export function createGestalt(materials: StyleMaterials, options: GestaltOptions): Group {
+const box = new Box3();
+const basePos = new Vector3();
+/** Nach einem Haltungswechsel aufrufen: stellt die Figur wieder mit den Füßen auf den Boden. */
+export function groundGestalt(root: Group): void {
+  const body = root.userData.body as Group;
+  body.position.y = 0;
+  root.updateMatrixWorld(true);
+  box.setFromObject(body);
+  const base = root.getWorldPosition(basePos).y;
+  body.position.y = (base - box.min.y) / (root.scale.y || 1);
+}
+
+export function createGestalt(materials: GestaltMaterials, options: GestaltOptions): Group {
   const v = options.variant;
   const seed = options.seed ?? 0.37;
+  const sit = options.sit ?? false;
   const root = new Group();
   root.name = `gestalt-${v}`;
   const body = new Group();
   root.add(body);
 
+  let mats = matCache.get(materials);
+  if (!mats) matCache.set(materials, (mats = new Map()));
+  const mat = (key: string, spec: () => MaterialSpec): Material => {
+    let m = mats!.get(key);
+    if (!m) mats!.set(key, (m = materials.make(spec() as never)));
+    return m;
+  };
+  const mottle = (key: string, rgb: [number, number, number], contrast = 0.22): Texture | undefined => tex(`mottle:${key}`, () => mottleTexture(rgb, key.length * 0.137, contrast));
+
   const dressed = v === 'belegschaft' || v === 'maske';
   const coat = v === 'maske';
-  const wax = materials.make({ color: 'clay', map: mottleTexture([128, 112, 98], seed), roughness: 0.7, grime: 1.3 });
-  const dark = materials.make({ color: 'black', grime: 0, roughness: 1 });
-  const suit = dressed ? materials.make({ color: 'petrol', map: mottleTexture(coat ? [52, 50, 46] : [38, 74, 78], 0.5, 0.18), roughness: 0.95, grime: 1.2 }) : wax;
-  const jacket = coat ? suit : dressed ? materials.make({ color: 'petrol', map: jacketTexture(), roughness: 0.95, grime: 1.2 }) : wax;
-  const trousers = dressed ? materials.make({ color: 'cloth', map: mottleTexture([40, 36, 32], 0.2, 0.2), roughness: 0.95, grime: 1.2 }) : wax;
-  const shirt = dressed ? materials.make({ color: 'cream', map: mottleTexture([140, 132, 112], 0.3, 0.1), grime: 1.4 }) : wax;
+  const wax = mat('wax', () => ({ color: 'clay', map: mottle('wax', [128, 112, 98]), roughness: 0.7, grime: 1.3 }));
+  const dark = mat('dark', () => ({ color: 'black', grime: 0, roughness: 1 }));
+  const suit = !dressed ? wax
+    : options.pale ? mat('coatPale', () => ({ color: 'paper', map: mottle('coatPale', [150, 140, 118], 0.14), roughness: 0.95, grime: 1.4 }))
+    : coat ? mat('coat', () => ({ color: 'cloth', map: mottle('coat', [52, 50, 46], 0.18), roughness: 0.95, grime: 1.2 }))
+    : mat('uniform', () => ({ color: 'petrol', map: mottle('uniform', [38, 74, 78], 0.18), roughness: 0.95, grime: 1.2 }));
+  const jacket = coat || !dressed ? suit : mat('jacket', () => ({ color: 'petrol', map: tex('jacket', jacketTexture), roughness: 0.95, grime: 1.2 }));
+  const trousers = dressed ? mat('trousers', () => ({ color: 'cloth', map: mottle('trousers', [40, 36, 32], 0.2), roughness: 0.95, grime: 1.2 })) : wax;
   const fat = dressed ? 1.12 : 1;
+  const F = `${dressed ? 'd' : 'n'}`;
 
   // Becken und Rumpf
   const pelvis = joint(body, 0, 0.94);
-  mesh(loft(dressed ? [[-0.13, 0.08, 0.075], [-0.05, 0.15, 0.095, 0, -0.01], [0.06, 0.14, 0.085], [0.17, 0.12, 0.08]] : [[-0.13, 0.085, 0.08], [-0.05, 0.16, 0.108, 0, -0.01], [0.06, 0.155, 0.1], [0.17, 0.132, 0.088]], 18), dressed ? trousers : wax, pelvis);
+  mesh(geo(`pelvis${F}`, () => loft(dressed ? [[-0.13, 0.08, 0.075], [-0.05, 0.15, 0.095, 0, -0.01], [0.06, 0.14, 0.085], [0.17, 0.12, 0.08]] : [[-0.13, 0.085, 0.08], [-0.05, 0.16, 0.108, 0, -0.01], [0.06, 0.155, 0.1], [0.17, 0.132, 0.088]], 16)), dressed ? trousers : wax, pelvis);
   const spine = joint(pelvis, 0, 0.14);
-  const chestRings: Ring[] = [
-    [-0.05, 0.132 * fat, 0.088 * fat], [0.1, 0.148 * fat, 0.098 * fat], [0.24, 0.168 * fat, 0.115 * fat, 0, 0.008],
-    [0.33, 0.176 * fat, 0.1 * fat], [0.385, 0.15 * fat, 0.082 * fat], [0.425, 0.075, 0.064], [0.46, 0.05, 0.052],
-  ];
-  if (coat) chestRings.unshift([-0.78, 0.23, 0.2, 0, 0.02], [-0.5, 0.21, 0.18, 0, 0.015], [-0.2, 0.185, 0.15]); // Kittel bis übers Knie
-  else if (dressed) chestRings.unshift([-0.34, 0.2, 0.165, 0, 0.012], [-0.18, 0.185, 0.145]); // Sakko reicht über die Hüfte
-  mesh(loft(chestRings, 24), jacket, spine);
+  const chestKey = `chest:${v}:${sit ? 's' : 't'}`;
+  mesh(geo(chestKey, () => {
+    const rings: Ring[] = [
+      [-0.05, 0.132 * fat, 0.088 * fat], [0.1, 0.148 * fat, 0.098 * fat], [0.24, 0.168 * fat, 0.115 * fat, 0, 0.008],
+      [0.33, 0.176 * fat, 0.1 * fat], [0.385, 0.15 * fat, 0.082 * fat], [0.425, 0.075, 0.064], [0.46, 0.05, 0.052],
+    ];
+    if (coat && !sit) rings.unshift([-0.78, 0.23, 0.2, 0, 0.02], [-0.5, 0.21, 0.18, 0, 0.015], [-0.2, 0.185, 0.15]); // Kittel bis übers Knie
+    else if (dressed) rings.unshift([-0.24, 0.2, 0.165, 0, 0.012], [-0.16, 0.185, 0.145]);
+    return loft(rings, 20);
+  }), jacket, spine);
   const neck = joint(spine, 0, 0.44);
-  mesh(loft([[-0.02, 0.05, 0.052], [0.07, 0.043, 0.046], [0.16, 0.045, 0.05]], 12), wax, neck);
+  mesh(geo('neck', () => loft([[-0.02, 0.05, 0.052], [0.07, 0.043, 0.046], [0.16, 0.045, 0.05]], 10)), v === 'maske' ? dark : wax, neck);
   const head = joint(neck, 0, 0.13);
   head.scale.setScalar(1.1);
 
   // Kopf
-  const faceShape: FaceShape = v === 'maske' ? { sockets: 0, nose: 0, mouth: 0, brow: 0 } : { sockets: 0.55, nose: 0.8, mouth: 0.4, brow: 0.6 };
-  const headMat = v === 'belegschaft' ? materials.make({ color: 'clay', map: smearTexture(seed), roughness: 0.75, grime: 0.6 }) : v === 'maske' ? materials.make({ color: 'black', map: mottleTexture([30, 28, 26], 0.7, 0.3), roughness: 1 }) : wax;
-  const skullMesh = mesh(skull(faceShape), headMat, head, 0, 0.1, 0);
   const face = new Group();
   face.position.set(0, 0.1, 0.1);
   head.add(face);
   if (v === 'maske') {
-    // Gipsmaske: Lebendabdruck eines Spenders, Augen geschlossen. Sitzt etwas schief vor dem eingewickelten Kopf.
-    const mask = mesh(maskGeometry(0), materials.make({ color: 'white', map: plasterTexture(seed), roughness: 0.9, grime: 1.6 }), head, 0.004, 0.096, 0.012);
-    mask.rotation.set(0.03, 0.05, -0.07);
-    root.userData.mask = mask;
-    const strap = mesh(new CylinderGeometry(0.094, 0.094, 0.012, 28, 1, true), dark, head, 0, 0.125, -0.004);
+    // Kopf in dunkles Tuch gewickelt, davor der Gipsabdruck eines Spenders: Augen geschlossen, etwas schief gebunden.
+    const wrap = mat('wrap', () => ({ color: 'black', map: mottle('wrap', [30, 28, 26], 0.3), roughness: 1 }));
+    mesh(geo('skull:blank', () => skull({ sockets: 0, nose: 0, mouth: 0, brow: 0 })), wrap, head, 0, 0.1, 0);
+    const holder = joint(head, 0.004, 0.096, 0.012);
+    holder.rotation.set(0.03, 0.05, -0.07);
+    const closed = mesh(geo('mask:0', () => maskGeometry(0)), mat('plaster', () => ({ color: 'white', map: tex('plaster:0', () => plasterTexture(0.4, 0)), roughness: 0.9, grime: 1.6 })), holder);
+    // Zweite Maske mit offenen Augen. Sie ist nur zu sehen, während der Spieler blinzelt und einen Moment danach.
+    const open = mesh(geo('mask:1', () => maskGeometry(1)), mat('plasterOpen', () => ({ color: 'white', map: tex('plaster:1', () => plasterTexture(0.4, 1)), roughness: 0.9, grime: 1.6 })), holder);
+    open.visible = false;
+    root.userData.mask = closed;
+    root.userData.maskOpen = open;
+    const strap = mesh(geo('strap', () => new CylinderGeometry(0.094, 0.094, 0.012, 24, 1, true)), dark, head, 0, 0.125, -0.004);
     strap.scale.set(0.93, 1, 1.12); strap.rotation.x = 0.12;
-  }
-  if (v === 'belegschaft') {
-    // Frisur von 1979 und zwei Geisterbilder des Kopfes, wie bei schlechtem Empfang
-    const hairGeo = skull({ sockets: 0, nose: 0, mouth: 0, brow: 0 }, 1.09);
-    const hp = hairGeo.getAttribute('position');
-    for (let i = 0; i < hp.count; i++) {
-      const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i);
-      if (z > 0.035 && y < 0.07) hp.setXYZ(i, x * 0.8, y, z * 0.55);
-      if (y < -0.07) hp.setXYZ(i, x * 0.8, y, z * 0.7);
+  } else {
+    const headMat = v === 'belegschaft' ? mat('smear', () => ({ color: 'clay', map: tex('smear', () => smearTexture(0.37)), roughness: 0.75, grime: 0.6 })) : wax;
+    const skullGeo = geo('skull:face', () => skull({ sockets: 0.55, nose: 0.8, mouth: 0.4, brow: 0.6 }));
+    mesh(skullGeo, headMat, head, 0, 0.1, 0);
+    if (v === 'belegschaft') {
+      // Frisur von 1979 und zwei Geisterbilder des Kopfes, wie bei schlechtem Empfang
+      mesh(geo('hair', () => {
+        const g = skull({ sockets: 0, nose: 0, mouth: 0, brow: 0 }, 1.09);
+        const hp = g.getAttribute('position');
+        for (let i = 0; i < hp.count; i++) {
+          const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i);
+          if (z > 0.035 && y < 0.07) hp.setXYZ(i, x * 0.8, y, z * 0.55);
+          if (y < -0.07) hp.setXYZ(i, x * 0.8, y, z * 0.7);
+        }
+        g.computeVertexNormals();
+        return g;
+      }), mat('hair', () => ({ color: 'black', map: mottle('hair', [16, 11, 8], 0.3), roughness: 0.6, grime: 0.5 })), head, 0, 0.105, -0.004);
+      const ghostMat = mat('ghost', () => ({ color: 'clay', map: tex('smear2', () => smearTexture(0.68)), opacity: 0.13, grime: 0 }));
+      const ghosts: Mesh[] = [];
+      for (const [dx, sx] of [[0.035, 1.1], [-0.05, 1.15]] as const) {
+        const gm = mesh(skullGeo, ghostMat, head, dx, 0.1, 0.004);
+        gm.scale.set(sx, 1, 1.02); gm.castShadow = false; gm.renderOrder = 2;
+        ghosts.push(gm);
+      }
+      root.userData.ghosts = ghosts;
+      mesh(geo('collar', () => loft([[0.4, 0.062, 0.062], [0.47, 0.058, 0.06]], 12)), mat('shirt', () => ({ color: 'cream', map: mottle('shirt', [140, 132, 112], 0.1), grime: 1.4 })), spine);
     }
-    hairGeo.computeVertexNormals();
-    mesh(hairGeo, materials.make({ color: 'black', map: mottleTexture([16, 11, 8], 0.9, 0.3), roughness: 0.6, grime: 0.5 }), head, 0, 0.105, -0.004);
-    const ghostMat = materials.make({ color: 'clay', map: smearTexture(seed + 0.31), opacity: 0.13, grime: 0 });
-    for (const [dx, sx] of [[0.035, 1.1], [-0.05, 1.15]] as const) {
-      const gm = mesh(skullMesh.geometry, ghostMat, head, dx, 0.1, 0.004);
-      gm.scale.set(sx, 1, 1.02); gm.castShadow = false; gm.renderOrder = 2;
-    }
-    // Kragen und Schlips
-    mesh(loft([[0.4, 0.062, 0.062], [0.47, 0.058, 0.06]], 12), shirt, spine);
   }
 
   // Arme
   const rig: Partial<GestaltRig> = { pelvis, spine, neck, head };
   for (const side of [-1, 1] as const) {
     const sh = joint(spine, side * 0.195 * (dressed ? 1.05 : 1), 0.365);
-    mesh(loft([[0.03, 0.025 * fat, 0.03 * fat], [0, 0.047 * fat, 0.05 * fat], [-0.06, 0.05 * fat, 0.053 * fat], [-0.29, 0.038 * fat, 0.04 * fat], [-0.32, 0.036 * fat, 0.036 * fat]], 12), suit, sh);
+    mesh(geo(`upperArm${F}`, () => loft([[0.03, 0.025 * fat, 0.03 * fat], [0, 0.047 * fat, 0.05 * fat], [-0.06, 0.05 * fat, 0.053 * fat], [-0.29, 0.038 * fat, 0.04 * fat], [-0.32, 0.036 * fat, 0.036 * fat]], 10)), suit, sh);
     const el = joint(sh, 0, -0.31);
-    {
-      mesh(loft([[0.02, 0.034 * fat, 0.034 * fat], [-0.06, 0.04 * fat, 0.039 * fat], [-0.28, 0.027 * fat, 0.031 * fat], [-0.31, 0.024, 0.02]], 12), suit, el);
-      // Hand: etwas zu lange Finger
-      const hand = joint(el, 0, -0.31);
-      hand.rotation.y = side * 0.5;
-      mesh(loft([[0.01, 0.022, 0.014], [-0.05, 0.04, 0.013], [-0.095, 0.036, 0.011]], 10), wax, hand);
+    mesh(geo(`foreArm${F}`, () => loft([[0.02, 0.034 * fat, 0.034 * fat], [-0.06, 0.04 * fat, 0.039 * fat], [-0.28, 0.027 * fat, 0.031 * fat], [-0.31, 0.024, 0.02]], 10)), suit, el);
+    // Hand in einem Stück: Finger etwas zu lang, leicht gekrümmt
+    const hand = mesh(geo(`hand${side}`, () => {
+      const parts: BufferGeometry[] = [loft([[0.01, 0.022, 0.014], [-0.05, 0.04, 0.013], [-0.095, 0.036, 0.011]], 8).toNonIndexed()];
       for (let f = 0; f < 4; f++) {
-        const fx = (f - 1.5) * 0.0185;
         const len = [0.082, 0.098, 0.092, 0.07][f];
-        const fg = joint(hand, fx, -0.092);
-        fg.rotation.x = -0.25 - f * 0.07 - seed * 0.2;
-        mesh(new CapsuleGeometry(0.0078, len, 3, 6), wax, fg, 0, -len / 2, 0);
+        const g = new CapsuleGeometry(0.0078, len, 2, 5).toNonIndexed();
+        g.translate(0, -len / 2, 0); g.rotateX(-0.3 - f * 0.08); g.translate((f - 1.5) * 0.0185, -0.092, 0);
+        parts.push(g);
       }
-      const th = joint(hand, side * 0.036, -0.03, 0.006);
-      th.rotation.set(-0.3, 0, side * 0.6);
-      mesh(new CapsuleGeometry(0.009, 0.05, 3, 6), wax, th, 0, -0.03, 0);
-    }
+      const th = new CapsuleGeometry(0.009, 0.05, 2, 5).toNonIndexed();
+      th.translate(0, -0.03, 0); th.rotateX(-0.3); th.rotateZ(side * 0.6); th.translate(side * 0.036, -0.03, 0.006);
+      parts.push(th);
+      const merged = mergeGeometries(parts);
+      merged.computeVertexNormals();
+      return merged;
+    }), wax, el, 0, -0.31, 0);
+    hand.rotation.y = side * 0.5;
     if (side < 0) { rig.shoulderL = sh; rig.elbowL = el; } else { rig.shoulderR = sh; rig.elbowR = el; }
   }
 
   // Beine
+  const flare = v === 'belegschaft' ? 1 : 0;
   for (const side of [-1, 1] as const) {
     const hip = joint(pelvis, side * 0.088, -0.045);
-    mesh(loft([[0.03, 0.07 * fat, 0.075 * fat], [-0.02, 0.08 * fat, 0.086 * fat], [-0.12, 0.074 * fat, 0.08 * fat], [-0.4, 0.05 * fat, 0.055 * fat], [-0.44, 0.047 * fat, 0.05 * fat]], 12), trousers, hip);
+    mesh(geo(`thigh${F}`, () => loft([[0.03, 0.07 * fat, 0.075 * fat], [-0.02, 0.08 * fat, 0.086 * fat], [-0.12, 0.074 * fat, 0.08 * fat], [-0.4, 0.05 * fat, 0.055 * fat], [-0.44, 0.047 * fat, 0.05 * fat]], 10)), trousers, hip);
     const knee = joint(hip, 0, -0.43);
-    const flare = v === 'belegschaft' ? 1 : 0;
-    mesh(loft([[0.02, 0.047 * fat, 0.05 * fat], [-0.1, 0.05 * fat, 0.056 * fat, 0, -0.008], [-0.36, 0.032 + flare * 0.04, 0.036 + flare * 0.045], [-0.42, 0.03 + flare * 0.055, 0.034 + flare * 0.06]], 12), trousers, knee);
-    const foot = mesh(new SphereGeometry(1, 14, 10), dressed ? dark : wax, knee, 0, -0.445, 0.055);
+    mesh(geo(`shin${F}${flare}`, () => loft([[0.02, 0.047 * fat, 0.05 * fat], [-0.1, 0.05 * fat, 0.056 * fat, 0, -0.008], [-0.36, 0.032 + flare * 0.04, 0.036 + flare * 0.045], [-0.42, 0.03 + flare * 0.055, 0.034 + flare * 0.06]], 10)), trousers, knee);
+    const foot = mesh(geo('foot', () => new SphereGeometry(1, 12, 8)), dressed ? dark : wax, knee, 0, -0.445, 0.055);
     foot.scale.set(0.043, 0.034, 0.118);
     if (side < 0) { rig.hipL = hip; rig.kneeL = knee; } else { rig.hipR = hip; rig.kneeR = knee; }
   }
   const full = rig as GestaltRig;
-  applyPose(full, options.pose ?? POSES.schief);
 
   // Schild mit Nummer
   const nr = String(options.number ?? 231).padStart(4, '0');
-  const tagMat = materials.make({ color: 'paper', map: tagTexture(['ANDENKEN', `NR. ${nr}`]), grime: 1 });
-  if (v === 'verhuellt') {
-    // Zettel am Knöchel
-    const tag = mesh(new PlaneGeometry(0.09, 0.045), materials.make({ color: 'paper', map: tagTexture(['ANDENKEN', `NR. ${nr}`]), grime: 1, doubleSided: true }), full.kneeR, 0.05, -0.37, 0.05);
-    tag.rotation.set(0.2, 0.6, 0.3);
-  } else {
-    const tag = mesh(new PlaneGeometry(0.085, 0.042), tagMat, spine, -0.085, 0.27, dressed ? 0.131 : 0.117);
-    tag.rotation.set(-0.12, -0.25, 0.04);
-  }
-
-  // Auf den Boden stellen
-  body.updateMatrixWorld(true);
-  const box = new Box3().setFromObject(body);
-  body.position.y = -box.min.y;
-
-  if (v === 'verhuellt') {
-    // Unter dem Laken steht ein ganzer Körper, zu sehen sind nur Unterschenkel und Füße.
-    applyPose(full, { spine: [0, 0, 0], neck: [0, 0, 0], head: [0, 0, 0], shoulderL: [0, 0, -0.05], shoulderR: [0, 0, 0.05], elbowL: 0.05, elbowR: 0.05, hipL: [0, 0.12, -0.02], hipR: [0, -0.3, 0.03], kneeL: 0, kneeR: 0 });
-    body.position.y = 0.012;
-    const sheet = mesh(sheetGeometry(0.25, 0.8, 0.55), materials.make({ color: 'white', map: sheetTexture(), roughness: 1, grime: 1.5, doubleSided: true }), root);
-    root.userData.sheet = sheet;
-  }
+  const tagMat = mat(`tag:${nr}`, () => ({ color: 'paper', map: tex(`tag:${nr}`, () => tagTexture(['ANDENKEN', `NR. ${nr}`])), grime: 1, doubleSided: true }));
+  const tagGeo = geo('tag', () => new PlaneGeometry(0.085, 0.042));
+  if (v === 'verhuellt') mesh(tagGeo, tagMat, full.kneeR, 0.05, -0.37, 0.05).rotation.set(0.2, 0.6, 0.3); // Zettel am Knöchel
+  else mesh(tagGeo, tagMat, spine, -0.085, 0.27, dressed ? 0.131 : 0.117).rotation.set(-0.12, -0.25, 0.04);
 
   root.userData.rig = full;
+  root.userData.body = body;
   root.userData.head = head;
   root.userData.face = face;
   root.scale.setScalar((options.height ?? 1.93) / 1.86);
+
+  if (v === 'verhuellt') {
+    // Unter dem Laken steht ein ganzer Körper, zu sehen sind nur Unterschenkel und Füße.
+    applyPose(full, { ...POSES.gerade, hipL: [0, 0.12, -0.02], hipR: [0, -0.3, 0.03] });
+    body.position.y = 0.012;
+    const sheet = mesh(sheetGeometry(0.25, 0.8, 0.55), mat('sheet', () => ({ color: 'white', map: tex('sheet', sheetTexture), roughness: 1, grime: 1.5, doubleSided: true })), root);
+    root.userData.sheet = sheet;
+  } else {
+    applyPose(full, options.pose ?? (sit ? POSES.sitzen : POSES.schief));
+    groundGestalt(root);
+  }
   return root;
 }
