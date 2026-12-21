@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Listen, MirrorIntrusion, SmileLock, VoiceLock } from '../src/horror';
+import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Inventory, Listen, MirrorIntrusion, SmileLock, VoiceLock } from '../src/horror';
 import { Sim, blinking } from './horror.sim';
 
 const act = (n: 1 | 2 | 3 | 4, seed = 7, profile = {}) => { const s = new Sim(seed, profile); s.sys.setAct(n); s.run(1); return s; };
@@ -257,5 +257,69 @@ describe('Spiegel', () => {
     sim.run(2, { away: true }); sim.run(0.5, {}); // a real turn (>1 s), not a glance
     await expect(p).resolves.toBe('passed');
     expect(sim.sys.profile.facts['lookedBehind']).toBe(true);
+  });
+});
+
+describe('Situation 7: Inventur', () => {
+  const lines = [{ at: 2, id: 'HOR_INV_04' }, { at: 8, id: 'HOR_INV_08' }];
+  const start = () => { const sim = act(4); const m = new Inventory({ lines, arriveAt: 7, duration: 14 }); return { sim, m, p: sim.sys.run(m) }; };
+
+  it('Augen zu, still und reglos bis zum Summen = bestanden, nichts gegeben', async () => {
+    const { sim, m, p } = start();
+    sim.run(20, { ...closed, motion: 0.05 });
+    sim.run(1, {});
+    await expect(p).resolves.toBe('passed');
+    expect(sim.pct).toBe(0);
+    expect(m.moved).toBe(0);
+    expect(sim.of('line').map((l) => l.id)).toEqual(expect.arrayContaining(['HOR_INV_04', 'HOR_INV_08', 'blind.now']));
+  });
+
+  it('erste Bewegung warnt nur, die zweite kostet; kurzes Zucken zählt nicht', () => {
+    const { sim, m } = start();
+    sim.run(3, closed);
+    sim.run(0.2, { ...closed, motion: 0.8 });
+    sim.run(0.5, closed);
+    expect(m.moved).toBe(0);
+    sim.run(0.6, { ...closed, motion: 0.8 });
+    expect(m.moved).toBe(1);
+    expect(sim.pct).toBe(0);
+    sim.run(3, closed);
+    sim.run(0.6, { ...closed, motion: 0.8 });
+    expect(m.moved).toBe(2);
+    expect(sim.gave('give.moved')).toBe(3);
+  });
+
+  it('wer auf seine Nummer antwortet oder hinsieht, gibt etwas', () => {
+    const a = start();
+    a.sim.run(3, closed);
+    a.sim.run(0.6, { ...closed, rel: 25, voice: true });
+    expect(a.sim.gave('give.noise')).toBeGreaterThanOrEqual(2);
+    const b = start();
+    b.sim.run(3, closed);
+    b.sim.run(0.4, {});
+    expect(b.sim.gave('give.eyesOpen')).toBeGreaterThanOrEqual(5);
+    expect(b.sim.of('entity').some((e) => e.action === 'lunge')).toBe(true);
+  });
+
+  it('die Schritte kommen näher und bleiben vor dem Spieler stehen', () => {
+    const { sim } = start();
+    sim.run(13, closed);
+    const steps = sim.of('entity').filter((e) => e.action === 'step').map((e) => e.distance!);
+    for (let i = 1; i < steps.length; i++) expect(steps[i]).toBeLessThanOrEqual(steps[i - 1]);
+    expect(steps.at(-1)).toBeLessThan(1);
+  });
+});
+
+describe('Blind-Phase: das Umkreisen', () => {
+  it('Schritte und Gestalt sind am selben Ort, rücken näher und enden vorn', () => {
+    const sim = act(2);
+    void sim.sys.run(new BlindPhase({ passage: 20 }));
+    sim.run(19, closed);
+    const sounds = sim.of('sound').filter((e) => e.cue === 'barefoot_steps');
+    const steps = sim.of('entity').filter((e) => e.action === 'step');
+    expect(sounds.length).toBeGreaterThan(8);
+    for (const e of sounds) expect(steps.some((q) => q.angle === e.angle && q.distance === e.distance)).toBe(true);
+    expect(steps.at(-1)!.angle! % 360).toBe(0);
+    expect(steps.at(-1)!.distance).toBeLessThan(1);
   });
 });

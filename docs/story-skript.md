@@ -1064,3 +1064,32 @@ Viele dieser Texte stehen schon in `src/ui/i18n.ts`. Hier steht nur, was neu ist
 | ABS_02 | UI | Deine Stimme und dein Bild haben dieses Gerät nie verlassen. Sie sind jetzt gelöscht. | ehrlich, nicht Teil der Fiktion |
 | ABS_03 | UI | Andenken 0417 wurde nicht gespeichert. | |
 | ABS_04 | UI | Danke fürs Spielen. Bis gleich. | |
+
+### Horror-Szenen: Überwachungsbild und Inventur
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| HOR_KAM_01 | JUNA | Der Monitor in der Ecke ist angegangen. Ich war das nicht. | summt |
+| HOR_KAM_02 | JUNA | Das ist die Deckenkamera. Das ist der Raum, in dem du stehst. … Das da bist du. | summt. Im Bild steht dort eine Schlafende |
+| HOR_KAM_03 | JUNA | So sieht es dich. So sieht es uns alle. | leise, summt |
+| HOR_KAM_04 | JUNA | Nicht umdrehen. Hinter dir steht niemand. … Nur im Bild. | summt. Eine zweite Gestalt steht im Bild hinter dem Spieler |
+| HOR_KAM_05 | JUNA | Die Kamera sagt, der Raum ist leer. Du bist nicht mehr drauf. Komm da weg. Bitte. | summt |
+| HOR_KAM_S1 | UI | [Atem, direkt hinter dir] |  |
+| HOR_KAM_Z1 | UI | Sieh dir den Monitor in der Ecke an |  |
+| HOR_INV_01 | HAUS | Inventur. Alle Andenken bitte auf ihre Plätze. | Gong, freundlich |
+| HOR_INV_02 | JUNA | Stell dich zu ihnen. In die Mitte. Augen zu, und rühr dich nicht. Wirklich nicht. Es zählt. | summt, schnell |
+| HOR_INV_03 | UI | Augen zu. Still. Nicht bewegen, auch nicht vor deiner echten Kamera. |  |
+| HOR_INV_04 | HAUS | Vierhundertvierzehn. | zählt ab. Dazwischen nackte Schritte, die näher kommen |
+| HOR_INV_05 | HAUS | Vierhundertfünfzehn. |  |
+| HOR_INV_06 | HAUS | Vierhundertsechzehn. |  |
+| HOR_INV_07 | VORGAENGER | Hier. | müde, gehorsam. Margit |
+| HOR_INV_08 | HAUS | Vierhundertsiebzehn. | steht jetzt vor dem Spieler. Danach lange Stille |
+| HOR_INV_09 | HAUS | Vierhundertsiebzehn? | fragend |
+| HOR_INV_10 | ANDENKEN | Hier. | direkt neben dem Spieler, höflich |
+| HOR_INV_11 | HAUS | Vollzählig. Vielen Dank. |  |
+| HOR_INV_12 | JUNA | Es hat dich mitgezählt. Und jemand hat für dich geantwortet. … Geh. | summt |
+| HOR_INV_13 | JUNA | Du hast dich bewegt. Jetzt weiß es, wer hier noch atmet. Geh. Schnell. | summt. Wenn sich der Spieler mehrfach bewegt hat |
+| HOR_INV_Z0 | UI | Geh ins Lager der Schlafenden |  |
+| HOR_INV_Z1 | UI | Stell dich zwischen die Schlafenden, in die Mitte |  |
+| HOR_INV_Z2 | UI | Augen zu, still sein und nicht bewegen, bis Juna summt und „Jetzt“ sagt |  |
+| HOR_INV_Z2H | UI | Setz dich bequem hin. Atmen darfst du. Antworte nicht, wenn deine Nummer kommt. | Hinweis |

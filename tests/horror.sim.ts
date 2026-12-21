@@ -4,7 +4,7 @@ import { HorrorSystem, type HorrorEvent, type PlayerProfile, type SensorSnapshot
 export interface Pose {
   eyesClosed?: number; away?: boolean; face?: boolean; faces?: number; yaw?: number; pitch?: number;
   db?: number; rel?: number; voice?: boolean; whisper?: boolean; shout?: boolean; hum?: boolean; transient?: boolean;
-  covered?: boolean; muted?: boolean; smile?: boolean; expr?: string | null; blinks?: number;
+  covered?: boolean; muted?: boolean; smile?: boolean; expr?: string | null; blinks?: number; motion?: number;
 }
 
 export function snap(t: number, p: Pose = {}): SensorSnapshot {
@@ -13,7 +13,7 @@ export function snap(t: number, p: Pose = {}): SensorSnapshot {
     camera: {
       available: true, covered: !!p.covered, faceVisible: p.face ?? true, faceCount: p.faces ?? 1,
       eyesClosed: p.eyesClosed ?? 0.1, blinkCount: p.blinks ?? 0, lookingAway: !!p.away, headYaw: p.yaw ?? 0, headPitch: p.pitch ?? 0,
-      handRaised: false, smiling: !!p.smile, expression: p.expr ?? null, brightness: 0.5, confidence: 0.9,
+      handRaised: false, smiling: !!p.smile, expression: p.expr ?? null, brightness: 0.5, confidence: 0.9, motion: p.motion ?? 0,
     },
     mic: {
       available: true, muted: !!p.muted, levelDb: p.db ?? -58, relDb: p.rel ?? null, voice: !!p.voice || !!p.whisper || !!p.shout,

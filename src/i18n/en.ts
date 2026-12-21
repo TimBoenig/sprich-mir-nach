@@ -349,4 +349,7 @@ export const EN: Record<string, string> = {
   "Spiegel 3 von 3: Hör auf zu lächeln": "Mirror 3 of 3: Stop smiling",
   "Du lächelst nicht mehr. Dein Spiegelbild schon.": "You are not smiling anymore. Your reflection is.",
   "Sieh dein Spiegelbild an": "Look at your reflection",
+  "Du hast dich bewegt, als es zählte.": "You moved while it was counting.",
+  "Setz dich bequem hin, bevor du die Augen schließt. Atmen darfst du.": "Get comfortable before you close your eyes. You may breathe.",
+  "KAM 4 REGIE": "CAM 4 CONTROL",
 };

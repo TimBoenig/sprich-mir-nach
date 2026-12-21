@@ -8,9 +8,11 @@
  *   und Tod werden hier direkt ausgelöst, Welt-Dinge (Rohlinge, Lampen, Türen) holt
  *   sich die Welt vom Bus.
  */
+import * as THREE from 'three';
 import { defineModule, type GameContext } from '@core';
+import { line } from '../story/lines';
 import type { AudioApi, BlindFake, SituationResult } from '@core/types';
-import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Listen, MirrorIntrusion, SmileLock, VoiceLock, type FakeStyle, type Mechanic } from './mechanics';
+import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Inventory, Listen, MirrorIntrusion, SmileLock, VoiceLock, type FakeStyle, type Mechanic } from './mechanics';
 import type { Act } from './director';
 import { HorrorSystem } from './system';
 import type { HorrorEvent, SensorSnapshot } from './types';
@@ -29,6 +31,8 @@ declare module '@core/types' {
     eraseTape?(o?: { id?: string }): Promise<SituationResult>;
     /** Sichere Kabine betreten/verlassen. */
     safeRoom?(inside: boolean): void;
+    /** Inventur: zwischen den Schlafenden stehen, Augen zu, still, real nicht bewegen. `lines` mit Sekunden nach dem Schließen. */
+    inventory?(o: { id: string; lines: { at: number; id: string }[]; arriveAt: number; duration: number }): Promise<SituationResult & { moved: number }>;
     /** Spiegel/Monitor zeigt die echte Kamera; wer lange hinsieht, hat jemanden hinter sich. */
     mirror?(o?: { id?: string; figure?: string }): Promise<SituationResult>;
     /** Getarnte Kalibrierung im Aufnahmetag (siehe src/horror/calibration.ts). */
@@ -56,6 +60,30 @@ const SFX: Record<string, string> = {
   blank_turns_to_you: 'breath', fake_whisper_ear: 'whisper', nachhall_snippets: 'whisper', room_tone_drop: 'sub_boom',
   tape_erase: 'static_burst', sting_small: 'glitch', answer_accepted: 'gesture_ok', juna_laugh_too_long: 'child_laugh',
 };
+
+/**
+ * Sätze der Blind-Phasen, die gesprochen werden müssen: Mit geschlossenen Augen liest niemand Untertitel.
+ * Links die ID der Mechanik, rechts die vertonte Zeile aus dem Skript.
+ */
+const SPOKEN: Record<string, { id: string; speaker: string }> = {
+  'blind.close2': { id: 'A1_ABG_10', speaker: 'JUNA' },
+  'blind.now': { id: 'A4_RUE_02', speaker: 'JUNA' },
+  'blind.fakeNow': { id: 'A3_ENT_02', speaker: 'FALSCHE_JUNA' },
+};
+const WRONG_NOW = { id: 'A4_RUE_01', speaker: 'FALSCHE_JUNA' };
+const WRONG_HUM_S = 3.1;
+
+function speakLine(ctx: GameContext, l: { id: string; speaker: string }) {
+  const text = line(l.id).text;
+  ctx.bus.emit('story:line', { id: l.id, speaker: l.speaker, text, seconds: 1.6 });
+  ctx.services.tryGet('ui')?.subtitle(text, { speaker: 'Juna' });
+}
+
+/** Weltpunkt um den Spieler herum: `angle` 0 vorn, 90 rechts, 180 hinten. */
+function around(ctx: GameContext, angle: number, distance: number, height: number): THREE.Vector3 {
+  const a = ctx.player.yaw - (angle * Math.PI) / 180, p = ctx.player.position;
+  return new THREE.Vector3(p.x - Math.sin(a) * distance, p.y + height, p.z - Math.cos(a) * distance);
+}
 
 let tick: (() => void) | null = null;
 
@@ -105,6 +133,10 @@ export default defineModule({
       },
       safeRoom: inside => (inside ? sys.enterSafeRoom() : sys.leaveSafeRoom()),
       mirror: o => situation(new MirrorIntrusion({ figure: o?.figure ?? 'copy' })),
+      inventory: async o => {
+        const m = new Inventory({ entityId: o.id, lines: o.lines, arriveAt: o.arriveAt, duration: o.duration });
+        return { ...(await situation(m)), moved: m.moved };
+      },
       calibrate: (mode, clip, seconds) => sys.calibrate(mode, clip, seconds),
       finishCalibration: () => { sys.finishCalibration(); },
       registerClip: (id, buffer) => { sys.hasClip(id); if (buffer) clipBuffers.set(id, buffer); },
@@ -151,6 +183,7 @@ export function snapshot(ctx: GameContext): SensorSnapshot {
       headPitch: cam.head.pitch * DEG,
       handRaised: cam.handRaised,
       smiling: cam.smiling ?? false,
+      motion: cam.motion ?? 0,
       expression: cam.grimace ?? null,
       brightness: cam.brightness,
       confidence: mock ? (cam.faceVisible ? 1 : 0) : cam.confidence,
@@ -196,12 +229,19 @@ function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuff
     case 'eyelid': audio?.setEyesClosed?.(e.amount > 0.4); break;
     case 'damage': ui?.applyDamage?.(e.kind, e.intensity); break;
     case 'decay': ui?.setHud?.({ decay: e.target }); break;
-    case 'line': if (e.text) ui?.subtitle(e.text, { speaker: e.speaker }); break;
+    case 'line': if (SPOKEN[e.id]) speakLine(ctx, SPOKEN[e.id]); else if (e.text) ui?.subtitle(e.text, { speaker: e.speaker }); break;
     case 'sound': {
       if (e.cue === 'juna_hum_true') { audio?.engine?.sfx?.play('morgenlied', { variant: 'real' }); break; }
-      if (e.cue.startsWith('morgenlied_wrong')) { audio?.engine?.sfx?.play('morgenlied', { variant: 'fake' }); break; }
+      if (e.cue.startsWith('morgenlied_wrong')) {
+        audio?.engine?.sfx?.play('morgenlied', { variant: 'fake' });
+        // Nach dem schiefen Summen sagt es „Jetzt.“ Nur wer den letzten Ton gehört hat, bleibt zu.
+        if (e.cue === 'morgenlied_wrong_then_now') void ctx.timers.wait(WRONG_HUM_S, ctx.director.current ?? undefined).then(() => speakLine(ctx, WRONG_NOW)).catch(() => {});
+        break;
+      }
       const id = SFX[e.cue];
-      if (id) audio?.play(id, { volume: e.gain });
+      const placed = e.angle !== undefined || e.pan !== undefined || e.distance !== undefined;
+      const low = id === 'footstep' || id === 'creak';
+      if (id) audio?.play(id, { volume: e.gain, position: placed ? around(ctx, e.angle ?? (e.pan ?? 0) * 90, e.distance ?? 2, low ? 0.1 : 1.5) : undefined });
       break;
     }
     case 'voice_echo': {
