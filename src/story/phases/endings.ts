@@ -11,7 +11,7 @@ async function credits(s: Script, id: 'a' | 'b' | 'c' | 'd'): Promise<void> {
   ctx.save.write();
   ctx.input.enabled = false;
   ctx.unlockPointer();
-  await ctx.services.get('ui').openMenu('credits', { ending: id, lines: ['ABS_01', 'ABS_02', 'ABS_03', 'ABS_04'], completeness: ctx.completeness.value, protocol: ctx.completeness.protocol() });
+  await ctx.services.get('ui').openMenu('credits', { ending: id, lines: ['ABS_01', 'ABS_02', 'ABS_03', 'ABS_04'], completeness: ctx.completeness.value, stats: ctx.services.tryGet('stats')?.snapshot(), protocol: ctx.completeness.protocol() });
   ctx.input.enabled = true;
   ctx.director.goto('boot.title');
 }

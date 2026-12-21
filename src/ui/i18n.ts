@@ -1,4 +1,5 @@
 import type { Lang } from './types';
+import { statsDe, statsEn } from './stats-i18n';
 
 type Dict = Record<string, string>;
 
@@ -317,7 +318,7 @@ const en: Dict = {
   'dmg.up': 'MATCHING +{n}%'
 };
 
-const dicts: Record<Lang, Dict> = { de, en };
+const dicts: Record<Lang, Dict> = { de: { ...de, ...statsDe }, en: { ...en, ...statsEn } };
 let current: Lang = 'de';
 
 export function setLang(l: Lang): void { current = l; }

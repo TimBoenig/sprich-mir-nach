@@ -145,3 +145,11 @@ ul.facts { padding-left: 20px; margin: 14px 0; line-height: 1.5; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 input.text { width: 100%; padding: 10px; font: inherit; border: 3px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); }
 .toast.ach { color: var(--ink); background: rgba(255,251,242,.95); border: 3px solid var(--c-orange); }
+
+/* Abschlussprotokoll */
+.statsreport { margin: 18px 0; padding: 14px 18px; background: rgba(0,0,0,.06); border-left: 6px solid var(--blood); font-family: 'Courier New', ui-monospace, monospace; }
+.statstitle { margin: 0 0 4px; font-size: 1em; letter-spacing: .12em; text-transform: uppercase; color: var(--blood); }
+.statlines { list-style: none; margin: 10px 0; padding: 0; }
+.statline { margin: 0 0 8px; line-height: 1.45; opacity: 0; max-height: 0; overflow: hidden; transition: opacity .8s ease, max-height .6s ease; }
+.statline.on { opacity: 1; max-height: 6em; }
+@media (prefers-reduced-motion: reduce) { .statline { transition: none; } }

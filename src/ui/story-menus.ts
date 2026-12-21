@@ -3,6 +3,7 @@ import lines from '../../docs/story-lines.json';
 import { el, btn } from './ui';
 import { t, formatTime } from './i18n';
 import type { ProtocolEntry } from './types';
+import { statLines, type StatsView } from './stats-report';
 
 interface Line { id: string; text: string }
 const byId = new Map<string, string>((lines as { lines: Line[] }).lines.map((l) => [l.id, l.text]));
@@ -56,12 +57,13 @@ export function buildNameEntry(lineId: string | undefined, onDone: (name: string
   return p;
 }
 
-export function buildCredits(d: { ending?: string; lines?: string[]; completeness?: number; protocol?: ProtocolEntry[] }, onDone: () => void): HTMLElement {
+export function buildCredits(d: { ending?: string; lines?: string[]; completeness?: number; protocol?: ProtocolEntry[]; stats?: StatsView }, onDone: () => void): HTMLElement {
   const p = el('div', 'panel wide');
   const end = String(d.ending ?? '').toLowerCase();
   if (['a', 'b', 'c', 'd'].includes(end)) p.append(el('h2', '', t(`credits.end.${end}`)));
   if (d.completeness !== undefined) p.append(el('p', 'hint', t('credits.completeness', { n: Math.round(d.completeness) })));
   for (const id of d.lines ?? []) p.append(el('p', id === 'ABS_01' ? 'brand' : '', lineText(id)));
+  if (d.stats) p.append(buildStatsReport(d.stats));
   const prot = (d.protocol ?? []).filter((e) => e.gave !== 0);
   if (prot.length) {
     p.append(el('p', 'hint', t('credits.protocol')));
@@ -69,4 +71,22 @@ export function buildCredits(d: { ending?: string; lines?: string[]; completenes
   }
   p.append(btn(t('credits.back'), '', onDone));
   return p;
+}
+
+/** Abschlussprotokoll: Zeilen erscheinen nacheinander wie auf dem Videoband; Klick zeigt alles sofort. */
+export function buildStatsReport(stats: StatsView, stepMs = 1100): HTMLElement {
+  const box = el('section', 'statsreport');
+  box.append(el('h3', 'statstitle', t('stats.title')), el('p', 'hint', t('stats.intro')));
+  if (stats.mock) box.append(el('p', 'hint', t('stats.mock')));
+  const list = el('ol', 'statlines');
+  const rows = statLines(stats).map((txt) => el('li', 'statline', txt));
+  list.append(...rows);
+  box.append(list);
+  let shown = 0;
+  const reveal = (n: number) => { while (shown < Math.min(n, rows.length)) rows[shown++].classList.add('on'); };
+  const skip = btn(t('stats.skip'), 'ghost', () => { reveal(rows.length); skip.remove(); clearInterval(timer); });
+  const timer = setInterval(() => { reveal(shown + 1); if (shown >= rows.length) { clearInterval(timer); skip.remove(); } }, stepMs);
+  reveal(1);
+  box.append(skip);
+  return box;
 }
