@@ -120,6 +120,8 @@ export interface UiCallbacks {
   onPauseRestart?(): void;
   /** Wenn gesetzt, öffnet Einstellungen von außen und „Zurück“ ruft dies auf. */
   onSettingsBack?(): void;
+  /** Wenn gesetzt, zeigen Hauptmenü und Pause „Erfolge“; die Übersicht baut src/achievements. */
+  buildAchievements?(onBack: () => void): HTMLElement;
   /** Esc schaltet Pause um (Standard true; false, wenn der Kern Esc selbst behandelt). */
   handleEscape?: boolean;
   /** Taste für Clip-Marker (event.code), Standard 'Insert'. */

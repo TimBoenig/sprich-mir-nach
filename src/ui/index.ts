@@ -8,7 +8,7 @@ import { createUi, type DamageKind, type HudState, type HudTask, type FailReport
 import type { HudObjective } from './types';
 import { defaultSettings, sanitize } from './settings';
 import { setLang, t } from './i18n';
-import { buildConsentForm, buildCredits, buildNameEntry, splitAchievement } from './story-menus';
+import { buildConsentForm, buildCredits, buildNameEntry } from './story-menus';
 
 // Zusätzliche Methoden für andere Bereiche (Story, Horror). Erreichbar über ctx.services.get('ui').
 declare module '@core/types' {
@@ -115,6 +115,7 @@ export default defineModule({
       onRestart: () => settle('retry', 'death'),
       onQuitToMenu: () => { ui.hidePause(); settle('quit'); },
       onSettingsBack: () => settle('back', 'settings'),
+      buildAchievements: (back) => ctx.services.tryGet('achievements')?.buildOverview(back) ?? document.createElement('div'),
       onSettingsChange: (s) => {
         settings = s;
         // dreadScale reist im Kern-Settings-Objekt mit, damit der Horror-Bereich es über settings:change liest.
@@ -154,6 +155,11 @@ export default defineModule({
             case 'optin': ui.showConsent(); break;
             case 'pause': ui.showPause(); break;
             case 'settings': ui.showSettings(true); break;
+            case 'achievements': {
+              const node = ctx.services.tryGet('achievements')?.buildOverview(() => { ui.hideAll(); settle('ok', 'achievements'); });
+              if (node) ui.showCustom(node); else settle('ok', 'achievements');
+              break;
+            }
             case 'consentForm':
               // Story-Menüs schließen ihre Ansicht selbst, sonst bleibt das Formular nach dem Resolve offen.
               ui.showCustom(buildConsentForm((d.lines ?? []) as string[], () => { ui.hideAll(); settle('signed', 'consentForm'); }));
@@ -202,7 +208,7 @@ export default defineModule({
       const now = performance.now();
       if (to - from >= 1 && now - lastUp > 1200) { lastUp = now; ui.applyDamage('completenessUp', Math.min(1, (to - from) / 10)); }
     });
-    ctx.bus.on('story:achievement', ({ id }) => { const a = splitAchievement(id); ui.achievement(a.title, a.text); });
+    // Erfolge zeigt src/achievements selbst an (Einblendung + Übersicht).
     ctx.bus.on('player:respawn', () => { ui.hideFail(); ui.hideAll(); ui.startHud(); });
     ctx.bus.on('horror:scare', ({ intensity }) => {
       ui.applyDamage(intensity > 0.7 ? 'tapeTear' : 'flicker', intensity);
