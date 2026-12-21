@@ -25,6 +25,8 @@ export interface SpeakRequest {
   at: Vec3 | null;
   /** 0..1 */
   volume: number;
+  /** Nur für die System-Stimme: Stimmen-Regler (Aufnahmen laufen über den Stimmen-Kanal). */
+  systemVolume?: number;
 }
 
 interface Profile {
@@ -157,7 +159,7 @@ export class Speech {
     u.lang = voice.lang;
     u.pitch = Math.min(2, Math.max(0, prof.pitch));
     u.rate = Math.min(2, Math.max(0.5, prof.rate));
-    u.volume = Math.min(1, Math.max(0, req.volume * prof.vol));
+    u.volume = Math.min(1, Math.max(0, req.volume * prof.vol * (req.systemVolume ?? 1)));
     const done = () => { if (this.utter === u) this.finish(); };
     u.onend = done; u.onerror = done;
     this.utter = u;

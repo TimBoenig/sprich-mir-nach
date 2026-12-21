@@ -9,6 +9,9 @@ export function defaultSettings(): Settings {
   return {
     lang: nav.toLowerCase().startsWith('de') ? 'de' : 'en',
     masterVolume: 0.8,
+    musicVolume: 0.7,
+    voiceVolume: 1,
+    sfxVolume: 1,
     micSensitivity: 0.5,
     sensorMode: 'live',
     streamSafe: false,
@@ -36,6 +39,9 @@ export function sanitize(raw: unknown): Settings {
   const s: Settings = {
     lang: r.lang === 'en' || r.lang === 'de' ? r.lang : d.lang,
     masterVolume: clamp(r.masterVolume, 0, 1, d.masterVolume),
+    musicVolume: clamp(r.musicVolume, 0, 1, d.musicVolume),
+    voiceVolume: clamp(r.voiceVolume, 0, 1, d.voiceVolume),
+    sfxVolume: clamp(r.sfxVolume, 0, 1, d.sfxVolume),
     micSensitivity: clamp(r.micSensitivity, 0, 1, d.micSensitivity),
     sensorMode: r.sensorMode === 'simulated' ? 'simulated' : 'live',
     streamSafe: r.streamSafe === true,

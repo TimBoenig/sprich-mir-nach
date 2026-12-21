@@ -194,6 +194,9 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
     } else if (tab === 'sound') {
       body.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
+      body.append(...slider(t('set.voiceVol'), settings.voiceVolume, 0, 1, 0.05, (v) => commit({ voiceVolume: v })));
+      body.append(...slider(t('set.musicVol'), settings.musicVolume, 0, 1, 0.05, (v) => commit({ musicVolume: v })));
+      body.append(...slider(t('set.sfxVol'), settings.sfxVolume, 0, 1, 0.05, (v) => commit({ sfxVolume: v })));
       body.append(...check(t('set.voiceover'), settings.voiceover, (v) => commit({ voiceover: v }), t('set.voiceover.hint')));
       body.append(...check(t('set.dialogSubs'), settings.dialogSubtitles, (v) => commit({ dialogSubtitles: v })));
       body.append(...check(t('set.subtitles'), settings.subtitles, (v) => commit({ subtitles: v })));

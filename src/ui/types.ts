@@ -13,6 +13,9 @@ export interface Consent {
 export interface Settings {
   lang: Lang;
   masterVolume: number; // 0..1
+  musicVolume: number; // 0..1
+  voiceVolume: number; // 0..1
+  sfxVolume: number; // 0..1
   micSensitivity: number; // 0..1
   sensorMode: SensorMode;
   /** Stream-Modus: nichts Persönliches auf Bildschirm/Karte, Flash-Reduktion, Untertitel, kontrastreich. */
