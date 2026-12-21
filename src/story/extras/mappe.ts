@@ -1,10 +1,15 @@
 /**
- * „Mappe 0417“ (Taste M): was der Spieler erfahren hat, in Klartext, und die Fundstücke.
+ * „Mappe 0417“ (Taste M): Rückblick („Was bisher geschah“, „Wer ist wer“), Notizen in Klartext, Fundstücke und die
+ * zuletzt gesprochenen Zeilen. Wer einen gespeicherten Stand fortsetzt, sieht den Rückblick zuerst.
  * Dazu das große Blatt, wenn man ein Fundstück ansieht. Beides hält das Spiel an, damit niemand unter Druck lesen muss.
  * Texte: docs/story-lines.json (MAPPE_*, NOTIZ_*, FUND_*). Gespeichert wird nur, welche Notizen es gibt (Flags).
  */
 import type { GameContext } from '@core';
 import { hasLine } from '../lines';
+import { SPEAKER_LABEL, type Speaker } from '../lines';
+import { playHum } from '../hum';
+import { goText } from '../../guide/places';
+import { recapFor, whoFor } from './recap';
 import { T } from './text';
 
 /** Alle Fundstücke in der Reihenfolge der Mappe. */
@@ -24,13 +29,18 @@ export interface Mappe {
   close(): void;
 }
 
+/** Reiter in Anzeige-Reihenfolge: Rückblick, Notizen, Fundstücke, Gesagtes. */
+const TABS = ['MAPPE_13', 'MAPPE_02', 'MAPPE_03', 'MAPPE_14'];
+
 const CSS = `
 #story-mappe{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(20,14,10,.72);font-family:'Courier New',ui-monospace,monospace;color:#3d2e22}
 #story-mappe.on{display:flex}
-#story-mappe .blatt{width:min(680px,92vw);max-height:86vh;display:flex;flex-direction:column;background:#f6ecd6;border:3px solid #c9772e;border-radius:6px;box-shadow:0 14px 0 rgba(0,0,0,.35),inset 0 0 60px rgba(160,110,50,.18);transform:rotate(-.6deg)}
-#story-mappe .kopf{display:flex;align-items:baseline;gap:18px;padding:16px 26px 10px;border-bottom:2px dashed #c9772e}
-#story-mappe h2{margin:0;font-size:1.35em;letter-spacing:.08em;color:#b3561c;text-transform:uppercase}
-#story-mappe .reiter{font-size:.9em;opacity:.55}
+#story-mappe .blatt{font-size:max(17px,1.9vh);width:min(46em,92vw);max-height:86vh;display:flex;flex-direction:column;background:#f6ecd6;border:3px solid #c9772e;border-radius:6px;box-shadow:0 14px 0 rgba(0,0,0,.35),inset 0 0 60px rgba(160,110,50,.18);transform:rotate(-.6deg)}
+#story-mappe .kopf{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;padding:16px 26px 10px;border-bottom:2px dashed #c9772e}
+#story-mappe h2{flex-basis:100%;margin:0;font-size:1.35em;letter-spacing:.08em;color:#b3561c;text-transform:uppercase}
+#story-mappe .reiter{font-size:.9em;opacity:.7;cursor:pointer}
+#story-mappe .wer{color:#b3561c;font-size:1em;letter-spacing:.06em;text-transform:uppercase;margin:1.1em 0 .5em}
+#story-mappe .jetzt{padding:.4em .7em;border-left:4px solid #b3561c;background:rgba(255,154,60,.22);font-weight:700}
 #story-mappe .reiter.an{opacity:1;font-weight:700;text-decoration:underline}
 #story-mappe .inhalt{padding:14px 26px 8px;overflow:auto;font-size:1.05em;line-height:1.5}
 #story-mappe .inhalt p{margin:0 0 .75em}
@@ -56,6 +66,9 @@ export function createMappe(ctx: GameContext): Mappe {
   let root: HTMLDivElement | null = null;
   let open = false;
   let tab = 0;
+  /** Zuletzt gesprochene Zeilen (nur dieser Durchgang, nicht gespeichert). */
+  const said: { who: string; text: string }[] = [];
+  let now: { id: number; text: string } | null = null;
   let docDone: (() => void) | null = null;
   let openedAt = 0;
   let inputWas = true;
@@ -73,7 +86,11 @@ export function createMappe(ctx: GameContext): Mappe {
     document.head.appendChild(st);
     root = document.createElement('div');
     root.id = 'story-mappe';
-    root.addEventListener('click', () => { if (docDone) finishDoc(); });
+    root.addEventListener('click', (e) => {
+      if (docDone) { finishDoc(); return; }
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]');
+      if (t) { tab = Number(t.dataset.tab); render(); } else if (e.target === root) hide();
+    });
     document.body.appendChild(root);
     return root;
   };
@@ -113,8 +130,21 @@ export function createMappe(ctx: GameContext): Mappe {
 
   const render = (): void => {
     const notes = list('mappe_notes'), funde = list('mappe_funde');
+    const phase = ctx.director.current;
     let body = '';
     if (tab === 0) {
+      const story = recapFor(phase), who = whoFor(phase);
+      body = (now ? `<p class="jetzt">${esc(T('MAPPE_16', { text: now.text }))}</p>` : '')
+        + (story.length ? story.map((id) => `<p>${esc(T(id))}</p>`).join('') : `<p class="offen">${esc(T('MAPPE_18'))}</p>`)
+        + (who.length ? `<h3 class="wer">${esc(T('MAPPE_15'))}</h3>` + who.map((id) => {
+          const [name, ...rest] = T(id).split(': ');
+          return `<p><b>${esc(name)}:</b> ${esc(rest.join(': '))}</p>`;
+        }).join('') : '');
+    } else if (tab === 3) {
+      body = said.length
+        ? said.map((l) => `<p><b>${esc(l.who)}:</b> ${esc(l.text)}</p>`).join('')
+        : `<p class="offen">${esc(T('MAPPE_19'))}</p>`;
+    } else if (tab === 1) {
       body = notes.length
         ? notes.map((n) => `<p class="${fresh.has('N' + n) ? 'neu' : ''}">· ${esc(T(`NOTIZ_${n}`))}</p>`).join('')
         : `<p class="offen">${esc(T('MAPPE_04'))}</p>`;
@@ -123,7 +153,9 @@ export function createMappe(ctx: GameContext): Mappe {
         ? `<p class="${fresh.has('F' + f) ? 'neu' : ''}"><b>${esc(T(`FUND_${f}_T`))}</b><br>${esc(T(`FUND_${f}_N`))}</p>`
         : '<p class="offen">· · ·</p>').join('');
     }
-    show(`<div class="blatt"><div class="kopf"><h2>${esc(T('MAPPE_01'))}</h2><span class="reiter ${tab === 0 ? 'an' : ''}">${esc(T('MAPPE_02'))}</span><span class="reiter ${tab === 1 ? 'an' : ''}">${esc(T('MAPPE_03'))}</span></div><div class="inhalt">${body}</div><div class="fuss">${esc(T('MAPPE_08'))}</div></div>`);
+    show(`<div class="blatt"><div class="kopf"><h2>${esc(T('MAPPE_01'))}</h2>${TABS.map((id, i) => `<span class="reiter ${tab === i ? 'an' : ''}" data-tab="${i}">${esc(T(id))}</span>`).join('')}</div><div class="inhalt">${body}</div><div class="fuss">${ctx.flags.get('hum_learned') ? `${esc(T('MAPPE_17'))} · ` : ''}${esc(T('MAPPE_08'))}</div></div>`);
+    // Das Neueste steht unten: gleich dorthin rollen.
+    if (tab === 3) { const box = root?.querySelector('.inhalt'); if (box) box.scrollTop = box.scrollHeight; }
   };
 
   const inGame = (): boolean => ['act1', 'act2', 'act3', 'act4'].includes(ctx.director.act);
@@ -137,16 +169,43 @@ export function createMappe(ctx: GameContext): Mappe {
       }
       if (open) {
         if (['KeyM', 'KeyE', 'Escape', 'Enter'].includes(e.code)) { e.preventDefault(); hide(); }
-        else if (['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) { e.preventDefault(); tab = 1 - tab; render(); }
+        else if (['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) { e.preventDefault(); tab = (tab + (['KeyA', 'ArrowLeft'].includes(e.code) ? TABS.length - 1 : 1)) % TABS.length; render(); }
+        else if (e.code === 'KeyR' && ctx.flags.get('hum_learned')) { e.preventDefault(); playHum(ctx, 'full'); }
         else if (['KeyW', 'ArrowUp', 'KeyS', 'ArrowDown'].includes(e.code)) root?.querySelector('.inhalt')?.scrollBy(0, ['KeyW', 'ArrowUp'].includes(e.code) ? -90 : 90);
         return;
       }
-      if (e.code === 'KeyM' && inGame() && !ctx.time.paused && !ctx.services.get('ui').isMenuOpen()) { e.preventDefault(); tab = fresh.size && ![...fresh].some((f) => f[0] === 'N') ? 1 : 0; render(); }
+      if (e.code === 'KeyM' && inGame() && !ctx.time.paused && !ctx.services.get('ui').isMenuOpen()) { e.preventDefault(); tab = !fresh.size ? 0 : [...fresh].some((f) => f[0] === 'N') ? 1 : 2; render(); }
     });
   }
   ctx.bus.on('phase:change', () => { if (open && !docDone && !inGame()) hide(); });
 
-  const hint = (): void => { if (!hinted) { hinted = true; setTimeout(() => notice(T('MAPPE_07')), 4500); } };
+  ctx.bus.on('story:line' as never, ((e: { speaker: Speaker; text: string }) => {
+    const who = SPEAKER_LABEL[e.speaker];
+    if (!who || !/[\p{L}\d]/u.test(e.text)) return;
+    said.push({ who, text: e.text });
+    if (said.length > 40) said.shift();
+  }) as never);
+  ctx.bus.on('story:goal' as never, ((g: { id: number; clear?: boolean; text?: string; kind?: string; target?: string; prompt?: string }) => {
+    if (g.clear) { if (now?.id === g.id) now = null; return; }
+    const text = g.text ?? (g.kind === 'go' && g.target ? goText(g.target) : g.prompt);
+    now = text ? { id: g.id, text } : null;
+  }) as never);
+  // Fortgesetzter Spielstand: erst der Rückblick, dann das Haus.
+  let recapPending = false;
+  const devJump = typeof location !== 'undefined' && new URLSearchParams(location.search).has('phase');
+  ctx.bus.on('game:start', ({ newGame }) => { said.length = 0; now = null; fresh.clear(); recapPending = !newGame && !devJump; });
+  ctx.bus.on('phase:change', ({ to }) => {
+    if (!recapPending || !inGame()) return;
+    recapPending = false;
+    if (!recapFor(to).length) return;
+    void ctx.timers.wait(0.6).then(() => {
+      if (open || ctx.time.paused || !inGame() || ctx.services.get('ui').isMenuOpen()) return;
+      tab = 0;
+      render();
+    });
+  });
+
+  const hint = (): void => { if (!hinted) { hinted = true; setTimeout(() => notice(T('MAPPE_07')), 9500); } };
 
   return {
     note(id) {

@@ -54,3 +54,8 @@ Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, 
 Speicherstand: Flags `mappe_notes`, `mappe_funde` (Listen), `funde` (Anzahl), `kue_seen`.
 
 Prüfen: `tests/story.v2.test.ts` (Skript und JSON gleich, alle IDs vorhanden, Kette der Abschnitte, Fundstücke vollständig).
+
+## Rückblick und Einstiegshilfen
+- Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
+- `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.
+- Ziele mit `skip: true` lassen sich mit Enter überspringen; `s.skipped()`, `hold` und `speech` beachten das. Die Sensor-Anzeige bietet es nach 6 s an.

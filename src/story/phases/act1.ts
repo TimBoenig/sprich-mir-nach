@@ -61,11 +61,11 @@ export const act1: PhaseDef[] = [
     await s.say('A1_EMP_09');
     s.sign('A1_EMP_10');
     let nagged = 0;
-    const gSmile = s.goal(tr('Lächle in deine Webcam'), { kind: 'do', sense: 'smile' });
-    while (!(await s.until(() => ctx.sensors.camera.smiling, 6)) && nagged < 3) { nagged++; await s.say('A1_EMP_11'); }
+    const gSmile = s.goal(tr('Lächle in deine Webcam'), { kind: 'do', sense: 'smile', skip: true });
+    while (!(await s.until(() => s.smiles() || s.skipped(), nagged ? 6 : 8)) && nagged < 2) { nagged++; await s.say('A1_EMP_11'); }
     await s.say('A1_EMP_12', { wait: false });
-    s.goal(tr('Lächeln halten, bis es blitzt'), { kind: 'do', sense: 'smile' });
-    await s.hold(() => ctx.sensors.camera.smiling, 2.5, 15, undefined, 0.6);
+    s.goal(tr('Lächeln halten, bis es blitzt'), { kind: 'do', sense: 'smile', skip: true });
+    await s.hold(() => s.smiles(), 1.8, 12, undefined, 0.8);
     s.clearGoal(); void gSmile;
     ctx.services.get('clips').snap('FOTO_LAECHELN');
     ctx.flags.set('photo_taken', true);
@@ -128,14 +128,17 @@ export const act1: PhaseDef[] = [
     s.cue('lamp.on:booth1'); s.sub('SUB_06');
     await s.say('A1_STI_05');
     // Seven sentences, kept brisk (Tim 21.12.: the recording took too long and often missed the first try):
-    // any voice counts, the take runs until the player has finished, no hum before each sentence, praise twice.
-    const praise: Record<number, string> = { 3: 'A1_STI_08', 6: 'A1_STI_09' };
+    // any voice counts, the take runs until the player has finished, no hum before each sentence, praise once.
+    // The sentence stays on screen while the player speaks; Enter skips a sentence the mic does not get.
+    const praise: Record<number, string> = { 3: 'A1_STI_08' };
     for (let i = 1; i <= 7; i++) {
-      await s.say(`A1_STI_S${i}`, i > 1 ? { hum: false, extraWait: 0.1 } : {});
-      s.ui('A1_STI_06');
-      const quote = /„(.+?)["“]?$/.exec(line(`A1_STI_S${i}`).text)?.[1];
+      await s.say(`A1_STI_S${i}`, i > 1 ? { hum: false, extraWait: 0 } : { extraWait: 0 });
+      const quote = /[„“"](.+?)["“”]?$/.exec(line(`A1_STI_S${i}`).text)?.[1];
       const repeat = quote ? tr('Sprich nach: „{q}“', { q: quote }) : tr('Sprich Juna den Satz nach');
-      await s.takeVoice(`S${i}`, (t) => s.speech(0.5, t ? 10 : 8, undefined, repeat), 'A1_STI_10');
+      await s.takeVoice(`S${i}`, async (t) => {
+        const done = quote ? s.prompter(tr('„{q}“', { q: quote }), `${i}/7`) : () => {};
+        try { return await s.speech(0.4, t ? 8 : 7, undefined, repeat); } finally { done(); }
+      }, 'A1_STI_10');
       if (praise[i]) await s.say(praise[i], { hum: false });
     }
     await s.say('A1_STI_11');
@@ -144,28 +147,35 @@ export const act1: PhaseDef[] = [
     await s.say('A1_STI_13');
     await s.say('A1_STI_14');
     await s.takeVoice('LAUT', async () => {
-      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7, 10), { kind: 'do', sense: 'shout' });
+      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7 || s.skipped(), 10), { kind: 'do', sense: 'shout', skip: true });
       await s.wait(0.6);
       return ok;
     });
     await s.say('A1_STI_15');
     await s.say('A1_STI_16', { hum: false });
+    // Only the direction counts (twice downwards), a dot shows the player's own pitch, R plays it again.
     // Learn the Morgenlied: three tones like "Mor-gen-rot", shown as a staircase that lights up with
     // Juna's hum, twice. Then the player hums it back; each tone lights up green when it is hit.
     const demo = async () => { ctx.bus.emit('coach:melody', { mode: 'demo', toneS: TONE }); await s.hum('full'); await s.wait(0.5); };
     await demo(); await demo();
     s.ui('A1_STI_17');
     const melody = () => ctx.services.tryGet('mic')?.live.sys.melody;
-    const hitAll = () => ctx.sensors.mode !== 'live' ? ctx.sensors.mic.humming : (melody()?.progress(MORGENLIED) ?? 0) >= MORGENLIED.length;
+    const hitAll = () => ctx.sensors.mode !== 'live' ? ctx.sensors.mic.humming : (melody()?.contour(MORGENLIED) ?? 0) >= MORGENLIED.length;
     let learned = false;
-    const gHum = s.goal(tr('Summ die drei Töne nach: Mor – gen – rot'), { kind: 'do', sense: 'hum', hint: tr('Mund zu, „Mmm“. Hoch, Mitte, tief, wie eine Treppe abwärts.') });
+    const gHum = s.goal(tr('Summ die drei Töne nach: Mor – gen – rot'), { kind: 'do', sense: 'hum', skip: true, hint: tr('Mund zu, „Mmm“. Hoch, Mitte, tief, wie eine Treppe abwärts.') });
     for (let tries = 0; tries < 3 && !learned; tries++) {
-      ctx.bus.emit('coach:melody', { mode: 'you' });
-      learned = await s.until(hitAll, 12);
+      let again = true;
+      while (again) {
+        ctx.bus.emit('coach:melody', { mode: 'you' });
+        again = false;
+        learned = await s.until(() => hitAll() || s.skipped() || (again = ctx.input.wasKeyPressed('KeyR')), 14);
+        if (again) { learned = false; await demo(); }
+      }
       // After two tries any steady humming counts: nobody gets stuck on a melody.
       if (!learned && tries >= 1) learned = await s.hold(() => ctx.sensors.mic.humming, 1.2, 6);
       if (!learned && tries < 2) { await s.say('A1_STI_18', { hum: false }); await demo(); }
     }
+    ctx.flags.set('hum_learned', true);
     await s.wait(0.6);
     ctx.bus.emit('coach:melody', { mode: 'off' });
     s.clearGoal(gHum);
@@ -217,14 +227,14 @@ export const act1: PhaseDef[] = [
     try {
       await s.say('A1_LIC_02');
       await s.say('A1_LIC_03');
-      await s.task(tr('Lächle und halte es, bis der Balken voll ist'), () => s.hold(() => cam.smiling, 4, 20, undefined, 0.6), { kind: 'do', sense: 'smile' });
+      await s.task(tr('Lächle und halte es, bis der Balken voll ist'), () => s.hold(() => s.smiles(), 3, 18, undefined, 0.8), { kind: 'do', sense: 'smile', skip: true });
       await s.say('A1_LIC_04');
       await s.say('A1_LIC_05');
       await s.wait(2.5);
       await s.say('A1_LIC_06');
-      await s.task(tr('Dreh deinen echten Kopf nach links'), () => s.until(() => cam.head.yaw > 0.3 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
+      await s.task(tr('Dreh deinen echten Kopf nach links'), () => s.until(() => cam.head.yaw > 0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
       await s.say('A1_LIC_07');
-      await s.task(tr('Und jetzt nach rechts'), () => s.until(() => cam.head.yaw < -0.3 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
+      await s.task(tr('Und jetzt nach rechts'), () => s.until(() => cam.head.yaw < -0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
       await s.say('A1_LIC_08');
       await s.say('A1_LIC_09');
       await s.say('A1_LIC_10');
@@ -299,18 +309,21 @@ export const act1: PhaseDef[] = [
     await s.say('A1_ABG_04', { wait: false });
     const cam = ctx.sensors.camera;
     const yaw0 = cam.head.yaw;
-    await s.task(tr('Neig oder dreh den Kopf: Das Spiegelbild macht es nach'), () => s.until(() => Math.abs(cam.head.roll) > 0.25 || Math.abs(cam.head.yaw - yaw0) > 0.3, 10), { kind: 'do', sense: 'head' });
+    await s.task(tr('Spiegel 1 von 3: Beweg den Kopf. Das Spiegelbild macht es nach.'), () => s.until(() => Math.abs(cam.head.roll) > 0.2 || Math.abs(cam.head.yaw - yaw0) > 0.25 || s.skipped(), 12), { kind: 'do', sense: 'head', skip: true });
     await s.wait(2.5);
     await s.say('A1_ABG_05');
     await s.say('A1_ABG_06');
-    await s.task(tr('Lächle in den Spiegel'), () => s.hold(() => cam.smiling, 1.5, 15, undefined, 0.6), { kind: 'do', sense: 'smile' });
+    await s.task(tr('Spiegel 2 von 3: Lächle, bis der Balken voll ist'), () => s.hold(() => s.smiles(), 1.5, 15, undefined, 0.8), { kind: 'do', sense: 'smile', skip: true });
     await s.say('A1_ABG_07');
-    await s.task(tr('Hör auf zu lächeln, ganz neutral'), () => s.hold(() => !cam.smiling, 0.8, 8), { kind: 'do', sense: 'stopSmile' });
+    const stopped = await s.task(tr('Spiegel 3 von 3: Hör auf zu lächeln'), () => s.hold(() => !cam.smiling, 0.8, 8), { kind: 'do', sense: 'stopSmile' });
     s.cue('mirror.copy:keepSmiling');
     s.cue('mirror.copy:delay', { delay: 1.4 });
-    await s.wait(1.5);
+    // Say what is wrong in plain words, otherwise the turning point is easy to miss.
+    s.goal(stopped ? tr('Du lächelst nicht mehr. Dein Spiegelbild schon.') : tr('Sieh dein Spiegelbild an'), { kind: 'do' });
+    await s.wait(2.5);
     s.cue('mirror.copy:tiltAlone');
     await s.say('A1_ABG_08', { hum: false });
+    s.clearGoal();
     await s.hum('broken');
     s.sub('SUB_07');
     await s.say('A1_ABG_09', { hum: false });

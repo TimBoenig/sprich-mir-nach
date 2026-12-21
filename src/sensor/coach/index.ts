@@ -7,9 +7,11 @@
  * - Aktiv bei Story-Zielen mit `sense` (story:goal kind 'do'), z. B. smile, speak, hum, eyes.
  * - Live-Balken mit Schwellen-Strich (Lächeln, Lautstärke), Häkchen „erkannt“, kurzer Tipp, wenn nicht.
  * - Kleines Webcam-Bild bei Gesichts-Aufgaben (nur lokal, nie im Streamer-Modus).
+ * - Kurzanleitung: beim ersten Mal steht in zwei, drei Schritten da, wie die Aufgabe geht (Lächeln, Kopf, Augen,
+ *   Summen). Wer hängt, bekommt nach 6 s weitere Tipps und, wo erlaubt, „Enter: überspringen“.
  * - Fortschritt beim Halten: Bus `coach:progress` {value 0..1 | null} oder Horror-Meter `smile`.
  * - Morgenlied: Bus `coach:melody` zeigt die drei Töne als Treppe („Mor-gen-rot“), leuchtet beim
- *   Vorsummen mit und danach Ton für Ton, wenn der Spieler sie trifft.
+ *   Vorsummen mit und danach Ton für Ton, wenn der Spieler sie trifft. Ein Punkt zeigt die eigene Tonhöhe.
  */
 import { getLang } from '../../i18n/lang';
 import { defineModule, type GameContext } from '@core';
@@ -56,17 +58,48 @@ const TXT: Record<Lang, Record<string, string>> = {
     faceOk: 'Face detected', listen: 'Listen …', yourTurn: 'Your turn: hum it back',
   },
 };
+/** Kurzanleitung je Aufgabe: `how` beim ersten Mal, `stuck` nach ein paar Sekunden ohne Erfolg. */
+const HOWTO: Record<Lang, Partial<Record<GoalSense, { how: string[]; stuck: string }>>> = {
+  de: {
+    smile: { how: ['Schau in die Webcam', 'Mundwinkel hoch, Zähne zeigen', 'Halten, bis der Balken voll ist'], stuck: 'Übertreib ruhig. Licht von vorn hilft, eine Hand vor dem Mund stört.' },
+    stopSmile: { how: ['Mund entspannen, ganz neutral schauen'], stuck: 'Lippen locker schließen und kurz so bleiben.' },
+    head: { how: ['Beweg deinen echten Kopf, nicht die Maus'], stuck: 'Dreh ihn deutlich zur Seite, etwa zur Schulter.' },
+    eyes: { how: ['Augen schließen und zu lassen', 'Hör auf Juna: Sie sagt, wann du sie öffnest'], stuck: 'Kopf gerade halten. Spiegelt die Brille? Bildschirm etwas dunkler stellen.' },
+    speak: { how: ['Lies den Satz laut vor', 'Normale Lautstärke reicht'], stuck: 'Näher ans Mikrofon. Ist im Browser das richtige gewählt?' },
+    hum: { how: ['Mund zu, „Mmm“', 'Drei Töne, jeder tiefer als der davor', 'Wie hoch du anfängst, ist egal'], stuck: 'Jeden Ton etwa eine Sekunde halten, dann deutlich tiefer.' },
+  },
+  en: {
+    smile: { how: ['Look into the webcam', 'Corners of the mouth up, show your teeth', 'Hold it until the bar is full'], stuck: 'Feel free to overdo it. Light from the front helps, a hand near your mouth does not.' },
+    stopSmile: { how: ['Relax your mouth, neutral face'], stuck: 'Close your lips loosely and stay like that for a moment.' },
+    head: { how: ['Move your real head, not the mouse'], stuck: 'Turn it clearly to the side, towards your shoulder.' },
+    eyes: { how: ['Close your eyes and keep them closed', 'Listen to Juna: she says when to open them'], stuck: 'Keep your head straight. Glasses reflecting? Dim the screen a little.' },
+    speak: { how: ['Read the sentence out loud', 'Your normal voice is enough'], stuck: 'Move closer to the microphone. Is the right one selected in the browser?' },
+    hum: { how: ['Mouth closed, "mmm"', 'Three notes, each lower than the last', 'Start as high as you like'], stuck: 'Hold each note for about a second, then go clearly lower.' },
+  },
+};
+const KEYS: Record<Lang, { skip: string; replay: string }> = {
+  de: { skip: 'ENTER: überspringen', replay: 'R: noch mal vorsummen' },
+  en: { skip: 'ENTER: skip', replay: 'R: hear it again' },
+};
+/** So lange ohne Erfolg, dann kommen Tipp und Überspringen. */
+const STUCK_S = 6;
 const SYLL: Record<Lang, string[]> = { de: ['Mor', 'gen', 'rot'], en: ['Mor', 'ning', 'red'] };
 
 const CAMERA_SENSES: GoalSense[] = ['smile', 'stopSmile', 'eyes', 'noBlink', 'head', 'face', 'grimace'];
 const MIC_SENSES: GoalSense[] = ['speak', 'whisper', 'shout', 'hum', 'silent'];
 
 const CSS = `
-.coach { position: absolute; right: 22px; top: 34%; width: min(300px, 30vw); padding: 10px 12px 12px; display: none;
-  font: 700 15px 'Courier New', ui-monospace, monospace; color: #f4f0e0; background: rgba(18,16,14,.78);
+.coach { position: absolute; right: 22px; top: 34%; width: min(340px, 32vw); padding: 10px 12px 12px; display: none;
+  font: 700 max(16px, 1.75vh) 'Courier New', ui-monospace, monospace; color: #f4f0e0; background: rgba(18,16,14,.78);
   border: 2px solid rgba(244,240,224,.55); border-radius: 6px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 6px 18px rgba(0,0,0,.45);
   text-shadow: 0 0 3px rgba(0,0,0,.8); pointer-events: none; }
 .coach.on { display: block; }
+body.menu-open .coach { visibility: hidden !important; }
+.coach .c-how { margin: 8px 0 0; padding: 0 0 0 1.5em; font-weight: 400; font-size: .92em; line-height: 1.3; }
+.coach .c-how:empty, .coach .c-tip:empty, .coach .c-keys:empty { display: none; }
+.coach .c-tip { margin-top: 8px; padding: 5px 8px; font-size: .88em; font-weight: 400; line-height: 1.3; background: rgba(255,178,74,.18); border-left: 3px solid #ffb24a; }
+.coach .c-keys { margin-top: 8px; font-size: .88em; color: #ffd166; }
+.coach .c-dot2 { position: absolute; width: 12px; height: 12px; margin: 2px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #fff; display: none; transition: top .08s linear, left .15s linear; }
 .coach .c-head { display: flex; align-items: center; gap: 10px; }
 .coach .c-cam { width: 64px; height: 48px; object-fit: cover; border-radius: 4px; border: 2px solid rgba(244,240,224,.5); display: none; transform: scaleX(-1); filter: saturate(.6) contrast(1.1); }
 .coach.cam .c-cam { display: block; }
@@ -126,12 +159,20 @@ export default defineModule({
       return n;
     });
     const melCap = div('c-mel-cap'); mel.append(melCap);
-    box.append(head, bar, status, prog, mel);
+    const pitch = div('c-dot2'); mel.append(pitch);
+    const how = document.createElement('ol'); how.className = 'c-how';
+    const tip = div('c-tip'); const keys = div('c-keys');
+    box.append(head, how, bar, status, prog, mel, tip, keys);
     host.append(box);
 
     let sense: GoalSense | null = null;
     let goalId = 0;
     let progress: number | null = null;
+    /** Fortschritt ist gerade gestiegen: Das Spiel nimmt an, was kommt, auch mit Nachsicht unter der Schwelle. */
+    let roseAt = -Infinity;
+    let skip = false;
+    let struggle = 0;
+    const taught = new Set<GoalSense>();
     let melody: { mode: 'demo' | 'you'; t0: number; toneS: number } | null = null;
     const lang = (): Lang => getLang();
     const T = (k: string) => TXT[lang()][k] ?? k;
@@ -150,15 +191,23 @@ export default defineModule({
       progress = null;
       box.classList.toggle('on', !!s || !!melody);
       if (s) title.textContent = T(s);
+      struggle = 0;
+      const guide = s ? HOWTO[lang()][s] : undefined;
+      // Anleitung beim ersten Mal; das Spiegelzimmer zeigt sie noch einmal, dort zählt jeder Schritt.
+      const first = !!s && (!taught.has(s) || ctx.director.current === 'act1.mirror');
+      how.replaceChildren(...(guide && first ? guide.how.map((x) => { const li = document.createElement('li'); li.textContent = x; return li; }) : []));
+      if (s) taught.add(s);
+      tip.textContent = ''; keys.textContent = '';
       attachVideo();
     };
 
     ctx.bus.on('story:goal', (g: StoryGoal) => {
       if (g.clear) { if (g.id === goalId) { goalId = 0; show(null); } return; }
       goalId = g.id;
+      skip = g.skip === true;
       show(g.kind === 'do' && g.sense && (CAMERA_SENSES.includes(g.sense) || MIC_SENSES.includes(g.sense)) ? g.sense : null);
     });
-    ctx.bus.on('coach:progress', (p) => { progress = p.value; });
+    ctx.bus.on('coach:progress', (p) => { if (p.value !== null && p.value > (progress ?? 0)) roseAt = ctx.time.realNow; progress = p.value; });
     ctx.bus.on('coach:melody', (m) => {
       melody = m.mode === 'off' ? null : { mode: m.mode, t0: ctx.time.realNow, toneS: m.toneS ?? 0.7 };
       if (m.mode === 'you') ctx.services.tryGet('mic')?.live.sys.melody.reset();
@@ -171,17 +220,31 @@ export default defineModule({
     });
     const hide = () => { goalId = 0; melody = null; show(null); };
     ctx.bus.on('phase:change', hide);
-    ctx.bus.on('game:start', hide);
+    ctx.bus.on('game:start', ({ newGame }) => { if (newGame) taught.clear(); hide(); });
 
     let acc = 0;
     frame = (dt: number) => {
       if (!sense && !melody) return;
       acc += dt;
       if (acc < 1 / 30) return;
+      const step = acc;
       acc = 0;
       const menu = ctx.services.tryGet('ui')?.isMenuOpen?.() ?? false;
       box.style.visibility = menu ? 'hidden' : '';
       const v = read(ctx, sense, T);
+      if (!v.ok && sense && ctx.time.realNow - roseAt < 0.25) {
+        if (sense === 'smile') { v.ok = true; v.text = T('smileOk'); }
+        if (sense === 'speak' || sense === 'whisper') { v.ok = true; v.text = T('hear'); }
+      }
+      if (sense && !menu && melody?.mode !== 'demo') {
+        // Beim Summen zählt das Lied, nicht der einzelne Ton: Zeit läuft weiter, bis das Ziel weg ist.
+        struggle = v.ok && sense !== 'hum' ? 0 : struggle + step;
+        const stuck = struggle > (sense === 'hum' ? STUCK_S * 1.5 : STUCK_S);
+        setText(tip, stuck ? HOWTO[lang()][sense]?.stuck ?? '' : tip.textContent ?? '');
+        const k = [melody?.mode === 'you' ? KEYS[lang()].replay : '', (stuck || keys.dataset.skip === String(goalId)) && skip ? KEYS[lang()].skip : ''].filter(Boolean).join('   ');
+        if (stuck && skip) keys.dataset.skip = String(goalId);
+        setText(keys, k);
+      } else setText(keys, '');
       box.classList.toggle('ok', v.ok);
       if (v.bar === null) bar.style.display = 'none';
       else {
@@ -198,13 +261,22 @@ export default defineModule({
       if (melody) {
         let lit = -1, hit = 0;
         if (melody.mode === 'demo') {
+          pitch.style.display = 'none';
           const el = (ctx.time.realNow - melody.t0) / melody.toneS;
           lit = el < MORGENLIED.length + 1 ? Math.min(MORGENLIED.length - 1, Math.floor(el)) : -1;
           melCap.style.display = 'block'; melCap.textContent = '';
           if (!sense) status.textContent = T('listen');
           if (!sense) box.classList.remove('ok');
         } else {
-          hit = ctx.services.tryGet('mic')?.live.sys.melody.progress(MORGENLIED) ?? 0;
+          const tr = ctx.services.tryGet('mic')?.live.sys.melody;
+          hit = tr?.contour(MORGENLIED) ?? 0;
+          // Eigene Tonhöhe als Punkt neben der Treppe, damit man hört und sieht, wohin es geht.
+          const cur = ctx.sensors.mic.humming ? tr?.current(MORGENLIED) ?? null : null;
+          pitch.style.display = cur === null ? 'none' : 'block';
+          if (cur !== null) {
+            pitch.style.top = `${Math.max(-6, Math.min(48, (-cur / 7) * 34))}px`;
+            pitch.style.left = `${(Math.max(1, hit) - 1) * 35 + 26}%`;
+          }
           if (!sense) status.textContent = T('yourTurn');
         }
         notes.forEach((n, i) => { n.classList.toggle('lit', i === lit); n.classList.toggle('hit', i < hit); });
@@ -262,6 +334,7 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
   }
 }
 
+function setText(n: HTMLElement, s: string): void { if (n.textContent !== s) n.textContent = s; }
 function div(cls: string): HTMLDivElement { const d = document.createElement('div'); d.className = cls; return d; }
 
 /** For tests. */

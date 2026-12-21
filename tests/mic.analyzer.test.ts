@@ -124,3 +124,16 @@ describe('MicAnalyzer', () => {
     expect(sp.last.cls).toBe('speech');
   });
 });
+
+describe('Regler Mikrofon-Empfindlichkeit', () => {
+  it('höher gestellt zählt eine leise Stimme als Stimme, Raumrauschen bleibt still', () => {
+    const heard = (db: number) => {
+      const s = new Synth(SR, 3), a = new MicAnalyzer(); a.setSensitivity(db);
+      const room = run(a, 0, 2, () => s.room(N, -60));
+      expect(room.last.cls).toBe('silent');
+      return run(a, room.t, 1, () => s.voiced(N, -53, 140)).out.some((x) => x.vocal);
+    };
+    expect(heard(0)).toBe(false);
+    expect(heard(8)).toBe(true);
+  });
+});
