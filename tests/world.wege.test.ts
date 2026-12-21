@@ -63,6 +63,23 @@ describe('Wege', () => {
     expect(missing).toEqual([]);
     expect(blocked).toEqual([]);
   });
+  it('kein Raum ist in sich durch Möbel geteilt', () => {
+    // Sonst fällt eine Sperre nicht auf, wenn man den Raum auch von einer anderen Seite erreicht
+    const split: string[] = [];
+    for (const r of studioMorgenrot.rooms) {
+      const rest = new Set<number>();
+      for (let i = Math.ceil(r.x / STEP); i * STEP <= r.x + r.w; i++) for (let j = Math.ceil(r.z / STEP); j * STEP <= r.z + r.d; j++) if (seen.has(key(i, j))) rest.add(key(i, j));
+      const sizes: number[] = [];
+      for (const first of rest) {
+        const todo = [first]; let n = 0; rest.delete(first);
+        while (todo.length) { const k = todo.pop()!; n++; for (const d of [1, -1, 10000, -10000]) if (rest.delete(k + d)) todo.push(k + d); }
+        sizes.push(n);
+      }
+      const parts = sizes.filter((n) => n * STEP * STEP > 0.2);
+      if (parts.length > 1) split.push(`${r.id}: ${parts.map((n) => (n * STEP * STEP).toFixed(1)).join(' + ')} m²`);
+    }
+    expect(split).toEqual([]);
+  });
   it('an jede benannte Requisite kommt man auf 1,5 m heran', () => {
     const missing = Object.entries(OBJECTS).filter(([, ref]) => {
       const p = ref.startsWith('prop:') ? w.prop(ref.slice(5)) : null;
