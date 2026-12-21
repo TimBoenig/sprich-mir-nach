@@ -29,7 +29,7 @@ Nicht mehr gebraucht: `handRaised`, Handgesten.
 - Der falsche letzte Ton (Abschnitt 6) muss nur der Spieler hören, das Mikro muss ihn nicht erkennen.
 
 ### UI (`src/ui`)
-- **Bitte ändern:** `consent.local` sagt, es werde „nichts gespeichert, kein Bild und keine Aufnahme", und `consent.mic` sagt „nie, was Sie sagen". Das Spiel nimmt aber kurze Stimm-Clips und Standbilder auf und spielt sie ab. Ehrliche Fassung steht im Skript unter `A0_REAL_03` bis `A0_REAL_05`.
+- **Erledigt (21.12.):** `consent.local` sagt, es werde „nichts gespeichert, kein Bild und keine Aufnahme", und `consent.mic` sagt „nie, was Sie sagen". Das Spiel nimmt aber kurze Stimm-Clips und Standbilder auf und spielt sie ab. Ehrliche Fassung steht im Skript unter `A0_REAL_03` bis `A0_REAL_05`.
 - Neue Protokoll-Schlüssel im Skript: `give.reached`, `give.looked`, `give.left`, `give.farewell`, `give.erased`.
 - Im Skript stehen Texte für Aktkarten, Pause ab Akt 2, Erfolge, Geräusch-Untertitel, Abspann und die Einstellungen „Sanfte Schocks", „Name verbergen", „Publikum ansprechen", Schwierigkeit.
 - Untertitel `SUB_01` und `SUB_02` sind Pflicht, sonst ist die Summ-Regel für Gehörlose nicht spielbar.

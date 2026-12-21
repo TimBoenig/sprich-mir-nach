@@ -56,7 +56,8 @@ describe('createUi', () => {
     const { log } = mk();
     click('Aufnahmetag beginnen');
     expect(log).toEqual([]);
-    expect(document.body.textContent).toContain('nichts hochgeladen');
+    expect(document.body.textContent).toContain('nichts wird hochgeladen');
+    expect(document.body.textContent).toContain('nur im Arbeitsspeicher');
     click('Einverstanden, Sensoren nutzen');
     expect(log).toEqual(['consent:true', 'start']);
   });

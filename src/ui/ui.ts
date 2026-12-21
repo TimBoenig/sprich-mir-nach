@@ -80,6 +80,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const p = el('div', 'panel wide');
     p.append(el('h2', '', t('consent.title')), el('p', '', t('consent.lead')));
     p.append(el('div', 'safe', t('consent.local')));
+    p.append(el('p', '', t('consent.rec')));
     p.append(el('ul', 'facts', ...[t('consent.cam'), t('consent.mic')].map((s) => el('li', '', s))));
     if (settings.streamSafe) p.append(el('p', 'hint', t('consent.stream')));
     p.append(btn(t('consent.allow'), '', () => {
