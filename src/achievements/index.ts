@@ -3,6 +3,7 @@
  * Service `achievements`: unlock(id), addStat(name), isUnlocked(id), list(), openOverview().
  * Ereignis `achievement:unlocked` für andere Bereiche (End-Statistik, Andenken).
  */
+import { getLang } from '../i18n/lang';
 import { defineModule, type GameContext } from '@core';
 import { detectBackend } from './backend';
 import { AchievementStore } from './store';
@@ -21,7 +22,7 @@ export default defineModule({
   priority: 45,
   init(ctx: GameContext) {
     const sys = new AchievementSystem(ctx.bus, new AchievementStore(), detectBackend());
-    const view = new AchievementView(sys, () => (ctx.settings.language === 'en' ? 'en' : 'de'), () => ctx.settings.reduceFlashes);
+    const view = new AchievementView(sys, () => getLang(), () => ctx.settings.reduceFlashes);
     const api: AchievementApi = {
       unlock: (id) => sys.unlock(id),
       isUnlocked: (id) => sys.isUnlocked(id),

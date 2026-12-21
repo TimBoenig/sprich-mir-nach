@@ -34,7 +34,8 @@ declare module '@core/events' {
     /** Achievement unlocked (ERF_xx line id). */
     'story:achievement': { id: string };
     /** An ending was reached. */
-    'story:ending': { id: 'a' | 'b' | 'c' | 'd' };
+    /** `holds`: listeners may push a promise; the credits open once all are settled (e.g. the keepsake album). */
+    'story:ending': { id: 'a' | 'b' | 'c' | 'd'; holds?: Promise<unknown>[] };
     /** What the player should do now (src/guide shows it). clear: goal `id` is done. */
     'story:goal': StoryGoal;
   }

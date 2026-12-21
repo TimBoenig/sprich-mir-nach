@@ -7,10 +7,13 @@ async function credits(s: Script, id: 'a' | 'b' | 'c' | 'd'): Promise<void> {
   const seen = String(ctx.flags.get('endings_seen', '')).split(',').filter(Boolean);
   if (!seen.includes(id)) seen.push(id);
   ctx.flags.set('endings_seen', seen.join(','));
-  ctx.bus.emit('story:ending', { id });
+  const holds: Promise<unknown>[] = [];
+  ctx.bus.emit('story:ending', { id, holds });
   ctx.save.write();
   ctx.input.enabled = false;
   ctx.unlockPointer();
+  // Album first (extras), then the credits with the stats protocol.
+  await Promise.allSettled(holds);
   await ctx.services.get('ui').openMenu('credits', { ending: id, lines: ['ABS_01', 'ABS_02', 'ABS_03', 'ABS_04'], completeness: ctx.completeness.value, stats: ctx.services.tryGet('stats')?.snapshot(), protocol: ctx.completeness.protocol() });
   ctx.input.enabled = true;
   ctx.director.goto('boot.title');

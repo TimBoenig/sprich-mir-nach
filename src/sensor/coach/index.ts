@@ -11,6 +11,7 @@
  * - Morgenlied: Bus `coach:melody` zeigt die drei Töne als Treppe („Mor-gen-rot“), leuchtet beim
  *   Vorsummen mit und danach Ton für Ton, wenn der Spieler sie trifft.
  */
+import { getLang } from '../../i18n/lang';
 import { defineModule, type GameContext } from '@core';
 import type { GoalSense, StoryGoal } from '../../story/script';
 import { MORGENLIED } from '../mic/melody';
@@ -132,7 +133,7 @@ export default defineModule({
     let goalId = 0;
     let progress: number | null = null;
     let melody: { mode: 'demo' | 'you'; t0: number; toneS: number } | null = null;
-    const lang = (): Lang => (ctx.settings.language === 'en' ? 'en' : 'de');
+    const lang = (): Lang => getLang();
     const T = (k: string) => TXT[lang()][k] ?? k;
 
     const attachVideo = () => {

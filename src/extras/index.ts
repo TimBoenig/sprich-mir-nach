@@ -11,6 +11,7 @@
  * - Titel: "zuletzt gesehen", ein Satz flackert durch (nach Abbruch oder Ende).
  */
 import * as THREE from 'three';
+import { getLang } from '../i18n/lang';
 import { defineModule, type GameContext } from '@core';
 import { clock, duration, timeKey, tx, type ExtraKey, type Lang } from './lines';
 import { MetaStore, type EndingId } from './meta';
@@ -50,7 +51,7 @@ export default defineModule({
   priority: 70,
   init(ctx: GameContext) {
     injectCss();
-    const lang = (): Lang => (ctx.settings.language === 'en' ? 'en' : 'de');
+    const lang = (): Lang => getLang();
     const meta = new MetaStore(storage());
     const keepsake = new Keepsake(() => grabFrom(ctx.sensors.cameraSource?.getVideo?.()));
     const title = new TitleOverlay(meta, lang);
@@ -209,11 +210,14 @@ export default defineModule({
     ctx.bus.on('sensor:scream', () => snap('scream', 1.3, 200));
 
     // ------------------------------------------------------------ endings
-    ctx.bus.on('story:ending', ({ id }) => {
+    ctx.bus.on('story:ending', ({ id, holds }) => {
       meta.ending(id as EndingId);
       ctx.bus.emit('extras:stats', { stats: { ...tracker.s }, ending: id });
       const shots = keepsake.album(9);
-      if (shots.length >= 2) setTimeout(() => void showAlbum(lang(), shots), 700);
+      if (shots.length >= 2) {
+        const shown = new Promise<void>((done) => setTimeout(() => { showAlbum(lang(), shots).then(done, done); }, 700));
+        if (holds) holds.push(shown); else void shown;
+      }
     });
 
     // ------------------------------------------------------------ title screen memory
