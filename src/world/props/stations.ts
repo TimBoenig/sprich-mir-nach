@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { ball, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
+import { bake, ball, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import type { CarryItem } from '../interact/types';
 import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, SwitchStation } from '../stations/kinds';
 import { registerProp, type PropBuild } from './registry';
+import { leaf } from './furniture';
 import { buildCamera, buildMic } from './studio';
 import { tr } from '../../i18n/lang';
 
@@ -147,8 +148,8 @@ registerProp('st_halten', (b) => {
   } else if (visual === 'topf') {
     put(b.group, cyl(0.2, 0.15, 0.32, b.m({ color: 'orange' }), 12), 0, 0.16, 0);
     const plant = put(b.group, part('pflanze'), 0, 0.3, 0);
-    put(plant, cyl(0.025, 0.03, 0.4, b.m('wood'), 6), 0, 0.2, 0);
-    for (const [x, y, z, r] of [[0, 0.55, 0, 0.28], [0.15, 0.4, 0.06, 0.18], [-0.15, 0.42, -0.05, 0.19]] as const) put(plant, ball(r, b.m({ color: 'mint' }), 9), x, y, z);
+    for (let st = 0; st < 4; st++) { const a = st * 1.7, r = st ? 0.09 : 0; put(plant, cyl(0.007, 0.011, 0.6, b.m('wood'), 5), Math.cos(a) * r, 0.3, Math.sin(a) * r); for (let k = 0; k < 8; k++) leaf(b, plant, st + k, 0.2, 0.09, 0.4, Math.cos(a) * r, 0.12 + k * 0.066, Math.sin(a) * r, k * 2.4 + a, k === 7 ? 1.1 : 0.45); }
+    bake(plant);
     plant.scale.set(1, 0.72, 1);
     look = (p) => { plant.scale.y = 0.72 + 0.28 * p; };
     b.collide(0.42, 0.42, 1.1);

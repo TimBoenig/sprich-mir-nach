@@ -411,4 +411,5 @@ export const EN: Record<string, string> = {
   "Stufen treten": "Walk the steps",
   "Am Blech rütteln": "Shake the sheet",
   "Mit den Schlüsseln klappern": "Rattle the keys",
+  "TON und BILD\nNovember 1979": "SOUND and VISION\nNovember 1979",
 };

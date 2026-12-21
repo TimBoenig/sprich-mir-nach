@@ -20,7 +20,7 @@ const ALL = Object.keys(SOUNDS) as Sound[];
 /** Lösung des Hörspiels FUND_14_D. */
 export const STORY_ORDER: readonly Sound[] = ['KEYS', 'STAIRS', 'GRAVEL', 'THUNDER', 'DOOR'];
 
-const ring = (s: Script, k: Sound): void => { sfx(s, SOUNDS[k].sfx, SOUNDS[k].obj); s.sub(SOUNDS[k].sub); };
+const ring = (s: Script, k: Sound): void => { s.cue(`prop.play:${SOUNDS[k].obj}`); sfx(s, SOUNDS[k].sfx, SOUNDS[k].obj); s.sub(SOUNDS[k].sub); };
 
 /** Der Spieler macht `order` nach. Beim ersten falschen Geräusch ruft es `onWrong` und beginnt von vorn. */
 async function repeat(s: Script, order: readonly Sound[], pressed: Sound[], goal: (n: number) => string, hint: string | undefined, onWrong: (misses: number) => Promise<void>): Promise<void> {
