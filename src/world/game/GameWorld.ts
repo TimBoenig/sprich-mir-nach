@@ -11,6 +11,9 @@ import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
 import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
 import { attachVoiceSources } from './voiceSource';
+import { createSurroundings } from './surroundings';
+import { MirrorFace } from './mirrorFace';
+import { tr } from '../../i18n/lang';
 
 /**
  * Die Welt im Spiel: hängt World (Räume, Türen, Requisiten) an Kern, Story und Horror.
@@ -210,22 +213,15 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     }
   });
 
-  // Himmel: Der Stil lässt den Hintergrund schwarz. Am Tag steht draußen eine helle Fläche, nachts nichts.
-  let night = false;
-  const sky = new THREE.Mesh(new THREE.BoxGeometry(160, 60, 160), mats?.make ? mats.make({ color: 'sky', emissive: 'sky', emissiveIntensity: 0.9, grime: 0, doubleSided: true }) : new THREE.MeshBasicMaterial({ color: 0x9cc7d8, side: THREE.BackSide }));
-  sky.position.set(0, 20, -15);
-  sky.name = 'sky';
-  scene.add(sky);
-  // Wiese um das Haus, damit draußen nicht der Himmel bis unter den Horizont reicht
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mats?.make ? mats.make({ color: 'mint', pattern: 'dots', patternColor: 'white', patternScale: 0.6, patternStrength: 0.08, grime: 0.3 }) : new THREE.MeshBasicMaterial({ color: 0x8fbf9a }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.set(5, -0.03, 0);
-  ground.name = 'ground';
-  scene.add(ground);
+  // Draußen: Straße, Nachbarhäuser, Bäume, Himmel (surroundings.ts). Nachts und im Morgenrot verändert sich die Umgebung.
+  let night = false, dawn = false;
+  const outside = createSurroundings(scene, { make: mats?.make ? (spec) => mats.make!(spec) : undefined });
+  const outsideMode = (): void => outside.setMode(dawn ? 'dawn' : night ? 'night' : 'day');
   let guideRefresh: (() => void) | null = null;
   const onRoom = (room: string): void => {
     guideRefresh?.();
-    sky.visible = ground.visible = !night && !NO_SUN.has(room);
+    outside.setVisible(!NO_SUN.has(room));
+    outsideMode();
     if (!style?.lights) return;
     const d = world.room(room)?.def;
     style.lights.sunScale = NO_SUN.has(room) || night ? 0 : 1;
@@ -329,8 +325,11 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
   // ---------------------------------------------------------------- Spiegel
   const mirror = { on: false, delay: 0.5, tiltAlone: 0, tilting: false, buf: [] as { t: number; yaw: number; pitch: number; roll: number }[] };
+  const mirrorFace = new MirrorFace(ctx); // eigenes Webcam-Gesicht auf dem Spiegelbild (src/world/game/mirrorFace.ts)
   const updateMirror = (dt: number): void => {
-    if (!mirror.on || !world.prop('spiegelbild')) return;
+    if (!mirror.on || !world.prop('spiegelbild')) { mirrorFace.detach(); return; }
+    mirrorFace.delay = mirror.delay;
+    mirrorFace.update(dt, world.prop('spiegelbild')?.anchors.face);
     const cam = ctx.sensors.camera;
     const now = ctx.time.now;
     mirror.buf.push({ t: now, yaw: cam.head.yaw, pitch: cam.head.pitch, roll: cam.head.roll });
@@ -439,11 +438,12 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
         if (arg === 'on') { mirror.on = true; mirror.delay = d.delay ?? 0.5; mirror.tiltAlone = 0; mirror.tilting = false; }
         else if (arg === 'delay') mirror.delay = d.delay ?? 1.4;
         else if (arg === 'tiltAlone') mirror.tilting = true;
+        else if (arg === 'keepSmiling') mirrorFace.freezeSmile();
         break;
       case 'mirror.broken': mirror.on = false; world.setRoomVariant('abgleich_spiegel', 'leer', 'now'); style?.fx?.glitch(0.8, 0.35); break;
       case 'monitor.completeness': monitorsOn = true; showCompleteness(); break;
       case 'monitors.face': startFaceMonitors(); break;
-      case 'monitor.blankOnYourSeat': stopFaceMonitors(); for (let i = 1; i <= 6; i++) call(`schnitt_monitor_${i}`, 'setText', i === 6 ? 'DEIN PLATZ\nIST BESETZT' : '0417'); break;
+      case 'monitor.blankOnYourSeat': stopFaceMonitors(); for (let i = 1; i <= 6; i++) call(`schnitt_monitor_${i}`, 'setText', i === 6 ? tr('DEIN PLATZ\nIST BESETZT') : '0417'); break;
       case 'frame0417': world.changeProp('portrait_0417', { params: { nr: 417, face: 'leer' } }, 'now'); later(0.05, () => { if (sleepPhoto) call('portrait_0417', 'setTexture', sleepPhoto); }); break;
       case 'phone.ring': call('empfang_telefon', 'ring', true); break;
       case 'phone.pickup': call('empfang_telefon', 'ring', false); call('empfang_telefon', 'setHandset', false); break;
@@ -465,8 +465,39 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'morgenroth.eyesOpen': call('morgenroth', 'setHead', 0, -12, 0); call('morgenroth', 'setArms', 25, 25); break;
       case 'juna.song': call('juna_plattenspieler', 'run', true); break;
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
-      case 'dawn.outside': case 'ending.b': night = false; if (world.currentRoom) onRoom(world.currentRoom); break;
+      case 'dawn.outside': case 'ending.b': night = false; dawn = true; if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'player.sitDown': seat(arg); break;
+      // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
+      case 'actor.place': {
+        // Rohling aufstellen. data: { room, x, z, rot?, params? } in Raumkoordinaten oder { room, wx, wz } in Weltkoordinaten; face: zum Spieler drehen
+        const a = (data ?? {}) as { room: string; x?: number; z?: number; wx?: number; wz?: number; rot?: number; face?: boolean; params?: Record<string, unknown> };
+        if (!world.room(a.room)) break;
+        const l = a.wx !== undefined && a.wz !== undefined ? local(a.room, a.wx, a.wz) : null;
+        const lw = local(a.room, 0, 0);
+        const x = clamp(l ? l.x : a.x ?? 1, 0.4, lw.w - 0.4), z = clamp(l ? l.z : a.z ?? 1, 0.4, lw.d - 0.4);
+        const pl = local(a.room, core.position.x, core.position.z);
+        actor(arg, a.room, x, z, a.face ? facing(x, z, pl.x, pl.z) : a.rot ?? 0, { solid: false, ...a.params });
+        break;
+      }
+      case 'actor.hide': hideActor(arg); break;
+      case 'actor.arms': { const a = (data ?? {}) as { l?: number; r?: number }; call(arg, 'setArms', a.l ?? 0, a.r ?? a.l ?? 0); break; }
+      case 'room.lights': world.setRoomLights(arg, (data as { on?: boolean } | undefined)?.on !== false); break;
+      case 'torch': setTorch(arg !== 'off'); break;
+      case 'prop.show': if (world.prop(arg)) world.changeProp(arg, { hidden: (data as { on?: boolean } | undefined)?.on === false }, 'now'); break;
+      case 'prop.on': call(arg, 'setOn', (data as { on?: boolean } | undefined)?.on !== false); break;
+      case 'prop.text': call(arg, 'setText', String((data as { text?: string } | undefined)?.text ?? '')); break;
+      case 'prop.image': {
+        // Bild (z. B. das Lächelfoto) auf einen Monitor legen. data: { canvas } oder nichts zum Entfernen
+        const cv = (data as { canvas?: HTMLCanvasElement } | undefined)?.canvas;
+        if (cv) { const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; call(arg, 'setTexture', tex); } else call(arg, 'setTexture', null);
+        break;
+      }
+      case 'fuses.set': {
+        // Sicherungskasten im Lager stellen. data: { values: boolean[] }
+        const st = (world.prop('sicherungen') as unknown as { station?: { set(v: boolean[]): void } } | undefined)?.station;
+        st?.set(((data as { values?: boolean[] } | undefined)?.values ?? [true, true, true, true]).slice(0, 4));
+        break;
+      }
     }
   };
 
@@ -539,6 +570,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     for (const [name, obj] of markerCache) { const z = zoneDef(name); if (z) placeZone(obj, z); }
     const wasNight = night;
     night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1');
+    dawn = false;
     if (night !== wasNight) setTorch(night); // wenn das Hauslicht ausgeht, ist das Taschenlicht an
     if (world.currentRoom) onRoom(world.currentRoom);
     else guideRefresh?.();
@@ -622,6 +654,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
     world.setEyesClosed(ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     world.update(dt);
+    outside.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, camera, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
 
     // Gedrückt halten (Wasserkocher, Gießen)
     const f = ctx.interaction.focusedId;
@@ -669,7 +702,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     sleepPhoto?.dispose();
     torch.remove();
     void ownTorch;
-    scene.remove(markers, sky, ground);
+    scene.remove(markers);
+    outside.dispose();
     setLabelMaterial(null);
     hiddenMat.dispose();
     world.dispose();

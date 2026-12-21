@@ -1,4 +1,5 @@
 import type { Lang } from './types';
+import { statsDe, statsEn } from './stats-i18n';
 
 type Dict = Record<string, string>;
 
@@ -27,6 +28,7 @@ const de: Dict = {
   'menu.start': 'Aufnahmetag beginnen',
   'menu.continue': 'Weiter',
   'menu.settings': 'Einstellungen',
+  'menu.achievements': 'Erfolge',
   'menu.quit': 'Zurück zum Menü',
   'menu.resume': 'Weitermachen',
   'menu.restart': 'Neu beginnen',
@@ -43,6 +45,9 @@ const de: Dict = {
   'set.stream': 'Stream-Modus',
   'set.stream.hint': 'Nichts Persönliches im Bild, weniger Blitze, größere Schrift, Untertitel an, lizenzfreie Musik.',
   'set.flashes': 'Blitze reduzieren',
+  'set.voiceover': 'Sprachausgabe (Figuren sprechen)',
+  'set.voiceover.hint': 'Alle Figuren sprechen hörbar. Ohne Sprachausgabe bleibt nur Gemurmel und der Untertitel.',
+  'set.dialogSubs': 'Untertitel für Gesprochenes',
   'set.subtitles': 'Untertitel für Geräusche',
   'set.uiScale': 'Größe der Anzeige',
   'set.dread': 'Störimpuls-Regler',
@@ -180,6 +185,7 @@ const en: Dict = {
   'menu.start': 'Begin recording day',
   'menu.continue': 'Continue',
   'menu.settings': 'Settings',
+  'menu.achievements': 'Achievements',
   'menu.quit': 'Back to menu',
   'menu.resume': 'Resume',
   'menu.restart': 'Start over',
@@ -196,6 +202,9 @@ const en: Dict = {
   'set.stream': 'Stream mode',
   'set.stream.hint': 'Nothing personal on screen, fewer flashes, larger text, captions on, copyright-safe music.',
   'set.flashes': 'Reduce flashes',
+  'set.voiceover': 'Voice-over (characters speak)',
+  'set.voiceover.hint': 'Every character speaks out loud. Without voice-over you only get murmuring and the subtitle.',
+  'set.dialogSubs': 'Subtitles for speech',
   'set.subtitles': 'Sound captions',
   'set.uiScale': 'Interface size',
   'set.dread': 'Scare dial',
@@ -309,7 +318,7 @@ const en: Dict = {
   'dmg.up': 'MATCHING +{n}%'
 };
 
-const dicts: Record<Lang, Dict> = { de, en };
+const dicts: Record<Lang, Dict> = { de: { ...de, ...statsDe }, en: { ...en, ...statsEn } };
 let current: Lang = 'de';
 
 export function setLang(l: Lang): void { current = l; }

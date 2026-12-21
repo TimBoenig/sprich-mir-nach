@@ -103,3 +103,8 @@ Aus `ctx.sensors.camera`: `eyeOpenness` (+`eyesClosed`), `blinkCount`, `head.yaw
 - **Welt:** muss `horror:event` für `entity`, `lamp`, `door`, `eye_sign`, `mirror`, `copy_expression`, `eyelid`, `decay` umsetzen. Rohling-IDs kommen von der Story (`blanks`).
 - **Blind-Phase und schwarzes Bild:** story.md sagt "Bild wird schwarz". Ich lasse das Lid bei 0,85 und zeige den Rohling nur bei geschlossenen Augen, weil genau das der Stream-Moment ist ("der Chat sieht, was du nicht siehst"). Ein Wert in `BlindPhase` (`viewerReveal: false`) macht es ganz schwarz.
 - Schwellen (8 dB Lauschen, 28° Wegsehen, Schrittweiten) mit echter Hardware nachziehen.
+
+## Änderungen 21.12.2026 (nach Tims Test)
+- Lächel-Schleuse: Gnadenzeit 1 s; Abbruch kostet +5 % und wirft nur 10 s zurück (`setbackS`), statt neu zu starten. Meldung „LÄCHELN VERLOREN. ZURÜCK.“ Der echte Fortschritt steht in der Sensor-Anzeige (`meter smile`), der Monitor darf lügen.
+- Spiegel-Eindringling: „Umgedreht“ zählt erst ab 1 s weg (ein Blick auf die Tastatur ist kein Umdrehen). Akt 1 ruft ihn nicht mehr auf, damit das Andenken im Spiegel eindeutig ist.
+

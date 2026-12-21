@@ -15,6 +15,7 @@
  */
 import * as THREE from 'three';
 import type { GameContext, PhaseDef, ActId } from '@core';
+import { tr } from '../i18n/lang';
 import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
 import { hum, type HumKind } from './hum';
 
@@ -33,7 +34,8 @@ declare module '@core/events' {
     /** Achievement unlocked (ERF_xx line id). */
     'story:achievement': { id: string };
     /** An ending was reached. */
-    'story:ending': { id: 'a' | 'b' | 'c' | 'd' };
+    /** `holds`: listeners may push a promise; the credits open once all are settled (e.g. the keepsake album). */
+    'story:ending': { id: 'a' | 'b' | 'c' | 'd'; holds?: Promise<unknown>[] };
     /** What the player should do now (src/guide shows it). clear: goal `id` is done. */
     'story:goal': StoryGoal;
   }
@@ -117,8 +119,20 @@ export class Script {
     const text = fill(l.text, { prozent: Math.round(this.ctx.completeness.value), ...o.vars });
     const secs = speakSeconds(l);
     this.ctx.bus.emit('story:line', { id, speaker: l.speaker, text, seconds: secs });
-    this.ctx.services.get('ui').subtitle(text, { speaker: SPEAKER_LABEL[l.speaker], duration: secs + 0.8 });
-    if (o.wait !== false) await this.wait(secs + (o.extraWait ?? 0.35));
+    // Spricht die Figur mit echter Stimme (Aufnahme oder System-Stimme), richtet sich alles nach ihrer Länge.
+    const audio = this.ctx.services.get('audio');
+    const voiced = audio.voiceBusy?.() === true;
+    const voiceSecs = voiced ? audio.voiceEstimate?.({ id, text, speaker: l.speaker, lang: this.ctx.settings.language }) ?? secs : secs;
+    if (!voiced || this.ctx.settings.dialogSubtitles !== false) {
+      this.ctx.services.get('ui').subtitle(text, { speaker: SPEAKER_LABEL[l.speaker], duration: Math.max(secs, voiceSecs) + 0.8 });
+    }
+    if (o.wait !== false) {
+      if (voiced) {
+        await this.wait(0.3);
+        await this.until(() => audio.voiceBusy?.() !== true, voiceSecs * 2.5 + 6);
+        await this.wait(o.extraWait ?? 0.35);
+      } else await this.wait(secs + (o.extraWait ?? 0.35));
+    }
   }
 
   /** Say several lines in a row. */
@@ -272,23 +286,64 @@ export class Script {
   }
 
   // ------------------------------------------------------------------ player input via sensors
-  /** Accumulate `seconds` of voiced sound (speech or louder). "Nachsprechen" without speech recognition. */
-  async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak'): Promise<boolean> {
+  /**
+   * Accumulate `seconds` of voice. "Nachsprechen" without speech recognition: any voice counts
+   * (whisper, speech, shout), the level is learned from the room. Once enough was heard, waits until
+   * the player has finished the sentence (short pause, max 3 s) so nobody is talked over.
+   */
+  async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'whisper' || c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak'): Promise<boolean> {
     let acc = 0;
-    const g = goal === false ? 0 : this.goal(goal ?? 'Sprich laut ins Mikrofon', { kind: 'do', sense });
-    const stop = this.every((dt) => { if (accept(this.ctx.sensors.mic.voiceClass) || (this.ctx.sensors.mode === 'mock' && this.ctx.sensors.mic.speaking)) acc += dt; });
-    try { return await this.until(() => acc >= seconds, timeout); } finally { stop(); this.clearGoal(g); }
+    let quiet = 0;
+    const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense });
+    const stop = this.every((dt) => {
+      const m = this.ctx.sensors.mic;
+      const voiced = accept(m.voiceClass) || m.speaking;
+      if (voiced) { acc += dt; quiet = 0; } else quiet += dt;
+      this.ctx.bus.emit('coach:progress', { value: Math.min(1, acc / seconds) });
+    });
+    try {
+      const ok = await this.until(() => acc >= seconds, timeout);
+      if (ok) { const t0 = acc; await this.until(() => quiet >= 0.45 || acc - t0 > 3, 4); }
+      return ok;
+    } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); this.clearGoal(g); }
   }
 
-  /** Hold a condition continuously for `seconds`. onBreak is called when it breaks after having started. */
-  async hold(pred: () => boolean, seconds: number, timeout: number | null = null, onBreak?: () => void): Promise<boolean> {
+  /**
+   * Record the player's voice into clip `name` while `attempt` listens. The take keeps only the part
+   * where the player spoke, so a late start is never cut off. If the first attempt hears nothing,
+   * Juna says `retryLine` (outside the take) and the player gets a second try with a fresh take.
+   */
+  async takeVoice(name: string, attempt: (retry: boolean) => Promise<boolean>, retryLine?: string): Promise<boolean> {
+    const clips = this.ctx.services.get('clips');
+    let take = clips.take(name, 14);
+    let ok = await attempt(false);
+    if (!ok && retryLine) {
+      await take.stop();
+      await this.say(retryLine, { hum: false });
+      take = clips.take(name, 16);
+      ok = await attempt(true);
+    }
+    await take.stop();
+    this.check();
+    return ok;
+  }
+
+  /**
+   * Hold a condition for `seconds`. Short dropouts (< `graceS`, default 0,3 s) do not reset the
+   * timer: sensors flicker, players should not. onBreak is called when it really breaks.
+   * Progress is shown by the sensor coach while a sensor goal is active.
+   */
+  async hold(pred: () => boolean, seconds: number, timeout: number | null = null, onBreak?: () => void, graceS = 0.3): Promise<boolean> {
     let held = 0;
     let was = false;
+    let off = 0;
     const stop = this.every((dt) => {
-      if (pred()) { held += dt; was = true; }
-      else { if (was && held < seconds) onBreak?.(); held = 0; was = false; }
+      if (pred()) { held += dt; was = true; off = 0; }
+      else if (was && (off += dt) < graceS) { /* tolerated dropout */ }
+      else { if (was && held < seconds) onBreak?.(); held = 0; was = false; off = 0; }
+      this.ctx.bus.emit('coach:progress', { value: Math.min(1, held / seconds) });
     });
-    try { return await this.until(() => held >= seconds, timeout); } finally { stop(); }
+    try { return await this.until(() => held >= seconds, timeout); } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); }
   }
 
   next(): void {

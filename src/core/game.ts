@@ -4,6 +4,7 @@
  * -> player -> interaction -> modules.lateUpdate] -> render -> input.endFrame
  */
 import * as THREE from 'three';
+import { getLang } from '../i18n/lang';
 import { Completeness } from './completeness';
 import { Director } from './director';
 import { EventBus } from './events';
@@ -190,6 +191,8 @@ export class Game {
       wasLocked = locked;
     });
     ctx.bus.on('settings:change', ({ settings }) => {
+      // Sprachwechsel: Welt, Schilder und Ziele entstehen in der Startsprache, daher sauber neu starten (Einstellungen sind schon gespeichert).
+      if (settings.language !== getLang() && typeof location !== 'undefined' && !ctx.debug) { location.reload(); return; }
       ctx.sensors.devOverrides = ctx.debug || settings.debug;
     });
   }

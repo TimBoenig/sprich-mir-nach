@@ -10,6 +10,7 @@
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+import { tr } from '../../i18n/lang';
 
 export interface ExitDoorOptions { need: number; holdS: number; timeoutS: number; copyDelayS: number }
 const DEFAULTS: ExitDoorOptions = { need: 2, holdS: 0.6, timeoutS: 60, copyDelayS: 0.5 };
@@ -36,7 +37,7 @@ export class ExitDoor implements Mechanic {
     // Was das Haus schon kennt, zählt nicht (z. B. das Lächeln vom Empfang).
     const seen = String(ctx.profile.facts['expressionsGiven'] ?? '').split(',').filter(Boolean);
     for (const e of seen) this.used.add(e);
-    ctx.emit({ type: 'line', id: 'door.rule', text: 'Zeig mir etwas, das du mir nie gegeben hast.', speaker: 'nachhall' });
+    ctx.emit({ type: 'line', id: 'door.rule', text: tr('Zeig mir etwas, das du mir nie gegeben hast.'), speaker: 'nachhall' });
   }
 
   update(s: Signals, ctx: MechanicContext): MechanicStatus {
@@ -49,7 +50,7 @@ export class ExitDoor implements Mechanic {
     ctx.emit({ type: 'copy_expression', expression: e, delay: this.o.copyDelayS });
     if (this.stolen.length < this.canSteal) {
       this.stolen.push(e);
-      ctx.emit({ type: 'line', id: 'door.copied', text: 'Das kenne ich schon.', speaker: 'self' });
+      ctx.emit({ type: 'line', id: 'door.copied', text: tr('Das kenne ich schon.'), speaker: 'self' });
       if (ctx.director.give('copied')) return 'failed';
       return 'running';
     }

@@ -1,6 +1,7 @@
 import { defineModule } from '@core';
 import { AudioService } from './service';
 import { Babble, BABBLE_BY_SPEAKER } from './babble';
+import { Speech } from './speech';
 
 const STRIDE = { walk: 1.7, run: 2.3, crouch: 1.2 };
 
@@ -42,16 +43,30 @@ export default defineModule({
     });
 
     // Sprechstimmen: die Welt sagt, wo die Quelle ist; dort murmelt die Stimme des Sprechers.
+    // Echte Stimme (Aufnahme oder System-Stimme); wo es keine gibt, bleibt das Silben-Gemurmel.
     let babble: Babble | null = null;
+    const speech = new Speech(() => svc.engine, import.meta.env?.BASE_URL ?? './');
+    svc.speech = speech;
+    // Windows-/System-Stimmen erst, wenn das Einverständnisformular unterschrieben ist.
+    speech.canUseSystemVoice = () => !!ctx.flags.get('form_signed');
     ctx.bus.on('voice:source', (v) => {
       if (v.update) return;
       const e = svc.engine;
+      if (!v.text) return;
+      speech.enabled = ctx.settings.voiceover !== false;
+      const spoken = speech.speak({
+        id: v.line, speaker: v.speaker, text: v.text, seconds: v.seconds, lang: ctx.settings.language,
+        at: v.at, volume: ctx.settings.masterVolume,
+      });
+      if (spoken) { babble?.stop(); return; }
       const voice = BABBLE_BY_SPEAKER[v.speaker];
-      if (!e || !voice || !v.text) return;
+      if (!e || !voice) return;
       babble ??= new Babble(e);
       babble.speak(voice, v.text, v.seconds, v.at);
     });
-    ctx.bus.on('phase:change', () => babble?.stop());
+    ctx.bus.on('phase:change', () => { babble?.stop(); speech.stop(); });
+    ctx.bus.on('game:pause', () => speech.pause());
+    ctx.bus.on('game:resume', () => speech.resume());
 
     ctx.bus.on('game:start', () => {
       nextStep = ctx.player.stepDistance;
@@ -80,6 +95,7 @@ export default defineModule({
   },
 
   dispose() {
+    svc.speech?.stop();
     svc.engine?.dispose();
   },
 });

@@ -5,6 +5,7 @@
  *   then ctx.startGame(newGame) -> FIRST_STORY_PHASE or the saved checkpoint.
  */
 import type { GameContext } from './context';
+import { tr } from '../i18n/lang';
 
 export const FIRST_STORY_PHASE = 'act1.start';
 
@@ -22,7 +23,7 @@ export async function runOptIn(ctx: GameContext): Promise<void> {
     ctx.sensors.setMode('live');
     const ok = await ctx.sensors.startLive();
     if (!ok.camera && !ok.mic && (ctx.sensors.cameraSource || ctx.sensors.micSource)) {
-      ui.notice('Kamera/Mikrofon nicht verfügbar – Tastatur-Ersatz aktiv.', 'warn');
+      ui.notice(tr('Kamera/Mikrofon nicht verfügbar – Tastatur-Ersatz aktiv.'), 'warn');
       ctx.sensors.setMode('mock');
     } else if (!ctx.sensors.cameraSource && !ctx.sensors.micSource) {
       ctx.sensors.setMode('mock');

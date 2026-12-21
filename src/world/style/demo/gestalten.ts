@@ -1,0 +1,69 @@
+/**
+ * Testszene für die neuen Figuren. /src/world/style/demo/gestalten.html
+ * ?v=maske|verhuellt|belegschaft &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1
+ */
+import { BoxGeometry, Mesh, PerspectiveCamera, Scene, WebGLRenderer, type Material } from 'three';
+import { createStyle, createTapeOsd, type Quality } from '../index';
+import { createGestalt, POSES, type GestaltVariant } from '../gestalten';
+
+const q = new URLSearchParams(location.search);
+const shot = q.get('shot') ?? 'nah';
+const variant = (q.get('v') ?? 'maske') as GestaltVariant;
+const decay = q.has('decay') ? Number(q.get('decay')) : shot === 'hell' ? 0.3 : 0.82;
+
+const renderer = new WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new Scene();
+const camera = new PerspectiveCamera(shot === 'fern' ? 58 : shot === 'portrait' ? 34 : 50, innerWidth / innerHeight, 0.1, 60);
+scene.add(camera);
+const style = createStyle({ renderer, scene, camera, quality: (q.get('quality') as Quality) ?? 'high', decay });
+const M = style.materials;
+const osd = createTapeOsd(document.body);
+const torch = style.lights.createFlashlight(camera);
+
+function box(w: number, h: number, d: number, mat: Material, x: number, y: number, z: number): Mesh {
+  const m = new Mesh(new BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
+}
+function wall(len: number, cx: number, cz: number, axis: 'x' | 'z', h = 2.8): void {
+  const w = axis === 'x' ? len : 0.12, d = axis === 'x' ? 0.12 : len;
+  box(w, h - 0.95, d, M.get('wall'), cx, 0.95 + (h - 0.95) / 2, cz);
+  box(w + 0.03, 0.9, d + 0.03, M.get('wainscot'), cx, 0.45, cz);
+  box(w + 0.06, 0.06, d + 0.06, M.get('trim'), cx, 0.93, cz);
+}
+// Flur x -1.1..1.1, z -14..4
+box(2.2, 0.1, 18, M.get('lino'), 0, -0.05, -5);
+box(2.2, 0.1, 18, M.get('ceiling'), 0, 2.85, -5);
+wall(18, -1.16, -5, 'z'); wall(18, 1.16, -5, 'z'); wall(2.2, 0, -14.06, 'x');
+const door = M.make({ color: 'petrol', roughness: 0.5, grime: 0.8 });
+for (const [x, z] of [[-1.09, -2.5], [1.09, -5.5], [-1.09, -8.5], [1.09, -11.5]] as const) {
+  box(0.06, 2.05, 0.95, door, x, 1.025, z);
+  box(0.1, 2.15, 1.07, M.get('trim'), x + Math.sign(x) * 0.02, 1.075, z);
+}
+box(0.4, 0.14, 0.04, M.get('danger'), 0, 2.3, -13.9);
+style.lights.addLamp({ position: [0, 2.3, -13.4], kind: 'point', color: 'coral', range: 5, intensity: 0.16, immune: true });
+for (const z of [1, -4, -9]) {
+  box(0.6, 0.04, 1.2, M.make({ color: 'white', grime: 0, emissive: 'cream', emissiveIntensity: 2.2, dimWithLamps: true }), 0, 2.78, z);
+  style.lights.addLamp({ position: [0, 2.7, z], castShadow: z === -4 });
+}
+
+const pose = POSES[q.get('pose') ?? (variant === 'belegschaft' ? 'blick' : variant === 'maske' ? 'schief' : 'schief')];
+const dist = shot === 'fern' ? 7.5 : shot === 'portrait' ? 1.9 : 2.5;
+const fig = createGestalt(M, { variant, pose: q.has('sit') ? undefined : pose, sit: q.has('sit') });
+if (q.has('sit')) box(0.5, 0.47, 0.5, M.get('wood'), 0.08, 0.235, -dist - 0.12);
+fig.position.set(shot === 'fern' ? 0.25 : 0.08, 0, -dist);
+fig.rotation.y = variant === 'belegschaft' ? -0.75 : 0.12;
+scene.add(fig);
+if (shot === 'fern') {
+  const second = createGestalt(M, { variant, pose: POSES.greifen, number: 198, seed: 0.8 });
+  second.position.set(-0.55, 0, -11.6); second.rotation.y = 0.2; scene.add(second);
+}
+camera.position.set(shot === 'fern' ? -0.2 : 0.02, 1.58, 0);
+camera.lookAt(0.05, shot === 'fern' ? 1.3 : shot === 'portrait' ? 1.62 : 1.42, -dist);
+torch.setOn(decay >= 0.6);
+
+style.time = 12.3;
+for (let i = 0; i < 2; i++) { style.update(0.016); style.render(); }
+osd.update(style);
+(window as unknown as { __ready: boolean }).__ready = true;

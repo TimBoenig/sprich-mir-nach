@@ -4,6 +4,7 @@ import type { Scene } from './ambience';
 import type { Surface, SfxName } from './sfx';
 import type { ShockKind, ShockOpts } from './shocks';
 import type { VoiceMode } from './voice';
+import type { Speech } from './speech';
 
 const SCENES: readonly string[] = ['outdoor', 'interior', 'corridor', 'basement', 'void'];
 const STAGE_BY_ACT = { boot: 0, act1: 0, act2: 0.45, act3: 0.7, act4: 0.88, ending: 0.1 } as const;
@@ -21,6 +22,7 @@ const NOOP_HANDLE: SoundHandle = { stop() {}, setVolume() {}, playing: false };
  */
 export class AudioService implements AudioApi {
   engine: AudioEngine | null = null;
+  speech: Speech | null = null;
   surface: Surface = 'wood';
   private pendingTension = 0;
   private pendingScene: Scene | null = null;
@@ -50,6 +52,13 @@ export class AudioService implements AudioApi {
   }
 
   onReady?: (e: AudioEngine) => void;
+
+  /** Spricht gerade eine Figur (echte Stimme)? Die Story wartet darauf. */
+  voiceBusy(): boolean { return !!this.speech?.busy; }
+  /** Wie lange die Stimme für diese Zeile etwa braucht, oder null ohne echte Stimme. */
+  voiceEstimate(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null {
+    return this.speech?.busy ? this.speech.estimate(req) : null;
+  }
 
   // ------------------------------------------------------------ AudioApi
 

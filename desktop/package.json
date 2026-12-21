@@ -1,0 +1,21 @@
+{
+  "name": "sprich-mir-nach-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SPRICH MIR NACH – Desktop-Version (Electron)",
+  "main": "main.cjs",
+  "scripts": { "start": "electron ." },
+  "author": "Studio Morgenrot",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "de.studiomorgenrot.sprichmirnach",
+    "productName": "Sprich mir nach",
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "preload.cjs", "app/**/*"],
+    "win": { "target": ["zip"], "signAndEditExecutable": false },
+    "asar": true
+  }
+}

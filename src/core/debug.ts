@@ -1,5 +1,6 @@
 /** Dev overlay (F3 toggles). Shows phase, sensors, fps. F2 = next phase, F9 = live/mock. */
 import type { GameContext } from './context';
+import { tr } from '../i18n/lang';
 import { MOCK_KEYS } from './sensors';
 
 export class DebugOverlay {
@@ -61,13 +62,13 @@ export class MockKeyHelp {
       zIndex: '9998', display: 'none', borderRadius: '6px', border: '1px solid rgba(255,220,170,0.25)',
     } as CSSStyleDeclaration);
     this.el.textContent = [
-      'Trockenlauf: Tasten statt Kamera und Mikro   (F1 ein/aus)',
-      'C halten   Augen zu          J   blinzeln',
-      'N halten   lächeln           K halten   wegsehen',
-      'V halten   sprechen          B halten   flüstern',
-      'L halten   summen            X halten   schreien',
-      '7 8 9 0    Grimassen (zwinkern, Backen, Kussmund, Brauen)',
-      'WASD gehen · Maus schauen · E benutzen · Shift rennen · Esc Pause',
+      tr('Trockenlauf: Tasten statt Kamera und Mikro   (F1 ein/aus)'),
+      tr('C halten   Augen zu          J   blinzeln'),
+      tr('N halten   lächeln           K halten   wegsehen'),
+      tr('V halten   sprechen          B halten   flüstern'),
+      tr('L halten   summen            X halten   schreien'),
+      tr('7 8 9 0    Grimassen (zwinkern, Backen, Kussmund, Brauen)'),
+      tr('WASD gehen · Maus schauen · E benutzen · Shift rennen · Esc Pause'),
     ].join('\n');
     root.appendChild(this.el);
     ctx.bus.on('sensor:mode', ({ mode }) => { if (mode === 'mock') this.show(12); else this.set(false); });

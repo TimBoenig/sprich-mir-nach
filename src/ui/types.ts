@@ -19,6 +19,10 @@ export interface Settings {
   streamSafe: boolean;
   reduceFlashes: boolean;
   subtitles: boolean;
+  /** Figuren sprechen mit echter Stimme. */
+  voiceover: boolean;
+  /** Gesprochene Zeilen zusätzlich als Untertitel. */
+  dialogSubtitles: boolean;
   uiScale: number; // 0.8..1.4
   /** Störimpuls-Regler (0..1): skaliert Intensität der Schocks, z. B. durch Chat gesteuert. */
   dreadScale: number;
@@ -120,6 +124,8 @@ export interface UiCallbacks {
   onPauseRestart?(): void;
   /** Wenn gesetzt, öffnet Einstellungen von außen und „Zurück“ ruft dies auf. */
   onSettingsBack?(): void;
+  /** Wenn gesetzt, zeigen Hauptmenü und Pause „Erfolge“; die Übersicht baut src/achievements. */
+  buildAchievements?(onBack: () => void): HTMLElement;
   /** Esc schaltet Pause um (Standard true; false, wenn der Kern Esc selbst behandelt). */
   handleEscape?: boolean;
   /** Taste für Clip-Marker (event.code), Standard 'Insert'. */

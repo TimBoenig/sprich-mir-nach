@@ -3,12 +3,12 @@ import { chance, clamp, lerp, mtof, noiseBurst, pick, rand, smoothstep, tone } f
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
 // 4 Takte à 8 Achtel. Zahl = Stufe (7 = eine Oktave höher), null = Pause.
-// Takt 1 und 3 spielen das Morgenlied (Sol Mi Sol La Sol), Takt 2 und 4 beginnen mit dem Schlusston.
+// Takt 1 und 3 spielen das Morgenlied (Sol Mi Do, „Mor-gen-rot“), Takt 2 antwortet, Takt 4 schweigt.
 const MOTIF: (number | null)[] = [
-  4, null, 2, null, 4, null, 5, null,
-  4, null, null, null, 2, null, 0, null,
-  4, null, 2, null, 4, null, 5, null,
-  4, null, null, null, null, null, null, null,
+  4, null, 2, null, 0, null, null, null,
+  2, null, 4, null, 7, null, 4, null,
+  4, null, 2, null, 0, null, null, null,
+  null, null, null, null, null, null, null, null,
 ];
 // Akkordgrundtöne (MIDI) pro Takt: C, Am, F, G
 const ROOTS = [48, 45, 41, 43];
@@ -154,8 +154,8 @@ export class Music {
     const playProb = 1 - smoothstep(0.5, 1, t) * 0.93;
     if (!chance(playProb)) return;
     let midi = BASE_MIDI + 12 * Math.floor(deg / 7) + SCALE[((deg % 7) + 7) % 7];
-    // Schlusston des Morgenlieds wird zum falschen Halbton, je kippiger die Welt ist
-    if ((step === 8 || step === 24) && chance(smoothstep(0.3, 0.6, t))) midi -= 1;
+    // Schlusston des Morgenlieds fällt zu tief (wie beim Nachhall), je kippiger die Welt ist
+    if ((step === 4 || step === 20) && chance(smoothstep(0.3, 0.6, t))) midi -= 2;
     else if (chance(smoothstep(0.1, 0.8, t) * 0.45)) midi += pick([1, -1, 6, -2, 11, -6]);
     if (t > 0.55 && chance(0.4)) midi -= 12;
     const cents = rand(-1, 1) * smoothstep(0.06, 1, t) * 85 + Math.sin(time * 0.7) * 6 * t;

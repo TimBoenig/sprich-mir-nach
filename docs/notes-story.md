@@ -52,5 +52,6 @@ Nicht mehr gebraucht: `handRaised`, Handgesten.
 ## Offen
 
 - Sprecherbesetzung und Aufnahmen.
-- Englische Fassung des Skripts.
+- Fassung 2 (21.12.2026): Spielzeit und Verständlichkeit sind umgesetzt, aber noch nicht von Hand mit echter Kamera durchgespielt. Die neuen Abschnitte sind im Browser ohne Kamera geprüft.
+- 82 neue Sprechzeilen (darunter die neuen Sprecher FILM und VORGAENGER) brauchen Aufnahmen, Liste in `story-v2-ids.md`.
 - Chat-Anbindung („Chor") ist bewusst nicht Teil der ersten Version.

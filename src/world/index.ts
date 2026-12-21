@@ -28,6 +28,8 @@ export default defineModule({
     }
     game = createGameWorld(ctx, style as FullStyle | undefined);
     ctx.services.provide('world', game.api);
+    // Für Module, die Requisiten bewegen (src/dread): die Welt selbst und ihr Stil.
+    ctx.services.provide('worldStage' as never, { world: game.world, style } as never);
     if (ctx.debug) (globalThis as Record<string, unknown>).__world = game.world;
   },
   update(dt) { game?.update(dt); },

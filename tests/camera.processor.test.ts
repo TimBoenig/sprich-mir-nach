@@ -211,9 +211,29 @@ describe('camera processor: expressions', () => {
     step(1000, { f: { smile: 0.8 } });
     expect(s.expression.smiling).toBe(true);
     expect(s.expression.smilingForMs).toBeGreaterThan(700);
-    step(500);
+    step(800); // smileOffMs is tolerant (short dips do not end a smile)
     expect(names()).toContain('smileStart');
     expect(first('smileEnd')?.p.smiledForMs).toBeGreaterThan(900);
+  });
+
+  it('smile threshold follows the resting face', () => {
+    const { step, s } = setup();
+    step(8000, { f: { smile: 0.02 } });
+    expect(s.expression.smileThreshold).toBeLessThan(0.21);
+    // a small, real smile counts
+    step(600, { f: { smile: 0.27 } });
+    expect(s.expression.smiling).toBe(true);
+    // a short dip does not end it
+    step(250, { f: { smile: 0.1 } });
+    expect(s.expression.smiling).toBe(true);
+  });
+
+  it('a friendly resting face is not a smile', () => {
+    const { step, s } = setup();
+    step(20000, { f: { smile: 0.17 } });
+    expect(s.expression.smiling).toBe(false);
+    step(600, { f: { smile: 0.45 } });
+    expect(s.expression.smiling).toBe(true);
   });
 
   it('wink grimace fires after being held 1 s', () => {

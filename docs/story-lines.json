@@ -1,5 +1,5 @@
 {
- "version": "1.0",
+ "version": "2.0",
  "lang": "de",
  "source": "docs/story-skript.md",
  "lines": [
@@ -198,7 +198,7 @@
   {
    "id": "A1_EMP_02",
    "speaker": "JUNA",
-   "text": "Du bist Nummer vierhundertsiebzehn. Das ist eine schöne Zahl. Sie lässt sich durch nichts teilen außer durch sich selbst.",
+   "text": "Du bist Nummer vierhundertsiebzehn. Das ist eine schöne Zahl. Die hatte bei uns noch niemand.",
    "section": "A1.2 Empfang (R02)",
    "direction": "summt",
    "hum": true
@@ -408,6 +408,101 @@
    "direction": "Gong, Durchsage"
   },
   {
+   "id": "A1_FILM_01",
+   "speaker": "JUNA",
+   "text": "Oh, bevor ich es vergesse: Stell dich kurz vor den Fernseher. Den Film zeigen wir allen. Dann weißt du, was wir heute mit dir vorhaben.",
+   "section": "A1.3b Begrüßungsfilm (R03)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A1_FILM_K0",
+   "speaker": "SCHILD",
+   "text": "STUDIO MORGENROT zeigt: Ihr Andenken",
+   "section": "A1.3b Begrüßungsfilm (R03)",
+   "direction": "Texttafel auf dem Fernseher, Sonnenlogo"
+  },
+  {
+   "id": "A1_FILM_02",
+   "speaker": "FILM",
+   "text": "Guten Tag! Sie fragen sich: Was ist ein Andenken?",
+   "section": "A1.3b Begrüßungsfilm (R03)",
+   "direction": "Jingle davor, die drei Töne auf dem Vibrafon"
+  },
+  {
+   "id": "A1_FILM_K1",
+   "speaker": "SCHILD",
+   "text": "Was ist ein Andenken?",
+   "section": "A1.3b Begrüßungsfilm (R03)",
+   "direction": "Texttafel"
+  },
+  {
+   "id": "A1_FILM_03",
+   "speaker": "FILM",
+   "text": "Ein Andenken ist eine Kopie von Ihnen. Gebaut aus Ihrer Stimme und aus Ihrem Gesicht. Es spricht wie Sie. Es lächelt wie Sie.",
+   "section": "A1.3b Begrüßungsfilm (R03)"
+  },
+  {
+   "id": "A1_FILM_K2",
+   "speaker": "SCHILD",
+   "text": "Eine Kopie von Ihnen",
+   "section": "A1.3b Begrüßungsfilm (R03)",
+   "direction": "Texttafel"
+  },
+  {
+   "id": "A1_FILM_04",
+   "speaker": "FILM",
+   "text": "Wenn Ihre Familie Sie eines Tages vermisst, ist Ihr Andenken da. Und antwortet.",
+   "section": "A1.3b Begrüßungsfilm (R03)"
+  },
+  {
+   "id": "A1_FILM_05",
+   "speaker": "FILM",
+   "text": "Dafür brauchen wir heute nur Kleinigkeiten von Ihnen: Ihren Namen. Sieben Sätze. Ein Lächeln. Und ein Bild mit geschlossenen Augen.",
+   "section": "A1.3b Begrüßungsfilm (R03)"
+  },
+  {
+   "id": "A1_FILM_06",
+   "speaker": "FILM",
+   "text": "Je mehr Sie uns geben, desto vollständiger wird Ihr Andenken. Wir zeigen es Ihnen in Prozent.",
+   "section": "A1.3b Begrüßungsfilm (R03)"
+  },
+  {
+   "id": "A1_FILM_K3",
+   "speaker": "SCHILD",
+   "text": "Je mehr Sie geben, desto vollständiger",
+   "section": "A1.3b Begrüßungsfilm (R03)",
+   "direction": "Texttafel"
+  },
+  {
+   "id": "A1_FILM_07",
+   "speaker": "FILM",
+   "text": "Am Ende des Tages vergleichen wir Sie beide. Das nennen wir den Abgleich. Keine Sorge: Es tut nicht weh.",
+   "section": "A1.3b Begrüßungsfilm (R03)"
+  },
+  {
+   "id": "A1_FILM_K4",
+   "speaker": "SCHILD",
+   "text": "Am Ende: der Abgleich",
+   "section": "A1.3b Begrüßungsfilm (R03)",
+   "direction": "Texttafel"
+  },
+  {
+   "id": "A1_FILM_08",
+   "speaker": "FILM",
+   "text": "Studio Morgenrot. Stimmen, die bleiben.",
+   "section": "A1.3b Begrüßungsfilm (R03)",
+   "direction": "Schlussjingle"
+  },
+  {
+   "id": "A1_FILM_09",
+   "speaker": "JUNA",
+   "text": "Den Sprecher mochte ich nie. Aber es stimmt alles, was er sagt. Alles.",
+   "section": "A1.3b Begrüßungsfilm (R03)",
+   "direction": "summt. Das zweite „Alles“ eine Spur zu leise",
+   "hum": true
+  },
+  {
    "id": "A1_STI_01",
    "speaker": "SCHILD",
    "text": "AUFNAHME",
@@ -583,9 +678,9 @@
   {
    "id": "A1_STI_16",
    "speaker": "JUNA",
-   "text": "Jetzt mein Lieblingsteil. Kennst du das Morgenlied? Fünf Töne, mehr nicht. Ich summe vor, du summst nach.",
+   "text": "Jetzt mein Lieblingsteil. Das Morgenlied. Drei Töne, wie „Mor-gen-rot“: hoch, Mitte, tief. Ich summe es dir zweimal vor, dann du.",
    "section": "A1.4 Stimmkabine (R05, R06)",
-   "direction": "summt es langsam vor",
+   "direction": "summt es zweimal langsam vor, die Töne leuchten mit",
    "hum": true
   },
   {
@@ -598,9 +693,9 @@
   {
    "id": "A1_STI_18",
    "speaker": "JUNA",
-   "text": "Fast. Der vierte geht nach oben, wie eine Frage. Nochmal.",
+   "text": "Fast. Es geht zweimal nach unten, wie eine Treppe: Mor, gen, rot. Hör noch mal.",
    "section": "A1.4 Stimmkabine (R05, R06)",
-   "direction": "summt. Bei falscher Melodie, höchstens zweimal, dann gilt es",
+   "direction": "summt. Bei falscher Melodie, höchstens zweimal, dann gilt jedes Summen",
    "hum": true
   },
   {
@@ -1332,6 +1427,14 @@
    "streamOnly": true
   },
   {
+   "id": "A2_KAB_R1",
+   "speaker": "JUNA",
+   "text": "Noch einmal, ganz einfach, weil vorhin alles so schnell ging. Erstens: Augen zu, wenn ich es sage. Zweitens: still, wenn die rote Lampe brennt. Drittens: Ich summe immer zuerst. Mehr musst du dir nicht merken.",
+   "section": "A2.5b Wiederholung in der Kabine (R05)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
    "id": "A2_REG_01",
    "speaker": "SCHILD",
    "text": "Stimmschloss. Bitte sprechen Sie deutlich.",
@@ -1388,6 +1491,75 @@
    "text": "Siehst du, wie voll deine Spule schon ist? Das meiste hast du ihm heute Morgen geschenkt. Mit mir.",
    "section": "A2.6 Regie (R06): erstes Stimmschloss",
    "direction": "summt. Wenn man die Spule ansieht",
+   "hum": true
+  },
+  {
+   "id": "A2_KUE_01",
+   "speaker": "JUNA",
+   "text": "Warte. Geh noch nicht nach vorn. In der Teeküche liegt etwas, das nicht dem Haus gehört. Die Vierhundertsechzehn hat es dort gelassen. Für dich.",
+   "section": "A2.6b Teeküche bei Nacht (R08)",
+   "direction": "summt. Im Sonnengang, nach der Regie",
+   "hum": true
+  },
+  {
+   "id": "A2_KUE_02",
+   "speaker": "JUNA",
+   "text": "Erschrick nicht. Am Tisch sitzt eine. Sie tut nichts, solange du hinsiehst. Das Gerät liegt vor ihr.",
+   "section": "A2.6b Teeküche bei Nacht (R08)",
+   "direction": "summt zwei Töne. Beim Betreten",
+   "hum": true
+  },
+  {
+   "id": "A2_KUE_03",
+   "speaker": "SCHILD",
+   "text": "0416 · privat",
+   "section": "A2.6b Teeküche bei Nacht (R08)",
+   "direction": "Aufkleber auf dem Diktiergerät"
+  },
+  {
+   "id": "A2_KUE_04",
+   "speaker": "JUNA",
+   "text": "Der Stuhl ist leer. Sie steht hinter dir. Dreh dich um. Langsam.",
+   "section": "A2.6b Teeküche bei Nacht (R08)",
+   "direction": "summt zwei Töne, flüstert. Wenn das Licht wiederkommt",
+   "hum": true
+  },
+  {
+   "id": "A2_KUE_05",
+   "speaker": "JUNA",
+   "text": "Das ist sie. Margit. Sie merkt, wenn du wegsiehst. Geh rückwärts zur Tür. Lass sie nicht aus den Augen. Und blinzle nicht.",
+   "section": "A2.6b Teeküche bei Nacht (R08)",
+   "direction": "summt zwei Töne",
+   "hum": true
+  },
+  {
+   "id": "A2_KUE_06",
+   "speaker": "UI",
+   "text": "Sieh sie an und geh rückwärts zur Tür. Nicht blinzeln.",
+   "section": "A2.6b Teeküche bei Nacht (R08)"
+  },
+  {
+   "id": "A2_KUE_07",
+   "speaker": "JUNA",
+   "text": "Sie kommt näher. Augen auf. Weiter zurück.",
+   "section": "A2.6b Teeküche bei Nacht (R08)",
+   "direction": "summt zwei Töne. Nach ihrem ersten Schritt",
+   "hum": true
+  },
+  {
+   "id": "A2_KUE_08",
+   "speaker": "JUNA",
+   "text": "Sie will dir nichts tun. Sie sucht nur, was ihr fehlt. Das tun sie alle. Das sind keine Puppen, hörst du? Das waren Gäste.",
+   "section": "A2.6b Teeküche bei Nacht (R08)",
+   "direction": "summt. Draußen im Gang, Tür zu",
+   "hum": true
+  },
+  {
+   "id": "A2_KUE_09",
+   "speaker": "JUNA",
+   "text": "Sie war gestern da, wo du jetzt bist. Sie hat mehr von diesen Geräten versteckt, im ganzen Haus. Such sie. Sie sagt dir Dinge, die ich nicht sagen darf.",
+   "section": "A2.6b Teeküche bei Nacht (R08)",
+   "direction": "summt",
    "hum": true
   },
   {
@@ -1480,6 +1652,149 @@
    "text": "Akt 3: Abgleich",
    "section": "A2.7 Wartezimmer und Empfang (R03, R02): das Telefon",
    "direction": "Aktkarte"
+  },
+  {
+   "id": "A2_ZWI_01",
+   "speaker": "HAUS",
+   "text": "Zwischenabgleich. Probe A ist der Gast. Probe B ist das Andenken.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)",
+   "direction": "Türautomat, freundlich"
+  },
+  {
+   "id": "A2_ZWI_02",
+   "speaker": "HAUS",
+   "text": "Probe A: Bitte lächeln.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)",
+   "direction": "wartet acht Sekunden"
+  },
+  {
+   "id": "A2_ZWI_03",
+   "speaker": "HAUS",
+   "text": "Probe B: Bitte lächeln. … Übereinstimmung.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)",
+   "direction": "Blitz. Auf dem Schild über der Tür erscheint das Lächelfoto"
+  },
+  {
+   "id": "A2_ZWI_04",
+   "speaker": "HAUS",
+   "text": "Probe A: Bitte sagen Sie Ihren Namen.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)",
+   "direction": "wartet acht Sekunden"
+  },
+  {
+   "id": "A2_ZWI_05",
+   "speaker": "HAUS",
+   "text": "Probe B.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)",
+   "direction": "danach Clip `NAME`"
+  },
+  {
+   "id": "A2_ZWI_06",
+   "speaker": "HAUS",
+   "text": "Übereinstimmung.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)"
+  },
+  {
+   "id": "A2_ZWI_07",
+   "speaker": "HAUS",
+   "text": "Andenken null-vier-eins-sieben ist zu {prozent} Prozent vollständig. Der Abgleich ist nicht abgeschlossen. Die Tür bleibt geschlossen.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)"
+  },
+  {
+   "id": "A2_ZWI_08",
+   "speaker": "JUNA",
+   "text": "Hast du es gemerkt? Du hast ihm gerade wieder etwas gegeben. Die Tür fragt so höflich. Sie will nur wissen, ob es schon alles kann, was du kannst. Bei hundert macht sie auf. Für es, nicht für dich.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)",
+   "direction": "summt. Wenn der Spieler mitgemacht hat",
+   "hum": true
+  },
+  {
+   "id": "A2_ZWI_09",
+   "speaker": "JUNA",
+   "text": "Du hast nicht mitgemacht. Gut. Genau so. Was du nicht gibst, kann es nicht. Bei hundert macht die Tür auf. Für es, nicht für dich.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)",
+   "direction": "summt. Wenn der Spieler beides verweigert hat",
+   "hum": true
+  },
+  {
+   "id": "A2_ZWI_10",
+   "speaker": "HAUS",
+   "text": "Probe A fehlt. Es wird die vorhandene Aufnahme verwendet.",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)",
+   "direction": "wenn der Spieler eine Probe verweigert"
+  },
+  {
+   "id": "A2_ZWI_11",
+   "speaker": "SCHILD",
+   "text": "ZWISCHENABGLEICH · 0417: {prozent} %",
+   "section": "A2.7b Zwischenabgleich an der Tür (R02)",
+   "direction": "Leuchtschild über der Tür"
+  },
+  {
+   "id": "A3_TV_01",
+   "speaker": "FILM",
+   "text": "Guten Tag! Sie fragen sich: Was ist ein Andenken?",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "leiert, zu langsam, Bild rollt"
+  },
+  {
+   "id": "A3_TV_02",
+   "speaker": "DU_CLIP",
+   "text": "Guten Morgen, ich bin's.",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "Clip `S1`, aus dem Fernseher",
+   "clip": "S1"
+  },
+  {
+   "id": "A3_TV_03",
+   "speaker": "FILM",
+   "text": "Es spricht wie Sie.",
+   "section": "A3.0 Sendeschluss (R03)"
+  },
+  {
+   "id": "A3_TV_04",
+   "speaker": "DU_CLIP",
+   "text": "Ich bin es wirklich.",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "Clip `S7`",
+   "clip": "S7"
+  },
+  {
+   "id": "A3_TV_05",
+   "speaker": "FILM",
+   "text": "Es lächelt wie Sie.",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "Der Fernseher zeigt das Lächelfoto vom Empfang"
+  },
+  {
+   "id": "A3_TV_06",
+   "speaker": "FILM",
+   "text": "Und wenn Ihre Familie Sie vermisst: Es ist schon unterwegs.",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "das Band wird schneller, dann reißt es"
+  },
+  {
+   "id": "A3_TV_07",
+   "speaker": "SCHILD",
+   "text": "ANDENKEN 0417: {prozent} % · SENDESCHLUSS",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "Texttafel, Testbild-Ton"
+  },
+  {
+   "id": "A3_TV_08",
+   "speaker": "JUNA",
+   "text": "Das ist kein Film mehr. Das ist der Plan. Es will mit deiner Stimme und deinem Gesicht nach Hause gehen. Zu deinen Leuten. Und du bleibst hier, bei uns.",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_TV_09",
+   "speaker": "JUNA",
+   "text": "Auf dem Sofa saß eben noch keiner. Sieh nicht hin. Geh in den Gang.",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "summt zwei Töne. Fernseher aus, im Dunkeln sitzt ein Rohling neben dem Spieler",
+   "hum": true
   },
   {
    "id": "A3_LOC_01",
@@ -1709,6 +2024,114 @@
    "direction": "Türschild, Speicherpunkt"
   },
   {
+   "id": "A3_BLG_01",
+   "speaker": "JUNA",
+   "text": "Im Gang stehen sie jetzt. Auf beiden Seiten. Mit offenen Augen kommst du da nicht durch: Es sieht sie durch dich, und dann greifen sie zu.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_BLG_02",
+   "speaker": "JUNA",
+   "text": "Also machen wir es anders. Augen zu, und geh. Ich summe am anderen Ende. Geh immer auf mein Summen zu.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_BLG_03",
+   "speaker": "UI",
+   "text": "Augen zu und gehen. Folge dem Summen.",
+   "section": "A3.3b Blindgang (R04)"
+  },
+  {
+   "id": "A3_BLG_04",
+   "speaker": "JUNA",
+   "text": "Gut so. Geradeaus. Du streifst sie nur. Sie merken es nicht.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt zwei Töne. Nach dem ersten Drittel",
+   "hum": true
+  },
+  {
+   "id": "A3_BLG_05",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Hier bin ich. Du bist an mir vorbeigelaufen. Dreh dich um.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt, letzter Ton zu tief. Von hinten, nachdem Junas Band stehen geblieben ist"
+  },
+  {
+   "id": "A3_BLG_06",
+   "speaker": "JUNA",
+   "text": "Nicht umdrehen! Das war ich nicht. Weiter nach vorn.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt zwei Töne",
+   "hum": true
+  },
+  {
+   "id": "A3_BLG_07",
+   "speaker": "DU_CLIP",
+   "text": "Schlaf gut.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "Clip `FLUESTERN`. Ganz nah, kurz vor dem Ziel",
+   "clip": "FLUESTERN"
+  },
+  {
+   "id": "A3_BLG_08",
+   "speaker": "NACHHALL",
+   "text": "Da / bist / du / ja.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "wenn der Spieler im Gang die Augen öffnet. Die Rohlinge haben die Arme gehoben"
+  },
+  {
+   "id": "A3_BLG_09",
+   "speaker": "JUNA",
+   "text": "Jetzt. Du bist durch. Mach auf.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt das ganze Lied",
+   "hum": true
+  },
+  {
+   "id": "A3_BLG_10",
+   "speaker": "JUNA",
+   "text": "Du bist blind durch einen ganzen Gang voll von ihnen gegangen. Das hat sich vor dir keiner getraut.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_BLG_L",
+   "speaker": "JUNA",
+   "text": "Weiter links.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt zwei Töne. Richtungshilfe, wenn der Spieler nicht vorankommt",
+   "hum": true
+  },
+  {
+   "id": "A3_BLG_R",
+   "speaker": "JUNA",
+   "text": "Weiter rechts.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt zwei Töne. Richtungshilfe",
+   "hum": true
+  },
+  {
+   "id": "A3_BLG_U",
+   "speaker": "JUNA",
+   "text": "Du läufst von mir weg. Dreh dich um.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt zwei Töne. Richtungshilfe",
+   "hum": true
+  },
+  {
+   "id": "A3_BLG_V",
+   "speaker": "JUNA",
+   "text": "Geradeaus. Auf mich zu.",
+   "section": "A3.3b Blindgang (R04)",
+   "direction": "summt zwei Töne. Richtungshilfe",
+   "hum": true
+  },
+  {
    "id": "A3_ENT_01",
    "speaker": "JUNA",
    "text": "Es kommt. Augen zu. Und denk dran, wer zuerst summt.",
@@ -1768,6 +2191,98 @@
    "text": "Du kannst die Augen jetzt aufmachen.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
    "direction": "bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt"
+  },
+  {
+   "id": "A3_STR_01",
+   "speaker": "JUNA",
+   "text": "Gut gemacht. Jetzt den Gang hinunter bis zur",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "summt. Bricht mitten im Satz ab. Alle Geräte aus, das Taschenlicht flackert und erlischt",
+   "hum": true
+  },
+  {
+   "id": "A3_STR_02",
+   "speaker": "HAUS",
+   "text": "Störung der Stromversorgung. Bitte bewahren Sie Ruhe. Fräulein Juna meldet sich in Kürze.",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "Notstrom, leiert, wird langsamer und bleibt stehen"
+  },
+  {
+   "id": "A3_STR_03",
+   "speaker": "ANDENKEN",
+   "text": "Sie meldet sich nicht. Ohne Strom ist sie nur ein Band, das nicht läuft.",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "ganz nah, ohne Lautsprecher, nach sechs Sekunden völliger Stille"
+  },
+  {
+   "id": "A3_STR_04",
+   "speaker": "ANDENKEN",
+   "text": "Ich brauche keinen Strom. Ich stehe ja neben dir.",
+   "section": "A3.4b Stromausfall (R04, R11)"
+  },
+  {
+   "id": "A3_STR_05",
+   "speaker": "ANDENKEN",
+   "text": "Die Sicherungen sind im Lager, an der hinteren Wand. Vier Schalter. Mach Licht. Ich mag das Dunkle auch nicht.",
+   "section": "A3.4b Stromausfall (R04, R11)"
+  },
+  {
+   "id": "A3_STR_06",
+   "speaker": "UI",
+   "text": "Juna ist stumm. Schalte im Lager die Sicherungen ein.",
+   "section": "A3.4b Stromausfall (R04, R11)"
+  },
+  {
+   "id": "A3_STR_07",
+   "speaker": "ANDENKEN",
+   "text": "Sie stehen hier überall. Aber das weißt du ja. Nicht blinzeln, hat sie gesagt. Hat sie mir auch gesagt.",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "im Lager"
+  },
+  {
+   "id": "A3_STR_S1",
+   "speaker": "HAUS",
+   "text": "Sicherung Gang: ein.",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "Schalter 1"
+  },
+  {
+   "id": "A3_STR_S2",
+   "speaker": "HAUS",
+   "text": "Sicherung Studio: ein.",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "Schalter 2. Im Lager geht das Licht an: Alle Rohlinge schauen zum Sicherungskasten"
+  },
+  {
+   "id": "A3_STR_S3",
+   "speaker": "JUNA",
+   "text": "Da bin ich. Da bin ich wieder. Wer hat dir gesagt, wo die Sicherungen sind? Sag es nicht. Ich weiß es.",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "summt, das Band läuft hörbar an. Schalter 3 „Kabine“",
+   "hum": true
+  },
+  {
+   "id": "A3_STR_S4",
+   "speaker": "HAUS",
+   "text": "Sicherung Archiv: ein. Die Aufnahme wird fortgesetzt.",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "Schalter 4"
+  },
+  {
+   "id": "A3_STR_08",
+   "speaker": "JUNA",
+   "text": "Es hat dir geholfen, weil es dich noch braucht. Solange es nicht fertig ist, darf dir nichts passieren. Vergiss das nie: Es ist freundlich, bis es dich nicht mehr braucht.",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "summt. Wenn alle vier Schalter an sind",
+   "hum": true
+  },
+  {
+   "id": "A3_STR_09",
+   "speaker": "JUNA",
+   "text": "Jetzt sind sie wach. Zurück in den Gang. Augen auf.",
+   "section": "A3.4b Stromausfall (R04, R11)",
+   "direction": "summt zwei Töne. Das Licht im Lager geht wieder aus",
+   "hum": true
   },
   {
    "id": "A3_SIE_01",
@@ -2089,6 +2604,58 @@
    "direction": "Zettel auf dem zweiten Sessel"
   },
   {
+   "id": "A4_REG_01",
+   "speaker": "JUNA",
+   "text": "Mein Zimmer ist hinter den Regalen. Dazwischen stehen sie, in jedem Gang. Mit offenen Augen kommst du nicht durch.",
+   "section": "A4.2b Die Regale (R16)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_REG_02",
+   "speaker": "JUNA",
+   "text": "Du kennst das schon. Augen zu, und auf mein Summen zu. Nur summt es jetzt mit. Meins bleibt am Ende oben. Seins fällt.",
+   "section": "A4.2b Die Regale (R16)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_REG_03",
+   "speaker": "UI",
+   "text": "Augen zu. Geh auf das richtige Summen zu.",
+   "section": "A4.2b Die Regale (R16)"
+  },
+  {
+   "id": "A4_REG_04",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Hier. Hier bin ich.",
+   "section": "A4.2b Die Regale (R16)",
+   "direction": "summt, letzter Ton zu tief. Aus der falschen Richtung"
+  },
+  {
+   "id": "A4_REG_05",
+   "speaker": "JUNA",
+   "text": "Hier.",
+   "section": "A4.2b Die Regale (R16)",
+   "direction": "summt das ganze Lied. Aus der richtigen Richtung",
+   "hum": true
+  },
+  {
+   "id": "A4_REG_06",
+   "speaker": "NACHHALL",
+   "text": "Fast / rich-tig. / Dan-ke.",
+   "section": "A4.2b Die Regale (R16)",
+   "direction": "wenn der Spieler beim falschen Summen ankommt. Ein Rohling steht direkt vor ihm"
+  },
+  {
+   "id": "A4_REG_07",
+   "speaker": "JUNA",
+   "text": "Jetzt. Komm rein.",
+   "section": "A4.2b Die Regale (R16)",
+   "direction": "summt das ganze Lied. Am Durchgang zur Kulisse",
+   "hum": true
+  },
+  {
    "id": "A4_JUN_01",
    "speaker": "JUNA",
    "text": "Das hat er nachgebaut. Aus Fotos. Die Poster hängen richtig, nur das Fenster geht nirgends hin.",
@@ -2194,7 +2761,7 @@
   {
    "id": "A4_JUN_C8",
    "speaker": "JUNA",
-   "text": "Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht fünf Töne. Das ganze Lied, das es nie auf Band gab.",
+   "text": "Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht drei Töne. Das ganze Lied, das es nie auf Band gab.",
    "section": "A4.3 Junas Zimmer (R17)",
    "direction": "summt",
    "hum": true
@@ -2610,7 +3177,7 @@
    "speaker": "UI",
    "text": "Bis gleich.",
    "section": "Ende C „Auf Wiedersehen\"",
-   "direction": "nur wenn der Spieler im Abspann den fehlenden fünften Ton selbst summt"
+   "direction": "nur wenn der Spieler im Abspann den fehlenden dritten Ton selbst summt"
   },
   {
    "id": "ED_01",
@@ -2655,6 +3222,13 @@
    "direction": "Etikett am zweiten Sessel. Die Zahl steht"
   },
   {
+   "id": "EA_07",
+   "speaker": "UI",
+   "text": "Du bist das Original. Deine Kopie blieb bei {prozent} % stehen und im Haus.",
+   "section": "Ende A, Zusatz Fassung 2",
+   "direction": "nach `EA_05`"
+  },
+  {
    "id": "BAND_1",
    "speaker": "MORGENROTH",
    "text": "Diktat, vierzehnter März einundachtzig. Für die Zeitschrift. Man fragt mich, ob ein Andenken ein Mensch sei. Ich sage: Fragen Sie die Familie. Die Mutter von Nummer zwölf hat gestern eine Stunde mit ihrem Sohn gesprochen. Sie ist lächelnd gegangen. Es antwortet. Es erinnert sich. Es fehlt ihm, was wir nicht aufgenommen haben, aber wem fehlt nicht etwas. Absatz. Meine Tochter empfängt jetzt die Gäste. Sie macht das gern. Sie hat das immer gern gemacht.",
@@ -2688,6 +3262,933 @@
    "text": "Kein Diktat. Juna. Falls du das hörst, und du hörst ja alles. Ich habe dich an dem Morgen angerufen, weil mir sieben Sätze gefehlt haben. Sieben. Ich hatte viertausend Stunden und wollte sieben Sätze mehr. Du bist losgefahren, weil ich nicht aufhören konnte zu sammeln. Absatz. Ich habe nie aufgenommen, wie du dich verabschiedest. Du hast es nie getan. Wir haben immer Bis gleich gesagt. Ich habe gedacht, wenn es das Wort nicht gibt, gibt es die Sache nicht. Neue Zeile. Wenn dir jemand das Wort gibt, nimm es. Ich kann es nicht sein. Wenn ich spreche, ist es fertig mit mir. Aber ich würde es gern hören. Einmal. Ende.",
    "section": "Diktatbänder (Dr. Morgenroth)",
    "direction": "Fundort: Junas Zimmer (R17), im Plattenspieler. Das Geständnis"
+  },
+  {
+   "id": "M416_1A",
+   "speaker": "VORGAENGER",
+   "text": "Margit Sander, Nummer vierhundertsechzehn. Ich spreche das auf mein eigenes Gerät. Das Haus muss ja nicht alles haben. Für den Nächsten, falls es einen gibt: Der Tag fängt nett an. Glauben Sie dem Tag nicht.",
+   "section": "Margits Sprachnotizen (Spenderin 0416)",
+   "direction": "Teeküche. Danach leiert das Band und bleibt stehen, das Licht fällt aus"
+  },
+  {
+   "id": "M416_1B",
+   "speaker": "VORGAENGER",
+   "text": "Wenn das Mädchen sagt Augen zu, dann lassen Sie sie zu. Ich habe geblinzelt. Seitdem steht da eine Zahl.",
+   "section": "Margits Sprachnotizen (Spenderin 0416)",
+   "direction": "läuft von allein weiter, als das Licht wiederkommt"
+  },
+  {
+   "id": "M416_2",
+   "speaker": "VORGAENGER",
+   "text": "Sander, zweite Notiz. Ich habe es verstanden, glaube ich. Hier wird nichts gestohlen. Man gibt es her. Jedes Mal, wenn ich hinschaue, wo ich nicht soll, und jedes Mal, wenn ich rede, wo ich nicht soll, wird die Zahl größer. Die Zahl bin nicht ich. Die Zahl ist die andere. Bei hundert ist sie fertig.",
+   "section": "Margits Sprachnotizen (Spenderin 0416)",
+   "direction": "Empfang, auf dem Tresen"
+  },
+  {
+   "id": "M416_3",
+   "speaker": "VORGAENGER",
+   "text": "Dritte Notiz. Es hat jetzt meine Stimme. Es ruft mich aus Zimmern, in denen ich nicht bin. Regel für den Nächsten: Das Mädchen summt, bevor es spricht. Drei Töne. Was nicht summt, ist nicht das Mädchen. Ich bin einmal darauf hereingefallen. Einmal reicht für fünfzehn Prozent.",
+   "section": "Margits Sprachnotizen (Spenderin 0416)",
+   "direction": "Lichtstudio, am Boden bei den Lampen"
+  },
+  {
+   "id": "M416_4",
+   "speaker": "VORGAENGER",
+   "text": "Vierte. Achtundsechzig Prozent. Ich habe sie heute gesehen. Sie hat mein Gesicht und meinen Mantel. Sie hat mich gefragt, warum ich vor ihr weglaufe. Das Schlimme ist: Sie ist freundlich. Sie hat Angst vor mir. Sie glaubt, sie ist die Echte.",
+   "section": "Margits Sprachnotizen (Spenderin 0416)",
+   "direction": "Schneideraum, auf dem Tisch"
+  },
+  {
+   "id": "M416_5",
+   "speaker": "VORGAENGER",
+   "text": "Fünfte. Unten ist ein Archiv, und im Archiv sitzt der Alte. Der hat begriffen, wie man gewinnt: nichts mehr geben. Augen zu, Mund zu, für immer. Das ist mir zu teuer. Ich gehe zur Tür. Die Tür lässt die raus, die mehr ich ist. Ich war mein Leben lang ich. Das werde ich ja wohl noch können.",
+   "section": "Margits Sprachnotizen (Spenderin 0416)",
+   "direction": "Treppenhaus, unterste Stufe"
+  },
+  {
+   "id": "M416_6",
+   "speaker": "VORGAENGER",
+   "text": "Sechste Notiz. Ich bin draußen. Die Sonne scheint, die Vögel, alles. Ich habe es geschafft. … Ich halte nur gerade kein Gerät in der Hand. Ich weiß nicht, wer das hier aufnimmt.",
+   "section": "Margits Sprachnotizen (Spenderin 0416)",
+   "direction": "Archiv, neben einem Paar Schuhe. Etikett: „0416, vollständig.“ Die Stimme ist dieselbe, aber ohne Knopfgeräusch"
+  },
+  {
+   "id": "M416_6J",
+   "speaker": "JUNA",
+   "text": "Das ist nicht ihr Gerät. Das ist eins von unseren Bändern. Sie hat an der Tür gelächelt, ihren Namen gesagt, gesummt. Lauter Dinge, die es schon von ihr hatte.",
+   "section": "Margits Sprachnotizen (Spenderin 0416)",
+   "direction": "summt. Nach Notiz 6. Hinweis auf die Lösung an der Tür",
+   "hum": true
+  },
+  {
+   "id": "FUND_01_T",
+   "speaker": "UI",
+   "text": "Einladung",
+   "section": "Fundstücke",
+   "direction": "Empfangstresen"
+  },
+  {
+   "id": "FUND_01_D",
+   "speaker": "SCHILD",
+   "text": "STUDIO MORGENROT lädt Sie ein. Jemand, der Sie vermisst, hat Sie empfohlen. Aufnahmetag: heute. Bringen Sie nichts mit außer sich selbst.",
+   "section": "Fundstücke",
+   "direction": "Karte mit Sonnenlogo"
+  },
+  {
+   "id": "FUND_01_J1",
+   "speaker": "JUNA",
+   "text": "Deine Einladung! Wer dich empfohlen hat? Das steht in der Kartei, ganz unten im Haus. Da kommt man als Gast eigentlich nicht hin.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_01_J2",
+   "speaker": "JUNA",
+   "text": "Niemand hat dich empfohlen. Die Einladungen schreibt das Haus selbst. Es sucht sich aus, wer ihm noch fehlt.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_01_N",
+   "speaker": "UI",
+   "text": "Einladung: „Jemand, der Sie vermisst, hat Sie empfohlen.“ Wer das war, steht in der Kartei im Archiv.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_02_T",
+   "speaker": "UI",
+   "text": "Zeitschrift „Hör zu, bleib da“",
+   "section": "Fundstücke",
+   "direction": "Wartezimmer, Couchtisch"
+  },
+  {
+   "id": "FUND_02_D",
+   "speaker": "SCHILD",
+   "text": "Hör zu, bleib da. Ausgabe November. Titelgeschichte: Nie wieder Abschied. Dr. Albrecht Morgenroth baut aus Tonbändern Menschen nach. „Ein Mensch ist, was er sagt und wie er dabei schaut. Beides kann man aufheben.“",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_02_J1",
+   "speaker": "JUNA",
+   "text": "Der auf dem Titel ist mein Vater. Dr. Morgenroth. Ihm gehört das Studio. Auf Fotos lächelt er nie. Er sagt, dafür hat er ja mich.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_02_N",
+   "speaker": "UI",
+   "text": "Dr. Albrecht Morgenroth hat das Studio gegründet. Juna ist seine Tochter.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_03_T",
+   "speaker": "UI",
+   "text": "Foto: Kinderfunk 1972",
+   "section": "Fundstücke",
+   "direction": "Wartezimmer, Wand"
+  },
+  {
+   "id": "FUND_03_D",
+   "speaker": "SCHILD",
+   "text": "Kinderfunk, 1972. Juna Morgenroth, zwölf Jahre, am Mikrofon. Sendung: Guten Morgen mit Juna.",
+   "section": "Fundstücke",
+   "direction": "Bildunterschrift"
+  },
+  {
+   "id": "FUND_03_J1",
+   "speaker": "JUNA",
+   "text": "Da war ich zwölf. Ich musste auf einer Kiste stehen, um ans Mikrofon zu kommen. Die drei Töne habe ich mir selbst ausgedacht.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_03_J2",
+   "speaker": "JUNA",
+   "text": "Zwölf. Das Mädchen auf dem Foto gibt es nicht mehr. Mich gibt es nur, weil er nie aufgehört hat, sie aufzunehmen.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_03_N",
+   "speaker": "UI",
+   "text": "Juna war als Kind im Radio. Ihr Erkennungszeichen: drei gesummte Töne, das Morgenlied.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_05_T",
+   "speaker": "UI",
+   "text": "Zeitungsausschnitt, November 1979",
+   "section": "Fundstücke",
+   "direction": "Hinterhaus, Wand"
+  },
+  {
+   "id": "FUND_05_D",
+   "speaker": "SCHILD",
+   "text": "17. November 1979. Junge Rundfunksprecherin verunglückt. Juna M. (19), bekannt aus dem Kinderfunk, starb gestern auf der Fahrt zum Studio ihres Vaters.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_05_J2",
+   "speaker": "JUNA",
+   "text": "Ja. Das bin ich. Neunzehn Jahre alt, an einem Freitag. Die Stimme, die du hörst, hat mein Vater danach gebaut. Aus Tonbändern.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_05_N",
+   "speaker": "UI",
+   "text": "Juna ist 1979 gestorben. Die Stimme, die mich führt, ist ihr Andenken: eine Kopie aus alten Tonbändern.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_06_T",
+   "speaker": "UI",
+   "text": "Hausordnung für das Personal",
+   "section": "Fundstücke",
+   "direction": "Hinterhaus, Wand"
+  },
+  {
+   "id": "FUND_06_D",
+   "speaker": "SCHILD",
+   "text": "Hausordnung für das Personal, 1986. 1. Brennt AUFNAHME: nicht sprechen. 2. Im Lager: die Rohlinge nicht aus den Augen lassen. 3. Sagt Fräulein Juna „Augen zu“: Augen zu. 4. Bei Stromausfall: Sicherungen im Lager, hintere Wand.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_06_J2",
+   "speaker": "JUNA",
+   "text": "Das Personal hat es also gewusst. Alle Regeln. Sie haben sie nur nie einem Gast gesagt.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_06_N",
+   "speaker": "UI",
+   "text": "Hausordnung: Bei AUFNAHME nicht sprechen. Rohlinge im Blick behalten. Augen zu, wenn Juna es sagt. Die Sicherungen sind im Lager, hintere Wand.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_07_T",
+   "speaker": "UI",
+   "text": "Akte 0416",
+   "section": "Fundstücke",
+   "direction": "Regie, Klemmbrett an der Wand"
+  },
+  {
+   "id": "FUND_07_D",
+   "speaker": "SCHILD",
+   "text": "Spenderin 0416. Sander, Margit. Vollständigkeit: 100 %. Abgleich: abgeschlossen. Andenken entlassen: ja. Bemerkung: Das Original verbleibt im Lager.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_07_J2",
+   "speaker": "JUNA",
+   "text": "Entlassen heißt: Ihr Andenken ist nach Hause gegangen. Nicht sie. Sie steht im Lager, gleich bei der Tür. Du bist an ihr vorbeigelaufen.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_07_N",
+   "speaker": "UI",
+   "text": "Nummer 0416 hieß Margit Sander. Bei 100 % ist ihre Kopie nach Hause gegangen. Sie selbst steht als Rohling im Lager.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_09_T",
+   "speaker": "UI",
+   "text": "Schnittplan 0417",
+   "section": "Fundstücke",
+   "direction": "Schneideraum, Wand"
+  },
+  {
+   "id": "FUND_09_D",
+   "speaker": "SCHILD",
+   "text": "Schnittplan 0417. Vorhanden: Name, sieben Sätze, Flüstern, Rufen, Lächeln, Schlafbild. Fehlt: Angst. Fehlt: Blick. Fehlt: Abschied. Beschaffung: heute Nacht.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_09_J2",
+   "speaker": "JUNA",
+   "text": "Deshalb erschreckt es dich. Nicht aus Bosheit. Ihm fehlt deine Angst für die Kopie, und es kennt nur einen Weg, sie zu bekommen.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_09_N",
+   "speaker": "UI",
+   "text": "Es erschreckt mich mit Absicht. Jeder Schrei und jeder Blick macht meine Kopie echter.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_10_T",
+   "speaker": "UI",
+   "text": "Junas Tagebuch",
+   "section": "Fundstücke",
+   "direction": "Junas Zimmer, Tisch"
+  },
+  {
+   "id": "FUND_10_D",
+   "speaker": "SCHILD",
+   "text": "16. November 1979. Papa will noch sieben Sätze von mir. Morgen fahre ich hin. Danach sage ich ihm, dass ich ausziehe. Ich habe es geübt: Auf Wiedersehen, Papa. Es klingt komisch. Bei uns sagt das keiner.",
+   "section": "Fundstücke",
+   "direction": "Schulheft, Mädchenschrift"
+  },
+  {
+   "id": "FUND_10_J2",
+   "speaker": "JUNA",
+   "text": "Ich habe es geübt. Im Bad, vor dem Spiegel. Da hat ausnahmsweise kein Band mitgehört. Deshalb habe ich das Wort bis heute nicht.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_10_N",
+   "speaker": "UI",
+   "text": "Juna wollte sich verabschieden und kam nie an. „Auf Wiedersehen“ gibt es von ihr auf keinem Band. Das Wort fehlt ihr.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_13_T",
+   "speaker": "UI",
+   "text": "Kontaktbogen: Schlafbilder",
+   "section": "Fundstücke",
+   "direction": "Lichtstudio, Wand"
+  },
+  {
+   "id": "FUND_13_D",
+   "speaker": "SCHILD",
+   "text": "Kontaktbogen. Schlafbilder 0409 bis 0417. Alle Augen geschlossen. Auf jedem Bild steht jemand hinter dem Hocker.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_13_J2",
+   "speaker": "JUNA",
+   "text": "Beim Schlafbild steht es immer hinter einem. Bei dir auch, heute Morgen. Du hast die Schritte gehört. Ich habe weitergezählt, damit du nicht hinsiehst.",
+   "section": "Fundstücke",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_13_N",
+   "speaker": "UI",
+   "text": "Schon beim Schlafbild am Morgen stand es hinter mir. Juna hat weitergezählt, damit ich nicht hinsehe.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_M1_T",
+   "speaker": "UI",
+   "text": "Margits Notiz 1",
+   "section": "Fundstücke",
+   "direction": "Teeküche"
+  },
+  {
+   "id": "FUND_M1_N",
+   "speaker": "UI",
+   "text": "Margit Sander (0416) war gestern hier. Sie hat Sprachnotizen für mich versteckt. Ihr Rat: Augen zulassen, wenn Juna es sagt.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_M2_T",
+   "speaker": "UI",
+   "text": "Margits Notiz 2",
+   "section": "Fundstücke",
+   "direction": "Empfang"
+  },
+  {
+   "id": "FUND_M2_N",
+   "speaker": "UI",
+   "text": "Margit: Hier wird nichts gestohlen, man gibt es her. Die Zahl ist die Kopie. Bei 100 ist sie fertig.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_M3_T",
+   "speaker": "UI",
+   "text": "Margits Notiz 3",
+   "section": "Fundstücke",
+   "direction": "Lichtstudio"
+  },
+  {
+   "id": "FUND_M3_N",
+   "speaker": "UI",
+   "text": "Margit: Wer nicht erst summt, ist nicht Juna. Darauf hereinfallen kostet 15 %.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_M4_T",
+   "speaker": "UI",
+   "text": "Margits Notiz 4",
+   "section": "Fundstücke",
+   "direction": "Schneideraum"
+  },
+  {
+   "id": "FUND_M4_N",
+   "speaker": "UI",
+   "text": "Margit: Die Kopie ist freundlich und hat selbst Angst. Sie hält sich für die Echte.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_M5_T",
+   "speaker": "UI",
+   "text": "Margits Notiz 5",
+   "section": "Fundstücke",
+   "direction": "Treppenhaus"
+  },
+  {
+   "id": "FUND_M5_N",
+   "speaker": "UI",
+   "text": "Margit: Der Alte im Archiv gibt nichts mehr her. Sie selbst wollte durch die Tür. Die Tür lässt raus, wer „mehr ich“ ist.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_M6_T",
+   "speaker": "UI",
+   "text": "Margits Notiz 6",
+   "section": "Fundstücke",
+   "direction": "Archiv"
+  },
+  {
+   "id": "FUND_M6_N",
+   "speaker": "UI",
+   "text": "Margit hat an der Tür nur gezeigt, was das Haus schon von ihr hatte. Ich brauche dort etwas Neues.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_B1_T",
+   "speaker": "UI",
+   "text": "Diktatband 1 (1981)",
+   "section": "Fundstücke",
+   "direction": "Teeküche"
+  },
+  {
+   "id": "FUND_B1_N",
+   "speaker": "UI",
+   "text": "Band 1, 1981: Die Andenken antworten den Familien. Morgenroth ist stolz. Seine Tochter empfängt die Gäste.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_B2_T",
+   "speaker": "UI",
+   "text": "Diktatband 2 (1983)",
+   "section": "Fundstücke",
+   "direction": "Stimmkabine 1"
+  },
+  {
+   "id": "FUND_B2_N",
+   "speaker": "UI",
+   "text": "Band 2, 1983: Die Andenken lernen dazu, ohne dass jemand aufnimmt. Was ihnen fehlt, holen sie sich von den Lebenden.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_B3_T",
+   "speaker": "UI",
+   "text": "Diktatband 3 (1986)",
+   "section": "Fundstücke",
+   "direction": "Schneideraum"
+  },
+  {
+   "id": "FUND_B3_N",
+   "speaker": "UI",
+   "text": "Band 3, 1986: Aus allen Andenken ist ein einziges Wesen geworden, der Nachhall. Es sieht und hört nur durch uns.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_B4_T",
+   "speaker": "UI",
+   "text": "Diktatband 4 (1987)",
+   "section": "Fundstücke",
+   "direction": "Archiv"
+  },
+  {
+   "id": "FUND_B4_N",
+   "speaker": "UI",
+   "text": "Band 4, 1987: Morgenroth schließt das Haus und setzt sich ins Archiv. Er gibt nichts mehr, damit es hungrig bleibt.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "FUND_B5_T",
+   "speaker": "UI",
+   "text": "Diktatband 5",
+   "section": "Fundstücke",
+   "direction": "Junas Zimmer, Plattenspieler"
+  },
+  {
+   "id": "FUND_B5_N",
+   "speaker": "UI",
+   "text": "Band 5: Morgenroth rief Juna an jenem Morgen wegen sieben Sätzen ins Studio. Einen Abschied von ihr hat er nie aufgenommen.",
+   "section": "Fundstücke"
+  },
+  {
+   "id": "MAPPE_01",
+   "speaker": "UI",
+   "text": "Mappe 0417",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Überschrift"
+  },
+  {
+   "id": "MAPPE_02",
+   "speaker": "UI",
+   "text": "Was ich weiß",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Reiter 1"
+  },
+  {
+   "id": "MAPPE_03",
+   "speaker": "UI",
+   "text": "Fundstücke",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Reiter 2"
+  },
+  {
+   "id": "MAPPE_04",
+   "speaker": "UI",
+   "text": "Noch nichts notiert.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "leere Seite"
+  },
+  {
+   "id": "MAPPE_05",
+   "speaker": "UI",
+   "text": "Notiert: {text}",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Einblendung bei neuer Notiz"
+  },
+  {
+   "id": "MAPPE_06",
+   "speaker": "UI",
+   "text": "Fundstück {n} von {max}: {titel}",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Einblendung bei neuem Fundstück"
+  },
+  {
+   "id": "MAPPE_07",
+   "speaker": "UI",
+   "text": "M: Mappe öffnen",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Hinweis nach der ersten Notiz"
+  },
+  {
+   "id": "MAPPE_08",
+   "speaker": "UI",
+   "text": "A / D: blättern · W / S: rollen · M: schließen",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Fußzeile der Mappe"
+  },
+  {
+   "id": "MAPPE_09",
+   "speaker": "UI",
+   "text": "E: weiter",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Fußzeile eines Fundstücks"
+  },
+  {
+   "id": "MAPPE_10",
+   "speaker": "UI",
+   "text": "Ansehen",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Bedienhinweis an Blättern und Fotos"
+  },
+  {
+   "id": "MAPPE_11",
+   "speaker": "UI",
+   "text": "Anhören",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Bedienhinweis an Diktiergeräten"
+  },
+  {
+   "id": "MAPPE_12",
+   "speaker": "UI",
+   "text": "{n} von {max} gefunden",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Zähler auf dem Reiter Fundstücke"
+  },
+  {
+   "id": "NOTIZ_FILM",
+   "speaker": "UI",
+   "text": "Studio Morgenrot baut aus meiner Stimme und meinem Gesicht eine Kopie von mir: mein Andenken.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A1_FILM_08`"
+  },
+  {
+   "id": "NOTIZ_KIPP",
+   "speaker": "UI",
+   "text": "Mein Andenken hat allein weitergelächelt. Dann ist es aus dem Spiegel gekommen.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_BLI_02`"
+  },
+  {
+   "id": "NOTIZ_AUGEN",
+   "speaker": "UI",
+   "text": "Es sieht nur, was ich sehe. Augen zu: Es ist blind. Erst wieder öffnen, wenn Juna summt und „Jetzt“ sagt.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_BLI_03`"
+  },
+  {
+   "id": "NOTIZ_NACHHALL",
+   "speaker": "UI",
+   "text": "Im Haus wohnt der Nachhall. Er besteht aus den Resten aller Gäste vor mir.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_HIN_03`"
+  },
+  {
+   "id": "NOTIZ_ZAHL",
+   "speaker": "UI",
+   "text": "Die Prozentzahl zeigt, wie fertig meine Kopie ist. Alles, was ich gebe, erhöht sie. Bei 100 % verlässt die Kopie das Haus, und ich bleibe.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_HIN_07`"
+  },
+  {
+   "id": "NOTIZ_SUMMEN",
+   "speaker": "UI",
+   "text": "Juna summt immer, bevor sie spricht. Was nicht summt, ist nicht Juna.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_HIN_09`"
+  },
+  {
+   "id": "NOTIZ_BLINZELN",
+   "speaker": "UI",
+   "text": "Rohlinge bewegen sich nur, wenn ich nicht hinsehe, also auch beim Blinzeln. Summen lässt sie schlafen.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_ROH_05`"
+  },
+  {
+   "id": "NOTIZ_LAMPE",
+   "speaker": "UI",
+   "text": "Brennt die rote Lampe AUFNAHME, lauscht es. Dann kein Laut. Flüstern geht.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_SON_02`"
+  },
+  {
+   "id": "NOTIZ_JUNA",
+   "speaker": "UI",
+   "text": "Juna ist das erste Andenken, gebaut von ihrem Vater. Sie hilft mir, aber der Nachhall hält ihre Bänder.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_KAB_05`"
+  },
+  {
+   "id": "NOTIZ_KABINE",
+   "speaker": "UI",
+   "text": "In den Stimmkabinen bin ich sicher. Dort kann ich ein Stück meines Bandes löschen: 15 Sekunden Augen zu und still.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_KAB_06`"
+  },
+  {
+   "id": "NOTIZ_ROHLING",
+   "speaker": "UI",
+   "text": "Die Rohlinge waren Gäste. Wer bei 100 % ankommt, bleibt als Rohling im Haus.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_KUE_08`"
+  },
+  {
+   "id": "NOTIZ_ABGLEICH",
+   "speaker": "UI",
+   "text": "Die Tür nach draußen vergleicht mich mit meiner Kopie. Bei 100 % öffnet sie, aber für die Kopie.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A2_ZWI_07`"
+  },
+  {
+   "id": "NOTIZ_PLAN",
+   "speaker": "UI",
+   "text": "Der Plan des Hauses: Meine Kopie geht mit meiner Stimme und meinem Gesicht zu mir nach Hause.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_TV_08`"
+  },
+  {
+   "id": "NOTIZ_STIMME",
+   "speaker": "UI",
+   "text": "Es hat meine sieben Sätze und ruft mich mit meiner eigenen Stimme. Nicht darauf hören.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_LOC_06`"
+  },
+  {
+   "id": "NOTIZ_NAME",
+   "speaker": "UI",
+   "text": "Juna sagt meinen Namen nie. Wer ihn sagt, ist nicht Juna.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_FAL_09`"
+  },
+  {
+   "id": "NOTIZ_BLIND",
+   "speaker": "UI",
+   "text": "Mit geschlossenen Augen kann ich an ihnen vorbeigehen. Juna summt mir den Weg.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_BLG_09`"
+  },
+  {
+   "id": "NOTIZ_STROM",
+   "speaker": "UI",
+   "text": "Ohne Strom ist Juna stumm. Meine Kopie hilft mir nur, solange sie mich noch braucht.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_STR_08`"
+  },
+  {
+   "id": "NOTIZ_KOPIE",
+   "speaker": "UI",
+   "text": "Meine Kopie spricht jetzt selbst. Sie glaubt, sie sei ich, und sie hat Angst.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_HIN_04`"
+  },
+  {
+   "id": "NOTIZ_FALSCH",
+   "speaker": "UI",
+   "text": "Der Nachhall kann jetzt fast summen. Sein letzter Ton fällt ab. Junas letzter Ton bleibt oben.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A4_TRE_05`"
+  },
+  {
+   "id": "NOTIZ_ARCHIV",
+   "speaker": "UI",
+   "text": "Dr. Morgenroth sitzt seit 1987 im Archiv, Augen zu, stumm. Er gibt nichts mehr.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A4_ARC_07`"
+  },
+  {
+   "id": "NOTIZ_SAETZE",
+   "speaker": "UI",
+   "text": "Meine sieben Sätze sind die, die Morgenroth von Juna noch wollte. Auf dem Weg zu ihm ist sie gestorben.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A4_JUN_03`"
+  },
+  {
+   "id": "NOTIZ_TUER",
+   "speaker": "UI",
+   "text": "An der Tür steht die Kopie neben mir. Ich muss der Tür etwas zeigen, das das Haus noch nie von mir bekommen hat.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A4_JUN_06`"
+  },
+  {
+   "id": "ZIEL_GANG",
+   "speaker": "UI",
+   "text": "Geh hinaus in den Sonnengang",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_FILM",
+   "speaker": "UI",
+   "text": "Stell dich vor den Fernseher im Wartezimmer",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_FILM_2",
+   "speaker": "UI",
+   "text": "Sieh dir den Begrüßungsfilm an",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_KUE_1",
+   "speaker": "UI",
+   "text": "Geh in die Teeküche",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_KUE_2",
+   "speaker": "UI",
+   "text": "Hör dir das Diktiergerät auf dem Tisch an",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_KUE_3",
+   "speaker": "UI",
+   "text": "Dreh dich um",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_KUE_4",
+   "speaker": "UI",
+   "text": "Geh rückwärts zur Tür. Sieh Margit an und blinzle nicht",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_KUE_4H",
+   "speaker": "UI",
+   "text": "Sie bewegt sich nur, wenn du blinzelst oder wegsiehst. Summen lässt sie schlafen.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
+   "direction": "Hinweis nach längerem Feststecken"
+  },
+  {
+   "id": "ZIEL_KUE_5",
+   "speaker": "UI",
+   "text": "Geh nach vorn zum Empfang",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_ZWI_1",
+   "speaker": "UI",
+   "text": "Die Tür will ein Lächeln. Gib es ihr, oder nicht",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_ZWI_2",
+   "speaker": "UI",
+   "text": "Die Tür will deinen Namen. Sag ihn, oder schweig",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_TV_1",
+   "speaker": "UI",
+   "text": "Im Wartezimmer läuft der Fernseher. Sieh nach",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_TV_2",
+   "speaker": "UI",
+   "text": "Geh in den Sonnengang",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_BLG_0",
+   "speaker": "UI",
+   "text": "Geh durch den Abgleichraum zurück in den Sonnengang",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_BLG_1",
+   "speaker": "UI",
+   "text": "Augen zu und durch den Gang gehen. Folge Junas Summen",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_BLG_1H",
+   "speaker": "UI",
+   "text": "Mit offenen Augen steigt die Zahl. Augen zu, vorwärts gehen, auf das Summen zu. Juna sagt dir, wenn du abkommst.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_BLG_2",
+   "speaker": "UI",
+   "text": "Geh ins Lichtstudio, die Tür ist links",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_STR_1",
+   "speaker": "UI",
+   "text": "Geh ins Lager zum Sicherungskasten an der hinteren Wand",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_STR_1H",
+   "speaker": "UI",
+   "text": "Die Tür „Lager“ ist im Sonnengang, auf der Seite des Lichtstudios, weiter hinten. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_STR_2",
+   "speaker": "UI",
+   "text": "Schalte alle vier Sicherungen ein ({n} von 4)",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_STR_3",
+   "speaker": "UI",
+   "text": "Geh zurück in den Sonnengang",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_REG_1",
+   "speaker": "UI",
+   "text": "Augen zu und zum richtigen Summen gehen",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_REG_1H",
+   "speaker": "UI",
+   "text": "Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "SUB_30",
+   "speaker": "UI",
+   "text": "[Das Band leiert und bleibt stehen]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_31",
+   "speaker": "UI",
+   "text": "[Das Licht fällt aus]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_32",
+   "speaker": "UI",
+   "text": "[Summen von links]",
+   "section": "Untertitel für Geräusche, Fassung 2",
+   "direction": "Blindgang, Richtung des Summens für Gehörlose"
+  },
+  {
+   "id": "SUB_33",
+   "speaker": "UI",
+   "text": "[Summen von rechts]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_34",
+   "speaker": "UI",
+   "text": "[Summen von vorn]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_35",
+   "speaker": "UI",
+   "text": "[Summen von hinten]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_36",
+   "speaker": "UI",
+   "text": "[Summen, letzter Ton zu tief, von links]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_37",
+   "speaker": "UI",
+   "text": "[Summen, letzter Ton zu tief, von rechts]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_38",
+   "speaker": "UI",
+   "text": "[Summen, letzter Ton zu tief, von vorn]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_39",
+   "speaker": "UI",
+   "text": "[Summen, letzter Ton zu tief, von hinten]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_40",
+   "speaker": "UI",
+   "text": "[Ein Stuhl rückt]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_41",
+   "speaker": "UI",
+   "text": "[Schritte, barfuß, ganz nah]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_42",
+   "speaker": "UI",
+   "text": "[Der Fernseher springt an]",
+   "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_43",
+   "speaker": "UI",
+   "text": "[Sicherung rastet ein]",
+   "section": "Untertitel für Geräusche, Fassung 2"
   },
   {
    "id": "SYS_CAM_A1",
@@ -3366,7 +4867,7 @@
   {
    "id": "ERF_21",
    "speaker": "UI",
-   "text": "Bis gleich · Den fünften Ton gesummt.",
+   "text": "Bis gleich · Den dritten Ton gesummt.",
    "section": "Erfolge"
   },
   {

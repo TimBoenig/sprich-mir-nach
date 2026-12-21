@@ -1,15 +1,16 @@
 /**
- * The Morgenlied (story.md §6): five tones, semitones 0 −3 0 +2 0 (Sol Mi Sol La Sol), ~0.6 s each,
- * last tone double. False version ends a semitone low (−1). Juna ALWAYS hums before she speaks:
+ * The Morgenlied (story.md §6): three tones like "Mor-gen-rot", semitones 0 −3 −7 (Sol Mi Do), ~0.7 s each,
+ * last tone double. False version falls too far at the end (−9, Sol Mi Sib) and sounds sour. Juna ALWAYS hums before she speaks:
  * this is a game rule, so the hum must exist even without the audio module (synth fallback here).
  * The audio module can replace it by providing sounds 'hum.full' | 'hum.two' | 'hum.wrong' | 'hum.broken'.
  */
 import type { GameContext } from '@core';
 
 export type HumKind = 'full' | 'two' | 'wrong' | 'broken';
-export const MORGENLIED = [0, -3, 0, 2, 0];
-export const MORGENLIED_WRONG = [0, -3, 0, 2, -1];
-const TONE = 0.6;
+export const MORGENLIED = [0, -3, -7];
+export const MORGENLIED_WRONG = [0, -3, -9];
+/** Seconds per tone of the full hum (the last tone is twice as long). */
+export const TONE = 0.7;
 
 export function humNotes(kind: HumKind): number[] {
   switch (kind) {
