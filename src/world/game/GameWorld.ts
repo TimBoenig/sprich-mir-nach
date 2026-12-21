@@ -11,6 +11,7 @@ import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
 import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
 import { attachVoiceSources } from './voiceSource';
+import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
 import { MirrorFace } from './mirrorFace';
 import { tr } from '../../i18n/lang';
@@ -465,7 +466,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'morgenroth.eyesOpen': call('morgenroth', 'setHead', 0, -12, 0); call('morgenroth', 'setArms', 25, 25); break;
       case 'juna.song': call('juna_plattenspieler', 'run', true); break;
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
-      case 'dawn.outside': case 'ending.b': night = false; dawn = true; if (world.currentRoom) onRoom(world.currentRoom); break;
+      case 'dawn.outside': case 'ending.b': night = false; dawn = true; setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'player.sitDown': seat(arg); break;
       // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
       case 'actor.place': {
@@ -620,6 +621,13 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   torch.setOn(false);
   const setTorch = (on: boolean): void => { if (on === torchOn) return; torchOn = on; torch.setOn(on); ctx.bus.emit('world:flashlight', { on }); };
 
+  // Vollbild-Ansicht der Bildschirme (E): Spiel pausiert, Steuerung aus, danach alles zurück
+  configureScreenView({
+    start() { ctx.input.enabled = false; screenPaused = !ctx.time.paused; if (screenPaused) ctx.pause('screen'); },
+    end() { ctx.input.enabled = true; if (screenPaused) ctx.resume(); screenPaused = false; ctx.lockPointer(); },
+  });
+  let screenPaused = false;
+
   // ---------------------------------------------------------------- Bus
   const offBus = [
     ctx.bus.on('story:cue' as never, ((e: { id: string; data?: unknown }) => cue(e.id, e.data)) as never),
@@ -669,7 +677,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       else if (seated.locked || seated.t > 2.5) standUp();
     }
 
-    if (ctx.input.wasPressed('flashlight')) setTorch(!torchOn);
+    // Taschenlampe nur im Horror-Modus (ab Akt 2, Hauslicht aus). Im fröhlichen Anfang bleibt sie aus.
+    if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night) setTorch(true); }
     if (world.held() && ctx.input.wasKeyPressed('KeyQ')) world.dropItem();
 
     updateMirror(dt);
@@ -702,6 +711,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     sleepPhoto?.dispose();
     torch.remove();
     void ownTorch;
+    closeScreenView();
     scene.remove(markers);
     outside.dispose();
     setLabelMaterial(null);

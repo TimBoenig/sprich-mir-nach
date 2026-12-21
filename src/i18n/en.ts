@@ -173,6 +173,8 @@ export const EN: Record<string, string> = {
   "Sag laut deinen Namen": "Say your name out loud",
   "Namensschild nehmen": "Take the name tag",
   "Nimm dein Namensschild": "Take your name tag",
+  "Genauer ansehen": "Look closer",
+  "E oder Esc: zurück zum Raum": "E or Esc: back to the room",
   "Schuhe ansehen": "Look at the shoes",
   "Geh weiter ins Rohlingslager": "Go on into the blank storeroom",
   "Spule ansehen": "Look at the reel",
