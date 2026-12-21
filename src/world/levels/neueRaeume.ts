@@ -40,7 +40,7 @@ const foyer: RoomDef = {
     // Jemand steht an. Seit Jahren.
     nachhall: {
       lightsOn: false,
-      addProps: [rohling('foyer_r_1', 4.35, 1.35, 180), rohling('foyer_r_2', 4.45, 1.95, 176, { scale: 0.94 }), rohling('foyer_r_bank', 1.9, 3.05, 180, { pose: 'sitzen', solid: false })],
+      addProps: [rohling('foyer_r_kasse', 4.35, 0.33, 0, { variant: 'belegschaft', scale: 0.96, solid: false }), rohling('foyer_r_1', 4.3, 1.35, 180), rohling('foyer_r_2', 4.45, 1.95, 176, { scale: 0.94, variant: 'verhuellt' }), rohling('foyer_r_bank', 1.9, 3.05, 180, { pose: 'sitzen', solid: false })],
     },
   },
 };

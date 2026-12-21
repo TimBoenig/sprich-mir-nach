@@ -19,8 +19,8 @@ export const CLUE_PROPS: Record<string, PropDef[]> = {
   wartezimmer: [
     // Begrüßungsfilm (Akt 1) und „Sendeschluss“ (Akt 3)
     { id: 'warte_fernseher', type: 'monitor', x: 4.5, z: 1.9, rot: -90, params: { stand: 0.7, size: 1.5, text: 'STUDIO\nMORGENROT', on: false } },
-    { id: 'fund_foto_juna', type: 'bild', x: 4.98, z: 4.2, y: 1.5, rot: -90, params: { w: 0.42, h: 0.34, motif: 'sonne' } },
-    { id: 'fund_foto_schild', type: 'schild', x: 4.98, z: 4.2, y: 1.22, rot: -90, params: { text: tr('Kinderfunk 1972'), w: 0.4, aspect: 5 } },
+    { id: 'fund_foto_juna', type: 'bild', x: 4.98, z: 2.85, y: 1.62, rot: -90, params: { w: 0.42, h: 0.34, motif: 'sonne' } },
+    { id: 'fund_foto_schild', type: 'schild', x: 4.98, z: 2.85, y: 1.34, rot: -90, params: { text: tr('Kinderfunk 1972'), w: 0.4, aspect: 5 } },
   ],
   hinterhaus: [
     { id: 'fund_zeitung', type: 'schild', x: 7.7, z: 0.02, y: 1.45, rot: 0, params: { text: tr('17. November 1979\nRundfunksprecherin\nverunglückt'), w: 0.5, aspect: 1.5 } },

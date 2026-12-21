@@ -13,6 +13,7 @@ import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES,
 import { attachVoiceSources } from './voiceSource';
 import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
+import { createSetpieces } from './setpieces';
 import { MirrorFace } from './mirrorFace';
 import { tr } from '../../i18n/lang';
 
@@ -218,6 +219,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   // Draußen: Straße, Nachbarhäuser, Bäume, Himmel (surroundings.ts). Nachts und im Morgenrot verändert sich die Umgebung.
   let night = false, dawn = false;
   const outside = createSurroundings(scene, { make: mats?.make ? (spec) => mats.make!(spec) : undefined });
+  // Stille Vorfälle in Maske, Sendesaal, Geräuschkammer, Heizungskeller und Schlafsaal
+  const setpieces = createSetpieces(world, camera);
   const outsideMode = (): void => outside.setMode(dawn ? 'dawn' : night ? 'night' : 'day');
   let guideRefresh: (() => void) | null = null;
   const onRoom = (room: string): void => {
@@ -502,6 +505,10 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'room.lights': world.setRoomLights(arg, (data as { on?: boolean } | undefined)?.on !== false); break;
       case 'torch': setTorch(arg !== 'off'); break;
       case 'prop.show': if (propId(arg)) world.changeProp(propId(arg)!, { hidden: (data as { on?: boolean } | undefined)?.on === false }, 'now'); break;
+      // Requisite führt ihre eigene Bewegung vor (Klopfen, Rütteln, Drehen)
+      case 'prop.play': call(propId(arg) ?? arg, 'play'); break;
+      case 'situation.on': setpieces.situation(true); break;
+      case 'situation.off': setpieces.situation(false); break;
       case 'prop.on': call(propId(arg) ?? arg, 'setOn', (data as { on?: boolean } | undefined)?.on !== false); break;
       // Fassung 3: Requisite umbauen (Ort, Drehung, Parameter, verstecken) und wieder in den Ausgangszustand setzen
       case 'prop.change': if (propId(arg)) world.changeProp(propId(arg)!, (data ?? {}) as PropOverride, 'now'); break;
@@ -688,6 +695,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
     world.setEyesClosed(ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     world.update(dt);
+    setpieces.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     outside.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, camera, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
 
     // Gedrückt halten (Wasserkocher, Gießen)

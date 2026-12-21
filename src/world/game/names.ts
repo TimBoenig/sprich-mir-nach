@@ -235,57 +235,9 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.fakejuna' },
   { phase: 'act3.booth2', unlock: ['tuer_kabine_2'] },
   // Der Weg nach vorn ist zu: durch die Maske auf die Bühne, dann durchs Foyer hinaus.
-  { phase: 'act3.show', unlock: ['tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_schnitt', 'tuer_personal'] },
-  { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal'] },
+  { phase: 'act3.show', unlock: ['tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_schnitt', 'tuer_personal'], variants: { foyer: 'nachhall' } },
+  { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal'], variants: { foyer: 'nachhall' } },
   { phase: 'act3.light' },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
   { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },
-  { phase: 'act3.dorm', connections: { tuer_hof_tee: true }, unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'] },
-  { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
-  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'] },
-  { phase: 'act3.meet', unlock: ['schleuse_aus'] },
-  { phase: 'act4.stairs' },
-  { phase: 'act4.archive' },
-  { phase: 'act4.room' },
-  { phase: 'act4.song' },
-  {
-    // Rückweg: Der Gang ist nach Süden versperrt. Durchs Lager (Ausgang jetzt die Tür ins Lichtstudio), dann den Gang hinunter zum Empfang.
-    phase: 'act4.return', unlock: ['tuer_lager_studio', 'tuer_lager', 'schleuse_ein', 'schleuse_aus'], lock: ['tuer_empfang'], variants: { sonnengang: 'rueckweg' },
-    zones: {
-      'zone.blanks.exit': { room: 'rohlingslager', rect: [5.3, 6.1, 2.0, 1.3] },
-      'zone.hall.end': { room: 'sonnengang', rect: [0, 15, 3, 3] },
-    },
-  },
-  {
-    // Falscher Morgen: alles hell wie in Akt 1, jede Tür des Gangs zu.
-    phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: null, sonnengang: null, wartezimmer: null },
-    lock: ['tuer_empfang', 'tuer_regie', 'tuer_tee', 'tuer_kabine_1', 'tuer_lichtstudio', 'tuer_schnitt', 'tuer_lager', 'schleuse_ein', 'tuer_abgleich'],
-    zones: { 'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 2.4] } },
-  },
-  { phase: 'act4.margit', lightsOff: ['*'], unlock: ['tuer_empfang'], open: ['tuer_empfang'], lock: ['glastuer'], variants: { empfang: 'finale', sonnengang: 'nachhall' } },
-  { phase: 'act4.door', unlock: ['tuer_empfang'], open: ['tuer_empfang'], variants: { empfang: 'finale' } },
-];
-
-/**
- * Leitsystem: Fahnenschilder über den Türen. Gilt ein Ziel der Geschichte (story:goal) in einem dieser Räume,
- * leuchtet das Schild, sofern seine Tür offen oder aufgeschlossen ist.
- */
-export const GUIDE: Record<string, { sign: string; door: string | null }[]> = {
-  wartezimmer: [{ sign: 'empfang_schild_warten', door: null }],
-  empfang: [{ sign: 'gang_schild_empfang', door: 'tuer_empfang' }],
-  regie: [{ sign: 'gang_schild_regie', door: 'tuer_regie' }],
-  teekueche: [{ sign: 'gang_schild_tee', door: 'tuer_tee' }],
-  stimmkabine_1: [{ sign: 'gang_schild_kabine1', door: 'tuer_kabine_1' }],
-  lichtstudio: [{ sign: 'gang_schild_licht', door: 'tuer_lichtstudio' }],
-  schneideraum: [{ sign: 'gang_schild_schnitt', door: 'tuer_schnitt' }],
-  rohlingslager: [{ sign: 'gang_schild_lager', door: 'tuer_lager' }, { sign: 'hinterhaus_schild_lager', door: 'tuer_hinterhaus_lager' }],
-  schleuse: [{ sign: 'gang_schild_archiv', door: 'schleuse_ein' }],
-  abgleich: [{ sign: 'gang_schild_abgleich', door: 'tuer_abgleich' }],
-  stimmkabine_2: [{ sign: 'hinterhaus_schild_kabine2', door: 'tuer_kabine_2' }],
-  foyer: [{ sign: 'empfang_schild_foyer', door: 'tuer_foyer' }],
-  geraeuschkammer: [{ sign: 'foyer_schild_geraeusch', door: 'tuer_geraeusch' }],
-  sendesaal: [{ sign: 'foyer_schild_saal', door: 'tuer_saal' }, { sign: 'maske_schild_buehne', door: 'tuer_buehne' }],
-  maske: [{ sign: 'schnitt_schild_maske', door: 'tuer_maske' }],
-  heizungskeller: [{ sign: 'lager_schild_keller', door: 'tuer_keller' }],
-  schlafsaal: [{ sign: 'heizung_schild_schlaf', door: 'tuer_schlafsaal' }],
-};
+  { phase: 'act3.dorm', unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'], connections: { tuer_hof_tee: true } },

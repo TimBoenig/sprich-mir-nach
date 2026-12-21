@@ -47,6 +47,7 @@ async function valves(s: Script): Promise<void> {
       if (block > 0) return;
       block = 0.8;
       sfx(s, 'valve', name);
+      s.cue(`prop.play:${name}`);
       if (!loud) {
         s.sub('SUB_73');
         ctx.completeness.give('give.noise', 4);
@@ -54,7 +55,6 @@ async function valves(s: Script): Promise<void> {
         return;
       }
       turns[i]++;
-      move(s, name, 'turn');
       gauge();
       if (turns[i] < TURNS) return;
       sfx(s, 'door_close', name, 0.6);

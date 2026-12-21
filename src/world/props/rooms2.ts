@@ -281,7 +281,7 @@ registerProp('kasse', (b) => {
   put(b.group, rbox(w + 0.1, 0.05, 0.86, b.m({ color: 'brown', roughness: 0.4 } as never), 0), 0, 1.02, 0.03);
   for (const s of [-1, 1]) put(b.group, rbox(0.08, 1.3, 0.7, wood, 0), s * (w / 2 - 0.04), 1.65, 0);
   put(b.group, rbox(w + 0.06, 0.3, 0.76, wood, 0.02), 0, 2.3, 0);
-  put(b.group, rbox(w - 0.16, 1.1, 0.6, b.m({ color: 'black' }), 0), 0, 1.6, -0.09);
+  put(b.group, rbox(w - 0.16, 1.1, 0.02, b.m({ color: 'black' }), 0), 0, 1.6, -0.33);
   put(b.group, rbox(w - 0.16, 1.1, 0.012, b.m('glass'), 0), 0, 1.6, 0.3);
   put(b.group, torus(0.08, 0.008, b.m('metal')), 0, 1.45, 0.312);
   put(b.group, b.sign(b.p('text', tr('Kasse')), { width: 0.9, aspect: 4.4, bg: '#7a2f14', fg: '#f2e3bd' }), 0, 2.3, 0.386);
@@ -454,6 +454,10 @@ registerProp('geraeuschtuer', (b) => {
   let shake = 0, open = 0, want = 0;
   b.onUpdate((dt, t) => { shake = Math.max(0, shake - dt * 2.5); open += (want - open) * Math.min(1, dt * 1.4); leaf.rotation.y = -open * 1.5 + Math.sin(t * 70) * shake * 0.012; });
   b.api('knock', (() => { shake = 1; }) as never);
+  // Vorführen: aufreißen und zuschlagen
+  let slam = 0;
+  b.onUpdate((dt) => { if (slam > 0 && (slam -= dt) <= 0.32 && want > 0) { want = 0; open = 0; shake = 1; } });
+  b.api('play', (() => { open = 0.45; want = 0.6; slam = 0.5; }) as never);
   b.api('swing', ((v: number) => { want = v; }) as never);
   b.collide(1.0, 0.2, 2.1);
   useEvent(b, 'geraeusch', b.p('prompt', tr('Klopfen')), () => { shake = 1; });
@@ -495,7 +499,7 @@ registerProp('donnerblech', (b) => {
   put(sheet, rbox(0.3, 0.05, 0.05, wood, 0), 0.2, -1.7, 0.02);
   let amp = 0;
   b.onUpdate((dt, t) => { if (amp <= 0) return; amp = Math.max(0, amp - dt * 0.5); for (let i = 0; i < p.count; i++) p.setZ(i, base[i] + Math.sin(t * 38 + p.getY(i) * 7) * 0.045 * amp * (0.2 - p.getY(i) * 0.5)); p.needsUpdate = true; sheet.rotation.x = Math.sin(t * 11) * 0.05 * amp; });
-  b.api('shake', (() => { amp = 1; }) as never);
+  b.api('shake', (() => { amp = 1; }) as never); b.api('play', (() => { amp = 1; }) as never);
   b.collide(1.36, 0.3, 2.3);
   useEvent(b, 'geraeusch', b.p('prompt', tr('Am Blech rütteln')), () => { amp = 1; });
 });
@@ -531,7 +535,7 @@ registerProp('schluesselbrett', (b) => {
   }
   list.forEach((k) => bake(k));
   let amp = 0; b.onUpdate((dt, t) => { if (amp <= 0) return; amp = Math.max(0, amp - dt * 0.6); list.forEach((k, i) => { k.rotation.z = Math.sin(t * 14 + i * 2) * 0.5 * amp; }); });
-  b.api('jingle', (() => { amp = 1; }) as never);
+  b.api('jingle', (() => { amp = 1; }) as never); b.api('play', (() => { amp = 1; }) as never);
   useEvent(b, 'geraeusch', b.p('prompt', tr('Mit den Schlüsseln klappern')), () => { amp = 1; });
 });
 
@@ -688,6 +692,9 @@ registerProp('ofen', (b) => {
     const breath = 0.5 + 0.5 * Math.sin(t * 1.15); hot.children.forEach((c, i) => { (c as THREE.Mesh).material = glow > 0.05 ? mats.fire : mats.dead; if (i < 2) c.scale.y = 1; c.scale.x = (0.93 + 0.07 * breath) * (glow > 0.05 ? 1 : 0.9); });
   });
   b.api('setGlow', ((v: number) => { want = v; }) as never); b.api('openDoor', ((on: boolean) => { wantOpen = on ? 1 : 0; }) as never);
+  // Story: Spule verbrennen. Klappe auf, kurz danach wieder zu.
+  let shut = 0; b.onUpdate((dt) => { if (shut > 0 && (shut -= dt) <= 0) wantOpen = 0; });
+  b.api('setOn', ((on: boolean) => { wantOpen = on ? 1 : 0; shut = on ? 4 : 0; }) as never);
   const sp = new THREE.Object3D(); put(b.group, sp, 0, 1.0, 1.1); b.anchor('speaker', sp); b.anchor('fire', sp);
   b.collide(1.95, 2.4, 2.4, { cz: -0.08 });
   useEvent(b, 'ofen', b.p('prompt', null as string | null));
@@ -703,7 +710,7 @@ registerProp('ventil', (b) => {
   put(wheel, torus(0.13, 0.017, red)); for (let i = 0; i < 3; i++) put(wheel, rbox(0.25, 0.02, 0.015, red, 0), 0, 0, 0, 0, 0, (i * Math.PI) / 3); put(wheel, cyl(0.03, 0.03, 0.03, red, 10), 0, 0, 0, Math.PI / 2);
   bake(wheel);
   let target = 0; b.onUpdate((dt) => { wheel.rotation.z += (target - wheel.rotation.z) * Math.min(1, dt * 2.5); });
-  b.api('turn', ((n = 1) => { target -= n * Math.PI * 1.5; }) as never);
+  b.api('turn', ((n = 1) => { target -= n * Math.PI * 1.5; }) as never); b.api('play', (() => { target -= Math.PI * 1.5; }) as never);
   b.collide(0.22, 0.24, 2.2, { cz: 0.12 });
   useEvent(b, 'ventil', b.p('prompt', null as string | null), () => { target -= Math.PI * 1.5; });
 });
