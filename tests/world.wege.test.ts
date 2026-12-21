@@ -11,7 +11,7 @@ import { OBJECTS } from '../src/world/game/names';
 const STEP = 0.1, R = 0.3;
 const key = (i: number, j: number): number => (i + 2000) * 10000 + (j + 2000);
 
-function reachable(w: World, x: number, z: number): Set<number> {
+function reachable(w: World, x: number, z: number, inside: (x: number, z: number) => boolean = () => true): Set<number> {
   const boxes = w.colliders();
   // Kollision nach Feldern sortiert, sonst dauert die Rechnung zu lange
   const cells = new Map<string, Box[]>();
@@ -26,7 +26,7 @@ function reachable(w: World, x: number, z: number): Set<number> {
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const k = key(i + di, j + dj);
       if (seen.has(k)) continue;
-      if (!free((i + di) * STEP, (j + dj) * STEP)) continue;
+      if (!inside((i + di) * STEP, (j + dj) * STEP) || !free((i + di) * STEP, (j + dj) * STEP)) continue;
       seen.add(k); todo.push([i + di, j + dj]);
     }
   }
@@ -86,5 +86,25 @@ describe('Wege', () => {
       return p && !near(p.group.position.x, p.group.position.z, 1.5);
     }).map(([n]) => n);
     expect(missing).toEqual([]);
+  });
+
+  // Schärfer als oben: Ein Raum mit zwei Türen darf nicht von beiden Seiten erreichbar, aber in der Mitte zugestellt sein.
+  it.each([null, 'nachhall'])('jeder Raum lässt sich von jeder Tür zu jeder anderen durchqueren (%s)', (variant) => {
+    for (const r of studioMorgenrot.rooms) if (variant && r.variants?.[variant]) w.setRoomVariant(r.id, variant, 'now');
+    for (let i = 0; i < 120; i++) w.update(1 / 30);
+    const blocked: string[] = [];
+    for (const r of studioMorgenrot.rooms) {
+      const doors = w.passages().filter((p) => p.a === r.id || p.b === r.id);
+      const inside = (x: number, z: number): boolean => x >= r.x - 0.15 && x <= r.x + r.w + 0.15 && z >= r.z - 0.15 && z <= r.z + r.d + 0.15;
+      const at = (p: { x: number; z: number }): { x: number; z: number } => ({ x: Math.min(r.x + r.w, Math.max(r.x, p.x)), z: Math.min(r.z + r.d, Math.max(r.z, p.z)) });
+      if (doors.length < 2) continue;
+      const from = at(doors[0]), region = reachable(w, from.x, from.z, inside);
+      for (const d of doors.slice(1)) {
+        const q = at(d), i = Math.round(q.x / STEP), j = Math.round(q.z / STEP);
+        if (![0, 1, -1].some((a) => [0, 1, -1].some((b) => region.has(key(i + a, j + b))))) blocked.push(`${r.id}: ${doors[0].id} -> ${d.id}`);
+      }
+    }
+    for (const r of studioMorgenrot.rooms) if (variant && r.variants?.[variant]) w.setRoomVariant(r.id, null, 'now');
+    expect(blocked).toEqual([]);
   });
 });
