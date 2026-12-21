@@ -4,6 +4,8 @@ import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { createGestalt, type GestaltVariant } from '../style/gestalten';
 import { createGestaltMotion } from '../style/gestaltMotion';
+import { tr } from '../../i18n/lang';
+import { openScreenView } from './screenView';
 
 /** Studiotechnik und die Rohlinge. */
 
@@ -73,7 +75,14 @@ registerProp('monitor', (b) => {
     if (tex) { screen.userData.ownMap ??= mat.map; mat.map = tex; } else if (screen.userData.ownMap) mat.map = screen.userData.ownMap;
     mat.needsUpdate = true;
   }) as never);
-  useEvent(b, 'monitor', b.p('prompt', null as string | null));
+  // E am Bildschirm: Vollbild-Ansicht. Hat die Story einen eigenen Prompt gesetzt, hat der Vorrang.
+  let storyText: string | null | undefined = b.p('prompt', undefined as string | null | undefined);
+  b.interact({
+    id: b.id, kind: 'monitor', object: b.group, enabled: true,
+    prompt: () => (!screen.visible ? null : storyText !== undefined ? storyText : tr('Genauer ansehen')),
+    use: () => { if (storyText === undefined) openScreenView(screen); },
+  });
+  b.api('setPrompt', ((t: string | null) => { storyText = t; }) as never);
 });
 
 registerProp('lautsprecher', (b) => {
