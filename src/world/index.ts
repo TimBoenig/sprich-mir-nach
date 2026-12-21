@@ -7,7 +7,7 @@ import { defineModule } from '@core/types';
 import type { WorldStyle } from './core/styleBridge';
 import { createGameWorld, type FullStyle, type GameWorld } from './game/GameWorld';
 
-type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(): void; dispose?(): void; setReduceFlashing?(on: boolean): void } };
+type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setQuality?(q: string): void } };
 // Der Stil gehört dem Grafik-Thread. Fehlt er, läuft die Welt mit einem schlichten Ersatz weiter.
 const styles = import.meta.glob<StyleModule>('./style/index.ts', { eager: true });
 
@@ -21,8 +21,9 @@ export default defineModule({
     const mod = Object.values(styles)[0];
     if (mod?.createStyle) {
       try {
-        style = mod.createStyle({ renderer: ctx.render.renderer, scene: ctx.render.scene, camera: ctx.render.camera, reduceFlashing: ctx.settings.reduceFlashes, controlFov: true });
+        style = mod.createStyle({ renderer: ctx.render.renderer, scene: ctx.render.scene, camera: ctx.render.camera, reduceFlashing: ctx.settings.reduceFlashes, controlFov: true, quality: ctx.render.quality });
         const s = style;
+        ctx.bus.on('graphics:quality', ({ level }) => s.setQuality?.(level));
         ctx.render.setPipeline((dt) => { s.update(dt); s.render(); });
       } catch (e) { console.error('[world] Stil konnte nicht starten, einfache Darstellung', e); style = undefined; }
     }

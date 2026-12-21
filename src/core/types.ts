@@ -3,6 +3,7 @@
  * Change only in the core thread; other threads extend via declaration merging
  * (GameEvents in events.ts, Services below) instead of editing this file.
  */
+import type { QualitySetting } from './quality';
 import type * as THREE from 'three';
 
 // ---------------------------------------------------------------- acts & flags
@@ -173,6 +174,10 @@ export interface Settings {
   softShocks: boolean;
   /** Hide the player's recorded name in streams. */
   hideName: boolean;
+  /** Grafikstufe (core/quality.ts). */
+  graphics: QualitySetting;
+  /** Was die Automatik auf diesem Rechner gefunden hat. */
+  graphicsAuto: 'low' | 'medium';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -195,6 +200,8 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: 'donation',
   softShocks: false,
   hideName: false,
+  graphics: 'auto',
+  graphicsAuto: 'medium',
 };
 
 // ---------------------------------------------------------------- services

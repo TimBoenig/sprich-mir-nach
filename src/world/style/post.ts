@@ -194,39 +194,25 @@ export class StylePost {
   private readonly quad: Mesh;
   private readonly quadScene = new Scene();
   private readonly quadCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private readonly rtScene: WebGLRenderTarget;
-  private readonly rtBloomA: WebGLRenderTarget | null;
-  private readonly rtBloomB: WebGLRenderTarget | null;
+  private rtScene!: WebGLRenderTarget;
+  private rtBloomA: WebGLRenderTarget | null = null;
+  private rtBloomB: WebGLRenderTarget | null = null;
   private readonly bright: ShaderMaterial;
   private readonly blur: ShaderMaterial;
   private readonly tape: ShaderMaterial;
   private readonly size = new Vector2(0, 0);
   private readonly inner = new Vector2(1, 1);
-  private readonly lines: number;
+  private lines = 540;
 
   constructor(
     private readonly renderer: WebGLRenderer,
     quality: Quality,
   ) {
-    // Die Szene wird nie höher als so viele Zeilen gerechnet. Das ist der Look und spart Leistung für die Kamera-Erkennung.
-    this.lines = quality === 'low' ? 420 : quality === 'medium' ? 540 : 720;
     const geo = new BufferGeometry();
     geo.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
     this.quad = new Mesh(geo);
     this.quad.frustumCulled = false;
     this.quadScene.add(this.quad);
-
-    this.rtScene = new WebGLRenderTarget(1, 1, {
-      type: HalfFloatType,
-      format: RGBAFormat,
-      minFilter: LinearFilter,
-      magFilter: LinearFilter,
-      samples: quality === 'low' ? 0 : 4,
-      depthBuffer: true,
-    });
-    const bloomOpts = { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false };
-    this.rtBloomA = quality === 'low' ? null : new WebGLRenderTarget(1, 1, bloomOpts);
-    this.rtBloomB = quality === 'low' ? null : new WebGLRenderTarget(1, 1, bloomOpts);
 
     const base = { vertexShader: FULLSCREEN_VERT, depthTest: false, depthWrite: false, toneMapped: false };
     this.bright = new ShaderMaterial({
@@ -243,11 +229,11 @@ export class StylePost {
       ...base,
       fragmentShader: TAPE_FRAG,
       uniforms: {
-        tColor: { value: this.rtScene.texture },
-        tBloom: { value: this.rtBloomA?.texture ?? null },
+        tColor: { value: null },
+        tBloom: { value: null },
         uRes: { value: new Vector2(1, 1) },
         uTime: { value: 0 },
-        uUseBloom: { value: this.rtBloomA ? 1 : 0 },
+        uUseBloom: { value: 0 },
         uGain: { value: 1 },
         uSaturation: { value: 1 },
         uRedKeep: { value: 0 },
@@ -269,6 +255,36 @@ export class StylePost {
         uDarkness: { value: 0 },
       },
     });
+    this.setQuality(quality);
+  }
+
+  /** Bildpuffer für eine Grafikstufe (neu) anlegen. */
+  setQuality(quality: Quality): void {
+    // Die Szene wird nie höher als so viele Zeilen gerechnet. Das ist der Look und spart Leistung für die Kamera-Erkennung.
+    this.lines = quality === 'low' ? 420 : quality === 'medium' ? 540 : 720;
+    this.disposeTargets();
+    this.rtScene = new WebGLRenderTarget(1, 1, {
+      type: HalfFloatType,
+      format: RGBAFormat,
+      minFilter: LinearFilter,
+      magFilter: LinearFilter,
+      samples: quality === 'low' ? 0 : 4,
+      depthBuffer: true,
+    });
+    const bloomOpts = { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false };
+    this.rtBloomA = quality === 'low' ? null : new WebGLRenderTarget(1, 1, bloomOpts);
+    this.rtBloomB = quality === 'low' ? null : new WebGLRenderTarget(1, 1, bloomOpts);
+    const u = this.tape.uniforms;
+    u.tColor.value = this.rtScene.texture;
+    u.tBloom.value = this.rtBloomA?.texture ?? null;
+    u.uUseBloom.value = this.rtBloomA ? 1 : 0;
+    this.size.set(0, 0); // nächstes setSize() gibt den neuen Puffern ihre Größe
+  }
+
+  private disposeTargets(): void {
+    this.rtScene?.dispose();
+    this.rtBloomA?.dispose();
+    this.rtBloomB?.dispose();
   }
 
   setSize(width: number, height: number): void {
@@ -335,9 +351,7 @@ export class StylePost {
   }
 
   dispose(): void {
-    this.rtScene.dispose();
-    this.rtBloomA?.dispose();
-    this.rtBloomB?.dispose();
+    this.disposeTargets();
     this.bright.dispose();
     this.blur.dispose();
     this.tape.dispose();

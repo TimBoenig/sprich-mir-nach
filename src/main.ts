@@ -1,5 +1,6 @@
 import './i18n/boot'; // zuerst: Sprache setzen, bevor Module Texte bauen
 import { Game } from '@core/game';
+import { showStartFailure } from '@core/crash';
 import { collectModules } from './modules';
 
 // Sandboxed frames (e.g. the claude.ai preview) may throw on localStorage access: fall back to memory.
@@ -13,10 +14,14 @@ try { void window.localStorage.length; } catch {
   try { Object.defineProperty(window, 'localStorage', { value: mem, configurable: true }); } catch { /* keep going */ }
 }
 
-const game = new Game({
-  container: document.getElementById('game')!,
-  uiRoot: document.getElementById('ui-root')!,
-  modules: collectModules(),
-  params: new URLSearchParams(location.search),
-});
-void game.start();
+try {
+  const game = new Game({
+    container: document.getElementById('game')!,
+    uiRoot: document.getElementById('ui-root')!,
+    modules: collectModules(),
+    params: new URLSearchParams(location.search),
+  });
+  game.start().catch(showStartFailure);
+} catch (e) {
+  showStartFailure(e);
+}

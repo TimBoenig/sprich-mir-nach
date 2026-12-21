@@ -33,6 +33,7 @@ export interface Settings {
   /** Lesezeit-Faktor (1..1.8). */
   subtitlePace: number;
   uiScale: number; // 0.8..1.4
+  graphics: 'auto' | 'low' | 'medium' | 'high';
   /** Störimpuls-Regler (0..1): skaliert Intensität der Schocks, z. B. durch Chat gesteuert. */
   dreadScale: number;
   /** Lizenzfreie Musik erzwingen (Audio-Bereich liest dieses Flag). */
