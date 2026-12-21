@@ -1,4 +1,5 @@
 import type { ConnectionDef, PropDef, RoomDef, Side, WorldDef } from '../core/defs';
+import { withClues } from './storyClues';
 
 /**
  * STUDIO MORGENROT, der Schauplatz aus docs/story.md (Raumliste in Abschnitt 11, R01 bis R17).
@@ -625,7 +626,7 @@ const connections: ConnectionDef[] = [
 
 export const studioMorgenrot: WorldDef = {
   id: 'studio-morgenrot',
-  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer],
+  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer].map(withClues),
   connections,
   spawn: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
   // Namen wie in docs/story.md, Abschnitt 18
@@ -648,6 +649,8 @@ export const studioMorgenrot: WorldDef = {
     stairs: { room: 'treppenhaus', x: 1.3, z: 7.0, yaw: 0 },
     archive: { room: 'archiv', x: 12.7, z: 11.0, yaw: 0 },
     juna: { room: 'junas_zimmer', x: 2.2, z: 2.6, yaw: 0 },
+    // Fassung 2: Blindgang beginnt am Nordende des Sonnengangs
+    hall_north: { room: 'sonnengang', x: 1.5, z: 1.6, yaw: 180 },
   },
 };
 

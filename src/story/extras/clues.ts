@@ -1,0 +1,122 @@
+/**
+ * Fundstücke (Akten, Fotos, Margits Diktiergeräte) und die Notizen der Mappe.
+ * Läuft neben den Abschnitten her: Je nach Abschnitt sind Fundstücke sichtbar und bedienbar. Die Abschnitte selbst
+ * müssen davon nichts wissen. Notizen entstehen, sobald die Zeile gesprochen wurde, die den Sachverhalt erklärt.
+ */
+import type { GameContext } from '@core';
+import { Script } from '../script';
+import { hasLine } from '../lines';
+import { createMappe, type Mappe } from './mappe';
+import { phaseIndex } from './order';
+import { T } from './text';
+
+interface Clue {
+  id: string;
+  /** Name in der Welt (src/world/game/names.ts). */
+  obj: string;
+  kind: 'doc' | 'tape';
+  /** Erster Abschnitt, in dem es da ist. */
+  from: string;
+  /** Letzter Abschnitt (einschließlich). */
+  until?: string;
+  /** Zeile des Bands. */
+  line?: string;
+  /** Junas Satz nach dem Band. */
+  after?: string;
+  /** Requisite, die vor `from` unsichtbar ist (liegt in einem Raum, den man schon in Akt 1 betritt). */
+  hideProp?: string;
+  /** Die Bedienung führt ein Abschnitt selbst (Margits erste Notiz in der Teeküche). */
+  scripted?: boolean;
+}
+
+export const CLUES: Clue[] = [
+  { id: '01', obj: 'fund.einladung', kind: 'doc', from: 'act1.reception' },
+  { id: '02', obj: 'fund.zeitschrift', kind: 'doc', from: 'act1.waiting', until: 'act1.mirror' },
+  { id: '03', obj: 'fund.foto', kind: 'doc', from: 'act1.waiting' },
+  { id: '05', obj: 'fund.zeitung', kind: 'doc', from: 'act2.backhouse' },
+  { id: '06', obj: 'fund.hausordnung', kind: 'doc', from: 'act2.backhouse' },
+  { id: '07', obj: 'fund.akte0416', kind: 'doc', from: 'act2.control', hideProp: 'fund_akte_0416' },
+  { id: '13', obj: 'fund.kontaktbogen', kind: 'doc', from: 'act2.blind1', hideProp: 'fund_kontaktbogen' },
+  { id: '09', obj: 'fund.schnittplan', kind: 'doc', from: 'act3.cutting' },
+  { id: '10', obj: 'fund.tagebuch', kind: 'doc', from: 'act4.room' },
+  { id: 'M1', obj: 'fund.m1', kind: 'tape', from: 'act2.blind1', hideProp: 'fund_m1', scripted: true },
+  { id: 'M2', obj: 'fund.m2', kind: 'tape', line: 'M416_2', from: 'act2.phone', hideProp: 'fund_m2' },
+  { id: 'M3', obj: 'fund.m3', kind: 'tape', line: 'M416_3', from: 'act2.blind1', hideProp: 'fund_m3' },
+  { id: 'M4', obj: 'fund.m4', kind: 'tape', line: 'M416_4', from: 'act3.cutting' },
+  { id: 'M5', obj: 'fund.m5', kind: 'tape', line: 'M416_5', from: 'act4.stairs' },
+  { id: 'M6', obj: 'fund.m6', kind: 'tape', line: 'M416_6', after: 'M416_6J', from: 'act4.archive' },
+];
+
+/** Nach welcher gesprochenen Zeile welche Notiz in die Mappe kommt. */
+export const NOTE_AFTER: Record<string, string> = {
+  A1_FILM_08: 'FILM', A2_BLI_02: 'KIPP', A2_BLI_03: 'AUGEN', A2_HIN_03: 'NACHHALL', A2_HIN_07: 'ZAHL', A2_HIN_09: 'SUMMEN',
+  A2_ROH_05: 'BLINZELN', A2_SON_02: 'LAMPE', A2_KAB_05: 'JUNA', A2_KAB_06: 'KABINE', A2_KUE_08: 'ROHLING', A2_ZWI_07: 'ABGLEICH',
+  A3_TV_08: 'PLAN', A3_LOC_06: 'STIMME', A3_FAL_09: 'NAME', A3_BLG_09: 'BLIND', A3_STR_08: 'STROM', A3_HIN_04: 'KOPIE',
+  A4_TRE_05: 'FALSCH', A4_ARC_07: 'ARCHIV', A4_JUN_03: 'SAETZE', A4_JUN_06: 'TUER',
+};
+
+declare module '@core/types' {
+  interface Services { mappe: Mappe }
+}
+
+export function installClues(ctx: GameContext): Mappe {
+  const mappe = createMappe(ctx);
+  ctx.services.provide('mappe', mappe);
+  let offs: (() => void)[] = [];
+  let busy = false;
+
+  const use = async (c: Clue): Promise<void> => {
+    const cur = ctx.director.current;
+    if (busy || !cur) return;
+    busy = true;
+    const s = new Script(ctx, cur);
+    try {
+      const first = !mappe.hasFund(c.id);
+      if (c.kind === 'doc') await mappe.showDoc(T(`FUND_${c.id}_T`), T(`FUND_${c.id}_D`));
+      else if (c.line) { s.cue('sfx:tape_play'); await s.say(c.line); }
+      s.check();
+      if (first) {
+        const j = `FUND_${c.id}_${ctx.director.act === 'act1' ? 'J1' : 'J2'}`;
+        if (hasLine(j)) await s.say(j);
+        if (c.after) await s.say(c.after);
+        mappe.fund(c.id);
+      }
+    } catch { /* Abschnitt verlassen */ } finally { busy = false; }
+  };
+
+  const apply = (phase: string): void => {
+    for (const o of offs) o();
+    offs = [];
+    const idx = phaseIndex(phase);
+    const world = ctx.services.get('world');
+    for (const c of CLUES) {
+      const from = phaseIndex(c.from), until = c.until ? phaseIndex(c.until) : Infinity;
+      const there = idx >= from && idx <= until;
+      if (c.hideProp) ctx.bus.emit('story:cue', { id: `prop.show:${c.hideProp}`, data: { on: idx < 0 ? false : there } });
+      if (!there || c.scripted || idx < 0) continue;
+      const obj = world.getObject?.(c.obj);
+      if (!obj) continue;
+      offs.push(ctx.interaction.add({
+        id: `fund:${c.id}`, object: obj, range: 2.4,
+        prompt: T(c.kind === 'doc' ? 'MAPPE_10' : 'MAPPE_11'),
+        enabled: () => !busy && !ctx.player.movementLocked && !mappe.isOpen,
+        onInteract: () => { void use(c); },
+      }));
+    }
+  };
+
+  ctx.bus.on('phase:change', ({ to }) => {
+    const id = String(to ?? '');
+    // Die Welt stellt ihren Zustand im selben Ereignis her; danach erst Sichtbarkeit und Bedienung setzen.
+    void ctx.timers.wait(0.05).then(() => { if (ctx.director.current === id) apply(id); });
+  });
+
+  ctx.bus.on('story:line' as never, ((e: { id: string; seconds: number }) => {
+    const n = NOTE_AFTER[e.id];
+    if (n) setTimeout(() => mappe.note(n), Math.max(0.5, e.seconds) * 1000 + 300);
+    const band = /^BAND_(\d)$/.exec(e.id);
+    if (band) setTimeout(() => mappe.fund(`B${band[1]}`), Math.max(2, e.seconds) * 1000);
+  }) as never);
+
+  return mappe;
+}

@@ -1,7 +1,7 @@
 /** Story text lines (docs/story-lines.json, generated from docs/story-skript.md, never edit by hand). */
 import data from '../../docs/story-lines.json';
 
-export type Speaker = 'JUNA' | 'UI' | 'SCHILD' | 'NACHHALL' | 'HAUS' | 'ANDENKEN' | 'DU_CLIP' | 'FALSCHE_JUNA' | 'MORGENROTH' | 'RADIO';
+export type Speaker = 'JUNA' | 'UI' | 'SCHILD' | 'NACHHALL' | 'HAUS' | 'ANDENKEN' | 'DU_CLIP' | 'FALSCHE_JUNA' | 'MORGENROTH' | 'RADIO' | 'FILM' | 'VORGAENGER';
 
 export interface Line {
   id: string;
@@ -37,6 +37,7 @@ export function fill(text: string, vars: Record<string, string | number> = {}): 
 export const SPEAKER_LABEL: Record<Speaker, string | undefined> = {
   JUNA: 'Juna', FALSCHE_JUNA: 'Juna', NACHHALL: '???', HAUS: 'Durchsage', ANDENKEN: '0417',
   DU_CLIP: 'Du', MORGENROTH: 'Dr. Morgenroth', RADIO: 'Radio', UI: undefined, SCHILD: undefined,
+  FILM: 'Film', VORGAENGER: 'Margit (0416)',
 };
 
 /** Rough spoken duration in seconds. Nachhall syllables (a / b) are slower. */

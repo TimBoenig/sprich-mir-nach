@@ -2,6 +2,7 @@
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { line } from '../lines';
+import { welcomeFilm } from '../extras/scenes';
 
 const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
 
@@ -88,6 +89,7 @@ export const act1: PhaseDef[] = [
     await s.say('A1_WAR_04');
     await s.hum('full');
     await s.say('A1_WAR_05');
+    await welcomeFilm(s);
     const t0 = ctx.time.now;
     let rounds = 0;
     const tryContest = async () => {

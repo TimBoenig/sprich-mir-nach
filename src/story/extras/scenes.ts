@@ -1,0 +1,326 @@
+/**
+ * Fassung 2: neue Abschnitte und Einschübe (docs/story.md, Abschnitt 19).
+ * - welcomeFilm: Begrüßungsfilm im Wartezimmer (Akt 1), sagt in einer Minute, was ein Andenken ist.
+ * - act2.kitchen: Teeküche bei Nacht. Margits erste Notiz, das Licht fällt aus, sie steht hinter dir.
+ * - interimCheck: Zwischenabgleich an der Tür (Akt 2), die Zahl wird erklärt.
+ * - act3.tv: Sendeschluss. Der Film läuft noch einmal, mit der Stimme des Spielers.
+ * - act3.blindwalk: Blindgang durch den Sonnengang.
+ * - act3.blackout: Stromausfall, Juna ist stumm, Sicherungen im Lager.
+ * - shelves: Blindgang durch die Regale im Archiv (Akt 4), mit falschem Summen.
+ */
+import * as THREE from 'three';
+import type { PhaseDef } from '@core';
+import { scene, type Script } from '../script';
+import { horror } from '../horror';
+import { blindWalk } from './blind';
+import { T } from './text';
+
+const shock = (s: Script, id: string, intensity: number): void => {
+  const h = s.ctx.services.tryGet('horror') as { scriptedShock?: (id: string, i: number) => void } | undefined;
+  if (h?.scriptedShock) h.scriptedShock(id, intensity); else s.ctx.bus.emit('horror:scare', { id, intensity });
+};
+const mappe = (s: Script) => s.ctx.services.tryGet('mappe');
+const tv = (s: Script, id: string, vars: Record<string, string | number> = {}): void => s.cue('prop.text:warte_fernseher', { text: T(id, vars).toUpperCase() });
+
+// ------------------------------------------------------------------ Akt 1: Begrüßungsfilm
+export async function welcomeFilm(s: Script): Promise<void> {
+  await s.say('A1_FILM_01');
+  s.cue('prop.on:warte_fernseher', { on: true });
+  tv(s, 'A1_FILM_K0');
+  s.cue('sfx:static_burst'); s.sub('SUB_42');
+  await s.reach('waiting.tv', { radius: 2.8, timeout: 30, fallbackWait: 1, goal: T('ZIEL_FILM') });
+  const g = s.goal(T('ZIEL_FILM_2'), { kind: 'do' });
+  await s.hum('full');
+  tv(s, 'A1_FILM_K1'); await s.say('A1_FILM_02');
+  tv(s, 'A1_FILM_K2'); await s.sayAll('A1_FILM_03', 'A1_FILM_04', 'A1_FILM_05');
+  tv(s, 'A1_FILM_K3'); await s.say('A1_FILM_06');
+  tv(s, 'A1_FILM_K4'); await s.say('A1_FILM_07');
+  tv(s, 'A1_FILM_K0'); await s.say('A1_FILM_08');
+  s.clearGoal(g);
+  await s.wait(0.8);
+  s.cue('prop.on:warte_fernseher', { on: false });
+  await s.say('A1_FILM_09');
+}
+
+// ------------------------------------------------------------------ Akt 2: Zwischenabgleich an der Tür
+export async function interimCheck(s: Script): Promise<void> {
+  const { ctx } = s;
+  s.cue('prop.text:empfang_spruch', { text: T('A2_ZWI_11', { prozent: Math.round(ctx.completeness.value) }) });
+  await s.say('A2_ZWI_01');
+  await s.say('A2_ZWI_02');
+  const smiled = await s.task(T('ZIEL_ZWI_1'), () => s.hold(() => ctx.sensors.camera.smiling, 0.8, 8), { kind: 'do', sense: 'smile' });
+  if (smiled) ctx.completeness.give('give.smile', 2); else await s.say('A2_ZWI_10');
+  s.cue('sfx:camera_flash');
+  await s.say('A2_ZWI_03');
+  await s.say('A2_ZWI_04');
+  const spoke = await s.speech(0.5, 8, undefined, T('ZIEL_ZWI_2'));
+  if (spoke) ctx.completeness.give('give.noise', 2); else await s.say('A2_ZWI_10');
+  await s.say('A2_ZWI_05');
+  await s.clip('NAME');
+  await s.say('A2_ZWI_06');
+  s.cue('prop.text:empfang_spruch', { text: T('A2_ZWI_11', { prozent: Math.round(ctx.completeness.value) }) });
+  await s.say('A2_ZWI_07');
+  await s.say(smiled || spoke ? 'A2_ZWI_08' : 'A2_ZWI_09');
+}
+
+// ------------------------------------------------------------------ Akt 3: Figuren im Sonnengang für den Blindgang
+const HALL_BLANKS: [number, number][] = [[0.45, 3.2], [2.55, 4.1], [0.45, 5.3], [2.55, 6.2], [0.5, 7.4], [2.5, 8.3], [0.45, 9.4], [2.55, 10.0]];
+export function hallFigures(s: Script, on: boolean): void {
+  HALL_BLANKS.forEach(([x, z], i) => {
+    if (on) s.cue(`actor.place:gang_r_${i}`, { room: 'sonnengang', x, z, rot: x < 1.5 ? 90 : -90, params: { scale: 0.94 + (i % 3) * 0.04 } });
+    else s.cue(`actor.hide:gang_r_${i}`);
+  });
+}
+const hallArms = (s: Script, deg: number): void => HALL_BLANKS.forEach((_, i) => s.cue(`actor.arms:gang_r_${i}`, { l: deg }));
+
+const DIRS = { left: 'A3_BLG_L', right: 'A3_BLG_R', back: 'A3_BLG_U', ahead: 'A3_BLG_V' };
+
+// ------------------------------------------------------------------ Akt 4: die Regale
+export async function shelves(s: Script): Promise<void> {
+  await s.say('A4_REG_01');
+  await s.say('A4_REG_02');
+  s.ui('A4_REG_03');
+  let k = 0;
+  await s.task(T('ZIEL_REG_1'), () => blindWalk(s, {
+    target: 'shelves.target',
+    done: () => s.near('zone.juna') || s.near('shelves.target', 1.6),
+    zone: () => s.near('zone.archive.shelves'),
+    decoys: ['shelves.decoy1', 'shelves.decoy2'],
+    lines: { opened: 'A3_BLG_08', fake: 'A4_REG_04', real: 'A4_REG_05', decoy: 'A4_REG_06', ...DIRS },
+    onOpened: () => {
+      // Sie stehen in den Gängen: einer vor, einer neben dem Spieler.
+      const p = s.ctx.player.position, f = s.ctx.player.forward();
+      s.cue('actor.place:regal_r_0', { room: 'archiv', wx: p.x + f.x * 1.6, wz: p.z + f.z * 1.6, face: true });
+      s.cue('actor.place:regal_r_1', { room: 'archiv', wx: p.x - f.z * 1.1, wz: p.z + f.x * 1.1, face: true });
+      s.cue('actor.arms:regal_r_0', { l: 60 });
+    },
+    onDecoy: () => {
+      const p = s.ctx.player.position, f = s.ctx.player.forward();
+      s.cue(`actor.place:regal_d_${k}`, { room: 'archiv', wx: p.x + f.x * 0.8, wz: p.z + f.z * 0.8, face: true });
+      s.cue(`actor.arms:regal_d_${k++}`, { l: 75 });
+    },
+  }), { kind: 'do', sense: 'eyes', hint: T('ZIEL_REG_1H') });
+  await s.say('A4_REG_07');
+  await s.reach('zone.juna', { fallbackWait: 2 });
+}
+
+// ------------------------------------------------------------------ neue Abschnitte
+export const extraPhases: PhaseDef[] = [
+  // A2.6b Teeküche bei Nacht
+  scene('act2.kitchen', 'act2', { spawn: 'hall', next: 'act2.phone', checkpoint: true, decay: 0.67 }, async (s) => {
+    const { ctx } = s;
+    const cam = ctx.sensors.camera;
+    const again = !!ctx.flags.get('kue_seen');
+    s.cue('prop.show:tee_r_tisch', { on: true });
+    if (!again) await s.say('A2_KUE_01');
+    await s.reach('zone.kitchen', { fallbackWait: 1, goal: T('ZIEL_KUE_1') });
+    if (!again) await s.say('A2_KUE_02');
+    s.sign('A2_KUE_03');
+    await s.interact('fund.m1', T('MAPPE_11'), { fallbackWait: 1, goal: T('ZIEL_KUE_2') });
+    ctx.flags.set('kue_seen', true);
+    s.cue('sfx:tape_play');
+    await s.say('M416_1A');
+    // Das Band leiert, das Licht fällt aus.
+    s.sub('SUB_30');
+    s.cue('sfx:power_down');
+    await s.wait(0.7);
+    s.cue('torch:off'); s.cue('room.lights:teekueche', { on: false });
+    s.cue('door.open:tuer_tee');
+    shock(s, 'kueche_licht', 0.8);
+    s.sub('SUB_31');
+    await s.wait(2.4);
+    s.cue('prop.show:tee_r_tisch', { on: false });
+    s.sub('SUB_40');
+    await s.wait(1.4);
+    // Margit steht jetzt hinter dem Spieler, auf der Seite, die von der Tür weg zeigt.
+    const door = s.obj('kitchen.door')?.getWorldPosition(new THREE.Vector3()) ?? ctx.player.position.clone();
+    const away = new THREE.Vector3(ctx.player.position.x - door.x, 0, ctx.player.position.z - door.z);
+    if (away.lengthSq() < 0.01) away.set(1, 0, 0);
+    away.normalize();
+    const m = new THREE.Vector3(ctx.player.position.x + away.x * 1.35, 0, ctx.player.position.z + away.z * 1.35);
+    const place = (): void => s.cue('actor.place:margit', { room: 'teekueche', wx: m.x, wz: m.z, face: true, params: { scale: 0.97 } });
+    place();
+    s.sub('SUB_41');
+    await s.wait(1.8);
+    s.cue('sfx:flicker'); s.cue('torch:on');
+    void s.say('M416_1B', { wait: false }).catch(() => {});
+    await s.wait(4.2);
+    await s.say('A2_KUE_04');
+    const sees = (): boolean => {
+      const f = ctx.player.forward();
+      const to = new THREE.Vector3(m.x - ctx.player.position.x, 0, m.z - ctx.player.position.z);
+      const d = to.length();
+      return d < 0.3 || new THREE.Vector3(f.x, 0, f.z).normalize().angleTo(to.normalize()) < THREE.MathUtils.degToRad(42);
+    };
+    if (await s.task(T('ZIEL_KUE_3'), () => s.until(sees, 8), { kind: 'do' })) shock(s, 'kueche_margit', 0.9);
+    void s.say('A2_KUE_05', { wait: false }).catch(() => {});
+    s.ui('A2_KUE_06');
+    // Sie kommt näher, wenn der Spieler blinzelt oder wegsieht. Summen lässt sie schlafen.
+    let steps = 0, awayFor = 0, grace = 3.5, said = false, caught = false;
+    let blinks = cam.blinkCount;
+    const step = (): void => {
+      const to = new THREE.Vector3(ctx.player.position.x - m.x, 0, ctx.player.position.z - m.z);
+      const d = to.length();
+      if (d < 0.85) { caught = true; return; }
+      to.normalize();
+      m.addScaledVector(to, Math.min(0.55, d - 0.7));
+      steps++;
+      place();
+      s.cue('actor.arms:margit', { l: Math.min(85, 15 + steps * 12) });
+      if (!said && steps >= 2) { said = true; void s.say('A2_KUE_07', { wait: false }).catch(() => {}); }
+    };
+    const stop = s.every((dt) => {
+      if (grace > 0) { grace -= dt; blinks = cam.blinkCount; return; }
+      if (ctx.sensors.mic.humming) { awayFor = 0; blinks = cam.blinkCount; return; }
+      if (cam.blinkCount > blinks) { blinks = cam.blinkCount; step(); }
+      if (!sees() || cam.eyesClosed) { awayFor += dt; if (awayFor > 0.6) { awayFor = 0; step(); } } else awayFor = 0;
+    });
+    const out = (): boolean => ctx.services.get('world').getObject?.('zone.hall') ? s.near('zone.hall') : steps > 6;
+    try {
+      await s.task(T('ZIEL_KUE_4'), () => s.until(() => caught || out()), { kind: 'go', target: 'zone.hall', hint: T('ZIEL_KUE_4H') });
+    } finally { stop(); }
+    if (caught) {
+      shock(s, 'kueche_erreicht', 1);
+      s.cue('actor.hide:margit');
+      const h = horror(ctx);
+      if (h.blankReached) h.blankReached('kitchen'); else { ctx.completeness.give('give.reached', 12); ctx.respawn(); }
+      return;
+    }
+    s.cue('actor.hide:margit');
+    await s.say('A2_KUE_08');
+    await s.say('A2_KUE_09');
+    mappe(s)?.fund('M1');
+    await s.reach('zone.reception', { fallbackWait: 1, goal: T('ZIEL_KUE_5') });
+    s.next();
+  }),
+
+  // A3.0 Sendeschluss
+  scene('act3.tv', 'act3', { spawn: 'reception', next: 'act3.lures', decay: 0.71 }, async (s) => {
+    const { ctx } = s;
+    s.cue('prop.on:warte_fernseher', { on: true });
+    tv(s, 'A1_FILM_K0');
+    s.cue('sfx:static_burst'); s.sub('SUB_42');
+    await s.reach('waiting.tv', { radius: 3.2, timeout: 45, fallbackWait: 1, goal: T('ZIEL_TV_1') });
+    tv(s, 'A1_FILM_K1');
+    await s.say('A3_TV_01');
+    await s.say('A3_TV_02');
+    tv(s, 'A1_FILM_K2');
+    await s.say('A3_TV_03');
+    await s.say('A3_TV_04');
+    const photo = ctx.services.get('clips').getImage('FOTO_LAECHELN');
+    if (photo) s.cue('prop.image:warte_fernseher', { canvas: photo });
+    await s.say('A3_TV_05');
+    await s.say('A3_TV_06');
+    s.cue('prop.image:warte_fernseher');
+    s.cue('sfx:static_burst');
+    s.cue('prop.text:warte_fernseher', { text: T('A3_TV_07', { prozent: Math.round(ctx.completeness.value) }).replace(' · ', '\n') });
+    await s.say('A3_TV_08');
+    // Fernseher aus. Als das Taschenlicht wiederkommt, sitzt jemand neben dem Spieler.
+    s.cue('sfx:power_down');
+    s.cue('prop.on:warte_fernseher', { on: false });
+    s.cue('torch:off');
+    await s.wait(1.6);
+    const p = ctx.player.position, f = ctx.player.forward();
+    s.cue('actor.place:tv_gast', { room: 'wartezimmer', wx: p.x - f.z * 0.95 + f.x * 0.3, wz: p.z + f.x * 0.95 + f.z * 0.3, face: true });
+    s.cue('torch:on');
+    shock(s, 'sendeschluss', 0.8);
+    await s.say('A3_TV_09');
+    await s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_TV_2') });
+    s.cue('actor.hide:tv_gast');
+    s.next();
+  }),
+
+  // A3.3b Blindgang
+  scene('act3.blindwalk', 'act3', { spawn: 'hall_north', next: 'act3.light', checkpoint: true, decay: 0.79 }, async (s) => {
+    hallFigures(s, true);
+    await s.say('A3_BLG_01');
+    await s.say('A3_BLG_02');
+    s.ui('A3_BLG_03');
+    const r = await s.task(T('ZIEL_BLG_1'), () => blindWalk(s, {
+      target: 'blind.hall.target',
+      done: () => s.near('zone.hall.blindend'),
+      zone: () => s.near('zone.hall.blind'),
+      fakeBehind: 'blind.hall.behind',
+      lines: { opened: 'A3_BLG_08', mid: 'A3_BLG_04', fake: 'A3_BLG_05', notFake: 'A3_BLG_06', nearClip: 'FLUESTERN', ...DIRS },
+      onOpened: () => hallArms(s, 70),
+    }), { kind: 'do', sense: 'eyes', hint: T('ZIEL_BLG_1H') });
+    await s.say('A3_BLG_09');
+    hallFigures(s, false);
+    if (r.opened === 0) await s.say('A3_BLG_10');
+    await s.reach('zone.light', { fallbackWait: 1, goal: T('ZIEL_BLG_2') });
+    s.next();
+  }),
+
+  // A3.4b Stromausfall
+  scene('act3.blackout', 'act3', { spawn: 'hall', next: 'act3.dontlook', checkpoint: true, decay: 0.82 }, async (s) => {
+    const { ctx } = s;
+    s.cue('fuses.set', { values: [false, false, false, false] });
+    await s.say('A3_STR_01', { wait: false });
+    await s.wait(2.6);
+    ctx.services.get('ui').subtitle('', { duration: 0.1 });
+    s.cue('sfx:power_down');
+    s.cue('lights.out:all'); s.cue('torch:off');
+    shock(s, 'stromausfall', 1);
+    s.sub('SUB_31');
+    await s.wait(3);
+    await s.say('A3_STR_02');
+    await s.wait(6); // völlige Stille
+    const p = ctx.player.position, f = ctx.player.forward();
+    s.cue('actor.place:strom_andenken', { room: 'sonnengang', wx: p.x - f.z * 0.9, wz: p.z + f.x * 0.9, face: true, params: { color: 'paper' } });
+    await s.say('A3_STR_03');
+    s.cue('sfx:flicker'); s.cue('torch:on');
+    await s.say('A3_STR_04');
+    await s.say('A3_STR_05');
+    s.ui('A3_STR_06');
+    s.cue('torch:off');
+    await s.wait(0.5);
+    s.cue('actor.hide:strom_andenken');
+    s.cue('torch:on');
+    await s.reach('zone.blanks', { fallbackWait: 1, goal: T('ZIEL_STR_1'), hint: T('ZIEL_STR_1H') });
+    void s.say('A3_STR_07', { wait: false }).catch(() => {});
+    // Vier Schalter. Jede Sicherung bringt etwas zurück.
+    const on = [false, false, false, false];
+    const count = (): number => on.filter(Boolean).length;
+    const queue: number[] = [];
+    const heard = new Set<number>();
+    let goalId = s.goal(T('ZIEL_STR_2', { n: 0 }), { kind: 'go', target: 'blanks.fuse' });
+    const off = ctx.bus.on('world:station' as never, ((e: { id: string; state: string; value?: { index: number; on: boolean; values: boolean[] } }) => {
+      if (e.id !== 'sicherungen' || e.state !== 'change' || !e.value) return;
+      e.value.values.forEach((v, i) => { on[i] = !!v; });
+      s.sub('SUB_43');
+      if (e.value.on && !heard.has(e.value.index)) { heard.add(e.value.index); queue.push(e.value.index); }
+      s.clearGoal(goalId);
+      goalId = s.goal(T('ZIEL_STR_2', { n: count() }), { kind: 'go', target: 'blanks.fuse' });
+    }) as never);
+    const effects = async (): Promise<void> => {
+      for (;;) {
+        await s.until(() => queue.length > 0);
+        const i = queue.shift()!;
+        s.cue('sfx:power_up');
+        if (i === 0) { s.cue('room.lights:sonnengang', { on: true }); await s.say('A3_STR_S1'); }
+        if (i === 1) { s.cue('room.lights:rohlingslager', { on: true }); shock(s, 'lager_licht', 0.7); await s.say('A3_STR_S2'); }
+        if (i === 2) await s.say('A3_STR_S3');
+        if (i === 3) { s.cue('lamp.on:all'); await s.say('A3_STR_S4'); }
+      }
+    };
+    void effects().catch(() => {});
+    const stubWorld = !ctx.services.get('world').getObject?.('blanks.fuse');
+    if (stubWorld) { await s.wait(2); on.fill(true); }
+    else {
+      try { await horror(ctx).blinkRoom({ id: 'blanks.fuse', blanks: ['blanks.*'], goal: () => count() === 4 }); } finally { off(); }
+    }
+    s.check();
+    s.clearGoal(goalId);
+    await s.until(() => queue.length === 0, 12);
+    await s.wait(1.5);
+    await s.say('A3_STR_08');
+    s.cue('sfx:power_down');
+    s.cue('room.lights:rohlingslager', { on: false }); s.cue('room.lights:sonnengang', { on: false }); s.cue('lamp.off:all');
+    await s.say('A3_STR_09', { wait: false });
+    if (!stubWorld) {
+      await s.task(T('ZIEL_STR_3'), () => horror(ctx).blinkRoom({ id: 'blanks.back', blanks: ['blanks.*'], goal: () => s.near('zone.hall') }), { kind: 'go', target: 'zone.hall' });
+      s.check();
+    }
+    s.next();
+  }),
+];

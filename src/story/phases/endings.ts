@@ -27,6 +27,8 @@ export const endings: PhaseDef[] = [
     s.ui('EA_04');
     await s.wait(2);
     s.ui('EA_05');
+    await s.wait(3);
+    s.ui('EA_07');
     if (low) { await s.wait(3); s.ui('EA_06'); ctx.bus.emit('story:achievement', { id: 'ERF_17' }); }
     if (ctx.completeness.value < 17) ctx.bus.emit('story:achievement', { id: 'ERF_22' });
     await s.wait(4);

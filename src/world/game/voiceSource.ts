@@ -24,7 +24,7 @@ const SOUND_TYPES = new Set(['lautsprecher', 'radio']);
 /** Farbe des Leuchtrings je Sprecher. Rot (coral) gehört allein der AUFNAHME-Lampe. */
 const COLOR: Record<string, string> = {
   JUNA: 'sun', FALSCHE_JUNA: 'sun', HAUS: 'cream', NACHHALL: 'sky', ANDENKEN: 'paper',
-  DU_CLIP: 'mint', MORGENROTH: 'orange', RADIO: 'sun',
+  DU_CLIP: 'mint', MORGENROTH: 'orange', RADIO: 'sun', FILM: 'orange', VORGAENGER: 'mint',
 };
 /** Bei diesen Sprechern sprechen alle Lautsprecher im Raum zugleich. */
 const ALL = new Set(['HAUS', 'NACHHALL']);
@@ -104,6 +104,12 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
       if (e.speaker === 'RADIO') {
         const radio = world.prop('radio');
         here = radio ? [radio] : here; kind = 'radio';
+      } else if (e.speaker === 'FILM' && world.prop('warte_fernseher')) {
+        here = [world.prop('warte_fernseher')!]; kind = 'radio';
+      } else if (e.speaker === 'VORGAENGER') {
+        // Margits Diktiergerät: das nächste im Raum
+        const dev = [...(world.rooms.get(room ?? '')?.props.values() ?? [])].filter((p) => (p.def.id ?? '').startsWith('fund_m') && p.group.visible);
+        if (dev.length) { here = dev; kind = 'tape'; }
       } else if (e.speaker !== 'RADIO') {
         // Lautsprecher sprechen; das Radio im Wartezimmer nur, wenn sonst keiner da ist.
         const walls = here.filter((p) => p.def.type === 'lautsprecher');

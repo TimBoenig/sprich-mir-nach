@@ -4,6 +4,7 @@ import { scene } from '../script';
 import { horror } from '../horror';
 import { playTape } from './act1';
 import { safeRoom } from './act2';
+import { shelves } from '../extras/scenes';
 
 export const act4: PhaseDef[] = [
   scene('act4.stairs', 'act4', { spawn: 'stairs', next: 'act4.archive', checkpoint: true, decay: 0.9 }, async (s) => {
@@ -30,7 +31,7 @@ export const act4: PhaseDef[] = [
     s.offer('archive.tape4', 'Diktatband 4 anhören', () => void playTape(s, 4));
     s.offer('archive.card', 'Karteikarte lesen', () => { s.sign('A4_ARC_09'); void s.say('A4_ARC_10').catch(() => {}); });
     s.offer('archive.seat', 'Hinsetzen', () => s.goto('ending.d'));
-    await s.reach('zone.juna', { fallbackWait: 6, goal: 'Geh durch die Kulisse in Junas Zimmer' });
+    await shelves(s);
     s.next();
   }),
 
@@ -43,7 +44,9 @@ export const act4: PhaseDef[] = [
     await s.say('A4_JUN_06');
     s.offer('juna.record', 'Platte auflegen', () => void playTape(s, 5));
     // Ende C offer only when all five tapes were heard
-    if (Number(ctx.flags.get('tapes_heard', 0)) >= 5 || (await s.until(() => Number(ctx.flags.get('tapes_heard', 0)) >= 5, 40))) {
+    // Ende C: alle fünf Bänder, oder Band 5 und Junas Tagebuch (Fassung 2, damit der Weg auffindbar ist)
+    const cReady = (): boolean => Number(ctx.flags.get('tapes_heard', 0)) >= 5 || (!!ctx.flags.get('tape_5') && !!ctx.services.tryGet('mappe')?.hasFund('10'));
+    if (cReady() || (await s.until(cReady, 40))) {
       await s.sayAll('A4_JUN_C1', 'A4_JUN_C2', 'A4_JUN_C3', 'A4_JUN_C4');
       s.ui('A4_JUN_C5');
       s.cue('juna.mic:on');
