@@ -43,6 +43,9 @@ export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Setting
     ...extras,
     lang: c.language,
     masterVolume: c.masterVolume,
+    musicVolume: c.musicVolume,
+    voiceVolume: c.voiceVolume,
+    sfxVolume: c.sfxVolume,
     sensorMode: c.sensorMode === 'mock' ? 'simulated' : 'live',
     streamSafe: c.streamerMode,
     reduceFlashes: c.reduceFlashes,
@@ -56,6 +59,9 @@ export function toCore(s: Settings): Partial<CoreSettings> {
   return {
     language: s.lang,
     masterVolume: s.masterVolume,
+    musicVolume: s.musicVolume,
+    voiceVolume: s.voiceVolume,
+    sfxVolume: s.sfxVolume,
     sensorMode: s.sensorMode === 'simulated' ? 'mock' : 'live',
     streamerMode: s.streamSafe,
     reduceFlashes: s.reduceFlashes,
@@ -119,6 +125,20 @@ export default defineModule({
       onRestart: () => settle('retry', 'death'),
       onQuitToMenu: () => { ui.hidePause(); settle('quit'); },
       onSettingsBack: () => settle('back', 'settings'),
+      menuInfo: () => {
+        const cp = ctx.save.data.checkpoint ?? '';
+        const actNo = /^act(\d)/.exec(cp)?.[1];
+        const pct = `${Math.round(ctx.completeness.value)} %`;
+        const c = (ctx.services.tryGet?.('achievements') as { counts?: () => { unlocked: number; total: number } } | undefined)?.counts?.();
+        const sec = Math.floor(ctx.save.data.stats?.playTime ?? 0);
+        const pad = (n: number) => String(n).padStart(2, '0');
+        return {
+          continue: actNo ? `${t('osd.act', { n: actNo })} · ${pct}` : undefined,
+          achievements: c ? `${c.unlocked}/${c.total}` : undefined,
+          pause: `SP ${Math.floor(sec / 3600)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`,
+        };
+      },
+      ...((window as unknown as { desktop?: { isDesktop?: boolean } }).desktop?.isDesktop ? { onExit: () => window.close() } : {}),
       buildAchievements: (back) => ctx.services.tryGet('achievements')?.buildOverview(back) ?? document.createElement('div'),
       onSettingsChange: (s) => {
         settings = s;

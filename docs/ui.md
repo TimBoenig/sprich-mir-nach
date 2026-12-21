@@ -26,6 +26,16 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 - **Fail-Replay-Karte:** 1200x675 PNG mit Zeitleiste (Pegel, Augen zu, Blick), Ursache, Akt, Zeit, Versuch. Teilen per Web Share, sonst Zwischenablage, sonst Download. Alles lokal im Canvas.
 - **OBS-Overlay:** kleine Pegelanzeige im Spiel (Einstellung), als Fensterausschnitt in OBS verwendbar.
 
+## Menüs (Fassung 2, 21.12.2026: „Bildschirmanzeige“)
+- Alle Menüseiten sehen aus wie die Anzeige eines Videorekorders über der Spielwelt: `frame('list'|'panel', status, body)` in `ui.ts` setzt Status oben (▶ PLAY, ❚❚ PAUSE, ■ MENU, ■ STOP, ● REC ?), Tastenhinweise unten. Hauptmenü und Pause sind Listen links, alles andere Tafeln in der Mitte. Das Einverständnisformular der Story bleibt Papier (`.panel.form`).
+- Schriften lokal über `@fontsource`: VT323 (Anzeige), Alfa Slab One (Titel), Special Elite (Papier).
+- Genau ein markierter Eintrag (`.sel`), Maus und Tastatur teilen ihn: Pfeile oder W/S wählen, Enter löst aus. Neue Menüs brauchen dafür nur `button`/`input`/`select` in einer `.screen`.
+- Einstellungen in Reitern (Allgemein, Ton, Kamera & Mikro, Grusel, Stream). `menuInfo` liefert Zusatzangaben (Spielstand, Erfolge-Zähler, Bandzeit), `onExit` zeigt „Beenden“ in der Desktop-App.
+- Solange ein Menü offen ist, trägt `.ui-root` und `body` die Klasse `menu-open`; HUD, Wegweiser und Tastenhilfe sind dann unsichtbar.
+- Mauszeiger: zentral im Kern (`Game.syncPointer`, jedes Bild). Offen ist ein Menü, wenn `time.paused`, Akt `boot` oder `ui.isMenuOpen()`. Dann wird die Zeigersperre gelöst, beim Schließen wieder geholt. Kein Menü muss selbst `lockPointer`/`unlockPointer` rufen.
+- Anzeige im Spiel (Ablauf, Sensoren, Vollständigkeit, Hinweise) im selben Look: dunkle Streifen mit Kameraschrift, Balken in Segmenten (Block „Anzeige im Spiel (Fassung 2)“ am Ende von `styles.css`).
+- Lautstärke getrennt: Gesamt, Stimmen (`voiceVolume`, neu im Kern), Musik, Geräusche. Der Audio-Bereich setzt sie über `engine.applySettings`.
+
 ## Stil
 - Farben als CSS-Variablen `--c-paper/ink/sun/mint/coral/orange` mit Fallback auf die Palette aus art.md. Sobald `style.cssVars()` die Variablen auf `document.documentElement` setzt, übernimmt die UI sie. Eigene `--decay` wird von `HudState.decay` gesetzt.
 - Schriften: `Fredoka` und `Nunito` stehen im Font-Stack, sind aber noch nicht lokal eingebunden (Fallback System-Schrift). TODO: Dateien lokal in `public/fonts` ablegen.

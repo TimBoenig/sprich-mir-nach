@@ -1,3 +1,6 @@
+import '@fontsource/vt323/400.css';
+import '@fontsource/alfa-slab-one/400.css';
+import '@fontsource/special-elite/400.css';
 import './styles.css';
 import type { Consent, DamageKind, FailReport, HudState, Settings, Ui, UiCallbacks } from './types';
 import { setLang, t, formatTime } from './i18n';
@@ -49,7 +52,38 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 
   function show(name: keyof typeof screens | null): void {
     menuOpen = name !== null;
+    root.classList.toggle('menu-open', menuOpen);
+    document.body.classList.toggle('menu-open', menuOpen);
     (Object.keys(screens) as (keyof typeof screens)[]).forEach((k) => screens[k].classList.toggle('on', k === name));
+    if (name) { select(focusables(screens[name])[0], true, true); screens[name].querySelectorAll('.panel').forEach((n) => { n.scrollTop = 0; }); } else (document.activeElement as HTMLElement | null)?.blur?.();
+  }
+  /** Rahmen jeder Menüseite: Anzeige eines Videorekorders (Status oben, Tastenhinweise unten) um Liste oder Tafel. */
+  function frame(kind: 'list' | 'panel', status: string, body: HTMLElement, corner = ''): HTMLElement {
+    const f = el('div', `osd-frame lay-${kind}`);
+    if (status) f.append(el('div', 'osd-c osd-tl', status));
+    if (corner) f.append(el('div', 'osd-c osd-tr', corner));
+    f.append(body, el('div', 'osd-c osd-bl', t('osd.hints')));
+    return f;
+  }
+  // ---------- Auswahl mit Tastatur und Maus: genau ein markierter Eintrag ----------
+  const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled)';
+  function focusables(scope: ParentNode): HTMLElement[] { return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)]; }
+  function activeScreen(): HTMLElement | null { return root.querySelector<HTMLElement>('.screen.on'); }
+  function select(target: HTMLElement | undefined, focus = true, still = false): void {
+    root.querySelectorAll('.sel').forEach((n) => n.classList.remove('sel'));
+    if (!target) return;
+    (target.closest<HTMLElement>('.row, .check') ?? target).classList.add('sel');
+    if (focus && document.activeElement !== target) target.focus({ preventScroll: still });
+  }
+  root.addEventListener('focusin', (e) => { const n = e.target as HTMLElement; if (n.matches?.(FOCUSABLE)) select(n, false); });
+  root.addEventListener('mouseover', (e) => { const n = (e.target as HTMLElement).closest?.<HTMLElement>('button:not(:disabled)'); if (n && activeScreen()?.contains(n)) select(n, true, true); });
+  function moveSelection(dir: 1 | -1): void {
+    const scr = activeScreen();
+    if (!scr) return;
+    const list = focusables(scr);
+    if (!list.length) return;
+    const i = list.indexOf(document.activeElement as HTMLElement);
+    select(list[i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length]);
   }
   function commit(patch: Partial<Settings>): void {
     settings = applyStreamRules({ ...settings, ...patch });
@@ -68,14 +102,24 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 
   // ---------- Hauptmenü ----------
   function renderMain(): void {
-    const p = el('div', 'panel');
-    p.append(el('div', 'brand', t('brand')), el('h1', 'logo', t('title')), el('p', 'tag', t('tagline')));
-    p.append(btn(t('menu.start'), '', () => (settings.consent.given || cb.skipConsentGate ? cb.onStart() : (renderConsent(), show('consent')))));
-    if (cb.onContinue && hasSave) p.append(btn(t('menu.continue'), 'ghost', () => cb.onContinue!()));
-    if (cb.buildAchievements) p.append(btn(t('menu.achievements'), 'ghost', () => openAchievements('main')));
-    p.append(btn(t('menu.settings'), 'ghost', () => { settingsReturn = 'main'; ui.showSettings(); }));
-    screens.main.replaceChildren(p);
+    const p = el('div', 'menu-col');
+    const info = cb.menuInfo?.() ?? {};
+    const logo = el('h1', 'logo', t('title'));
+    logo.dataset.text = t('title');
+    p.append(el('div', 'brand', t('brand.presents')), logo, el('p', 'tag', t('tagline')));
+    const list = el('div', 'menu-list');
+    const start = () => (settings.consent.given || cb.skipConsentGate ? cb.onStart() : (renderConsent(), show('consent')));
+    if (cb.onContinue && hasSave) list.append(withInfo(btn(t('menu.continue'), '', () => cb.onContinue!()), info.continue));
+    list.append(btn(t('menu.start'), '', start));
+    if (cb.buildAchievements) list.append(withInfo(btn(t('menu.achievements'), '', () => openAchievements('main')), info.achievements));
+    list.append(btn(t('menu.settings'), '', () => { settingsReturn = 'main'; ui.showSettings(); }));
+    if (cb.onExit) list.append(btn(t('menu.exit'), '', () => cb.onExit!()));
+    p.append(list);
+    screens.main.replaceChildren(frame('list', '▶ PLAY', p));
   }
+
+  /** Kleine Zusatzangabe rechts im Menüeintrag (per CSS, der Knopftext bleibt unverändert). */
+  function withInfo(b: HTMLButtonElement, info?: string): HTMLButtonElement { if (info) b.dataset.info = info; return b; }
 
   // ---------- Einwilligung ----------
   function renderConsent(): void {
@@ -99,7 +143,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     }));
     p.append(el('p', 'hint', t('consent.simHint')));
     p.append(btn(t('menu.back'), 'ghost', () => ui.showMainMenu()));
-    screens.consent.replaceChildren(p);
+    screens.consent.replaceChildren(frame('panel', '● REC ?', p));
   }
 
   // ---------- Einstellungen ----------
@@ -107,8 +151,10 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const input = el('input');
     input.type = 'range'; input.min = String(min); input.max = String(max); input.step = String(step); input.value = String(value);
     input.setAttribute('aria-label', label);
-    input.addEventListener('input', () => on(Number(input.value)));
-    const out: Node[] = [el('div', 'row', el('label', '', label), input)];
+    const pct = (v: number) => `${Math.round(((v - min) / (max - min)) * 100)}`.padStart(3, ' ');
+    const val = el('span', 'val', pct(value));
+    input.addEventListener('input', () => { val.textContent = pct(Number(input.value)); on(Number(input.value)); });
+    const out: Node[] = [el('div', 'row', el('label', '', label), input, val)];
     if (hint) out.push(el('p', 'hint', hint));
     return out;
   }
@@ -121,38 +167,64 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (hint) out.push(el('p', 'hint', hint));
     return out;
   }
-  function select(label: string, value: string, opts: [string, string][], on: (v: string) => void): Node {
+  function select$(label: string, value: string, opts: [string, string][], on: (v: string) => void): Node {
     const s = el('select');
     s.setAttribute('aria-label', label);
     for (const [v, text] of opts) { const o = el('option', '', text); o.value = v; o.selected = v === value; s.append(o); }
     s.addEventListener('change', () => on(s.value));
     return el('div', 'row', el('label', '', label), s);
   }
-  function renderSettings(): void {
-    const p = el('div', 'panel wide');
+  type TabId = 'general' | 'sound' | 'sensors' | 'comfort' | 'stream';
+  const TABS: TabId[] = ['general', 'sound', 'sensors', 'comfort', 'stream'];
+  let tab: TabId = 'general';
+  function renderSettings(keep?: string): void {
+    const p = el('div', 'panel wide settings');
     p.append(el('h2', '', t('set.title')));
-    p.append(select(t('set.language'), settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { commit({ lang: v as Settings['lang'] }); renderAll(); show('settings'); }));
-    p.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
-    p.append(...slider(t('set.micSens'), settings.micSensitivity, 0, 1, 0.05, (v) => commit({ micSensitivity: v })));
-    p.append(select(t('set.sensorMode'), settings.sensorMode, [['live', t('set.sensor.live')], ['simulated', t('set.sensor.simulated')]], (v) => commit({ sensorMode: v as Settings['sensorMode'] })));
-    p.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
-    p.append(...check(t('set.stream'), settings.streamSafe, (v) => { commit({ streamSafe: v, dmcaSafeAudio: v ? true : settings.dmcaSafeAudio }); renderSettings(); show('settings'); }, t('set.stream.hint')));
-    p.append(...check(t('set.flashes'), settings.reduceFlashes, (v) => commit({ reduceFlashes: v })));
-    p.append(...check(t('set.voiceover'), settings.voiceover, (v) => commit({ voiceover: v }), t('set.voiceover.hint')));
-    p.append(...check(t('set.dialogSubs'), settings.dialogSubtitles, (v) => commit({ dialogSubtitles: v })));
-    p.append(...check(t('set.subtitles'), settings.subtitles, (v) => commit({ subtitles: v })));
-    p.append(...slider(t('set.dread'), settings.dreadScale, 0, 1, 0.05, (v) => commit({ dreadScale: v }), t('set.dread.hint')));
-    p.append(...check(t('set.dmca'), settings.dmcaSafeAudio, (v) => commit({ dmcaSafeAudio: v })));
-    p.append(...check(t('set.overlay'), settings.showStreamOverlay, (v) => commit({ showStreamOverlay: v })));
-    if (settings.consent.given) {
-      p.append(btn(t('set.revoke'), 'danger', () => {
-        commit({ consent: { given: false, camera: false, mic: false, at: null } });
-        cb.onConsent({ given: false, camera: false, mic: false, at: null });
-        renderSettings(); show('settings');
-      }));
+    const tabs = el('div', 'tabs');
+    tabs.setAttribute('role', 'tablist');
+    for (const id of TABS) {
+      const b = btn(t(`set.tab.${id}`), `tab${id === tab ? ' cur' : ''}`, () => { tab = id; renderSettings(`tab:${id}`); });
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === tab)); b.dataset.keep = `tab:${id}`;
+      tabs.append(b);
     }
+    const body = el('div', 'tabbody');
+    const again = (label: string) => renderSettings(label);
+    if (tab === 'general') {
+      body.append(select$(t('set.language'), settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { commit({ lang: v as Settings['lang'] }); renderAll(); show('settings'); }));
+      body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
+    } else if (tab === 'sound') {
+      body.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
+      body.append(...slider(t('set.voiceVol'), settings.voiceVolume, 0, 1, 0.05, (v) => commit({ voiceVolume: v })));
+      body.append(...slider(t('set.musicVol'), settings.musicVolume, 0, 1, 0.05, (v) => commit({ musicVolume: v })));
+      body.append(...slider(t('set.sfxVol'), settings.sfxVolume, 0, 1, 0.05, (v) => commit({ sfxVolume: v })));
+      body.append(...check(t('set.voiceover'), settings.voiceover, (v) => commit({ voiceover: v }), t('set.voiceover.hint')));
+      body.append(...check(t('set.dialogSubs'), settings.dialogSubtitles, (v) => commit({ dialogSubtitles: v })));
+      body.append(...check(t('set.subtitles'), settings.subtitles, (v) => commit({ subtitles: v })));
+    } else if (tab === 'sensors') {
+      body.append(select$(t('set.sensorMode'), settings.sensorMode, [['live', t('set.sensor.live')], ['simulated', t('set.sensor.simulated')]], (v) => commit({ sensorMode: v as Settings['sensorMode'] })));
+      body.append(...slider(t('set.micSens'), settings.micSensitivity, 0, 1, 0.05, (v) => commit({ micSensitivity: v })));
+      if (settings.consent.given) {
+        body.append(btn(t('set.revoke'), 'danger', () => {
+          commit({ consent: { given: false, camera: false, mic: false, at: null } });
+          cb.onConsent({ given: false, camera: false, mic: false, at: null });
+          again('tab:sensors');
+        }));
+      }
+    } else if (tab === 'comfort') {
+      body.append(...slider(t('set.dread'), settings.dreadScale, 0, 1, 0.05, (v) => commit({ dreadScale: v }), t('set.dread.hint')));
+      body.append(...check(t('set.flashes'), settings.reduceFlashes, (v) => commit({ reduceFlashes: v })));
+    } else {
+      body.append(...check(t('set.stream'), settings.streamSafe, (v) => { commit({ streamSafe: v, dmcaSafeAudio: v ? true : settings.dmcaSafeAudio }); again(t('set.stream')); }, t('set.stream.hint')));
+      body.append(...check(t('set.dmca'), settings.dmcaSafeAudio, (v) => commit({ dmcaSafeAudio: v })));
+      body.append(...check(t('set.overlay'), settings.showStreamOverlay, (v) => commit({ showStreamOverlay: v })));
+    }
+    p.append(tabs, body);
     p.append(btn(t('menu.back'), 'ghost', () => (settingsExternal && cb.onSettingsBack ? cb.onSettingsBack() : settingsReturn === 'pause' ? ui.showPause() : ui.showMainMenu())));
-    screens.settings.replaceChildren(p);
+    screens.settings.replaceChildren(frame('panel', '■ MENU', p));
+    if (keep && screens.settings.classList.contains('on')) {
+      const again$ = focusables(screens.settings).find((n) => n.dataset.keep === keep || n.getAttribute('aria-label') === keep);
+      select(again$);
+    }
   }
 
   // ---------- Erfolge ----------
@@ -163,14 +235,17 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 
   // ---------- Pause ----------
   function renderPause(): void {
-    const p = el('div', 'panel');
-    p.append(el('h2', '', t('pause.title')), el('p', 'tag', t('pause.sub')));
-    p.append(btn(t('menu.resume'), '', () => cb.onResume()));
-    if (cb.buildAchievements) p.append(btn(t('menu.achievements'), 'ghost', () => openAchievements('pause')));
-    p.append(btn(t('menu.settings'), 'ghost', () => { settingsReturn = 'pause'; ui.showSettings(); }));
-    if (cb.onPauseRestart) p.append(btn(t('menu.restart'), 'ghost', () => cb.onPauseRestart!()));
-    p.append(btn(t('menu.quit'), 'ghost', () => cb.onQuitToMenu()));
-    screens.pause.replaceChildren(p);
+    const p = el('div', 'menu-col');
+    const info = cb.menuInfo?.() ?? {};
+    p.append(el('h2', 'pause-title', t('pause.title')), el('p', 'tag', t('pause.sub')));
+    const list = el('div', 'menu-list');
+    list.append(btn(t('menu.resume'), '', () => cb.onResume()));
+    if (cb.buildAchievements) list.append(withInfo(btn(t('menu.achievements'), '', () => openAchievements('pause')), info.achievements));
+    list.append(btn(t('menu.settings'), '', () => { settingsReturn = 'pause'; ui.showSettings(); }));
+    if (cb.onPauseRestart) list.append(btn(t('menu.restart'), '', () => cb.onPauseRestart!()));
+    list.append(btn(t('menu.quit'), '', () => cb.onQuitToMenu()));
+    p.append(list);
+    screens.pause.replaceChildren(frame('list', '❚❚ PAUSE', p, info.pause));
   }
 
   // ---------- HUD ----------
@@ -298,7 +373,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     row.append(btn(t('fail.download'), 'ghost', async () => { const b = await cardToBlob(canvas); if (b) download(b); }));
     row.append(btn(t('fail.menu'), 'ghost', () => cb.onQuitToMenu()));
     p.append(row);
-    screens.fail.replaceChildren(p);
+    screens.fail.replaceChildren(frame('panel', '■ STOP', p));
   }
   function download(blob: Blob): void {
     const a = el('a');
@@ -313,6 +388,11 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   // ---------- Tasten ----------
   const onKey = (e: KeyboardEvent): void => {
     if (e.key === 'Escape' && cb.handleEscape !== false && hudOn && !failOn) { pausedOn ? cb.onResume() : ui.showPause(); }
+    if (menuOpen && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      const typing = (e.target as HTMLElement | null)?.matches?.('input[type=text]') ?? false;
+      const dir = e.code === 'ArrowDown' || (!typing && e.code === 'KeyS') ? 1 : e.code === 'ArrowUp' || (!typing && e.code === 'KeyW') ? -1 : 0;
+      if (dir) { e.preventDefault(); moveSelection(dir); }
+    }
     if (e.code === (cb.clipKey ?? 'Insert') && hudOn) { e.preventDefault(); cb.onClipMarker?.(performance.now()); flash(t('hud.clip')); }
   };
   document.addEventListener('keydown', onKey);
@@ -327,12 +407,12 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       const p = el('div', 'panel');
       p.append(el('h2', '', title), el('p', '', body));
       for (const b of buttons) p.append(btn(b.label, '', () => onPick(b.value)));
-      screens.pause.replaceChildren(p);
+      screens.pause.replaceChildren(frame('panel', '', p));
       show('pause');
     },
     hideAll() { show(null); },
     achievement(title, text) { flash(`${t('ach.title')}: ${title}${text ? ' · ' + text : ''}`, 'ach'); },
-    showCustom(node) { screens.pause.replaceChildren(node); show('pause'); },
+    showCustom(node) { screens.pause.replaceChildren(frame('panel', '', node)); show('pause'); },
     setHasSave(v) { hasSave = v; },
     isMenuOpen() { return menuOpen; },
     showPrompt(text) { ipt.textContent = text ? `[E] ${text}` : ''; },

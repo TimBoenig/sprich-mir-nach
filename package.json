@@ -19,6 +19,9 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@fontsource/alfa-slab-one": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
     "@types/three": "^0.187.0",
     "jsdom": "^31.3.0",
     "typescript": "^7.1.2",

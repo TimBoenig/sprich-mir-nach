@@ -144,6 +144,8 @@ export interface Settings {
   masterVolume: number;
   musicVolume: number;
   sfxVolume: number;
+  /** Lautstärke der Sprechstimmen (0..1). */
+  voiceVolume: number;
   mouseSensitivity: number;
   invertY: boolean;
   fov: number;
@@ -173,6 +175,7 @@ export const DEFAULT_SETTINGS: Settings = {
   masterVolume: 0.9,
   musicVolume: 0.7,
   sfxVolume: 1,
+  voiceVolume: 1,
   mouseSensitivity: 1,
   invertY: false,
   fov: 72,

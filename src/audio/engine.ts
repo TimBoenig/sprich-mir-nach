@@ -194,7 +194,8 @@ export class AudioEngine {
   }
 
   /** Übernimmt Werte aus dem Einstellungsmenü (ui/settings.ts). Der Klang ist komplett generiert, also lizenzfrei. */
-  applySettings(s: { masterVolume?: number; musicVolume?: number; sfxVolume?: number }): void {
+  applySettings(s: { masterVolume?: number; musicVolume?: number; sfxVolume?: number; voiceVolume?: number }): void {
+    if (s.voiceVolume !== undefined) this.setVolume('voice', s.voiceVolume);
     if (s.masterVolume !== undefined) this.setVolume('master', s.masterVolume);
     if (s.musicVolume !== undefined) this.setVolume('music', s.musicVolume);
     if (s.sfxVolume !== undefined) this.setVolume('sfx', s.sfxVolume);

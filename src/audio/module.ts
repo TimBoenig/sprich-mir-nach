@@ -20,7 +20,7 @@ export default defineModule({
 
     const applySettings = () => {
       const s = ctx.save.settings;
-      svc.engine?.applySettings({ masterVolume: s.masterVolume, musicVolume: s.musicVolume, sfxVolume: s.sfxVolume });
+      svc.engine?.applySettings({ masterVolume: s.masterVolume, musicVolume: s.musicVolume, sfxVolume: s.sfxVolume, voiceVolume: s.voiceVolume });
     };
     svc.onReady = applySettings;
     ctx.bus.on('settings:change', applySettings);
@@ -56,7 +56,7 @@ export default defineModule({
       speech.enabled = ctx.settings.voiceover !== false;
       const spoken = speech.speak({
         id: v.line, speaker: v.speaker, text: v.text, seconds: v.seconds, lang: ctx.settings.language,
-        at: v.at, volume: ctx.settings.masterVolume,
+        at: v.at, volume: ctx.settings.masterVolume, systemVolume: ctx.settings.voiceVolume ?? 1,
       });
       if (spoken) { babble?.stop(); return; }
       const voice = BABBLE_BY_SPEAKER[v.speaker];

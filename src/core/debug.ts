@@ -56,6 +56,7 @@ export class MockKeyHelp {
   private hideAt = 0;
   constructor(private ctx: GameContext, root: HTMLElement) {
     this.el = document.createElement('div');
+    this.el.className = 'mock-keys';
     Object.assign(this.el.style, {
       position: 'fixed', right: '12px', bottom: '72px', padding: '10px 14px', background: 'rgba(10,8,6,0.82)',
       color: '#f3e6cf', font: '13px/1.6 system-ui, sans-serif', whiteSpace: 'pre', pointerEvents: 'none',
