@@ -269,7 +269,12 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     core.crouchEye = s.crouch;
     if (!step) return;
     const p = core.position;
-    const x = p.x - Math.sin(s.yaw) * 0.65, z = p.z - Math.cos(s.yaw) * 0.65;
+    // Nach vorn aufstehen. Steht dort etwas (Schneidetisch), zur Seite oder nach hinten, sonst klemmt der Spieler fest.
+    const r = core.radius + 0.02, y = world.floorHeight(p.x, p.z);
+    const spot = (deg: number) => ({ x: p.x - Math.sin(s.yaw + rad(deg)) * 0.65, z: p.z - Math.cos(s.yaw + rad(deg)) * 0.65 });
+    const free = (q: { x: number; z: number }): boolean => !world.colliders().some((b) => b.enabled !== false && b.minY < y + core.height && b.maxY > y + 0.3
+      && Math.hypot(q.x - clamp(q.x, b.minX, b.maxX), q.z - clamp(q.z, b.minZ, b.maxZ)) < r);
+    const { x, z } = [0, 90, -90, 180, 45, -45, 135, -135].map(spot).find(free) ?? spot(0);
     core.teleport(new THREE.Vector3(x, world.floorHeight(x, z), z), core.yaw, core.pitch);
   };
 
