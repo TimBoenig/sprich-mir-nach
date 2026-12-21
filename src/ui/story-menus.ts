@@ -2,11 +2,12 @@
 import lines from '../../docs/story-lines.json';
 import { el, btn } from './ui';
 import { t, formatTime } from './i18n';
+import { storyText } from '../i18n/lang';
 import type { ProtocolEntry } from './types';
 import { statLines, type StatsView } from './stats-report';
 
 interface Line { id: string; text: string }
-const byId = new Map<string, string>((lines as { lines: Line[] }).lines.map((l) => [l.id, l.text]));
+const byId = new Map<string, string>((lines as { lines: Line[] }).lines.map((l) => [l.id, storyText(l.id, l.text)]));
 export const lineText = (id: string): string => byId.get(id) ?? id;
 
 /** Achievement-Text "Titel · Beschreibung" in zwei Teile. */

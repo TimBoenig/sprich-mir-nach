@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { CarryItem, PlayerPin, WorldContext } from '../interact/types';
 import { Station } from './Station';
+import { tr } from '../../i18n/lang';
 
 /**
  * Platz-Station: Der Spieler stellt oder setzt sich an einen festen Platz (Mikrofon, Kamera, Spiegel).
@@ -16,7 +17,7 @@ export class SeatStation extends Station {
 
   prompt(): string | null {
     if (!this.usable) return null;
-    if (this.engaged) return this.allowLeave ? 'Aufstehen' : null;
+    if (this.engaged) return this.allowLeave ? tr('Aufstehen') : null;
     return this.promptText;
   }
   use(): void {

@@ -15,6 +15,7 @@
  */
 import * as THREE from 'three';
 import type { GameContext, PhaseDef, ActId } from '@core';
+import { tr } from '../i18n/lang';
 import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
 import { hum, type HumKind } from './hum';
 
@@ -292,7 +293,7 @@ export class Script {
   async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'whisper' || c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak'): Promise<boolean> {
     let acc = 0;
     let quiet = 0;
-    const g = goal === false ? 0 : this.goal(goal ?? 'Sprich laut ins Mikrofon', { kind: 'do', sense });
+    const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense });
     const stop = this.every((dt) => {
       const m = this.ctx.sensors.mic;
       const voiced = accept(m.voiceClass) || m.speaking;

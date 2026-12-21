@@ -182,7 +182,7 @@ export const DEFAULT_SETTINGS: Settings = {
   streamerMode: false,
   reduceFlashes: false,
   debug: false,
-  language: 'de',
+  language: typeof navigator !== 'undefined' && !navigator.language.toLowerCase().startsWith('de') ? 'en' : 'de',
   difficulty: 'donation',
   softShocks: false,
   hideName: false,

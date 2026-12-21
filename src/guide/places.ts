@@ -3,66 +3,67 @@
  * Namen aus src/world/game/names.ts (Vertrag docs/story-impl.md).
  */
 import type { GoalSense } from '../story/script';
+import { tr } from '../i18n/lang';
 
 /** „Geh …“ + Ort. */
 export const GO_TO: Record<string, string> = {
-  'zone.forecourt.door': 'zur Glastür des Studios',
-  'zone.reception': 'hinein zum Empfang',
-  'zone.reception.door': 'zur Eingangstür am Empfang',
-  'zone.waiting': 'ins Wartezimmer',
-  'zone.booth1': 'in Stimmkabine 1',
-  'zone.booth2': 'in Stimmkabine 2',
-  'zone.light': 'ins Lichtstudio',
-  'zone.kitchen': 'in die Teeküche',
-  'zone.mirror': 'in den Abgleich-Raum',
-  'zone.backhouse': 'ins Hinterhaus',
-  'zone.blanks': 'ins Rohlingslager',
-  'zone.blanks.middle': 'in die Mitte des Lagers',
-  'zone.blanks.exit': 'zum Ausgang des Lagers',
-  'zone.hall': 'in den Sonnengang',
-  'zone.hall.end': 'ans Ende des Sonnengangs',
-  'zone.control': 'in die Regie',
-  'zone.cutting': 'in den Schneideraum',
-  'zone.gate': 'in die Schleuse',
-  'zone.gate_out': 'durch die Schleuse ins Treppenhaus',
-  'zone.archive': 'ins Archiv',
-  'zone.juna': 'in Junas Zimmer',
-  'archive.chair': 'zum Sessel im Archiv',
-  'fakejuna.lock': 'zur Tür von Stimmkabine 2',
-  'waiting.aquarium': 'zum Aquarium',
+  'zone.forecourt.door': tr('zur Glastür des Studios'),
+  'zone.reception': tr('hinein zum Empfang'),
+  'zone.reception.door': tr('zur Eingangstür am Empfang'),
+  'zone.waiting': tr('ins Wartezimmer'),
+  'zone.booth1': tr('in Stimmkabine 1'),
+  'zone.booth2': tr('in Stimmkabine 2'),
+  'zone.light': tr('ins Lichtstudio'),
+  'zone.kitchen': tr('in die Teeküche'),
+  'zone.mirror': tr('in den Abgleich-Raum'),
+  'zone.backhouse': tr('ins Hinterhaus'),
+  'zone.blanks': tr('ins Rohlingslager'),
+  'zone.blanks.middle': tr('in die Mitte des Lagers'),
+  'zone.blanks.exit': tr('zum Ausgang des Lagers'),
+  'zone.hall': tr('in den Sonnengang'),
+  'zone.hall.end': tr('ans Ende des Sonnengangs'),
+  'zone.control': tr('in die Regie'),
+  'zone.cutting': tr('in den Schneideraum'),
+  'zone.gate': tr('in die Schleuse'),
+  'zone.gate_out': tr('durch die Schleuse ins Treppenhaus'),
+  'zone.archive': tr('ins Archiv'),
+  'zone.juna': tr('in Junas Zimmer'),
+  'archive.chair': tr('zum Sessel im Archiv'),
+  'fakejuna.lock': tr('zur Tür von Stimmkabine 2'),
+  'waiting.aquarium': tr('zum Aquarium'),
 };
 
 /** Wo das Ding liegt, das man benutzen soll. */
 export const WHERE: Record<string, string> = {
-  'reception.badge': 'am Drucker auf dem Empfangstresen',
-  'reception.phone': 'das Telefon auf dem Empfangstresen',
-  'booth1.headphones': 'auf dem Pult in der Kabine',
-  'booth.tape': 'die Bandmaschine in der Kabine',
-  'light.stool': 'der Hocker vor der Kamera',
-  'kitchen.cup': 'die Tasse auf der Arbeitsplatte',
-  'mirror.chair': 'der Stuhl vor dem Spiegel',
-  'cutting.chair': 'der Stuhl am Schneidetisch',
-  'archive.seat': 'der freie Sessel im Archiv',
-  'juna.record': 'der Plattenspieler',
+  'reception.badge': tr('am Drucker auf dem Empfangstresen'),
+  'reception.phone': tr('das Telefon auf dem Empfangstresen'),
+  'booth1.headphones': tr('auf dem Pult in der Kabine'),
+  'booth.tape': tr('die Bandmaschine in der Kabine'),
+  'light.stool': tr('der Hocker vor der Kamera'),
+  'kitchen.cup': tr('die Tasse auf der Arbeitsplatte'),
+  'mirror.chair': tr('der Stuhl vor dem Spiegel'),
+  'cutting.chair': tr('der Stuhl am Schneidetisch'),
+  'archive.seat': tr('der freie Sessel im Archiv'),
+  'juna.record': tr('der Plattenspieler'),
 };
 
 /** Tastatur-Ersatz im Trockenlauf (src/core/sensors mock). */
 export const DRY_KEY: Record<GoalSense, string> = {
-  face: 'automatisch',
-  speak: 'V halten',
-  whisper: 'B halten',
-  shout: 'X halten',
-  hum: 'L halten',
-  silent: 'keine Taste drücken',
-  smile: 'N halten',
-  stopSmile: 'N loslassen',
-  eyes: 'C halten',
-  noBlink: 'J nicht drücken (J = blinzeln)',
-  head: 'K halten',
-  grimace: '7, 8, 9 oder 0 halten',
+  face: tr('automatisch'),
+  speak: tr('V halten'),
+  whisper: tr('B halten'),
+  shout: tr('X halten'),
+  hum: tr('L halten'),
+  silent: tr('keine Taste drücken'),
+  smile: tr('N halten'),
+  stopSmile: tr('N loslassen'),
+  eyes: tr('C halten'),
+  noBlink: tr('J nicht drücken (J = blinzeln)'),
+  head: tr('K halten'),
+  grimace: tr('7, 8, 9 oder 0 halten'),
 };
 
 export function goText(target: string): string {
   const to = GO_TO[target];
-  return to ? `Geh ${to}` : 'Geh weiter';
+  return to ? tr('Geh {to}', { to }) : tr('Geh weiter');
 }

@@ -3,6 +3,7 @@ import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { line } from '../lines';
 import { MORGENLIED, TONE } from '../hum';
+import { tr } from '../../i18n/lang';
 
 const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
 
@@ -28,7 +29,7 @@ export const act1: PhaseDef[] = [
     await s.reach('zone.forecourt.door', { radius: 2.5, fallbackWait: 1.5 });
     if (!(await s.until(() => faceSeen(s), 8))) {
       s.ui('A1_ANK_03');
-      await s.task('Schau in deine Webcam, damit die Tür dich erkennt', () => s.until(() => faceSeen(s) || ctx.sensors.mode === 'mock', 30), { kind: 'do', sense: 'face' });
+      await s.task(tr('Schau in deine Webcam, damit die Tür dich erkennt'), () => s.until(() => faceSeen(s) || ctx.sensors.mode === 'mock', 30), { kind: 'do', sense: 'face' });
     }
     if (ctx.sensors.camera.brightness < 0.15 && ctx.sensors.mode === 'live') await s.say('A1_ANK_05');
     if (ctx.sensors.camera.faceCount >= 2) await s.say('A1_ANK_06');
@@ -46,7 +47,7 @@ export const act1: PhaseDef[] = [
     await s.say('A1_EMP_02');
     await s.say('A1_EMP_03');
     s.ui('A1_EMP_04');
-    await s.takeVoice('NAME', (t) => s.speech(0.4, t ? 15 : 10, undefined, 'Sag laut deinen Namen'), 'A1_EMP_06');
+    await s.takeVoice('NAME', (t) => s.speech(0.4, t ? 15 : 10, undefined, tr('Sag laut deinen Namen')), 'A1_EMP_06');
     await s.say('A1_EMP_05');
     if (!ctx.settings.streamerMode && !ctx.settings.hideName) {
       const r = await ctx.services.get('ui').openMenu('nameEntry', { line: 'A1_EMP_07' });
@@ -59,10 +60,10 @@ export const act1: PhaseDef[] = [
     await s.say('A1_EMP_09');
     s.sign('A1_EMP_10');
     let nagged = 0;
-    const gSmile = s.goal('Lächle in deine Webcam', { kind: 'do', sense: 'smile' });
+    const gSmile = s.goal(tr('Lächle in deine Webcam'), { kind: 'do', sense: 'smile' });
     while (!(await s.until(() => ctx.sensors.camera.smiling, 6)) && nagged < 3) { nagged++; await s.say('A1_EMP_11'); }
     await s.say('A1_EMP_12', { wait: false });
-    s.goal('Lächeln halten, bis es blitzt', { kind: 'do', sense: 'smile' });
+    s.goal(tr('Lächeln halten, bis es blitzt'), { kind: 'do', sense: 'smile' });
     await s.hold(() => ctx.sensors.camera.smiling, 2.5, 15, undefined, 0.6);
     s.clearGoal(); void gSmile;
     ctx.services.get('clips').snap('FOTO_LAECHELN');
@@ -72,7 +73,7 @@ export const act1: PhaseDef[] = [
     s.cue('sfx:camera_flash'); s.cue('sfx:printer');
     await s.say('A1_EMP_13');
     s.sign('A1_EMP_14');
-    await s.interact('reception.badge', 'Namensschild nehmen', { fallbackWait: 1, goal: 'Nimm dein Namensschild' });
+    await s.interact('reception.badge', tr('Namensschild nehmen'), { fallbackWait: 1, goal: tr('Nimm dein Namensschild') });
     ctx.flags.set('badge', true);
     await s.say('A1_EMP_15');
     await s.reach('zone.waiting', { fallbackWait: 1 });
@@ -95,7 +96,7 @@ export const act1: PhaseDef[] = [
         if (rounds === 0) await s.say('A1_WAR_09'); else await s.say('A1_WAR_11');
         const startBlinks = ctx.sensors.camera.blinkCount;
         const startT = ctx.time.now;
-        await s.task('Starr Herrn Schuppe an. Nicht blinzeln!', () => s.until(() => ctx.sensors.camera.blinkCount > startBlinks, 60), { kind: 'do', sense: 'noBlink' });
+        await s.task(tr('Starr Herrn Schuppe an. Nicht blinzeln!'), () => s.until(() => ctx.sensors.camera.blinkCount > startBlinks, 60), { kind: 'do', sense: 'noBlink' });
         const secs = Math.round(ctx.time.now - startT);
         if (secs > 20) { await s.say('A1_WAR_13', { vars: { n: secs } }); if (secs >= 30) ctx.bus.emit('story:achievement', { id: 'ERF_03' }); }
         else if (rounds === 0) { await s.say('A1_WAR_10'); ctx.bus.emit('story:achievement', { id: 'ERF_02' }); }
@@ -103,7 +104,7 @@ export const act1: PhaseDef[] = [
       }
     };
     if (s.obj('waiting.aquarium')) {
-      await s.task('Geh zum Aquarium und begrüß Herrn Schuppe', () => s.until(() => s.near('waiting.aquarium', 1.8), 90 - (ctx.time.now - t0)), { kind: 'go', target: 'waiting.aquarium' });
+      await s.task(tr('Geh zum Aquarium und begrüß Herrn Schuppe'), () => s.until(() => s.near('waiting.aquarium', 1.8), 90 - (ctx.time.now - t0)), { kind: 'go', target: 'waiting.aquarium' });
       if (s.near('waiting.aquarium', 1.8)) await tryContest();
     } else {
       await tryContest();
@@ -119,7 +120,7 @@ export const act1: PhaseDef[] = [
     const { ctx } = s;
     const clips = ctx.services.get('clips');
     s.sign('A1_STI_01'); s.sign('A1_STI_02');
-    await s.interact('booth1.headphones', 'Kopfhörer aufsetzen', { fallbackWait: 0.5, goal: 'Setz die Kopfhörer auf' });
+    await s.interact('booth1.headphones', tr('Kopfhörer aufsetzen'), { fallbackWait: 0.5, goal: tr('Setz die Kopfhörer auf') });
     s.cue('headphones.on');
     await s.sayAll('A1_STI_03', 'A1_STI_04');
     s.cue('lamp.on:booth1'); s.sub('SUB_06');
@@ -131,17 +132,17 @@ export const act1: PhaseDef[] = [
       await s.say(`A1_STI_S${i}`, i > 1 ? { hum: false, extraWait: 0.1 } : {});
       s.ui('A1_STI_06');
       const quote = /„(.+?)["“]?$/.exec(line(`A1_STI_S${i}`).text)?.[1];
-      const repeat = quote ? `Sprich nach: „${quote}“` : 'Sprich Juna den Satz nach';
+      const repeat = quote ? tr('Sprich nach: „{q}“', { q: quote }) : tr('Sprich Juna den Satz nach');
       await s.takeVoice(`S${i}`, (t) => s.speech(0.5, t ? 10 : 8, undefined, repeat), 'A1_STI_10');
       if (praise[i]) await s.say(praise[i], { hum: false });
     }
     await s.say('A1_STI_11');
     await s.say('A1_STI_12');
-    await s.takeVoice('FLUESTERN', () => s.speech(0.4, 10, (c) => c === 'whisper' || c === 'speech' || c === 'breath', 'Flüstere „Schlaf gut“ ins Mikrofon', 'whisper'));
+    await s.takeVoice('FLUESTERN', () => s.speech(0.4, 10, (c) => c === 'whisper' || c === 'speech' || c === 'breath', tr('Flüstere „Schlaf gut“ ins Mikrofon'), 'whisper'));
     await s.say('A1_STI_13');
     await s.say('A1_STI_14');
     await s.takeVoice('LAUT', async () => {
-      const ok = await s.task('Ruf laut „Hallo?“ ins Mikrofon', () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7, 10), { kind: 'do', sense: 'shout' });
+      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7, 10), { kind: 'do', sense: 'shout' });
       await s.wait(0.6);
       return ok;
     });
@@ -155,7 +156,7 @@ export const act1: PhaseDef[] = [
     const melody = () => ctx.services.tryGet('mic')?.live.sys.melody;
     const hitAll = () => ctx.sensors.mode !== 'live' ? ctx.sensors.mic.humming : (melody()?.progress(MORGENLIED) ?? 0) >= MORGENLIED.length;
     let learned = false;
-    const gHum = s.goal('Summ die drei Töne nach: Mor – gen – rot', { kind: 'do', sense: 'hum', hint: 'Mund zu, „Mmm“. Hoch, Mitte, tief, wie eine Treppe abwärts.' });
+    const gHum = s.goal(tr('Summ die drei Töne nach: Mor – gen – rot'), { kind: 'do', sense: 'hum', hint: tr('Mund zu, „Mmm“. Hoch, Mitte, tief, wie eine Treppe abwärts.') });
     for (let tries = 0; tries < 3 && !learned; tries++) {
       ctx.bus.emit('coach:melody', { mode: 'you' });
       learned = await s.until(hitAll, 12);
@@ -174,7 +175,7 @@ export const act1: PhaseDef[] = [
     await s.say('A1_STI_20');
     await s.say('A1_STI_21');
     const takeLaugh = clips.take('LACHEN', 6);
-    const laughed = await s.task('Lach einmal laut', () => s.until(() => ctx.sensors.mic.speaking || ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout', 3.5), { kind: 'do', sense: 'speak' });
+    const laughed = await s.task(tr('Lach einmal laut'), () => s.until(() => ctx.sensors.mic.speaking || ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout', 3.5), { kind: 'do', sense: 'speak' });
     if (laughed) await s.wait(0.8);
     await takeLaugh.stop(); s.check();
     ctx.flags.set('laugh_recorded', laughed);
@@ -182,7 +183,7 @@ export const act1: PhaseDef[] = [
     await s.say('A1_STI_24');
     // Raumton: 10 s silence; at 6 s a breath that is not yours; Juna aborts at 7 s, without humming.
     s.ui('A1_STI_25');
-    const gQuiet = s.goal('Ganz still sein', { kind: 'do', sense: 'silent' });
+    const gQuiet = s.goal(tr('Ganz still sein'), { kind: 'do', sense: 'silent' });
     for (let attempt = 0; attempt < 3; attempt++) {
       let t = 0, noisy = false, breathed = false;
       const stop = s.every((dt) => {
@@ -209,26 +210,26 @@ export const act1: PhaseDef[] = [
     const { ctx } = s;
     const cam = ctx.sensors.camera;
     s.sign('A1_LIC_01');
-    await s.interact('light.stool', 'Hinsetzen', { fallbackWait: 0.5, goal: 'Setz dich auf den Hocker' });
+    await s.interact('light.stool', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich auf den Hocker') });
     ctx.player.movementLocked = true;
     try {
       await s.say('A1_LIC_02');
       await s.say('A1_LIC_03');
-      await s.task('Lächle und halte es, bis der Balken voll ist', () => s.hold(() => cam.smiling, 4, 20, undefined, 0.6), { kind: 'do', sense: 'smile' });
+      await s.task(tr('Lächle und halte es, bis der Balken voll ist'), () => s.hold(() => cam.smiling, 4, 20, undefined, 0.6), { kind: 'do', sense: 'smile' });
       await s.say('A1_LIC_04');
       await s.say('A1_LIC_05');
       await s.wait(2.5);
       await s.say('A1_LIC_06');
-      await s.task('Dreh deinen echten Kopf nach links', () => s.until(() => cam.head.yaw > 0.3 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
+      await s.task(tr('Dreh deinen echten Kopf nach links'), () => s.until(() => cam.head.yaw > 0.3 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
       await s.say('A1_LIC_07');
-      await s.task('Und jetzt nach rechts', () => s.until(() => cam.head.yaw < -0.3 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
+      await s.task(tr('Und jetzt nach rechts'), () => s.until(() => cam.head.yaw < -0.3 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
       await s.say('A1_LIC_08');
       await s.say('A1_LIC_09');
       await s.say('A1_LIC_10');
       let firstTry = true;
       for (let attempt = 0; attempt < 4; attempt++) {
         s.ui('A1_LIC_11');
-        s.goal('Schließ die Augen und lass sie zu', { kind: 'do', sense: 'eyes' });
+        s.goal(tr('Schließ die Augen und lass sie zu'), { kind: 'do', sense: 'eyes' });
         await s.until(() => cam.eyesClosed, 10);
         await ctx.services.get('ui').fade?.(1, 0.3);
         let peeked = false;
@@ -265,11 +266,11 @@ export const act1: PhaseDef[] = [
     s.sign('A1_TEE_01'); s.sign('A1_TEE_02'); s.sign('A1_TEE_03'); s.sign('A1_TEE_04');
     s.cue('sfx:kettle');
     await s.say('A1_TEE_05');
-    s.offer('kitchen.calendar', 'Kalender ansehen', () => void s.say('A1_TEE_06').catch(() => {}));
-    s.offer('kitchen.cup0416', 'Tasse ansehen', () => void s.say('A1_TEE_07').catch(() => {}));
-    s.offer('kitchen.window', 'Hinaussehen', () => void s.say('A1_TEE_08').catch(() => {}));
-    s.offer('kitchen.tape1', 'Diktatband 1 anhören', () => void playTape(s, 1, 'A1_TEE_09'));
-    const drank = s.interact('kitchen.cup', 'Tee trinken', { timeout: 120, fallbackWait: 3, goal: 'Trink einen Tee', hint: 'Sieh dich ruhig um: Kalender, Tasse, Fenster und ein Diktatband kannst du ansehen.' });
+    s.offer('kitchen.calendar', tr('Kalender ansehen'), () => void s.say('A1_TEE_06').catch(() => {}));
+    s.offer('kitchen.cup0416', tr('Tasse ansehen'), () => void s.say('A1_TEE_07').catch(() => {}));
+    s.offer('kitchen.window', tr('Hinaussehen'), () => void s.say('A1_TEE_08').catch(() => {}));
+    s.offer('kitchen.tape1', tr('Diktatband 1 anhören'), () => void playTape(s, 1, 'A1_TEE_09'));
+    const drank = s.interact('kitchen.cup', tr('Tee trinken'), { timeout: 120, fallbackWait: 3, goal: tr('Trink einen Tee'), hint: tr('Sieh dich ruhig um: Kalender, Tasse, Fenster und ein Diktatband kannst du ansehen.') });
     await drank;
     ctx.flags.set('tea', true);
     await s.say('A1_TEE_10');
@@ -284,7 +285,7 @@ export const act1: PhaseDef[] = [
   scene('act1.mirror', 'act1', { spawn: 'mirror', next: 'act2.blind1', decay: 0.2 }, async (s) => {
     const { ctx } = s;
     s.sign('A1_ABG_01');
-    await s.interact('mirror.chair', 'Hinsetzen', { fallbackWait: 0.5, goal: 'Setz dich vor den Spiegel' });
+    await s.interact('mirror.chair', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich vor den Spiegel') });
     ctx.player.movementLocked = true;
     const mirror = s.obj('mirror.glass');
     if (mirror) void ctx.player.lookAt(mirror.getWorldPosition(mirror.position.clone()), 1.2);
@@ -296,13 +297,13 @@ export const act1: PhaseDef[] = [
     await s.say('A1_ABG_04', { wait: false });
     const cam = ctx.sensors.camera;
     const yaw0 = cam.head.yaw;
-    await s.task('Neig oder dreh den Kopf: Das Spiegelbild macht es nach', () => s.until(() => Math.abs(cam.head.roll) > 0.25 || Math.abs(cam.head.yaw - yaw0) > 0.3, 10), { kind: 'do', sense: 'head' });
+    await s.task(tr('Neig oder dreh den Kopf: Das Spiegelbild macht es nach'), () => s.until(() => Math.abs(cam.head.roll) > 0.25 || Math.abs(cam.head.yaw - yaw0) > 0.3, 10), { kind: 'do', sense: 'head' });
     await s.wait(2.5);
     await s.say('A1_ABG_05');
     await s.say('A1_ABG_06');
-    await s.task('Lächle in den Spiegel', () => s.hold(() => cam.smiling, 1.5, 15, undefined, 0.6), { kind: 'do', sense: 'smile' });
+    await s.task(tr('Lächle in den Spiegel'), () => s.hold(() => cam.smiling, 1.5, 15, undefined, 0.6), { kind: 'do', sense: 'smile' });
     await s.say('A1_ABG_07');
-    await s.task('Hör auf zu lächeln, ganz neutral', () => s.hold(() => !cam.smiling, 0.8, 8), { kind: 'do', sense: 'stopSmile' });
+    await s.task(tr('Hör auf zu lächeln, ganz neutral'), () => s.hold(() => !cam.smiling, 0.8, 8), { kind: 'do', sense: 'stopSmile' });
     s.cue('mirror.copy:keepSmiling');
     s.cue('mirror.copy:delay', { delay: 1.4 });
     await s.wait(1.5);

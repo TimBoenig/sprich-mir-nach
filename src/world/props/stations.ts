@@ -4,6 +4,7 @@ import type { CarryItem } from '../interact/types';
 import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, SwitchStation } from '../stations/kinds';
 import { registerProp, type PropBuild } from './registry';
 import { buildCamera, buildMic } from './studio';
+import { tr } from '../../i18n/lang';
 
 /** Aufgaben-Stationen und tragbare Gegenstände. */
 
@@ -45,11 +46,11 @@ registerProp('st_platz', (b) => {
     put(b.group, rbox(0.3, 0.42, 0.07, b.m('metal'), 0.02), 0, 0, 0.035);
     put(b.group, disc(0.09, b.m({ color: 'ink' }), 16), 0, 0.06, 0.072);
     for (let i = -2; i <= 2; i++) put(b.group, rbox(0.14 - Math.abs(i) * 0.025, 0.008, 0.004, b.m('metal'), 0), 0, 0.06 + i * 0.028, 0.075);
-    put(b.group, b.sign('Stimme', { width: 0.2, aspect: 4 }), 0, -0.12, 0.072);
+    put(b.group, b.sign(tr('Stimme'), { width: 0.2, aspect: 4 }), 0, -0.12, 0.072);
     lamp = statusLamp(b, b.group, 0, 0.17, 0.07, 0.02); lookY = 0.06;
   } else if (visual === 'monitor') {
     put(b.group, rbox(0.5, 0.4, 0.38, b.m({ color: 'cream' }), 0.045), 0, 0.2, 0);
-    const scr = put(b.group, label(b.p('text', 'BITTE LÄCHELN'), { width: 0.38, aspect: 1.3, bg: '#1b2b2a', fg: '#ffd166' }), 0, 0.21, 0.2);
+    const scr = put(b.group, label(b.p('text', tr('BITTE LÄCHELN')), { width: 0.38, aspect: 1.3, bg: '#1b2b2a', fg: '#ffd166' }), 0, 0.21, 0.2);
     b.anchor('screen', scr);
     b.api('setText', ((t: string) => scr.userData.setText(t)) as never);
     lamp = statusLamp(b, b.group, 0.2, 0.04, 0.2, 0.015); lookY = 0.2;
@@ -63,7 +64,7 @@ registerProp('st_platz', (b) => {
   const marke = visual === 'marke' || visual === 'stuhl';
   const stand = b.group.localToWorld(new THREE.Vector3(0, 0, marke ? 0 : dist));
   const look = b.group.localToWorld(new THREE.Vector3(0, lookY, marke ? b.p('lookDist', 2) : 0.3));
-  const st = new SeatStation(b.id, b.ctx, { x: stand.x, z: stand.z, eyeHeight: b.p('seated', false) ? 1.2 : undefined, lookAt: { x: look.x, y: look.y, z: look.z }, lookLimit: b.p('lookLimit', 50) }, (status) => lamp(status), b.p('prompt', 'Platz nehmen'));
+  const st = new SeatStation(b.id, b.ctx, { x: stand.x, z: stand.z, eyeHeight: b.p('seated', false) ? 1.2 : undefined, lookAt: { x: look.x, y: look.y, z: look.z }, lookLimit: b.p('lookLimit', 50) }, (status) => lamp(status), b.p('prompt', tr('Platz nehmen')));
   st.allowLeave = b.p('allowLeave', true);
   b.inst.station = st;
   b.interact({ id: b.id, kind: `station:platz:${visual}`, object: b.group, enabled: true, range: marke ? 2.6 : 2.4, prompt: () => st.prompt(), use: () => st.use() });
@@ -91,7 +92,7 @@ registerProp('st_schalter', (b) => {
   });
   b.inst.station = st;
   st.setState({ status: 'idle', values: initial });
-  toggles.forEach((t, i) => b.interact({ id: `${b.id}.${i}`, kind: 'station:schalter', object: t, enabled: true, range: 1.9, prompt: () => (st.status === 'off' ? null : labels[i] ? `${labels[i]} ${st.values[i] ? 'aus' : 'an'}` : st.values[i] ? 'Ausschalten' : 'Einschalten'), use: () => st.flip(i, 'player') }));
+  toggles.forEach((t, i) => b.interact({ id: `${b.id}.${i}`, kind: 'station:schalter', object: t, enabled: true, range: 1.9, prompt: () => (st.status === 'off' ? null : labels[i] ? `${labels[i]} ${st.values[i] ? 'aus' : 'an'}` : st.values[i] ? tr('Ausschalten') : tr('Einschalten')), use: () => st.flip(i, 'player') }));
 });
 
 registerProp('st_regler', (b) => {
@@ -158,7 +159,7 @@ registerProp('st_halten', (b) => {
     const lamp = statusLamp(b, b.group, 0.08, 0.08, 0.06, 0.014);
     look = (_p, holding, status) => { btn.position.z = holding ? 0.045 : 0.06; lamp(status); };
   }
-  const st = new HoldStation(b.id, b.ctx, b.p('seconds', 3), b.p<string | null>('needs', null), b.p('prompt', 'Drücken'), look);
+  const st = new HoldStation(b.id, b.ctx, b.p('seconds', 3), b.p<string | null>('needs', null), b.p('prompt', tr('Drücken')), look);
   b.inst.station = st;
   b.interact({ id: b.id, kind: `station:halten:${visual}`, object: b.group, enabled: true, prompt: (c) => st.prompt(c.held), use: () => {}, hold: (c, dt) => st.holdFor(dt, c.held), release: () => st.letGo() });
 });
@@ -180,7 +181,7 @@ registerProp('st_tasten', (b) => {
   const st = new SequenceStation(b.id, b.ctx, order, (entered, status, wrong) => { btns.forEach((g, i) => { g.position.z = entered.includes(i) ? 0.035 : 0.05; }); lamp(wrong ? 'active' : status); if (wrong) flash = 0.5; });
   b.onUpdate((dt) => { if (flash > 0) { flash -= dt; if (flash <= 0) lamp(st.status); } });
   b.inst.station = st;
-  btns.forEach((g, i) => b.interact({ id: `${b.id}.${i}`, kind: 'station:tasten', object: g, enabled: true, range: 1.9, prompt: () => (st.usable ? 'Drücken' : null), use: () => st.press(i) }));
+  btns.forEach((g, i) => b.interact({ id: `${b.id}.${i}`, kind: 'station:tasten', object: g, enabled: true, range: 1.9, prompt: () => (st.usable ? tr('Drücken') : null), use: () => st.press(i) }));
 });
 
 registerProp('gegenstand', (b) => {
@@ -210,8 +211,8 @@ registerProp('gegenstand', (b) => {
     put(g, rbox(0.09, 0.006, 0.055, b.m({ color: b.p('color', 'paper') }), 0.002), 0, 0.003, 0);
     put(g, rbox(0.03, 0.002, 0.03, b.m({ color: 'sun' }), 0), -0.02, 0.007, 0);
   }
-  const names: Record<string, string> = { tasse: 'Tasse', band: 'Tonband', schluessel: 'Schlüssel', karte: 'Karte', giesskanne: 'Gießkanne', teebeutel: 'Teebeutel' };
-  const item: CarryItem = { id: b.id, tags: b.p<string[]>('tags', [form]), name: b.p('name', names[form] ?? 'Gegenstand'), object: g };
+  const names: Record<string, string> = { tasse: tr('Tasse'), band: tr('Tonband'), schluessel: tr('Schlüssel'), karte: tr('Karte'), giesskanne: tr('Gießkanne'), teebeutel: tr('Teebeutel') };
+  const item: CarryItem = { id: b.id, tags: b.p<string[]>('tags', [form]), name: b.p('name', names[form] ?? tr('Gegenstand')), object: g };
   b.inst.item = item;
   b.interact({
     id: b.id, kind: 'item', object: g, enabled: true, range: 2,

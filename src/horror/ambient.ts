@@ -4,6 +4,7 @@
  * NAME, S1..S7, FLUESTERN, LAUT, SUMMEN, LACHEN, SCHREI_n.
  */
 import type { AmbientCue } from './director';
+import { tr } from '../i18n/lang';
 
 /** Von der Seite, auf die der Spieler gewohnheitsmäßig wegsieht. Dort fühlt er sich sicher. */
 const habitPan = (side: -1 | 0 | 1, jitter: number) => (side === 0 ? jitter : side * 0.85);
@@ -19,7 +20,7 @@ export const AMBIENT: AmbientCue[] = [
   { id: 'barefoot_habit_side', minAct: 2, play: ({ rng, profile }) => [{ type: 'sound', cue: 'barefoot_steps', pan: habitPan(profile.lookAwaySide, rng.range(-1, 1)), distance: rng.range(3, 6) }] },
   { id: 'snippets_strangers', minAct: 2, play: ({ rng }) => [{ type: 'sound', cue: 'nachhall_snippets', pan: rng.range(-1, 1), distance: rng.range(4, 9) }] },
   { id: 'tape_rewind', minAct: 2, play: () => [{ type: 'sound', cue: 'tape_rewind_far', distance: 10 }] },
-  { id: 'monitor_percent', minAct: 2, play: () => [{ type: 'line', id: 'amb.monitor', text: 'ANDENKEN 0417', speaker: 'system' }] },
+  { id: 'monitor_percent', minAct: 2, play: () => [{ type: 'line', id: 'amb.monitor', text: tr('ANDENKEN 0417'), speaker: 'system' }] },
   // --- ab Akt 3: es benutzt dich ---
   { id: 'echo_name', minAct: 3, when: has('NAME'), play: ({ rng, profile }) => [{ type: 'voice_echo', clip: 'NAME', pan: habitPan(profile.lookAwaySide, rng.range(-1, 1)), distance: 6, transform: 'stutter' }] },
   { id: 'echo_laugh', minAct: 3, when: has('LACHEN'), play: ({ rng }) => [{ type: 'voice_echo', clip: 'LACHEN', pan: rng.range(-1, 1), distance: 9, transform: 'echo' }] },

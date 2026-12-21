@@ -1,4 +1,5 @@
 import type { ConnectionDef, PropDef, RoomDef, Side, WorldDef } from '../core/defs';
+import { tr } from '../../i18n/lang';
 
 /**
  * STUDIO MORGENROT, der Schauplatz aus docs/story.md (Raumliste in Abschnitt 11, R01 bis R17).
@@ -69,8 +70,8 @@ const vorplatz: RoomDef = {
     // Über dem linken Fenster (Oberkante 2,2 m), unter der Dachkante
     { id: 'vorplatz_logo', type: 'logo', ...wall(vorplatzSize, 'n', 2.5, 2.45, 0.03), params: { size: 0.5 } },
     // Zwischen Glastür und rechtem Fenster steht massive Wand (Fenster 6.6 bis 8.4, Tür 4.35 bis 5.65).
-    { id: 'vorplatz_schild', type: 'schild', ...wall(vorplatzSize, 'n', 6.125, 1.5), params: { text: 'Stimmen, die bleiben.\nHerzlich willkommen\nzum Aufnahmetag!', w: 0.9, aspect: 1.9 } },
-    { id: 'vorplatz_hinweis', type: 'schild', ...wall(vorplatzSize, 'n', 4.0, 1.35), params: { text: 'Bitte treten Sie vor die Tür\nund schauen Sie freundlich.', w: 0.62, aspect: 2.6 } },
+    { id: 'vorplatz_schild', type: 'schild', ...wall(vorplatzSize, 'n', 6.125, 1.5), params: { text: tr('Stimmen, die bleiben.\nHerzlich willkommen\nzum Aufnahmetag!'), w: 0.9, aspect: 1.9 } },
+    { id: 'vorplatz_hinweis', type: 'schild', ...wall(vorplatzSize, 'n', 4.0, 1.35), params: { text: tr('Bitte treten Sie vor die Tür\nund schauen Sie freundlich.'), w: 0.62, aspect: 2.6 } },
   ],
 };
 
@@ -78,7 +79,7 @@ const vorplatz: RoomDef = {
 
 const empfangSize = { w: 8, d: 6 };
 const empfang: RoomDef = {
-  id: 'empfang', name: 'Empfang', x: 0, z: 0, ...empfangSize, surface: 'teppich',
+  id: 'empfang', name: tr('Empfang'), x: 0, z: 0, ...empfangSize, surface: 'teppich',
   floor: 'carpet', wall: 'wall',
   windows: [{ side: 'w', at: 4.7, width: 1.6 }],
   lamps: [{ x: 2.4, z: 3 }, { x: 5.8, z: 3 }],
@@ -86,15 +87,15 @@ const empfang: RoomDef = {
   props: [
     { id: 'empfang_theke', type: 'theke', x: 1.6, z: 2.4, rot: 90, params: { w: 2.6, color: 'petrol' } },
     // Name ins Tischmikro sagen
-    { id: 'empfang_anmeldung', type: 'st_platz', x: 1.6, z: 1.85, y: 1.06, rot: 90, params: { visual: 'klingel', prompt: 'Klingeln', dist: 0.8, lookLimit: 70 } },
+    { id: 'empfang_anmeldung', type: 'st_platz', x: 1.6, z: 1.85, y: 1.06, rot: 90, params: { visual: 'klingel', prompt: tr('Klingeln'), dist: 0.8, lookLimit: 70 } },
     { id: 'empfang_telefon', type: 'telefon', x: 1.55, z: 3.3, y: 1.06, rot: 90, params: { color: 'orange' } },
     { id: 'empfang_drucker', type: 'drucker', x: 1.6, z: 2.65, y: 1.06, rot: 90 },
     { id: 'empfang_vu', type: 'vu', x: 1.45, z: 1.45, y: 1.17, rot: 90, params: { size: 0.8 } },
     // Lächelfoto
-    { id: 'empfang_foto', type: 'st_platz', x: 7.2, z: 1.1, rot: -90, params: { visual: 'kamera', prompt: 'Vor die Kamera stellen', dist: 1.6 } },
+    { id: 'empfang_foto', type: 'st_platz', x: 7.2, z: 1.1, rot: -90, params: { visual: 'kamera', prompt: tr('Vor die Kamera stellen'), dist: 1.6 } },
     { id: 'empfang_logo', type: 'logo', ...wall(empfangSize, 'w', 2.4, 1.95, 0.03), params: { size: 0.85 } },
     { id: 'empfang_uhr', type: 'uhr', ...wall(empfangSize, 'n', 1.4, 2.1) },
-    { id: 'empfang_spruch', type: 'schild', ...wall(empfangSize, 'n', 6.9, 1.9), params: { text: 'Bitte lächeln.', w: 1.1, aspect: 4 } },
+    { id: 'empfang_spruch', type: 'schild', ...wall(empfangSize, 'n', 6.9, 1.9), params: { text: tr('Bitte lächeln.'), w: 1.1, aspect: 4 } },
     aufnahme('empfang_aufnahme', empfangSize, 'n', 4.3, 2.58),
     speaker('empfang_lautsprecher', empfangSize, 'n', 2.6),
     { id: 'empfang_palme', type: 'pflanze', x: 2.6, z: 0.5, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
@@ -104,15 +105,15 @@ const empfang: RoomDef = {
     { id: 'empfang_bild', type: 'bild', ...wall(empfangSize, 's', 2.9, 1.6), params: { w: 0.5, h: 0.4, motif: 'sonne' } },
     { id: 'empfang_garderobe', type: 'garderobe', x: 5.3, z: 5.55 },
     lightSwitch('empfang_schalter', empfangSize, 's', 5.0),
-    raumschild('empfang_schild_warten', empfangSize, 'e', 1.3, 'Wartezimmer'),
+    raumschild('empfang_schild_warten', empfangSize, 'e', 1.3, tr('Wartezimmer')),
   ],
   variants: {
     // Der Empfang ab dem Telefonanruf: draußen Nacht, niemand am Tresen, aber jemand war da.
     nachhall: {
       lightsOn: false,
       changeProps: {
-        empfang_logo: { params: { text: 'STUDIO MORGEN' } },
-        empfang_spruch: { params: { text: 'BITTE LÄCHELN.', w: 2.0 } },
+        empfang_logo: { params: { text: tr('STUDIO MORGEN') } },
+        empfang_spruch: { params: { text: tr('BITTE LÄCHELN.'), w: 2.0 } },
         empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } },
       },
       addProps: [rohling('empfang_r_theke', 0.7, 2.4, 90)],
@@ -120,7 +121,7 @@ const empfang: RoomDef = {
     // Finale an der Tür: Das Haus hat sich versammelt.
     finale: {
       lightsOn: false,
-      changeProps: { empfang_logo: { params: { text: 'MORGEN' } }, empfang_spruch: { params: { text: 'Wer von euch ist 0417?', w: 2.4 } }, empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } } },
+      changeProps: { empfang_logo: { params: { text: tr('MORGEN') } }, empfang_spruch: { params: { text: tr('Wer von euch ist 0417?'), w: 2.4 } }, empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } } },
       addProps: [
         rohling('empfang_r_theke', 0.7, 2.4, 90), rohling('empfang_r_1', 6.9, 4.6, 215), rohling('empfang_r_2', 7.3, 2.8, 250),
         rohling('empfang_r_3', 5.9, 0.8, 300), rohling('empfang_r_4', 2.5, 5.2, 140, { scale: 0.92 }), rohling('empfang_r_5', 0.9, 0.7, 60),
@@ -144,7 +145,7 @@ const wartezimmer: RoomDef = {
   lamps: [{ x: 2.5, z: 2.8 }],
   props: [
     ...portraits('lacht'),
-    { id: 'warte_titel', type: 'schild', ...wall(warteSize, 'n', 2.5, 2.52), params: { text: 'Unsere Stimmen', w: 1.3, aspect: 5.5 } },
+    { id: 'warte_titel', type: 'schild', ...wall(warteSize, 'n', 2.5, 2.52), params: { text: tr('Unsere Stimmen'), w: 1.3, aspect: 5.5 } },
     { id: 'warte_sofa', type: 'sofa', x: 2.6, z: 5.45, rot: 180, params: { w: 2.0, color: 'orange' } },
     { id: 'warte_sessel', type: 'sessel', x: 4.4, z: 3.0, rot: -90, params: { color: 'petrol' } },
     { id: 'warte_tisch', type: 'couchtisch', x: 2.6, z: 3.6 },
@@ -155,7 +156,7 @@ const wartezimmer: RoomDef = {
     { id: 'warte_palme', type: 'pflanze', x: 4.5, z: 5.5, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'warte_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.0, pot: 'sun' } },
     { id: 'warte_lampe', type: 'stehlampe', x: 1.1, z: 5.6, params: { color: 'orange' } },
-    { id: 'warte_heft', type: 'gegenstand', x: 2.5, z: 3.55, y: 0.45, rot: 20, params: { form: 'karte', name: 'Broschüre', tags: ['broschuere'] } },
+    { id: 'warte_heft', type: 'gegenstand', x: 2.5, z: 3.55, y: 0.45, rot: 20, params: { form: 'karte', name: tr('Broschüre'), tags: ['broschuere'] } },
     vu('warte_vu', warteSize, 'w', 4.9),
     speaker('warte_lautsprecher', warteSize, 's', 4.5),
   ],
@@ -194,16 +195,16 @@ const sonnengang: RoomDef = {
     { id: 'gang_pflanze', type: 'pflanze', x: 0.45, z: 17.4, params: { size: 0.9, pot: 'sun' } },
     { id: 'gang_pflanze2', type: 'pflanze', x: 2.55, z: 0.5, params: { size: 0.9, kind: 'palme', pot: 'orange' } },
     // Wegweiser zwischen Teeküche und Lichtstudio (stand vorher halb in der Teeküchentür)
-    { id: 'gang_wegweiser', type: 'schild', ...wall(gangSize, 'e', 13.4, 1.55), params: { text: '← Regie · Stimmkabine 1\nTeeküche · Lichtstudio →\nAbgleich am Gangende ↑', w: 1.0, aspect: 1.9 } },
-    raumschild('gang_schild_empfang', gangSize, 'e', 17.45, 'Empfang'),
-    raumschild('gang_schild_regie', gangSize, 'w', 15.6, 'Regie'),
-    raumschild('gang_schild_tee', gangSize, 'e', 16.0, 'Teeküche'),
-    raumschild('gang_schild_kabine1', gangSize, 'w', 11.2, 'Stimmkabine 1'),
-    raumschild('gang_schild_licht', gangSize, 'e', 10.7, 'Lichtstudio'),
-    raumschild('gang_schild_schnitt', gangSize, 'w', 6.7, 'Schnitt'),
-    raumschild('gang_schild_lager', gangSize, 'e', 6.2, 'Lager'),
-    raumschild('gang_schild_archiv', gangSize, 'w', 2.2, 'Zum Archiv'),
-    raumschild('gang_schild_abgleich', gangSize, 'e', 0.75, 'Abgleich'),
+    { id: 'gang_wegweiser', type: 'schild', ...wall(gangSize, 'e', 13.4, 1.55), params: { text: tr('← Regie · Stimmkabine 1\nTeeküche · Lichtstudio →\nAbgleich am Gangende ↑'), w: 1.0, aspect: 1.9 } },
+    raumschild('gang_schild_empfang', gangSize, 'e', 17.45, tr('Empfang')),
+    raumschild('gang_schild_regie', gangSize, 'w', 15.6, tr('Regie')),
+    raumschild('gang_schild_tee', gangSize, 'e', 16.0, tr('Teeküche')),
+    raumschild('gang_schild_kabine1', gangSize, 'w', 11.2, tr('Stimmkabine 1')),
+    raumschild('gang_schild_licht', gangSize, 'e', 10.7, tr('Lichtstudio')),
+    raumschild('gang_schild_schnitt', gangSize, 'w', 6.7, tr('Schnitt')),
+    raumschild('gang_schild_lager', gangSize, 'e', 6.2, tr('Lager')),
+    raumschild('gang_schild_archiv', gangSize, 'w', 2.2, tr('Zum Archiv')),
+    raumschild('gang_schild_abgleich', gangSize, 'e', 0.75, tr('Abgleich')),
     lightSwitch('gang_schalter', gangSize, 'w', 17.3),
   ],
   variants: {
@@ -215,16 +216,16 @@ const sonnengang: RoomDef = {
         { id: 'gang_gelaender', type: 'gelaender', x: 1.5, z: 8.5, params: { len: 13 } },
         { id: 'gang_laeufer', type: 'teppich', x: 2.25, z: 8.5, params: { w: 1.3, d: 13, color: 'orange', inner: 'orange' } },
       ],
-      changeProps: { gang_bild1: { params: { motif: 'portrait' } }, gang_bild2: { params: { motif: 'portrait' } }, gang_bild3: { params: { motif: 'portrait' } }, gang_wegweiser: { params: { text: 'Sieh nicht hin.' } } },
+      changeProps: { gang_bild1: { params: { motif: 'portrait' } }, gang_bild2: { params: { motif: 'portrait' } }, gang_bild3: { params: { motif: 'portrait' } }, gang_wegweiser: { params: { text: tr('Sieh nicht hin.') } } },
     },
     nachhall: {
       lightsOn: false,
-      changeProps: { gang_bild1: { params: { motif: 'portrait' } }, gang_bild2: { params: { motif: 'portrait' } }, gang_bild3: { params: { motif: 'portrait' } }, gang_wegweiser: { params: { text: 'Bitte lächeln.\nBitte lächeln.' } } },
+      changeProps: { gang_bild1: { params: { motif: 'portrait' } }, gang_bild2: { params: { motif: 'portrait' } }, gang_bild3: { params: { motif: 'portrait' } }, gang_wegweiser: { params: { text: tr('Bitte lächeln.\nBitte lächeln.') } } },
     },
     // Akt 4, Rückweg: Sie stehen Schulter an Schulter im Gang. Der Weg führt durchs Lager und das Lichtstudio.
     rueckweg: {
       lightsOn: false,
-      changeProps: { gang_bild1: { params: { motif: 'portrait' } }, gang_bild2: { params: { motif: 'portrait' } }, gang_bild3: { params: { motif: 'portrait' } }, gang_wegweiser: { params: { text: 'Bleib doch.' } } },
+      changeProps: { gang_bild1: { params: { motif: 'portrait' } }, gang_bild2: { params: { motif: 'portrait' } }, gang_bild3: { params: { motif: 'portrait' } }, gang_wegweiser: { params: { text: tr('Bleib doch.') } } },
       addProps: [
         rohling('gang_r_1', 0.42, 8.55, 180), rohling('gang_r_2', 1.12, 8.75, 168, { scale: 0.95 }),
         rohling('gang_r_3', 1.86, 8.5, 192), rohling('gang_r_4', 2.58, 8.7, 176, { scale: 1.03 }),
@@ -237,21 +238,21 @@ const sonnengang: RoomDef = {
 
 const regieSize = { w: 5, d: 4.5 };
 const regie: RoomDef = {
-  id: 'regie', name: 'Regie', x: -2.4, z: -4.7, ...regieSize, surface: 'teppich',
+  id: 'regie', name: tr('Regie'), x: -2.4, z: -4.7, ...regieSize, surface: 'teppich',
   floor: { color: 'petrol', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.14 }, wall: 'wall',
   lamps: [{ x: 2.5, z: 2.6 }],
   props: [
     { id: 'regie_pult', type: 'mischpult', x: 2.6, z: 0.85, params: { w: 1.7 } },
     { id: 'regie_stuhl', type: 'stuhl', x: 2.6, z: 1.75, rot: 180, params: { color: 'orange' } },
     // Die große Maschine: Hier läuft ab Akt 2 die Spule 0417.
-    { id: 'regie_band_0417', type: 'tonband', x: 0.4, z: 1.3, rot: 90, params: { prompt: 'Band ansehen' } },
+    { id: 'regie_band_0417', type: 'tonband', x: 0.4, z: 1.3, rot: 90, params: { prompt: tr('Band ansehen') } },
     { id: 'regie_band_b', type: 'tonband', x: 0.4, z: 2.5, rot: 90 },
     { id: 'regie_regal', type: 'regal', x: 1.5, z: 4.3, rot: 180, params: { w: 1.6, fill: 'baender' } },
     { id: 'regie_regal2', type: 'regal', x: 3.2, z: 4.3, rot: 180, params: { w: 1.2, fill: 'akten' } },
-    { id: 'regie_pegel', type: 'st_regler', ...wall(regieSize, 'w', 3.7, 1.35), params: { prompt: 'Pegel einstellen' } },
-    { id: 'regie_stimmschloss', type: 'st_platz', ...wall(regieSize, 'e', 3.2, 1.35), params: { visual: 'schloss', prompt: 'Stimmschloss', dist: 0.7, lookLimit: 60 } },
+    { id: 'regie_pegel', type: 'st_regler', ...wall(regieSize, 'w', 3.7, 1.35), params: { prompt: tr('Pegel einstellen') } },
+    { id: 'regie_stimmschloss', type: 'st_platz', ...wall(regieSize, 'e', 3.2, 1.35), params: { visual: 'schloss', prompt: tr('Stimmschloss'), dist: 0.7, lookLimit: 60 } },
     aufnahme('regie_aufnahme', regieSize, 's', 2.5), vu('regie_vu', regieSize, 'e', 0.8), speaker('regie_lautsprecher', regieSize, 'w', 0.5),
-    { id: 'regie_monitor', type: 'monitor', x: 4.5, z: 4.0, rot: 215, params: { stand: 0.9, text: 'PEGEL OK' } },
+    { id: 'regie_monitor', type: 'monitor', x: 4.5, z: 4.0, rot: 215, params: { stand: 0.9, text: tr('PEGEL OK') } },
     lightSwitch('regie_schalter', regieSize, 'e', 1.45),
   ],
 };
@@ -266,7 +267,7 @@ const stimmkabine1: RoomDef = {
   lamps: [{ x: 2, z: 2 }],
   props: [
     // Spieler steht nördlich vom Mikro und schaut nach Süden durch das Fenster in die Regie.
-    { id: 'kabine1_mikro', type: 'st_platz', x: 1.6, z: 2.6, rot: 180, params: { visual: 'mikro', prompt: 'Ans Mikrofon treten', dist: 0.8 } },
+    { id: 'kabine1_mikro', type: 'st_platz', x: 1.6, z: 2.6, rot: 180, params: { visual: 'mikro', prompt: tr('Ans Mikrofon treten'), dist: 0.8 } },
     { id: 'kabine1_pult', type: 'textpult', x: 2.35, z: 2.75, rot: 165 },
     { id: 'kabine1_kopfhoerer', type: 'kopfhoerer', ...wall(kabineSize, 'e', 2.9, 1.5) },
     { id: 'kabine1_akustik_n', type: 'akustik', ...wall(kabineSize, 'n', 2, 1.4), params: { w: 3.3, h: 1.8 } },
@@ -274,7 +275,7 @@ const stimmkabine1: RoomDef = {
     aufnahme('kabine1_aufnahme', kabineSize, 's', 1.7, 2.35), vu('kabine1_vu', kabineSize, 's', 0.45, 1.5), speaker('kabine1_lautsprecher', kabineSize, 'e', 0.5, 2.05),
     { id: 'kabine1_hocker', type: 'hocker', x: 0.6, z: 0.7, params: { color: 'sun' } },
     { id: 'kabine1_band', type: 'tonband', x: 3.55, z: 0.4, params: { prompt: null } },
-    { id: 'diktat_2', type: 'gegenstand', x: 0.6, z: 0.7, y: 0.59, params: { form: 'band', name: 'Diktatband 2', tags: ['band', 'diktat', 'diktat_2'] } },
+    { id: 'diktat_2', type: 'gegenstand', x: 0.6, z: 0.7, y: 0.59, params: { form: 'band', name: tr('Diktatband 2'), tags: ['band', 'diktat', 'diktat_2'] } },
     lightSwitch('kabine1_schalter', kabineSize, 'e', 1.2),
   ],
 };
@@ -302,27 +303,27 @@ const stimmkabine2: RoomDef = {
 const teeSize = { w: 4.5, d: 4 };
 const teekueche: RoomDef = {
   wainscot: false,
-  id: 'teekueche', name: 'Teeküche', x: 6.0, z: -4.2, ...teeSize, surface: 'fliese',
+  id: 'teekueche', name: tr('Teeküche'), x: 6.0, z: -4.2, ...teeSize, surface: 'fliese',
   floor: 'tiles', wall: { color: 'sun' },
   lamps: [{ x: 2.2, z: 2 }],
   props: [
     { id: 'tee_zeile', type: 'kuechenzeile', x: 1.7, z: 0.33, params: { w: 2.4, color: 'petrol' } },
-    { id: 'tee_kessel', type: 'st_halten', x: 2.5, z: 0.38, y: 0.9, params: { visual: 'kocher', seconds: 4, prompt: 'Wasser kochen' } },
+    { id: 'tee_kessel', type: 'st_halten', x: 2.5, z: 0.38, y: 0.9, params: { visual: 'kocher', seconds: 4, prompt: tr('Wasser kochen') } },
     { id: 'tee_ablage', type: 'st_ablage', x: 2.05, z: 0.42, y: 0.9, params: { accepts: ['tasse'], label: 'abstellen' } },
     { id: 'tee_tisch', type: 'tisch', x: 2.6, z: 2.7, params: { w: 1.2, d: 0.8 } },
     { id: 'tee_stuhl_a', type: 'stuhl', x: 2.6, z: 3.4, rot: 180, params: { color: 'orange' } },
     { id: 'tee_stuhl_b', type: 'stuhl', x: 2.6, z: 2.0, params: { color: 'petrol' } },
-    { id: 'tee_tasse', type: 'gegenstand', x: 2.35, z: 2.75, y: 0.74, params: { form: 'tasse', name: 'Tasse', tags: ['tasse'] } },
+    { id: 'tee_tasse', type: 'gegenstand', x: 2.35, z: 2.75, y: 0.74, params: { form: 'tasse', name: tr('Tasse'), tags: ['tasse'] } },
     // Noch warm, mit Lippenabdruck: Nummer 0416 war gestern hier.
-    { id: 'tee_tasse_0416', type: 'gegenstand', x: 2.95, z: 2.55, y: 0.74, rot: 70, params: { form: 'tasse', name: 'Tasse (noch warm)', color: 'orange', tags: ['tasse_0416'] } },
+    { id: 'tee_tasse_0416', type: 'gegenstand', x: 2.95, z: 2.55, y: 0.74, rot: 70, params: { form: 'tasse', name: tr('Tasse (noch warm)'), color: 'orange', tags: ['tasse_0416'] } },
     { id: 'tee_platz', type: 'st_ablage', x: 2.7, z: 2.95, y: 0.74, params: { accepts: ['tasse'], label: 'hinstellen', completeOnPlace: false } },
     { id: 'tee_kanne', type: 'gegenstand', x: 0.45, z: 3.5, params: { form: 'giesskanne', tags: ['giesskanne'] } },
-    { id: 'tee_pflanze', type: 'st_halten', x: 0.45, z: 2.6, params: { visual: 'topf', seconds: 3, needs: 'giesskanne', prompt: 'Gießen' } },
-    { id: 'tee_kalender', type: 'kalender', ...wall(teeSize, 's', 1.0, 1.6), params: { text: 'November\n1987' } },
-    { id: 'tee_zettel', type: 'schild', x: 4.47, z: 0.6, y: 1.25, rot: -90, params: { text: 'Liebe Gäste!\nDer Innenhof ist wegen\nAufnahmen geschlossen.', w: 0.42, aspect: 1.5 } },
+    { id: 'tee_pflanze', type: 'st_halten', x: 0.45, z: 2.6, params: { visual: 'topf', seconds: 3, needs: 'giesskanne', prompt: tr('Gießen') } },
+    { id: 'tee_kalender', type: 'kalender', ...wall(teeSize, 's', 1.0, 1.6), params: { text: tr('November\n1987') } },
+    { id: 'tee_zettel', type: 'schild', x: 4.47, z: 0.6, y: 1.25, rot: -90, params: { text: tr('Liebe Gäste!\nDer Innenhof ist wegen\nAufnahmen geschlossen.'), w: 0.42, aspect: 1.5 } },
     { id: 'tee_uhr', type: 'uhr', ...wall(teeSize, 'n', 3.9, 2.0) },
     { id: 'tee_schrank', type: 'regal', x: 4.0, z: 0.22, params: { w: 0.8, h: 1.2, fill: 'leer' } },
-    { id: 'diktat_1', type: 'gegenstand', x: 4.0, z: 0.25, y: 0.46, params: { form: 'band', name: 'Diktatband 1', tags: ['band', 'diktat', 'diktat_1'] } },
+    { id: 'diktat_1', type: 'gegenstand', x: 4.0, z: 0.25, y: 0.46, params: { form: 'band', name: tr('Diktatband 1'), tags: ['band', 'diktat', 'diktat_1'] } },
     vu('tee_vu', teeSize, 's', 3.6), speaker('tee_lautsprecher', teeSize, 's', 2.3),
     lightSwitch('tee_schalter', teeSize, 'w', 1.3),
   ],
@@ -360,16 +361,16 @@ const lichtstudio: RoomDef = {
   props: [
     { id: 'studio_hintergrund', type: 'hintergrund', x: 6.7, z: 3.1, rot: -90, params: { w: 3.2, color: 'sky' } },
     // Spieler sitzt auf dem Hocker vor dem Hintergrund und schaut in die Kamera.
-    { id: 'studio_kamera', type: 'st_platz', x: 3.3, z: 3.1, rot: 90, params: { visual: 'kamera', prompt: 'Auf den Hocker setzen', dist: 2.2, seated: true, lookLimit: 80 } },
+    { id: 'studio_kamera', type: 'st_platz', x: 3.3, z: 3.1, rot: 90, params: { visual: 'kamera', prompt: tr('Auf den Hocker setzen'), dist: 2.2, seated: true, lookLimit: 80 } },
     // Nach dem Schlafbild steht er einen halben Meter näher: world.changeProp('studio_hocker', { x: 5.25 }, 'eyesClosed')
     { id: 'studio_hocker', type: 'hocker', x: 5.75, z: 3.1, params: { h: 0.5, color: 'sun' } },
     { id: 'studio_softbox_l', type: 'softbox', x: 3.8, z: 1.3, rot: 50 },
     { id: 'studio_softbox_r', type: 'softbox', x: 3.8, z: 4.9, rot: 130 },
-    { id: 'studio_monitor', type: 'monitor', x: 2.5, z: 1.0, rot: 35, params: { stand: 0.95, text: 'Bitte lächeln' } },
+    { id: 'studio_monitor', type: 'monitor', x: 2.5, z: 1.0, rot: 35, params: { stand: 0.95, text: tr('Bitte lächeln') } },
     { id: 'studio_puppe', type: 'rohling', x: 0.9, z: 5.5, rot: 140 },
-    { id: 'studio_puppe_schild', type: 'schild', ...wall(studioSize, 's', 1.9, 1.5), params: { text: 'Musterfigur\nBitte nicht berühren', w: 0.6, aspect: 2.4 } },
+    { id: 'studio_puppe_schild', type: 'schild', ...wall(studioSize, 's', 1.9, 1.5), params: { text: tr('Musterfigur\nBitte nicht berühren'), w: 0.6, aspect: 2.4 } },
     { id: 'studio_regal', type: 'regal', x: 1.2, z: 0.2, params: { w: 1.4, fill: 'akten' } },
-    { id: 'studio_spruch', type: 'schild', ...wall(studioSize, 'n', 4.6, 2.3), params: { text: 'Bitte lächeln.', w: 1.4, aspect: 4 } },
+    { id: 'studio_spruch', type: 'schild', ...wall(studioSize, 'n', 4.6, 2.3), params: { text: tr('Bitte lächeln.'), w: 1.4, aspect: 4 } },
     { id: 'studio_kiste', type: 'kiste', x: 2.7, z: 5.75, rot: 15 },
     aufnahme('studio_aufnahme', studioSize, 'w', 3.1, 2.55), vu('studio_vu', studioSize, 'w', 4.3), speaker('studio_lautsprecher', studioSize, 's', 4.5, 2.6),
     lightSwitch('studio_schalter', studioSize, 'w', 2.25),
@@ -379,7 +380,7 @@ const lichtstudio: RoomDef = {
     nachhall: {
       lightsOn: false,
       removeProps: ['studio_puppe'],
-      changeProps: { studio_softbox_l: { params: { on: false } }, studio_softbox_r: { params: { on: false } }, studio_monitor: { params: { text: 'Bitte lächeln.\nBitte lächeln.\nBitte lächeln.' } }, studio_puppe_schild: { params: { text: 'Musterfigur\n ' } } },
+      changeProps: { studio_softbox_l: { params: { on: false } }, studio_softbox_r: { params: { on: false } }, studio_monitor: { params: { text: tr('Bitte lächeln.\nBitte lächeln.\nBitte lächeln.') } }, studio_puppe_schild: { params: { text: tr('Musterfigur\n ') } } },
       addProps: [rohling('studio_puppe_hocker', 5.75, 3.1, -90, { pose: 'sitzen', solid: false })],
     },
   },
@@ -394,10 +395,10 @@ const abgleich: RoomDef = {
   lamps: [{ x: 2.5, z: 3.2, color: 'cream' }],
   triggers: [{ id: 'abgleich_betreten', once: true }],
   props: [
-    { id: 'abgleich_stuhl', type: 'st_platz', x: 2.5, z: 1.7, rot: 180, params: { visual: 'stuhl', prompt: 'Hinsetzen', seated: true, lookDist: 1.8, lookY: 1.15, lookLimit: 40, allowLeave: false } },
+    { id: 'abgleich_stuhl', type: 'st_platz', x: 2.5, z: 1.7, rot: 180, params: { visual: 'stuhl', prompt: tr('Hinsetzen'), seated: true, lookDist: 1.8, lookY: 1.15, lookLimit: 40, allowLeave: false } },
     { id: 'abgleich_pflanze', type: 'pflanze', x: 0.5, z: 4.4, params: { pot: 'sun' } },
     { id: 'abgleich_lampe', type: 'stehlampe', x: 4.5, z: 2.4 },
-    { id: 'abgleich_spruch', type: 'schild', ...wall(abgleichSize, 'w', 3.4, 1.7), params: { text: 'Schau dich an.', w: 1.0, aspect: 4 } },
+    { id: 'abgleich_spruch', type: 'schild', ...wall(abgleichSize, 'w', 3.4, 1.7), params: { text: tr('Schau dich an.'), w: 1.0, aspect: 4 } },
     aufnahme('abgleich_aufnahme', abgleichSize, 's', 1.2), vu('abgleich_vu', abgleichSize, 'w', 1.2), speaker('abgleich_lautsprecher', abgleichSize, 's', 4.4),
   ],
 };
@@ -426,23 +427,23 @@ const spiegel: RoomDef = {
 const hinterSize = { w: 10, d: 2 };
 const hinterhaus: RoomDef = {
   wainscot: false,
-  id: 'hinterhaus', name: 'Hinterhaus', x: 6.0, z: -20.4, ...hinterSize, h: 2.5, surface: 'beton', lightsOn: false,
+  id: 'hinterhaus', name: tr('Hinterhaus'), x: 6.0, z: -20.4, ...hinterSize, h: 2.5, surface: 'beton', lightsOn: false,
   floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
   lamps: [{ x: 1.5, z: 1, range: 5 }, { x: 5, z: 1, range: 5 }, { x: 8.5, z: 1, range: 5 }],
   triggers: [{ id: 'hinterhaus_anfang', x: 0, z: 0, w: 2.5, d: 2 }, { id: 'hinterhaus_mitte', x: 3.8, z: 0, w: 2.5, d: 2 }, { id: 'hinterhaus_ende', x: 7.5, z: 0, w: 2.5, d: 2 }],
   props: [
-    { id: 'hinterhaus_monitor_1', type: 'monitor', ...wall(hinterSize, 'n', 1.6, 1.75, 0.22), params: { size: 0.8, text: 'ANDENKEN 0417\n12 %', on: false } },
-    { id: 'hinterhaus_monitor_2', type: 'monitor', ...wall(hinterSize, 'n', 6.0, 1.75, 0.22), params: { size: 0.8, text: 'ANDENKEN 0417\n12 %', on: false } },
-    { id: 'hinterhaus_monitor_3', type: 'monitor', ...wall(hinterSize, 's', 9.0, 1.75, 0.22), params: { size: 0.8, text: 'ANDENKEN 0417\n12 %', on: false } },
+    { id: 'hinterhaus_monitor_1', type: 'monitor', ...wall(hinterSize, 'n', 1.6, 1.75, 0.22), params: { size: 0.8, text: tr('ANDENKEN 0417\n12 %'), on: false } },
+    { id: 'hinterhaus_monitor_2', type: 'monitor', ...wall(hinterSize, 'n', 6.0, 1.75, 0.22), params: { size: 0.8, text: tr('ANDENKEN 0417\n12 %'), on: false } },
+    { id: 'hinterhaus_monitor_3', type: 'monitor', ...wall(hinterSize, 's', 9.0, 1.75, 0.22), params: { size: 0.8, text: tr('ANDENKEN 0417\n12 %'), on: false } },
     { id: 'hinterhaus_schuhe', type: 'schuhe', x: 2.4, z: 1.72, params: { pairs: 14, cols: 14 } },
     { id: 'hinterhaus_schuhe2', type: 'schuhe', x: 6.9, z: 0.28, params: { pairs: 7, cols: 7 } },
     // Falsche Juna: Stimmschloss an der Südwand, die echte Juna öffnet gegenüber die Kabine 2.
-    { id: 'hinterhaus_stimmschloss', type: 'st_platz', ...wall(hinterSize, 's', 4.75, 1.35), params: { visual: 'schloss', prompt: 'Stimmschloss', dist: 0.7, lookLimit: 60 } },
+    { id: 'hinterhaus_stimmschloss', type: 'st_platz', ...wall(hinterSize, 's', 4.75, 1.35), params: { visual: 'schloss', prompt: tr('Stimmschloss'), dist: 0.7, lookLimit: 60 } },
     aufnahme('hinterhaus_aufnahme', hinterSize, 'n', 3.2, 2.2), vu('hinterhaus_vu', hinterSize, 's', 3.9), speaker('hinterhaus_lautsprecher', hinterSize, 's', 1.2, 2.0),
     { id: 'hinterhaus_kiste', type: 'kiste', x: 9.5, z: 0.4 },
     lightSwitch('hinterhaus_schalter', hinterSize, 's', 0.5),
-    raumschild('hinterhaus_schild_kabine2', hinterSize, 'n', 4.75, 'Stimmkabine 2', 2.28),
-    raumschild('hinterhaus_schild_lager', hinterSize, 's', 8.2, 'Lager', 2.28),
+    raumschild('hinterhaus_schild_kabine2', hinterSize, 'n', 4.75, tr('Stimmkabine 2'), 2.28),
+    raumschild('hinterhaus_schild_lager', hinterSize, 's', 8.2, tr('Lager'), 2.28),
   ],
 };
 
@@ -466,7 +467,7 @@ const rohlingslager: RoomDef = {
   triggers: [{ id: 'lager_betreten', once: true }, { id: 'lager_mitte', x: 3, z: 2.5, w: 3, d: 2.4 }, { id: 'lager_ausgang', x: 0, z: 5.2, w: 1.6, d: 2.2 }],
   props: [
     ...lagerRohlinge,
-    { id: 'sicherungen', type: 'st_schalter', ...wall(lagerSize, 's', 4.5, 1.4), params: { n: 4, initial: [true, true, true, true], labels: ['Gang', 'Studio', 'Kabine', 'Archiv'] } },
+    { id: 'sicherungen', type: 'st_schalter', ...wall(lagerSize, 's', 4.5, 1.4), params: { n: 4, initial: [true, true, true, true], labels: [tr('Gang'), tr('Studio'), tr('Kabine'), tr('Archiv')] } },
     { id: 'lager_regal', type: 'regal', x: 8.0, z: 7.2, rot: 180, params: { w: 1.6, fill: 'akten' } },
     { id: 'lager_kiste1', type: 'kiste', x: 8.4, z: 5.9 }, { id: 'lager_kiste2', type: 'kiste', x: 8.35, z: 5.9, y: 0.4, rot: 12, params: { w: 0.4, h: 0.3, d: 0.35 } },
     aufnahme('lager_aufnahme', lagerSize, 'w', 3.2, 2.6), vu('lager_vu', lagerSize, 'w', 5.2), speaker('lager_lautsprecher', lagerSize, 'e', 3.7, 2.5),
@@ -479,7 +480,7 @@ const rohlingslager: RoomDef = {
 const schnittSize = { w: 5, d: 5.5 };
 const schnittMonitore: PropDef[] = Array.from({ length: 6 }, (_, i) => ({
   id: `schnitt_monitor_${i + 1}`, type: 'monitor', x: 0.32, z: 1.3 + (i % 3) * 0.62, y: 0.8 + Math.floor(i / 3) * 0.47, rot: 90,
-  params: { text: ['Auge L', 'Mund', 'Auge R', 'Stirn', 'Kinn', '0417'][i], on: false },
+  params: { text: [tr('Auge L'), tr('Mund'), tr('Auge R'), tr('Stirn'), tr('Kinn'), '0417'][i], on: false },
 }));
 const schneideraum: RoomDef = {
   id: 'schneideraum', name: 'Schneideraum', x: -2.4, z: -14.6, ...schnittSize, surface: 'linoleum', lightsOn: false,
@@ -491,12 +492,12 @@ const schneideraum: RoomDef = {
     { id: 'schnitt_pult', type: 'tisch', x: 0.45, z: 1.92, params: { w: 0.7, d: 2.1, h: 0.8 } },
     { id: 'schnitt_schleifen', type: 'bandschleifen', x: 2.7, z: 3.0, y: 2.8, params: { w: 3.6, d: 3.6, n: 12 } },
     { id: 'schnitt_band_a', type: 'tonband', x: 2.0, z: 0.35 },
-    { id: 'schnitt_band_b', type: 'tonband', x: 3.2, z: 0.35, params: { prompt: 'Band abspielen' } },
+    { id: 'schnitt_band_b', type: 'tonband', x: 3.2, z: 0.35, params: { prompt: tr('Band abspielen') } },
     { id: 'schnitt_tisch', type: 'tisch', x: 2.6, z: 3.2, params: { w: 1.6, d: 0.8 } },
-    { id: 'diktat_3', type: 'gegenstand', x: 2.9, z: 3.2, y: 0.74, params: { form: 'band', name: 'Diktatband 3', tags: ['band', 'diktat', 'diktat_3'] } },
+    { id: 'diktat_3', type: 'gegenstand', x: 2.9, z: 3.2, y: 0.74, params: { form: 'band', name: tr('Diktatband 3'), tags: ['band', 'diktat', 'diktat_3'] } },
     { id: 'schnitt_regal', type: 'regal', x: 1.6, z: 5.3, rot: 180, params: { w: 2.0, fill: 'baender' } },
     { id: 'schnitt_stuhl', type: 'stuhl', x: 1.5, z: 1.92, rot: -90, params: { color: 'orange' } },
-    { id: 'schnitt_liste', type: 'schild', ...wall(schnittSize, 'n', 3.9, 1.55), params: { text: '0417:\nLachen (0) · Schrei (0)\nName (0) · Atem (fehlt)', w: 0.8, aspect: 1.8 } },
+    { id: 'schnitt_liste', type: 'schild', ...wall(schnittSize, 'n', 3.9, 1.55), params: { text: tr('0417:\nLachen (0) · Schrei (0)\nName (0) · Atem (fehlt)'), w: 0.8, aspect: 1.8 } },
     aufnahme('schnitt_aufnahme', schnittSize, 'n', 0.8), vu('schnitt_vu', schnittSize, 's', 3.6), speaker('schnitt_lautsprecher', schnittSize, 's', 4.5),
     lightSwitch('schnitt_schalter', schnittSize, 'e', 3.75),
   ],
@@ -506,15 +507,15 @@ const schneideraum: RoomDef = {
 
 const schleuseSize = { w: 4.2, d: 2.4 };
 const schleuse: RoomDef = {
-  id: 'schleuse', name: 'Lächel-Schleuse', x: -1.6, z: -17.2, ...schleuseSize, h: 2.5, surface: 'linoleum',
+  id: 'schleuse', name: tr('Lächel-Schleuse'), x: -1.6, z: -17.2, ...schleuseSize, h: 2.5, surface: 'linoleum',
   floor: 'tiles', wall: { color: 'sun' },
   lamps: [{ x: 2.1, z: 1.2, range: 4.5 }],
   triggers: [{ id: 'schleuse_drin', x: 0.8, z: 0.3, w: 2.6, d: 1.8 }],
   props: [
     // Spieler steht in der Mitte und schaut nach Westen auf Kamera und Monitor über der Ausgangstür.
-    { id: 'schleuse_marke', type: 'st_platz', x: 2.5, z: 1.2, rot: -90, params: { visual: 'marke', prompt: 'Auf die Markierung stellen', lookDist: 2.2, lookY: 1.9, lookLimit: 35, allowLeave: false } },
-    { id: 'schleuse_monitor', type: 'monitor', x: 0.22, z: 0.45, y: 1.55, rot: 90, params: { size: 0.8, text: 'BITTE\nLÄCHELN' } },
-    { id: 'schleuse_spruch', type: 'schild', ...wall(schleuseSize, 'n', 2.1, 1.75), params: { text: 'Bitte lächeln.', w: 1.2, aspect: 4 } },
+    { id: 'schleuse_marke', type: 'st_platz', x: 2.5, z: 1.2, rot: -90, params: { visual: 'marke', prompt: tr('Auf die Markierung stellen'), lookDist: 2.2, lookY: 1.9, lookLimit: 35, allowLeave: false } },
+    { id: 'schleuse_monitor', type: 'monitor', x: 0.22, z: 0.45, y: 1.55, rot: 90, params: { size: 0.8, text: tr('BITTE\nLÄCHELN') } },
+    { id: 'schleuse_spruch', type: 'schild', ...wall(schleuseSize, 'n', 2.1, 1.75), params: { text: tr('Bitte lächeln.'), w: 1.2, aspect: 4 } },
     aufnahme('schleuse_aufnahme', schleuseSize, 's', 2.1, 2.2), vu('schleuse_vu', schleuseSize, 's', 0.9),
   ],
 };
@@ -532,7 +533,7 @@ const treppenhaus: RoomDef = {
   triggers: [{ id: 'treppe_oben', x: 0, z: 6.4, w: 2.6, d: 1.8 }, { id: 'treppe_mitte', x: 0, z: 3.2, w: 2.6, d: 1.6 }, { id: 'treppe_unten', x: 0, z: 0, w: 2.6, d: 1.4 }],
   props: [
     // Über der Tür zum Archiv (Mitte 7,0; Tür bis ca. 2,2 m). Raumhöhe beginnt bei -3 m.
-    { id: 'treppe_schild', type: 'schild', x: 2.58, z: 7.0, y: 5.45, rot: -90, params: { text: 'Archiv ↓', w: 0.6, aspect: 4 } },
+    { id: 'treppe_schild', type: 'schild', x: 2.58, z: 7.0, y: 5.45, rot: -90, params: { text: tr('Archiv ↓'), w: 0.6, aspect: 4 } },
     { id: 'treppe_lautsprecher', type: 'lautsprecher', x: 1.3, z: 8.07, y: 5.0, rot: 180, params: { size: 0.75 } },
   ],
 };
@@ -547,7 +548,7 @@ for (let r = 0; r < 5; r++) for (let i = 0; i < 5; i++) {
 }
 const archiv: RoomDef = {
   wainscot: false,
-  id: 'archiv', name: 'Archiv', x: -15.8, z: -35.2, ...archivSize, y: UNTEN, h: 3.1, surface: 'beton', tags: ['nebel'],
+  id: 'archiv', name: tr('Archiv'), x: -15.8, z: -35.2, ...archivSize, y: UNTEN, h: 3.1, surface: 'beton', tags: ['nebel'],
   floor: { color: 'fog', grime: 1.8 }, wall: { color: 'cream', grime: 2 },
   lamps: [{ x: 12.7, z: 10.6, range: 5 }, { x: 9.5, z: 8.6, range: 5.5, color: 'cream' }, { x: 3.5, z: 4.5, range: 4.5 }],
   triggers: [{ id: 'archiv_betreten', once: true }, { id: 'archiv_morgenroth', x: 8.2, z: 7.4, w: 3, d: 2.6 }, { id: 'archiv_vor_juna', x: 5, z: 0, w: 4, d: 1.6 }],
@@ -558,16 +559,16 @@ const archiv: RoomDef = {
     { id: 'morgenroth', type: 'rohling', x: 9.6, z: 8.62, rot: 200, params: { pose: 'sitzen', solid: false, color: 'paper' } },
     { id: 'archiv_sessel_frei', type: 'sessel', x: 8.1, z: 9.0, rot: 165, params: { color: 'wood' } },
     // Auf der Rückenlehne, Vorderseite (z -0,19 im Sessel), Mitte 0,70 m
-    { id: 'archiv_zettel_frei', type: 'schild', x: 8.05, z: 9.18, y: 0.7, rot: 165, params: { text: 'Platz frei.', w: 0.3, aspect: 2.6 } },
-    { id: 'archiv_etikett', type: 'schild', x: 9.47, z: 8.33, y: 0.2, rot: 200, params: { text: '0001 Morgenroth, A.: 99 %', w: 0.42, aspect: 5 } },
+    { id: 'archiv_zettel_frei', type: 'schild', x: 8.05, z: 9.18, y: 0.7, rot: 165, params: { text: tr('Platz frei.'), w: 0.3, aspect: 2.6 } },
+    { id: 'archiv_etikett', type: 'schild', x: 9.47, z: 8.33, y: 0.2, rot: 200, params: { text: tr('0001 Morgenroth, A.: 99 %'), w: 0.42, aspect: 5 } },
     { id: 'archiv_tischchen', type: 'couchtisch', x: 10.6, z: 8.2, params: { r: 0.3 } },
-    { id: 'diktat_4', type: 'gegenstand', x: 10.6, z: 8.2, y: 0.45, params: { form: 'band', name: 'Diktatband 4', tags: ['band', 'diktat', 'diktat_4'] } },
-    { id: 'archiv_band', type: 'tonband', x: 11.6, z: 11.6, rot: 180, params: { prompt: 'Band abspielen' } },
+    { id: 'diktat_4', type: 'gegenstand', x: 10.6, z: 8.2, y: 0.45, params: { form: 'band', name: tr('Diktatband 4'), tags: ['band', 'diktat', 'diktat_4'] } },
+    { id: 'archiv_band', type: 'tonband', x: 11.6, z: 11.6, rot: 180, params: { prompt: tr('Band abspielen') } },
     { id: 'archiv_spule', type: 'st_ablage', x: 10.75, z: 11.55, y: 0, rot: 180, params: { visual: 'fach', accepts: ['band'], label: 'einlegen', completeOnPlace: false } },
     { id: 'archiv_kartei', type: 'kartei', x: 8.3, z: 11.65, rot: 180 },
     { id: 'archiv_monitor', type: 'monitor', x: 9.5, z: 11.6, rot: 180, params: { stand: 0.8, text: '0417', on: false } },
-    { id: 'diktat_5', type: 'gegenstand', x: 1.4, z: 0.6, params: { form: 'band', name: 'Diktatband 5', tags: ['band', 'diktat', 'diktat_5'] } },
-    { id: 'archiv_schild', type: 'schild', ...wall(archivSize, 's', 10.6, 2.4), params: { text: 'ARCHIV · Andenken 0001 bis 0416', w: 1.8, aspect: 6 } },
+    { id: 'diktat_5', type: 'gegenstand', x: 1.4, z: 0.6, params: { form: 'band', name: tr('Diktatband 5'), tags: ['band', 'diktat', 'diktat_5'] } },
+    { id: 'archiv_schild', type: 'schild', ...wall(archivSize, 's', 10.6, 2.4), params: { text: tr('ARCHIV · Andenken 0001 bis 0416'), w: 1.8, aspect: 6 } },
     aufnahme('archiv_aufnahme', archivSize, 's', 12.7, 2.65), vu('archiv_vu', archivSize, 'e', 10.4), speaker('archiv_lautsprecher', archivSize, 'e', 8.6, 2.5),
     { id: 'archiv_kiste', type: 'kiste', x: 13.3, z: 6.6 },
     { id: 'archiv_schuhe', type: 'schuhe', x: 11.9, z: 9.4, params: { pairs: 1, cols: 1 } },
@@ -586,8 +587,8 @@ const junasZimmer: RoomDef = {
     { id: 'juna_poster', type: 'bild', ...wall(junaSize, 'n', 2.4, 1.6), params: { motif: 'sonne', w: 0.6, h: 0.8 } },
     { id: 'juna_poster2', type: 'bild', ...wall(junaSize, 'e', 1.2, 1.6), params: { motif: 'abstrakt', w: 0.5, h: 0.7 } },
     { id: 'juna_tisch', type: 'tisch', x: 3.6, z: 0.5, params: { w: 1.2, d: 0.6, h: 0.6 } },
-    { id: 'juna_plattenspieler', type: 'plattenspieler', x: 3.6, z: 0.5, y: 0.6, params: { prompt: 'Platte auflegen' } },
-    { id: 'juna_mikro', type: 'st_platz', x: 2.3, z: 1.0, params: { visual: 'mikro', prompt: 'Ans Mikrofon treten', dist: 0.8 } },
+    { id: 'juna_plattenspieler', type: 'plattenspieler', x: 3.6, z: 0.5, y: 0.6, params: { prompt: tr('Platte auflegen') } },
+    { id: 'juna_mikro', type: 'st_platz', x: 2.3, z: 1.0, params: { visual: 'mikro', prompt: tr('Ans Mikrofon treten'), dist: 0.8 } },
     { id: 'juna_teppich', type: 'teppich', x: 2.4, z: 2.0, params: { w: 2.0, round: true, color: 'orange' } },
     { id: 'juna_lampe', type: 'stehlampe', x: 4.0, z: 3.1, params: { color: 'sun' } },
     { id: 'juna_pflanze', type: 'pflanze', x: 0.45, z: 3.15, params: { size: 0.8, pot: 'sun' } },
@@ -598,32 +599,32 @@ const junasZimmer: RoomDef = {
 
 const connections: ConnectionDef[] = [
   // Glastür: bleibt zu, bis die Kamera das Gesicht findet (Story ruft unlock und open).
-  { id: 'glastuer', a: 'empfang', b: 'vorplatz', type: 'door', at: 4.0, width: 1.3, door: { locked: true, glass: true, color: 'orange', label: 'Studio Morgenrot' } },
+  { id: 'glastuer', a: 'empfang', b: 'vorplatz', type: 'door', at: 4.0, width: 1.3, door: { locked: true, glass: true, color: 'orange', label: tr('Studio Morgenrot') } },
   { id: 'durchgang_warten', a: 'empfang', b: 'wartezimmer', type: 'arch', at: 3.0, width: 2.2 },
   { id: 'fenster_empfang_l', a: 'empfang', b: 'vorplatz', type: 'window', at: 1.5, width: 1.8 },
   { id: 'fenster_empfang_r', a: 'empfang', b: 'vorplatz', type: 'window', at: 6.5, width: 1.8 },
   { id: 'fenster_warten', a: 'wartezimmer', b: 'vorplatz', type: 'window', at: 10.8, width: 2.0 },
   // Tür statt Bogen: steht offen, bis der Rückweg in Akt 4 sie mit dem Stimmschloss verschließt (horror: door 'reception').
-  { id: 'tuer_empfang', a: 'empfang', b: 'sonnengang', type: 'door', at: 4.3, width: 1.2, door: { color: 'orange', label: 'Studios', open: true } },
-  { id: 'tuer_regie', a: 'sonnengang', b: 'regie', type: 'door', at: -2.6, door: { color: 'petrol', label: 'Regie', locked: true } },
-  { id: 'tuer_tee', a: 'sonnengang', b: 'teekueche', type: 'door', at: -2.2, door: { color: 'sun', label: 'Teeküche', hinge: 'max', locked: true } },
-  { id: 'tuer_kabine_1', a: 'sonnengang', b: 'stimmkabine_1', type: 'door', at: -7.0, door: { color: 'lilac', label: 'Stimmkabine 1', heavy: true, porthole: true, locked: true } },
+  { id: 'tuer_empfang', a: 'empfang', b: 'sonnengang', type: 'door', at: 4.3, width: 1.2, door: { color: 'orange', label: tr('Studios'), open: true } },
+  { id: 'tuer_regie', a: 'sonnengang', b: 'regie', type: 'door', at: -2.6, door: { color: 'petrol', label: tr('Regie'), locked: true } },
+  { id: 'tuer_tee', a: 'sonnengang', b: 'teekueche', type: 'door', at: -2.2, door: { color: 'sun', label: tr('Teeküche'), hinge: 'max', locked: true } },
+  { id: 'tuer_kabine_1', a: 'sonnengang', b: 'stimmkabine_1', type: 'door', at: -7.0, door: { color: 'lilac', label: tr('Stimmkabine 1'), heavy: true, porthole: true, locked: true } },
   { id: 'fenster_regie', a: 'regie', b: 'stimmkabine_1', type: 'window', at: 0.2, width: 2.0, height: 1.1, sill: 1.0 },
   { id: 'tuer_kabine_regie', a: 'stimmkabine_1', b: 'regie', type: 'door', at: 2.0, width: 0.9, door: { color: 'lilac', heavy: true, locked: true } },
-  { id: 'tuer_lichtstudio', a: 'sonnengang', b: 'lichtstudio', type: 'door', at: -7.5, door: { color: 'mint', label: 'Lichtstudio', hinge: 'max', locked: true } },
+  { id: 'tuer_lichtstudio', a: 'sonnengang', b: 'lichtstudio', type: 'door', at: -7.5, door: { color: 'mint', label: tr('Lichtstudio'), hinge: 'max', locked: true } },
   { id: 'fenster_hof', a: 'teekueche', b: 'innenhof', type: 'window', at: -2.2, width: 1.8, height: 1.3, sill: 0.9 },
-  { id: 'tuer_schnitt', a: 'sonnengang', b: 'schneideraum', type: 'door', at: -11.5, door: { color: 'cream', label: 'Schnitt', locked: true } },
-  { id: 'tuer_lager', a: 'sonnengang', b: 'rohlingslager', type: 'door', at: -12.0, door: { color: 'cream', label: 'Lager', locked: true, hinge: 'max' } },
-  { id: 'schleuse_ein', a: 'sonnengang', b: 'schleuse', type: 'door', at: -16.0, door: { color: 'sun', label: 'Zum Archiv', heavy: true, porthole: true, locked: true } },
-  { id: 'tuer_abgleich', a: 'sonnengang', b: 'abgleich', type: 'door', at: 4.3, door: { color: 'orange', label: 'Abgleich', locked: true } },
+  { id: 'tuer_schnitt', a: 'sonnengang', b: 'schneideraum', type: 'door', at: -11.5, door: { color: 'cream', label: tr('Schnitt'), locked: true } },
+  { id: 'tuer_lager', a: 'sonnengang', b: 'rohlingslager', type: 'door', at: -12.0, door: { color: 'cream', label: tr('Lager'), locked: true, hinge: 'max' } },
+  { id: 'schleuse_ein', a: 'sonnengang', b: 'schleuse', type: 'door', at: -16.0, door: { color: 'sun', label: tr('Zum Archiv'), heavy: true, porthole: true, locked: true } },
+  { id: 'tuer_abgleich', a: 'sonnengang', b: 'abgleich', type: 'door', at: 4.3, door: { color: 'orange', label: tr('Abgleich'), locked: true } },
   { id: 'spiegelglas', a: 'abgleich', b: 'abgleich_spiegel', type: 'window', at: 3.3, width: 4.2, height: 2.15, sill: 0.2 },
-  { id: 'tuer_personal', a: 'abgleich', b: 'hinterhaus', type: 'door', at: -19.4, door: { color: 'cream', label: 'Nur Personal', locked: true } },
-  { id: 'tuer_kabine_2', a: 'hinterhaus', b: 'stimmkabine_2', type: 'door', at: 10.75, door: { color: 'sky', label: 'Stimmkabine 2', heavy: true, porthole: true, locked: true } },
+  { id: 'tuer_personal', a: 'abgleich', b: 'hinterhaus', type: 'door', at: -19.4, door: { color: 'cream', label: tr('Nur Personal'), locked: true } },
+  { id: 'tuer_kabine_2', a: 'hinterhaus', b: 'stimmkabine_2', type: 'door', at: 10.75, door: { color: 'sky', label: tr('Stimmkabine 2'), heavy: true, porthole: true, locked: true } },
   // Rückweg in Akt 4: vom Lager ins Lichtstudio, dann zurück in den Gang Richtung Empfang
-  { id: 'tuer_lager_studio', a: 'rohlingslager', b: 'lichtstudio', type: 'door', at: 12.3, door: { color: 'cream', label: 'Studio', locked: true } },
-  { id: 'tuer_hinterhaus_lager', a: 'hinterhaus', b: 'rohlingslager', type: 'door', at: 14.2, door: { color: 'cream', label: 'Lager', hinge: 'max' } },
+  { id: 'tuer_lager_studio', a: 'rohlingslager', b: 'lichtstudio', type: 'door', at: 12.3, door: { color: 'cream', label: tr('Studio'), locked: true } },
+  { id: 'tuer_hinterhaus_lager', a: 'hinterhaus', b: 'rohlingslager', type: 'door', at: 14.2, door: { color: 'cream', label: tr('Lager'), hinge: 'max' } },
   { id: 'schleuse_aus', a: 'schleuse', b: 'treppenhaus', type: 'door', at: -16.0, door: { color: 'sun', heavy: true, porthole: true, locked: true } },
-  { id: 'tuer_archiv', a: 'treppenhaus', b: 'archiv', type: 'door', at: -3.1, door: { color: 'wood', label: 'Archiv' } },
+  { id: 'tuer_archiv', a: 'treppenhaus', b: 'archiv', type: 'door', at: -3.1, door: { color: 'wood', label: tr('Archiv') } },
   { id: 'kulisse', a: 'archiv', b: 'junas_zimmer', type: 'arch', at: -8.8, width: 3.8, height: 2.4 },
 ];
 

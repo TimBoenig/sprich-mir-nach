@@ -1,5 +1,6 @@
 import { clamp, percentile } from './dsp';
 import { DEFAULT_PROFILE, MicProfile, MicSignals } from './types';
+import { tr } from '../../i18n/lang';
 
 /**
  * Als harmloser "Mikrofon-Check" getarnte Kalibrierung in drei Schritten.
@@ -7,9 +8,9 @@ import { DEFAULT_PROFILE, MicProfile, MicSignals } from './types';
  */
 export type CalPhase = 'room' | 'speech' | 'whisper' | 'done';
 export const CAL_PROMPTS: Record<Exclude<CalPhase, 'done'>, string> = {
-  room: 'Mikrofon wird geprüft … bitte kurz still sein.',
-  speech: 'Lies bitte den Begrüßungstext laut vor: „Hallo, mein Name ist … und ich freue mich auf meine erste Schicht.“',
-  whisper: 'Fast fertig! Lies zum Abschluss die Seriennummer leise vor: „Vier – sieben – eins – neun.“',
+  room: tr('Mikrofon wird geprüft … bitte kurz still sein.'),
+  speech: tr('Lies bitte den Begrüßungstext laut vor: „Hallo, mein Name ist … und ich freue mich auf meine erste Schicht.“'),
+  whisper: tr('Fast fertig! Lies zum Abschluss die Seriennummer leise vor: „Vier – sieben – eins – neun.“'),
 };
 
 export interface CalOptions { roomS?: number; speechS?: number; whisperS?: number; timeoutS?: number; }
