@@ -47,6 +47,8 @@ export interface GameEvents {
   /** Reached 100 % -> ending B (story handles). */
   'completeness:full': {};
   'settings:change': { settings: Settings };
+  /** Player switched between keyboard/mouse and gamepad (button names in texts change). */
+  'input:device': { device: 'keyboard' | 'pad' };
   'ui:subtitle': { text: string; duration?: number; speaker?: string };
   /**
    * Woher eine gesprochene Zeile kommt. Die Welt sucht die Quelle (Lautsprecher, Radio, Figur),

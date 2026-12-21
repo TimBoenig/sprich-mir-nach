@@ -1563,6 +1563,164 @@
    "hum": true
   },
   {
+   "id": "A2_FOL_01",
+   "speaker": "JUNA",
+   "text": "Vorn neben dem Empfang steht eine Tür offen, die sonst immer zu ist. Dahinter liegt die Geräuschkammer. Da haben sie Regen gemacht aus Erbsen und Donner aus Blech.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt. Im Sonnengang",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_02",
+   "speaker": "JUNA",
+   "text": "Es sieht nicht, wo du bist. Es glaubt, was es hört. Wenn wir ihm vorspielen, dass du nach Hause gehst, sucht es dich draußen. Und nicht hier.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt. In der Kammer",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_03",
+   "speaker": "JUNA",
+   "text": "Erst zum Üben. Ich spiele dir drei Geräusche vor, und du machst sie mir nach. In derselben Reihenfolge.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_04",
+   "speaker": "JUNA",
+   "text": "Hör noch mal hin.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt zwei Töne. Falsche Reihenfolge beim Üben",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_05",
+   "speaker": "JUNA",
+   "text": "Du hast gute Ohren. Jetzt richtig. Auf dem Ständer liegt ein altes Hörspiel. Lies es, und mach genau die Geräusche, die darin passieren. Es hört ab jetzt zu.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_06",
+   "speaker": "NACHHALL",
+   "text": "Das / klang / nicht / nach / Ge-hen.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "falsches Geräusch"
+  },
+  {
+   "id": "A2_FOL_07",
+   "speaker": "JUNA",
+   "text": "Es war fast überzeugt. Noch mal von vorn. Lies genau, was zuerst passiert.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt zwei Töne. Nach einem Fehler",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_08",
+   "speaker": "JUNA",
+   "text": "Fehlt nur noch der Mensch. Stell dich ans Mikrofon und atme aus. Laut. So wie man ausatmet, wenn man endlich zu Hause ist.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt. Nach dem fünften Geräusch",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_09",
+   "speaker": "JUNA",
+   "text": "Und jetzt keinen Mucks. Du bist ja weg.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt zwei Töne, flüstert",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_10",
+   "speaker": "NACHHALL",
+   "text": "Ist / er / weg? / Ist / sie / weg?",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "sucht. AUFNAHME brennt"
+  },
+  {
+   "id": "A2_FOL_11",
+   "speaker": "NACHHALL",
+   "text": "Scha-de. / So / schö-ne / Oh-ren.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "kurz vor dem Ende, enttäuscht"
+  },
+  {
+   "id": "A2_FOL_12",
+   "speaker": "JUNA",
+   "text": "Es hat dir geglaubt. Es sucht dich auf der Straße. Das macht deine Kopie ein Stück leerer.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt. Erfolg, Zahl sinkt",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_13",
+   "speaker": "JUNA",
+   "text": "Warte. Das Band ist mitgelaufen. Hör es dir an.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt, unsicher. Danach laufen alle Geräusche noch einmal, und am Ende eines, das niemand gemacht hat",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_14",
+   "speaker": "JUNA",
+   "text": "Du hast fünf Geräusche gemacht. Ich habe sechs gezählt. Komm da raus. Leise.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "summt zwei Töne",
+   "hum": true
+  },
+  {
+   "id": "A2_FOL_L_KEYS",
+   "speaker": "UI",
+   "text": "Schlüssel",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "Name des Geräuschs"
+  },
+  {
+   "id": "A2_FOL_L_STAIRS",
+   "speaker": "UI",
+   "text": "Treppe",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "Name des Geräuschs"
+  },
+  {
+   "id": "A2_FOL_L_GRAVEL",
+   "speaker": "UI",
+   "text": "Kies",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "Name des Geräuschs"
+  },
+  {
+   "id": "A2_FOL_L_THUNDER",
+   "speaker": "UI",
+   "text": "Donner",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "Name des Geräuschs"
+  },
+  {
+   "id": "A2_FOL_L_DOOR",
+   "speaker": "UI",
+   "text": "Tür",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "Name des Geräuschs"
+  },
+  {
+   "id": "A2_FOL_L_LIST",
+   "speaker": "UI",
+   "text": "Auf Band: {liste}",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "Einblendung nach jedem Geräusch"
+  },
+  {
+   "id": "FUND_14_D",
+   "speaker": "SCHILD",
+   "text": "Frau Holm hat Feierabend. Sie geht die Treppe hinunter, aber vorher legt sie den Schlüssel auf den Tisch, denn sie braucht ihn nicht mehr. Draußen knirscht der Weg unter ihren Schuhen. Die Tür hat sie offen gelassen. Erst als es donnert, fällt sie zu. Dann atmet Frau Holm aus.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "Lösung: Schlüssel, Treppe, Kies, Donner, Tür"
+  },
+  {
    "id": "A2_TEL_01",
    "speaker": "SCHILD",
    "text": "Unsere Stimmen",
@@ -1729,6 +1887,161 @@
    "text": "ZWISCHENABGLEICH · 0417: {prozent} %",
    "section": "A2.7b Zwischenabgleich an der Tür (R02)",
    "direction": "Leuchtschild über der Tür"
+  },
+  {
+   "id": "A3_ANR_01",
+   "speaker": "JUNA",
+   "text": "Die Leitung nach draußen ist offen. Zum ersten Mal seit Jahren. Da könnten echte Menschen anrufen.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_02",
+   "speaker": "JUNA",
+   "text": "Das weiß das Haus auch. Es ruft mit Bändern an. Merk dir: Ein Mensch sagt nie zweimal genau dasselbe. Ein Band schon.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_03",
+   "speaker": "JUNA",
+   "text": "Frag jedes Mal nach: „Wie bitte?“ Ist es ein Mensch, dann nick, und ich halte die Leitung. Ist es ein Band, dann schüttel den Kopf, und ich lege auf.",
+   "section": "A3.0a Vermittlung (R02)",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_T1",
+   "speaker": "ANDENKEN",
+   "text": "Hallo, ich bin's. Ich bin gut angekommen. Alle freuen sich so. Ich habe nur den Schlüssel vergessen.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Telefon. Beim Nachfragen genau dieselbe Aufnahme"
+  },
+  {
+   "id": "A3_ANR_04",
+   "speaker": "JUNA",
+   "text": "Hast du das gehört? Dasselbe Atmen. Dieselbe Pause. Das war ein Band.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_H1A",
+   "speaker": "VORGAENGER",
+   "text": "Guten Abend. Helga Sander hier. Meine Schwester war gestern bei Ihnen, zur Aufnahme. Sie ist seitdem so anders.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Helga, Margits Schwester, am Telefon. Echter Mensch"
+  },
+  {
+   "id": "A3_ANR_H1B",
+   "speaker": "VORGAENGER",
+   "text": "Sander, Helga. Es geht um Margit. Sie sitzt bei mir in der Küche und lächelt. Seit gestern. Sie hat noch nicht einmal geblinzelt.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Helga, auf Nachfrage, leiser"
+  },
+  {
+   "id": "A3_ANR_H1Y",
+   "speaker": "VORGAENGER",
+   "text": "Wie, sie ist noch bei Ihnen? … Und wer sitzt dann bei mir? … Ich komme. Ich komme sofort.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Helga, nach dem Verbinden"
+  },
+  {
+   "id": "A3_ANR_T2",
+   "speaker": "VORGAENGER",
+   "text": "Hier Sander, Margit. Ich habe mein Diktiergerät bei Ihnen liegen lassen. Könnte ich es heute noch abholen?",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Margits Stimme vom Band. Beim Nachfragen genau dieselbe Aufnahme"
+  },
+  {
+   "id": "A3_ANR_H2A",
+   "speaker": "RADIO",
+   "text": "Taxi Krüger, guten Abend. Ich stehe hier vorm Studio. Bei Ihnen winkt einer am Fenster.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Taxifahrer am Funktelefon. Echter Mensch"
+  },
+  {
+   "id": "A3_ANR_H2B",
+   "speaker": "RADIO",
+   "text": "Winken tut da einer, sag ich. Schon die ganze Zeit. Immer genau gleich. Ist das so eine Reklame?",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Taxifahrer, auf Nachfrage"
+  },
+  {
+   "id": "A3_ANR_H2Y",
+   "speaker": "RADIO",
+   "text": "Gut, ich warte. Aber der am Fenster soll aufhören. … Moment. Jetzt winkt er nicht mehr mir. Jetzt winkt er Ihnen.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Taxifahrer, nach dem Verbinden. Die Fröhlichkeit kippt"
+  },
+  {
+   "id": "A3_ANR_T3",
+   "speaker": "FILM",
+   "text": "Beim nächsten Ton ist es siebzehn Uhr neunundfünfzig. Das Studio schließt. Bitte bleiben Sie in der Leitung.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Zeitansage vom Band. Beim Nachfragen genau dieselbe Aufnahme"
+  },
+  {
+   "id": "A3_ANR_05",
+   "speaker": "JUNA",
+   "text": "Richtig. Das war ein Band. Ich habe aufgelegt.",
+   "section": "A3.0a Vermittlung (R02)",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_06",
+   "speaker": "JUNA",
+   "text": "Ja. Weg damit. Es wird besser. Hast du gemerkt, wie echt das klang?",
+   "section": "A3.0a Vermittlung (R02)",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_07",
+   "speaker": "JUNA",
+   "text": "Das war ein Mensch. … Das war ein echter Mensch, und jetzt ist die Leitung tot.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "wenn der Spieler einen Menschen wegdrückt",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_08",
+   "speaker": "ANDENKEN",
+   "text": "Danke. Ich notiere: Es glaubt mir, wenn ich freundlich bin.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "wenn der Spieler ein Band verbindet. Die Zahl steigt"
+  },
+  {
+   "id": "A3_ANR_09",
+   "speaker": "JUNA",
+   "text": "Einer noch. Den kenne ich nicht. Da atmet nur jemand.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_10",
+   "speaker": "JUNA",
+   "text": "Sag nichts mehr. Schüttel den Kopf. Schnell!",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "der Hörer antwortet mit der Stimme des Spielers",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_11",
+   "speaker": "JUNA",
+   "text": "Es hat mitgeschnitten. Jedes einzelne „Wie bitte“. Deshalb hat es angerufen.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_12",
+   "speaker": "JUNA",
+   "text": "Und mich frag das bitte nie. Ich habe Angst, dass ich es zweimal genau gleich sage.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "leise",
+   "hum": false
   },
   {
    "id": "A3_TV_01",
@@ -1944,6 +2257,167 @@
    "direction": "nur ab 50 %: erscheint kurz auf allen Monitoren, bevor sie dein Gesicht zeigen"
   },
   {
+   "id": "A3_MAS_01",
+   "speaker": "JUNA",
+   "text": "Hinter dem Schneideraum ist die Maske. Hier haben sie den Gästen die Gesichter abgenommen. In Gips. Fast alle hängen noch da.",
+   "section": "A3.2b Maskenraum",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_MAS_02",
+   "speaker": "JUNA",
+   "text": "Margits Gesicht ist auch dabei. Wenn wir es ihr zurückbringen, weiß sie vielleicht wieder, wer sie ist. Dann stünde an der Tür eine weniger gegen dich.",
+   "section": "A3.2b Maskenraum",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_MAS_03",
+   "speaker": "JUNA",
+   "text": "Aber jemand hat die Nummern vertauscht. Und reden tun sie alle. Lies das Buch, hör dir an, was sie sagen, und denk an das, was Margit dir auf ihr Gerät gesprochen hat.",
+   "section": "A3.2b Maskenraum",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_15_D",
+   "speaker": "SCHILD",
+   "text": "0416, Frau Sander. Kam gestern. Sagt zu jedem Sie, sogar zum Fisch. Hat beim Abformen geblinzelt und sich sehr darüber geärgert. Ihre Tasse hat sie stehen lassen. Trägt ein eigenes Diktiergerät in der Manteltasche.",
+   "section": "A3.2b Maskenraum",
+   "direction": "Hinweise für das Rätsel"
+  },
+  {
+   "id": "A3_MAS_M1",
+   "speaker": "NACHHALL",
+   "text": "Ich / bin / Mar-git. / Hey du, / du hast / mein Ge-rät / ge-fun-den, / stimmt's?",
+   "section": "A3.2b Maskenraum",
+   "direction": "Maske 0388. Falsch: duzt"
+  },
+  {
+   "id": "A3_MAS_M2",
+   "speaker": "NACHHALL",
+   "text": "Ich / bin / Mar-git. / Ich / ha-be / nie / ge-blin-zelt. / Nicht / ein-mal.",
+   "section": "A3.2b Maskenraum",
+   "direction": "Maske 0402. Falsch: sie hat geblinzelt"
+  },
+  {
+   "id": "A3_MAS_M3",
+   "speaker": "NACHHALL",
+   "text": "Mar-git / San-der. / Ich / war-te / hier / seit / zwan-zig / Jah-ren / auf / Sie.",
+   "section": "A3.2b Maskenraum",
+   "direction": "Maske 0411. Falsch: sie kam gestern"
+  },
+  {
+   "id": "A3_MAS_M4",
+   "speaker": "NACHHALL",
+   "text": "Ich / ha-be / ge-blin-zelt. / Das / är-gert / mich / sehr. / Ha-ben / Sie / mein / Ge-rät?",
+   "section": "A3.2b Maskenraum",
+   "direction": "Maske 0415. Richtig"
+  },
+  {
+   "id": "A3_MAS_M5",
+   "speaker": "NACHHALL",
+   "text": "Hier / steht / doch / mei-ne / Num-mer. / Vier-hun-dert-sech-zehn. / Nehmt / mich.",
+   "section": "A3.2b Maskenraum",
+   "direction": "Maske 0416. Falsch: verlässt sich auf das Schild"
+  },
+  {
+   "id": "A3_MAS_04",
+   "speaker": "JUNA",
+   "text": "Das war sie nicht. Und jetzt weiß es, wonach du suchst.",
+   "section": "A3.2b Maskenraum",
+   "direction": "summt zwei Töne. Falsche Maske genommen",
+   "hum": true
+  },
+  {
+   "id": "A3_MAS_05",
+   "speaker": "VORGAENGER",
+   "text": "Danke. Ich hätte nicht gedacht, dass das jemand liest.",
+   "section": "A3.2b Maskenraum",
+   "direction": "die richtige Maske, trocken, ganz leise"
+  },
+  {
+   "id": "A3_MAS_06",
+   "speaker": "JUNA",
+   "text": "Das ist sie. Nimm sie mit. Und häng deine auch ab, ganz rechts. Der Gips ist noch feucht.",
+   "section": "A3.2b Maskenraum",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_MAS_07",
+   "speaker": "HAUS",
+   "text": "Bitte nicht bewegen. Der Abdruck läuft. Bitte verziehen Sie keine Miene.",
+   "section": "A3.2b Maskenraum",
+   "direction": "alle Lampen an den Spiegeln gehen an"
+  },
+  {
+   "id": "A3_MAS_08",
+   "speaker": "JUNA",
+   "text": "Es will wissen, wie du aussiehst, wenn du lachst und es nicht willst. Das ist ein anderes Lachen. Gib es ihm nicht. Bleib ernst.",
+   "section": "A3.2b Maskenraum",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_MAS_W1",
+   "speaker": "HAUS",
+   "text": "Was sagt ein Tonband, wenn es müde ist? … Ich spul mich mal kurz zurück.",
+   "section": "A3.2b Maskenraum",
+   "direction": "der Witz aus Akt 1, ohne jede Betonung"
+  },
+  {
+   "id": "A3_MAS_W2",
+   "speaker": "HAUS",
+   "text": "Kommt ein Gast ins Studio Morgenrot. … Das war der ganze Witz.",
+   "section": "A3.2b Maskenraum",
+   "direction": "flach"
+  },
+  {
+   "id": "A3_MAS_W3",
+   "speaker": "HAUS",
+   "text": "Klopf, klopf. … Bitte fragen Sie nicht, wer da ist. Wir sind schon drin.",
+   "section": "A3.2b Maskenraum",
+   "direction": "flach. Beim Klopfen klopft es wirklich"
+  },
+  {
+   "id": "A3_MAS_W4",
+   "speaker": "HAUS",
+   "text": "Es folgt eine Minute Gelächter vom Band. … Entschuldigung. Das war kein Gelächter.",
+   "section": "A3.2b Maskenraum",
+   "direction": "flach. Dazu ein Kinderlachen, das kippt"
+  },
+  {
+   "id": "A3_MAS_09",
+   "speaker": "NACHHALL",
+   "text": "Da. / Da / war / es. / Noch / mal.",
+   "section": "A3.2b Maskenraum",
+   "direction": "wenn der Spieler lächelt oder lacht"
+  },
+  {
+   "id": "A3_MAS_10",
+   "speaker": "HAUS",
+   "text": "Der Abdruck ist ohne Ausdruck. Er kann nicht verwendet werden. Wir bedauern das sehr.",
+   "section": "A3.2b Maskenraum",
+   "direction": "Erfolg"
+  },
+  {
+   "id": "A3_MAS_11",
+   "speaker": "JUNA",
+   "text": "Vier Witze, und du hast keine Miene verzogen. Ich hätte beim dritten gelacht. Geh zurück ins Hinterhaus.",
+   "section": "A3.2b Maskenraum",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_MAS_12",
+   "speaker": "SCHILD",
+   "text": "MASKE",
+   "section": "A3.2b Maskenraum",
+   "direction": "Schild über der Tür"
+  },
+  {
    "id": "A3_FAL_01",
    "speaker": "FALSCHE_JUNA",
    "text": "Da bist du ja! Komm, hier lang, ich hab einen kürzeren Weg gefunden.",
@@ -2022,6 +2496,236 @@
    "text": "Stimmkabine 2. Hier trägt kein Ton hinaus.",
    "section": "A3.3 Die falsche Juna",
    "direction": "Türschild, Speicherpunkt"
+  },
+  {
+   "id": "A3_SHW_01",
+   "speaker": "JUNA",
+   "text": "Der Weg nach vorn ist zu. Dafür steht hinter der Maske eine Tür offen, die zur Bühne führt. Es will eine Vorstellung. Und du bist der Gast.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "FUND_16_D",
+   "speaker": "SCHILD",
+   "text": "SPRICH MIR NACH. Die Mitmach-Sendung für die ganze Familie, jeden Samstag live aus dem Sendesaal. Fräulein Juna sagt, was zu tun ist. Aber Achtung, liebe Kinder: Es gilt nur, wenn sie vorher summt! Wer sich vertut, bleibt sitzen.",
+   "section": "A3.3c Sendesaal",
+   "direction": "Heft auf dem ersten Stuhl"
+  },
+  {
+   "id": "A3_SHW_02",
+   "speaker": "FILM",
+   "text": "Guten Abend, verehrtes Publikum! Sie kennen mich aus unserem Film. Heute Abend live aus dem Sendesaal: Sprich mir nach!",
+   "section": "A3.3c Sendesaal",
+   "direction": "Jingle, zu langsam"
+  },
+  {
+   "id": "A3_SHW_03",
+   "speaker": "FILM",
+   "text": "Unser Gast ist die Nummer vierhundertsiebzehn. Bitte treten Sie auf die Bühne, ans Mikrofon. Das Publikum ist sehr gespannt. Es hat den ganzen Tag gesessen.",
+   "section": "A3.3c Sendesaal"
+  },
+  {
+   "id": "A3_SHW_04",
+   "speaker": "JUNA",
+   "text": "Das Spiel ist von mir. Damals war es für Kinder. Summe ich vorher, dann mach, was ich sage. Summe ich nicht, dann rühr dich nicht. Es benutzt meine Stimme. Verlass dich nur auf das Summen.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_J1",
+   "speaker": "JUNA",
+   "text": "Lächeln.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt zwei Töne. Befehl",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_J2",
+   "speaker": "JUNA",
+   "text": "Augen zu.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt zwei Töne. Befehl",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_J3",
+   "speaker": "JUNA",
+   "text": "Schau weg.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt zwei Töne. Befehl",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_J4",
+   "speaker": "JUNA",
+   "text": "Sag Hallo.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt zwei Töne. Befehl",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_J5",
+   "speaker": "JUNA",
+   "text": "Nick einmal.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt zwei Töne. Befehl",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_F1",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Lächeln.",
+   "section": "A3.3c Sendesaal",
+   "direction": "kein Summen. Falle"
+  },
+  {
+   "id": "A3_SHW_F2",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Augen zu.",
+   "section": "A3.3c Sendesaal",
+   "direction": "kein Summen. Falle"
+  },
+  {
+   "id": "A3_SHW_F3",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Schau weg.",
+   "section": "A3.3c Sendesaal",
+   "direction": "kein Summen. Falle"
+  },
+  {
+   "id": "A3_SHW_F4",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Sag Hallo.",
+   "section": "A3.3c Sendesaal",
+   "direction": "kein Summen. Falle"
+  },
+  {
+   "id": "A3_SHW_F5",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Nick einmal.",
+   "section": "A3.3c Sendesaal",
+   "direction": "kein Summen. Falle"
+  },
+  {
+   "id": "A3_SHW_R1",
+   "speaker": "FILM",
+   "text": "Richtig!",
+   "section": "A3.3c Sendesaal"
+  },
+  {
+   "id": "A3_SHW_R2",
+   "speaker": "FILM",
+   "text": "Bravo!",
+   "section": "A3.3c Sendesaal"
+  },
+  {
+   "id": "A3_SHW_X1",
+   "speaker": "FILM",
+   "text": "Oh. Leider nein. Ein Platz rückt auf.",
+   "section": "A3.3c Sendesaal",
+   "direction": "bei einem Fehler. Eine Figur im Publikum steht auf"
+  },
+  {
+   "id": "A3_SHW_X2",
+   "speaker": "FILM",
+   "text": "Sie hat doch gar nicht gesummt, verehrter Gast.",
+   "section": "A3.3c Sendesaal",
+   "direction": "Falle befolgt"
+  },
+  {
+   "id": "A3_SHW_X3",
+   "speaker": "FILM",
+   "text": "Zu langsam. Das Publikum hilft Ihnen gern.",
+   "section": "A3.3c Sendesaal",
+   "direction": "Befehl verpasst"
+  },
+  {
+   "id": "A3_SHW_05",
+   "speaker": "FILM",
+   "text": "Und nun die beliebte Publikumsrunde! Sagen Sie einfach irgendetwas ins Mikrofon. Ganz gleich, was. Unser Publikum macht es Ihnen nach.",
+   "section": "A3.3c Sendesaal",
+   "direction": "nicht Juna, kein Summen: eine Falle"
+  },
+  {
+   "id": "A3_SHW_06",
+   "speaker": "FILM",
+   "text": "Herrlich. Und jetzt alle zusammen!",
+   "section": "A3.3c Sendesaal",
+   "direction": "danach spielt der Saal die Aufnahme im Chor zurück"
+  },
+  {
+   "id": "A3_SHW_07",
+   "speaker": "FILM",
+   "text": "Unser Gast ist schüchtern. Dann nehmen wir, was wir schon haben.",
+   "section": "A3.3c Sendesaal",
+   "direction": "wenn der Spieler schweigt. Danach Clip NAME"
+  },
+  {
+   "id": "A3_SHW_08",
+   "speaker": "JUNA",
+   "text": "Du hast nicht geantwortet. Gut. Er hat ja auch nicht gesummt.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt zwei Töne. Nur wenn der Spieler geschwiegen hat",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_09",
+   "speaker": "FILM",
+   "text": "Die letzte Runde, verehrtes Publikum. Jetzt etwas schneller!",
+   "section": "A3.3c Sendesaal"
+  },
+  {
+   "id": "A3_SHW_10",
+   "speaker": "FILM",
+   "text": "Das war unsere Sendung. Applaus für unseren Gast. … Applaus. … Bitte klatschen Sie doch.",
+   "section": "A3.3c Sendesaal",
+   "direction": "Stille. Niemand klatscht. Dann gehen die Lichter aus"
+  },
+  {
+   "id": "A3_SHW_11",
+   "speaker": "JUNA",
+   "text": "Mach das Licht nicht an. Hör zu. Sie sitzen nicht mehr.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt zwei Töne, flüstert. Im Dunkeln",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_12",
+   "speaker": "JUNA",
+   "text": "Alle Stühle leer. Sie stehen im Gang. Geh ans hintere Ende, ich sage dir, was wir machen.",
+   "section": "A3.3c Sendesaal",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_T0",
+   "speaker": "SCHILD",
+   "text": "SPRICH MIR NACH",
+   "section": "A3.3c Sendesaal",
+   "direction": "Tafel"
+  },
+  {
+   "id": "A3_SHW_T1",
+   "speaker": "SCHILD",
+   "text": "RICHTIG {n} · FALSCH {f}",
+   "section": "A3.3c Sendesaal",
+   "direction": "Tafel"
+  },
+  {
+   "id": "A3_SHW_T2",
+   "speaker": "SCHILD",
+   "text": "NUR WENN SIE SUMMT",
+   "section": "A3.3c Sendesaal",
+   "direction": "Tafel, erste Runde als Merkhilfe"
+  },
+  {
+   "id": "A3_SHW_T3",
+   "speaker": "SCHILD",
+   "text": "APPLAUS",
+   "section": "A3.3c Sendesaal",
+   "direction": "Tafel am Ende"
   },
   {
    "id": "A3_BLG_01",
@@ -2279,9 +2983,383 @@
   {
    "id": "A3_STR_09",
    "speaker": "JUNA",
-   "text": "Jetzt sind sie wach. Zurück in den Gang. Augen auf.",
+   "text": "Jetzt sind sie wach. Die Kellertür ist offen. Da hinein. Augen auf.",
    "section": "A3.4b Stromausfall (R04, R11)",
    "direction": "summt zwei Töne. Das Licht im Lager geht wieder aus",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_01",
+   "speaker": "JUNA",
+   "text": "Hier unten steht der Kessel. Er wärmt die Bänder, damit sie nicht brechen. Vierhundert Stimmen, immer zwanzig Grad.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_02",
+   "speaker": "JUNA",
+   "text": "Hörst du, wie er dröhnt? Wenn er dröhnt, ist es taub. Dann darfst du Lärm machen. Wenn er still ist, hört es jeden Tropfen.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_03",
+   "speaker": "JUNA",
+   "text": "Drei Ventile. Sie quietschen. Dreh sie nur, wenn der Kessel dröhnt. Dann geht der Druck runter, und wir kommen an den Ofen.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_04",
+   "speaker": "NACHHALL",
+   "text": "Da / unten / quietscht / wer.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Ventil in der Stille gedreht"
+  },
+  {
+   "id": "A3_KEL_05",
+   "speaker": "JUNA",
+   "text": "Warte auf das Dröhnen. Dann erst drehen.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "summt zwei Töne. Nach dem ersten Fehler",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_06",
+   "speaker": "JUNA",
+   "text": "Eins zu. Weiter.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "summt zwei Töne. Erstes Ventil zu",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_07",
+   "speaker": "ANDENKEN",
+   "text": "Es ist warm hier. Ich mag es warm. Ich weiß gar nicht, woher.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "aus den Rohren, nah. Nach dem zweiten Ventil"
+  },
+  {
+   "id": "A3_KEL_08",
+   "speaker": "JUNA",
+   "text": "Der Ofen ist offen. Da liegen drei Spulen von dir. Dein Name. Dein Lachen. Dein Schlafbild. Das Feuer reicht für eine. Was im Ofen ist, hat es nachher nicht.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "summt. Nach dem dritten Ventil",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_09",
+   "speaker": "JUNA",
+   "text": "Such es dir aus. Ich sage nicht, welche.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "summt zwei Töne. Nach fünfzehn Sekunden Zögern",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_L1",
+   "speaker": "UI",
+   "text": "Spule „Name“ verbrennen",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Bedienhinweis"
+  },
+  {
+   "id": "A3_KEL_L2",
+   "speaker": "UI",
+   "text": "Spule „Lachen“ verbrennen",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Bedienhinweis"
+  },
+  {
+   "id": "A3_KEL_L3",
+   "speaker": "UI",
+   "text": "Spule „Schlafbild“ verbrennen",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Bedienhinweis"
+  },
+  {
+   "id": "A3_KEL_10",
+   "speaker": "JUNA",
+   "text": "Es brennt. Hörst du? Das ist nicht der Ofen. Das sind die Rohre. Alle schreien mit.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "summt, erschrocken",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_11",
+   "speaker": "NACHHALL",
+   "text": "Das / war / un-ser!",
+   "section": "A3.4c Heizungskeller",
+   "direction": "laut, alle Stimmen zugleich"
+  },
+  {
+   "id": "A3_KEL_12",
+   "speaker": "NACHHALL",
+   "text": "Wo / bist / du? / Es / ist / so / heiß.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "in der Blind-Phase"
+  },
+  {
+   "id": "A3_KEL_13",
+   "speaker": "DU_CLIP",
+   "text": "Komm her.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Clip `S6`. In der Blind-Phase, durch die Rohre",
+   "clip": "S6"
+  },
+  {
+   "id": "A3_KEL_14",
+   "speaker": "JUNA",
+   "text": "Es ist an dir vorbei. Durch die Tür hinter dem Kessel, schnell. Aber leise. Da schläft jemand.",
+   "section": "A3.4c Heizungskeller",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_KEL_T1",
+   "speaker": "SCHILD",
+   "text": "DRUCK {n}",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Anzeige am Kessel"
+  },
+  {
+   "id": "A3_KEL_T2",
+   "speaker": "SCHILD",
+   "text": "STILL",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Anzeige, wenn der Kessel ruht"
+  },
+  {
+   "id": "A3_KEL_T3",
+   "speaker": "SCHILD",
+   "text": "LAUT",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Anzeige, wenn der Kessel dröhnt"
+  },
+  {
+   "id": "A3_SCL_01",
+   "speaker": "JUNA",
+   "text": "Das sind die Zurückgebrachten. Andenken, die schon zu Hause waren. Die Familien haben sie wieder abgegeben. Manche nach einer Woche, manche nach einer Nacht.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "summt, flüstert",
+   "hum": true
+  },
+  {
+   "id": "A3_SCL_02",
+   "speaker": "JUNA",
+   "text": "Sie schlafen. Wenn sich eins aufsetzt, flüster ihm „Schlaf gut“. Nicht laut. Flüstern. Dann legt es sich wieder hin.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "summt, flüstert",
+   "hum": true
+  },
+  {
+   "id": "A3_SCL_03",
+   "speaker": "ANDENKEN",
+   "text": "Mama? Ich habe heute alles richtig gemacht.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "schläft, redet im Traum. Erstes Bett"
+  },
+  {
+   "id": "A3_SCL_04",
+   "speaker": "ANDENKEN",
+   "text": "Warum schließt ihr nachts die Tür ab?",
+   "section": "A3.4d Schlafsaal",
+   "direction": "im Traum. Zweites Bett"
+  },
+  {
+   "id": "A3_SCL_05",
+   "speaker": "ANDENKEN",
+   "text": "Ich kann auch weniger lächeln. Ich kann das lernen.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "im Traum. Drittes Bett"
+  },
+  {
+   "id": "A3_SCL_06",
+   "speaker": "ANDENKEN",
+   "text": "Seid ihr noch da? Ich höre euch atmen.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "im Traum. Viertes Bett"
+  },
+  {
+   "id": "A3_SCL_07",
+   "speaker": "JUNA",
+   "text": "Zu laut. Es ist wach geworden. Flüstern, ganz leise.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "summt zwei Töne. Wenn der Spieler laut spricht oder nichts tut",
+   "hum": true
+  },
+  {
+   "id": "FUND_17_D",
+   "speaker": "SCHILD",
+   "text": "Rückgaben. 0104: sagt jeden Morgen dasselbe. 0212: steht nachts neben dem Bett. 0299: lächelt im Schlaf. 0366: hat gefragt, wo der Echte ist. 0390: Familie konnte nicht mehr sagen, welcher von beiden zurücksollte.",
+   "section": "A3.4d Schlafsaal"
+  },
+  {
+   "id": "A3_SCL_08",
+   "speaker": "JUNA",
+   "text": "Hier hat Margit gelegen, bevor sie zur Tür ging. Ihr Namensschild liegt noch da. Nimm es mit. Gesicht und Name, mehr braucht ein Mensch nicht.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "summt, flüstert. An Bett 0416",
+   "hum": true
+  },
+  {
+   "id": "A3_SCL_09",
+   "speaker": "ANDENKEN",
+   "text": "Da bist du. Setz dich. Ich will nur fragen.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "aus Bett 0417. Ruhig"
+  },
+  {
+   "id": "A3_SCL_10",
+   "speaker": "JUNA",
+   "text": "Du musst nicht antworten. Auch Nicken ist etwas, das du gibst.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "summt zwei Töne, sehr leise",
+   "hum": true
+  },
+  {
+   "id": "A3_SCL_Q1",
+   "speaker": "ANDENKEN",
+   "text": "Du brauchst nicht zu sprechen. Nick einfach, oder schüttel den Kopf. Kannst du mich hören?",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Frage 1"
+  },
+  {
+   "id": "A3_SCL_Q1Y",
+   "speaker": "ANDENKEN",
+   "text": "Gut. Ich dich auch. Die ganze Zeit.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "genickt"
+  },
+  {
+   "id": "A3_SCL_Q1N",
+   "speaker": "ANDENKEN",
+   "text": "Doch. Sonst hättest du den Kopf nicht geschüttelt.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Kopf geschüttelt"
+  },
+  {
+   "id": "A3_SCL_Q2",
+   "speaker": "ANDENKEN",
+   "text": "Wartet zu Hause jemand auf dich?",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Frage 2"
+  },
+  {
+   "id": "A3_SCL_Q2Y",
+   "speaker": "ANDENKEN",
+   "text": "Schön. Dann macht jemand auf, wenn ich klingle.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "genickt"
+  },
+  {
+   "id": "A3_SCL_Q2N",
+   "speaker": "ANDENKEN",
+   "text": "Dann merkt es ja keiner.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Kopf geschüttelt"
+  },
+  {
+   "id": "A3_SCL_Q3",
+   "speaker": "ANDENKEN",
+   "text": "Hast du Angst vor mir?",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Frage 3"
+  },
+  {
+   "id": "A3_SCL_Q3Y",
+   "speaker": "ANDENKEN",
+   "text": "Ich auch. Vor dir. Du siehst aus wie ich, und ich weiß nicht, was du vorhast.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "genickt"
+  },
+  {
+   "id": "A3_SCL_Q3N",
+   "speaker": "ANDENKEN",
+   "text": "Das ist nett. Das hätte ich an deiner Stelle auch gesagt.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Kopf geschüttelt"
+  },
+  {
+   "id": "A3_SCL_Q4",
+   "speaker": "ANDENKEN",
+   "text": "Weißt du noch, wie du hergekommen bist? Nicht die Tür. Nicht das Schild. Davor.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Frage 4. Lange Pause danach"
+  },
+  {
+   "id": "A3_SCL_Q4Y",
+   "speaker": "ANDENKEN",
+   "text": "Dann erzähl es. … Siehst du. Du weißt nur, dass du es wissen müsstest.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "genickt"
+  },
+  {
+   "id": "A3_SCL_Q4N",
+   "speaker": "ANDENKEN",
+   "text": "Ich auch nicht. Auf einmal stand ich vor der Tür, und die Sonne schien.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Kopf geschüttelt"
+  },
+  {
+   "id": "A3_SCL_Q5",
+   "speaker": "ANDENKEN",
+   "text": "Nur einer von uns kann gehen. Würdest du mich lassen?",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Frage 5"
+  },
+  {
+   "id": "A3_SCL_Q5Y",
+   "speaker": "ANDENKEN",
+   "text": "Danke. Das habe ich auf Band.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "genickt"
+  },
+  {
+   "id": "A3_SCL_Q5N",
+   "speaker": "ANDENKEN",
+   "text": "Nein. Ich dich auch nicht. Siehst du, wir sind uns ähnlich.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "Kopf geschüttelt"
+  },
+  {
+   "id": "A3_SCL_QS",
+   "speaker": "ANDENKEN",
+   "text": "Du sagst nichts. Das hat sie dir beigebracht.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "keine Antwort, beim ersten Mal"
+  },
+  {
+   "id": "A3_SCL_11",
+   "speaker": "ANDENKEN",
+   "text": "Einer von uns ist heute Morgen in diesem Bett aufgewacht. Fass es an. Es ist noch warm.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "danach fällt das Licht aus"
+  },
+  {
+   "id": "A3_SCL_12",
+   "speaker": "JUNA",
+   "text": "Ich habe gehört, was es dich gefragt hat.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "summt. Das Bett ist leer",
+   "hum": true
+  },
+  {
+   "id": "A3_SCL_14",
+   "speaker": "JUNA",
+   "text": "Bleib stehen. Ich kenne jedes Zimmer in diesem Haus, und da drüben war nie eine Tür. Die Teeküche hat keinen Ausgang zum Hof. … Sie ist für dich. Geh trotzdem.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "summt. Im Innenhof, vor der Tür, die es heute Morgen nicht gab",
+   "hum": true
+  },
+  {
+   "id": "A3_SCL_13",
+   "speaker": "JUNA",
+   "text": "Ich weiß es nicht. Ich habe dich heute Morgen vor der Tür gesehen. Was davor war, habe ich nicht gesehen. … Geh weiter. Bitte.",
+   "section": "A3.4d Schlafsaal",
+   "direction": "summt. Ehrlich",
    "hum": true
   },
   {
@@ -2913,6 +3991,309 @@
    "direction": "nur wenn Ende C gescheitert ist. Danach summt der Nachhall fehlerfrei, und es gibt keine echte Juna mehr. Entwarnung ist dann nur noch am Verstummen der Schritte zu erkennen"
   },
   {
+   "id": "A4_ERA_01",
+   "speaker": "JUNA",
+   "text": "Bleib stehen. Das Haus macht von allem Kopien. Hier laufen deine letzten drei. Dein Name, dein Satz, dein Flüstern.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_ERA_02",
+   "speaker": "JUNA",
+   "text": "Und da steht es und passt auf. Es benutzt deine Kamera. Solange sie dich sieht, kann es gehen.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "hum": false
+  },
+  {
+   "id": "A4_ERA_03",
+   "speaker": "JUNA",
+   "text": "Also halt ihr die Augen zu. Leg die Hand über die Kamera. Dann ist es blind und bleibt stehen. Und gelöscht wird nur im Dunkeln.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "hum": false
+  },
+  {
+   "id": "A4_ERA_04",
+   "speaker": "JUNA",
+   "text": "Das war dein Name. Den kann es nicht mehr sagen.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_ERA_05",
+   "speaker": "JUNA",
+   "text": "Dein Satz ist weg. Hörst du, wie es danach sucht?",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_ERA_06",
+   "speaker": "JUNA",
+   "text": "Und das Flüstern. Das war alles. Es ist ganz still geworden.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "hum": false
+  },
+  {
+   "id": "A4_ERA_K1",
+   "speaker": "ANDENKEN",
+   "text": "Wo bist du hin? Nimm die Hand da weg. Ich sehe nichts.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "Kamera verdeckt"
+  },
+  {
+   "id": "A4_ERA_K2",
+   "speaker": "ANDENKEN",
+   "text": "Ich höre das Band. Du stehst am Gerät. Bitte nicht den Satz. Den mag ich so gern.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "Kamera verdeckt, näher"
+  },
+  {
+   "id": "A4_ERA_K3",
+   "speaker": "ANDENKEN",
+   "text": "Das ist doch alles, was ich bin.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "Kamera verdeckt, sehr nah"
+  },
+  {
+   "id": "A4_ERA_K4",
+   "speaker": "ANDENKEN",
+   "text": "Hab dich.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "es hat den Spieler berührt"
+  },
+  {
+   "id": "A4_ERA_07",
+   "speaker": "JUNA",
+   "text": "Jetzt nimm die Hand weg. Langsam.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_ERA_08",
+   "speaker": "JUNA",
+   "text": "Es will dir etwas sagen. Es findet nur kein Wort mehr dafür. … Halt noch einmal die Hand davor. Lass es in Ruhe.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "leise, fast mitleidig",
+   "hum": false
+  },
+  {
+   "id": "A4_ERA_09",
+   "speaker": "JUNA",
+   "text": "Es ist weg. Es sucht sich neue Wörter. Bis es welche hat, musst du im Gang sein. Geh!",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_MOR_01",
+   "speaker": "HAUS",
+   "text": "Abgleich abgeschlossen. Probe A ist das Original. Vielen Dank für Ihren Besuch. Kommen Sie gut nach Hause.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "hell, Vögel. Alles ist gut"
+  },
+  {
+   "id": "A4_MOR_02",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Du hast es geschafft! Siehst du die Sonne? Geh ruhig. Das hast du dir verdient.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "kein Summen. Fröhlich wie in Akt 1"
+  },
+  {
+   "id": "A4_MOR_03",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Guten Morgen im Studio Morgenrot! Du bist Nummer vierhundertsiebzehn. Das ist eine schöne Zahl.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "kein Summen. Nach dem falschen Abspann, derselbe Ton wie am Morgen"
+  },
+  {
+   "id": "A4_MOR_04",
+   "speaker": "JUNA",
+   "text": "Hier. Hör mich. Das ist nicht draußen. Das ist ein Morgen, den es dir gebaut hat. Aus deinen Aufnahmen. Margit ist darin geblieben.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "summt das ganze Lied, sehr weit weg",
+   "hum": true
+  },
+  {
+   "id": "A4_MOR_05",
+   "speaker": "JUNA",
+   "text": "Es kennt diesen Gang nur ungefähr. Bei jedem Durchgang kann etwas falsch sein. Sieh ihn dir jetzt genau an. So sah er heute Morgen aus. Geh bis ganz ans Ende.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_MOR_06",
+   "speaker": "JUNA",
+   "text": "Von jetzt an gilt: Stimmt alles, geh bis ans Ende. Stimmt etwas nicht, dreh um und geh dahin zurück, wo du hergekommen bist. Siebenmal richtig, dann reißt es.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_MOR_07",
+   "speaker": "JUNA",
+   "text": "Richtig.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "summt zwei Töne",
+   "hum": true
+  },
+  {
+   "id": "A4_MOR_08",
+   "speaker": "JUNA",
+   "text": "Ja. Weiter so.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "summt zwei Töne",
+   "hum": true
+  },
+  {
+   "id": "A4_MOR_09",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Aber nein. Es war doch alles in Ordnung.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "kein Summen. Umgekehrt, obwohl alles stimmte"
+  },
+  {
+   "id": "A4_MOR_10",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Schön, dass es dir gefällt. Bleib doch.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "kein Summen. Fehler übersehen"
+  },
+  {
+   "id": "A4_MOR_11",
+   "speaker": "JUNA",
+   "text": "Da war etwas. Sieh dir alles an: Bilder, Pflanzen, Schilder, Lampen. Und hör hin.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "summt zwei Töne. Nach einem übersehenen Fehler",
+   "hum": true
+  },
+  {
+   "id": "A4_MOR_12",
+   "speaker": "FALSCHE_JUNA",
+   "text": "Guten Morgen! Lauf nicht so schnell. Der Tag ist doch so schön.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "kein Summen. Zwischenruf ab dem dritten Durchgang"
+  },
+  {
+   "id": "A4_MOR_13",
+   "speaker": "ANDENKEN",
+   "text": "Ich bin den Gang auch gegangen. Hundertmal. Für mich war immer alles richtig.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "nach dem vierten richtigen Durchgang. Ratlos"
+  },
+  {
+   "id": "A4_MOR_14",
+   "speaker": "NACHHALL",
+   "text": "Bleib. / Bleib. / Es / war / doch / so / schön / hell.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "der Morgen reißt, Licht aus"
+  },
+  {
+   "id": "A4_MOR_15",
+   "speaker": "JUNA",
+   "text": "Hör zu, das ist wichtig. Ein Andenken findet die Fehler nicht. Für ein Andenken stimmt alles, was auf Band ist. Du hast sie gesehen. Also bist du der Mensch von euch beiden. Frag dich das nie wieder.",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "summt das ganze Lied",
+   "hum": true
+  },
+  {
+   "id": "A4_MOR_T1",
+   "speaker": "UI",
+   "text": "Richtig: {n} von {max}",
+   "section": "A4.4b Der Morgen, der nicht aufhört",
+   "direction": "Zähler"
+  },
+  {
+   "id": "A4_MAR_01",
+   "speaker": "JUNA",
+   "text": "Da ist die Tür. Und da sind sie. Alle. Margit steht ganz vorn. Du hast etwas, das ihr gehört.",
+   "section": "A4.4c Margit",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_MAR_02",
+   "speaker": "UI",
+   "text": "Maske aufsetzen",
+   "section": "A4.4c Margit",
+   "direction": "Bedienhinweis an Margit"
+  },
+  {
+   "id": "A4_MAR_03",
+   "speaker": "JUNA",
+   "text": "Und jetzt den Namen. Sprich ihn laut aus. Es ist ihrer, nicht deiner. Das kostet nichts.",
+   "section": "A4.4c Margit",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_MAR_04",
+   "speaker": "VORGAENGER",
+   "text": "Sander. … Margit Sander. Ja. Das war ich. Das bin ich.",
+   "section": "A4.4c Margit",
+   "direction": "erst tonlos, dann mit ihrer eigenen Stimme"
+  },
+  {
+   "id": "A4_MAR_05",
+   "speaker": "VORGAENGER",
+   "text": "Sie haben meine Notizen gefunden. Das freut mich. Ich hatte schon Sorge um den Nächsten.",
+   "section": "A4.4c Margit",
+   "direction": "warm, trocken"
+  },
+  {
+   "id": "A4_MAR_06",
+   "speaker": "VORGAENGER",
+   "text": "Ich war einunddreißig Jahre lang Lehrerin. Die hier bekomme ich ruhig. Setzen, alle miteinander! … Na also. Gehen Sie. Und lächeln Sie der Tür bloß nichts vor.",
+   "section": "A4.4c Margit",
+   "direction": "erst zu dir, dann laut in den Raum"
+  },
+  {
+   "id": "A4_MAR_07",
+   "speaker": "JUNA",
+   "text": "Du hast hier etwas zurückgegeben. Das hat noch nie jemand gemacht. Das Haus weiß gar nicht, wie es das zählen soll.",
+   "section": "A4.4c Margit",
+   "direction": "summt, staunt. Die Zahl sinkt",
+   "hum": true
+  },
+  {
+   "id": "A4_MAR_B1",
+   "speaker": "ANDENKEN",
+   "text": "Sag mir, wie ich heiße. Ich hatte es. Ich hatte es eben noch.",
+   "section": "A4.4c Margit",
+   "direction": "wenn die Spule „Name“ verbrannt ist"
+  },
+  {
+   "id": "A4_MAR_B2",
+   "speaker": "ANDENKEN",
+   "text": "Ich kann nicht lachen. Alle warten, dass ich lache, und es kommt nichts.",
+   "section": "A4.4c Margit",
+   "direction": "wenn die Spule „Lachen“ verbrannt ist"
+  },
+  {
+   "id": "A4_MAR_B3",
+   "speaker": "ANDENKEN",
+   "text": "Ich bin so müde. Ich weiß nicht, wie man schläft. Es gibt kein Bild davon.",
+   "section": "A4.4c Margit",
+   "direction": "wenn die Spule „Schlafbild“ verbrannt ist"
+  },
+  {
+   "id": "A4_MAR_Q1",
+   "speaker": "ANDENKEN",
+   "text": "Im Schlafsaal hast du genickt. Du hast gesagt, ich darf gehen.",
+   "section": "A4.4c Margit",
+   "direction": "wenn Frage 5 mit Nicken beantwortet wurde"
+  },
+  {
+   "id": "A4_MAR_Q2",
+   "speaker": "ANDENKEN",
+   "text": "Im Schlafsaal hast du den Kopf geschüttelt. Jetzt schüttle ich ihn auch.",
+   "section": "A4.4c Margit",
+   "direction": "wenn Frage 5 mit Kopfschütteln beantwortet wurde"
+  },
+  {
    "id": "A4_TUE_01",
    "speaker": "HAUS",
    "text": "Abschlussabgleich. Bitte treten Sie beide vor die Tür.",
@@ -3071,6 +4452,34 @@
    "text": "Es hat dir nichts genommen, was du ihm nicht gegeben hast.",
    "section": "Ende A „Morgen\"",
    "direction": "nur unter 25 %"
+  },
+  {
+   "id": "EA_08",
+   "speaker": "VORGAENGER",
+   "text": "Nach Ihnen. … Ach, ist das hell.",
+   "section": "Ende A, Zusatz Fassung 3",
+   "direction": "Margit geht mit hinaus"
+  },
+  {
+   "id": "EA_09",
+   "speaker": "UI",
+   "text": "Margit Sander ist mit dir gegangen.",
+   "section": "Ende A, Zusatz Fassung 3",
+   "direction": "nach `EA_07`"
+  },
+  {
+   "id": "EA_10",
+   "speaker": "RADIO",
+   "text": "Na endlich. Taxi Krüger. Steigen Sie ein. … Nein, nur Sie. Der andere winkt doch von drinnen.",
+   "section": "Ende A, Zusatz Fassung 3",
+   "direction": "nur wenn der Taxifahrer verbunden wurde"
+  },
+  {
+   "id": "EA_11",
+   "speaker": "VORGAENGER",
+   "text": "Margit? … Sag etwas. … Und jetzt sag es noch einmal. … Ja. Ja, du bist es.",
+   "section": "Ende A, Zusatz Fassung 3",
+   "direction": "Helga, draußen. Nur wenn Helga verbunden und Margit befreit wurde"
   },
   {
    "id": "EB_01",
@@ -3262,6 +4671,13 @@
    "text": "Kein Diktat. Juna. Falls du das hörst, und du hörst ja alles. Ich habe dich an dem Morgen angerufen, weil mir sieben Sätze gefehlt haben. Sieben. Ich hatte viertausend Stunden und wollte sieben Sätze mehr. Du bist losgefahren, weil ich nicht aufhören konnte zu sammeln. Absatz. Ich habe nie aufgenommen, wie du dich verabschiedest. Du hast es nie getan. Wir haben immer Bis gleich gesagt. Ich habe gedacht, wenn es das Wort nicht gibt, gibt es die Sache nicht. Neue Zeile. Wenn dir jemand das Wort gibt, nimm es. Ich kann es nicht sein. Wenn ich spreche, ist es fertig mit mir. Aber ich würde es gern hören. Einmal. Ende.",
    "section": "Diktatbänder (Dr. Morgenroth)",
    "direction": "Fundort: Junas Zimmer (R17), im Plattenspieler. Das Geständnis"
+  },
+  {
+   "id": "BAND_6",
+   "speaker": "MORGENROTH",
+   "text": "Diktat, zweiter Februar siebenundachtzig. Heizungskeller. Ich habe den Ofen angemacht und die Bänder heruntergetragen, alle vierhundert. Beim ersten haben die Rohre geschrien. Ich habe weitergemacht. Bis zu Junas Spule. Absatz. Ich stand eine Stunde davor. Dann habe ich den Ofen wieder ausgemacht. Ich habe das ganze Haus behalten, damit ich sie nicht verliere. Neue Zeile. Seitdem ist es meine Schuld und nicht mehr mein Irrtum.",
+   "section": "Diktatband 6",
+   "direction": "Fundort: Heizungskeller, Akt 3"
   },
   {
    "id": "M416_1A",
@@ -3726,6 +5142,127 @@
    "section": "Fundstücke"
   },
   {
+   "id": "FUND_14_T",
+   "speaker": "UI",
+   "text": "Hörspiel „Der Heimweg“",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "Geräuschkammer"
+  },
+  {
+   "id": "FUND_14_N",
+   "speaker": "UI",
+   "text": "Hörspiel, Folge 12. Mit fünf Geräuschen und einem Atemzug habe ich das Haus glauben lassen, ich sei gegangen.",
+   "section": "Fundstücke, Fassung 3"
+  },
+  {
+   "id": "FUND_15_T",
+   "speaker": "UI",
+   "text": "Buch der Maskenbildnerin",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "Maskenraum"
+  },
+  {
+   "id": "FUND_15_N",
+   "speaker": "UI",
+   "text": "Margit sagt zu jedem Sie, hat geblinzelt und trug ein eigenes Diktiergerät. Daran habe ich ihre Maske erkannt.",
+   "section": "Fundstücke, Fassung 3"
+  },
+  {
+   "id": "FUND_16_T",
+   "speaker": "UI",
+   "text": "Programmheft „Sprich mir nach“",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "Sendesaal"
+  },
+  {
+   "id": "FUND_16_N",
+   "speaker": "UI",
+   "text": "„Sprich mir nach“ war Junas Kindersendung. Regel: Es gilt nur, wenn sie vorher summt.",
+   "section": "Fundstücke, Fassung 3"
+  },
+  {
+   "id": "FUND_17_T",
+   "speaker": "UI",
+   "text": "Rückgabeliste",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "Schlafsaal"
+  },
+  {
+   "id": "FUND_17_N",
+   "speaker": "UI",
+   "text": "Familien haben Andenken zurückgebracht. Bei 0390 wusste niemand mehr, wer von beiden der Echte war.",
+   "section": "Fundstücke, Fassung 3"
+  },
+  {
+   "id": "FUND_B6_T",
+   "speaker": "UI",
+   "text": "Diktatband 6 (1987)",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "Heizungskeller"
+  },
+  {
+   "id": "FUND_B6_N",
+   "speaker": "UI",
+   "text": "Band 6: Morgenroth wollte alle Bänder verbrennen. Bei Junas Spule hat er aufgehört. Deshalb gibt es das Haus noch.",
+   "section": "Fundstücke, Fassung 3"
+  },
+  {
+   "id": "NOTIZ_TAUB",
+   "speaker": "UI",
+   "text": "Der Nachhall glaubt, was er hört. Mit Geräuschen kann ich ihn täuschen.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "nach `A2_FOL_12`"
+  },
+  {
+   "id": "NOTIZ_MASKE",
+   "speaker": "UI",
+   "text": "Ich habe Margits Gesicht. An der Tür kann ich es ihr zurückgeben.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "nach `A3_MAS_06`"
+  },
+  {
+   "id": "NOTIZ_SCHILDCHEN",
+   "speaker": "UI",
+   "text": "Ich habe Margits Namensschild. Gesicht und Name, mehr braucht sie nicht.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "nach `A3_SCL_08`"
+  },
+  {
+   "id": "NOTIZ_DAVOR",
+   "speaker": "UI",
+   "text": "Ich weiß nicht mehr, wie ich hergekommen bin. Meine Kopie weiß es auch nicht. Wer von uns ist der Echte?",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "nach `A3_SCL_13`"
+  },
+  {
+   "id": "NOTIZ_MENSCH",
+   "speaker": "UI",
+   "text": "Ein Andenken bemerkt keine Fehler. Ich habe sie bemerkt. Ich bin der Mensch.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "nach `A4_MOR_15`"
+  },
+  {
+   "id": "NOTIZ_ZURUECK",
+   "speaker": "UI",
+   "text": "Man kann diesem Haus etwas zurückgeben. Margit weiß wieder, wer sie ist.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "nach `A4_MAR_07`"
+  },
+  {
+   "id": "RUECK_9",
+   "speaker": "UI",
+   "text": "Ich habe Margits Gesicht und ihren Namen gefunden und im Kessel eine meiner Aufnahmen verbrannt. Im Schlafsaal hat mich meine Kopie gefragt, wie ich hergekommen bin. Ich wusste es nicht.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "ab `act3.dontlook`"
+  },
+  {
+   "id": "RUECK_10",
+   "speaker": "UI",
+   "text": "Das Haus hat mir ein falsches Ende gezeigt, einen sonnigen Morgen aus meinen Aufnahmen. Ich habe die Fehler darin gefunden. Ein Andenken könnte das nicht.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "ab `act4.margit`"
+  },
+  {
    "id": "MAPPE_01",
    "speaker": "UI",
    "text": "Mappe 0417",
@@ -4111,6 +5648,27 @@
    "direction": "nach `A4_JUN_06`"
   },
   {
+   "id": "NOTIZ_ANRUF",
+   "speaker": "UI",
+   "text": "Ein Mensch sagt nie zweimal genau dasselbe. Ein Band immer.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_ANR_02`"
+  },
+  {
+   "id": "NOTIZ_HELGA",
+   "speaker": "UI",
+   "text": "Margits Kopie sitzt bei ihrer Schwester Helga in der Küche und blinzelt nicht. So sieht es aus, wenn eine Kopie das Haus verlässt.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_ANR_H1B`"
+  },
+  {
+   "id": "NOTIZ_HAND",
+   "speaker": "UI",
+   "text": "Meine Kopie sieht mich durch meine eigene Kamera. Hand davor: Sie ist blind.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A4_ERA_03`"
+  },
+  {
    "id": "ZIEL_GANG",
    "speaker": "UI",
    "text": "Geh hinaus in den Sonnengang",
@@ -4236,7 +5794,7 @@
   {
    "id": "ZIEL_STR_3",
    "speaker": "UI",
-   "text": "Geh zurück in den Sonnengang",
+   "text": "Geh durch die Kellertür im Lager",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
@@ -4251,6 +5809,276 @@
    "text": "Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
    "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_FOL_1",
+   "speaker": "UI",
+   "text": "Geh in die Geräuschkammer",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_FOL_2",
+   "speaker": "UI",
+   "text": "Mach die drei Geräusche in derselben Reihenfolge nach ({n} von 3)",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_FOL_3",
+   "speaker": "UI",
+   "text": "Lies das Hörspiel auf dem Ständer",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_FOL_4",
+   "speaker": "UI",
+   "text": "Mach die Geräusche in der Reihenfolge der Geschichte ({n} von 5)",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_FOL_4H",
+   "speaker": "UI",
+   "text": "Lies genau: Was macht Frau Holm, bevor sie die Treppe hinuntergeht? Und wann fällt die Tür zu? Das Blatt kannst du jederzeit noch einmal lesen.",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_FOL_5",
+   "speaker": "UI",
+   "text": "Atme laut ins Mikrofon aus",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_FOL_6",
+   "speaker": "UI",
+   "text": "Bleib still. Du bist „weg“",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_FOL_7",
+   "speaker": "UI",
+   "text": "Geh nach vorn zum Empfang",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MAS_1",
+   "speaker": "UI",
+   "text": "Geh in den Maskenraum",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MAS_2",
+   "speaker": "UI",
+   "text": "Finde Margits echtes Gesicht. Hör die Masken an und nimm die richtige",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MAS_2H",
+   "speaker": "UI",
+   "text": "Das Buch hilft: Margit siezt jeden, hat geblinzelt und kam erst gestern. Die Nummern sind vertauscht.",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MAS_3",
+   "speaker": "UI",
+   "text": "Nimm deine eigene Maske ab (0417)",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MAS_4",
+   "speaker": "UI",
+   "text": "Verzieh keine Miene. Nicht lächeln, nicht lachen",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SHW_1",
+   "speaker": "UI",
+   "text": "Geh in den Sendesaal",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SHW_2",
+   "speaker": "UI",
+   "text": "Geh auf die Bühne ans Mikrofon",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SHW_3",
+   "speaker": "UI",
+   "text": "Mach, was Juna sagt, aber nur, wenn sie vorher summt",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SHW_4",
+   "speaker": "UI",
+   "text": "Der Moderator will, dass du sprichst. Hat jemand gesummt?",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SHW_5",
+   "speaker": "UI",
+   "text": "Geh ans hintere Ende des Sonnengangs",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_KEL_1",
+   "speaker": "UI",
+   "text": "Geh in den Heizungskeller",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_KEL_2",
+   "speaker": "UI",
+   "text": "Dreh die drei Ventile zu, aber nur, wenn der Kessel dröhnt ({n} von 3)",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_KEL_2H",
+   "speaker": "UI",
+   "text": "Jedes Ventil braucht drei Drehungen. Warte auf das Dröhnen, dann E drücken. Ist es still, hört es dich.",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_KEL_3",
+   "speaker": "UI",
+   "text": "Verbrenne eine deiner drei Spulen am Ofen",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_KEL_4",
+   "speaker": "UI",
+   "text": "Geh durch die Tür hinter dem Kessel in den Schlafsaal",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SCL_1",
+   "speaker": "UI",
+   "text": "Geh leise zu Bett 0416",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SCL_2",
+   "speaker": "UI",
+   "text": "Flüstere „Schlaf gut“",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SCL_3",
+   "speaker": "UI",
+   "text": "Nimm Margits Namensschild",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SCL_4",
+   "speaker": "UI",
+   "text": "Setz dich an Bett 0417",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SCL_5",
+   "speaker": "UI",
+   "text": "Nicke oder schüttle den Kopf. Oder antworte gar nicht",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SCL_6",
+   "speaker": "UI",
+   "text": "Geh die Treppe hinauf in den Innenhof",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_SCL_7",
+   "speaker": "UI",
+   "text": "Geh durch die neue Tür zurück in den Sonnengang",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MOR_1",
+   "speaker": "UI",
+   "text": "Geh hinaus in die Sonne",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MOR_2",
+   "speaker": "UI",
+   "text": "Sieh dir den Gang genau an und geh bis ans Ende",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MOR_3",
+   "speaker": "UI",
+   "text": "Alles wie heute Morgen? Dann bis ans Ende. Etwas falsch? Dann umkehren ({n} von {max})",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MAR_1",
+   "speaker": "UI",
+   "text": "Gib Margit ihr Gesicht zurück",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_MAR_2",
+   "speaker": "UI",
+   "text": "Sprich laut ihren Namen: Margit Sander",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_1",
+   "speaker": "UI",
+   "text": "Nimm den Hörer ab",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_2",
+   "speaker": "UI",
+   "text": "Frag nach. Sag: „Wie bitte?“",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_3",
+   "speaker": "UI",
+   "text": "Mensch: nicken. Band: Kopf schütteln",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_3H",
+   "speaker": "UI",
+   "text": "Waren es andere Worte, war es ein Mensch. War es Wort für Wort gleich, war es ein Band.",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_4",
+   "speaker": "UI",
+   "text": "Schüttel den Kopf",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_1",
+   "speaker": "UI",
+   "text": "Drück an einem der drei Geräte auf Löschen ({n} von 3)",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_1H",
+   "speaker": "UI",
+   "text": "Solange die Kamera dich sieht, kommt es näher. Hand vor die Kamera: Es bleibt stehen, aber du gehst im Dunkeln.",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_2",
+   "speaker": "UI",
+   "text": "Hand vor die Kamera, bis das Band leer ist. Sei leise",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_3",
+   "speaker": "UI",
+   "text": "Nimm die Hand von der Kamera",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_4",
+   "speaker": "UI",
+   "text": "Halt noch einmal die Hand vor die Kamera",
+   "section": "Ziele Fassung 3"
   },
   {
    "id": "SUB_30",
@@ -4336,6 +6164,120 @@
    "speaker": "UI",
    "text": "[Sicherung rastet ein]",
    "section": "Untertitel für Geräusche, Fassung 2"
+  },
+  {
+   "id": "SUB_60",
+   "speaker": "UI",
+   "text": "[Schlüssel klirren]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_61",
+   "speaker": "UI",
+   "text": "[Schritte auf einer Holztreppe]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_62",
+   "speaker": "UI",
+   "text": "[Schritte auf Kies]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_63",
+   "speaker": "UI",
+   "text": "[Donner]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_64",
+   "speaker": "UI",
+   "text": "[Eine Tür fällt zu]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_65",
+   "speaker": "UI",
+   "text": "[Noch jemand atmet]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_66",
+   "speaker": "UI",
+   "text": "[Der Kessel dröhnt]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_67",
+   "speaker": "UI",
+   "text": "[Der Kessel wird still]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_68",
+   "speaker": "UI",
+   "text": "[Alle Rohre schreien]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_69",
+   "speaker": "UI",
+   "text": "[Ein Bett knarrt. Jemand setzt sich auf]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_70",
+   "speaker": "UI",
+   "text": "[Viele nackte Füße gehen an dir vorbei]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_71",
+   "speaker": "UI",
+   "text": "[Vogelgezwitscher]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_73",
+   "speaker": "UI",
+   "text": "[Ein Ventil quietscht]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_74",
+   "speaker": "UI",
+   "text": "[Du hörst dich selbst, von hinten]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_75",
+   "speaker": "UI",
+   "text": "[Jemand klatscht. Ein einziges Mal]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_72",
+   "speaker": "UI",
+   "text": "[Das ganze Publikum spricht mit deiner Stimme]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_76",
+   "speaker": "UI",
+   "text": "[Nackte Füße, ein Schritt näher]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_77",
+   "speaker": "UI",
+   "text": "[Ein Band läuft leer]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_78",
+   "speaker": "UI",
+   "text": "[Jemand atmet in den Hörer]",
+   "section": "Untertitel für Geräusche, Fassung 3"
   },
   {
    "id": "SYS_CAM_A1",
@@ -5047,6 +6989,173 @@
    "speaker": "UI",
    "text": "Danke fürs Spielen. Bis gleich.",
    "section": "Abspann"
+  },
+  {
+   "id": "HOR_KAM_01",
+   "speaker": "JUNA",
+   "text": "Der Monitor in der Ecke ist angegangen. Ich war das nicht.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_02",
+   "speaker": "JUNA",
+   "text": "Das ist die Deckenkamera. Das ist der Raum, in dem du stehst. … Das da bist du.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt. Im Bild steht dort eine Schlafende",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_03",
+   "speaker": "JUNA",
+   "text": "So sieht es dich. So sieht es uns alle.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "leise, summt",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_04",
+   "speaker": "JUNA",
+   "text": "Nicht umdrehen. Hinter dir steht niemand. … Nur im Bild.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt. Eine zweite Gestalt steht im Bild hinter dem Spieler",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_05",
+   "speaker": "JUNA",
+   "text": "Die Kamera sagt, der Raum ist leer. Du bist nicht mehr drauf. Komm da weg. Bitte.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_S1",
+   "speaker": "UI",
+   "text": "[Atem, direkt hinter dir]",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_KAM_Z1",
+   "speaker": "UI",
+   "text": "Sieh dir den Monitor in der Ecke an",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_01",
+   "speaker": "HAUS",
+   "text": "Inventur. Alle Andenken bitte auf ihre Plätze.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "Gong, freundlich"
+  },
+  {
+   "id": "HOR_INV_02",
+   "speaker": "JUNA",
+   "text": "Stell dich zu ihnen. In die Mitte. Augen zu, und rühr dich nicht. Wirklich nicht. Es zählt.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt, schnell",
+   "hum": true
+  },
+  {
+   "id": "HOR_INV_03",
+   "speaker": "UI",
+   "text": "Augen zu. Still. Nicht bewegen, auch nicht vor deiner echten Kamera.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_04",
+   "speaker": "HAUS",
+   "text": "Vierhundertvierzehn.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "zählt ab. Dazwischen nackte Schritte, die näher kommen"
+  },
+  {
+   "id": "HOR_INV_05",
+   "speaker": "HAUS",
+   "text": "Vierhundertfünfzehn.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_06",
+   "speaker": "HAUS",
+   "text": "Vierhundertsechzehn.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_07",
+   "speaker": "VORGAENGER",
+   "text": "Hier.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "müde, gehorsam. Margit"
+  },
+  {
+   "id": "HOR_INV_08",
+   "speaker": "HAUS",
+   "text": "Vierhundertsiebzehn.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "steht jetzt vor dem Spieler. Danach lange Stille"
+  },
+  {
+   "id": "HOR_INV_09",
+   "speaker": "HAUS",
+   "text": "Vierhundertsiebzehn?",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "fragend"
+  },
+  {
+   "id": "HOR_INV_10",
+   "speaker": "ANDENKEN",
+   "text": "Hier.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "direkt neben dem Spieler, höflich"
+  },
+  {
+   "id": "HOR_INV_11",
+   "speaker": "HAUS",
+   "text": "Vollzählig. Vielen Dank.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_12",
+   "speaker": "JUNA",
+   "text": "Es hat dich mitgezählt. Und jemand hat für dich geantwortet. … Geh.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "HOR_INV_13",
+   "speaker": "JUNA",
+   "text": "Du hast dich bewegt. Jetzt weiß es, wer hier noch atmet. Geh. Schnell.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt. Wenn sich der Spieler mehrfach bewegt hat",
+   "hum": true
+  },
+  {
+   "id": "HOR_INV_Z0",
+   "speaker": "UI",
+   "text": "Geh ins Lager der Schlafenden",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_Z1",
+   "speaker": "UI",
+   "text": "Stell dich zwischen die Schlafenden, in die Mitte",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_Z2",
+   "speaker": "UI",
+   "text": "Augen zu, still sein und nicht bewegen, bis Juna summt und „Jetzt“ sagt",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_Z2H",
+   "speaker": "UI",
+   "text": "Setz dich bequem hin. Atmen darfst du. Antworte nicht, wenn deine Nummer kommt.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "Hinweis"
   }
  ]
 }

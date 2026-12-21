@@ -63,6 +63,10 @@ registerProp('monitor', (b) => {
   put(b.group, rbox(0.52 * s, 0.42 * s, 0.4 * s, b.m({ color: b.p('color', 'cream') }), 0.045), 0, y, 0);
   put(b.group, rbox(0.3 * s, 0.26 * s, 0.2 * s, b.m({ color: b.p('color', 'cream') }), 0.04), 0, y, -0.26 * s);
   put(b.group, rbox(0.42 * s, 0.33 * s, 0.02, b.m({ color: 'ink' }), 0.02), 0, y + 0.015 * s, 0.195 * s);
+  // Rahmenleiste, Drehknöpfe, Lüftungsschlitze
+  for (let i = 0; i < 3; i++) put(b.group, cyl(0.011 * s, 0.011 * s, 0.014, b.m({ color: 'black' }), 8), (0.1 + i * 0.05) * s, y - 0.185 * s, 0.203 * s, Math.PI / 2);
+  put(b.group, rbox(0.13 * s, 0.012 * s, 0.004, b.m('metal'), 0), -0.13 * s, y - 0.185 * s, 0.201 * s);
+  for (let i = 0; i < 5; i++) put(b.group, rbox(0.3 * s, 0.006, 0.012, b.m({ color: 'black' }), 0), 0, y + 0.212 * s, (-0.1 + i * 0.04) * s);
   const screen = b.screen(b.p('text', ''), { width: 0.38 * s, aspect: 1.3, bg: b.p('bg', '#1b2b2a'), fg: b.p('fg', '#a8e6cf') });
   put(b.group, screen, 0, y + 0.015 * s, 0.2 * s + 0.012);
   screen.visible = b.p('on', true);
@@ -72,7 +76,12 @@ registerProp('monitor', (b) => {
   b.api('setOn', ((on: boolean) => { screen.visible = on; }) as never);
   b.api('setTexture', ((tex: THREE.Texture | null) => {
     const mat = screen.material as THREE.MeshBasicMaterial;
-    if (tex) { screen.userData.ownMap ??= mat.map; mat.map = tex; } else if (screen.userData.ownMap) mat.map = screen.userData.ownMap;
+    // Das Röhrenbild des Stils (makeScreen) liest die Textur aus seiner Uniform, nicht aus `map`
+    const slot = (mat as unknown as THREE.ShaderMaterial).uniforms?.tMap as { value: THREE.Texture | null } | undefined;
+    screen.userData.ownMap ??= slot ? slot.value : mat.map;
+    const next: THREE.Texture | null = tex ?? screen.userData.ownMap ?? null;
+    if (slot) { slot.value = next; return; }
+    mat.map = next;
     mat.needsUpdate = true;
   }) as never);
   // E am Bildschirm: Vollbild-Ansicht. Hat die Story einen eigenen Prompt gesetzt, hat der Vorrang.
@@ -97,18 +106,32 @@ registerProp('lautsprecher', (b) => {
 });
 
 registerProp('mischpult', (b) => {
-  const w = b.p('w', 1.6);
-  put(b.group, rbox(w, 0.7, 0.7, b.m('wood'), 0.02), 0, 0.35, 0);
+  // Regiepult: geneigte Platte mit Reglerzügen, darüber eine Brücke mit Zeigerinstrumenten und Lämpchen
+  const w = b.p('w', 1.6), wood = b.m('wood'), face = b.m({ color: 'cream', roughness: 0.35, grime: 1 } as never), ink = b.m({ color: 'black', roughness: 0.4 } as never), metal = b.m('metal');
+  for (const s of [-1, 1]) { put(b.group, rbox(0.05, 0.9, 0.78, wood, 0.01), s * (w / 2 + 0.025), 0.45, 0); }
+  put(b.group, rbox(w, 0.62, 0.5, wood, 0), 0, 0.36, -0.08);
   const top = put(b.group, new THREE.Group(), 0, 0.78, 0.0, deg(-14));
-  put(top, rbox(w, 0.08, 0.72, b.m({ color: 'cream' }), 0.02));
-  const n = Math.floor((w - 0.2) / 0.1);
+  put(top, rbox(w, 0.08, 0.72, face, 0.01));
+  put(top, rbox(w, 0.03, 0.06, wood, 0), 0, 0.03, 0.36);
+  const n = Math.floor((w - 0.16) / 0.075), caps = ['orange', 'sun', 'petrol', 'cream'];
   for (let i = 0; i < n; i++) {
-    const x = -w / 2 + 0.15 + i * ((w - 0.3) / Math.max(1, n - 1));
-    put(top, rbox(0.012, 0.004, 0.26, b.m({ color: 'ink' }), 0), x, 0.042, 0.14);
-    put(top, rbox(0.04, 0.03, 0.05, b.m({ color: i % 4 === 0 ? 'orange' : 'sun' }), 0.008), x, 0.055, 0.04 + ((i * 37) % 20) / 100);
-    put(top, cyl(0.02, 0.02, 0.03, b.m({ color: 'mint' }), 8), x, 0.055, -0.12);
-    put(top, cyl(0.02, 0.02, 0.03, b.m({ color: 'sky' }), 8), x, 0.055, -0.22);
+    const x = -w / 2 + 0.1 + i * ((w - 0.2) / Math.max(1, n - 1));
+    put(top, rbox(0.01, 0.004, 0.22, ink, 0), x, 0.042, 0.19);
+    put(top, rbox(0.032, 0.026, 0.045, b.m({ color: caps[i % 8 === 0 ? 0 : 3 - (i >> 2) % 2 * 2], roughness: 0.4 } as never), 0), x, 0.054, 0.11 + ((i * 37) % 16) / 100);
+    for (let k = 0; k < 3; k++) { put(top, cyl(0.013, 0.016, 0.022, k === 1 ? b.m({ color: 'orange' }) : ink, 8), x, 0.052, 0.02 - k * 0.075); put(top, rbox(0.003, 0.004, 0.012, b.m({ color: 'paper' }), 0), x + Math.sin(i * 1.7 + k) * 0.006, 0.064, 0.02 - k * 0.075 + Math.cos(i * 1.7 + k) * 0.006); }
+    if (i % 4 === 3) put(top, rbox(0.002, 0.004, 0.62, metal, 0), x + 0.036, 0.041, 0.0);
   }
+  // Brücke mit VU-Metern
+  const bridge = put(b.group, new THREE.Group(), 0, 1.0, -0.33, deg(-18));
+  put(bridge, rbox(w, 0.26, 0.1, wood, 0.01)); put(bridge, rbox(w - 0.06, 0.2, 0.012, ink, 0), 0, 0, 0.052);
+  const m = Math.max(3, Math.floor(w / 0.24));
+  for (let i = 0; i < m; i++) {
+    const x = -w / 2 + 0.14 + i * ((w - 0.28) / (m - 1));
+    put(bridge, rbox(0.15, 0.1, 0.008, b.m({ color: 'sun', emissive: 'sun', emissiveIntensity: 0.25 } as never), 0), x, 0.02, 0.06);
+    put(bridge, rbox(0.003, 0.07, 0.003, ink, 0), x + 0.015, 0.02, 0.066, 0, 0, -0.5 + ((i * 53) % 10) / 12);
+    put(bridge, ball(0.008, b.m({ color: i === 1 ? 'coral' : 'mint', emissive: i === 1 ? 'coral' : 'mint', emissiveIntensity: 0.8 }), 6), x, -0.06, 0.06);
+  }
+  put(b.group, rbox(0.21, 0.004, 0.29, b.m({ color: 'paper' }), 0), w * 0.28, 0.875, 0.12, deg(-14), 0.2, 0); // Ablaufplan
   b.collide(w, 0.75, 0.95);
 });
 

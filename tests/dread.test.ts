@@ -74,7 +74,7 @@ describe('dread planner', () => {
   });
 
   it('was im Raum nicht geht, wird nicht gewählt und nicht aufs Budget gezählt', () => {
-    const got = run(30 * 60, { act: 2 }, new DreadPlanner(rng()), (id) => id !== 'watcher' && id !== 'torch_fail');
+    const got = run(30 * 60, { act: 2 }, new DreadPlanner(rng()), (id) => tierOf(id) !== 'apparition');
     expect(got.some((g) => tierOf(g.id) === 'apparition')).toBe(false);
     const p = new DreadPlanner(rng());
     run(600, { act: 2 }, p, (id) => tierOf(id) !== 'apparition');

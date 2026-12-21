@@ -1,10 +1,12 @@
 /** Akt 4: Archiv und Ausgang (story.md §13, A4.1–A4.5) + the secret song (Ende C path). decay 0.9 → 1. */
+import { copyLines } from '../extras/margit';
 import type { PhaseDef } from '@core';
 import { scene } from '../script';
 import { horror } from '../horror';
 import { playTape } from './act1';
 import { safeRoom } from './act2';
 import { shelves } from '../extras/scenes';
+import { inventory } from '../extras/night';
 import { tr } from '../../i18n/lang';
 
 export const act4: PhaseDef[] = [
@@ -114,7 +116,7 @@ export const act4: PhaseDef[] = [
   }),
 
   // A4.4 the way back: everything overlaid; the Nachhall hums now, only the last tone gives it away
-  scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.door', checkpoint: true, decay: 0.96 }, async (s) => {
+  scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.erase', checkpoint: true, decay: 0.96 }, async (s) => {
     const { ctx } = s;
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
     const songFailed = ctx.flags.get('song_result') === 'failed';
@@ -126,9 +128,15 @@ export const act4: PhaseDef[] = [
     s.check();
     await s.say('A4_RUE_03');
     await s.say('A4_RUE_04');
+    await inventory(s);
     await s.task(tr('Durchquere das Lager bis zum Ausgang'), () => h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true }),
       { kind: 'go', target: 'zone.blanks.exit', hint: tr('Diesmal hilft Summen nicht, und es hört zu. Nicht blinzeln, leise bleiben.') });
     s.check();
+    s.next();
+  }),
+
+  scene('act4.corridor', 'act4', { spawn: 'light', next: 'act4.morning', decay: 0.96 }, async (s) => {
+    const h = horror(s.ctx);
     await s.say('A4_RUE_05');
     await s.say('A4_RUE_06');
     await s.task(tr('Geh den Sonnengang entlang'), () => h.dontLook({ id: 'hall.return', goal: () => s.near('zone.hall.end') }),
@@ -144,6 +152,7 @@ export const act4: PhaseDef[] = [
     const { ctx } = s;
     s.cue('memento.standBeside');
     s.cue('dawn.outside');
+    await copyLines(s);
     const r = await s.task(tr('Zeig der Tür zwei Grimassen, die das Haus noch nie gesehen hat'), () => horror(ctx).exitDoor({ id: 'door' }),
       { kind: 'do', sense: 'grimace', hint: tr('Zwinkern, Backen aufblasen, Kussmund oder Augenbrauen hoch. Jede kurz halten. Nicht lächeln, das kennt es schon.') });
     s.check();

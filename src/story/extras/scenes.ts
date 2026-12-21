@@ -14,28 +14,10 @@ import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { blindWalk } from './blind';
 import { T } from './text';
+import { beside, freeSpot, shock } from './util';
 
-const shock = (s: Script, id: string, intensity: number): void => {
-  const h = s.ctx.services.tryGet('horror') as { scriptedShock?: (id: string, i: number) => void } | undefined;
-  if (h?.scriptedShock) h.scriptedShock(id, intensity); else s.ctx.bus.emit('horror:scare', { id, intensity });
-};
 const mappe = (s: Script) => s.ctx.services.tryGet('mappe');
 const tv = (s: Script, id: string, vars: Record<string, string | number> = {}): void => s.cue('prop.text:warte_fernseher', { text: T(id, vars).toUpperCase() });
-
-/** Freie Stelle neben dem Spieler (nicht im Möbel, nicht in der Wand): Richtung `dir`, sonst etwas gedreht oder näher. */
-function freeSpot(s: Script, dir: THREE.Vector3, want: number): THREE.Vector3 {
-  const p = s.ctx.player.position;
-  const boxes = s.ctx.services.get('world').getColliders();
-  const free = (x: number, z: number): boolean => !boxes.some((c) => c.min.y < 1.2 && c.max.y > 0.2 && x > c.min.x - 0.25 && x < c.max.x + 0.25 && z > c.min.z - 0.25 && z < c.max.z + 0.25);
-  for (const dist of [want, want * 0.8, want * 0.6]) for (const deg of [0, 35, -35, 70, -70, 110, -110, 180]) {
-    const r = THREE.MathUtils.degToRad(deg), c = Math.cos(r), sn = Math.sin(r);
-    const x = p.x + (dir.x * c - dir.z * sn) * dist, z = p.z + (dir.x * sn + dir.z * c) * dist;
-    if (free(x, z)) return new THREE.Vector3(x, 0, z);
-  }
-  return new THREE.Vector3(p.x + dir.x * want, 0, p.z + dir.z * want);
-}
-/** Richtung „links neben dem Spieler“, leicht nach vorn. */
-const beside = (s: Script): THREE.Vector3 => { const f = s.ctx.player.forward(); return new THREE.Vector3(-f.z + f.x * 0.3, 0, f.x + f.z * 0.3).normalize(); };
 
 // ------------------------------------------------------------------ Akt 1: Begrüßungsfilm
 export async function welcomeFilm(s: Script): Promise<void> {
@@ -122,7 +104,7 @@ export async function shelves(s: Script): Promise<void> {
 // ------------------------------------------------------------------ neue Abschnitte
 export const extraPhases: PhaseDef[] = [
   // A2.6b Teeküche bei Nacht
-  scene('act2.kitchen', 'act2', { spawn: 'hall', next: 'act2.phone', checkpoint: true, decay: 0.67 }, async (s) => {
+  scene('act2.kitchen', 'act2', { spawn: 'hall', next: 'act2.foley', checkpoint: true, decay: 0.67 }, async (s) => {
     const { ctx } = s;
     const cam = ctx.sensors.camera;
     const again = !!ctx.flags.get('kue_seen');
@@ -206,7 +188,6 @@ export const extraPhases: PhaseDef[] = [
     await s.say('A2_KUE_08');
     await s.say('A2_KUE_09');
     mappe(s)?.fund('M1');
-    await s.reach('zone.reception', { fallbackWait: 1, goal: T('ZIEL_KUE_5') });
     s.next();
   }),
 
@@ -268,7 +249,7 @@ export const extraPhases: PhaseDef[] = [
   }),
 
   // A3.4b Stromausfall
-  scene('act3.blackout', 'act3', { spawn: 'hall', next: 'act3.dontlook', checkpoint: true, decay: 0.82 }, async (s) => {
+  scene('act3.blackout', 'act3', { spawn: 'hall', next: 'act3.boiler', checkpoint: true, decay: 0.82 }, async (s) => {
     const { ctx } = s;
     s.cue('fuses.set', { values: [false, false, false, false] });
     await s.say('A3_STR_01', { wait: false });
@@ -334,7 +315,9 @@ export const extraPhases: PhaseDef[] = [
     s.cue('room.lights:rohlingslager', { on: false }); s.cue('room.lights:sonnengang', { on: false }); s.cue('lamp.off:all');
     await s.say('A3_STR_09', { wait: false });
     if (!stubWorld) {
-      await s.task(T('ZIEL_STR_3'), () => horror(ctx).blinkRoom({ id: 'blanks.back', blanks: ['blanks.*'], goal: () => s.near('zone.hall') }), { kind: 'go', target: 'zone.hall' });
+      s.cue('door.open:tuer_keller'); s.cue('door.unlock:tuer_heizung');
+      const cellar = s.obj('zone.kellertreppe') ? 'zone.kellertreppe' : 'zone.heizungskeller';
+      await s.task(T('ZIEL_STR_3'), () => horror(ctx).blinkRoom({ id: 'blanks.back', blanks: ['blanks.*'], goal: () => s.near(cellar) || s.near('zone.heizungskeller') }), { kind: 'go', target: cellar });
       s.check();
     }
     s.next();

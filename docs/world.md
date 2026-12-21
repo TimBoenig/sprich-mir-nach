@@ -11,7 +11,11 @@ Stand: Welt läuft im Spiel mit Kern, Story, Horror und dem Stil „Band 1979“
 | `game/GameWorld.ts` | Anbindung an Kern, Story und Horror (Signale, Sitzen, Figuren, Taschenlicht, Monitore) |
 | `game/surroundings.ts` | Die Straße vor dem Haus: Kulisse, Himmel, Nacht und Gestalten (siehe „Draußen“) |
 | `game/names.ts` | Alle Namen von außen: Objekte, Zonen, Türen, Lampen, Sitzplätze, Zustand je Story-Abschnitt |
-| `levels/studioMorgenrot.ts` | Der Schauplatz als Daten: 19 Räume, Türen, Requisiten, Varianten, Startpunkte |
+| `levels/studioMorgenrot.ts` | Der Schauplatz als Daten: 19 Räume des alten Hauses, Türen, Requisiten, Varianten, Startpunkte |
+| `levels/neueRaeume.ts` | Westflügel und Untergeschoss: acht weitere Räume (siehe „Westflügel und Untergeschoss“) |
+| `levels/einrichtung.ts` | Kleinkram in den alten Räumen (Rohre, Kabel, Plakate, Pfützen), ids beginnen mit `deko_` |
+| `levels/bausteine.ts` | Kurzschreibweisen (`wall`, `rohling`, `speaker` …) für beide Raumlisten |
+| `game/setpieces.ts` | Stille Vorfälle in den neuen Räumen, schweigt während `situation.on` |
 | `World.ts` | Baut Räume aus Daten, Sichtbarkeit, Licht, Veränderungen, Speichern |
 | `build/` | Wände, Böden, Treppen (`roomShell.ts`), Grundformen und Schilder (`shapes.ts`) |
 | `props/` | Requisiten: Möbel, Studiotechnik, Stationen, Story-Dinge. Neue Art: `registerProp('name', (b) => …)` |
@@ -65,6 +69,37 @@ Geprüft im Browser (Screenshots) und per Strahl: jedes Schild muss an einer Fl�
 - Treppenhaus: „Archiv ↓“ über der Tür (vorher auf dem Türblatt).
 - Fotokamera (`buildCamera`, auch an den Stationen): Dreibein stand umgekehrt; die Füße sind jetzt außen, die Spitzen unter dem Gehäuse.
 - Noch nicht geprüft: alle Monitor-Ständer und Türschilder von Hand im Spiel.
+
+## Westflügel und Untergeschoss (Nacht 21./22.12.)
+
+Zwei Rundwege, die am alten Haus hängen. Bild: `docs/world/neue-raeume.jpg`.
+
+- **Westflügel:** `empfang` –`tuer_foyer`– `foyer` –`tuer_saal`– `sendesaal` –`tuer_buehne`– `maske` –`tuer_maske`– `schneideraum`. Vom Foyer geht `tuer_geraeusch` in die `geraeuschkammer`.
+- **Untergeschoss:** `rohlingslager` –`tuer_keller`– `kellertreppe` –`tuer_heizung`– `heizungskeller` –`tuer_schlafsaal`– `schlafsaal` –`tuer_hoftreppe`– `hoftreppe` –`tuer_hof`– `innenhof` –`tuer_hof_tee`– `teekueche`.
+
+Alle diese Türen sind zu Beginn verschlossen. `tuer_hof_tee` ist zugemauert und erscheint erst in `act3.dorm`, sobald niemand hinsieht: `PHASES[].connections: { tuer_hof_tee: true }`. Startpunkte heißen wie die Räume, Zonen `zone.<raum>`, dazu `zone.sendesaal.stage`. Objekte `foley.*`, `mask.*`, `show.*`, `boiler.*`, `dorm.*` stehen in `game/names.ts`.
+
+Raumdaten können seitdem mehr: `platforms` (Bühne, ringsum eine 25-cm-Rampe; Requisiten darauf heben sich von selbst), Lampen mit `kind: 'point'` und `always: true` (brennt auch bei ausgeschaltetem Raumlicht, etwa Ofenglut und Notausgang).
+
+Requisiten mit eigener Bewegung (über `api`, `prop.on:<name>`, `prop.text:<name>` oder `prop.play:<name>`):
+
+| Requisite | Was sie kann |
+|---|---|
+| `anzeigetafel` | `setText`, `setOn`, `setChase` (Lauflicht) |
+| `fluegel` | `press(true)`: Tasten bewegen sich von selbst, stumm |
+| `lichtschacht` | `setOn`: sichtbarer Lichtkegel, keine echte Lampe |
+| `geraeuschtuer`, `donnerblech`, `schluesselbrett`, `ventil` | `play` führt die Bewegung vor, dazu `knock`, `swing`, `shake`, `jingle`, `turn` |
+| `ofen` | `openDoor`, `setGlow`, `setOn` (Klappe vier Sekunden auf) |
+| `druckanzeige` | `setText`, `setLevel(0..1)` |
+| `gipsmaske` | `setOpen(true/false/null)`. Von selbst: Augen kurz nach dem Wegsehen offen, dreht sich im Rücken zum Spieler (ab Verfall 0,3) |
+| `schminkplatz` | `setText` schreibt mit Lippenstift auf den Spiegel |
+| `schlaefer` | Schlafende im Bett: Decke hebt sich, Atem stockt in der Nähe. `params.pose: 'sitzen'` oder `setUp(1)` richtet sie auf |
+
+Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freistehende Tür geht auf, der Flügel spielt aus der Ferne, der Rollwagen steht woanders, der Kessel atmet.
+
+**Wege:** `tests/world.wege.test.ts` rechnet nach, dass man bei offenen Türen vom Vorplatz jeden Startpunkt und jede benannte Requisite erreicht, auch mit den Figuren der Nacht. Wer Möbel oder Figuren stellt, lässt diesen Test laufen.
+
+**Aufwand je Bild** (Zeichenaufrufe / Dreiecke, alle Durchgänge, Abschnitt `act2.blanks`, 21.12.): Empfang 587/69k (vorher 728/69k), Gang 385/32k (583/41k), Regie 212/29k (300/24k), Lager 927/226k (1433/361k), Sendesaal 768/183k, Foyer 903/184k, Heizungskeller 260/61k, Schlafsaal 235/67k. Bildrate auf echter Grafikkarte nicht gemessen.
 
 ## Rückweg in Akt 4
 

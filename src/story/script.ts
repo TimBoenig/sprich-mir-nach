@@ -42,7 +42,7 @@ declare module '@core/events' {
 }
 
 /** Sensor action of a goal: lets the guide add the keyboard key in dry-run mode. */
-export type GoalSense = 'face' | 'speak' | 'whisper' | 'shout' | 'hum' | 'silent' | 'smile' | 'stopSmile' | 'eyes' | 'noBlink' | 'head' | 'grimace';
+export type GoalSense = 'face' | 'speak' | 'whisper' | 'shout' | 'hum' | 'silent' | 'smile' | 'stopSmile' | 'eyes' | 'noBlink' | 'head' | 'grimace' | 'cover';
 
 export interface StoryGoal {
   id: number;
@@ -111,7 +111,7 @@ export class Script {
 
   // ------------------------------------------------------------------ speech
   /** Speak a line: hum first if the line says so, subtitle, wait for its length. */
-  async say(id: string, o: { vars?: Record<string, string | number>; wait?: boolean; hum?: HumKind | false; extraWait?: number } = {}): Promise<void> {
+  async say(id: string, o: { vars?: Record<string, string | number>; wait?: boolean; hum?: HumKind | false; extraWait?: number; /** Anderer Name im Untertitel (z. B. Stimme am Telefon). */ label?: string } = {}): Promise<void> {
     this.check();
     const l = line(id);
     if (l.streamOnly && !this.ctx.settings.streamerMode) return;
@@ -131,7 +131,7 @@ export class Script {
     const voiced = audio.voiceBusy?.() === true;
     const voiceSecs = voiced ? audio.voiceEstimate?.({ id, text, speaker: l.speaker, lang: this.ctx.settings.language }) ?? secs : secs;
     if (!voiced || this.ctx.settings.dialogSubtitles !== false) {
-      this.ctx.services.get('ui').subtitle(text, { speaker: SPEAKER_LABEL[l.speaker], duration: Math.max(secs, voiceSecs) + 0.8 });
+      this.ctx.services.get('ui').subtitle(text, { speaker: o.label ?? SPEAKER_LABEL[l.speaker], duration: Math.max(secs, voiceSecs) + 0.8 });
     }
     if (o.wait !== false) {
       if (voiced) {

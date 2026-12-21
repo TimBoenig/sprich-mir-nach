@@ -4,6 +4,7 @@ import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { playTape } from './act1';
 import { interimCheck } from '../extras/scenes';
+import { watchMonitor } from '../extras/night';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 
@@ -122,6 +123,7 @@ export const act2: PhaseDef[] = [
     s.sign('A2_REG_01'); s.sign('A2_REG_02');
     s.offer('control.reel', tr('Spule ansehen'), () => void s.say('A2_REG_08').catch(() => {}));
     await s.say('A2_REG_03');
+    await watchMonitor(s);
     let hinted = false;
     const off = ctx.bus.on('story:line', (l) => { if (l.id === 'A2_REG_06' && !hinted) { hinted = true; void s.say('A2_REG_07', { wait: false }).catch(() => {}); } });
     try {
@@ -132,7 +134,7 @@ export const act2: PhaseDef[] = [
     s.next();
   }),
 
-  scene('act2.phone', 'act2', { spawn: 'reception', next: 'act3.tv', decay: 0.7 }, async (s) => {
+  scene('act2.phone', 'act2', { spawn: 'reception', next: 'act3.calls', decay: 0.7 }, async (s) => {
     const { ctx } = s;
     s.sign('A2_TEL_01'); s.sign('A2_TEL_02');
     s.cue('frame0417:sleepPhoto');

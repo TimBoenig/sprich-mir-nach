@@ -16,8 +16,8 @@ export type Tier = 'small' | 'sign' | 'apparition';
 
 export type HauntId =
   | 'turn_to_you' | 'heads_follow' | 'moved_closer' | 'door_ajar' | 'light_flick'
-  | 'knock' | 'steps_behind' | 'far_slam' | 'scratch'
-  | 'watcher' | 'torch_fail';
+  | 'knock' | 'steps_behind' | 'far_slam' | 'scratch' | 'own_words' | 'breath_sync'
+  | 'watcher' | 'torch_fail' | 'doorway' | 'circle';
 
 export interface HauntDef {
   id: HauntId;
@@ -39,8 +39,12 @@ export const HAUNTS: readonly HauntDef[] = [
   { id: 'steps_behind', tier: 'sign', minAct: 2, weight: 3 },
   { id: 'far_slam', tier: 'sign', minAct: 2, weight: 1 },
   { id: 'scratch', tier: 'sign', minAct: 3, weight: 2 },
+  { id: 'own_words', tier: 'sign', minAct: 3, weight: 3 },
+  { id: 'breath_sync', tier: 'sign', minAct: 3, weight: 2 },
   { id: 'watcher', tier: 'apparition', minAct: 2, weight: 3 },
   { id: 'torch_fail', tier: 'apparition', minAct: 2, weight: 3, dark: true },
+  { id: 'doorway', tier: 'apparition', minAct: 2, weight: 3 },
+  { id: 'circle', tier: 'apparition', minAct: 3, weight: 3, dark: true },
 ];
 
 interface ActPlan {
@@ -52,9 +56,9 @@ interface ActPlan {
 
 export const PLAN: Record<number, ActPlan> = {
   1: { small: { first: [180, 260], gap: [100, 160], max: 3 } },
-  2: { small: { first: [20, 40], gap: [45, 85] }, sign: { first: [35, 60], gap: [60, 110] }, apparition: { first: [70, 110], gap: [170, 240], max: 3 } },
-  3: { small: { first: [15, 30], gap: [35, 65] }, sign: { first: [25, 45], gap: [45, 85] }, apparition: { first: [50, 90], gap: [130, 190], max: 4 } },
-  4: { small: { first: [10, 25], gap: [25, 50] }, sign: { first: [20, 35], gap: [35, 65] }, apparition: { first: [40, 70], gap: [100, 150], max: 5 } },
+  2: { small: { first: [20, 40], gap: [45, 85] }, sign: { first: [35, 60], gap: [60, 110] }, apparition: { first: [70, 110], gap: [180, 260], max: 5 } },
+  3: { small: { first: [15, 30], gap: [35, 65] }, sign: { first: [25, 45], gap: [45, 85] }, apparition: { first: [50, 90], gap: [150, 230], max: 7 } },
+  4: { small: { first: [10, 25], gap: [25, 50] }, sign: { first: [20, 35], gap: [35, 65] }, apparition: { first: [40, 70], gap: [110, 170], max: 6 } },
 };
 
 /** Ruhe nach einer Erscheinung bzw. nach einem Schock der Regie, Sekunden. */

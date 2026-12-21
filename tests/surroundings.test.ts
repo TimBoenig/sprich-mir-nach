@@ -14,7 +14,12 @@ const camera = (): THREE.PerspectiveCamera => {
 
 describe('Umgebung: Lageplan', () => {
   it('nichts steht im Haus oder auf dem Vorplatz', () => {
-    const rooms = studioMorgenrot.rooms.map((r) => ({ x0: r.x, x1: r.x + r.w, z0: r.z, z1: r.z + r.d }));
+    // Ganz unterirdische Räume (Archiv, Heizungskeller, Schlafsaal) stören draußen niemanden
+    const rooms = studioMorgenrot.rooms.filter((r) => (r.y ?? 0) + (r.h ?? 2.8) > 0.3).map((r) => {
+      // Von Treppen ragt nur das obere Ende aus der Erde
+      const halb = r.stairs?.high === 'w' ? r.w / 2 : r.w;
+      return { x0: r.x, x1: r.x + halb, z0: r.z, z1: r.z + r.d };
+    });
     const hit = (x: number, z: number, pad: number) => rooms.some((r) => x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad);
     for (const t of TREES) expect(hit(t.x, t.z, 1.5), `Baum ${t.x},${t.z}`).toBe(false);
     for (const h of HOUSES) expect(hit(h.x, h.z, Math.max(h.w, h.d) / 2), `Haus ${h.x},${h.z}`).toBe(false);

@@ -42,7 +42,7 @@ export function openScreenView(screen: THREE.Object3D): void {
   canvas.style.imageRendering = 'auto';
   root.appendChild(canvas);
   const hint = document.createElement('div');
-  hint.textContent = tr('E oder Esc: zurück zum Raum');
+  hint.textContent = document.body.classList.contains('pad') ? tr('B: zurück zum Raum') : tr('E oder Esc: zurück zum Raum');
   Object.assign(hint.style, { marginTop: '12px', color: '#a8e6cf', font: '16px monospace', opacity: '0.7' });
   root.appendChild(hint);
   document.body.appendChild(root);

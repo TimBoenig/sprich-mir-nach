@@ -77,7 +77,9 @@ export default defineModule({
     let storyBusyUntil = 0;
     ctx.bus.on('story:line', ({ seconds }) => { storyBusyUntil = Math.max(storyBusyUntil, realNow() + seconds * 1000 + 600); });
 
-    const busy = () => realNow() < storyBusyUntil || ctx.time.paused || ctx.services.tryGet('ui')?.isMenuOpen();
+    /** Eine Story-Szene läuft gerade und will Ruhe ('situation.on' / 'situation.off'). */
+    let situation = false;
+    const busy = () => situation || realNow() < storyBusyUntil || ctx.time.paused || ctx.services.tryGet('ui')?.isMenuOpen();
 
     function speakNow(key: ExtraKey, vars: Record<string, string | number> = {}): void {
       const text = tx(lang(), key, vars);
@@ -199,7 +201,11 @@ export default defineModule({
       setTimeout(tryIt, 15000);
     }
     let mechanics = 0;
-    ctx.bus.on('phase:change', () => { mechanics = 0; });
+    ctx.bus.on('phase:change', () => { mechanics = 0; situation = false; });
+    ctx.bus.on('story:cue', ({ id }) => {
+      if (id === 'situation.on') situation = true;
+      else if (id === 'situation.off') situation = false;
+    });
     ctx.bus.on('horror:event' as never, ((e: { type: string; id?: string; state?: string; intensity?: number; active?: boolean; reason?: string }) => {
       if (e.type === 'mechanic') mechanics = Math.max(0, mechanics + (e.state === 'started' ? 1 : -1));
       if (e.type === 'shock') snap('shock', 0.5 + (e.intensity ?? 0.5), 320);

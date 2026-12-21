@@ -66,6 +66,7 @@ export class MockKeyHelp {
       tr('Trockenlauf: Tasten statt Kamera und Mikro   (F1 ein/aus)'),
       tr('C halten   Augen zu          J   blinzeln'),
       tr('N halten   lächeln           K halten   wegsehen'),
+      tr('H antippen nicken            C   auch: Hand vor der Kamera'),
       tr('V halten   sprechen          B halten   flüstern'),
       tr('L halten   summen            X halten   schreien'),
       tr('7 8 9 0    Grimassen (zwinkern, Backen, Kussmund, Brauen)'),

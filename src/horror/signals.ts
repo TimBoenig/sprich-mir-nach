@@ -63,6 +63,8 @@ export interface Signals {
   /** Mehr als ein Gesicht, stabil seit n Sekunden. */
   extraFaceFor: number;
   brightness: number;
+  /** Bewegung vor der Kamera 0..1. */
+  motion: number;
   /** Wie lange Sensoren schon ausgefallen sind. */
   cameraLostFor: number;
   micLostFor: number;
@@ -236,6 +238,7 @@ export class SignalInterpreter {
       relDb: rel,
       extraFaceFor: this.extraFaceSince < 0 ? 0 : t - this.extraFaceSince,
       brightness: cam.brightness,
+      motion: cameraOk ? cam.motion ?? 0 : 0,
       cameraLostFor: this.camLostSince < 0 ? 0 : t - this.camLostSince,
       micLostFor: this.micLostSince < 0 ? 0 : t - this.micLostSince,
       simulated: s.simulated,

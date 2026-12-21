@@ -42,6 +42,9 @@ export class Senses {
   private wasLeft = false;
   private darkFor = 0;
 
+  /** Die Story verlangt gerade die Hand vor der Kamera (act4.erase): kein Lockdown, keine Punkte dafür. */
+  cameraFree = false;
+
   constructor(private emit: (e: HorrorEvent) => void, private director: Director, private profile: PlayerProfile) {}
 
   private say(id: string, scope: Set<string> = this.said) { if (scope.has(id)) return; scope.add(id); this.emit(line(id)); }
@@ -59,7 +62,7 @@ export class Senses {
     }
 
     // --- Lockdown ---
-    const camLost = s.cameraLostFor > 0.5;
+    const camLost = s.cameraLostFor > 0.5 && !this.cameraFree;
     const micLost = s.micLostFor > 0.5;
     const lost: Senses['lockdown'] = camLost && micLost ? 'both' : camLost ? 'camera' : micLost ? 'mic' : null;
     if (lost && required) {
@@ -102,7 +105,7 @@ export class Senses {
     }
 
     // --- Aufgestanden / Gesicht weg (Kamera läuft aber) ---
-    const left = required && s.cameraOk && !s.seen && s.awayFor > 5 && !(mech && mech.id === 'dont_look');
+    const left = required && !this.cameraFree && s.cameraOk && !s.seen && s.awayFor > 5 && !(mech && mech.id === 'dont_look');
     if (left) {
       this.wasLeft = true;
       this.say('SYS_WEG_01');

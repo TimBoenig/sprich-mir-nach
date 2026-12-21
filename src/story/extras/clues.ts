@@ -39,6 +39,11 @@ export const CLUES: Clue[] = [
   { id: '13', obj: 'fund.kontaktbogen', kind: 'doc', from: 'act2.blind1', hideProp: 'fund_kontaktbogen' },
   { id: '09', obj: 'fund.schnittplan', kind: 'doc', from: 'act3.cutting' },
   { id: '10', obj: 'fund.tagebuch', kind: 'doc', from: 'act4.room' },
+  // Fassung 3
+  { id: '14', obj: 'foley.script', kind: 'doc', from: 'act2.foley' },
+  { id: '15', obj: 'mask.book', kind: 'doc', from: 'act3.mask' },
+  { id: '16', obj: 'show.program', kind: 'doc', from: 'act3.show' },
+  { id: '17', obj: 'dorm.file', kind: 'doc', from: 'act3.dorm' },
   { id: 'M1', obj: 'fund.m1', kind: 'tape', from: 'act2.blind1', hideProp: 'fund_m1', scripted: true },
   { id: 'M2', obj: 'fund.m2', kind: 'tape', line: 'M416_2', from: 'act2.phone', hideProp: 'fund_m2' },
   { id: 'M3', obj: 'fund.m3', kind: 'tape', line: 'M416_3', from: 'act2.blind1', hideProp: 'fund_m3' },
@@ -53,6 +58,7 @@ export const NOTE_AFTER: Record<string, string> = {
   A2_ROH_05: 'BLINZELN', A2_SON_02: 'LAMPE', A2_KAB_05: 'JUNA', A2_KAB_06: 'KABINE', A2_KUE_08: 'ROHLING', A2_ZWI_07: 'ABGLEICH',
   A3_TV_08: 'PLAN', A3_LOC_06: 'STIMME', A3_FAL_09: 'NAME', A3_BLG_09: 'BLIND', A3_STR_08: 'STROM', A3_HIN_04: 'KOPIE',
   A4_TRE_05: 'FALSCH', A4_ARC_07: 'ARCHIV', A4_JUN_03: 'SAETZE', A4_JUN_06: 'TUER',
+  A2_FOL_12: 'TAUB', A3_ANR_02: 'ANRUF', A3_ANR_H1B: 'HELGA', A4_ERA_03: 'HAND', A3_MAS_06: 'MASKE', A3_SCL_08: 'SCHILDCHEN', A3_SCL_13: 'DAVOR', A4_MOR_15: 'MENSCH', A4_MAR_07: 'ZURUECK',
 };
 
 declare module '@core/types' {

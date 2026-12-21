@@ -68,7 +68,7 @@ export default defineModule({
       const now = ctx.time.now;
       const u = ui();
       const g = goal && goal.phase === ctx.director.current ? goal : null;
-      if (ctx.input.wasKeyPressed('KeyQ') || ctx.input.wasKeyPressed('Tab')) askedAt = now;
+      if (ctx.input.wasPressed('hint')) askedAt = now;
       const asked = now - askedAt < ASK_SECONDS;
 
       // Wegpunkt und Abstand
@@ -145,15 +145,15 @@ function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[
   if (g.kind === 'use') {
     text = g.text ?? g.prompt ?? tr('Benutzen');
     const where = g.target ? WHERE[g.target] : undefined;
-    detail = `${where ? `${cap(where)} · ` : ''}${tr('hinsehen und E drücken')}`;
+    detail = `${where ? `${cap(where)} · ` : ''}${tr('hinsehen und {key} drücken', { key: ctx.input.label('interact') })}`;
   } else if (g.kind === 'go' && !g.text && g.target) text = goText(g.target);
-  if (g.target && g.kind !== 'do' && !showWay(g, t) && t.act >= 2) detail = `${detail ? `${detail} · ` : ''}${tr('Q zeigt den Weg')}`;
+  if (g.target && g.kind !== 'do' && !showWay(g, t) && t.act >= 2) detail = `${detail ? `${detail} · ` : ''}${tr('{key} zeigt den Weg', { key: ctx.input.label('hint') })}`;
   return {
     id: g.id,
     text,
     detail,
     key: mock && g.sense ? DRY_KEY[g.sense] : undefined,
-    hint: hintFor(g, t),
+    hint: hintFor(g, t, ctx.input.label('interact')),
   };
 }
 

@@ -28,6 +28,15 @@ export const GO_TO: Record<string, string> = {
   'zone.gate_out': tr('durch die Schleuse ins Treppenhaus'),
   'zone.archive': tr('ins Archiv'),
   'zone.juna': tr('in Junas Zimmer'),
+  'zone.geraeuschkammer': tr('in die Geräuschkammer'),
+  'zone.maske': tr('in den Maskenraum'),
+  'zone.sendesaal': tr('in den Sendesaal'),
+  'zone.sendesaal.stage': tr('auf die Bühne'),
+  'zone.kellertreppe': tr('zur Kellertür im Lager'),
+  'zone.heizungskeller': tr('in den Heizungskeller'),
+  'zone.schlafsaal': tr('in den Schlafsaal'),
+  'zone.innenhof': tr('in den Innenhof'),
+  'dorm.bed0416': tr('zu Bett 0416'),
   'archive.chair': tr('zum Sessel im Archiv'),
   'fakejuna.lock': tr('zur Tür von Stimmkabine 2'),
   'waiting.aquarium': tr('zum Aquarium'),
@@ -43,6 +52,13 @@ export const WHERE: Record<string, string> = {
   'kitchen.cup': tr('die Tasse auf der Arbeitsplatte'),
   'mirror.chair': tr('der Stuhl vor dem Spiegel'),
   'cutting.chair': tr('der Stuhl am Schneidetisch'),
+  'foley.script': tr('das Blatt auf dem Notenständer'),
+  'mask.book': tr('das Buch auf dem Schminktisch'),
+  'mask.0417': tr('die letzte Maske ganz rechts'),
+  'boiler.furnace': tr('am Ofen des Kessels'),
+  'dorm.bed0416': tr('auf dem Bett 0416'),
+  'dorm.chair': tr('der Stuhl neben Bett 0417'),
+  'margit_tuer': tr('Margit, mitten im Empfang'),
   'archive.seat': tr('der freie Sessel im Archiv'),
   'juna.record': tr('der Plattenspieler'),
 };
@@ -61,6 +77,7 @@ export const DRY_KEY: Record<GoalSense, string> = {
   noBlink: tr('J nicht drücken (J = blinzeln)'),
   head: tr('K halten'),
   grimace: tr('7, 8, 9 oder 0 halten'),
+  cover: tr('C halten'),
 };
 
 export function goText(target: string): string {

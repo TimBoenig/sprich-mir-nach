@@ -1,5 +1,8 @@
-import type { ConnectionDef, PropDef, RoomDef, Side, WorldDef } from '../core/defs';
+import type { ConnectionDef, PropDef, RoomDef, WorldDef } from '../core/defs';
 import { withClues } from './storyClues';
+import { mitEinrichtung } from './einrichtung';
+import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
+import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
 import { tr } from '../../i18n/lang';
 
 /**
@@ -27,33 +30,15 @@ import { tr } from '../../i18n/lang';
  * Rückweg in Akt 4: Treppe, Schleuse, Gang (nach Süden versperrt), Lager, Tür ins Lichtstudio, Gang, Tür zum Empfang.
  */
 
-type Size = { w: number; d: number };
-
-/** Requisite an eine Wand hängen oder stellen. at = Abstand entlang der Wand, off = Abstand von der Wand. */
-function wall(room: Size, side: Side, at: number, y = 0, off = 0.02): { x: number; z: number; y: number; rot: number } {
-  if (side === 'n') return { x: at, z: off, y, rot: 0 };
-  if (side === 's') return { x: at, z: room.d - off, y, rot: 180 };
-  if (side === 'w') return { x: off, z: at, y, rot: 90 };
-  return { x: room.w - off, z: at, y, rot: -90 };
-}
-
-const rohling = (id: string, x: number, z: number, rot: number, params: Record<string, unknown> = {}): PropDef => ({ id, type: 'rohling', x, z, rot, params });
-const vu = (id: string, room: Size, side: Side, at: number, y = 1.5): PropDef => ({ id, type: 'vu', ...wall(room, side, at, y) });
-const aufnahme = (id: string, room: Size, side: Side, at: number, y = 2.45): PropDef => ({ id, type: 'aufnahme', ...wall(room, side, at, y) });
-const speaker = (id: string, room: Size, side: Side, at: number, y = 2.2): PropDef => ({ id, type: 'lautsprecher', ...wall(room, side, at, y, 0.13), params: { size: 0.75 } });
-const lightSwitch = (id: string, room: Size, side: Side, at: number): PropDef => ({ id, type: 'lichtschalter', ...wall(room, side, at, 1.25) });
-/** Fahnenschild über einer Tür, quer zur Wand. Leuchtet, wenn der Raum dahinter das Ziel ist (names.ts, GUIDE). */
-const raumschild = (id: string, room: Size, side: Side, at: number, text: string, y = 2.42): PropDef => ({ id, type: 'raumschild', ...wall(room, side, at, y, 0), params: { text } });
-
 // ---------------------------------------------------------------- R01 Vorplatz
 
 const vorplatzSize = { w: 14.2, d: 5 };
-const hecke = { color: 'mint', pattern: 'dots', patternColor: 'wood', patternScale: 0.18, patternStrength: 0.35, grime: 0.4 };
+const hecke = { color: 'mint', pattern: 'carpet', patternColor: 'black', patternScale: 0.09, patternStrength: 0.5, grime: 1.4 };
 const vorplatz: RoomDef = {
   // Die Fassade reicht über Empfang und Wartezimmer. Seitlich Hecken, nach Süden offen.
   wainscot: false,
   id: 'vorplatz', name: 'Vorplatz', x: -1.0, z: 6.2, ...vorplatzSize, open: true, surface: 'kies',
-  floor: { color: 'mint', pattern: 'dots', patternColor: 'white', patternScale: 0.6, patternStrength: 0.12 },
+  floor: { color: 'mint', pattern: 'carpet', patternColor: 'black', patternScale: 0.06, patternStrength: 0.35, grime: 1.3 },
   wall: { color: 'cream', pattern: 'none', grime: 1.3 }, walls: { s: { hidden: true }, e: { material: hecke }, w: { material: hecke } },
   triggers: [{ id: 'vorplatz_tuer', x: 3.8, z: 0, w: 2.4, d: 1.6 }],
   props: [
@@ -99,7 +84,7 @@ const empfang: RoomDef = {
     { id: 'empfang_spruch', type: 'schild', ...wall(empfangSize, 'n', 6.9, 1.9), params: { text: tr('Bitte lächeln.'), w: 1.1, aspect: 4 } },
     aufnahme('empfang_aufnahme', empfangSize, 'n', 4.3, 2.58),
     speaker('empfang_lautsprecher', empfangSize, 'n', 2.6),
-    { id: 'empfang_palme', type: 'pflanze', x: 2.6, z: 0.5, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
+    { id: 'empfang_palme', type: 'pflanze', x: 5.45, z: 0.45, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'empfang_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.1, pot: 'sun' } },
     { id: 'empfang_pflanze2', type: 'pflanze', x: 7.5, z: 5.5, params: { size: 0.9, pot: 'sun' } },
     { id: 'empfang_matte', type: 'teppich', x: 4, z: 5.3, params: { w: 1.6, d: 0.9, color: 'wood', inner: 'wood' } },
@@ -107,6 +92,7 @@ const empfang: RoomDef = {
     { id: 'empfang_garderobe', type: 'garderobe', x: 5.3, z: 5.55 },
     lightSwitch('empfang_schalter', empfangSize, 's', 5.0),
     raumschild('empfang_schild_warten', empfangSize, 'e', 1.3, tr('Wartezimmer')),
+    raumschild('empfang_schild_foyer', empfangSize, 'w', 1.45, tr('Sendesaal')),
   ],
   variants: {
     // Der Empfang ab dem Telefonanruf: draußen Nacht, niemand am Tresen, aber jemand war da.
@@ -339,15 +325,15 @@ const teekueche: RoomDef = {
 
 const innenhof: RoomDef = {
   id: 'innenhof', name: 'Innenhof', x: 10.7, z: -4.2, w: 2.3, d: 4, open: true, h: 3.4, surface: 'kies', wainscot: false,
-  floor: { color: 'mint', pattern: 'dots', patternColor: 'white', patternScale: 0.6, patternStrength: 0.12 }, wall: { color: 'cream', grime: 1.2 },
+  floor: { color: 'mint', pattern: 'carpet', patternColor: 'black', patternScale: 0.06, patternStrength: 0.35, grime: 1.3 }, wall: { color: 'cream', grime: 1.2 },
   props: [
-    { id: 'hof_baum', type: 'baum', x: 1.3, z: 1.2 },
-    { id: 'hof_bank', type: 'tisch', x: 1.2, z: 3.3, params: { w: 1.4, d: 0.4, h: 0.45 } },
-    { id: 'hof_busch', type: 'pflanze', x: 0.5, z: 2.4, params: { size: 0.9, pot: 'wood' } },
+    { id: 'hof_baum', type: 'baum', x: 1.85, z: 1.35 },
+    { id: 'hof_bank', type: 'tisch', x: 1.3, z: 0.35, params: { w: 1.4, d: 0.4, h: 0.45 } },
+    { id: 'hof_busch', type: 'pflanze', x: 1.95, z: 3.7, params: { size: 0.9, pot: 'wood' } },
   ],
   variants: {
     // Der Hof hat keine Tür. Trotzdem sitzt jemand auf der Bank.
-    nachhall: { addProps: [rohling('hof_r_bank', 1.2, 3.25, 250, { pose: 'sitzen', solid: false })] },
+    nachhall: { addProps: [rohling('hof_r_bank', 1.0, 0.4, 320, { pose: 'sitzen', solid: false })] },
   },
 };
 
@@ -373,6 +359,10 @@ const lichtstudio: RoomDef = {
     { id: 'studio_regal', type: 'regal', x: 1.2, z: 0.2, params: { w: 1.4, fill: 'akten' } },
     { id: 'studio_spruch', type: 'schild', ...wall(studioSize, 'n', 4.6, 2.3), params: { text: tr('Bitte lächeln.'), w: 1.4, aspect: 4 } },
     { id: 'studio_kiste', type: 'kiste', x: 2.7, z: 5.75, rot: 15 },
+    // Bandmaschinen: am Aufnahmetag nur Einrichtung, auf dem Rückweg in Akt 4 laufen darauf die letzten Kopien (act4.erase)
+    { id: 'studio_band_1', type: 'tonband', x: 4.9, z: 0.4, params: { prompt: null } },
+    { id: 'studio_band_2', type: 'tonband', x: 5.9, z: 5.75, rot: 180, params: { prompt: null } },
+    { id: 'studio_band_3', type: 'tonband', x: 0.45, z: 4.4, rot: 90, params: { prompt: null } },
     aufnahme('studio_aufnahme', studioSize, 'w', 3.1, 2.55), vu('studio_vu', studioSize, 'w', 4.3), speaker('studio_lautsprecher', studioSize, 's', 4.5, 2.6),
     lightSwitch('studio_schalter', studioSize, 'w', 2.25),
   ],
@@ -473,6 +463,7 @@ const rohlingslager: RoomDef = {
     { id: 'lager_kiste1', type: 'kiste', x: 8.4, z: 5.9 }, { id: 'lager_kiste2', type: 'kiste', x: 8.35, z: 5.9, y: 0.4, rot: 12, params: { w: 0.4, h: 0.3, d: 0.35 } },
     aufnahme('lager_aufnahme', lagerSize, 'w', 3.2, 2.6), vu('lager_vu', lagerSize, 'w', 5.2), speaker('lager_lautsprecher', lagerSize, 'e', 3.7, 2.5),
     lightSwitch('lager_schalter', lagerSize, 'n', 7.1),
+    raumschild('lager_schild_keller', lagerSize, 'e', 1.6, tr('Heizung')),
   ],
 };
 
@@ -501,6 +492,7 @@ const schneideraum: RoomDef = {
     { id: 'schnitt_liste', type: 'schild', ...wall(schnittSize, 'n', 3.9, 1.55), params: { text: tr('0417:\nLachen (0) · Schrei (0)\nName (0) · Atem (fehlt)'), w: 0.8, aspect: 1.8 } },
     aufnahme('schnitt_aufnahme', schnittSize, 'n', 0.8), vu('schnitt_vu', schnittSize, 's', 3.6), speaker('schnitt_lautsprecher', schnittSize, 's', 4.5),
     lightSwitch('schnitt_schalter', schnittSize, 'e', 3.75),
+    raumschild('schnitt_schild_maske', schnittSize, 'w', 3.55, tr('Maske')),
   ],
 };
 
@@ -631,8 +623,8 @@ const connections: ConnectionDef[] = [
 
 export const studioMorgenrot: WorldDef = {
   id: 'studio-morgenrot',
-  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer].map(withClues),
-  connections,
+  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume].map(withClues).map(mitEinrichtung),
+  connections: [...connections, ...neueVerbindungen],
   spawn: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
   // Namen wie in docs/story.md, Abschnitt 18
   spawns: {
@@ -656,6 +648,7 @@ export const studioMorgenrot: WorldDef = {
     juna: { room: 'junas_zimmer', x: 2.2, z: 2.6, yaw: 0 },
     // Fassung 2: Blindgang beginnt am Nordende des Sonnengangs
     hall_north: { room: 'sonnengang', x: 1.5, z: 1.6, yaw: 180 },
+    ...neueSpawns,
   },
 };
 

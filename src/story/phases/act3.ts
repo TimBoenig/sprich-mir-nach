@@ -4,7 +4,6 @@ import { scene } from '../script';
 import { horror } from '../horror';
 import { eraseTape, safeRoom } from './act2';
 import { playTape } from './act1';
-import { hallFigures } from '../extras/scenes';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 
@@ -34,7 +33,7 @@ export const act3: PhaseDef[] = [
   }),
 
   // A3.2 cutting room: interrogation while listening, your scream and laugh played back, tape 3
-  scene('act3.cutting', 'act3', { spawn: 'cutting', next: 'act3.fakejuna', decay: 0.75 }, async (s) => {
+  scene('act3.cutting', 'act3', { spawn: 'cutting', next: 'act3.mask', decay: 0.75 }, async (s) => {
     const { ctx } = s;
     const clips = ctx.services.get('clips');
     s.sign('A3_SCH_01'); s.sign('A3_SCH_02'); s.sign('A3_SCH_03', { n: clips.screams() });
@@ -52,7 +51,6 @@ export const act3: PhaseDef[] = [
     } finally { ctx.player.movementLocked = false; }
     await s.say('A3_SCH_13');
     s.offer('cutting.tape3', tr('Diktatband 3 anhören'), () => void playTape(s, 3));
-    await s.reach('zone.backhouse', { fallbackWait: 3, goal: tr('Geh zurück ins Hinterhaus') });
     s.next();
   }),
 
@@ -91,14 +89,13 @@ export const act3: PhaseDef[] = [
     s.next();
   }),
 
-  scene('act3.booth2', 'act3', { spawn: 'booth2', next: 'act3.blindwalk', checkpoint: true, decay: 0.74 }, async (s) => {
+  scene('act3.booth2', 'act3', { spawn: 'booth2', next: 'act3.show', checkpoint: true, decay: 0.74 }, async (s) => {
     safeRoom(s);
-    hallFigures(s, true);
     s.sign('A3_FAL_11');
     await s.say('A3_FAL_09');
     await s.say('A3_FAL_10');
     await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
-    await s.reach('zone.hall', { fallbackWait: 4, goal: T('ZIEL_BLG_0'), hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
+    await s.reach('zone.backhouse', { fallbackWait: 4, goal: tr('Geh zurück ins Hinterhaus'), hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
     s.next();
   }),
 
@@ -124,7 +121,7 @@ export const act3: PhaseDef[] = [
     s.ui('A3_SIE_03');
     const lines = ['A3_SIE_04', 'A3_SIE_05', 'A3_SIE_06', 'A3_SIE_07'];
     let i = 0;
-    const loop = (async () => { try { while (i < lines.length) { await s.wait(4); await s.say(lines[i++]); } } catch { /* */ } })();
+    const loop = (async () => { try { while (i < lines.length) { await s.wait(4); if (i < lines.length) await s.say(lines[i++]); } } catch { /* */ } })();
     let tilesWarned = false;
     const tiles = s.every(() => { if (!tilesWarned && s.near('zone.hall.tiles')) { tilesWarned = true; void s.say('A3_SIE_09').catch(() => {}); } });
     try {

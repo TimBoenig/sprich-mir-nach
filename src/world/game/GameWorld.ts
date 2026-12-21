@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { GameContext } from '@core/context';
 import type { SpawnPoint, WorldApi } from '@core/types';
-import { World, type MutationWhen } from '../World';
+import { World, type MutationWhen, type PropOverride } from '../World';
 import type { WorldStyle } from '../core/styleBridge';
 import type { Interactable, UseContext } from '../interact/types';
 import type { PropDef } from '../core/defs';
@@ -13,6 +13,7 @@ import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES,
 import { attachVoiceSources } from './voiceSource';
 import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
+import { createSetpieces } from './setpieces';
 import { MirrorFace } from './mirrorFace';
 import { tr } from '../../i18n/lang';
 
@@ -55,7 +56,8 @@ const rad = THREE.MathUtils.degToRad;
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
 /** Räume ohne Tageslicht. */
-const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', 'abgleich_spiegel', 'hinterhaus', 'rohlingslager', 'schneideraum', 'schleuse', 'treppenhaus', 'archiv', 'junas_zimmer', 'sonnengang', 'lichtstudio']);
+const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', 'abgleich_spiegel', 'hinterhaus', 'rohlingslager', 'schneideraum', 'schleuse', 'treppenhaus', 'archiv', 'junas_zimmer', 'sonnengang', 'lichtstudio',
+  'foyer', 'geraeuschkammer', 'sendesaal', 'maske', 'kellertreppe', 'heizungskeller', 'schlafsaal', 'hoftreppe']);
 
 export interface GameWorld {
   world: World;
@@ -217,6 +219,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   // Draußen: Straße, Nachbarhäuser, Bäume, Himmel (surroundings.ts). Nachts und im Morgenrot verändert sich die Umgebung.
   let night = false, dawn = false;
   const outside = createSurroundings(scene, { make: mats?.make ? (spec) => mats.make!(spec) : undefined });
+  // Stille Vorfälle in Maske, Sendesaal, Geräuschkammer, Heizungskeller und Schlafsaal
+  const setpieces = createSetpieces(world, camera);
   const outsideMode = (): void => outside.setMode(dawn ? 'dawn' : night ? 'night' : 'day');
   let guideRefresh: (() => void) | null = null;
   const onRoom = (room: string): void => {
@@ -260,14 +264,21 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     core.standEye = s.eye;
     core.crouchEye = s.eye;
   };
-  const standUp = (): void => {
+  /** step: einen Schritt vor den Stuhl treten. false, wenn der Spieler schon woanders hingesetzt wurde (Speicherpunkt). */
+  const standUp = (step = true): void => {
     if (!seated) return;
     const s = seated;
     seated = null;
     core.standEye = s.stand;
     core.crouchEye = s.crouch;
+    if (!step) return;
     const p = core.position;
-    const x = p.x - Math.sin(s.yaw) * 0.65, z = p.z - Math.cos(s.yaw) * 0.65;
+    // Nach vorn aufstehen. Steht dort etwas (Schneidetisch), zur Seite oder nach hinten, sonst klemmt der Spieler fest.
+    const r = core.radius + 0.02, y = world.floorHeight(p.x, p.z);
+    const spot = (deg: number) => ({ x: p.x - Math.sin(s.yaw + rad(deg)) * 0.65, z: p.z - Math.cos(s.yaw + rad(deg)) * 0.65 });
+    const free = (q: { x: number; z: number }): boolean => !world.colliders().some((b) => b.enabled !== false && b.minY < y + core.height && b.maxY > y + 0.3
+      && Math.hypot(q.x - clamp(q.x, b.minX, b.maxX), q.z - clamp(q.z, b.minZ, b.maxZ)) < r);
+    const { x, z } = [0, 90, -90, 180, 45, -45, 135, -135].map(spot).find(free) ?? spot(0);
     core.teleport(new THREE.Vector3(x, world.floorHeight(x, z), z), core.yaw, core.pitch);
   };
 
@@ -412,12 +423,20 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
   // ---------------------------------------------------------------- Signale der Story
   let lastLure: string | null = null;
+  /** Requisite unter ihrem Weltnamen (names.ts) oder ihrer eigenen ID. */
+  const propId = (name: string): string | null => {
+    const ref = OBJECTS[name] ?? name;
+    const id = ref.startsWith('prop:') ? ref.slice(5) : ref;
+    return world.prop(id) || world.hasProp(id) ? id : null;
+  };
   const cue = (id: string, data: unknown): void => {
     const [head, arg = ''] = id.split(/:(.*)/s);
     const d = (data ?? {}) as { delay?: number; volume?: number };
     switch (head) {
       case 'door.open': if (arg.startsWith('lure.')) lastLure = arg; openDoors(arg); break;
       case 'hatch.open': openDoors(arg); break;
+      case 'door.lock': for (const n of DOORS[arg] ?? [arg]) { world.door(n)?.close({ force: true }); world.door(n)?.lock(); } break;
+      case 'door.unlock': for (const n of DOORS[arg] ?? [arg]) world.door(n)?.unlock(); break;
       case 'lamp.on': recordLamps(arg, true); break;
       case 'lamp.off': recordLamps(arg, false); break;
       case 'lamp.click': world.setRoomLights('sonnengang', false); later(0.18, () => world.setRoomLights('sonnengang', true)); break;
@@ -468,6 +487,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
       case 'dawn.outside': case 'ending.b': night = false; dawn = true; setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'player.sitDown': seat(arg); break;
+      case 'player.standUp': standUp(); break;
       // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
       case 'actor.place': {
         // Rohling aufstellen. data: { room, x, z, rot?, params? } in Raumkoordinaten oder { room, wx, wz } in Weltkoordinaten; face: zum Spieler drehen
@@ -484,9 +504,18 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'actor.arms': { const a = (data ?? {}) as { l?: number; r?: number }; call(arg, 'setArms', a.l ?? 0, a.r ?? a.l ?? 0); break; }
       case 'room.lights': world.setRoomLights(arg, (data as { on?: boolean } | undefined)?.on !== false); break;
       case 'torch': setTorch(arg !== 'off'); break;
-      case 'prop.show': if (world.prop(arg)) world.changeProp(arg, { hidden: (data as { on?: boolean } | undefined)?.on === false }, 'now'); break;
-      case 'prop.on': call(arg, 'setOn', (data as { on?: boolean } | undefined)?.on !== false); break;
-      case 'prop.text': call(arg, 'setText', String((data as { text?: string } | undefined)?.text ?? '')); break;
+      case 'prop.show': if (propId(arg)) world.changeProp(propId(arg)!, { hidden: (data as { on?: boolean } | undefined)?.on === false }, 'now'); break;
+      // Requisite führt ihre eigene Bewegung vor (Klopfen, Rütteln, Drehen)
+      case 'prop.play': call(propId(arg) ?? arg, 'play'); break;
+      case 'situation.on': setpieces.situation(true); break;
+      case 'situation.off': setpieces.situation(false); break;
+      case 'prop.on': call(propId(arg) ?? arg, 'setOn', (data as { on?: boolean } | undefined)?.on !== false); break;
+      // Fassung 3: Requisite umbauen (Ort, Drehung, Parameter, verstecken) und wieder in den Ausgangszustand setzen
+      case 'prop.change': if (propId(arg)) world.changeProp(propId(arg)!, (data ?? {}) as PropOverride, 'now'); break;
+      case 'prop.reset': if (propId(arg)) world.resetProp(propId(arg)!); break;
+      // Bewegung einer Requisite auslösen: data { fn, args }, fn = Name aus ihrer api (docs/world.md)
+      case 'prop.call': { const a = (data ?? {}) as { fn?: string; args?: unknown[] }; if (a.fn) call(propId(arg) ?? arg, a.fn, ...(a.args ?? [])); break; }
+      case 'prop.text': call(propId(arg) ?? arg, 'setText', String((data as { text?: string } | undefined)?.text ?? '')); break;
       case 'prop.image': {
         // Bild (z. B. das Lächelfoto) auf einen Monitor legen. data: { canvas } oder nichts zum Entfernen
         const cv = (data as { canvas?: HTMLCanvasElement } | undefined)?.canvas;
@@ -547,7 +576,10 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     let from = phaseIndex + 1;
     if (idx <= phaseIndex) {
       // Zurück (neues Spiel, Speicherpunkt): Welt auf Anfang und alles bis hierher neu anwenden
+      // setState stellt auch den Spieler an den Weltanfang (Vorplatz). Er steht aber schon am Speicherpunkt.
+      const at = core.position.clone(), yaw = core.yaw, pitch = core.pitch;
       world.setState(initial);
+      core.teleport(at, yaw, pitch);
       for (const a of actors) hideActor(a);
       for (const [bid, h] of blankHome) world.changeProp(bid, { ...h }, 'now');
       stopFaceMonitors();
@@ -558,8 +590,9 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     for (let i = from; i <= idx; i++) {
       const s = PHASES[i];
       for (const [room, v] of Object.entries(s.variants ?? {})) world.setRoomVariant(room, v, i === idx ? 'unseen' : 'now');
+      for (const [c, on] of Object.entries(s.connections ?? {})) world.setConnectionEnabled(c, on, i === idx ? 'unseen' : 'now');
       for (const r of s.lightsOff ?? []) { if (r === '*') world.setAllLights(false); else world.setRoomLights(r, false); }
-      for (const r of s.lightsOn ?? []) world.setRoomLights(r, true);
+      for (const r of s.lightsOn ?? []) { if (r === '*') world.setAllLights(true); else world.setRoomLights(r, true); }
       for (const d of s.lock ?? []) { world.door(d)?.close({ force: true }); world.door(d)?.lock(); }
       for (const d of s.unlock ?? []) world.door(d)?.unlock();
       for (const d of s.open ?? []) world.door(d)?.open('script');
@@ -570,7 +603,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     for (let i = 0; i <= idx; i++) Object.assign(zoneOverride, PHASES[i].zones ?? {});
     for (const [name, obj] of markerCache) { const z = zoneDef(name); if (z) placeZone(obj, z); }
     const wasNight = night;
-    night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1');
+    night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1') && !PHASES[idx].day;
     dawn = false;
     if (night !== wasNight) setTorch(night); // wenn das Hauslicht ausgeht, ist das Taschenlicht an
     if (world.currentRoom) onRoom(world.currentRoom);
@@ -637,7 +670,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     ctx.bus.on('phase:change', (e) => applyPhase(e.to)),
     ctx.bus.on('story:goal', (e) => onGoal(e)),
     ctx.bus.on('completeness:change', () => { if (monitorsOn) showCompleteness(); }),
-    ctx.bus.on('player:respawn', () => standUp()),
+    ctx.bus.on('player:respawn', () => standUp(false)),
     ctx.bus.on('interact:use', (e) => {
       const name = e.id.slice(e.id.indexOf(':') + 1);
       if (e.id.startsWith('world:')) return;
@@ -662,6 +695,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
     world.setEyesClosed(ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     world.update(dt);
+    setpieces.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     outside.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, camera, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
 
     // Gedrückt halten (Wasserkocher, Gießen)
@@ -679,7 +713,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
     // Taschenlampe nur im Horror-Modus (ab Akt 2, Hauslicht aus). Im fröhlichen Anfang bleibt sie aus.
     if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night) setTorch(true); }
-    if (world.held() && ctx.input.wasKeyPressed('KeyQ')) world.dropItem();
+    if (world.held() && ctx.input.wasPressed('drop')) world.dropItem();
 
     updateMirror(dt);
 

@@ -1,6 +1,7 @@
 import type { Completeness } from './completeness';
 import type { Director } from './director';
 import type { EventBus } from './events';
+import type { GamepadDriver } from './gamepad';
 import type { Input } from './input';
 import type { InteractionSystem } from './interaction';
 import type { PlayerController } from './player';
@@ -32,6 +33,7 @@ export interface GameContext {
   director: Director;
   timers: Scheduler;
   input: Input;
+  gamepad: GamepadDriver;
   player: PlayerController;
   sensors: SensorHub;
   interaction: InteractionSystem;

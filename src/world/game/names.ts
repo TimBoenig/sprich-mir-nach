@@ -10,6 +10,9 @@ export const OBJECTS: Record<string, string> = {
   'waiting.aquarium': 'prop:aquarium',
   'booth1.headphones': 'prop:kabine1_kopfhoerer',
   'booth1.tape2': 'prop:diktat_2',
+  'erase.1': 'prop:studio_band_1',
+  'erase.2': 'prop:studio_band_2',
+  'erase.3': 'prop:studio_band_3',
   'light.stool': 'prop:studio_hocker',
   'light.stool2': 'prop:studio_hocker',
   'kitchen.cup': 'prop:tee_tasse',
@@ -56,6 +59,37 @@ export const OBJECTS: Record<string, string> = {
   'shelves.target': 'point:archiv,7.0,1.3,0.7',
   'shelves.decoy1': 'point:archiv,2.5,1.3,1.4',
   'shelves.decoy2': 'point:archiv,12.6,1.3,3.0',
+  // Westflügel und Untergeschoss (src/world/levels/neueRaeume.ts)
+  'foley.script': 'prop:geraeusch_skript',
+  'foley.door': 'prop:geraeusch_tuer',
+  'foley.gravel': 'prop:geraeusch_kies',
+  'foley.stairs': 'prop:geraeusch_treppe',
+  'foley.keys': 'prop:geraeusch_schluessel',
+  'foley.thunder': 'prop:geraeusch_donner',
+  'foley.mic': 'prop:geraeusch_mikro',
+  'mask.0388': 'prop:maske_0388',
+  'mask.0402': 'prop:maske_0402',
+  'mask.0411': 'prop:maske_0411',
+  'mask.0415': 'prop:maske_0415',
+  'mask.0416': 'prop:maske_0416',
+  'mask.0417': 'prop:maske_0417',
+  'mask.book': 'prop:maske_buch',
+  'show.mic': 'prop:saal_mikro',
+  'show.board': 'prop:saal_tafel',
+  'show.program': 'prop:saal_programm',
+  'boiler.valve1': 'prop:heizung_ventil1',
+  'boiler.valve2': 'prop:heizung_ventil2',
+  'boiler.valve3': 'prop:heizung_ventil3',
+  'boiler.gauge': 'prop:heizung_druck',
+  'boiler.furnace': 'prop:heizung_ofen',
+  'boiler.tape6': 'prop:diktat_6',
+  'boiler.reel1': 'prop:heizung_spule1',
+  'boiler.reel2': 'prop:heizung_spule2',
+  'boiler.reel3': 'prop:heizung_spule3',
+  'dorm.bed0416': 'prop:schlaf_bett_0416',
+  'dorm.bed0417': 'prop:schlaf_bett_0417',
+  'dorm.file': 'prop:schlaf_akte',
+  'dorm.chair': 'prop:schlaf_stuhl',
 };
 
 /** Requisiten, deren eigene Bedienung im Spiel schweigt, weil die Story sie führt. */
@@ -82,6 +116,8 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.hall': { room: 'sonnengang' },
   'zone.hall.tiles': { room: 'sonnengang', rect: [0, 2, 1.5, 13] },
   'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 3] },
+  // Fassung 3: hinter dem Startpunkt der Morgen-Schleife (umkehren)
+  'zone.hall.back': { room: 'sonnengang', rect: [0, 16.7, 3, 1.3] },
   'zone.control': { room: 'regie' },
   'zone.cutting': { room: 'schneideraum' },
   'zone.gate': { room: 'schleuse', rect: [0.8, 0.3, 2.6, 1.8] },
@@ -93,6 +129,17 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.hall.blindend': { room: 'sonnengang', rect: [0, 10, 3, 2.6] },
   'zone.blanks.fuse': { room: 'rohlingslager', rect: [3.2, 5.7, 2.6, 1.7] },
   'zone.archive.shelves': { room: 'archiv', rect: [0, 1.7, 14, 5.2] },
+  // Westflügel und Untergeschoss
+  'zone.foyer': { room: 'foyer' },
+  'zone.geraeuschkammer': { room: 'geraeuschkammer' },
+  'zone.maske': { room: 'maske' },
+  'zone.sendesaal': { room: 'sendesaal' },
+  'zone.sendesaal.stage': { room: 'sendesaal', rect: [0, 0.6, 3.6, 7.8] },
+  'zone.kellertreppe': { room: 'kellertreppe' },
+  'zone.heizungskeller': { room: 'heizungskeller' },
+  'zone.schlafsaal': { room: 'schlafsaal' },
+  'zone.hoftreppe': { room: 'hoftreppe' },
+  'zone.innenhof': { room: 'innenhof' },
 };
 
 /** Türnamen aus 'story:cue' (door.open:<name>) und 'horror:event' (door). */
@@ -117,9 +164,15 @@ export const RECORD_LAMPS: Record<string, string[]> = {
   booth1: ['kabine1_aufnahme'],
   reception: ['empfang_aufnahme'],
   hall: ['gang_aufnahme_1', 'gang_aufnahme_2', 'gang_aufnahme_3', 'gang_aufnahme_4'],
+  geraeuschkammer: ['geraeusch_aufnahme'],
+  maske: ['maske_aufnahme'],
+  sendesaal: ['saal_aufnahme'],
+  heizungskeller: ['heizung_aufnahme'],
+  schlafsaal: ['schlaf_aufnahme'],
   all: [
     'empfang_aufnahme', 'gang_aufnahme_1', 'gang_aufnahme_2', 'gang_aufnahme_3', 'gang_aufnahme_4', 'regie_aufnahme', 'kabine1_aufnahme',
     'studio_aufnahme', 'abgleich_aufnahme', 'hinterhaus_aufnahme', 'lager_aufnahme', 'schnitt_aufnahme', 'schleuse_aufnahme', 'archiv_aufnahme',
+    'foyer_aufnahme', 'geraeusch_aufnahme', 'saal_aufnahme', 'maske_aufnahme', 'heizung_aufnahme', 'schlaf_aufnahme',
   ],
 };
 
@@ -129,6 +182,8 @@ export const SEATS: Record<string, { prop: string; yaw: number; eye: number; bac
   'mirror.chair': { prop: 'abgleich_stuhl', yaw: 0, eye: 1.2 },
   'cutting.chair': { prop: 'schnitt_stuhl', yaw: 90, eye: 1.18 },
   'archive.seat': { prop: 'archiv_sessel_frei', yaw: 15, eye: 1.05 },
+  // Blick nach Osten auf Bett 0417
+  'dorm.chair': { prop: 'schlaf_stuhl', yaw: -90, eye: 1.18 },
 };
 
 /**
@@ -146,7 +201,11 @@ export interface PhaseStep {
   /** Raumlicht aus bzw. an. '*' meint alle Räume. */
   lightsOff?: string[];
   lightsOn?: string[];
+  /** Durchgänge zumauern (false) oder erscheinen lassen (true), z. B. die Tür zum Innenhof. */
+  connections?: Record<string, boolean>;
   monitors?: boolean;
+  /** Draußen und drinnen Tag, obwohl der Abschnitt nach Einbruch der Nacht liegt. */
+  day?: boolean;
   eye?: boolean;
 }
 
@@ -170,15 +229,22 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act2.booth1', unlock: ['tuer_kabine_regie'] },
   { phase: 'act2.control' },
   { phase: 'act2.kitchen', unlock: ['tuer_regie'] },
+  { phase: 'act2.foley', unlock: ['tuer_foyer', 'tuer_geraeusch'] },
   { phase: 'act2.phone', unlock: ['tuer_regie'], variants: { empfang: 'nachhall' } },
+  { phase: 'act3.calls' },
   { phase: 'act3.tv' },
   { phase: 'act3.lures', unlock: ['tuer_schnitt'] },
   { phase: 'act3.cutting' },
+  { phase: 'act3.mask', unlock: ['tuer_maske'] },
   { phase: 'act3.fakejuna' },
   { phase: 'act3.booth2', unlock: ['tuer_kabine_2'] },
-  { phase: 'act3.blindwalk' },
+  // Der Weg nach vorn ist zu: durch die Maske auf die Bühne, dann durchs Foyer hinaus.
+  { phase: 'act3.show', unlock: ['tuer_lager', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
+  { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
   { phase: 'act3.light' },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
+  { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },
+  { phase: 'act3.dorm', unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'], connections: { tuer_hof_tee: true } },
   { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
   { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'] },
   { phase: 'act3.meet', unlock: ['schleuse_aus'] },
@@ -194,6 +260,16 @@ export const PHASES: PhaseStep[] = [
       'zone.hall.end': { room: 'sonnengang', rect: [0, 15, 3, 3] },
     },
   },
+  // Im Lichtstudio stehen die drei Löschgeräte; hinaus geht es erst danach.
+  { phase: 'act4.erase', lock: ['tuer_lichtstudio', 'tuer_lager_studio'] },
+  { phase: 'act4.corridor', unlock: ['tuer_lichtstudio'] },
+  {
+    // Falscher Morgen: alles hell wie in Akt 1, jede Tür des Gangs zu.
+    phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: null, sonnengang: null, wartezimmer: null },
+    lock: ['tuer_empfang', 'tuer_regie', 'tuer_tee', 'tuer_kabine_1', 'tuer_lichtstudio', 'tuer_schnitt', 'tuer_lager', 'schleuse_ein', 'tuer_abgleich'],
+    zones: { 'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 2.4] } },
+  },
+  { phase: 'act4.margit', lightsOff: ['*'], unlock: ['tuer_empfang'], open: ['tuer_empfang'], lock: ['glastuer'], variants: { empfang: 'finale', sonnengang: 'nachhall' } },
   { phase: 'act4.door', unlock: ['tuer_empfang'], open: ['tuer_empfang'], variants: { empfang: 'finale' } },
 ];
 
@@ -213,4 +289,10 @@ export const GUIDE: Record<string, { sign: string; door: string | null }[]> = {
   schleuse: [{ sign: 'gang_schild_archiv', door: 'schleuse_ein' }],
   abgleich: [{ sign: 'gang_schild_abgleich', door: 'tuer_abgleich' }],
   stimmkabine_2: [{ sign: 'hinterhaus_schild_kabine2', door: 'tuer_kabine_2' }],
+  foyer: [{ sign: 'empfang_schild_foyer', door: 'tuer_foyer' }],
+  geraeuschkammer: [{ sign: 'foyer_schild_geraeusch', door: 'tuer_geraeusch' }],
+  sendesaal: [{ sign: 'foyer_schild_saal', door: 'tuer_saal' }, { sign: 'maske_schild_buehne', door: 'tuer_buehne' }],
+  maske: [{ sign: 'schnitt_schild_maske', door: 'tuer_maske' }],
+  heizungskeller: [{ sign: 'lager_schild_keller', door: 'tuer_keller' }],
+  schlafsaal: [{ sign: 'heizung_schild_schlaf', door: 'tuer_schlafsaal' }],
 };
