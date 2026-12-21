@@ -15,9 +15,12 @@ const r3 = (n: number) => Math.round(n * 1000) / 1000;
 /** Quader mit abgerundeten Kanten (Standard 2,5 cm). Ursprung in der Mitte. */
 export function rbox(w: number, h: number, d: number, mat: THREE.Material, bevel = 0.025): THREE.Mesh {
   // Eckig und nüchtern (docs/art.md, Regel 1): Kanten nur noch auf ausdrücklichen Wunsch gerundet (bevel < 0).
-  const b = bevel < 0 ? Math.max(0, Math.min(-bevel, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3)) : 0;
+  // Größere Körper bekommen eine schmale Fase: Sie fängt das Licht wie eine echte Möbelkante.
+  const min = Math.min(w, h, d);
+  const fase = bevel > 0 && min >= 0.09 ? Math.min(0.014, min * 0.12) : 0;
+  const b = bevel < 0 ? Math.max(0, Math.min(-bevel, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3)) : fase;
   const key = `rb|${r3(w)}|${r3(h)}|${r3(d)}|${r3(b)}`;
-  const geo = cached(key, () => (b < 0.004 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, b)));
+  const geo = cached(key, () => (b < 0.004 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, bevel < 0 ? 2 : 1, b)));
   return new THREE.Mesh(geo, mat);
 }
 
@@ -121,6 +124,29 @@ export function label(text: string, opts: LabelOptions = {}): THREE.Mesh {
   mesh.userData.setColors = (bg: string, fg: string) => { state.bg = bg; state.fg = fg; draw(mesh.userData.text ?? ''); };
   mesh.userData.dispose = () => { tex?.dispose(); mat.dispose(); (mesh.material as THREE.Material).dispose(); mesh.userData.disposeExtra?.(); };
   draw(text);
+  return mesh;
+}
+
+/** Gemaltes Bild (Plakat, Anschlag, Bildfläche) im Licht des Raums. Ohne DOM (Tests) eine leere Tafel. */
+export function picture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, px = 384): THREE.Mesh {
+  const geo = cached(`pc|${r3(w)}|${r3(h)}`, () => new THREE.PlaneGeometry(w, h));
+  let mat: THREE.Material = new THREE.MeshBasicMaterial({ color: 0xcfc4a4 });
+  let tex: THREE.CanvasTexture | null = null;
+  if (typeof document !== 'undefined') {
+    const c = document.createElement('canvas');
+    c.width = w >= h ? px : Math.round((px * w) / h); c.height = w >= h ? Math.round((px * h) / w) : px;
+    const g = c.getContext('2d');
+    if (g) {
+      draw(g, c.width, c.height);
+      tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      mat.dispose();
+      mat = labelMaterial ? labelMaterial(tex) : new THREE.MeshBasicMaterial({ map: tex });
+    }
+  }
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'label';
+  mesh.userData.dispose = () => { tex?.dispose(); (mesh.material as THREE.Material).dispose(); };
   return mesh;
 }
 

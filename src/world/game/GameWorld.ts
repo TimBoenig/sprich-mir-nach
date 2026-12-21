@@ -55,7 +55,8 @@ const rad = THREE.MathUtils.degToRad;
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
 /** Räume ohne Tageslicht. */
-const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', 'abgleich_spiegel', 'hinterhaus', 'rohlingslager', 'schneideraum', 'schleuse', 'treppenhaus', 'archiv', 'junas_zimmer', 'sonnengang', 'lichtstudio']);
+const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', 'abgleich_spiegel', 'hinterhaus', 'rohlingslager', 'schneideraum', 'schleuse', 'treppenhaus', 'archiv', 'junas_zimmer', 'sonnengang', 'lichtstudio',
+  'foyer', 'geraeuschkammer', 'sendesaal', 'maske', 'kellertreppe', 'heizungskeller', 'schlafsaal', 'hoftreppe']);
 
 export interface GameWorld {
   world: World;
@@ -558,6 +559,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     for (let i = from; i <= idx; i++) {
       const s = PHASES[i];
       for (const [room, v] of Object.entries(s.variants ?? {})) world.setRoomVariant(room, v, i === idx ? 'unseen' : 'now');
+      for (const [c, on] of Object.entries(s.connections ?? {})) world.setConnectionEnabled(c, on, i === idx ? 'unseen' : 'now');
       for (const r of s.lightsOff ?? []) { if (r === '*') world.setAllLights(false); else world.setRoomLights(r, false); }
       for (const r of s.lightsOn ?? []) world.setRoomLights(r, true);
       for (const d of s.lock ?? []) { world.door(d)?.close({ force: true }); world.door(d)?.lock(); }
