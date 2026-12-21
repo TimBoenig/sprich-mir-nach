@@ -86,6 +86,10 @@ export function loadSettings(storage: Pick<Storage, 'getItem'> | undefined = saf
   }
 }
 
+export function hasStoredSettings(storage: Pick<Storage, 'getItem'> | undefined = safeStorage()): boolean {
+  try { return !!storage?.getItem(KEY); } catch { return false; }
+}
+
 export function saveSettings(s: Settings, storage: Pick<Storage, 'setItem'> | undefined = safeStorage()): void {
   try { storage?.setItem(KEY, JSON.stringify(s)); } catch { /* Speicher gesperrt: ignorieren */ }
 }

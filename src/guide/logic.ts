@@ -30,12 +30,12 @@ export function showWay(goal: StoryGoal, t: GuideTiming): boolean {
 }
 
 /** Tipp-Text, sobald der Spieler zu lange am selben Ziel hängt. */
-export function hintFor(goal: StoryGoal, t: GuideTiming): string | undefined {
+export function hintFor(goal: StoryGoal, t: GuideTiming, useKey = 'E'): string | undefined {
   const limit = goal.hiddenWay ? HIDDEN_WAY_S : STUCK_HINT_S;
   if (t.stuck < limit && !(t.asked && goal.hint)) return undefined;
   if (goal.hint) return goal.hint;
-  if (goal.kind === 'go') return tr('Folge der Markierung im Bild. Türen öffnest du mit E.');
-  if (goal.kind === 'use') return tr('Geh nah heran und schau es direkt an, bis der Hinweis erscheint. Dann E drücken.');
+  if (goal.kind === 'go') return tr('Folge der Markierung im Bild. Türen öffnest du mit {key}.', { key: useKey });
+  if (goal.kind === 'use') return tr('Geh nah heran und schau es direkt an, bis der Hinweis erscheint. Dann {key} drücken.', { key: useKey });
   return undefined;
 }
 

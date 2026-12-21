@@ -2,7 +2,8 @@ import '@fontsource/vt323/400.css';
 import '@fontsource/alfa-slab-one/400.css';
 import '@fontsource/special-elite/400.css';
 import './styles.css';
-import type { Consent, DamageKind, FailReport, HudState, Settings, Ui, UiCallbacks } from './types';
+import type { Consent, DamageKind, FailReport, HudState, Settings, SlotView, Ui, UiCallbacks, Widgets } from './types';
+import { btn, el } from './dom';
 import { setLang, t, formatTime } from './i18n';
 import { applyStreamRules, loadSettings, saveSettings } from './settings';
 import { cardToBlob, drawFailCard } from './failcard';
@@ -12,19 +13,7 @@ export * from './types';
 export { t, setLang, formatTime } from './i18n';
 export { loadSettings, saveSettings, sanitize, defaultSettings } from './settings';
 
-type Child = Node | string;
-export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...kids: Child[]): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  for (const k of kids) e.append(k); // Strings werden als Text eingefügt, nie als HTML.
-  return e;
-}
-export function btn(label: string, cls: string, onClick: () => void): HTMLButtonElement {
-  const b = el('button', `btn ${cls}`.trim(), label);
-  b.type = 'button';
-  b.addEventListener('click', onClick);
-  return b;
-}
+export { el, btn } from './dom';
 
 export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings): Ui {
   let settings = applyStreamRules(initial ?? loadSettings());
@@ -32,9 +21,9 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 
   const root = el('div', 'ui-root');
   host.append(root);
-  const screens = { main: el('div', 'screen'), consent: el('div', 'screen'), settings: el('div', 'screen'), pause: el('div', 'screen'), fail: el('div', 'screen fail') };
+  const screens = { main: el('div', 'screen'), consent: el('div', 'screen'), settings: el('div', 'screen'), slots: el('div', 'screen'), pause: el('div', 'screen'), fail: el('div', 'screen fail') };
   const hud = el('div', 'hud');
-  root.append(screens.main, screens.consent, screens.settings, screens.pause, screens.fail, hud);
+  root.append(screens.main, screens.consent, screens.settings, screens.slots, screens.pause, screens.fail, hud);
 
   let settingsReturn: 'main' | 'pause' = 'main';
   let settingsExternal = false;
@@ -60,14 +49,17 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     (Object.keys(screens) as (keyof typeof screens)[]).forEach((k) => screens[k].classList.toggle('on', k === name));
     if (name) { select(focusables(screens[name])[0], true, true); screens[name].querySelectorAll('.panel').forEach((n) => { n.scrollTop = 0; }); } else (document.activeElement as HTMLElement | null)?.blur?.();
   }
+  const hints = (): string => t(cb.input?.device() === 'pad' ? 'osd.hintsPad' : 'osd.hints');
   /** Rahmen jeder Menüseite: Anzeige eines Videorekorders (Status oben, Tastenhinweise unten) um Liste oder Tafel. */
   function frame(kind: 'list' | 'panel', status: string, body: HTMLElement, corner = ''): HTMLElement {
     const f = el('div', `osd-frame lay-${kind}`);
     if (status) f.append(el('div', 'osd-c osd-tl', status));
     if (corner) f.append(el('div', 'osd-c osd-tr', corner));
-    f.append(body, el('div', 'osd-c osd-bl', t('osd.hints')));
+    f.append(body, el('div', 'osd-c osd-bl', hints()));
     return f;
   }
+  /** „Zurück“: am Gamepad auch mit B. */
+  function back(run: () => void): HTMLButtonElement { const b = btn(t('menu.back'), 'ghost', run); b.dataset.back = '1'; return b; }
   // ---------- Auswahl mit Tastatur und Maus: genau ein markierter Eintrag ----------
   const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled)';
   function focusables(scope: ParentNode): HTMLElement[] { return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)]; }
@@ -79,7 +71,14 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (focus && document.activeElement !== target) target.focus({ preventScroll: still });
   }
   root.addEventListener('focusin', (e) => { const n = e.target as HTMLElement; if (n.matches?.(FOCUSABLE)) select(n, false); });
-  root.addEventListener('mouseover', (e) => { const n = (e.target as HTMLElement).closest?.<HTMLElement>('button:not(:disabled)'); if (n && activeScreen()?.contains(n)) select(n, true, true); });
+  // Nur echte Mausbewegung wählt aus: Wechselt die Seite unter einem ruhenden Zeiger, bleibt die Auswahl von Tastatur und Gamepad stehen.
+  let mouseAt = '';
+  root.addEventListener('mousemove', (e) => {
+    const at = `${e.clientX},${e.clientY}`, moved = mouseAt !== '' && at !== mouseAt;
+    mouseAt = at;
+    const n = moved ? (e.target as HTMLElement).closest?.<HTMLElement>('button:not(:disabled)') : null;
+    if (n && !n.classList.contains('sel') && activeScreen()?.contains(n)) select(n, true, true);
+  });
   function moveSelection(dir: 1 | -1): void {
     const scr = activeScreen();
     if (!scr) return;
@@ -114,8 +113,11 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     p.append(el('div', 'brand', t('brand.presents')), logo, el('p', 'tag', t('tagline')));
     const list = el('div', 'menu-list');
     const start = () => (settings.consent.given || cb.skipConsentGate ? cb.onStart() : (renderConsent(), show('consent')));
+    // Liegt schon ein Spielstand im Rekorder, erst fragen, welche Kassette bespielt wird.
+    const begin = () => (hasSave && cb.slots ? (renderSlots(), show('slots')) : start());
     if (cb.onContinue && hasSave) list.append(withInfo(btn(t('menu.continue'), '', () => cb.onContinue!()), info.continue));
-    list.append(btn(t('menu.start'), '', start));
+    list.append(btn(t('menu.start'), '', begin));
+    if (cb.slots) { const all = cb.slots.list(); if (all.some((x) => x.used)) list.append(withInfo(btn(t('menu.slots'), '', () => { renderSlots(); show('slots'); }), `${all.filter((x) => x.used).length}/${all.length}`)); }
     if (cb.buildAchievements) list.append(withInfo(btn(t('menu.achievements'), '', () => openAchievements('main')), info.achievements));
     list.append(btn(t('menu.settings'), '', () => { settingsReturn = 'main'; ui.showSettings(); }));
     if (cb.onExit) list.append(btn(t('menu.exit'), '', () => cb.onExit!()));
@@ -125,6 +127,33 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 
   /** Kleine Zusatzangabe rechts im Menüeintrag (per CSS, der Knopftext bleibt unverändert). */
   function withInfo(b: HTMLButtonElement, info?: string): HTMLButtonElement { if (info) b.dataset.info = info; return b; }
+
+  // ---------- Spielstände: drei Kassetten ----------
+  function slotLine(x: SlotView): string { return x.used ? `${x.where} · ${x.percent} % · SP ${x.time} · ${x.date}` : t('slot.empty'); }
+  /** Knopf, der erst beim zweiten Druck wirkt (Überspielen, Löschen). */
+  function sure(label: string, ask: string, cls: string, run: () => void): HTMLButtonElement {
+    let armed = false;
+    const b = btn(label, cls, () => { if (armed) run(); else { armed = true; b.textContent = ask; b.classList.add('danger'); } });
+    b.addEventListener('blur', () => { armed = false; b.textContent = label; if (!cls.includes('danger')) b.classList.remove('danger'); });
+    return b;
+  }
+  function renderSlots(): void {
+    const p = el('div', 'panel wide slots');
+    p.append(el('h2', '', t('menu.slots')));
+    for (const x of cb.slots!.list()) {
+      const row = el('div', `slot${x.active ? ' active' : ''}`, el('div', 'slot-name', t('slot.name', { n: x.slot })), el('div', 'slot-info', slotLine(x)));
+      const keys = el('div', 'btnrow');
+      if (x.used) {
+        keys.append(btn(t('slot.continue'), '', () => cb.slots!.play(x.slot, 'continue')));
+        keys.append(sure(t('slot.new'), t('slot.new.sure'), 'ghost', () => cb.slots!.play(x.slot, 'new')));
+        keys.append(sure(t('slot.delete'), t('slot.delete.sure'), 'ghost', () => { cb.slots!.remove(x.slot); if (x.active) hasSave = false; renderSlots(); show('slots'); }));
+      } else keys.append(btn(t('slot.start'), '', () => cb.slots!.play(x.slot, 'new')));
+      row.append(keys);
+      p.append(row);
+    }
+    p.append(back(() => ui.showMainMenu()));
+    screens.slots.replaceChildren(frame('panel', '⏏ EJECT', p));
+  }
 
   // ---------- Einwilligung ----------
   function renderConsent(): void {
@@ -147,7 +176,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       cb.onStart();
     }));
     p.append(el('p', 'hint', t('consent.simHint')));
-    p.append(btn(t('menu.back'), 'ghost', () => ui.showMainMenu()));
+    p.append(back(() => ui.showMainMenu()));
     screens.consent.replaceChildren(frame('panel', '● REC ?', p));
   }
 
@@ -184,25 +213,30 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const box = el('div', 'caption on spk spk-juna preview', el('div', 'cap-head', el('span', 'cap-name', 'Juna')), el('div', 'cap-text', t('set.subPreview')));
     return el('div', 'cap-stage', box);
   }
-  type TabId = 'general' | 'sound' | 'subs' | 'sensors' | 'comfort' | 'stream';
-  const TABS: TabId[] = ['general', 'sound', 'subs', 'sensors', 'comfort', 'stream'];
-  let tab: TabId = 'general';
+  const extra = cb.extraTabs ?? [];
+  const TABS: string[] = ['general', ...extra.map((x) => x.id), 'sound', 'subs', 'sensors', 'comfort', 'stream'];
+  let tab = 'general';
+  const widgets: Widgets = { slider, check, select: select$, redraw: (keep, note) => { renderSettings(keep); if (note) flash(note, 'dmg'); } };
   function renderSettings(keep?: string): void {
     const p = el('div', 'panel wide settings');
     p.append(el('h2', '', t('set.title')));
     const tabs = el('div', 'tabs');
     tabs.setAttribute('role', 'tablist');
     for (const id of TABS) {
-      const b = btn(t(`set.tab.${id}`), `tab${id === tab ? ' cur' : ''}`, () => { tab = id; renderSettings(`tab:${id}`); });
+      const ex = extra.find((x) => x.id === id);
+      const b = btn(ex ? ex.label() : t(`set.tab.${id}`), `tab${id === tab ? ' cur' : ''}`, () => { extra.find((x) => x.id === tab)?.leave?.(); tab = id; renderSettings(`tab:${id}`); });
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === tab)); b.dataset.keep = `tab:${id}`;
       tabs.append(b);
     }
     const body = el('div', 'tabbody');
     const again = (label: string) => renderSettings(label);
-    if (tab === 'general') {
+    const own = extra.find((x) => x.id === tab);
+    const graphicsRow = () => select$(t('set.graphics'), settings.graphics, (['auto', 'low', 'medium', 'high'] as const).map((q) => [q, t(`set.graphics.${q}`)]), (v) => commit({ graphics: v as Settings['graphics'] }));
+    if (own) body.append(...(own.id === 'display' ? [graphicsRow()] : []), ...own.build(widgets));
+    else if (tab === 'general') {
       body.append(select$(t('set.language'), settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { commit({ lang: v as Settings['lang'] }); renderAll(); show('settings'); }));
       body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
-      body.append(select$(t('set.graphics'), settings.graphics, (['auto', 'low', 'medium', 'high'] as const).map((q) => [q, t(`set.graphics.${q}`)]), (v) => commit({ graphics: v as Settings['graphics'] })));
+      if (!extra.some((x) => x.id === 'display')) body.append(graphicsRow());
     } else if (tab === 'sound') {
       body.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
       body.append(...slider(t('set.voiceVol'), settings.voiceVolume, 0, 1, 0.05, (v) => commit({ voiceVolume: v })));
@@ -217,7 +251,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       body.append(...slider(t('set.subBg'), settings.subtitleBackdrop, 0.4, 1, 0.05, (v) => commit({ subtitleBackdrop: v })));
       body.append(captionPreview());
     } else if (tab === 'sensors') {
-      body.append(select$(t('set.sensorMode'), settings.sensorMode, [['live', t('set.sensor.live')], ['simulated', t('set.sensor.simulated')]], (v) => commit({ sensorMode: v as Settings['sensorMode'] })));
+      body.append(select$(t('set.sensorMode'), settings.sensorMode, [['live', t('set.sensor.live')], ['simulated', t('set.sensor.simulated')]], (v) => { commit({ sensorMode: v as Settings['sensorMode'] }); again(t('set.sensorMode')); }));
+      if (cb.sensorRows) body.append(...cb.sensorRows(widgets));
       body.append(...slider(t('set.micSens'), settings.micSensitivity, 0, 1, 0.05, (v) => commit({ micSensitivity: v })));
       if (settings.consent.given) {
         body.append(btn(t('set.revoke'), 'danger', () => {
@@ -235,7 +270,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       body.append(...check(t('set.overlay'), settings.showStreamOverlay, (v) => commit({ showStreamOverlay: v })));
     }
     p.append(tabs, body);
-    p.append(btn(t('menu.back'), 'ghost', () => (settingsExternal && cb.onSettingsBack ? cb.onSettingsBack() : settingsReturn === 'pause' ? ui.showPause() : ui.showMainMenu())));
+    p.append(back(() => (settingsExternal && cb.onSettingsBack ? cb.onSettingsBack() : settingsReturn === 'pause' ? ui.showPause() : ui.showMainMenu())));
     screens.settings.replaceChildren(frame('panel', '■ MENU', p));
     if (keep && screens.settings.classList.contains('on')) {
       const again$ = focusables(screens.settings).find((n) => n.dataset.keep === keep || n.getAttribute('aria-label') === keep);
@@ -435,7 +470,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     showCustom(node) { screens.pause.replaceChildren(frame('panel', '', node)); show('pause'); },
     setHasSave(v) { hasSave = v; },
     isMenuOpen() { return menuOpen; },
-    showPrompt(text) { ipt.textContent = text ? `[E] ${text}` : ''; },
+    showPrompt(text) { ipt.textContent = text ? `[${cb.input?.label('interact') ?? 'E'}] ${text}` : ''; },
     subtitle(text, opts = {}) {
       // Namensschild (wer), Rolle, Quelle und Richtung (woher), darunter der Text.
       const who = speakerInfo(opts.speaker);
@@ -503,6 +538,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     hideFail() { failOn = false; show(null); },
     setSettings(p) { commit(p); renderAll(); },
     getSettings() { return settings; },
+    refreshHints() { root.querySelectorAll('.osd-bl').forEach((n) => { n.textContent = hints(); }); },
     destroy() {
       document.removeEventListener('keydown', onKey);
       timers.forEach(clearTimeout);
