@@ -40,6 +40,8 @@ const DEFAULTS: BlindPhaseOptions = { entityId: 'blank', passage: 20, fakes: [],
 const HUM_S = 3.6;        // Morgenlied: 5 Töne à 0,6 s, letzter doppelt
 const FAKE_WINDOW_S = 4;  // so lange nach einer Täuschung zählt Öffnen als "geglaubt"
 
+const PROWL_FROM = 2.5;   // ab dann hört man es gehen (Sekunden nach dem Schließen)
+
 type Stage = 'instruct' | 'passage' | 'hum' | 'now';
 
 export class BlindPhase implements Mechanic {
@@ -62,6 +64,8 @@ export class BlindPhase implements Mechanic {
   private lockdown = false;
   private warned = false;
   private graceUntil = -1;
+  private nextProwl = PROWL_FROM;
+  private hushUntil = -1;
   private lineAt: { at: number; id: string }[] = [];
 
   constructor(opts: Partial<BlindPhaseOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; }
@@ -101,6 +105,7 @@ export class BlindPhase implements Mechanic {
 
     if (this.stage === 'passage') {
       this.showUnseen(s, ctx, since);
+      this.prowl(ctx, since);
       while (this.lineAt[0] && since >= this.lineAt[0].at) ctx.emit({ type: 'line', id: this.lineAt.shift()!.id, text: '', speaker: 'nachhall' });
       for (const f of this.fakes) if (!f.fired && since >= f.at) { f.fired = true; this.playFake(f.style, ctx); if (f.style !== 'long_silence') this.fakeWindowUntil = s.t + FAKE_WINDOW_S + (f.style === 'wrong_hum' ? HUM_S : 0); }
       const st = this.checkEyes(s, ctx);
@@ -166,6 +171,27 @@ export class BlindPhase implements Mechanic {
     ctx.emit({ type: 'entity', id: this.o.entityId + '_unseen', action: s.eyesClosed ? 'spawn' : 'despawn', progress: Math.min(1, since / Math.max(1, this.passageLen)) });
   }
 
+  /**
+   * Was der Spieler mit geschlossenen Augen hört: nackte Schritte, die von hinten kommen, ihn einmal ganz umrunden,
+   * dabei näher rücken und vor seinem Gesicht stehen bleiben. Danach nur noch Atem. Die Welt stellt den Rohling an
+   * dieselbe Stelle, damit der Chat sieht, was der Spieler nur hört.
+   */
+  private prowl(ctx: MechanicContext, since: number) {
+    if (since < this.nextProwl) return;
+    const id = this.o.entityId + '_unseen';
+    const p = Math.min(1, (since - PROWL_FROM) / Math.max(4, this.passageLen * 0.7));
+    const angle = 150 + 570 * p, distance = 4.5 * (1 - p) + 0.7;
+    const hushed = since < this.hushUntil;
+    if (this.unseen) ctx.emit({ type: 'entity', id, action: 'step', progress: p, angle, distance });
+    if (p < 1) {
+      this.nextProwl = since + ctx.rng.range(0.7, 0.95);
+      if (!hushed) ctx.emit({ type: 'sound', cue: 'barefoot_steps', angle, distance });
+    } else {
+      this.nextProwl = since + ctx.rng.range(2.4, 3.6);
+      if (!hushed) ctx.emit({ type: 'sound', cue: 'blank_breath', angle: 0, distance: 0.45 });
+    }
+  }
+
   private enter(stage: Stage, t: number, ctx: MechanicContext) {
     this.stage = stage; this.stageT = t;
     if (stage === 'passage') ctx.emit({ type: 'sound', cue: 'passage_start' });
@@ -192,6 +218,6 @@ export class BlindPhase implements Mechanic {
       if (clips.includes('FLUESTERN')) ctx.emit({ type: 'voice_echo', clip: 'FLUESTERN', pan: ctx.profile.lookAwaySide || 0.9, distance: 0.2, transform: 'none' });
       else ctx.emit({ type: 'sound', cue: 'fake_whisper_ear' });
     } else if (style === 'wrong_hum') ctx.emit({ type: 'sound', cue: 'morgenlied_wrong_then_now' });
-    else ctx.emit({ type: 'silence', duration: 8 });
+    else { this.hushUntil = this.nextProwl + 8; ctx.emit({ type: 'silence', duration: 8 }); }
   }
 }

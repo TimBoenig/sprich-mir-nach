@@ -6624,6 +6624,173 @@
    "speaker": "UI",
    "text": "Danke fürs Spielen. Bis gleich.",
    "section": "Abspann"
+  },
+  {
+   "id": "HOR_KAM_01",
+   "speaker": "JUNA",
+   "text": "Der Monitor in der Ecke ist angegangen. Ich war das nicht.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_02",
+   "speaker": "JUNA",
+   "text": "Das ist die Deckenkamera. Das ist der Raum, in dem du stehst. … Das da bist du.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt. Im Bild steht dort eine Schlafende",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_03",
+   "speaker": "JUNA",
+   "text": "So sieht es dich. So sieht es uns alle.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "leise, summt",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_04",
+   "speaker": "JUNA",
+   "text": "Nicht umdrehen. Hinter dir steht niemand. … Nur im Bild.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt. Eine zweite Gestalt steht im Bild hinter dem Spieler",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_05",
+   "speaker": "JUNA",
+   "text": "Die Kamera sagt, der Raum ist leer. Du bist nicht mehr drauf. Komm da weg. Bitte.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "HOR_KAM_S1",
+   "speaker": "UI",
+   "text": "[Atem, direkt hinter dir]",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_KAM_Z1",
+   "speaker": "UI",
+   "text": "Sieh dir den Monitor in der Ecke an",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_01",
+   "speaker": "HAUS",
+   "text": "Inventur. Alle Andenken bitte auf ihre Plätze.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "Gong, freundlich"
+  },
+  {
+   "id": "HOR_INV_02",
+   "speaker": "JUNA",
+   "text": "Stell dich zu ihnen. In die Mitte. Augen zu, und rühr dich nicht. Wirklich nicht. Es zählt.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt, schnell",
+   "hum": true
+  },
+  {
+   "id": "HOR_INV_03",
+   "speaker": "UI",
+   "text": "Augen zu. Still. Nicht bewegen, auch nicht vor deiner echten Kamera.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_04",
+   "speaker": "HAUS",
+   "text": "Vierhundertvierzehn.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "zählt ab. Dazwischen nackte Schritte, die näher kommen"
+  },
+  {
+   "id": "HOR_INV_05",
+   "speaker": "HAUS",
+   "text": "Vierhundertfünfzehn.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_06",
+   "speaker": "HAUS",
+   "text": "Vierhundertsechzehn.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_07",
+   "speaker": "VORGAENGER",
+   "text": "Hier.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "müde, gehorsam. Margit"
+  },
+  {
+   "id": "HOR_INV_08",
+   "speaker": "HAUS",
+   "text": "Vierhundertsiebzehn.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "steht jetzt vor dem Spieler. Danach lange Stille"
+  },
+  {
+   "id": "HOR_INV_09",
+   "speaker": "HAUS",
+   "text": "Vierhundertsiebzehn?",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "fragend"
+  },
+  {
+   "id": "HOR_INV_10",
+   "speaker": "ANDENKEN",
+   "text": "Hier.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "direkt neben dem Spieler, höflich"
+  },
+  {
+   "id": "HOR_INV_11",
+   "speaker": "HAUS",
+   "text": "Vollzählig. Vielen Dank.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_12",
+   "speaker": "JUNA",
+   "text": "Es hat dich mitgezählt. Und jemand hat für dich geantwortet. … Geh.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "HOR_INV_13",
+   "speaker": "JUNA",
+   "text": "Du hast dich bewegt. Jetzt weiß es, wer hier noch atmet. Geh. Schnell.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "summt. Wenn sich der Spieler mehrfach bewegt hat",
+   "hum": true
+  },
+  {
+   "id": "HOR_INV_Z0",
+   "speaker": "UI",
+   "text": "Geh ins Lager der Schlafenden",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_Z1",
+   "speaker": "UI",
+   "text": "Stell dich zwischen die Schlafenden, in die Mitte",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_Z2",
+   "speaker": "UI",
+   "text": "Augen zu, still sein und nicht bewegen, bis Juna summt und „Jetzt“ sagt",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur"
+  },
+  {
+   "id": "HOR_INV_Z2H",
+   "speaker": "UI",
+   "text": "Setz dich bequem hin. Atmen darfst du. Antworte nicht, wenn deine Nummer kommt.",
+   "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "Hinweis"
   }
  ]
 }

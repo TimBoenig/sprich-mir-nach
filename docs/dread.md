@@ -13,6 +13,10 @@ Stand: gebaut auf der Testversion, `tests/dread.test.ts` (10 Tests) grün. Im Br
 | Kleinigkeit | Ein Möbelstück steht ein Stück näher; eine Tür hinter dir steht einen Spalt offen; Licht flackert | 2 |
 | Zeichen | Klopfen von einer Tür (ab Akt 3 rüttelt sie danach), Schritte hinter dir, die stehen bleiben, wenn du stehen bleibst, ferne Tür schlägt zu, Kratzen in der Wand | 2 bzw. 3 |
 | Erscheinung | **Die Gestalt**: steht weit hinten im Raum, hinter deinem Rücken aufgestellt. Wenn du sie siehst, sackt der Ton weg. Nach einem Moment, beim nächsten Blinzeln (Webcam) oder wenn du näher gehst, ist sie mit einem Bandriss weg. Ab Akt 3 atmet es danach manchmal direkt hinter dir. | 2 |
+| Zeichen | **Deine Worte**: ein Satz, den du vor einer Weile wirklich gesagt hast, kommt gedämpft aus dem Nebenraum zurück (nur mit echtem Mikro, nur aus dem Arbeitsspeicher) | 3 |
+| Zeichen | **Gleicher Atem**: ein Atem hinter dir, der stockt, sobald du blinzelst oder die Augen schließt | 3 |
+| Erscheinung | **In der Tür**: Die Tür, durch die du gekommen bist, steht offen, und jemand steht darin. Ein Moment, dann fällt sie zu. | 2 |
+| Erscheinung | **Der Kreis**: Licht aus, nackte Schritte gehen einmal um dich herum. Bleibst du still, sind danach nur die Möbel gedreht. Machst du ein Geräusch, bleiben sie dort stehen, und wenn das Licht kommt, steht jemand da. | 3, nur im Dunkeln |
 | Erscheinung | **Der Ausfall**: Taschenlampe stottert und ist 3 bis 4 Sekunden aus, Schritte kommen von vorn näher. Wenn das Licht wiederkommt, steht jemand im Kegel (Akt 2: vier Meter weg und still, ab Akt 3: zwei Meter und mit Schlag). Ein Wimpernschlag später ist er weg. | 2, nur im Dunkeln |
 
 Dazu drei Reaktionen auf Mikro und Webcam (ab Akt 2):
@@ -20,6 +24,12 @@ Dazu drei Reaktionen auf Mikro und Webcam (ab Akt 2):
 - **Wer spricht, bekommt Antwort.** Nach ein paar gesprochenen Worten klopft es zweimal von der nächsten Tür, ab Akt 3 flüstert es manchmal hinterher.
 - **Wer am echten Bildschirm vorbeisieht** (oder die Augen länger schließt), findet beim Zurücksehen etwas im Bild verändert. Ab Akt 3 steht dann manchmal die Gestalt mitten im Raum.
 - **Wer im Dunkeln stehen bleibt**, dem rückt die Dunkelheit langsam näher (weicht bei Bewegung sofort), und nach etwa elf Sekunden atmet jemand hinter ihm. Ab Akt 3 steht dort manchmal wirklich jemand, wenn man sich umdreht.
+
+## Szenen, die das Modul zeigt
+
+- **Nahbild** (`closeup.ts`): In Augen-zu-Phasen und bei der Inventur steht die Gestalt wirklich dort, wo die Schritte zu hören sind (`horror:event` `entity` mit `<id>_unseen`, Winkel und Abstand). Zuschauer sehen sie. Wer die Augen zu früh öffnet (`lunge`), hat sie für 0,9 s direkt vor sich.
+- **Überwachungsbild** (`cctv.ts`, Dienst `cctv`): Ein Monitor zeigt den aktuellen Raum von der Decke, zwei Bilder pro Sekunde. Wo der Spieler steht, steht eine Schlafende. Die Figuren sind nur während der Aufnahme sichtbar, im Raum ist nie jemand. Aufruf aus der Story: `src/story/extras/night.ts`.
+- `story:cue` `situation.on` / `situation.off`: Eine Story-Szene will Ruhe, solange gibt es keine Vorfälle und keine Zwischenrufe.
 
 ## Takt (`planner.ts`, reine Logik)
 

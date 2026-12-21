@@ -15,7 +15,11 @@
 import * as THREE from 'three';
 import { defineModule, type GameContext } from '@core';
 import type { World } from '../world/World';
+import type { Door } from '../world/interact/Door';
 import { SEATS } from '../world/game/names';
+import { line } from '../story/lines';
+import { attachCloseup } from './closeup';
+import { createCctv } from './cctv';
 import { DreadPlanner, type HauntId } from './planner';
 
 export interface WorldStage {
@@ -41,6 +45,8 @@ declare module '@core/events' {
 type AudioLike = {
   play(id: string, o?: { position?: THREE.Vector3; volume?: number }): unknown;
   duck?(amount: number, seconds: number): void;
+  playBuffer?(b: AudioBuffer, o?: { position?: THREE.Vector3; volume?: number; effect?: string }): unknown;
+  voiceBusy?(): boolean;
   shock?(kind: string, o?: { intensity?: number }): Promise<void>;
   surface?: string;
   engine?: { stalker: { start(o: Record<string, unknown>): void; stop(): void; active: boolean } } | null;
@@ -56,7 +62,7 @@ const FIGURE = 'dread_gestalt';
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
 
-interface Figure { mode: 'watch' | 'behind' | 'flash'; age: number; seen: number; hold: number; x: number; z: number; after: boolean }
+interface Figure { mode: 'watch' | 'behind' | 'flash' | 'doorway'; door?: Door; age: number; seen: number; hold: number; x: number; z: number; after: boolean }
 
 let frame: ((dt: number) => void) | null = null;
 let cleanup: (() => void) | null = null;
@@ -68,6 +74,9 @@ export default defineModule({
     const planner = new DreadPlanner();
     const player = ctx.player;
     const stage = (): WorldStage | null => ctx.services.tryGet('worldStage');
+    const closeup = attachCloseup(ctx, stage);
+    const cctv = createCctv(ctx, stage);
+    ctx.services.provide('cctv', cctv);
     const audio = (): AudioLike | null => ctx.services.tryGet('audio') as unknown as AudioLike | null;
     const soft = (): boolean => ctx.settings.softShocks;
     const act = (): number => ACT[ctx.director.act] ?? 0;
@@ -87,7 +96,7 @@ export default defineModule({
     const room = () => { const s = stage(); return s?.world.currentRoom ? s.world.room(s.world.currentRoom) ?? null : null; };
     const isDark = (): boolean => { const s = stage(), r = room(); return !!s && !!r && !s.world.roomLightsOn(r.id); };
     const isSafe = (): boolean => !!room()?.def.tags?.includes('sicher');
-    const isBusy = (): boolean => mechanics > 0 || grace > 0 || player.movementLocked || !!ctx.services.tryGet('ui')?.isMenuOpen() || sequence !== null;
+    const isBusy = (): boolean => mechanics > 0 || grace > 0 || player.movementLocked || !!ctx.services.tryGet('ui')?.isMenuOpen() || sequence !== null || cctv.active;
     const forward = (): { x: number; z: number } => ({ x: -Math.sin(player.yaw), z: -Math.cos(player.yaw) });
     const facing = (x: number, z: number): number => deg(Math.atan2(player.position.x - x, player.position.z - z));
     const dist = (x: number, z: number): number => Math.hypot(x - player.position.x, z - player.position.z);
@@ -103,8 +112,8 @@ export default defineModule({
       return s.world.isOnScreen(box);
     };
     /** Kann dort eine Figur stehen? Im Raum, nicht in Möbeln oder Wänden. */
-    const spotFree = (x: number, z: number): boolean => {
-      const s = stage(), r = room(); if (!s || !r) return false;
+    const spotFree = (x: number, z: number, r = room()): boolean => {
+      const s = stage(); if (!s || !r) return false;
       const d = r.def;
       if (x < d.x + 0.5 || x > d.x + d.w - 0.5 || z < d.z + 0.5 || z > d.z + d.d - 0.5) return false;
       const y = d.y ?? 0;
@@ -145,8 +154,8 @@ export default defineModule({
     // ---------------------------------------------------------------- Die Gestalt
     let figure: Figure | null = null;
     let figureBuilt = false;
-    const placeFigure = (x: number, z: number, mode: Figure['mode'], hold: number): boolean => {
-      const s = stage(), r = room();
+    const placeFigure = (x: number, z: number, mode: Figure['mode'], hold: number, r = room()): boolean => {
+      const s = stage();
       if (!s || !r || r.def.stairs) return false;
       const lx = x - r.def.x, lz = z - r.def.z, rot = facing(x, z);
       // Steht sie noch in einem anderen Raum, wird sie dort abgebaut und hier neu aufgestellt.
@@ -171,6 +180,29 @@ export default defineModule({
       // Manchmal ist sie danach nicht weg, sondern hinter dir.
       if (f?.after) later(rnd(1.4, 2.2), () => { const fw = forward(); sound('breath', vec(player.position.x - fw.x * 0.5, player.position.z - fw.z * 0.5, 1.5), 1.1); });
     };
+    /** Sieht der Spieler die Gestalt wirklich durch die offene Tür, oder nur die Wand davor? */
+    const throughDoor = (f: Figure, d: Door): boolean => {
+      if (!doorOnScreen(d) || !stage()?.world.isPropOnScreen(FIGURE)) return false;
+      const p = player.position, x = d.place.axis === 'x';
+      const from = x ? p.z : p.x, to = x ? f.z : f.x;
+      if (Math.abs(to - from) < 0.01) return false;
+      const k = (d.place.plane - from) / (to - from);
+      const u = x ? p.x + (f.x - p.x) * k : p.z + (f.z - p.z) * k;
+      return k > 0 && k < 1 && Math.abs(u - d.place.at) < d.place.width / 2;
+    };
+    /** In der Tür: einmal gesehen, zieht sie die Tür langsam zu. Wer nachsieht, findet einen leeren Raum. */
+    const updateDoorway = (f: Figure, dt: number): void => {
+      const d = f.door!;
+      if (f.seen === 0 && !throughDoor(f, d)) {
+        if (f.age > 40 || dist(d.center.x, d.center.z) < 2) { hideFigure('offscreen'); if (!doorOnScreen(d)) d.close(); }
+        return;
+      }
+      if (f.seen === 0) { audio()?.duck?.(0.6, 3); sound('sub_boom', undefined, 0.25); }
+      const before = f.seen;
+      f.seen += dt;
+      if (before < f.hold && f.seen >= f.hold) { d.close(); sound('door_creak', d.center.clone(), 1); }
+      if (f.seen > f.hold && (!d.isOpen || f.seen > f.hold + 2.5)) hideFigure('now');
+    };
     const updateFigure = (dt: number): void => {
       const f = figure, s = stage();
       if (!f || !s) return;
@@ -180,6 +212,7 @@ export default defineModule({
       const inView = s.world.isPropOnScreen(FIGURE) && ((f.x - player.position.x) * fw.x + (f.z - player.position.z) * fw.z) / (d || 1) > 0.8;
       if (!inView) api?.lookAt?.(player.position.x, player.position.z, 85);
       if (f.mode === 'flash') return; // führt die Ausfall-Sequenz
+      if (f.mode === 'doorway') { updateDoorway(f, dt); return; }
       if (inView) {
         if (f.seen === 0) { audio()?.duck?.(0.6, 2.5); sound('sub_boom', undefined, 0.25); }
         f.seen += dt;
@@ -284,11 +317,13 @@ export default defineModule({
     /** Platz für die Gestalt suchen: weit weg, hinter dem Rücken (oder, wenn der Spieler real wegsieht, mitten im Bild). */
     const findSpot = (inView: boolean, min: number): { x: number; z: number } | null => {
       const r = room(); if (!r || r.def.stairs) return null;
+      const want = Math.max(min, 11 - Number(ctx.flags.get('dread_seen', 0)) * 1.1);
       let best: { x: number; z: number } | null = null, score = 0;
       for (let x = r.def.x + 0.7; x <= r.def.x + r.def.w - 0.7; x += 0.7) for (let z = r.def.z + 0.7; z <= r.def.z + r.def.d - 0.7; z += 0.7) {
         const d = dist(x, z);
         if (d < min || d > 14 || spotOnScreen(x, z) !== inView || !spotFree(x, z)) continue;
-        const sc = d * (0.6 + Math.random() * 0.8);
+        // Jedes Mal ein Stück näher als beim letzten Mal.
+        const sc = (16 - Math.abs(d - want)) * (0.85 + Math.random() * 0.3);
         if (sc > score) { score = sc; best = { x, z }; }
       }
       return best;
@@ -297,6 +332,7 @@ export default defineModule({
       if (figure) return false;
       const spot = findSpot(inView, act() >= 3 ? 3.8 : 4.6);
       if (!spot) return false;
+      ctx.flags.inc('dread_seen');
       return placeFigure(spot.x, spot.z, 'watch', soft() ? 1.6 : [0, 0, 1.2, 0.85, 0.6][act()] ?? 1);
     };
 
@@ -340,9 +376,111 @@ export default defineModule({
       return true;
     };
 
+    /** Türen hinter dem Rücken, hinter denen Platz für die Gestalt ist. */
+    const doorwaySpots = (): { door: Door; x: number; z: number; other: NonNullable<ReturnType<typeof room>> }[] => {
+      const s = stage(), r = room();
+      if (!s || !r || r.def.stairs) return [];
+      return doorsNear(3, 9).flatMap((d) => {
+        if (d.locked || doorOnScreen(d)) return [];
+        const other = s.world.room(d.rooms[0] === r.id ? d.rooms[1] : d.rooms[0]);
+        if (!other || other.def.stairs || other.def.open || other.def.tags?.includes('sicher')) return [];
+        const x = d.place.axis === 'x', here = x ? player.position.z : player.position.x;
+        const plane = d.place.plane + (here < d.place.plane ? 1 : -1) * 1.15;
+        const px = x ? d.place.at : plane, pz = x ? plane : d.place.at;
+        return spotFree(px, pz, other) ? [{ door: d, x: px, z: pz, other }] : [];
+      });
+    };
+    /** Jemand steht in der Tür, durch die du gekommen bist. */
+    const doorway = (): boolean => {
+      if (figure) return false;
+      const spot = pickOne(doorwaySpots());
+      if (!spot || !placeFigure(spot.x, spot.z, 'doorway', soft() ? 1.4 : 0.9, spot.other)) return false;
+      spot.door.open('script');
+      figure!.door = spot.door;
+      return true;
+    };
+
+    /**
+     * Der Kreis: Licht aus, nackte Schritte gehen einmal ganz um den Spieler herum. Wer still bleibt, dem passiert nichts,
+     * nur die Stühle stehen danach anders. Wer einen Laut macht, bei dem bleiben sie stehen, und er bekommt Besuch.
+     */
+    const circle = (): boolean => {
+      if (!isDark() || !torchOn || figure || sequence) return false;
+      const start = rnd(120, 240), dir = Math.random() < 0.5 ? -1 : 1, steps = 11, every = 0.62;
+      const at = (deg: number, d: number, h: number): THREE.Vector3 => {
+        const a = player.yaw - THREE.MathUtils.degToRad(deg);
+        return vec(player.position.x - Math.sin(a) * d, player.position.z - Math.cos(a) * d, h);
+      };
+      let t = 0, done = 0, caught = -1, angle = start, end = 1.4 + steps * every + 1.6;
+      sound('power_down', undefined, 0.6);
+      audio()?.duck?.(0.8, end);
+      sequence = (dt) => {
+        t += dt;
+        blackout = t < 0.5 ? t / 0.5 : 1;
+        const m = ctx.sensors.mic;
+        if (caught < 0 && done > 1 && (m.speaking || m.screaming || m.peak > 0.45)) {
+          caught = t; end = t + 2.6;
+          // Es hat dich gehört: Stille, dann ein Atem genau dort, wo die Schritte aufgehört haben.
+          later(1, () => { sound('breath', at(angle, 0.4, 1.5), 1.4); });
+          later(1.9, () => { sound('whisper', at(angle, 0.3, 1.5), 1.3); });
+        }
+        if (caught < 0 && done < steps && t > 1.4 + done * every) {
+          angle = start + dir * (360 / (steps - 1)) * done;
+          sound('footstep', at(angle, 2.4 - done * 0.1, 0.1), 1.25);
+          done++;
+        }
+        if (t < end) return;
+        blackout = 0; sequence = null;
+        sound('power_up', undefined, 0.5);
+        if (caught < 0) { turnToYou(); turnToYou(true); return; }
+        const p = at(angle, soft() ? 3 : 1.6, 0);
+        if (spotFree(p.x, p.z)) placeFigure(p.x, p.z, 'behind', 0.35);
+      };
+      return true;
+    };
+
+    /** Etwas, das der Spieler vor einer Weile wirklich gesagt hat, kommt aus dem Nebenraum zurück (nur Arbeitsspeicher). */
+    const recall = (): AudioBuffer | null => {
+      const mic = ctx.services.tryGet('mic');
+      if (ctx.sensors.mode !== 'live' || !mic) return null;
+      for (let i = 0; i < 4; i++) {
+        const c = mic.pickClip({ cls: 'speech', minS: 0.6, maxS: 4 });
+        if (!c || performance.now() / 1000 - c.t < 25) continue;
+        const b = new AudioBuffer({ length: c.data.length, sampleRate: c.sampleRate, numberOfChannels: 1 });
+        b.copyToChannel(c.data as Float32Array<ArrayBuffer>, 0);
+        return b;
+      }
+      return null;
+    };
+    const ownWords = (): boolean => {
+      const a = audio(), b = a?.voiceBusy?.() ? null : recall();
+      if (!a?.playBuffer || !b) return false;
+      const d = pickOne(doorsNear(2.5, 12).filter((x) => !x.isOpen)), fw = forward();
+      const pos = d ? d.center.clone() : vec(player.position.x - fw.x * 5, player.position.z - fw.z * 5, 1.5);
+      a.duck?.(0.5, b.duration + 1);
+      a.playBuffer(b, { position: pos, volume: 0.9, effect: 'mimic' });
+      if (ctx.settings.subtitles) ctx.services.tryGet('ui')?.subtitle(line('SUB_09').text, { duration: b.duration + 0.5 });
+      if (d && Math.random() < 0.5) later(b.duration + rnd(1.2, 2), () => sound('knock', pos));
+      return true;
+    };
+
+    /** Atmet mit: Eine Weile lang kommt nach jedem Atemzug des Spielers einer von hinten. Der letzte kommt von allein. */
+    let syncLeft = 0, syncCount = 0, wasBreath = false;
+    const breathBehind = (gain: number): void => { const fw = forward(); sound('breath', vec(player.position.x - fw.x * 0.8, player.position.z - fw.z * 0.8, 1.5), gain); };
+    const breathSync = (): boolean => { syncLeft = 26; syncCount = 0; wasBreath = false; return true; };
+    const updateSync = (dt: number): void => {
+      if (syncLeft <= 0) return;
+      syncLeft -= dt;
+      const breath = ctx.sensors.mic.voiceClass === 'breath';
+      if (wasBreath && !breath && syncCount < 5) { syncCount++; later(0.35, () => breathBehind(0.6 + syncCount * 0.12)); }
+      wasBreath = breath;
+      if (syncLeft <= 0) breathBehind(1.2);
+    };
+
     const HAUNT: Record<HauntId, () => boolean> = {
       turn_to_you: () => turnToYou(), heads_follow: headsFollow, moved_closer: () => movedCloser(), door_ajar: doorAjar, light_flick: lightFlick,
-      knock: () => knock(), steps_behind: stepsBehind, far_slam: farSlam, scratch, watcher: () => watcher(), torch_fail: torchFail,
+      knock: () => knock(), steps_behind: stepsBehind, far_slam: farSlam, scratch, own_words: ownWords, breath_sync: breathSync,
+      watcher: () => watcher(), torch_fail: torchFail, doorway, circle,
     };
     /** Vorab-Prüfung für den Taktgeber, ohne etwas auszulösen. */
     const CAN: Partial<Record<HauntId, () => boolean>> = {
@@ -353,6 +491,9 @@ export default defineModule({
       steps_behind: () => !!audio()?.engine && !audio()!.engine!.stalker.active,
       watcher: () => !figure && !room()?.def.stairs && (room()?.def.w ?? 0) * (room()?.def.d ?? 0) > 20,
       torch_fail: () => torchOn && !figure,
+      circle: () => torchOn && !figure && !sequence,
+      doorway: () => !figure && doorwaySpots().length > 0,
+      own_words: () => !audio()?.voiceBusy?.() && !!recall(),
     };
     const fire = (id: HauntId): boolean => {
       const ok = HAUNT[id]();
@@ -411,24 +552,30 @@ export default defineModule({
     // ---------------------------------------------------------------- Ereignisse
     const reset = (): void => {
       timers.length = 0;
-      sequence = null; blackout = 0; creep = 0; applyDarkness();
+      sequence = null; blackout = 0; creep = 0; syncLeft = 0; applyDarkness();
       hideFigure('now');
       audio()?.engine?.stalker.stop();
       grace = 8;
     };
+    const situationStart = (): void => { mechanics++; if (figure) hideFigure('now'); sequence = null; blackout = 0; syncLeft = 0; audio()?.engine?.stalker.stop(); };
+    const situationEnd = (): void => { mechanics = Math.max(0, mechanics - 1); planner.noteShock(12); };
     const offs = [
       ctx.bus.on('horror:event' as never, ((e: { type: string; state?: string }) => {
         if (e.type !== 'mechanic') return;
-        if (e.state === 'started') { mechanics++; if (figure) hideFigure('now'); sequence = null; blackout = 0; audio()?.engine?.stalker.stop(); }
-        else { mechanics = Math.max(0, mechanics - 1); planner.noteShock(12); }
+        if (e.state === 'started') situationStart(); else situationEnd();
       }) as never),
+      // Situationen anderer Abschnitte melden sich mit 'situation.on' / 'situation.off' (Absprache mit der Story).
+      ctx.bus.on('story:cue', (e) => {
+        if (e.id === 'situation.on') situationStart();
+        else if (e.id === 'situation.off') situationEnd();
+      }),
       ctx.bus.on('horror:scare', () => planner.noteShock()),
       ctx.bus.on('world:flashlight' as never, ((e: { on: boolean }) => { torchOn = e.on; }) as never),
-      ctx.bus.on('phase:change', () => { mechanics = 0; reset(); }),
+      ctx.bus.on('phase:change', () => { mechanics = 0; cctv.stop(); reset(); }),
       ctx.bus.on('player:respawn', () => { mechanics = 0; reset(); }),
-      ctx.bus.on('world:room' as never, (() => { if (figure && figure.mode !== 'flash') hideFigure('now'); }) as never),
+      ctx.bus.on('world:room' as never, (() => { if (figure && figure.mode !== 'flash') hideFigure(figure.mode === 'doorway' ? 'offscreen' : 'now'); }) as never),
     ];
-    cleanup = () => { for (const off of offs) off(); reset(); };
+    cleanup = () => { for (const off of offs) off(); closeup.dispose(); cctv.stop(); reset(); };
 
     if (ctx.debug) (globalThis as Record<string, unknown>).__dread = { fire, planner, state: () => ({ figure, torchOn, dark: isDark(), busy: isBusy(), safe: isSafe(), stillFor, awayFor, creep, blackout }) };
 
@@ -442,6 +589,9 @@ export default defineModule({
 
       sequence?.(dt);
       updateFigure(dt);
+      updateSync(dt);
+      closeup.update(dt);
+      cctv.update(dt);
 
       const busy = isBusy(), safe = isSafe(), dark = isDark();
       if (a >= 1 && !busy && !safe) {

@@ -240,7 +240,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.light' },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
   { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },
-  { phase: 'act3.dorm', unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'] },
+  { phase: 'act3.dorm', connections: { tuer_hof_tee: true }, unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'] },
   { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
   { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'] },
   { phase: 'act3.meet', unlock: ['schleuse_aus'] },
