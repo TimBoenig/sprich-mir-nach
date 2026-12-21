@@ -149,7 +149,20 @@ export interface Settings {
   voiceVolume: number;
   mouseSensitivity: number;
   invertY: boolean;
+  /** Gamepad look speed, 1 = normal. */
+  padSensitivity: number;
+  padVibration: boolean;
+  /** Player's own keys / buttons: action -> code. Missing = default (core/input.ts). */
+  keyBindings: Record<string, string>;
+  padBindings: Record<string, string>;
   fov: number;
+  /** Internal resolution relative to the window (0.5..1). */
+  renderScale: number;
+  /** Frames per second, 0 = no limit. */
+  fpsLimit: number;
+  /** Chosen devices, '' = system default. */
+  cameraId: string;
+  micId: string;
   subtitles: boolean;
   /** Figuren sprechen mit echter Stimme (Aufnahme oder System-Stimme). */
   voiceover: boolean;
@@ -189,7 +202,15 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceVolume: 1,
   mouseSensitivity: 1,
   invertY: false,
+  padSensitivity: 1,
+  padVibration: true,
+  keyBindings: {},
+  padBindings: {},
   fov: 72,
+  renderScale: 1,
+  fpsLimit: 0,
+  cameraId: '',
+  micId: '',
   subtitles: true,
   voiceover: true,
   dialogSubtitles: true, subtitleSize: 'l', subtitleBackdrop: 0.88, subtitlePace: 1,

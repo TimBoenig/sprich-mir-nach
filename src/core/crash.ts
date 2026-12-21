@@ -136,7 +136,14 @@ export class CrashGuard {
     row.append(copy);
     root.append(h, p, row);
     // Tasten gehören der Tafel, nicht dem Spiel dahinter.
-    root.addEventListener('keydown', (e) => e.stopPropagation());
+    root.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      const by = e.code === 'ArrowRight' || e.code === 'ArrowDown' ? 1 : e.code === 'ArrowLeft' || e.code === 'ArrowUp' ? -1 : 0;
+      if (!by) return;
+      const all = [...root.querySelectorAll('button')];
+      all[(all.indexOf(document.activeElement as HTMLButtonElement) + by + all.length) % all.length].focus();
+      e.preventDefault();
+    });
     document.body.append(root);
     this.panel = root;
     main.focus();

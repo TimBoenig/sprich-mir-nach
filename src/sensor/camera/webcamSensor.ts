@@ -100,7 +100,7 @@ export class WebcamSensor extends SensorBase {
     this.setStatus('requesting');
     let stream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia(this.constraints());
+      stream = await this.openCamera();
     } catch (err) {
       const name = (err as DOMException)?.name;
       const status: CameraStatus = name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable';
@@ -127,14 +127,36 @@ export class WebcamSensor extends SensorBase {
     return 'running';
   }
 
-  private constraints(): MediaStreamConstraints {
+  /** Andere Kamera wählen ('' = Standard). Läuft die Erkennung schon, wechselt sie im Betrieb. */
+  async setDevice(id: string): Promise<void> {
+    const next = id || undefined;
+    if (next === this.opts.deviceId) return;
+    this.opts.deviceId = next;
+    if (!this.running) return;
+    await this.recovering?.catch(() => {});
+    await this.recover();
+  }
+
+  /** Gewählte Kamera öffnen; ist sie nicht mehr da (abgezogen, neue Kennung), die Standardkamera. */
+  private async openCamera(): Promise<MediaStream> {
+    try {
+      return await navigator.mediaDevices.getUserMedia(this.constraints());
+    } catch (err) {
+      const name = (err as DOMException)?.name;
+      if (!this.opts.deviceId || (name !== 'OverconstrainedError' && name !== 'NotFoundError')) throw err;
+      console.warn('[camera] gewählte Kamera nicht gefunden, nehme die Standardkamera');
+      return navigator.mediaDevices.getUserMedia(this.constraints(false));
+    }
+  }
+
+  private constraints(chosen = true): MediaStreamConstraints {
     return {
       audio: false,
       video: {
         width: { ideal: 640 },
         height: { ideal: 480 },
         frameRate: { ideal: 30 },
-        ...(this.opts.deviceId ? { deviceId: { exact: this.opts.deviceId } } : { facingMode: 'user' }),
+        ...(chosen && this.opts.deviceId ? { deviceId: { exact: this.opts.deviceId } } : { facingMode: 'user' }),
       },
     };
   }
@@ -184,7 +206,7 @@ export class WebcamSensor extends SensorBase {
       if (attempt > 1) await sleep(RECOVER_PAUSE_MS * (attempt - 1));
       if (!this.running) return;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia(this.constraints());
+        const stream = await this.openCamera();
         if (!this.running) {
           stream.getTracks().forEach((t) => t.stop());
           return;

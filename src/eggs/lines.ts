@@ -206,6 +206,10 @@ export const EGG_LINES = { de: DE as Record<EggKey, string>, en: EN };
 
 /** Text in der Spielsprache, {platzhalter} ersetzt. */
 export function et(key: EggKey, vars?: Record<string, string | number>, lang = getLang()): string {
-  const s = (lang === 'en' ? EN : DE)[key] ?? DE[key];
+  let s = (lang === 'en' ? EN : DE)[key] ?? DE[key];
+  // Mit Gamepad (body.pad, gesetzt vom Kern) heißen die Knöpfe anders; core/gamepad.ts übersetzt sie in diese Tasten.
+  if ((key === 'pong.keys' || key === 'photo.close') && typeof document !== 'undefined' && document.body.classList.contains('pad')) {
+    s = s.replace('[1]', '[X]').replace('[2]', '[Y]').replace('[3]', '[RT]').replace('[E]', '[B]');
+  }
   return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s;
 }
