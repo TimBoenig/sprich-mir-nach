@@ -268,3 +268,19 @@ input.text.sel, input.text:focus { box-shadow: 0 0 0 2px var(--osd-hot); }
 .caption .cap-src { font: inherit; border-radius: 0; text-transform: uppercase; }
 .ui-root.dmg-distort .hud .tasks, .ui-root.dmg-distort .hud .sens { text-shadow: 4px 0 rgba(255,50,50,.8), -4px 0 rgba(50,210,255,.7); }
 .hud .lockdown { max-width: 44vw; text-align: center; }
+
+/* ---------- Steuerung, Spielstände, Gamepad ---------- */
+body.pad, body.pad * { cursor: none !important; }
+.bindings { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .12em .5em; align-items: center; margin: .3em 0 .5em; }
+.bindings .bh { color: var(--osd-hot); text-transform: uppercase; }
+.bindings .bl { text-transform: uppercase; }
+.bindings .fixed { text-align: center; color: var(--osd-dim); }
+.panel .btn.key { margin: 0; padding: .02em .4em; font-size: 1em; text-align: center; min-height: 1.3em; }
+.panel .btn.key.sel::before { content: none; }
+.slot { padding: .4em .7em .3em; margin: .4em 0; border-left: 6px solid rgba(242,234,216,.3); background: rgba(242,234,216,.05); }
+.slot.active { border-color: var(--osd-hot); }
+.slot-name { font-size: 1.25em; text-transform: uppercase; }
+.slot-info { color: var(--osd-dim); }
+.slot .btnrow .btn { font-size: 1.05em; min-width: 120px; }
+.devstate { white-space: pre-wrap; }
+.row select { max-width: 60%; }

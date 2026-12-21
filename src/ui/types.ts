@@ -110,7 +110,32 @@ export interface FailReport {
 
 export type DamageKind = 'flicker' | 'distort' | 'tapeTear' | 'completenessUp' | 'blackout' | 'taskCorrupt';
 
+/** Bausteine einer Einstellungsseite, damit Reiter aus anderen Dateien gleich aussehen. */
+export interface Widgets {
+  slider(label: string, value: number, min: number, max: number, step: number, on: (v: number) => void, hint?: string): Node[];
+  check(label: string, value: boolean, on: (v: boolean) => void, hint?: string): Node[];
+  select(label: string, value: string, opts: [string, string][], on: (v: string) => void): Node;
+  /** Seite neu aufbauen; keep = data-keep oder aria-label des Elements, das die Auswahl behält. */
+  redraw(keep?: string, note?: string): void;
+}
+export interface SettingsTab {
+  id: string;
+  label(): string;
+  build(w: Widgets): Node[];
+  /** Reiter oder Einstellungen werden verlassen. */
+  leave?(): void;
+}
+export interface SlotView { slot: number; used: boolean; active: boolean; where: string; percent: number; time: string; date: string }
+
 export interface UiCallbacks {
+  /** Zusätzliche Reiter in den Einstellungen (nach „Allgemein“). */
+  extraTabs?: SettingsTab[];
+  /** Zusätzliche Zeilen unter „Kamera & Mikro“. */
+  sensorRows?(w: Widgets): Node[];
+  /** Spielstände; ohne sie gibt es nur einen. */
+  slots?: { list(): SlotView[]; play(slot: number, how: 'continue' | 'new'): void; remove(slot: number): void };
+  /** Womit gerade gespielt wird und wie die Taste einer Aktion heißt. */
+  input?: { device(): 'keyboard' | 'pad'; label(action: string): string };
   onStart(): void; // Neues Spiel nach erfolgter Einwilligung
   onContinue?(): void;
   onResume(): void;
@@ -165,5 +190,7 @@ export interface Ui {
   hideFail(): void;
   setSettings(s: Partial<Settings>): void;
   getSettings(): Settings;
+  /** Tastenhinweise neu schreiben (Wechsel Tastatur/Gamepad). */
+  refreshHints(): void;
   destroy(): void;
 }

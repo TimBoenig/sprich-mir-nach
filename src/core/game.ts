@@ -4,18 +4,19 @@
  * -> player -> interaction -> modules.lateUpdate] -> render -> input.endFrame
  */
 import * as THREE from 'three';
-import { getLang } from '../i18n/lang';
+import { getLang, tr } from '../i18n/lang';
 import { Completeness } from './completeness';
 import { Director } from './director';
 import { EventBus } from './events';
-import { Input } from './input';
+import { GamepadDriver } from './gamepad';
+import { Input, loadKeyLayout } from './input';
 import { InteractionSystem } from './interaction';
 import { PlayerController } from './player';
 import { Recorder } from './recorder';
 import { RenderHost } from './render';
 import { Flags, SaveManager } from './save';
 import { Scheduler } from './scheduler';
-import { SensorHub } from './sensors';
+import { MOCK_KEYS, SensorHub } from './sensors';
 import { ServiceRegistry } from './services';
 import type { GameContext, GameTime } from './context';
 import type { GameModule } from './types';
@@ -35,10 +36,12 @@ export class Game {
   readonly ctx: GameContext;
   private modules: GameModule[] = [];
   private last = 0;
+  private nextFrame = 0;
   private running = false;
   private debugOverlay: DebugOverlay | null = null;
   private keyHelp: MockKeyHelp | null = null;
   private startPhaseOverride: string | null = null;
+  private pad!: GamepadDriver;
 
   constructor(private opts: GameOptions) {
     const bus = new EventBus();
@@ -58,6 +61,7 @@ export class Game {
     const game = this;
 
     const ctx: GameContext = {
+      gamepad: null as unknown as GamepadDriver,
       bus, director, timers, input, player, sensors, save, render, recorder, time, services,
       interaction: new InteractionSystem(),
       flags: new Flags(save, bus),
@@ -97,6 +101,9 @@ export class Game {
     if (params.get('mock') === '1') { sensors.setMode('mock'); }
     this.startPhaseOverride = params.get('phase');
     input.attach(window, render.canvas);
+    this.pad = new GamepadDriver(input);
+    ctx.gamepad = this.pad;
+    void loadKeyLayout();
     bus.onAny((type) => recorder.mark(type));
     this.modules = [...opts.modules].sort((a, b) => (a.priority ?? 50) - (b.priority ?? 50));
     (window as unknown as { __game?: GameContext }).__game = ctx;
@@ -141,6 +148,12 @@ export class Game {
     requestAnimationFrame(this.frame);
     const ctx = this.ctx;
     const time = ctx.time;
+    // Bildraten-Grenze: zu frühe Bilder auslassen (halbe Millisekunde Spielraum für den Bildschirmtakt).
+    const limit = ctx.settings.fpsLimit;
+    if (limit > 0) {
+      if (t < this.nextFrame - 0.5) return;
+      this.nextFrame = Math.max(this.nextFrame + 1000 / limit, t);
+    }
     const realDt = Math.min(0.1, Math.max(0, (t - this.last) / 1000));
     this.last = t;
     time.realDt = realDt;
@@ -149,6 +162,9 @@ export class Game {
     const dt = time.paused ? 0 : realDt * time.scale;
     time.dt = dt;
 
+    const menu = this.pointerFree();
+    ctx.input.padEngaged = !menu;
+    this.pad.update(realDt, menu);
     ctx.sensors.update(realDt);
     ctx.recorder.update(realDt, time.realNow, ctx.director.current, ctx.sensors);
 
@@ -171,7 +187,11 @@ export class Game {
     }
     this.syncPointer();
     // P öffnet die Pause auch bei gesperrter Maus (Esc gibt der Browser selbst frei).
-    if (ctx.input.enabled && ctx.input.wasKeyPressed('KeyP') && ctx.input.locked) ctx.unlockPointer();
+    const pauseKeys = ctx.input.getBinding('pause').filter((c) => c !== 'Escape' && ctx.input.wasKeyPressed(c));
+    if (ctx.input.enabled && pauseKeys.length && !this.pointerFree()) {
+      if (document.pointerLockElement) ctx.unlockPointer(); // öffnet die Pause über pointerlockchange
+      else if (ctx.input.device === 'pad') void this.openPause();
+    }
     if (ctx.debug && ctx.input.wasKeyPressed('F2')) ctx.director.advance();
     this.debugOverlay?.update();
     this.keyHelp?.update();
@@ -212,7 +232,7 @@ export class Game {
       if (document.pointerLockElement === ctx.render.canvas) { this.needLock = false; return; }
       if (!this.needLock || this.pointerFree()) return;
       const code = (e as KeyboardEvent).code;
-      if (code === 'Escape' || code === 'KeyP') { this.needLock = false; void this.openPause(); return; }
+      if (code === 'Escape' || ctx.input.getBinding('pause').includes(code)) { this.needLock = false; void this.openPause(); return; }
       ctx.lockPointer();
     };
     document.addEventListener('mousedown', retry, true);
@@ -226,14 +246,41 @@ export class Game {
       }
       wasLocked = locked;
     });
+    // Mit Gamepad ist die Maus oft nicht eingefangen: Fensterwechsel oder ein abgezogenes Pad pausieren trotzdem.
+    const pauseIfPlaying = (): void => { if (ctx.input.device === 'pad' && ctx.input.enabled && !this.pointerFree()) void this.openPause(); };
+    window.addEventListener('blur', pauseIfPlaying);
+    this.pad.onDisconnect = () => { pauseIfPlaying(); ctx.services.tryGet('ui')?.notice(tr('Gamepad getrennt.'), 'warn'); };
+    const showDevice = (): void => { document.body.classList.toggle('pad', ctx.input.device === 'pad'); };
+    ctx.input.onDevice = (device) => { showDevice(); ctx.bus.emit('input:device', { device }); };
+    ctx.bus.on('horror:scare', ({ intensity }) => this.pad.rumble(intensity, 180 + intensity * 420));
+    this.applySettings();
     ctx.bus.on('settings:change', ({ settings }) => {
+      this.applySettings();
       // Sprachwechsel: Welt, Schilder und Ziele entstehen in der Startsprache, daher sauber neu starten (Einstellungen sind schon gespeichert).
       if (settings.language !== getLang() && typeof location !== 'undefined' && !ctx.debug) { location.reload(); return; }
       ctx.sensors.devOverrides = ctx.debug || settings.debug;
     });
   }
 
+  private lastScale = 1;
+  /** Tasten, Vibration und Auflösung aus den Einstellungen übernehmen. */
+  private applySettings(): void {
+    const { input, settings: s, render } = this.ctx;
+    // Im Trockenlauf stehen die Sensor-Tasten fest; eigene Tasten, die sie verdecken, ruhen so lange.
+    const taken = new Set<string>(s.sensorMode === 'mock' ? Object.values(MOCK_KEYS) : []);
+    input.applyBindings(Object.fromEntries(Object.entries(s.keyBindings ?? {}).filter(([, c]) => !taken.has(c))), s.padBindings ?? {});
+    this.pad.vibration = s.padVibration;
+    const scale = Math.min(1, Math.max(0.5, Number(s.renderScale) || 1));
+    if (scale !== this.lastScale) { this.lastScale = scale; render.setRenderScale(scale); }
+  }
+
+  private pausing = false;
   private async openPause(): Promise<void> {
+    if (this.pausing) return;
+    this.pausing = true;
+    try { await this.runPause(); } finally { this.pausing = false; }
+  }
+  private async runPause(): Promise<void> {
     const ctx = this.ctx;
     ctx.pause('menu');
     ctx.input.enabled = false;

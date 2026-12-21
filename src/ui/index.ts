@@ -6,7 +6,9 @@
 import { defineModule, type GameContext, type RecorderSample, type Settings as CoreSettings, type UiApi, type MenuId } from '@core';
 import { createUi, type DamageKind, type HudState, type HudTask, type FailReport, type Settings, type Ui } from './ui';
 import type { HudObjective } from './types';
-import { defaultSettings, sanitize } from './settings';
+import { defaultSettings, hasStoredSettings, loadSettings, sanitize } from './settings';
+import { controlsTab, deviceRows, displayTab } from './device-tabs';
+import { getDesktop } from '../platform/desktop';
 import { setLang, t } from './i18n';
 import { buildConsentForm, buildCredits, buildNameEntry } from './story-menus';
 
@@ -101,7 +103,8 @@ export default defineModule({
   priority: 40,
   init(ctx: GameContext) {
     const host = document.getElementById('ui-root') ?? document.body;
-    let settings = fromCore(ctx.settings, { ...((ctx.save.data.modules.ui as Partial<Extras>) ?? {}), ...(typeof (ctx.settings as { dreadScale?: number }).dreadScale === 'number' ? { dreadScale: (ctx.settings as { dreadScale?: number }).dreadScale } : {}) });
+    // Anzeige-Einstellungen gelten für alle Spielstände; die Kopie im Spielstand ist nur noch Rückfall für alte Stände.
+    let settings = fromCore(ctx.settings, { ...((ctx.save.data.modules.ui as Partial<Extras>) ?? {}), ...(hasStoredSettings() ? extrasOf(loadSettings()) : {}), ...(typeof (ctx.settings as { dreadScale?: number }).dreadScale === 'number' ? { dreadScale: (ctx.settings as { dreadScale?: number }).dreadScale } : {}) });
     let pending: { id: MenuId; resolve: (v: unknown) => void } | null = null;
     let room: string | null = null;
     let hudData: HudState = {
@@ -116,7 +119,24 @@ export default defineModule({
       const p = pending; pending = null; p.resolve(v);
     };
 
+    const pad2 = (n: number) => String(n).padStart(2, '0');
+    const tape = (sec: number) => `${Math.floor(sec / 3600)}:${pad2(Math.floor(sec / 60) % 60)}:${pad2(Math.floor(sec) % 60)}`;
+    const desktop = getDesktop();
     const ui: Ui = createUi(host, {
+      ...(ctx.input && ctx.gamepad ? {
+        extraTabs: [controlsTab(ctx), displayTab(ctx)],
+        sensorRows: (w) => deviceRows(ctx, w),
+        input: { device: () => ctx.input.device, label: (a) => ctx.input.label(a) },
+      } : {}),
+      slots: {
+        list: () => ctx.save.slots().map((s) => ({
+          slot: s.slot, used: s.used, active: s.slot === ctx.save.slot,
+          where: t('osd.act', { n: s.act === 'ending' ? 4 : ACT_NUM[s.act] }), percent: Math.round(s.completeness), time: tape(s.playTime),
+          date: s.updatedAt ? new Date(s.updatedAt).toLocaleDateString(settings.lang === 'en' ? 'en-GB' : 'de-DE') : '',
+        })),
+        play: (slot, how) => { ctx.save.selectSlot(slot); settle(how, 'title'); },
+        remove: (slot) => ctx.save.deleteSlot(slot),
+      },
       skipConsentGate: true,
       handleEscape: false, // Esc/P gehören dem Kern
       onStart: () => settle('new', 'title'),
@@ -131,14 +151,13 @@ export default defineModule({
         const pct = `${Math.round(ctx.completeness.value)} %`;
         const c = (ctx.services.tryGet?.('achievements') as { counts?: () => { unlocked: number; total: number } } | undefined)?.counts?.();
         const sec = Math.floor(ctx.save.data.stats?.playTime ?? 0);
-        const pad = (n: number) => String(n).padStart(2, '0');
         return {
           continue: actNo ? `${t('osd.act', { n: actNo })} · ${pct}` : undefined,
           achievements: c ? `${c.unlocked}/${c.total}` : undefined,
-          pause: `SP ${Math.floor(sec / 3600)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`,
+          pause: `SP ${tape(sec)}`,
         };
       },
-      ...((window as unknown as { desktop?: { isDesktop?: boolean } }).desktop?.isDesktop ? { onExit: () => window.close() } : {}),
+      ...(desktop ? { onExit: () => desktop.quit() } : {}),
       buildAchievements: (back) => ctx.services.tryGet('achievements')?.buildOverview(back) ?? document.createElement('div'),
       onSettingsChange: (s) => {
         settings = s;
@@ -158,7 +177,7 @@ export default defineModule({
     document.addEventListener('keydown', (e) => {
       if (pending?.id !== 'pause' || !ui.isMenuOpen() || e.repeat) return;
       const active = document.activeElement;
-      if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); ui.hidePause(); settle('resume', 'pause'); return; }
+      if (e.code === 'Escape' || (ctx.input?.getBinding('pause') ?? ['KeyP']).includes(e.code)) { e.preventDefault(); ui.hidePause(); settle('resume', 'pause'); return; }
       if ((e.code === 'Enter' || e.code === 'Space') && (!active || active === document.body)) { e.preventDefault(); ui.hidePause(); settle('resume', 'pause'); }
     });
 
@@ -242,6 +261,7 @@ export default defineModule({
       hudData = { ...hudData, warningKey: reason === 'muted' || reason === 'silent-device' ? 'warn.mute' : 'warn.dark' };
       void kind;
     });
+    ctx.bus.on('input:device', () => ui.refreshHints());
     ctx.bus.on('voice:source', (v) => ui.voiceSource(v));
     ctx.bus.on('sensor:restored', () => { hudData = { ...hudData, warningKey: undefined }; });
     ctx.bus.on('settings:change', ({ settings: s }) => {

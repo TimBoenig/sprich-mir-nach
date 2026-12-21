@@ -18,8 +18,8 @@ export class LiveMic implements CoreMicSource {
   /** Letzte gespielte Peak-Hüllkurve (fällt schnell ab). */
   private peak = 0;
 
-  constructor(profile?: MicProfile) {
-    this.web = new WebMicSource();
+  constructor(profile?: MicProfile, deviceId = '') {
+    this.web = new WebMicSource(1024, deviceId || undefined);
     this.sys = new MicSystem(this.web, { profile });
   }
 
@@ -34,6 +34,19 @@ export class LiveMic implements CoreMicSource {
       return false;
     }
   }
+  /** Anderes Mikrofon ('' = Standard). Aufgenommene Stimmschnipsel bleiben dabei erhalten. */
+  setDevice(id: string): Promise<void> {
+    if ((this.web.deviceId ?? '') === id) return this.switching;
+    this.web.deviceId = id || undefined;
+    this.switching = this.switching.then(async () => {
+      if (!this.started) return;
+      this.sys.stop();
+      this.started = false;
+      await this.start();
+    });
+    return this.switching;
+  }
+  private switching: Promise<void> = Promise.resolve();
   stop() { if (this.started) this.sys.stop(); this.started = false; this.sys.recorder.wipe(); this.state.status = 'off'; }
 
   update(realDt: number) {
@@ -123,7 +136,8 @@ export default defineModule({
   id: 'sensor.mic',
   priority: 10,
   init(ctx) {
-    const live = new LiveMic(LiveMic.profileFrom(ctx.save.data.calibration));
+    const live = new LiveMic(LiveMic.profileFrom(ctx.save.data.calibration), ctx.settings.micId);
+    ctx.bus.on('settings:change', ({ settings }) => { void live.setDevice(settings.micId ?? ''); });
     ctx.sensors.setMicSource(live);
     ctx.services.provide('mic', {
       live, signals: () => live.sys.signals,

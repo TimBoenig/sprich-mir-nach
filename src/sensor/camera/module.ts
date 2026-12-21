@@ -217,7 +217,8 @@ class CameraModule implements CameraApi {
     const stored = ctx.save.data.modules[SAVE_KEY] as { calibration?: CalibrationProfile } | undefined;
     const calibration = stored?.calibration?.version === 1 ? { ...DEFAULT_CALIBRATION, ...stored.calibration } : { ...DEFAULT_CALIBRATION };
     const base = (import.meta.env?.BASE_URL ?? './') + 'mediapipe/';
-    this.webcam = new WebcamSensor({ assetBase: base, calibration, persistCalibration: false });
+    this.webcam = new WebcamSensor({ assetBase: base, calibration, persistCalibration: false, deviceId: ctx.save.settings.cameraId || undefined });
+    ctx.bus.on('settings:change', ({ settings }) => { void this.webcam.setDevice(settings.cameraId ?? ''); });
     this.mock = new MockCameraSensor({ calibration, persistCalibration: false, manual: true, keys: GAME_MOCK_KEYS, devKeys: ctx.save.settings.debug });
     void this.mock.start();
     for (const name of Object.keys(CAMERA_BUS_EVENTS) as CameraEventName[]) {

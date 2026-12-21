@@ -679,7 +679,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
     // Taschenlampe nur im Horror-Modus (ab Akt 2, Hauslicht aus). Im fröhlichen Anfang bleibt sie aus.
     if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night) setTorch(true); }
-    if (world.held() && ctx.input.wasKeyPressed('KeyQ')) world.dropItem();
+    if (world.held() && ctx.input.wasPressed('drop')) world.dropItem();
 
     updateMirror(dt);
 

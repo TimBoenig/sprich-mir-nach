@@ -9,12 +9,21 @@ export class WebMicSource implements MicSource {
   ctx: AudioContext | null = null;
   analyser: AnalyserNode | null = null;
   private stream: MediaStream | null = null; private node: AudioNode | null = null;
-  constructor(private frameSize = 1024, private deviceId?: string) {}
+  /** Gewähltes Mikrofon, leer = Standard. Gilt ab dem nächsten start(). */
+  constructor(private frameSize = 1024, public deviceId?: string) {}
+
+  private open(deviceId?: string): Promise<MediaStream> {
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) },
+    });
+  }
 
   async start(onFrame: (s: Float32Array, sr: number) => void, onState: (s: SourceState) => void) {
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(this.deviceId ? { deviceId: { exact: this.deviceId } } : {}) },
+      this.stream = await this.open(this.deviceId).catch((e: any) => {
+        // abgezogen oder neue Kennung: lieber das Standard-Mikrofon als gar keins
+        if (this.deviceId && (e?.name === 'OverconstrainedError' || e?.name === 'NotFoundError')) return this.open();
+        throw e;
       });
     } catch (e: any) {
       onState({ permission: e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'denied' : 'prompt', error: String(e?.name ?? e) });

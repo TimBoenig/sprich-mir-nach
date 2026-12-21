@@ -78,6 +78,16 @@ export function createMappe(ctx: GameContext): Mappe {
     return root;
   };
 
+  /** Tastennamen in den Hinweiszeilen: eigene Belegung und Gamepad. */
+  const footer = (id: string): string => {
+    const pad = ctx.input.device === 'pad';
+    const text = T(id);
+    if (id === 'MAPPE_09') return text.replace(/^E:/, `${pad ? 'A' : 'E'}:`);
+    if (id === 'MAPPE_07') return text.replace(/^M:/, `${ctx.input.label('folder')}:`);
+    return pad ? text.replace('A / D', '◀ / ▶').replace('W / S', '▲ / ▼').replace(/\bM:/, 'B:') : text.replace(/\bM:/, `${ctx.input.label('folder')}:`);
+  };
+  const isFolderKey = (code: string): boolean => ctx.input.getBinding('folder').includes(code);
+
   const show = (html: string): void => {
     const r = ensure();
     if (!r) return;
@@ -123,7 +133,7 @@ export function createMappe(ctx: GameContext): Mappe {
         ? `<p class="${fresh.has('F' + f) ? 'neu' : ''}"><b>${esc(T(`FUND_${f}_T`))}</b><br>${esc(T(`FUND_${f}_N`))}</p>`
         : '<p class="offen">· · ·</p>').join('');
     }
-    show(`<div class="blatt"><div class="kopf"><h2>${esc(T('MAPPE_01'))}</h2><span class="reiter ${tab === 0 ? 'an' : ''}">${esc(T('MAPPE_02'))}</span><span class="reiter ${tab === 1 ? 'an' : ''}">${esc(T('MAPPE_03'))}</span></div><div class="inhalt">${body}</div><div class="fuss">${esc(T('MAPPE_08'))}</div></div>`);
+    show(`<div class="blatt"><div class="kopf"><h2>${esc(T('MAPPE_01'))}</h2><span class="reiter ${tab === 0 ? 'an' : ''}">${esc(T('MAPPE_02'))}</span><span class="reiter ${tab === 1 ? 'an' : ''}">${esc(T('MAPPE_03'))}</span></div><div class="inhalt">${body}</div><div class="fuss">${esc(footer('MAPPE_08'))}</div></div>`);
   };
 
   const inGame = (): boolean => ['act1', 'act2', 'act3', 'act4'].includes(ctx.director.act);
@@ -132,21 +142,21 @@ export function createMappe(ctx: GameContext): Mappe {
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       if (docDone) {
-        if (['KeyE', 'Enter', 'Space', 'KeyM', 'Escape'].includes(e.code) && performance.now() - openedAt > 350) { e.preventDefault(); finishDoc(); }
+        if ((['KeyE', 'Enter', 'Space', 'Escape'].includes(e.code) || isFolderKey(e.code)) && performance.now() - openedAt > 350) { e.preventDefault(); finishDoc(); }
         return;
       }
       if (open) {
-        if (['KeyM', 'KeyE', 'Escape', 'Enter'].includes(e.code)) { e.preventDefault(); hide(); }
+        if (['KeyE', 'Escape', 'Enter'].includes(e.code) || isFolderKey(e.code)) { e.preventDefault(); hide(); }
         else if (['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) { e.preventDefault(); tab = 1 - tab; render(); }
         else if (['KeyW', 'ArrowUp', 'KeyS', 'ArrowDown'].includes(e.code)) root?.querySelector('.inhalt')?.scrollBy(0, ['KeyW', 'ArrowUp'].includes(e.code) ? -90 : 90);
         return;
       }
-      if (e.code === 'KeyM' && inGame() && !ctx.time.paused && !ctx.services.get('ui').isMenuOpen()) { e.preventDefault(); tab = fresh.size && ![...fresh].some((f) => f[0] === 'N') ? 1 : 0; render(); }
+      if (isFolderKey(e.code) && inGame() && !ctx.time.paused && !ctx.services.get('ui').isMenuOpen()) { e.preventDefault(); tab = fresh.size && ![...fresh].some((f) => f[0] === 'N') ? 1 : 0; render(); }
     });
   }
   ctx.bus.on('phase:change', () => { if (open && !docDone && !inGame()) hide(); });
 
-  const hint = (): void => { if (!hinted) { hinted = true; setTimeout(() => notice(T('MAPPE_07')), 4500); } };
+  const hint = (): void => { if (!hinted) { hinted = true; setTimeout(() => notice(footer('MAPPE_07')), 4500); } };
 
   return {
     note(id) {
@@ -171,7 +181,7 @@ export function createMappe(ctx: GameContext): Mappe {
       if (!hasDom) return Promise.resolve();
       return new Promise<void>((resolve) => {
         docDone = resolve;
-        show(`<div class="blatt"><div class="kopf"><h2>${esc(title)}</h2></div><div class="inhalt dok">${esc(text).replace(/\. (?=\d\. )/g, '.\n')}</div><div class="fuss">${esc(T('MAPPE_09'))}</div></div>`);
+        show(`<div class="blatt"><div class="kopf"><h2>${esc(title)}</h2></div><div class="inhalt dok">${esc(text).replace(/\. (?=\d\. )/g, '.\n')}</div><div class="fuss">${esc(footer('MAPPE_09'))}</div></div>`);
       });
     },
     get isOpen() { return open; },

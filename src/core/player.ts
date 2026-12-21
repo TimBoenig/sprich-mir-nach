@@ -99,6 +99,13 @@ export class PlayerController {
       const s = 0.0022 * settings.mouseSensitivity;
       this.yaw -= input.mouseDX * s;
       this.pitch -= input.mouseDY * s * (settings.invertY ? -1 : 1);
+      // right stick: fine near the centre, quick at the rim
+      const lx = input.padLook.x, ly = input.padLook.y;
+      if (lx || ly) {
+        const rate = 2.7 * settings.padSensitivity * Math.hypot(lx, ly) * dt;
+        this.yaw -= lx * rate;
+        this.pitch -= ly * rate * 0.75 * (settings.invertY ? -1 : 1);
+      }
       this.pitch = THREE.MathUtils.clamp(this.pitch, -1.45, 1.45);
     }
 
@@ -109,12 +116,14 @@ export class PlayerController {
       if (input.isDown('back')) fz += 1;
       if (input.isDown('left')) fx -= 1;
       if (input.isDown('right')) fx += 1;
+      if (input.enabled) { fx += input.padMove.x; fz += input.padMove.y; }
     }
     this.isCrouching = !this.movementLocked && input.isDown('crouch');
     const len = Math.hypot(fx, fz);
     this.isMoving = len > 0;
     this.isRunning = this.isMoving && !this.isCrouching && input.isDown('run') && this.runAllowed > 0 && fz < 0;
-    const speed = this.isCrouching ? this.crouchSpeed : this.isRunning ? THREE.MathUtils.lerp(this.walkSpeed, this.runSpeed, this.runAllowed) : this.walkSpeed;
+    const pace = Math.min(1, len); // stick pushed halfway = walk slowly
+    const speed = pace * (this.isCrouching ? this.crouchSpeed : this.isRunning ? THREE.MathUtils.lerp(this.walkSpeed, this.runSpeed, this.runAllowed) : this.walkSpeed);
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     let tx = 0, tz = 0;
     if (len > 0) {
