@@ -280,3 +280,38 @@ registerProp('auge', (b) => {
   b.api('setVisible', ((v: boolean) => { b.group.visible = v; if (!v) lamp.setOn?.(false); }) as never);
   if (b.p('hidden', false)) b.group.visible = false;
 });
+
+registerProp('raumschild', (b) => {
+  /**
+   * Fahnenschild über einer Tür: steht quer von der Wand ab, damit man es den Gang hinunter lesen kann.
+   * Beidseitig beschriftet. api.setOn(true) lässt es leuchten (Leitsystem: „Bitte eintreten“, Ziel der Geschichte).
+   * params: text, w (Länge von der Wand weg), aspect
+   */
+  const w = b.p('w', 0.66), aspect = b.p('aspect', 3.3), h = w / aspect, text = b.p('text', '');
+  const metal = b.m('metal');
+  put(b.group, rbox(0.03, 0.03, w + 0.1, metal, 0.01), 0, h / 2 + 0.03, 0.05 + w / 2);
+  put(b.group, rbox(0.05, 0.1, 0.02, metal, 0.01), 0, h / 2 + 0.01, 0.01);
+  put(b.group, rbox(0.024, h + 0.03, w + 0.03, b.m('wood'), 0.006), 0, 0, 0.05 + w / 2);
+  const glow: THREE.Object3D[] = [];
+  for (const s of [-1, 1]) {
+    put(b.group, b.sign(text, { width: w, aspect }), s * 0.0135, 0, 0.05 + w / 2, 0, s * Math.PI / 2);
+    const holder = put(b.group, part('leuchte'), s * 0.016, 0, 0.05 + w / 2, 0, s * Math.PI / 2);
+    put(holder, label('▸ ' + text, { width: w, aspect, glow: true, bg: '#b8f0cf', fg: '#143d2a' }));
+    holder.visible = false;
+    glow.push(holder);
+  }
+  let on = false;
+  const lamp = b.ctx.addLamp({ position: b.group.localToWorld(new THREE.Vector3(0, -0.25, 0.05 + w / 2)), color: 'mint', range: b.p('range', 3.2), intensity: 0.8, immune: true });
+  lamp.setOn?.(false);
+  b.group.userData.dispose = () => lamp.remove?.();
+  const set = (v: boolean) => { on = v; for (const g of glow) g.visible = v; lamp.setOn?.(v); };
+  b.api('setOn', set as never);
+  b.api('isOn', (() => on) as never);
+});
+
+registerProp('dachkante', (b) => {
+  // Dachkante über der Fassade, damit das Haus von draußen nicht wie eine Pappwand aussieht. params: w
+  const w = b.p('w', 10);
+  put(b.group, rbox(w, 0.42, 0.7, b.m({ color: 'wood', grime: 0.8 }), 0.02), 0, 0.21, 0.25);
+  put(b.group, rbox(w + 0.1, 0.08, 0.8, b.m({ color: 'ink', grime: 0.6 }), 0.01), 0, 0.44, 0.3);
+});

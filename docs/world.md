@@ -48,12 +48,28 @@ Tasten der Welt: F Taschenlicht (Aktion `flashlight`), Q Gegenstand ablegen.
 
 Nur gelesen, nie gespeichert oder verschickt: Augen zu (Welt darf sich dann verändern), Kopfhaltung (Spiegelbild im Abgleichraum, mit Verzögerung), Pegel (Zeigerinstrumente an den Wänden). Das eigene Kamerabild erscheint in Stücken auf den sechs Monitoren im Schneideraum und als Schlafbild im Rahmen 0417. Im Streamer-Modus bleibt beides aus.
 
+## Leitsystem und Wegführung (21.12.)
+
+- Die Türen der Stationen in Akt 1 sind zu und öffnen der Reihe nach (`PHASES` in `names.ts`): Stimmkabine 1 ab `act1.waiting`, Lichtstudio ab `act1.booth`, Teeküche ab `act1.light`, Abgleich ab `act1.tea`. So läuft niemand in Räume, in denen noch nichts passiert.
+- Über jeder Gangtür hängt ein Fahnenschild (Requisite `raumschild`, quer zur Wand, beidseitig lesbar). Die Welt hört auf `story:goal` (Zielanzeige, `src/guide`): Liegt das Ziel in einem Raum aus `GUIDE` (`names.ts`) und ist dessen Tür offen, leuchtet das Schild grün („▸ Stimmkabine 1“). Bei `hiddenWay` (Rätselwege in Akt 3) bleibt es dunkel.
+- Türschilder sind wieder lesbar (vorher leer, weil das Stil-Material die Schrift nicht annahm).
+- Wegweiser im Gang zwischen Lichtstudio und Teeküche.
+
+## Rückweg in Akt 4
+
+Treppe hoch, Schleuse, Gang. Vier Rohlinge versperren den Gang nach Süden (Variante `rueckweg` des Sonnengangs). Durch die Lagertür ins Rohlingslager (Blinzel-Raum), Ausgang ist jetzt die Tür `tuer_lager_studio` ins Lichtstudio, von dort zurück in den Gang und nach Süden zur Tür `tuer_empfang`. Die war vorher ein offener Bogen; jetzt ist sie eine Tür, die beim Rückweg zu ist und vom Stimmschloss geöffnet wird (`horror:event door` `reception`).
+Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.exit` vor der neuen Tür, `zone.hall.end` am Südende des Gangs. `getObject` liefert immer die aktuelle Lage.
+
 ## Welt verändern
 
 - Raumvariante: `world.setRoomVariant('wartezimmer', 'nachhall', 'unseen')`. Varianten stehen im Level unter `variants` (Requisiten dazu, weg, verändert, Licht).
 - Einzelnes Ding: `world.changeProp('studio_hocker', { x: 5.25 }, 'eyesClosed')`, `spawnProp`, `removeProp`.
 - Zeitpunkt: `now`, `unseen` (Raum nicht sichtbar), `offscreen` (nicht im Bild), `eyesClosed` (Augen zu, erfüllt alles).
 - Vorhandene Varianten: Empfang `nachhall`, `finale`. Wartezimmer, Teeküche, Innenhof, Lichtstudio `nachhall`. Sonnengang `geteilt`, `nachhall`. Spiegelraum `leer`.
+
+## Draußen
+
+Der Vorplatz reicht über die ganze Front (Empfang und Wartezimmer), mit Hecken an den Seiten und einer Dachkante. Die Südfenster von Empfang und Wartezimmer sind Verbindungen zum Vorplatz, man sieht also wirklich hinaus und hinein. Am Tag liegt eine Wiese um das Haus (`ground` in `GameWorld.ts`), nachts ist sie mit dem Himmel weg.
 
 ## Stil „Band 1979“
 
@@ -64,7 +80,6 @@ Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `fals
 - Der Sonnengang hat keine Fenster. Junas Zimmer liegt am Nordende des Archivs hinter einer Kulisse.
 - Der Spiegel im Abgleichraum ist ein Fenster in einen gespiegelt gebauten Raum, in dem die Kopie sitzt.
 - `mirror.copy:keepSmiling` und `copy_expression` haben noch keine Wirkung: Rohlinge haben kein Gesicht, das lächeln könnte. `<id>_unseen` (Figur nur bei geschlossenen Augen) wird nicht gezeigt, weil das Bild dann schwarz ist.
-- Rückweg in Akt 4: Die Story erwartet erst `zone.blanks.exit`, dann `zone.hall.end`. Vom Keller kommt man am Gangende heraus und muss dafür durchs Lager. Das sollte der Story-Thread prüfen.
 - Die Tür zur Regie ist in Akt 1 abgeschlossen (Personal). Sie öffnet mit dem Stimmschloss in Akt 2.
 - Die Bedienung prüft keine Wände. Eigene Dinge der Welt sind deshalb nur im eigenen Raum benutzbar.
 - Helligkeit: Nah an den Leuchtstoffkästen überstrahlen Wände leicht. Raumlampen laufen mit Stärke 0,7.

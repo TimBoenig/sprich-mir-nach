@@ -9,7 +9,7 @@ import { SPIEGEL_Z, studioMorgenrot } from '../levels/studioMorgenrot';
 import '../props';
 import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
-import { DOORS, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES } from './names';
+import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
 import { attachVoiceSources } from './voiceSource';
 
 /**
@@ -111,19 +111,29 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   scene.add(markers);
   const markerCache = new Map<string, THREE.Object3D>();
   const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  // Manche Zonen liegen je nach Story-Abschnitt woanders (PHASES[].zones), z. B. der Rückweg in Akt 4.
+  let zoneOverride: Record<string, ZoneDef> = {};
+  const zoneDef = (name: string): ZoneDef | undefined => zoneOverride[name] ?? ZONES[name];
+  const placeZone = (obj: THREE.Object3D, zone: ZoneDef): boolean => {
+    const d = world.room(zone.room)?.def;
+    if (!d) return false;
+    const [x, z, w, dd] = zone.rect ?? [0, 0, d.w, d.d];
+    const h = (d.h ?? 2.8) + (d.stairs?.rise ?? 0);
+    obj.scale.set(w, h, dd);
+    obj.position.set(d.x + x + w / 2, (d.y ?? 0) + h / 2, d.z + z + dd / 2);
+    obj.updateMatrixWorld(true);
+    return true;
+  };
   const marker = (name: string): THREE.Object3D | null => {
     const hit = markerCache.get(name);
     if (hit) return hit;
     let obj: THREE.Object3D | null = null;
-    const zone = ZONES[name];
+    const zone = zoneDef(name);
     const ref = OBJECTS[name];
     if (zone) {
-      const d = world.room(zone.room)?.def;
-      if (!d) return null;
-      const [x, z, w, dd] = zone.rect ?? [0, 0, d.w, d.d];
-      const h = (d.h ?? 2.8) + (d.stairs?.rise ?? 0);
-      obj = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), hiddenMat);
-      obj.position.set(d.x + x + w / 2, (d.y ?? 0) + h / 2, d.z + z + dd / 2);
+      obj = new THREE.Mesh(unitBox, hiddenMat);
+      if (!placeZone(obj, zone)) return null;
       obj.visible = false;
     } else if (ref?.startsWith('point:')) {
       const [room, x, y, z] = ref.slice(6).split(',');
@@ -206,8 +216,16 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   sky.position.set(0, 20, -15);
   sky.name = 'sky';
   scene.add(sky);
+  // Wiese um das Haus, damit draußen nicht der Himmel bis unter den Horizont reicht
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mats?.make ? mats.make({ color: 'mint', pattern: 'dots', patternColor: 'white', patternScale: 0.6, patternStrength: 0.08, grime: 0.3 }) : new THREE.MeshBasicMaterial({ color: 0x8fbf9a }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(5, -0.03, 0);
+  ground.name = 'ground';
+  scene.add(ground);
+  let guideRefresh: (() => void) | null = null;
   const onRoom = (room: string): void => {
-    sky.visible = !night && !NO_SUN.has(room);
+    guideRefresh?.();
+    sky.visible = ground.visible = !night && !NO_SUN.has(room);
     if (!style?.lights) return;
     const d = world.room(room)?.def;
     style.lights.sunScale = NO_SUN.has(room) || night ? 0 : 1;
@@ -516,12 +534,44 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       if (s.monitors) { monitorsOn = true; showCompleteness(); }
     }
     phaseIndex = idx;
+    zoneOverride = {};
+    for (let i = 0; i <= idx; i++) Object.assign(zoneOverride, PHASES[i].zones ?? {});
+    for (const [name, obj] of markerCache) { const z = zoneDef(name); if (z) placeZone(obj, z); }
     const wasNight = night;
     night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1');
     if (night !== wasNight) setTorch(night); // wenn das Hauslicht ausgeht, ist das Taschenlicht an
     if (world.currentRoom) onRoom(world.currentRoom);
+    else guideRefresh?.();
     standUp();
   };
+
+  // ---------------------------------------------------------------- Leitsystem: Fahnenschild am Zielraum leuchtet
+  let guideLit: string[] = [];
+  const setGuide = (room: string | null): void => {
+    for (const id of guideLit) call(id, 'setOn', false);
+    guideLit = [];
+    if (!room || room === world.currentRoom) return;
+    for (const g of GUIDE[room] ?? []) {
+      const door = g.door ? world.door(g.door) : null;
+      if (g.door && (!door || door.locked)) continue;
+      call(g.sign, 'setOn', true);
+      guideLit.push(g.sign);
+    }
+  };
+  let goalRoom: string | null = null;
+  let goalId: unknown = null;
+  const onGoal = (e: { id?: unknown; kind?: string; target?: string; hiddenWay?: boolean; clear?: boolean }): void => {
+    if (e.clear) { if (e.id === goalId) { goalRoom = null; setGuide(null); } return; }
+    goalId = e.id;
+    goalRoom = null;
+    if (e.target && !e.hiddenWay && (e.kind === undefined || e.kind === 'go' || e.kind === 'use')) {
+      const ref = OBJECTS[e.target] ?? e.target;
+      goalRoom = zoneDef(e.target)?.room
+        ?? (ref.startsWith('prop:') ? world.prop(ref.slice(5))?.roomId : ref.startsWith('point:') ? ref.slice(6).split(',')[0] : world.prop(ref)?.roomId) ?? null;
+    }
+    setGuide(goalRoom);
+  };
+  guideRefresh = () => setGuide(goalRoom);
 
   // ---------------------------------------------------------------- Taschenlampe (Taste F)
   if (!camera.parent) scene.add(camera);
@@ -545,6 +595,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     ctx.bus.on('horror:event' as never, ((e: { type: string }) => horror(e)) as never),
     ctx.bus.on('decay:set', (e) => style?.setDecay?.(e.value, { instant: !!e.instant })),
     ctx.bus.on('phase:change', (e) => applyPhase(e.to)),
+    ctx.bus.on('story:goal', (e) => onGoal(e)),
     ctx.bus.on('completeness:change', () => { if (monitorsOn) showCompleteness(); }),
     ctx.bus.on('player:respawn', () => standUp()),
     ctx.bus.on('interact:use', (e) => {
@@ -618,7 +669,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     sleepPhoto?.dispose();
     torch.remove();
     void ownTorch;
-    scene.remove(markers, sky);
+    scene.remove(markers, sky, ground);
     setLabelMaterial(null);
     hiddenMat.dispose();
     world.dispose();
