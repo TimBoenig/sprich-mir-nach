@@ -24,8 +24,9 @@ export const act3: PhaseDef[] = [
     }));
     void offers; void wrong;
     let humAgain = 0;
-    const ok = await s.reach('zone.cutting', { fallbackWait: 2, timeout: 120 });
-    while (!ok && humAgain++ < 3) { s.cue('lure:right'); await s.say('A3_LOC_04'); if (await s.reach('zone.cutting', { timeout: 60 })) break; }
+    const follow = { goal: 'Folge dem Summen, nicht deiner Stimme', hiddenWay: true, hint: 'Junas Summen kommt aus dem Schneideraum. Die Türen, hinter denen du dich selbst hörst, sind falsch.' };
+    const ok = await s.reach('zone.cutting', { fallbackWait: 2, timeout: 120, ...follow });
+    while (!ok && humAgain++ < 3) { s.cue('lure:right'); await s.say('A3_LOC_04'); if (await s.reach('zone.cutting', { timeout: 60, ...follow })) break; }
     s.next();
   }),
 
@@ -36,7 +37,7 @@ export const act3: PhaseDef[] = [
     s.sign('A3_SCH_01'); s.sign('A3_SCH_02'); s.sign('A3_SCH_03', { n: clips.screams() });
     s.cue('monitors.face:parts');
     if (ctx.completeness.value >= 50) s.sign('A3_SCH_14');
-    await s.interact('cutting.chair', 'Hinsetzen', { fallbackWait: 0.5 });
+    await s.interact('cutting.chair', 'Hinsetzen', { fallbackWait: 0.5, goal: 'Setz dich an den Schneidetisch' });
     ctx.player.movementLocked = true;
     try {
       await s.say('A3_SCH_04');
@@ -44,11 +45,11 @@ export const act3: PhaseDef[] = [
         clips.screams() ? 'clip:SCHREI_1' : 'clip:LAUT'];
       if (ctx.flags.get('laugh_recorded')) provocations.push('A3_SCH_10', 'clip:LACHEN');
       provocations.push('A3_SCH_11', 'A3_SCH_12');
-      await horror(ctx).listen({ id: 'cutting', duration: 70, provocations });
+      await s.task('Bleib still, egal was du hörst', () => horror(ctx).listen({ id: 'cutting', duration: 70, provocations }), { kind: 'do', sense: 'silent', hint: 'Auch deine eigene Stimme ist nur eine Aufnahme. Nicht antworten.' });
     } finally { ctx.player.movementLocked = false; }
     await s.say('A3_SCH_13');
     s.offer('cutting.tape3', 'Diktatband 3 anhören', () => void playTape(s, 3));
-    await s.reach('zone.backhouse', { fallbackWait: 3 });
+    await s.reach('zone.backhouse', { fallbackWait: 3, goal: 'Geh zurück ins Hinterhaus' });
     s.next();
   }),
 
@@ -57,17 +58,19 @@ export const act3: PhaseDef[] = [
     const { ctx } = s;
     await s.say('A3_FAL_01');
     await s.say('A3_FAL_02');
-    await s.reach('fakejuna.lock', { radius: 2, fallbackWait: 1 });
+    await s.reach('fakejuna.lock', { radius: 2, fallbackWait: 1, goal: 'Geh zur Tür von Stimmkabine 2' });
     await s.say('A3_FAL_03');
     const spoke = () => ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.speaking;
     const t0 = ctx.time.now;
     let said8 = false, said16 = false;
+    const gFake = s.goal('Hör genau hin. Summt sie, bevor sie spricht?', { kind: 'do', hint: 'Die echte Juna summt immer, bevor sie spricht.' });
     const obeyed = await s.until(() => {
       const t = ctx.time.now - t0;
       if (t > 8 && !said8) { said8 = true; void s.say('A3_FAL_04', { wait: false }).catch(() => {}); }
       if (t > 16 && !said16) { said16 = true; void s.say('A3_FAL_05', { wait: false }).catch(() => {}); }
       return spoke();
     }, 20);
+    s.clearGoal(gFake);
     if (obeyed) {
       ctx.flags.set('obeyed_fake_juna', true);
       await s.say('A3_FAL_06');
@@ -81,7 +84,7 @@ export const act3: PhaseDef[] = [
       s.cue('hatch.open:fakejuna');
       await s.say('A3_FAL_08');
     }
-    await s.reach('zone.booth2', { fallbackWait: 1 });
+    await s.reach('zone.booth2', { fallbackWait: 1, goal: 'Geh in Stimmkabine 2, dort bist du sicher' });
     s.next();
   }),
 
@@ -91,7 +94,7 @@ export const act3: PhaseDef[] = [
     await s.say('A3_FAL_09');
     await s.say('A3_FAL_10');
     await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
-    await s.reach('zone.light', { fallbackWait: 4 });
+    await s.reach('zone.light', { fallbackWait: 4, goal: 'Geh weiter ins Lichtstudio', hint: 'Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.' });
     s.next();
   }),
 
@@ -100,11 +103,12 @@ export const act3: PhaseDef[] = [
     const { ctx } = s;
     await s.say('A3_ENT_01');
     ctx.player.movementLocked = true;
-    const r = await horror(ctx).blindPhase({ id: 'act3.light', duration: 45, fakes: ['nohum', 'playervoice', 'whisper', 'longsilence'] });
+    const r = await s.task('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.', () => horror(ctx).blindPhase({ id: 'act3.light', duration: 45, fakes: ['nohum', 'playervoice', 'whisper', 'longsilence'] }),
+      { kind: 'do', sense: 'eyes', hint: 'Nicht jede Stimme ist Juna. Echt ist nur, was erst summt.' });
     ctx.player.movementLocked = false;
     if (r.ok) { await s.say('A3_ENT_07'); ctx.bus.emit('story:achievement', { id: 'ERF_11' }); }
     else await s.say('A3_ENT_08');
-    await s.reach('zone.hall', { fallbackWait: 1 });
+    await s.reach('zone.hall', { fallbackWait: 1, goal: 'Geh in den Sonnengang' });
     s.next();
   }),
 
@@ -119,7 +123,10 @@ export const act3: PhaseDef[] = [
     const loop = (async () => { try { while (i < lines.length) { await s.wait(4); await s.say(lines[i++]); } } catch { /* */ } })();
     let tilesWarned = false;
     const tiles = s.every(() => { if (!tilesWarned && s.near('zone.hall.tiles')) { tilesWarned = true; void s.say('A3_SIE_09').catch(() => {}); } });
-    try { await horror(ctx).dontLook({ id: 'hall', goal: () => s.near('zone.hall.end') }); } finally { tiles(); i = lines.length; }
+    try {
+      await s.task('Geh bis ans Ende des Sonnengangs', () => horror(ctx).dontLook({ id: 'hall', goal: () => s.near('zone.hall.end') }),
+        { kind: 'go', target: 'zone.hall.end', hint: 'Wenn das Auge offen ist: deinen echten Kopf von der Kamera wegdrehen und weitergehen.' });
+    } finally { tiles(); i = lines.length; }
     void loop;
     await s.say('A3_SIE_10');
     s.next();
@@ -129,16 +136,19 @@ export const act3: PhaseDef[] = [
   scene('act3.smilegate', 'act3', { spawn: 'gate', next: 'act3.meet', decay: 0.86 }, async (s) => {
     const { ctx } = s;
     s.sign('A3_LAE_01'); s.sign('A3_LAE_02');
-    await s.reach('zone.gate', { fallbackWait: 1 });
+    await s.reach('zone.gate', { fallbackWait: 1, goal: 'Geh in die Schleuse zum Archiv' });
     ctx.player.movementLocked = true;
     await s.say('A3_LAE_03');
     await s.say('A3_LAE_04');
     const before = ctx.completeness.value;
-    try { await horror(ctx).smileGate({ id: 'gate', duration: 30, eyesClosedLast: 5 }); } finally { ctx.player.movementLocked = false; }
+    try {
+      await s.task('Lächle 30 Sekunden, egal was passiert. Die letzten 5 Sekunden mit Augen zu.', () => horror(ctx).smileGate({ id: 'gate', duration: 30, eyesClosedLast: 5 }),
+        { kind: 'do', sense: 'smile', hint: 'Die Anzeige lügt manchmal. Einfach weiterlächeln.' });
+    } finally { ctx.player.movementLocked = false; }
     if (ctx.completeness.value === before) ctx.bus.emit('story:achievement', { id: 'ERF_12' });
     s.cue('door.open:gate');
     await s.say('A3_LAE_12');
-    await s.reach('zone.gate_out', { fallbackWait: 1 });
+    await s.reach('zone.gate_out', { fallbackWait: 1, goal: 'Geh durch die Schleuse' });
     s.next();
   }),
 

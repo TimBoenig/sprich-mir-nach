@@ -5,6 +5,7 @@
  */
 import { defineModule, type GameContext, type RecorderSample, type Settings as CoreSettings, type UiApi, type MenuId } from '@core';
 import { createUi, type DamageKind, type HudState, type HudTask, type FailReport, type Settings, type Ui } from './ui';
+import type { HudObjective } from './types';
 import { defaultSettings, sanitize } from './settings';
 import { setLang, t } from './i18n';
 import { buildConsentForm, buildCredits, buildNameEntry, splitAchievement } from './story-menus';
@@ -23,6 +24,8 @@ declare module '@core/types' {
     logGive?(kindKey: string, gave: number): void;
     /** Ursache und Raum für das nächste Scheitern (i18n-Schlüssel), sonst wird aus killPlayer abgeleitet. */
     setRoom?(sectorKey: string): void;
+    /** Aktuelles Ziel im Ablauf-Kasten (src/guide), null = keins. */
+    setObjective?(o: HudObjective | null): void;
   }
 }
 
@@ -188,6 +191,7 @@ export default defineModule({
       clearDamage: () => ui.clearDamage(),
       logGive: (kindKey, gave) => { ctx.completeness.give(kindKey, gave); },
       setRoom: (k) => { room = k; },
+      setObjective: (o) => { hudData = { ...hudData, objective: o }; },
     };
     ctx.services.provide('ui', api);
 

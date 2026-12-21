@@ -15,7 +15,7 @@ export const act4: PhaseDef[] = [
     await s.wait(2.5);
     await s.say('A4_TRE_04');
     await s.say('A4_TRE_05');
-    await s.reach('zone.archive', { fallbackWait: 2 });
+    await s.reach('zone.archive', { fallbackWait: 2, goal: 'Geh die Treppe hinunter ins Archiv' });
     s.next();
   }),
 
@@ -24,13 +24,13 @@ export const act4: PhaseDef[] = [
     s.sign('A4_ARC_01'); s.sign('A4_ARC_06'); s.sign('A4_ARC_11');
     const whispers = ['A4_ARC_02', 'A4_ARC_03', 'A4_ARC_04', 'A4_ARC_05'];
     void (async () => { try { for (const w of whispers) { await s.wait(5); await s.say(w); } } catch { /* */ } })();
-    await s.reach('archive.chair', { radius: 2.5, fallbackWait: 3 });
+    await s.reach('archive.chair', { radius: 2.5, fallbackWait: 3, goal: 'Geh zum besetzten Sessel im Archiv' });
     await s.say('A4_ARC_07');
     await s.say('A4_ARC_08');
     s.offer('archive.tape4', 'Diktatband 4 anhören', () => void playTape(s, 4));
     s.offer('archive.card', 'Karteikarte lesen', () => { s.sign('A4_ARC_09'); void s.say('A4_ARC_10').catch(() => {}); });
     s.offer('archive.seat', 'Hinsetzen', () => s.goto('ending.d'));
-    await s.reach('zone.juna', { fallbackWait: 6 });
+    await s.reach('zone.juna', { fallbackWait: 6, goal: 'Geh durch die Kulisse in Junas Zimmer' });
     s.next();
   }),
 
@@ -48,10 +48,10 @@ export const act4: PhaseDef[] = [
       s.ui('A4_JUN_C5');
       s.cue('juna.mic:on');
       const rec = ctx.services.get('clips').record('LEBWOHL', 3);
-      const spoke = await s.speech(0.6, 15);
+      const spoke = await s.speech(0.6, 15, undefined, 'Sag „Auf Wiedersehen“ ins Mikrofon');
       if (!spoke) {
         await s.say('A4_JUN_C6');
-        if (!(await s.speech(0.6, 15))) { await rec; s.cue('juna.mic:off'); await s.reach('zone.archive', { fallbackWait: 1 }); s.next(); return; }
+        if (!(await s.speech(0.6, 15, undefined, 'Sag „Auf Wiedersehen“ ins Mikrofon'))) { await rec; s.cue('juna.mic:off'); await s.reach('zone.archive', { fallbackWait: 1 }); s.next(); return; }
       }
       await rec;
       ctx.flags.set('farewell_given', true);
@@ -66,7 +66,7 @@ export const act4: PhaseDef[] = [
       s.goto('act4.song');
       return;
     }
-    await s.reach('zone.archive', { fallbackWait: 1 });
+    await s.reach('zone.archive', { fallbackWait: 1, goal: 'Geh zurück ins Archiv. Der Weg nach draußen beginnt dort.' });
     s.next();
   }),
 
@@ -74,6 +74,7 @@ export const act4: PhaseDef[] = [
   scene('act4.song', 'act4', { spawn: 'juna', next: 'act4.return', decay: 0.95 }, async (s) => {
     const { ctx } = s;
     ctx.player.movementLocked = true;
+    s.goal('Augen zu und ganz still bleiben, bis das Lied vorbei ist', { kind: 'do', sense: 'eyes', hint: 'Summen darfst du. Sprechen und Hinsehen nicht.' });
     await s.until(() => ctx.sensors.camera.eyesClosed, 10);
     await ctx.services.get('ui').fade?.(1, 1);
     let failed = false;
@@ -100,6 +101,7 @@ export const act4: PhaseDef[] = [
     }
     if (!failed) { s.sub('SUB_08'); await s.until(() => failed || ctx.time.now - t0 >= 70); }
     watch();
+    s.clearGoal();
     ctx.player.movementLocked = false;
     await ctx.services.get('ui').fade?.(0, 1.5);
     ctx.flags.set('song_result', failed ? 'failed' : 'passed');
@@ -115,19 +117,22 @@ export const act4: PhaseDef[] = [
     if (songFailed) await s.say('A4_RUE_08');
     else await s.say('A4_RUE_07');
     const h = horror(ctx);
-    await h.blindPhase({ id: 'act4.return.blind', duration: 25, fakes: songFailed ? ['playervoice', 'whisper'] : ['wronghum', 'playervoice'] });
+    await s.task('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.', () => h.blindPhase({ id: 'act4.return.blind', duration: 25, fakes: songFailed ? ['playervoice', 'whisper'] : ['wronghum', 'playervoice'] }),
+      { kind: 'do', sense: 'eyes', hint: 'Es summt jetzt auch. Hör auf den letzten Ton: Ist er zu tief, ist es nicht Juna.' });
     s.check();
     await s.say('A4_RUE_03');
     await s.say('A4_RUE_04');
-    await h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true });
+    await s.task('Durchquere das Lager bis zum Ausgang', () => h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true }),
+      { kind: 'go', target: 'zone.blanks.exit', hint: 'Diesmal hilft Summen nicht, und es hört zu. Nicht blinzeln, leise bleiben.' });
     s.check();
     await s.say('A4_RUE_05');
     await s.say('A4_RUE_06');
-    await h.dontLook({ id: 'hall.return', goal: () => s.near('zone.hall.end') });
+    await s.task('Geh den Sonnengang entlang', () => h.dontLook({ id: 'hall.return', goal: () => s.near('zone.hall.end') }),
+      { kind: 'go', target: 'zone.hall.end', hint: 'Wenn das Auge offen ist: deinen echten Kopf von der Kamera wegdrehen.' });
     s.check();
-    await h.voiceLock({ id: 'control.return', door: 'reception', seconds: 1.2, listen: true });
+    await s.task('Sprich zur Tür, aber nur, wenn die Lampe aus ist', () => h.voiceLock({ id: 'control.return', door: 'reception', seconds: 1.2, listen: true }), { kind: 'do', sense: 'speak' });
     s.check();
-    await s.reach('zone.reception', { fallbackWait: 1 });
+    await s.reach('zone.reception', { fallbackWait: 1, goal: 'Geh zum Empfang. Dort ist die Tür nach draußen.' });
     s.next();
   }),
 
@@ -135,7 +140,8 @@ export const act4: PhaseDef[] = [
     const { ctx } = s;
     s.cue('memento.standBeside');
     s.cue('dawn.outside');
-    const r = await horror(ctx).exitDoor({ id: 'door' });
+    const r = await s.task('Zeig der Tür zwei Grimassen, die das Haus noch nie gesehen hat', () => horror(ctx).exitDoor({ id: 'door' }),
+      { kind: 'do', sense: 'grimace', hint: 'Zwinkern, Backen aufblasen, Kussmund oder Augenbrauen hoch. Jede kurz halten. Nicht lächeln, das kennt es schon.' });
     s.check();
     if (r === 'passed') {
       if (Number(ctx.flags.get('grimaces_used', 0)) <= 1) ctx.bus.emit('story:achievement', { id: 'ERF_16' });

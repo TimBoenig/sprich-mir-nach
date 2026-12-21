@@ -34,8 +34,35 @@ declare module '@core/events' {
     'story:achievement': { id: string };
     /** An ending was reached. */
     'story:ending': { id: 'a' | 'b' | 'c' | 'd' };
+    /** What the player should do now (src/guide shows it). clear: goal `id` is done. */
+    'story:goal': StoryGoal;
   }
 }
+
+/** Sensor action of a goal: lets the guide add the keyboard key in dry-run mode. */
+export type GoalSense = 'face' | 'speak' | 'whisper' | 'shout' | 'hum' | 'silent' | 'smile' | 'stopSmile' | 'eyes' | 'noBlink' | 'head' | 'grimace';
+
+export interface StoryGoal {
+  id: number;
+  /** Short instruction. Omitted: the guide builds it from target/kind. */
+  text?: string;
+  /** Goal `id` is done (nothing else set). */
+  clear?: boolean;
+  /** 'go' = reach a zone/object, 'use' = press E on an object, 'do' = sensor action / anything else. */
+  kind?: 'go' | 'use' | 'do';
+  /** World object/zone name (world.getObject) the guide points at. */
+  target?: string;
+  sense?: GoalSense;
+  /** Shown after the player has been stuck on the goal for a while. */
+  hint?: string;
+  /** Show the way marker only after the player was stuck (puzzles where the way is the riddle). */
+  hiddenWay?: boolean;
+  /** Interaction prompt (kind 'use'). */
+  prompt?: string;
+}
+
+let goalSeq = 0;
+let goalNow = 0;
 
 export interface SceneOpts { spawn?: string; next?: string; checkpoint?: boolean; decay?: number }
 
@@ -146,6 +173,31 @@ export class Script {
     await this.wait(secs + 0.3);
   }
 
+  // ------------------------------------------------------------------ goals (src/guide shows them)
+  /** Tell the player what to do now. Returns the goal id (for clearGoal). Stays until replaced or cleared. */
+  goal(text: string | null, o: Omit<StoryGoal, 'id' | 'text' | 'clear'> = {}): number {
+    if (!this.alive) return 0;
+    if (text === null && !o.target) { this.clearGoal(); return 0; }
+    const id = ++goalSeq;
+    goalNow = id;
+    this.ctx.bus.emit('story:goal', { id, ...(text !== null ? { text } : {}), ...o });
+    return id;
+  }
+
+  /** Clear the current goal (or only goal `id`, if it is still the current one). */
+  clearGoal(id?: number): void {
+    if (!goalNow || (id !== undefined && id !== goalNow)) return;
+    const cur = goalNow;
+    goalNow = 0;
+    this.ctx.bus.emit('story:goal', { id: cur, clear: true });
+  }
+
+  /** Run `fn` with goal `text` shown, clear it afterwards. */
+  async task<T>(text: string, fn: () => Promise<T>, o: Omit<StoryGoal, 'id' | 'text' | 'clear'> = {}): Promise<T> {
+    const id = this.goal(text, o);
+    try { return await fn(); } finally { this.clearGoal(id); }
+  }
+
   // ------------------------------------------------------------------ world
   cue(id: string, data?: unknown): void { this.ctx.bus.emit('story:cue', { id, data }); }
 
@@ -162,16 +214,17 @@ export class Script {
    * Wait until the player uses world object `name`. Missing object: continue after `fallbackWait` s
    * (story stays playable without the world). Returns false on timeout.
    */
-  async interact(name: string, prompt: string, o: { timeout?: number; fallbackWait?: number; range?: number } = {}): Promise<boolean> {
+  async interact(name: string, prompt: string, o: { timeout?: number; fallbackWait?: number; range?: number; goal?: string | false; hint?: string } = {}): Promise<boolean> {
     this.check();
     const obj = this.obj(name);
     if (!obj) { await this.wait(o.fallbackWait ?? 2); return true; }
     let used = false;
     const id = `${this.phaseId}:${name}`;
     const off = this.ctx.interaction.add({ id, object: obj, prompt, range: o.range, onInteract: () => { used = true; } });
+    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'use', target: name, prompt, hint: o.hint });
     try {
       return await this.until(() => used, o.timeout ?? null);
-    } finally { off(); }
+    } finally { off(); this.clearGoal(g); }
   }
 
   /** Register a looping optional interaction for the phase (tapes, calendar...). */
@@ -197,10 +250,14 @@ export class Script {
   }
 
   /** Wait until the player reaches a zone/object. Missing in the world: continue after fallbackWait. */
-  async reach(name: string, o: { radius?: number; timeout?: number; fallbackWait?: number } = {}): Promise<boolean> {
+  async reach(name: string, o: { radius?: number; timeout?: number; fallbackWait?: number; goal?: string | false; hint?: string; hiddenWay?: boolean } = {}): Promise<boolean> {
     this.check();
     if (!this.obj(name)) { await this.wait(o.fallbackWait ?? 2); return true; }
-    return this.until(() => this.near(name, o.radius), o.timeout ?? null);
+    if (this.near(name, o.radius)) return true;
+    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'go', target: name, hint: o.hint, hiddenWay: o.hiddenWay });
+    try {
+      return await this.until(() => this.near(name, o.radius), o.timeout ?? null);
+    } finally { this.clearGoal(g); }
   }
 
   /** Player is looking at object `name` (within `deg` degrees). */
@@ -216,10 +273,11 @@ export class Script {
 
   // ------------------------------------------------------------------ player input via sensors
   /** Accumulate `seconds` of voiced sound (speech or louder). "Nachsprechen" without speech recognition. */
-  async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'speech' || c === 'shout'): Promise<boolean> {
+  async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak'): Promise<boolean> {
     let acc = 0;
+    const g = goal === false ? 0 : this.goal(goal ?? 'Sprich laut ins Mikrofon', { kind: 'do', sense });
     const stop = this.every((dt) => { if (accept(this.ctx.sensors.mic.voiceClass) || (this.ctx.sensors.mode === 'mock' && this.ctx.sensors.mic.speaking)) acc += dt; });
-    try { return await this.until(() => acc >= seconds, timeout); } finally { stop(); }
+    try { return await this.until(() => acc >= seconds, timeout); } finally { stop(); this.clearGoal(g); }
   }
 
   /** Hold a condition continuously for `seconds`. onBreak is called when it breaks after having started. */
