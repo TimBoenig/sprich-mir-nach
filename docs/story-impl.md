@@ -55,6 +55,22 @@ Speicherstand: Flags `mappe_notes`, `mappe_funde` (Listen), `funde` (Anzahl), `k
 
 Prüfen: `tests/story.v2.test.ts` (Skript und JSON gleich, alle IDs vorhanden, Kette der Abschnitte, Fundstücke vollständig).
 
+## Fassung 3 (sieben Abschnitte)
+
+Konzept in `story.md` Abschnitt 20. Je Abschnitt eine Datei in `src/story/extras`: `foley`, `mask`, `show`, `boiler`, `dorm`, `morning`, `margit`; Helfer in `util.ts`, Nicken und Kopfschütteln in `gesture.ts`.
+
+| Signal | Daten | Wirkung |
+|---|---|---|
+| `prop.change:<id>` | `{ x, z, rot, hidden, params }` | Gegenstand vorübergehend verändern (Suchspiel, Pose von Figuren) |
+| `prop.reset:<id>` | | zurück in den Zustand aus dem Level |
+| `door.lock:<tür>`, `door.unlock:<tür>` | | Tür schließen und verriegeln, entriegeln |
+| `player.standUp` | | vom Stuhl aufstehen |
+| `situation.on:<id>`, `situation.off:<id>` | | Regie zwischen den Situationen (`src/dread`) schweigt dazwischen |
+
+`PHASES[].day: true` schaltet den hellen Morgen ein (`act4.morning`). Fehlt ein Raum in der Welt, überspringt der Abschnitt seine Aufgabe und erzählt weiter.
+
+Prüfen: `tests/story.v3.test.ts`.
+
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.
