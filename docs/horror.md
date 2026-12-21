@@ -108,3 +108,9 @@ Aus `ctx.sensors.camera`: `eyeOpenness` (+`eyesClosed`), `blinkCount`, `head.yaw
 - Lächel-Schleuse: Gnadenzeit 1 s; Abbruch kostet +5 % und wirft nur 10 s zurück (`setbackS`), statt neu zu starten. Meldung „LÄCHELN VERLOREN. ZURÜCK.“ Der echte Fortschritt steht in der Sensor-Anzeige (`meter smile`), der Monitor darf lügen.
 - Spiegel-Eindringling: „Umgedreht“ zählt erst ab 1 s weg (ein Blick auf die Tastatur ist kein Umdrehen). Akt 1 ruft ihn nicht mehr auf, damit das Andenken im Spiegel eindeutig ist.
 
+## Änderungen 21.12.2026 (Nacht)
+
+- **Inventur** (`mechanics/inventory.ts`, Dienst `horror.inventory`): Der Spieler steht im Rohlingslager zwischen den Schlafenden, etwas zählt die Reihe ab. Augen zu, still, und der echte Körper bleibt ruhig (`camera.motion`, Grenze 0,28 für mindestens 0,35 s). Die erste Bewegung warnt nur, jede weitere kostet 3 (`give.moved`). Ablauf und Zeilen stehen in `src/story/extras/night.ts`.
+- **Augen-zu-Phase**: Schritte kommen von hinten, umkreisen den Spieler hörbar im Raum und bleiben vor ihm stehen (`prowl`). Winkel und Abstand der `sound`-Ereignisse werden jetzt wirklich im Raum abgespielt, vorher gingen sie verloren.
+- „Jetzt.“, das falsche „Jetzt.“ und die Sätze nah am Ohr werden gesprochen. Vorher waren sie nur Untertitel, die man mit geschlossenen Augen nicht lesen kann.
+- Ungeprüft: `motion` mit echter Kamera (Grenzwert geschätzt), Klang nach Gehör.
