@@ -77,6 +77,7 @@ export const DRY_KEY: Record<GoalSense, string> = {
   noBlink: tr('J nicht drücken (J = blinzeln)'),
   head: tr('K halten'),
   grimace: tr('7, 8, 9 oder 0 halten'),
+  cover: tr('C halten'),
 };
 
 export function goText(target: string): string {

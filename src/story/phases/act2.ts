@@ -134,7 +134,7 @@ export const act2: PhaseDef[] = [
     s.next();
   }),
 
-  scene('act2.phone', 'act2', { spawn: 'reception', next: 'act3.tv', decay: 0.7 }, async (s) => {
+  scene('act2.phone', 'act2', { spawn: 'reception', next: 'act3.calls', decay: 0.7 }, async (s) => {
     const { ctx } = s;
     s.sign('A2_TEL_01'); s.sign('A2_TEL_02');
     s.cue('frame0417:sleepPhoto');

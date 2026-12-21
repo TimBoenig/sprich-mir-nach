@@ -1889,6 +1889,161 @@
    "direction": "Leuchtschild über der Tür"
   },
   {
+   "id": "A3_ANR_01",
+   "speaker": "JUNA",
+   "text": "Die Leitung nach draußen ist offen. Zum ersten Mal seit Jahren. Da könnten echte Menschen anrufen.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_02",
+   "speaker": "JUNA",
+   "text": "Das weiß das Haus auch. Es ruft mit Bändern an. Merk dir: Ein Mensch sagt nie zweimal genau dasselbe. Ein Band schon.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_03",
+   "speaker": "JUNA",
+   "text": "Frag jedes Mal nach: „Wie bitte?“ Ist es ein Mensch, dann nick, und ich halte die Leitung. Ist es ein Band, dann schüttel den Kopf, und ich lege auf.",
+   "section": "A3.0a Vermittlung (R02)",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_T1",
+   "speaker": "ANDENKEN",
+   "text": "Hallo, ich bin's. Ich bin gut angekommen. Alle freuen sich so. Ich habe nur den Schlüssel vergessen.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Telefon. Beim Nachfragen genau dieselbe Aufnahme"
+  },
+  {
+   "id": "A3_ANR_04",
+   "speaker": "JUNA",
+   "text": "Hast du das gehört? Dasselbe Atmen. Dieselbe Pause. Das war ein Band.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_H1A",
+   "speaker": "VORGAENGER",
+   "text": "Guten Abend. Helga Sander hier. Meine Schwester war gestern bei Ihnen, zur Aufnahme. Sie ist seitdem so anders.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Helga, Margits Schwester, am Telefon. Echter Mensch"
+  },
+  {
+   "id": "A3_ANR_H1B",
+   "speaker": "VORGAENGER",
+   "text": "Sander, Helga. Es geht um Margit. Sie sitzt bei mir in der Küche und lächelt. Seit gestern. Sie hat noch nicht einmal geblinzelt.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Helga, auf Nachfrage, leiser"
+  },
+  {
+   "id": "A3_ANR_H1Y",
+   "speaker": "VORGAENGER",
+   "text": "Wie, sie ist noch bei Ihnen? … Und wer sitzt dann bei mir? … Ich komme. Ich komme sofort.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Helga, nach dem Verbinden"
+  },
+  {
+   "id": "A3_ANR_T2",
+   "speaker": "VORGAENGER",
+   "text": "Hier Sander, Margit. Ich habe mein Diktiergerät bei Ihnen liegen lassen. Könnte ich es heute noch abholen?",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Margits Stimme vom Band. Beim Nachfragen genau dieselbe Aufnahme"
+  },
+  {
+   "id": "A3_ANR_H2A",
+   "speaker": "RADIO",
+   "text": "Taxi Krüger, guten Abend. Ich stehe hier vorm Studio. Bei Ihnen winkt einer am Fenster.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Taxifahrer am Funktelefon. Echter Mensch"
+  },
+  {
+   "id": "A3_ANR_H2B",
+   "speaker": "RADIO",
+   "text": "Winken tut da einer, sag ich. Schon die ganze Zeit. Immer genau gleich. Ist das so eine Reklame?",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Taxifahrer, auf Nachfrage"
+  },
+  {
+   "id": "A3_ANR_H2Y",
+   "speaker": "RADIO",
+   "text": "Gut, ich warte. Aber der am Fenster soll aufhören. … Moment. Jetzt winkt er nicht mehr mir. Jetzt winkt er Ihnen.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Taxifahrer, nach dem Verbinden. Die Fröhlichkeit kippt"
+  },
+  {
+   "id": "A3_ANR_T3",
+   "speaker": "FILM",
+   "text": "Beim nächsten Ton ist es siebzehn Uhr neunundfünfzig. Das Studio schließt. Bitte bleiben Sie in der Leitung.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "Zeitansage vom Band. Beim Nachfragen genau dieselbe Aufnahme"
+  },
+  {
+   "id": "A3_ANR_05",
+   "speaker": "JUNA",
+   "text": "Richtig. Das war ein Band. Ich habe aufgelegt.",
+   "section": "A3.0a Vermittlung (R02)",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_06",
+   "speaker": "JUNA",
+   "text": "Ja. Weg damit. Es wird besser. Hast du gemerkt, wie echt das klang?",
+   "section": "A3.0a Vermittlung (R02)",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_07",
+   "speaker": "JUNA",
+   "text": "Das war ein Mensch. … Das war ein echter Mensch, und jetzt ist die Leitung tot.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "wenn der Spieler einen Menschen wegdrückt",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_08",
+   "speaker": "ANDENKEN",
+   "text": "Danke. Ich notiere: Es glaubt mir, wenn ich freundlich bin.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "wenn der Spieler ein Band verbindet. Die Zahl steigt"
+  },
+  {
+   "id": "A3_ANR_09",
+   "speaker": "JUNA",
+   "text": "Einer noch. Den kenne ich nicht. Da atmet nur jemand.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_10",
+   "speaker": "JUNA",
+   "text": "Sag nichts mehr. Schüttel den Kopf. Schnell!",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "der Hörer antwortet mit der Stimme des Spielers",
+   "hum": false
+  },
+  {
+   "id": "A3_ANR_11",
+   "speaker": "JUNA",
+   "text": "Es hat mitgeschnitten. Jedes einzelne „Wie bitte“. Deshalb hat es angerufen.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_ANR_12",
+   "speaker": "JUNA",
+   "text": "Und mich frag das bitte nie. Ich habe Angst, dass ich es zweimal genau gleich sage.",
+   "section": "A3.0a Vermittlung (R02)",
+   "direction": "leise",
+   "hum": false
+  },
+  {
    "id": "A3_TV_01",
    "speaker": "FILM",
    "text": "Guten Tag! Sie fragen sich: Was ist ein Andenken?",
@@ -3836,6 +3991,103 @@
    "direction": "nur wenn Ende C gescheitert ist. Danach summt der Nachhall fehlerfrei, und es gibt keine echte Juna mehr. Entwarnung ist dann nur noch am Verstummen der Schritte zu erkennen"
   },
   {
+   "id": "A4_ERA_01",
+   "speaker": "JUNA",
+   "text": "Bleib stehen. Das Haus macht von allem Kopien. Hier laufen deine letzten drei. Dein Name, dein Satz, dein Flüstern.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_ERA_02",
+   "speaker": "JUNA",
+   "text": "Und da steht es und passt auf. Es benutzt deine Kamera. Solange sie dich sieht, kann es gehen.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "hum": false
+  },
+  {
+   "id": "A4_ERA_03",
+   "speaker": "JUNA",
+   "text": "Also halt ihr die Augen zu. Leg die Hand über die Kamera. Dann ist es blind und bleibt stehen. Und gelöscht wird nur im Dunkeln.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "hum": false
+  },
+  {
+   "id": "A4_ERA_04",
+   "speaker": "JUNA",
+   "text": "Das war dein Name. Den kann es nicht mehr sagen.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_ERA_05",
+   "speaker": "JUNA",
+   "text": "Dein Satz ist weg. Hörst du, wie es danach sucht?",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_ERA_06",
+   "speaker": "JUNA",
+   "text": "Und das Flüstern. Das war alles. Es ist ganz still geworden.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "hum": false
+  },
+  {
+   "id": "A4_ERA_K1",
+   "speaker": "ANDENKEN",
+   "text": "Wo bist du hin? Nimm die Hand da weg. Ich sehe nichts.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "Kamera verdeckt"
+  },
+  {
+   "id": "A4_ERA_K2",
+   "speaker": "ANDENKEN",
+   "text": "Ich höre das Band. Du stehst am Gerät. Bitte nicht den Satz. Den mag ich so gern.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "Kamera verdeckt, näher"
+  },
+  {
+   "id": "A4_ERA_K3",
+   "speaker": "ANDENKEN",
+   "text": "Das ist doch alles, was ich bin.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "Kamera verdeckt, sehr nah"
+  },
+  {
+   "id": "A4_ERA_K4",
+   "speaker": "ANDENKEN",
+   "text": "Hab dich.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "es hat den Spieler berührt"
+  },
+  {
+   "id": "A4_ERA_07",
+   "speaker": "JUNA",
+   "text": "Jetzt nimm die Hand weg. Langsam.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_ERA_08",
+   "speaker": "JUNA",
+   "text": "Es will dir etwas sagen. Es findet nur kein Wort mehr dafür. … Halt noch einmal die Hand davor. Lass es in Ruhe.",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "leise, fast mitleidig",
+   "hum": false
+  },
+  {
+   "id": "A4_ERA_09",
+   "speaker": "JUNA",
+   "text": "Es ist weg. Es sucht sich neue Wörter. Bis es welche hat, musst du im Gang sein. Geh!",
+   "section": "A4.4a Ohne Bild (R07)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
    "id": "A4_MOR_01",
    "speaker": "HAUS",
    "text": "Abgleich abgeschlossen. Probe A ist das Original. Vielen Dank für Ihren Besuch. Kommen Sie gut nach Hause.",
@@ -4214,6 +4466,20 @@
    "text": "Margit Sander ist mit dir gegangen.",
    "section": "Ende A, Zusatz Fassung 3",
    "direction": "nach `EA_07`"
+  },
+  {
+   "id": "EA_10",
+   "speaker": "RADIO",
+   "text": "Na endlich. Taxi Krüger. Steigen Sie ein. … Nein, nur Sie. Der andere winkt doch von drinnen.",
+   "section": "Ende A, Zusatz Fassung 3",
+   "direction": "nur wenn der Taxifahrer verbunden wurde"
+  },
+  {
+   "id": "EA_11",
+   "speaker": "VORGAENGER",
+   "text": "Margit? … Sag etwas. … Und jetzt sag es noch einmal. … Ja. Ja, du bist es.",
+   "section": "Ende A, Zusatz Fassung 3",
+   "direction": "Helga, draußen. Nur wenn Helga verbunden und Margit befreit wurde"
   },
   {
    "id": "EB_01",
@@ -5382,6 +5648,27 @@
    "direction": "nach `A4_JUN_06`"
   },
   {
+   "id": "NOTIZ_ANRUF",
+   "speaker": "UI",
+   "text": "Ein Mensch sagt nie zweimal genau dasselbe. Ein Band immer.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_ANR_02`"
+  },
+  {
+   "id": "NOTIZ_HELGA",
+   "speaker": "UI",
+   "text": "Margits Kopie sitzt bei ihrer Schwester Helga in der Küche und blinzelt nicht. So sieht es aus, wenn eine Kopie das Haus verlässt.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_ANR_H1B`"
+  },
+  {
+   "id": "NOTIZ_HAND",
+   "speaker": "UI",
+   "text": "Meine Kopie sieht mich durch meine eigene Kamera. Hand davor: Sie ist blind.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A4_ERA_03`"
+  },
+  {
    "id": "ZIEL_GANG",
    "speaker": "UI",
    "text": "Geh hinaus in den Sonnengang",
@@ -5734,6 +6021,66 @@
    "section": "Ziele Fassung 3"
   },
   {
+   "id": "ZIEL_ANR_1",
+   "speaker": "UI",
+   "text": "Nimm den Hörer ab",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_2",
+   "speaker": "UI",
+   "text": "Frag nach. Sag: „Wie bitte?“",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_3",
+   "speaker": "UI",
+   "text": "Mensch: nicken. Band: Kopf schütteln",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_3H",
+   "speaker": "UI",
+   "text": "Waren es andere Worte, war es ein Mensch. War es Wort für Wort gleich, war es ein Band.",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_4",
+   "speaker": "UI",
+   "text": "Schüttel den Kopf",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_1",
+   "speaker": "UI",
+   "text": "Drück an einem der drei Geräte auf Löschen ({n} von 3)",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_1H",
+   "speaker": "UI",
+   "text": "Solange die Kamera dich sieht, kommt es näher. Hand vor die Kamera: Es bleibt stehen, aber du gehst im Dunkeln.",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_2",
+   "speaker": "UI",
+   "text": "Hand vor die Kamera, bis das Band leer ist. Sei leise",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_3",
+   "speaker": "UI",
+   "text": "Nimm die Hand von der Kamera",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ERA_4",
+   "speaker": "UI",
+   "text": "Halt noch einmal die Hand vor die Kamera",
+   "section": "Ziele Fassung 3"
+  },
+  {
    "id": "SUB_30",
    "speaker": "UI",
    "text": "[Das Band leiert und bleibt stehen]",
@@ -5912,6 +6259,24 @@
    "id": "SUB_72",
    "speaker": "UI",
    "text": "[Das ganze Publikum spricht mit deiner Stimme]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_76",
+   "speaker": "UI",
+   "text": "[Nackte Füße, ein Schritt näher]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_77",
+   "speaker": "UI",
+   "text": "[Ein Band läuft leer]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_78",
+   "speaker": "UI",
+   "text": "[Jemand atmet in den Hörer]",
    "section": "Untertitel für Geräusche, Fassung 3"
   },
   {

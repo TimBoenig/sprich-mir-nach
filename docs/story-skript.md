@@ -1,6 +1,6 @@
 # SPRICH MIR NACH — Skript: alle Texte und Dialoge
 
-Stand: Fassung 3.0 (sieben neue Abschnitte, siehe `docs/story.md` Abschnitt 20). Davor Fassung 2.0 (alle Zeilen der Fassung 1.0 unverändert, neue Abschnitte tragen ein „b“ oder „0“ in der Nummer; Liste der neuen IDs in `docs/story-v2-ids.md`). Gehört zu `docs/story.md`. Abschnittsnummern entsprechen den Szenen dort.
+Stand: Fassung 3.1 (neun neue Abschnitte, siehe `docs/story.md` Abschnitt 20). Davor Fassung 2.0 (alle Zeilen der Fassung 1.0 unverändert, neue Abschnitte tragen ein „b“ oder „0“ in der Nummer; Liste der neuen IDs in `docs/story-v2-ids.md`). Gehört zu `docs/story.md`. Abschnittsnummern entsprechen den Szenen dort.
 
 ## Lesehilfe
 
@@ -409,6 +409,34 @@ Neu in Fassung 2. Nach `A2_TEL_05`, bevor das Telefon klingelt. Die Tür verglei
 
 Ton: Das Haus benutzt jetzt dich. Juna ist seltener da. Wenn sie da ist, hält sie sich kurz.
 
+### A3.0a Vermittlung (R02)
+
+Neu in Fassung 3. Seit der Spieler sich selbst am Telefon hatte, ist die Leitung offen. Menschen und Bänder rufen an. Der Spieler fragt „Wie bitte?“: Ein Mensch antwortet mit anderen Worten, ein Band Wort für Wort gleich. Nicken hält die Leitung, Kopfschütteln legt auf. Der letzte Anrufer antwortet mit dem „Wie bitte?“ des Spielers. Wer Helga und das Taxi durchlässt, trifft sie am Ende draußen wieder.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A3_ANR_01 | JUNA | Die Leitung nach draußen ist offen. Zum ersten Mal seit Jahren. Da könnten echte Menschen anrufen. | summt |
+| A3_ANR_02 | JUNA | Das weiß das Haus auch. Es ruft mit Bändern an. Merk dir: Ein Mensch sagt nie zweimal genau dasselbe. Ein Band schon. | summt |
+| A3_ANR_03 | JUNA | Frag jedes Mal nach: „Wie bitte?“ Ist es ein Mensch, dann nick, und ich halte die Leitung. Ist es ein Band, dann schüttel den Kopf, und ich lege auf. |  |
+| A3_ANR_T1 | ANDENKEN | Hallo, ich bin's. Ich bin gut angekommen. Alle freuen sich so. Ich habe nur den Schlüssel vergessen. | Telefon. Beim Nachfragen genau dieselbe Aufnahme |
+| A3_ANR_04 | JUNA | Hast du das gehört? Dasselbe Atmen. Dieselbe Pause. Das war ein Band. | summt |
+| A3_ANR_H1A | VORGAENGER | Guten Abend. Helga Sander hier. Meine Schwester war gestern bei Ihnen, zur Aufnahme. Sie ist seitdem so anders. | Helga, Margits Schwester, am Telefon. Echter Mensch |
+| A3_ANR_H1B | VORGAENGER | Sander, Helga. Es geht um Margit. Sie sitzt bei mir in der Küche und lächelt. Seit gestern. Sie hat noch nicht einmal geblinzelt. | Helga, auf Nachfrage, leiser |
+| A3_ANR_H1Y | VORGAENGER | Wie, sie ist noch bei Ihnen? … Und wer sitzt dann bei mir? … Ich komme. Ich komme sofort. | Helga, nach dem Verbinden |
+| A3_ANR_T2 | VORGAENGER | Hier Sander, Margit. Ich habe mein Diktiergerät bei Ihnen liegen lassen. Könnte ich es heute noch abholen? | Margits Stimme vom Band. Beim Nachfragen genau dieselbe Aufnahme |
+| A3_ANR_H2A | RADIO | Taxi Krüger, guten Abend. Ich stehe hier vorm Studio. Bei Ihnen winkt einer am Fenster. | Taxifahrer am Funktelefon. Echter Mensch |
+| A3_ANR_H2B | RADIO | Winken tut da einer, sag ich. Schon die ganze Zeit. Immer genau gleich. Ist das so eine Reklame? | Taxifahrer, auf Nachfrage |
+| A3_ANR_H2Y | RADIO | Gut, ich warte. Aber der am Fenster soll aufhören. … Moment. Jetzt winkt er nicht mehr mir. Jetzt winkt er Ihnen. | Taxifahrer, nach dem Verbinden. Die Fröhlichkeit kippt |
+| A3_ANR_T3 | FILM | Beim nächsten Ton ist es siebzehn Uhr neunundfünfzig. Das Studio schließt. Bitte bleiben Sie in der Leitung. | Zeitansage vom Band. Beim Nachfragen genau dieselbe Aufnahme |
+| A3_ANR_05 | JUNA | Richtig. Das war ein Band. Ich habe aufgelegt. |  |
+| A3_ANR_06 | JUNA | Ja. Weg damit. Es wird besser. Hast du gemerkt, wie echt das klang? |  |
+| A3_ANR_07 | JUNA | Das war ein Mensch. … Das war ein echter Mensch, und jetzt ist die Leitung tot. | wenn der Spieler einen Menschen wegdrückt |
+| A3_ANR_08 | ANDENKEN | Danke. Ich notiere: Es glaubt mir, wenn ich freundlich bin. | wenn der Spieler ein Band verbindet. Die Zahl steigt |
+| A3_ANR_09 | JUNA | Einer noch. Den kenne ich nicht. Da atmet nur jemand. | summt |
+| A3_ANR_10 | JUNA | Sag nichts mehr. Schüttel den Kopf. Schnell! | der Hörer antwortet mit der Stimme des Spielers |
+| A3_ANR_11 | JUNA | Es hat mitgeschnitten. Jedes einzelne „Wie bitte“. Deshalb hat es angerufen. | summt |
+| A3_ANR_12 | JUNA | Und mich frag das bitte nie. Ich habe Angst, dass ich es zweimal genau gleich sage. | leise |
+
 ### A3.0 Sendeschluss (R03)
 
 Neu in Fassung 2. Nach dem Telefon springt im Wartezimmer der Fernseher an. Der Begrüßungsfilm läuft noch einmal, aber die Antworten gibt jetzt die Stimme des Spielers. Danach sagt Juna in zwei Sätzen, was das Haus vorhat.
@@ -799,6 +827,26 @@ Das letzte Lied (60 Sekunden Blind-Phase und Lauschen zugleich):
 | A4_RUE_07 | JUNA | Noch ein Raum. Ich bleib bei dir, so lang mein Band reicht. | summt |
 | A4_RUE_08 | NACHHALL | Wir / sum-men / jetzt / auch. / Hörst / du? | nur wenn Ende C gescheitert ist. Danach summt der Nachhall fehlerfrei, und es gibt keine echte Juna mehr. Entwarnung ist dann nur noch am Verstummen der Schritte zu erkennen |
 
+### A4.4a Ohne Bild (R07)
+
+Neu in Fassung 3. Im Lichtstudio laufen die letzten drei Kopien der Aufnahmen. Die Kopie steht im Raum und geht nur, solange die Webcam den Spieler sieht. Hand vor die Kamera: Sie ist blind, aber der Raum ist dunkel, und sie hört. Gelöscht wird nur im Dunkeln. Was sonst Schummeln ist, ist hier zum einzigen Mal die Lösung.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A4_ERA_01 | JUNA | Bleib stehen. Das Haus macht von allem Kopien. Hier laufen deine letzten drei. Dein Name, dein Satz, dein Flüstern. | summt |
+| A4_ERA_02 | JUNA | Und da steht es und passt auf. Es benutzt deine Kamera. Solange sie dich sieht, kann es gehen. |  |
+| A4_ERA_03 | JUNA | Also halt ihr die Augen zu. Leg die Hand über die Kamera. Dann ist es blind und bleibt stehen. Und gelöscht wird nur im Dunkeln. |  |
+| A4_ERA_04 | JUNA | Das war dein Name. Den kann es nicht mehr sagen. | summt |
+| A4_ERA_05 | JUNA | Dein Satz ist weg. Hörst du, wie es danach sucht? | summt |
+| A4_ERA_06 | JUNA | Und das Flüstern. Das war alles. Es ist ganz still geworden. |  |
+| A4_ERA_K1 | ANDENKEN | Wo bist du hin? Nimm die Hand da weg. Ich sehe nichts. | Kamera verdeckt |
+| A4_ERA_K2 | ANDENKEN | Ich höre das Band. Du stehst am Gerät. Bitte nicht den Satz. Den mag ich so gern. | Kamera verdeckt, näher |
+| A4_ERA_K3 | ANDENKEN | Das ist doch alles, was ich bin. | Kamera verdeckt, sehr nah |
+| A4_ERA_K4 | ANDENKEN | Hab dich. | es hat den Spieler berührt |
+| A4_ERA_07 | JUNA | Jetzt nimm die Hand weg. Langsam. | summt |
+| A4_ERA_08 | JUNA | Es will dir etwas sagen. Es findet nur kein Wort mehr dafür. … Halt noch einmal die Hand davor. Lass es in Ruhe. | leise, fast mitleidig |
+| A4_ERA_09 | JUNA | Es ist weg. Es sucht sich neue Wörter. Bis es welche hat, musst du im Gang sein. Geh! | summt |
+
 ### A4.4b Der Morgen, der nicht aufhört
 
 Neu in Fassung 3. Falsches Ende. Die Tür geht auf, draußen scheint die Sonne, „Ende A“ erscheint. Dann beginnt der Tag von vorn. Der Nachhall hat aus den Aufnahmen des Spielers einen Morgen gebaut. Suchspiel im hellen Sonnengang: Stimmt alles, geht man bis zum Ende. Ist etwas falsch, dreht man um. Siebenmal richtig, dann reißt es. Wer die Fehler sieht, ist kein Andenken: Damit ist die Frage aus dem Schlafsaal beantwortet.
@@ -884,6 +932,8 @@ Neu in Fassung 3. Der Empfang ist voll. Margit steht dem Spieler im Weg. Er gibt
 |---|---|---|---|
 | EA_08 | VORGAENGER | Nach Ihnen. … Ach, ist das hell. | Margit geht mit hinaus |
 | EA_09 | UI | Margit Sander ist mit dir gegangen. | nach `EA_07` |
+| EA_10 | RADIO | Na endlich. Taxi Krüger. Steigen Sie ein. … Nein, nur Sie. Der andere winkt doch von drinnen. | nur wenn der Taxifahrer verbunden wurde |
+| EA_11 | VORGAENGER | Margit? … Sag etwas. … Und jetzt sag es noch einmal. … Ja. Ja, du bist es. | Helga, draußen. Nur wenn Helga verbunden und Margit befreit wurde |
 
 ### Ende B „Abgleich abgeschlossen"
 
@@ -1118,6 +1168,9 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | NOTIZ_ARCHIV | UI | Dr. Morgenroth sitzt seit 1987 im Archiv, Augen zu, stumm. Er gibt nichts mehr. | nach `A4_ARC_07` |
 | NOTIZ_SAETZE | UI | Meine sieben Sätze sind die, die Morgenroth von Juna noch wollte. Auf dem Weg zu ihm ist sie gestorben. | nach `A4_JUN_03` |
 | NOTIZ_TUER | UI | An der Tür steht die Kopie neben mir. Ich muss der Tür etwas zeigen, das das Haus noch nie von mir bekommen hat. | nach `A4_JUN_06` |
+| NOTIZ_ANRUF | UI | Ein Mensch sagt nie zweimal genau dasselbe. Ein Band immer. | nach `A3_ANR_02` |
+| NOTIZ_HELGA | UI | Margits Kopie sitzt bei ihrer Schwester Helga in der Küche und blinzelt nicht. So sieht es aus, wenn eine Kopie das Haus verlässt. | nach `A3_ANR_H1B` |
+| NOTIZ_HAND | UI | Meine Kopie sieht mich durch meine eigene Kamera. Hand davor: Sie ist blind. | nach `A4_ERA_03` |
 
 ## Ziele der neuen Abschnitte (Zielanzeige oben links)
 
@@ -1188,6 +1241,16 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_MOR_3 | UI | Alles wie heute Morgen? Dann bis ans Ende. Etwas falsch? Dann umkehren ({n} von {max}) |  |
 | ZIEL_MAR_1 | UI | Gib Margit ihr Gesicht zurück |  |
 | ZIEL_MAR_2 | UI | Sprich laut ihren Namen: Margit Sander |  |
+| ZIEL_ANR_1 | UI | Nimm den Hörer ab |  |
+| ZIEL_ANR_2 | UI | Frag nach. Sag: „Wie bitte?“ |  |
+| ZIEL_ANR_3 | UI | Mensch: nicken. Band: Kopf schütteln |  |
+| ZIEL_ANR_3H | UI | Waren es andere Worte, war es ein Mensch. War es Wort für Wort gleich, war es ein Band. |  |
+| ZIEL_ANR_4 | UI | Schüttel den Kopf |  |
+| ZIEL_ERA_1 | UI | Drück an einem der drei Geräte auf Löschen ({n} von 3) |  |
+| ZIEL_ERA_1H | UI | Solange die Kamera dich sieht, kommt es näher. Hand vor die Kamera: Es bleibt stehen, aber du gehst im Dunkeln. |  |
+| ZIEL_ERA_2 | UI | Hand vor die Kamera, bis das Band leer ist. Sei leise |  |
+| ZIEL_ERA_3 | UI | Nimm die Hand von der Kamera |  |
+| ZIEL_ERA_4 | UI | Halt noch einmal die Hand vor die Kamera |  |
 
 ### Untertitel für Geräusche, Fassung 2
 
@@ -1228,6 +1291,9 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | SUB_74 | UI | [Du hörst dich selbst, von hinten] |  |
 | SUB_75 | UI | [Jemand klatscht. Ein einziges Mal] |  |
 | SUB_72 | UI | [Das ganze Publikum spricht mit deiner Stimme] |  |
+| SUB_76 | UI | [Nackte Füße, ein Schritt näher] |  |
+| SUB_77 | UI | [Ein Band läuft leer] |  |
+| SUB_78 | UI | [Jemand atmet in den Hörer] |  |
 
 ## Systemzeilen: Schummeln, Aufstehen, Umgebung
 

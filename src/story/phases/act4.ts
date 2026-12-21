@@ -116,7 +116,7 @@ export const act4: PhaseDef[] = [
   }),
 
   // A4.4 the way back: everything overlaid; the Nachhall hums now, only the last tone gives it away
-  scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.morning', checkpoint: true, decay: 0.96 }, async (s) => {
+  scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.erase', checkpoint: true, decay: 0.96 }, async (s) => {
     const { ctx } = s;
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
     const songFailed = ctx.flags.get('song_result') === 'failed';
@@ -132,6 +132,11 @@ export const act4: PhaseDef[] = [
     await s.task(tr('Durchquere das Lager bis zum Ausgang'), () => h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true }),
       { kind: 'go', target: 'zone.blanks.exit', hint: tr('Diesmal hilft Summen nicht, und es hört zu. Nicht blinzeln, leise bleiben.') });
     s.check();
+    s.next();
+  }),
+
+  scene('act4.corridor', 'act4', { spawn: 'light', next: 'act4.morning', decay: 0.96 }, async (s) => {
+    const h = horror(s.ctx);
     await s.say('A4_RUE_05');
     await s.say('A4_RUE_06');
     await s.task(tr('Geh den Sonnengang entlang'), () => h.dontLook({ id: 'hall.return', goal: () => s.near('zone.hall.end') }),

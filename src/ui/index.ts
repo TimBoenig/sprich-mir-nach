@@ -267,6 +267,7 @@ export default defineModule({
       if (intensity > 0.9) ui.applyDamage('blackout', intensity);
     });
     ctx.bus.on('sensor:lost', ({ kind, reason }) => {
+      if (kind === 'camera' && ctx.flags.get('camera_free')) return;
       hudData = { ...hudData, warningKey: reason === 'muted' || reason === 'silent-device' ? 'warn.mute' : 'warn.dark' };
       void kind;
     });

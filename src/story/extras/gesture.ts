@@ -2,6 +2,8 @@
  * Nicken und Kopfschütteln aus der Kopfhaltung (Bogenmaß). Gezählt werden Ausschläge: eine Bewegung von mindestens `amp`
  * in eine Richtung nach einer in die andere. Nicken = runter und wieder hoch, Schütteln = hin, her, hin.
  */
+import type { Script } from '../script';
+
 interface Axis { dir: number; ext: number; swings: number[] }
 
 export class HeadGesture {
@@ -33,4 +35,13 @@ export class HeadGesture {
   }
 
   reset(): void { this.p = this.y = null; }
+}
+
+/** Auf Nicken oder Kopfschütteln warten; null, wenn in `seconds` nichts kam. */
+export async function nodOrShake(s: Script, seconds: number): Promise<'nod' | 'shake' | null> {
+  const { camera: cam, mode } = s.ctx.sensors;
+  const head = new HeadGesture(mode === 'live' ? 3 : 2);
+  let got: 'nod' | 'shake' | null = null;
+  const stop = s.every((dt) => { if (cam.faceVisible || mode !== 'live') got ??= head.update(cam.head.yaw, cam.head.pitch, dt); });
+  try { await s.until(() => got !== null, seconds); return got; } finally { stop(); }
 }

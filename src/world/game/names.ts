@@ -10,6 +10,9 @@ export const OBJECTS: Record<string, string> = {
   'waiting.aquarium': 'prop:aquarium',
   'booth1.headphones': 'prop:kabine1_kopfhoerer',
   'booth1.tape2': 'prop:diktat_2',
+  'erase.1': 'prop:studio_band_1',
+  'erase.2': 'prop:studio_band_2',
+  'erase.3': 'prop:studio_band_3',
   'light.stool': 'prop:studio_hocker',
   'light.stool2': 'prop:studio_hocker',
   'kitchen.cup': 'prop:tee_tasse',
@@ -228,6 +231,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act2.kitchen', unlock: ['tuer_regie'] },
   { phase: 'act2.foley', unlock: ['tuer_foyer', 'tuer_geraeusch'] },
   { phase: 'act2.phone', unlock: ['tuer_regie'], variants: { empfang: 'nachhall' } },
+  { phase: 'act3.calls' },
   { phase: 'act3.tv' },
   { phase: 'act3.lures', unlock: ['tuer_schnitt'] },
   { phase: 'act3.cutting' },
@@ -256,6 +260,9 @@ export const PHASES: PhaseStep[] = [
       'zone.hall.end': { room: 'sonnengang', rect: [0, 15, 3, 3] },
     },
   },
+  // Im Lichtstudio stehen die drei Löschgeräte; hinaus geht es erst danach.
+  { phase: 'act4.erase', lock: ['tuer_lichtstudio', 'tuer_lager_studio'] },
+  { phase: 'act4.corridor', unlock: ['tuer_lichtstudio'] },
   {
     // Falscher Morgen: alles hell wie in Akt 1, jede Tür des Gangs zu.
     phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: null, sonnengang: null, wartezimmer: null },

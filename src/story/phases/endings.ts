@@ -1,6 +1,7 @@
 /** Endings (story.md §14). After the lines: credits menu, then back to title. */
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
+import { tr } from '../../i18n/lang';
 
 /** Zweite Hälften der langen Akte: Wiedereinstieg nach Ende B, mit dem Wert vom ersten Betreten (story/index.ts). */
 export const HALVES = [{ act: 'act3', phase: 'act3.show' }, { act: 'act4', phase: 'act4.morning' }];
@@ -27,7 +28,11 @@ export const endings: PhaseDef[] = [
     const { ctx } = s;
     s.cue('door.open:exit'); s.decay(0);
     await s.say('EA_01');
-    if (ctx.flags.get('margit_free')) await s.say('EA_08');
+    if (ctx.flags.get('margit_free')) {
+      await s.say('EA_08');
+      if (ctx.flags.get('helga')) await s.say('EA_11', { label: tr('Helga') });
+    }
+    if (ctx.flags.get('taxi')) await s.say('EA_10', { label: 'Taxi Krüger' });
     const low = ctx.completeness.value < 25;
     if (!ctx.flags.get('farewell_given')) await s.say('EA_02');
     if (low) await s.say('EA_03', { hum: 'full' });

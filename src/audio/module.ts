@@ -30,6 +30,7 @@ export default defineModule({
 
     // Anti-Mute-Kaskade bekommt ihren Ton (Reaktion selbst gehört dem Horror-Thread).
     ctx.bus.on('sensor:lost', () => {
+      if (ctx.flags.get('camera_free')) return; // Hand vor der Kamera ist gerade die Aufgabe
       svc.play('sensor_fail');
       svc.engine?.sfx.play('lockdown', { delay: 0.9 });
     });

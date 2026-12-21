@@ -19,7 +19,7 @@ export type SfxName =
   // Fassung 3: Hörspiel-Geräusche, Kessel, Schlafsaal
   | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'boiler_roar' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
   // Horror-Texturen
-  | 'gong' | 'kettle' | 'camera_flash' | 'printer' | 'breath_headphones' | 'barefoot_circle' | 'glass_crack' | 'dial_tone' | 'tape_play' | 'phone_ring'
+  | 'barefoot_step' | 'tape_stop' | 'gong' | 'kettle' | 'camera_flash' | 'printer' | 'breath_headphones' | 'barefoot_circle' | 'glass_crack' | 'dial_tone' | 'tape_play' | 'phone_ring'
   | 'flicker' | 'power_down' | 'power_up' | 'glitch' | 'static_burst' | 'sub_boom';
 
 export interface SfxOpts {
@@ -459,6 +459,8 @@ export class Sfx {
       camera_flash: (d, t) => { click(d, t, 0.4, 1500); tone(ctx, d, { freq: 3800, freqEnd: 500, t: t + 0.03, dur: 0.9, gain: 0.05, decay: true }); return 1; },
       printer: (d, t) => { for (let i = 0; i < 14; i++) noiseBurst(ctx, d, { t: t + i * 0.09, dur: 0.06, gain: 0.12, filter: 'bandpass', freq: 1800, q: 2 }); return 1.5; },
       breath_headphones: (d, t, o) => { const e = this.engine; e.sfx.play('breath', { at: e.behind(0.15, -0.1, 0.2), delay: t - ctx.currentTime, gain: 1.2 * (o.gain ?? 1) }); void d; return 3; },
+      barefoot_step: (d, t) => { noiseBurst(ctx, d, { kind: 'brown', t, dur: 0.13, gain: 0.5, filter: 'lowpass', freq: 480 }); noiseBurst(ctx, d, { kind: 'pink', t: t + 0.03, dur: 0.05, gain: 0.08, filter: 'highpass', freq: 1500 }); return 0.3; },
+      tape_stop: (d, t) => { click(d, t, 0.35, 700); thump(d, t + 0.02, 80, 0.25, 0.12); return 0.4; },
       barefoot_circle: (d, t) => { for (let i = 0; i < 8; i++) noiseBurst(ctx, d, { kind: 'brown', t: t + i * 0.62, dur: 0.12, gain: 0.25, filter: 'lowpass', freq: 500 }); return 5.5; },
       glass_crack: (d, t) => { noiseBurst(ctx, d, { t, dur: 0.15, gain: 0.5, filter: 'highpass', freq: 3000 }); for (let i = 0; i < 6; i++) tone(ctx, d, { freq: rand(3000, 8000), t: t + i * 0.04, dur: 0.4, gain: 0.05, decay: true }); return 1; },
       dial_tone: (d, t) => { tone(ctx, d, { freq: 350, t, dur: 3, gain: 0.06, attack: 0.05 }); tone(ctx, d, { freq: 440, t, dur: 3, gain: 0.06, attack: 0.05 }); return 3; },

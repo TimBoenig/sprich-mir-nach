@@ -152,6 +152,7 @@ export default defineModule({
     sys.setAct(ACT_MAP[ctx.director.act] ?? 1);
 
     tick = () => {
+      sys.senses.cameraFree = ctx.flags.get('camera_free') === true;
       sys.update(snapshot(ctx));
       for (const p of polls) p();
     };

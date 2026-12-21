@@ -16,6 +16,7 @@
 import { getLang } from '../../i18n/lang';
 import { defineModule, type GameContext } from '@core';
 import type { GoalSense, StoryGoal } from '../../story/script';
+import { cameraBlind } from '../../story/extras/blindcam';
 import { MORGENLIED } from '../mic/melody';
 
 declare module '@core/events' {
@@ -31,7 +32,7 @@ type Lang = 'de' | 'en';
 const TXT: Record<Lang, Record<string, string>> = {
   de: {
     smile: 'LÄCHELN', stopSmile: 'NEUTRAL', speak: 'SPRECHEN', whisper: 'FLÜSTERN', shout: 'RUFEN', hum: 'SUMMEN',
-    silent: 'STILLE', eyes: 'AUGEN ZU', noBlink: 'NICHT BLINZELN', head: 'KOPF DREHEN', face: 'GESICHT', grimace: 'GRIMASSE',
+    silent: 'STILLE', eyes: 'AUGEN ZU', noBlink: 'NICHT BLINZELN', head: 'KOPF DREHEN', face: 'GESICHT', grimace: 'GRIMASSE', cover: 'HAND VOR DIE KAMERA',
     ok: 'erkannt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Kamera aus: Taste im Trockenlauf',
     smileMore: 'Breiter lächeln, ruhig mit Zähnen', smileOk: 'Lächeln erkannt', smileOff: 'Lächeln lockerlassen', neutralOk: 'Neutral',
     louder: 'Etwas lauter, normal sprechen', hear: 'Ich höre dich', muted: 'Mikro stumm oder aus?',
@@ -41,11 +42,11 @@ const TXT: Record<Lang, Record<string, string>> = {
     quietOk: 'Still', quietTip: 'Zu laut. Ganz still sein',
     eyesOk: 'Augen zu erkannt', eyesTip: 'Augen ganz schließen',
     blinkTip: 'Augen offen halten', headTip: 'Den echten Kopf drehen', headOk: 'Kopfdrehung erkannt',
-    faceOk: 'Gesicht erkannt', listen: 'Hör zu …', yourTurn: 'Jetzt du: summ nach',
+    faceOk: 'Gesicht erkannt', coverOk: 'Kamera sieht nichts', coverTip: 'Die Kamera sieht dich noch', listen: 'Hör zu …', yourTurn: 'Jetzt du: summ nach',
   },
   en: {
     smile: 'SMILE', stopSmile: 'NEUTRAL', speak: 'SPEAK', whisper: 'WHISPER', shout: 'SHOUT', hum: 'HUM',
-    silent: 'SILENCE', eyes: 'EYES CLOSED', noBlink: "DON'T BLINK", head: 'TURN HEAD', face: 'FACE', grimace: 'GRIMACE',
+    silent: 'SILENCE', eyes: 'EYES CLOSED', noBlink: "DON'T BLINK", head: 'TURN HEAD', face: 'FACE', grimace: 'GRIMACE', cover: 'HAND OVER CAMERA',
     ok: 'detected', noFace: 'Face not in view. Move closer or add light?', camOff: 'Camera off: use the dry-run key',
     smileMore: 'Smile wider, teeth are fine', smileOk: 'Smile detected', smileOff: 'Let the smile go', neutralOk: 'Neutral',
     louder: 'A bit louder, normal voice', hear: 'I can hear you', muted: 'Mic muted or off?',
@@ -55,7 +56,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     quietOk: 'Quiet', quietTip: 'Too loud. Be completely still',
     eyesOk: 'Eyes closed detected', eyesTip: 'Close your eyes fully',
     blinkTip: 'Keep your eyes open', headTip: 'Turn your real head', headOk: 'Head turn detected',
-    faceOk: 'Face detected', listen: 'Listen …', yourTurn: 'Your turn: hum it back',
+    faceOk: 'Face detected', coverOk: 'Camera sees nothing', coverTip: 'The camera can still see you', listen: 'Listen …', yourTurn: 'Your turn: hum it back',
   },
 };
 /** Kurzanleitung je Aufgabe: `how` beim ersten Mal, `stuck` nach ein paar Sekunden ohne Erfolg. */
@@ -64,6 +65,7 @@ const HOWTO: Record<Lang, Partial<Record<GoalSense, { how: string[]; stuck: stri
     smile: { how: ['Schau in die Webcam', 'Mundwinkel hoch, Zähne zeigen', 'Halten, bis der Balken voll ist'], stuck: 'Übertreib ruhig. Licht von vorn hilft, eine Hand vor dem Mund stört.' },
     stopSmile: { how: ['Mund entspannen, ganz neutral schauen'], stuck: 'Lippen locker schließen und kurz so bleiben.' },
     head: { how: ['Beweg deinen echten Kopf, nicht die Maus'], stuck: 'Dreh ihn deutlich zur Seite, etwa zur Schulter.' },
+    cover: { how: ['Hand flach vor die Webcam halten', 'Dort lassen, bis der Balken voll ist'], stuck: 'Ganz abdecken, auch ein Zettel oder die Kameraklappe geht.' },
     eyes: { how: ['Augen schließen und zu lassen', 'Hör auf Juna: Sie sagt, wann du sie öffnest'], stuck: 'Kopf gerade halten. Spiegelt die Brille? Bildschirm etwas dunkler stellen.' },
     speak: { how: ['Lies den Satz laut vor', 'Normale Lautstärke reicht'], stuck: 'Näher ans Mikrofon. Ist im Browser das richtige gewählt?' },
     hum: { how: ['Mund zu, „Mmm“', 'Drei Töne, jeder tiefer als der davor', 'Wie hoch du anfängst, ist egal'], stuck: 'Jeden Ton etwa eine Sekunde halten, dann deutlich tiefer.' },
@@ -72,6 +74,7 @@ const HOWTO: Record<Lang, Partial<Record<GoalSense, { how: string[]; stuck: stri
     smile: { how: ['Look into the webcam', 'Corners of the mouth up, show your teeth', 'Hold it until the bar is full'], stuck: 'Feel free to overdo it. Light from the front helps, a hand near your mouth does not.' },
     stopSmile: { how: ['Relax your mouth, neutral face'], stuck: 'Close your lips loosely and stay like that for a moment.' },
     head: { how: ['Move your real head, not the mouse'], stuck: 'Turn it clearly to the side, towards your shoulder.' },
+    cover: { how: ['Hold your hand flat over the webcam', 'Keep it there until the bar is full'], stuck: 'Cover it completely. A piece of paper or the camera shutter works too.' },
     eyes: { how: ['Close your eyes and keep them closed', 'Listen to Juna: she says when to open them'], stuck: 'Keep your head straight. Glasses reflecting? Dim the screen a little.' },
     speak: { how: ['Read the sentence out loud', 'Your normal voice is enough'], stuck: 'Move closer to the microphone. Is the right one selected in the browser?' },
     hum: { how: ['Mouth closed, "mmm"', 'Three notes, each lower than the last', 'Start as high as you like'], stuck: 'Hold each note for about a second, then go clearly lower.' },
@@ -305,6 +308,7 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
       return { ok: !cam.smiling, bar: barV, mark: 0.45, text: cam.smiling ? T('smileOff') : T('neutralOk') };
     }
     case 'eyes': return { ok: cam.eyesClosed, bar: null, mark: null, text: cam.eyesClosed ? T('eyesOk') : cam.faceVisible || mock ? T('eyesTip') : T('noFace') };
+    case 'cover': { const ok = cameraBlind(ctx); return { ok, bar: null, mark: null, text: ok ? T('coverOk') : T('coverTip') }; }
     case 'noBlink': return { ok: !cam.eyesClosed, bar: null, mark: null, text: T('blinkTip') };
     case 'head': {
       const y = Math.max(-1, Math.min(1, cam.head.yaw / 0.6));

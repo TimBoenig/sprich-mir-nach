@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import type { PhaseDef } from '@core';
 import { tr } from '../../i18n/lang';
 import { scene, type Script } from '../script';
-import { HeadGesture } from './gesture';
+import { nodOrShake } from './gesture';
 import { T } from './text';
 import { shock, sfx, situation } from './util';
 
@@ -51,14 +51,6 @@ async function wake(s: Script, dream: string, awake: Set<number>): Promise<void>
   if (best >= 0) { s.cue(`prop.reset:${id}`); sfx(s, 'bed_creak', undefined, 0.5); }
 }
 
-async function answer(s: Script, seconds: number): Promise<'nod' | 'shake' | null> {
-  const cam = s.ctx.sensors.camera;
-  const head = new HeadGesture(s.ctx.sensors.mode === 'live' ? 3 : 2);
-  let got: 'nod' | 'shake' | null = null;
-  const stop = s.every((dt) => { if (cam.faceVisible || s.ctx.sensors.mode !== 'live') got ??= head.update(cam.head.yaw, cam.head.pitch, dt); });
-  try { await s.until(() => got !== null, seconds); return got; } finally { stop(); }
-}
-
 export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', next: 'act3.dontlook', checkpoint: true, decay: 0.84 }, async (s) => {
   const { ctx } = s;
   await s.say('A3_SCL_01');
@@ -98,7 +90,7 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
     await situation(s, 'fragen', async () => {
       for (let q = 1; q <= QUESTIONS; q++) {
         await s.say(`A3_SCL_Q${q}`);
-        const a = await s.task(T('ZIEL_SCL_5'), () => answer(s, q === 4 ? 11 : 8), { kind: 'do', sense: 'head' });
+        const a = await s.task(T('ZIEL_SCL_5'), () => nodOrShake(s, q === 4 ? 11 : 8), { kind: 'do', sense: 'head' });
         ctx.flags.set(`dorm_q${q}`, a ?? 'none');
         if (a) {
           ctx.completeness.give('give.looked', 1);

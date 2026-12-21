@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { HeadGesture } from '../src/story/extras/gesture';
 import { makeRounds } from '../src/story/extras/show';
 import { ANOMALIES, nextPass } from '../src/story/extras/morning';
+import { callOrder, isTape } from '../src/story/extras/calls';
+import { stepTowards } from '../src/story/extras/erase';
 import { STORY_ORDER } from '../src/story/extras/foley';
 import { OBJECTS, PHASES, ZONES } from '../src/world/game/names';
 import { PHASE_ORDER } from '../src/story/extras/order';
@@ -58,14 +60,29 @@ describe('Fassung 3', () => {
     }
   });
 
+  it('Vermittlung: erst ein Band, dann ein Mensch, jeder ruft genau einmal an', () => {
+    for (let k = 0; k < 50; k++) {
+      const o = callOrder(rnd);
+      expect(new Set(o.map((c) => c.id)).size).toBe(5);
+      expect([isTape(o[0]), isTape(o[1])]).toEqual([true, false]);
+      expect(o.filter((c) => !isTape(c)).every((c) => c.flag && c.thanks)).toBe(true);
+    }
+  });
+
+  it('Ohne Bild: Die Kopie kommt schrittweise näher und bleibt vor dem Spieler stehen', () => {
+    let at = { x: 0, z: 0 };
+    for (let i = 0; i < 30; i++) { const n = stepTowards(at, { x: 3, z: 4 }, 0.45, 0.65); expect(Math.hypot(n.x - at.x, n.z - at.z)).toBeLessThanOrEqual(0.4501); at = n; }
+    expect(Math.hypot(3 - at.x, 4 - at.z)).toBeCloseTo(0.65);
+  });
+
   it('Hörspiel: alle fünf Geräusche genau einmal', () => { expect(new Set(STORY_ORDER).size).toBe(5); });
 
   it('neue Abschnitte, Objekte und Zonen stehen im Namensvertrag', () => {
-    for (const p of ['act2.foley', 'act3.mask', 'act3.show', 'act3.boiler', 'act3.dorm', 'act4.morning', 'act4.margit']) {
+    for (const p of ['act2.foley', 'act3.mask', 'act3.show', 'act3.boiler', 'act3.dorm', 'act4.morning', 'act4.margit', 'act3.calls', 'act4.erase', 'act4.corridor']) {
       expect(PHASE_ORDER, p).toContain(p);
       expect(PHASES.map((x) => x.phase), p).toContain(p);
     }
-    for (const o of ['foley.script', 'foley.keys', 'foley.stairs', 'foley.gravel', 'foley.thunder', 'foley.door', 'mask.book', 'mask.0388', 'mask.0402', 'mask.0411', 'mask.0415', 'mask.0416', 'mask.0417',
+    for (const o of ['erase.1', 'erase.2', 'erase.3', 'foley.script', 'foley.keys', 'foley.stairs', 'foley.gravel', 'foley.thunder', 'foley.door', 'mask.book', 'mask.0388', 'mask.0402', 'mask.0411', 'mask.0415', 'mask.0416', 'mask.0417',
       'show.board', 'show.program', 'boiler.valve1', 'boiler.valve2', 'boiler.valve3', 'boiler.gauge', 'boiler.furnace', 'boiler.tape6', 'boiler.reel1', 'boiler.reel2', 'boiler.reel3',
       'dorm.bed0416', 'dorm.bed0417', 'dorm.file', 'dorm.chair']) expect(o in OBJECTS, o).toBe(true);
     for (const z of ['zone.geraeuschkammer', 'zone.maske', 'zone.sendesaal', 'zone.sendesaal.stage', 'zone.heizungskeller', 'zone.schlafsaal', 'zone.innenhof', 'zone.hall.back']) expect(z in ZONES, z).toBe(true);

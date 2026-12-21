@@ -20,6 +20,9 @@ import { boiler } from './extras/boiler';
 import { dorm } from './extras/dorm';
 import { morning } from './extras/morning';
 import { margit } from './extras/margit';
+import { calls } from './extras/calls';
+import { CAMERA_FREE } from './extras/blindcam';
+import { erase } from './extras/erase';
 import { installClues } from './extras/clues';
 
 export { line, fill } from './lines';
@@ -42,7 +45,7 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, mask, show, boiler, dorm, morning, margit, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, mask, show, boiler, dorm, morning, margit, calls, erase, ...endings]);
     installClues(ctx);
 
     const inStory = () => actNum(ctx.director.act) >= 2 && ctx.director.act !== 'ending';
@@ -58,7 +61,7 @@ export default defineModule({
     ctx.bus.on('game:start', ({ newGame }) => { if (newGame) clips.wipe(); });
     ctx.bus.on('player:respawn', () => { bumpGeneration(); horror(ctx).abortAll(); ctx.player.movementLocked = false; ctx.completeness.frozen = false; });
     // Situations belong to their phase: leaving it (normally, by death or debug jump) ends them.
-    ctx.bus.on('phase:change', () => { ctx.player.movementLocked = false; horror(ctx).abortAll(); });
+    ctx.bus.on('phase:change', () => { ctx.player.movementLocked = false; horror(ctx).abortAll(); ctx.flags.set(CAMERA_FREE, false); });
 
     ctx.bus.on('phase:change', ({ to }) => {
       if (HALVES.some((h) => h.phase === to) && !ctx.flags.has(`completeness_at_${to}`)) ctx.flags.set(`completeness_at_${to}`, ctx.completeness.value);

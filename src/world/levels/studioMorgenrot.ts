@@ -359,6 +359,10 @@ const lichtstudio: RoomDef = {
     { id: 'studio_regal', type: 'regal', x: 1.2, z: 0.2, params: { w: 1.4, fill: 'akten' } },
     { id: 'studio_spruch', type: 'schild', ...wall(studioSize, 'n', 4.6, 2.3), params: { text: tr('Bitte lächeln.'), w: 1.4, aspect: 4 } },
     { id: 'studio_kiste', type: 'kiste', x: 2.7, z: 5.75, rot: 15 },
+    // Bandmaschinen: am Aufnahmetag nur Einrichtung, auf dem Rückweg in Akt 4 laufen darauf die letzten Kopien (act4.erase)
+    { id: 'studio_band_1', type: 'tonband', x: 4.9, z: 0.4, params: { prompt: null } },
+    { id: 'studio_band_2', type: 'tonband', x: 5.9, z: 5.75, rot: 180, params: { prompt: null } },
+    { id: 'studio_band_3', type: 'tonband', x: 0.45, z: 4.4, rot: 90, params: { prompt: null } },
     aufnahme('studio_aufnahme', studioSize, 'w', 3.1, 2.55), vu('studio_vu', studioSize, 'w', 4.3), speaker('studio_lautsprecher', studioSize, 's', 4.5, 2.6),
     lightSwitch('studio_schalter', studioSize, 'w', 2.25),
   ],
