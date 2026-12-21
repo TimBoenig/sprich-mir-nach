@@ -47,6 +47,8 @@ export default defineModule({
     let babble: Babble | null = null;
     const speech = new Speech(() => svc.engine, import.meta.env?.BASE_URL ?? './');
     svc.speech = speech;
+    // Windows-/System-Stimmen erst, wenn das Einverständnisformular unterschrieben ist.
+    speech.canUseSystemVoice = () => !!ctx.flags.get('form_signed');
     ctx.bus.on('voice:source', (v) => {
       if (v.update) return;
       const e = svc.engine;
