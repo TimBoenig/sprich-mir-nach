@@ -7,7 +7,7 @@ import type { GameContext } from '@core';
 import type { World } from '../world/World';
 import type { AudioService } from './service';
 import type { Vec3 } from './synth';
-import { DEFAULT_ROOM, DRIVING, HEAVY_DOORS, LISTENING, PROP_SOUNDS, ROOM_SOUNDS, type Passage, occlusion, surfaceOf } from './rooms';
+import { DEFAULT_ROOM, DRIVING, HEAVY_DOORS, LISTENING, PROP_SOUNDS, ROOM_SOUNDS, type Passage, occlusion, surfaceOf, thunderIn } from './rooms';
 
 /** Mehr gleichzeitige Quellen je Raum braucht es nicht. */
 const MAX_SOURCES = 3;
@@ -85,6 +85,17 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
   }));
   offs.push(ctx.bus.on('world:item', ({ action }) => {
     if (sinceRebuild >= REBUILD_SECONDS) svc.engine?.sfx.play(action === 'pickup' ? 'item_pickup' : 'item_drop');
+  }));
+
+  // Wetter (src/world/game/weather.ts)
+  offs.push(ctx.bus.on('weather:state', ({ rain }) => svc.engine?.ambience.setRain(rain)));
+  offs.push(ctx.bus.on('weather:thunder', ({ far, angle }) => {
+    const e = svc.engine;
+    if (!e || e.listening) return;
+    const space = ROOM_SOUNDS[room ?? ''] ?? DEFAULT_ROOM, p = ctx.player.position;
+    // Drinnen kommt er von draußen durch die Wand, draußen steht er über einem
+    const at = space.traits.includes('draussen') ? undefined : { x: p.x + Math.cos(angle) * 5, y: p.y + 3, z: p.z + Math.sin(angle) * 5 };
+    e.sfx.play(far > 0.45 ? 'thunder_far' : 'thunder_near', { at, gain: thunderIn(space, far) * (at ? 2 : 0.8) });
   }));
 
   /** Mehrere Situationen können gleichzeitig laufen; Hinhören geht immer vor. */

@@ -3,6 +3,7 @@
 
     python3 tools/sound/build.py <ordner-mit-rohaufnahmen>
     python3 tools/sound/build.py --nur mus_pause      (nur dieses eigene Musikstück neu, ohne Rohaufnahmen)
+    python3 tools/sound/build.py --dazu bed_rain,thunder_far  (nur diese Aufnahmen neu, der Rest bleibt, wie er ist)
 
 Rohaufnahmen heißen <klang>-<nummer>.mp3. Braucht ffmpeg, numpy und scipy.
 Ergebnis: je Klang eine Datei mit allen Varianten hintereinander, dazu manifest.json
@@ -16,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from musik import OWN
 
 SR = 44100
-RAW = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/sound-roh'
+RAW = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/project-files/sound-roh'
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'sound')
 
 # Beim Prüfen aussortiert: fast stumm oder nur ein Pfeifton.
@@ -26,6 +27,7 @@ STEPS = {'tile', 'wood', 'carpet', 'concrete', 'gravel', 'barefoot'}
 LOOPS = {
     'bed_archive': (0, 25, 3), 'bed_boiler': (0, 20, 3), 'bed_cellar': (0.2, 25, 2), 'bed_corridor': (0, 25, 3),
     'bed_dorm': (0, 25, 2.5), 'bed_hall': (0, 20, 3), 'bed_morning': (0, 25, 3), 'bed_night': (0, 25, 3), 'bed_office': (0, 20, 3),
+    'bed_rain': (0, 20, 3), 'bed_rain_in': (0, 20, 3),
     'src_fridge': (0, 12, 2), 'src_reels': (0, 12, 1.5),
     'lay_dread': (0, 30, 4), 'lay_terror': (0, 30, 4),
 }
@@ -158,10 +160,11 @@ def only(name):
     write_manifest(man)
 
 
-def main():
+def main(chosen=None):
     os.makedirs(OUT, exist_ok=True)
-    for f in glob.glob(os.path.join(OUT, '*.mp3')):
-        os.remove(f)
+    if not chosen:
+        for f in glob.glob(os.path.join(OUT, '*.mp3')):
+            os.remove(f)
     groups = {}
     for f in sorted(glob.glob(os.path.join(RAW, '*.mp3'))):
         base = os.path.basename(f)[:-4]
@@ -169,9 +172,13 @@ def main():
         if base not in SKIP and not base.startswith('mus_'):
             groups.setdefault(re.sub(r'-\d+$', '', base), []).append(f)
     man = {'shots': {}, 'loops': {}}
-
-    for name, make in OWN.items():
-        keep_loop(man, name, make(), 112)
+    if chosen:
+        groups = {n: groups[n] for n in chosen}
+        with open(os.path.join(OUT, 'manifest.json')) as fh:
+            man = json.load(fh)
+    else:
+        for name, make in OWN.items():
+            keep_loop(man, name, make(), 112)
     for name, files in groups.items():
         if name in LOOPS or name in PHRASE_LOOPS:
             ch = 2 if name.startswith(STEREO) else 1
@@ -211,5 +218,7 @@ def main():
 
 if len(sys.argv) > 2 and sys.argv[1] == '--nur':
     only(sys.argv[2])
+elif len(sys.argv) > 2 and sys.argv[1] == '--dazu':
+    main(sys.argv[2].split(','))
 else:
     main()
