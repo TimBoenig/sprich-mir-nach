@@ -38,7 +38,7 @@ Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort mus
 | `brief` (6 s) | `ending.a` ohne `letter_taken`, vor `EA_13` | Der Umschlag fällt durch den Briefschlitz |
 | `heimweg` (6 s) | `ending.a` mit `letter_taken`, vor `EA_12` | dieselbe Straße, heller, bis ins Weiß |
 | `scheibe` (6 s) | `ending.a`, nach dem Abschied | Hinter der Glastür bleibt jemand stehen, die Hand an der Scheibe |
-| `fortgehen` (7 s) | `ending.b`, nach `EB_03` | Von innen: Die Kopie geht in den Sonnenaufgang |
+| `fortgehen` (7 s) | `ending.b`, nach `EB_03` | Von innen: Die Kopie geht in den Sonnenaufgang, draußen läuft der Motor des Wagens |
 | `ankunft` (7 s) | `ending.c`, vor `EC_05` | Das „Gleich“ aus „Bis gleich“: Juna kommt zu Hause an |
 | `sessel` (7 s) | `ending.d`, vor `ED_04` | Hunderte sitzen mit Kopfhörern, vorn ist ein Platz frei |
 | `wand`, `wand_still` (31 s) | nach jedem Ende, vor dem Abspann | Finale, gemalt: siehe unten |
