@@ -37,7 +37,8 @@ async function play(browser, url, { from, to }) {
     const t = m.text().slice(0, 300); messages[t] = (messages[t] ?? 0) + 1;
   });
   page.on('pageerror', (e) => pageErrors.push(String(e.stack ?? e).slice(0, 500)));
-  await page.goto(gameUrl(url, from), { waitUntil: 'domcontentloaded' });
+  // Auf langsamen Rechnern (GitHub) belegen die anderen Teilstücke die CPU, dann dauert schon das Laden lange.
+  await page.goto(gameUrl(url, from), { waitUntil: 'domcontentloaded', timeout: 120_000 });
   const t0 = Date.now();
   while (Date.now() - t0 < +opt.minutes * 60000) {
     await new Promise((r) => setTimeout(r, 1000));
