@@ -42,7 +42,8 @@ export class InteractionSystem {
 
   update(ctx: GameContext): void {
     let hit: Interactable | null = null;
-    if (this.enabled && ctx.input.locked && this.items.size) {
+    const view = ctx.player.view;
+    if (this.enabled && !view && ctx.input.locked && this.items.size) {
       const objs: THREE.Object3D[] = [];
       const owner = new Map<THREE.Object3D, Interactable>();
       for (const it of this.items.values()) {
@@ -69,7 +70,7 @@ export class InteractionSystem {
       this.focused = hit;
       ctx.bus.emit('interact:focus', { id: hit?.id ?? null, prompt: hit ? resolvePrompt(hit) : null });
     }
-    ctx.services.get('ui').showPrompt(hit ? resolvePrompt(hit) : null);
+    ctx.services.get('ui').showPrompt(view ? view.prompt() : hit ? resolvePrompt(hit) : null);
     if (hit && ctx.input.wasPressed('interact')) {
       ctx.bus.emit('interact:use', { id: hit.id });
       try { hit.onInteract(ctx); } catch (e) { console.error(`[interaction] ${hit.id}`, e); }

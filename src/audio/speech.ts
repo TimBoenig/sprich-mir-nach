@@ -2,16 +2,10 @@ import type { AudioEngine } from './engine';
 import type { Vec3 } from './synth';
 
 /**
- * Echte Sprechstimmen für alle Figuren.
- *
- * Reihenfolge je Zeile:
- *  1. Fertige Aufnahme `public/voice/<sprache>/<zeilen-id>.mp3` (steht in `public/voice/manifest.json`),
- *     erzeugt mit `npm run voice` (tools/voice/generate.mjs). Räumlich an der Quelle, mit Klangfarbe je Figur.
- *  2. Sonst die Stimmen des Systems (Web Speech, bei der Desktop-App die Windows-/macOS-Stimmen),
- *     je Figur mit eigener Tonhöhe, Tempo und Geschlecht.
- *  3. Sonst nichts: der Aufrufer fällt auf das Silben-Gemurmel zurück (babble.ts).
- *
- * Neue oder geänderte Zeilen: Skript neu laufen lassen, es erzeugt nur, was fehlt oder sich geändert hat.
+ * Sprechstimmen aller Figuren: fertige Aufnahmen `public/voice/<sprache>/<zeilen-id>.mp3` (Liste in
+ * `public/voice/manifest.json`), räumlich an der Quelle, mit Klangfarbe je Figur. Doku: docs/voices.md.
+ * Die Stimme des Betriebssystems (Web Speech) wird nie benutzt. Zeilen ohne Aufnahme murmeln nur (babble.ts),
+ * deshalb gehört Veränderliches ({n}, {prozent}) in eckige Klammern: Es steht im Untertitel, wird aber nicht gesprochen.
  */
 export type Lang = 'de' | 'en';
 
@@ -25,62 +19,39 @@ export interface SpeakRequest {
   at: Vec3 | null;
   /** 0..1 */
   volume: number;
-  /** Nur für die System-Stimme: Stimmen-Regler (Aufnahmen laufen über den Stimmen-Kanal). */
-  systemVolume?: number;
 }
 
 interface Profile {
-  gender: 'f' | 'm';
-  pitch: number; rate: number; vol: number;
+  vol: number;
   /** Klangfarbe bei fertigen Aufnahmen */
   lo: number; hi: number; echo: number; double: number;
 }
 
 /** Eine Stimme je Figur. Die falsche Juna klingt absichtlich genau wie Juna. */
 export const PROFILES: Record<string, Profile> = {
-  JUNA: { gender: 'f', pitch: 1.08, rate: 1.0, vol: 1, lo: 120, hi: 9000, echo: 0, double: 0 },
-  FALSCHE_JUNA: { gender: 'f', pitch: 1.08, rate: 1.0, vol: 1, lo: 120, hi: 9000, echo: 0, double: 0 },
-  HAUS: { gender: 'm', pitch: 0.82, rate: 0.93, vol: 1, lo: 380, hi: 3400, echo: 0.12, double: 0 },
-  NACHHALL: { gender: 'f', pitch: 0.55, rate: 0.78, vol: 0.9, lo: 200, hi: 5000, echo: 0.25, double: 0.5 },
-  MORGENROTH: { gender: 'm', pitch: 0.7, rate: 0.86, vol: 1, lo: 100, hi: 4200, echo: 0, double: 0 },
-  ANDENKEN: { gender: 'f', pitch: 1.45, rate: 0.9, vol: 0.85, lo: 250, hi: 6000, echo: 0.1, double: 0 },
-  RADIO: { gender: 'm', pitch: 1.0, rate: 1.08, vol: 0.9, lo: 600, hi: 2600, echo: 0, double: 0 },
+  JUNA: { vol: 1, lo: 120, hi: 9000, echo: 0, double: 0 },
+  FALSCHE_JUNA: { vol: 1, lo: 120, hi: 9000, echo: 0, double: 0 },
+  HAUS: { vol: 1, lo: 380, hi: 3400, echo: 0.12, double: 0 },
+  NACHHALL: { vol: 0.9, lo: 200, hi: 5000, echo: 0.25, double: 0.5 },
+  MORGENROTH: { vol: 1, lo: 100, hi: 4200, echo: 0, double: 0 },
+  ANDENKEN: { vol: 0.85, lo: 250, hi: 6000, echo: 0.1, double: 0 },
+  RADIO: { vol: 0.9, lo: 600, hi: 2600, echo: 0, double: 0 },
   // Story Fassung 2: Sprecher des Begrüßungsfilms (Fernseher) und Margit Sander (Diktiergerät)
-  FILM: { gender: 'm', pitch: 1.05, rate: 1.05, vol: 0.9, lo: 500, hi: 3000, echo: 0, double: 0 },
-  VORGAENGER: { gender: 'f', pitch: 0.9, rate: 0.92, vol: 0.9, lo: 400, hi: 3200, echo: 0, double: 0 },
+  FILM: { vol: 0.9, lo: 500, hi: 3000, echo: 0, double: 0 },
+  VORGAENGER: { vol: 0.9, lo: 400, hi: 3200, echo: 0, double: 0 },
 };
 PROFILES.juna = PROFILES.JUNA;
 PROFILES.nachhall = PROFILES.NACHHALL;
 
-const FEMALE = /katja|hedda|marlene|vicki|anna|petra|zira|hazel|susan|samantha|aria|jenny|libby|sonia|female|weiblich|amala|elke|helena|karen|serena|victoria|fiona|moira|tessa|ava|emma|nicole|michelle/i;
-const MALE = /stefan|conrad|killian|markus|hans|yannick|david|mark|george|guy|ryan|daniel|alex|fred|thomas|male|männlich|bernd|jonas|christopher|eric|roger|steffan|james|richard|lee|oliver/i;
-
-/** Text für die Stimme: Silbentrenner und Regieanweisungen raus, Pausen rein. */
+/** Was davon gesprochen wird: ohne [Klammern], Silbentrenner und reine Regieanweisungen. Leer: nichts zu sprechen. */
 export function speakable(text: string): string {
-  return text
+  const out = text
     .replace(/\[[^\]]*\]/g, ' ')
     .replace(/\s*\/\s*/g, ', ')
     .replace(/[*_~`]+/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-/** Wählt unter den System-Stimmen die passende (Sprache, Geschlecht, natürlich klingend). */
-export function pickVoice(voices: readonly SpeechSynthesisVoice[], lang: Lang, gender: 'f' | 'm'): SpeechSynthesisVoice | null {
-  const pool = voices.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang));
-  if (!pool.length) return null;
-  const score = (v: SpeechSynthesisVoice) => {
-    let s = 0;
-    if (/natural|neural|online|premium|enhanced/i.test(v.name)) s += 4;
-    if (lang === 'en' && /en-(us|gb)/i.test(v.lang)) s += 1;
-    if (lang === 'de' && /de-de/i.test(v.lang)) s += 1;
-    const female = FEMALE.test(v.name), male = MALE.test(v.name);
-    if ((gender === 'f' && female) || (gender === 'm' && male)) s += 6;
-    if ((gender === 'f' && male) || (gender === 'm' && female)) s -= 6;
-    if (v.localService) s += 0.5;
-    return s;
-  };
-  return [...pool].sort((a, b) => score(b) - score(a))[0];
+  return /^\(.*\)$/.test(out) || !/\p{L}/u.test(out) ? '' : out;
 }
 
 interface Manifest { [lang: string]: { [id: string]: { s: number; h?: string } } }
@@ -93,34 +64,20 @@ export class Speech {
   private manifest: Manifest = {};
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   private stopClip: (() => void) | null = null;
-  private utter: SpeechSynthesisUtterance | null = null;
-  private safety: ReturnType<typeof setTimeout> | null = null;
-  private voices: SpeechSynthesisVoice[] = [];
+  /** Bricht das Sicherheitsnetz ab, das eine hängende Aufnahme beendet. */
+  private safety: (() => void) | null = null;
   private _busy = false;
   private base: string;
-  /** Systemstimmen erst nach der Einwilligung (Formular). Vorher bleibt es still bzw. beim Gemurmel. */
-  canUseSystemVoice: () => boolean = () => true;
-
   constructor(private getEngine: () => AudioEngine | null, base = '/') {
     this.base = base.endsWith('/') ? base : `${base}/`;
-    const synth = this.synth;
-    if (synth) {
-      const load = () => { this.voices = synth.getVoices(); };
-      load();
-      synth.addEventListener?.('voiceschanged', load);
-    }
     void this.loadManifest();
-  }
-
-  private get synth(): SpeechSynthesis | null {
-    return typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;
   }
 
   private async loadManifest(): Promise<void> {
     try {
       const r = await fetch(`${this.base}voice/manifest.json`);
       if (r.ok) this.manifest = (await r.json()) as Manifest;
-    } catch { /* keine Aufnahmen: System-Stimme */ }
+    } catch { /* keine Aufnahmen: Gemurmel */ }
   }
 
   /** Musik und Raumton weichen aus, solange gesprochen wird. */
@@ -133,49 +90,22 @@ export class Speech {
   get busy(): boolean { return this._busy; }
 
   hasClip(lang: Lang, id: string): boolean { return !!this.manifest[lang]?.[id]; }
-  hasSystemVoice(lang: Lang): boolean { return this.voices.some((v) => v.lang.toLowerCase().startsWith(lang)); }
 
   /** Grobe Länge einer Zeile, damit Untertitel nicht vor dem Ende verschwinden. */
-  estimate(req: Pick<SpeakRequest, 'id' | 'text' | 'lang' | 'speaker'>): number {
+  estimate(req: Pick<SpeakRequest, 'id' | 'text' | 'lang'>): number {
     const clip = this.manifest[req.lang]?.[req.id];
     if (clip) return clip.s;
-    const p = PROFILES[req.speaker];
-    return (speakable(req.text).length / 14) / (p?.rate ?? 1) + 0.4;
+    return speakable(req.text).length / 14 + 0.4;
   }
 
-  /** Spricht die Zeile. Gibt false zurück, wenn es keine Stimme gibt (dann Gemurmel). */
+  /** Spricht die Zeile. Gibt false zurück, wenn es keine Aufnahme gibt (dann Gemurmel). */
   speak(req: SpeakRequest): boolean {
     this.stop();
     const prof = PROFILES[req.speaker];
     if (!this.enabled || !prof || !speakable(req.text)) return false;
-    if (this.hasClip(req.lang, req.id) && this.getEngine()) {
-      this.setBusy(true);
-      void this.playClip(req, prof);
-      return true;
-    }
-    return this.speakSystem(req, prof);
-  }
-
-  private speakSystem(req: SpeakRequest, prof: Profile): boolean {
-    if (!this.canUseSystemVoice()) return false;
-    const synth = this.synth;
-    if (!synth) return false;
-    if (!this.voices.length) this.voices = synth.getVoices();
-    const voice = pickVoice(this.voices, req.lang, prof.gender);
-    if (!voice) return false;
-    const u = new SpeechSynthesisUtterance(speakable(req.text));
-    u.voice = voice;
-    u.lang = voice.lang;
-    u.pitch = Math.min(2, Math.max(0, prof.pitch));
-    u.rate = Math.min(2, Math.max(0.5, prof.rate));
-    u.volume = Math.min(1, Math.max(0, req.volume * prof.vol * (req.systemVolume ?? 1)));
-    const done = () => { if (this.utter === u) this.finish(); };
-    u.onend = done; u.onerror = done;
-    this.utter = u;
+    if (!this.hasClip(req.lang, req.id) || !this.getEngine()) return false;
     this.setBusy(true);
-    this.safety = setTimeout(done, Math.max(8, this.estimate(req) * 3) * 1000);
-    synth.cancel();
-    synth.speak(u);
+    void this.playClip(req, prof);
     return true;
   }
 
@@ -204,12 +134,9 @@ export class Speech {
     const buf = await this.clip(req.lang, req.id);
     if (this.token !== token) return;
     const e = this.getEngine();
-    if (!buf || !e) {
-      // Datei fehlt oder nicht lesbar: auf die System-Stimme ausweichen.
-      this.setBusy(false);
-      if (!this.speakSystem(req, prof)) this.finish();
-      return;
-    }
+    if (!e) { this.finish(); return; }
+    // Datei fehlt oder nicht lesbar: so lange warten, wie die Zeile dauert, damit man den Untertitel lesen kann.
+    if (!buf) { this.safety = e.clock.after(this.estimate(req) * 1000, () => { if (this.token === token) this.finish(); }); return; }
     const ctx = e.ctx;
     const src = ctx.createBufferSource(); src.buffer = buf;
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = prof.lo;
@@ -240,24 +167,17 @@ export class Speech {
       for (const s of stops) { try { s.stop(); } catch { /* schon beendet */ } }
       for (const n of nodes) { try { n.disconnect(); } catch { /* schon getrennt */ } }
     };
-    this.safety = setTimeout(() => { if (this.token === token) this.finish(); }, (buf.duration + 3) * 1000);
+    this.safety = e.clock.after((buf.duration + 3) * 1000, () => { if (this.token === token) this.finish(); });
   }
 
   private token: object | null = null;
 
   private finish(): void {
-    if (this.safety) { clearTimeout(this.safety); this.safety = null; }
+    this.safety?.(); this.safety = null;
     this.stopClip?.(); this.stopClip = null;
-    this.utter = null;
     this.token = null;
     this.setBusy(false);
   }
 
-  stop(): void {
-    this.finish();
-    this.synth?.cancel();
-  }
-
-  pause(): void { this.synth?.pause(); }
-  resume(): void { this.synth?.resume(); }
+  stop(): void { this.finish(); }
 }

@@ -29,6 +29,11 @@ Rohmaterial: `/mnt/project-files/sound-roh/` (Projektordner, nicht im Repo), Dat
 
 Kosten: Geräusche rund 1,7 Credits je Sekunde, Musik 7,5.
 
+## Pausenmenü
+`game:pause` mit Grund `menu`, `mic`, `graphics` oder `crash` friert den ganzen AudioContext des Spiels ein (`engine.hold`), Musik, Stimmen und Geräusche laufen danach genau dort weiter. Wartezeiten im Audio-Modul deshalb über `engine.clock.after(ms, fn)` statt `setTimeout`. Im Menü läuft `mus_pause` (`pauseMusic.ts`, eigener AudioContext, folgt Gesamt- und Musikregler). Mappe, Album und Minispiele halten den Ton nicht an, dort hört man Bänder ab.
+
+Eigene Musik einzeln neu rechnen: `python3 tools/sound/build.py --nur mus_pause`.
+
 ## Einbindung
 `src/audio/index.ts` hat den `GameModule`-Default-Export (id `audio`, Priorität 30) und stellt `AudioService` (implementiert `AudioApi`) bereit. Holen: `ctx.services.get('audio') as AudioService`.
 - `resume()` nach dem Opt-in-Klick erzeugt die Engine und startet Musik und Raumklang. Davor sind alle Aufrufe stumm und harmlos (`play` gibt `null`).

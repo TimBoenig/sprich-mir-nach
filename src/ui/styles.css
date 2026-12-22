@@ -280,14 +280,15 @@ input.text.sel, input.text:focus { box-shadow: 0 0 0 2px var(--osd-hot); }
 .hud .lockdown { max-width: 44vw; text-align: center; }
 
 /* ---------- Untertitel (Fassung 3): groß, ruhig, mittig, höchstens zwei Zeilen ---------- */
-.ui-root { --sub: max(1.35em, 2.7vh); --sub-bg: .88; }
-.ui-root.sub-m { --sub: max(1.15em, 2.15vh); }
-.ui-root.sub-xl { --sub: max(1.65em, 3.4vh); }
-.caption, .caption.spk { bottom: max(4%, 6em); width: max-content; max-width: min(88vw, 83em); min-width: 0; padding: .55em 1.1em .65em; background: rgba(8,7,10,var(--sub-bg)); text-align: center; }
-.caption .cap-head { justify-content: center; font-size: .95em; }
+/* Größe über den Regler (--sub-scale 0.5 bis 2). Namensschild und Rand wachsen mit. */
+.ui-root { --sub-scale: 1; --sub-bg: .88; }
+.caption, .caption.spk { font-size: calc(max(12px, 1.85vh) * var(--sub-scale)); }
+.caption, .caption.spk { bottom: max(4%, 9vh); width: max-content; max-width: min(88vw, 60em); min-width: 0; padding: .4em .9em .5em; background: rgba(8,7,10,var(--sub-bg)); text-align: center; }
+.caption .cap-head { justify-content: center; font-size: .85em; gap: .6em; margin-bottom: .15em; }
+.caption .cap-wave { height: .8em; }
 .caption .cap-src { margin-left: .4em; }
-.caption .cap-text { max-width: 36em; margin: 0 auto; font-size: var(--sub); line-height: 1.32; font-weight: 600; letter-spacing: .005em; color: #fff; text-shadow: 0 1px 2px #000; text-wrap: balance; }
-.caption.sound .cap-text { font-size: calc(var(--sub) * .85); opacity: 1; color: #e8e2d2; }
+.caption .cap-text { max-width: 44em; margin: 0 auto; font-size: 1em; line-height: 1.32; font-weight: 600; letter-spacing: .005em; color: #fff; text-shadow: 0 1px 2px #000; text-wrap: balance; }
+.caption.sound .cap-text { font-size: .9em; opacity: 1; color: #e8e2d2; }
 .caption.spk-margit { --spk: #C9B8F0; }
 .caption.spk-turn { --spk: #ff8a7a; border-left: 0; border: 2px solid var(--spk); }
 .caption.spk-turn .cap-wave, .caption.spk-turn .cap-src { display: none; }

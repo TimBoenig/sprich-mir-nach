@@ -167,7 +167,52 @@ def chase():
     return lift(L.x)
 
 
-OWN = {'mus_safe': safe, 'mus_dread': dread, 'mus_chase': chase}
+def epiano(midi, seconds):
+    """Weiches E-Piano mit Tremolo."""
+    t = np.arange(int(seconds * SR)) / SR
+    f = hz(midi) * (1 + rng.uniform(-0.001, 0.001))
+    s = np.sin(2 * np.pi * f * t + 0.9 * np.exp(-t * 3) * np.sin(2 * np.pi * f * t)) + 0.12 * np.sin(2 * np.pi * f * 7 * t) * np.exp(-t * 12)
+    return s * np.exp(-t * 1.1) * (1 + 0.18 * np.sin(2 * np.pi * 4.6 * t)) * env(len(t), 0.004, 0.12)
+
+
+def vibes(midi, seconds=2.2):
+    t = np.arange(int(seconds * SR)) / SR
+    f = hz(midi)
+    s = np.sin(2 * np.pi * f * t) * np.exp(-t * 1.6) + 0.22 * np.sin(2 * np.pi * f * 4 * t) * np.exp(-t * 5)
+    return s * (1 + 0.3 * np.sin(2 * np.pi * 5.4 * t)) * env(len(t), 0.003, 0.3)
+
+
+def pause():
+    """Pausenmenü: Wartemusik wie am Telefon des Studios. Bossa mit E-Piano, das Morgenlied auf dem Vibraphon, müdes Band."""
+    beat = 60 / 100
+    chords = [(36, (59, 64, 67, 71)), (45, (55, 60, 64, 67)), (38, (57, 60, 65, 69)), (43, (57, 59, 65, 69))]  # Cmaj7 Am7 Dm7 G9
+    # (Takt, Schlag, Ton): Sol Mi Sol La Sol, eine Antwort, dann Ruhe
+    tune = [(0, 0, 79), (0, 1.5, 76), (0, 3, 79), (1, 0.5, 81), (1, 2, 79), (2, 0, 77), (2, 1.5, 74), (2, 3, 77), (3, 0.5, 76), (3, 2, 74),
+            (4, 0, 79), (4, 1.5, 76), (4, 3, 79), (5, 0.5, 81), (5, 2, 84), (6, 0, 83), (6, 1.5, 81), (6, 3, 77), (7, 0.5, 74), (7, 2, 72),
+            (10, 2.5, 76), (11, 0, 74), (14, 2.5, 72), (15, 0, 71)]
+    L = Loop(16 * 4 * beat)
+    for bar in range(16):
+        at = bar * 4 * beat
+        root, notes = chords[bar % 4]
+        for q in (0, 1.5, 2.5):
+            for i, m in enumerate(notes):
+                L.add(epiano(m, 1.0 if q else 1.5), at + q * beat + 0.006 * i + rng.normal(0, 0.004), 0.12 * rng.uniform(0.85, 1), -0.35 + 0.2 * i)
+        for q, m in ((0, root), (1.5, root + 7), (2, root + 7), (3.5, root + 12)):
+            L.add(filt(epiano(m, 0.7), 420), at + q * beat, 0.6)
+        for k in range(8):
+            n = int(0.05 * SR)
+            L.add(filt(rng.standard_normal(n), 5000, 'highpass') * np.exp(-np.arange(n) / SR * 70), at + k * beat / 2, 0.05 if k % 2 else 0.028, 0.4)
+        for q in ((0, 1.5, 3) if bar % 2 == 0 else (1, 2.5)):  # Rimshot im Bossa-Muster
+            n = int(0.06 * SR)
+            L.add(np.sin(2 * np.pi * 1650 * np.arange(n) / SR) * np.exp(-np.arange(n) / SR * 90), at + q * beat, 0.06, -0.4)
+    for bar, q, m in tune:
+        L.add(vibes(m), (bar * 4 + q) * beat + rng.normal(0, 0.006), 0.34, 0.2)
+    L.wow(0.0022, 7)
+    L.room(1.1, 0.22, 3000)
+    return np.stack([ring_filter(ring_filter(L.x[:, c], 140, 'highpass'), 5200) for c in (0, 1)], 1)
+
+
+OWN = {'mus_safe': safe, 'mus_dread': dread, 'mus_chase': chase, 'mus_pause': pause}
 
 
 # ---------------------------------------------------------------- Filmmusik (src/film), auf den Schnitt komponiert

@@ -1,7 +1,7 @@
 /**
  * Sofortbildkamera (ab act2.darkroom). Das Haus versteckt sich vor Augen; ein Foto schaut niemand an, darum steht auf dem
- * Bild, was man sonst nicht sieht. Taste „photo“ halten: Sucher, die Nadel rechts schlägt bei verborgenen Motiven aus.
- * Loslassen: auslösen. Die Bilder zeigen nur die Spielwelt, nie die Webcam, und liegen nur im Arbeitsspeicher.
+ * Bild, was man sonst nicht sieht. Taste „photo“ hebt und senkt die Kamera, „interact“ (E, Klick) löst aus. Wer die Taste
+ * hält, löst beim Loslassen aus. Antippen ist der Normalfall: Viele Touchpads sind gesperrt, solange eine Taste gedrückt ist. Die Bilder zeigen nur die Spielwelt, nie die Webcam, und liegen nur im Arbeitsspeicher.
  *
  * Motive meldet an, wer sie braucht (src/story/extras/darkroom.ts, shadows.ts): ctx.services.get('photo').add(…).
  * Doku: docs/photo.md.
@@ -10,9 +10,9 @@ import * as THREE from 'three';
 import { defineModule, type GameContext } from '@core';
 import { tr } from '../i18n/lang';
 import type { WorldStage } from '../dread';
-import { framed, needle } from './frame';
+import { aimAt, framed, needle, turnTo } from './frame';
 import { createShooter, type Extra } from './shot';
-import { createFinder, dropPrint, runLock, showPrint } from './view';
+import { createFinder, dockPrint, dropPrint, printIsBig, runLock, showPrint, tickPrint } from './view';
 
 export interface Motif {
   id: string;
@@ -26,6 +26,8 @@ export interface Motif {
   figure?: { at: number; side: number; arms?: number; pose?: 'sitzen' };
   /** Bildunterschrift. */
   caption?: string;
+  /** Platz im Streifen unter dem Sucher (ab 0): zeigt, welche Bilder einer Reihe noch fehlen. */
+  slot?: number;
   onPhoto?(): void;
 }
 
@@ -50,9 +52,14 @@ declare module '@core/events' {
   }
 }
 
-const COOLDOWN = 2.2;
-const SHOW_S = 7;
-const DIST = 4.5;
+const COOLDOWN = 1;
+/** So lange liegt der Abzug groß vor dem Spieler, danach noch SHOW_S klein am Rand. */
+const BIG_S = 4.5, SHOW_S = 8;
+const DIST = 6;
+/** Ab so vielen Sekunden gilt die Taste als gehalten: Loslassen löst aus. */
+const HOLD_S = 0.45;
+/** Das Foto entsteht mindestens so weit vom Motiv entfernt, sonst ist von Ort und Gestalt nichts zu erkennen. */
+const STAND_BACK = 2.3;
 
 /** Kreideschrift, die sich beim Auslösen zur Kamera dreht. */
 function chalk(text: string, size: number): THREE.Mesh {
@@ -77,7 +84,7 @@ function chalk(text: string, size: number): THREE.Mesh {
   for (let i = 0; i < 900; i++) g.fillRect(Math.random() * 512, Math.random() * c.height, 1 + Math.random() * 4, 1 + Math.random() * 2);
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, (size * c.height) / 512), new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, (size * c.height) / 512), new THREE.MeshBasicMaterial({ map, color: new THREE.Color(8, 8, 8) /* überlebt die Belichtung, der Rand bleibt dunkel */, transparent: true, depthTest: false, depthWrite: false, fog: false }));
   mesh.renderOrder = 999;
   mesh.visible = false;
   return mesh;
@@ -93,7 +100,7 @@ export default defineModule({
     const shooter = createShooter(ctx, stage), finder = createFinder();
     const motifs = new Map<string, { m: Motif; mesh: THREE.Mesh | null }>();
     const pictures = new Map<string, HTMLCanvasElement>();
-    let aiming = false, wait = 0;
+    let aiming = false, wait = 0, held = -1, blocked = false;
 
     const eye = (): THREE.Vector3 => ctx.player.eyePosition();
     const sound = (id: string, volume = 1): void => { ctx.services.tryGet('audio')?.play(id, { bus: 'sfx', volume }); };
@@ -112,43 +119,100 @@ export default defineModule({
     };
     const flash = (): void => { (stage()?.style?.fx as { flash?(c?: string, d?: number, s?: number): void } | undefined)?.flash?.('white', 0.35, ctx.settings.softShocks ? 0.25 : 0.7); sound('camera_flash', 0.9); };
 
+    /** Höhe, in der ein Motiv getroffen ist. Die Schrift schwebt über dem Gegenstand; wer auf den Gegenstand selbst zielt, trifft auch. */
+    const aimedAt = (h: { m: Motif; at: THREE.Vector3 }, dist = h.m.maxDist ?? DIST): number | undefined =>
+      [1, 0.75, 0.5, 0.25, 0].map((t) => h.at.y - (h.m.y ?? 0) * (1 - t)).find((v) => framed(eye(), ctx.player.yaw, ctx.player.pitch, { x: h.at.x, y: v, z: h.at.z }, dist));
+
+    /** Vom Spieler aus rückwärts, bis das Motiv STAND_BACK entfernt ist oder etwas im Weg steht. */
+    const stepBack = (e: THREE.Vector3, at: THREE.Vector3): THREE.Vector3 => {
+      const w = stage()?.world, out = e.clone(), dir = new THREE.Vector3(e.x - at.x, 0, e.z - at.z);
+      if (!w || dir.length() < 0.05) return out;
+      const room = w.currentRoom, step = dir.clone().normalize().multiplyScalar(0.1), r = 0.2;
+      for (let d = dir.length(); d < STAND_BACK; d += 0.1) {
+        const x = out.x + step.x, z = out.z + step.z;
+        if (w.roomAt(x + Math.sign(step.x) * r, z + Math.sign(step.z) * r) !== room) break;
+        if (w.colliders().some((b) => b.enabled !== false && b.minY < e.y + 0.1 && b.maxY > e.y - 0.3 && x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r)) break;
+        out.x = x; out.z = z;
+      }
+      return out;
+    };
+
+    const spotFor = (e: THREE.Vector3, at: THREE.Vector3, f: { at: number; side: number }, flip: number): { x: number; z: number } => {
+      const dx = at.x - e.x, dz = at.z - e.z, l = Math.hypot(dx, dz) || 1, side = f.side * flip;
+      return { x: e.x + dx * f.at - (dz / l) * side, z: e.z + dz * f.at + (dx / l) * side };
+    };
+    /** Steht zwischen Kamera und Gestalt etwas, etwa eine offene Tür? */
+    const hidden = (e: THREE.Vector3, p: { x: number; z: number }): boolean => {
+      const to = new THREE.Vector3(p.x - e.x, -0.1, p.z - e.z), far = to.length() - 0.1;
+      const seen = (o: THREE.Object3D | null): boolean => !o || (o.visible && seen(o.parent));
+      const ray = new THREE.Raycaster(e, to.normalize(), 0.1, Math.max(0.2, far));
+      ray.camera = ctx.render.camera; // ohne sie werfen Sprites einen Fehler
+      return ray.intersectObject(ctx.render.scene, true).some((h) => h.object instanceof THREE.Mesh && seen(h.object));
+    };
+
     const shoot = (): void => {
-      const e = eye(), { yaw, pitch } = ctx.player;
-      // Die Schrift schwebt über dem Gegenstand. Wer nah steht und auf den Gegenstand zielt, bekommt sie weiter unten ins Bild.
-      const hit = here().flatMap((h) => {
-        const y = [1, 0.75, 0.5, 0.25, 0].map((t) => h.at.y - (h.m.y ?? 0) * (1 - t)).find((v) => framed(e, yaw, pitch, { x: h.at.x, y: v, z: h.at.z }, h.m.maxDist ?? DIST));
-        return y === undefined ? [] : [{ ...h, at: h.at.clone().setY(y) }];
-      });
+      let e = eye(), { yaw, pitch } = ctx.player, flip = 1;
+      const hit = here().flatMap((h) => { const y = aimedAt(h); return y === undefined ? [] : [h]; });
+      if (hit[0]) {
+        // Getroffen ist getroffen: Das Foto rückt das Motiv ins Bild, etwas zur Seite und nach oben, damit daneben Platz für die Gestalt ist.
+        e = stepBack(e, hit[0].at);
+        const f = hit[0].m.figure;
+        if (f && hidden(e, spotFor(e, hit[0].at, f, 1)) && !hidden(e, spotFor(e, hit[0].at, f, -1))) flip = -1;
+        ({ yaw, pitch } = aimAt(e, hit[0].at, f ? -0.3 * flip : 0, 0.2));
+        // Liegt das Motiv tief, bleibt die Kamera möglichst waagerecht, sonst hat die Gestalt keinen Kopf
+        if (f) pitch = Math.max(pitch, Math.min(-0.04, aimAt(e, hit[0].at, 0, -0.55).pitch));
+      }
       const figures: Extra[] = [], objects: THREE.Object3D[] = [];
       for (const h of hit) {
-        const mesh = (h.entry.mesh ??= chalk(h.m.text, h.m.size ?? 0.5));
+        const size = h.m.size ?? 0.5, mesh = (h.entry.mesh ??= chalk(h.m.text, size));
         if (!mesh.parent) ctx.render.scene.add(mesh);
-        // knapp vor dem Gegenstand, der Kamera zugewandt, etwas schief
+        // knapp vor dem Gegenstand, der Kamera zugewandt, etwas schief, immer gleich groß im Bild
         mesh.position.copy(h.at).lerp(e, 0.12);
         mesh.lookAt(e);
-        mesh.scale.setScalar(Math.min(1, (0.62 * h.at.distanceTo(e)) / (h.m.size ?? 0.5))); // aus der Nähe kleiner, sonst ist sie abgeschnitten
-        mesh.rotateZ(0.08);
+        mesh.scale.setScalar(((h.m.text.includes('\n') ? 0.55 : 0.8) * mesh.position.distanceTo(e)) / size);
+        mesh.rotateZ(0.06);
         objects.push(mesh);
         const f = h.m.figure;
         if (f) {
-          const dx = h.at.x - e.x, dz = h.at.z - e.z, l = Math.hypot(dx, dz) || 1;
-          const x = e.x + dx * f.at - (dz / l) * f.side, z = e.z + dz * f.at + (dx / l) * f.side;
+          const { x, z } = spotFor(e, h.at, f, flip);
           figures.push({ x, z, rot: Math.atan2(e.x - x, e.z - z), arms: f.arms, pose: f.pose });
         }
       }
+      const near = hit.length ? undefined : here().find((h) => !pictures.has(h.m.id) && aimedAt(h, Infinity) !== undefined);
       const picture = shooter.take({ eye: e, yaw, pitch, objects, figures });
       flash();
-      showPrint(picture, hit[0]?.m.caption ?? '', SHOW_S);
+      if (hit.length) showPrint(picture, hit[0].m.caption ?? '', { big: BIG_S, small: SHOW_S });
+      else showPrint(picture, near ? tr('Zu weit weg') : tr('Nichts Verborgenes'), { big: 0, small: 4 });
       for (const h of hit) { pictures.set(h.m.id, picture); }
       ctx.bus.emit('photo:shot', { motifs: hit.map((h) => h.m.id) });
       for (const h of hit) h.m.onPhoto?.();
       wait = COOLDOWN;
     };
 
+    /** Was der Sucher sagt. Schon fotografierte Motive lenken nicht mehr ab. */
+    const look = (): void => {
+      const e = eye(), { yaw, pitch } = ctx.player, all = here(), open = all.filter((h) => !pictures.has(h.m.id));
+      const rate = (h: { m: Motif; at: THREE.Vector3 }): number => needle(e, yaw, pitch, h.at, h.m.maxDist ?? DIST);
+      const best = open.reduce<(typeof open)[number] | null>((a, h) => (!a || rate(h) > rate(a) ? h : a), null);
+      const ready = !!best && aimedAt(best) !== undefined;
+      const inView = !!best && aimedAt(best, Infinity) !== undefined;
+      const slots = [...motifs.values()].filter((v) => v.m.slot !== undefined).sort((a, b) => a.m.slot! - b.m.slot!).map((v) => pictures.get(v.m.id) ?? null);
+      finder.set({
+        level: Math.min(1, (best ? rate(best) : 0) + Math.random() * 0.04), ready, slots,
+        turn: best && !inView ? turnTo(e, yaw, pitch, best.at) : null,
+        text: ready ? tr('Jetzt auslösen') : inView ? tr('Näher heran') : best ? tr('Etwas ist hier') : all.length ? tr('Schon fotografiert') : tr('Hier ist nichts'),
+        keys: tr('{foto} auslösen · {taste} Kamera senken', { foto: ctx.input.label('interact'), taste: ctx.input.label('photo') }),
+      });
+      if (ready !== wasReady) { wasReady = ready; if (ready) sound('keys', 0.4); }
+    };
+    let wasReady = false;
+    const lower = (): void => { aiming = false; wasReady = false; finder.set(null); };
+
     const api: Photo = {
       get owned() { return ctx.flags.get('photo_camera') === true; },
       give() { ctx.flags.set('photo_camera', true); },
       add(m) {
+        pictures.delete(m.id); // ein neuer Anlauf hat neue Zahlen
         const entry = { m, mesh: null as THREE.Mesh | null };
         motifs.set(m.id, entry);
         return () => {
@@ -174,7 +238,7 @@ export default defineModule({
           figures: [{ x: p.x, z: p.z, rot: yaw + Math.PI, you: true }, { x: p.x + sin * 0.62 + cos * 0.34, z: p.z + cos * 0.62 - sin * 0.34, rot: yaw + Math.PI, arms: 55 }],
         });
         flash();
-        showPrint(picture, '', SHOW_S + 2);
+        showPrint(picture, '', { big: BIG_S + 1, small: SHOW_S });
         wait = COOLDOWN;
       },
       async lock(code, ids, wrong) {
@@ -203,13 +267,22 @@ export default defineModule({
     const allowed = (): boolean => api.owned && ['act2', 'act3', 'act4'].includes(ctx.director.act) && ctx.input.enabled && !ctx.player.movementLocked && !ctx.sensors.camera.eyesClosed;
     tick = (dt) => {
       if (wait > 0) wait -= dt;
-      if (!allowed()) { if (aiming) { aiming = false; finder.set(null); } return; }
-      if (!aiming && wait <= 0 && ctx.input.wasPressed('photo')) { aiming = true; dropPrint(); }
-      if (!aiming) return;
-      if (ctx.input.wasReleased('photo') || !ctx.input.isDown('photo')) { aiming = false; finder.set(null); shoot(); return; }
-      const e = eye(), { yaw, pitch } = ctx.player;
-      const v = here().reduce((a, h) => Math.max(a, needle(e, yaw, pitch, h.at, h.m.maxDist ?? DIST)), 0);
-      finder.set(Math.min(1, v + Math.random() * 0.04));
+      tickPrint(dt);
+      // Im Sucher und vor dem großen Abzug gehört „interact“ der Kamera, nicht dem Gegenstand dahinter.
+      const mine = aiming || printIsBig();
+      if (mine !== blocked) { blocked = mine; ctx.interaction.enabled = !mine; }
+      if (!allowed()) { if (aiming) lower(); return; }
+      if (printIsBig() && ctx.input.wasPressed('interact')) { dockPrint(); return; }
+      if (!aiming) {
+        if (wait <= 0 && ctx.input.wasPressed('photo')) { aiming = true; held = 0; dropPrint(); look(); }
+        return;
+      }
+      if (held >= 0) {
+        if (ctx.input.isDown('photo')) held += dt;
+        else { const long = held >= HOLD_S; held = -1; if (long) { lower(); shoot(); return; } }
+      } else if (ctx.input.wasPressed('photo')) { lower(); return; }
+      if (ctx.input.wasPressed('interact')) { lower(); shoot(); return; }
+      look();
     };
   },
   update(dt) { tick?.(dt); },

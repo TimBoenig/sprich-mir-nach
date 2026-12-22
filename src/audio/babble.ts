@@ -147,13 +147,13 @@ export class Babble {
       for (const nd of nodes) { try { nd.disconnect(); } catch { /* schon getrennt */ } }
       emitter?.disposeAfter(0);
     };
-    const timer = window.setTimeout(cleanup, (end - ctx.currentTime + 1.2) * 1000);
+    const cancel = e.clock.after((end - ctx.currentTime + 1.2) * 1000, cleanup);
     this.current = () => {
-      window.clearTimeout(timer);
+      cancel();
       const now = ctx.currentTime;
       env.gain.cancelScheduledValues(now); env.gain.setTargetAtTime(0, now, 0.03);
       for (const o of [osc, osc2, vib, hiss]) { try { o?.stop(now + 0.15); } catch { /* schon gestoppt */ } }
-      window.setTimeout(cleanup, 300);
+      e.clock.after(300, cleanup);
     };
   }
 

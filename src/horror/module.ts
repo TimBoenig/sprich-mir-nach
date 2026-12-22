@@ -77,7 +77,7 @@ const WRONG_HUM_S = 3.1;
 function speakLine(ctx: GameContext, l: { id: string; speaker: string }) {
   const text = line(l.id).text;
   ctx.bus.emit('story:line', { id: l.id, speaker: l.speaker, text, seconds: 1.6 });
-  ctx.services.tryGet('ui')?.subtitle(text, { speaker: 'Juna' });
+  if (ctx.settings.dialogSubtitles !== false) ctx.services.tryGet('ui')?.subtitle(text, { speaker: 'Juna' });
 }
 
 /** Weltpunkt um den Spieler herum: `angle` 0 vorn, 90 rechts, 180 hinten. */

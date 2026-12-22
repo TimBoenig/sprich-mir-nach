@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { bake, ball, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
+import { istGruen } from '../build/gruen';
 import { bildFlaeche } from '../build/bilder';
 import type { CarryItem } from '../interact/types';
 import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, SwitchStation } from '../stations/kinds';
@@ -153,6 +154,7 @@ registerProp('st_halten', (b) => {
     bake(plant);
     plant.scale.set(1, 0.72, 1);
     look = (p) => { plant.scale.y = 0.72 + 0.28 * p; };
+    istGruen(b.group, 0.21);
     b.collide(0.42, 0.42, 1.1);
   } else {
     put(b.group, rbox(0.22, 0.22, 0.06, b.m('metal'), 0.02), 0, 0, 0.03);

@@ -107,7 +107,7 @@ export default defineModule({
     const room = () => { const s = stage(); return s?.world.currentRoom ? s.world.room(s.world.currentRoom) ?? null : null; };
     const isDark = (): boolean => { const s = stage(), r = room(); return !!s && !!r && !s.world.roomLightsOn(r.id); };
     const isSafe = (): boolean => !!room()?.def.tags?.includes('sicher');
-    const isBusy = (): boolean => mechanics > 0 || grace > 0 || player.movementLocked || !!ctx.services.tryGet('ui')?.isMenuOpen() || sequence !== null || pale !== null || wesen.active !== null || cctv.active;
+    const isBusy = (): boolean => mechanics > 0 || grace > 0 || player.movementLocked || !!player.view || !!ctx.services.tryGet('ui')?.isMenuOpen() || sequence !== null || pale !== null || wesen.active !== null || cctv.active;
     const forward = (): { x: number; z: number } => ({ x: -Math.sin(player.yaw), z: -Math.cos(player.yaw) });
     const facing = (x: number, z: number): number => deg(Math.atan2(player.position.x - x, player.position.z - z));
     const dist = (x: number, z: number): number => Math.hypot(x - player.position.x, z - player.position.z);

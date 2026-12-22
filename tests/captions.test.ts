@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import lines from '../docs/story-lines.json';
 import en from '../docs/story-lines.en.json';
-import { noticeSeconds, PAGE_CHARS, pageSeconds, paginate } from '../src/ui/captions';
+import { noticeSeconds, pageChars, pageSeconds, paginate } from '../src/ui/captions';
 
 describe('Untertitel-Seiten', () => {
   const texts = [
@@ -9,7 +9,7 @@ describe('Untertitel-Seiten', () => {
     ...Object.values((en as { lines: Record<string, string> }).lines),
   ];
   it('teilt jede Story-Zeile so, dass keine Seite zu lang ist und kein Wort fehlt', () => {
-    for (const max of Object.values(PAGE_CHARS)) for (const t of texts) {
+    for (const max of [0.5, 1, 1.5, 2].map(pageChars)) for (const t of texts) {
       const p = paginate(t, max);
       expect(Math.max(...p.map((x) => x.length)), t).toBeLessThanOrEqual(max);
       expect(p.join(' ').split(/\s+/)).toEqual(t.trim().split(/\s+/));
