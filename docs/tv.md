@@ -44,4 +44,5 @@ Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort mus
 - Schrift steht nie im Video. Titel (deutsch und englisch), Korn, Bildzeilen und Rand legt `src/film/index.ts` darüber.
 - Je Film WebM (VP9, Opus) und MP4 (H.264, AAC), 960×408, mit Ton. Lautstärke folgt Gesamt- und Musikregler.
 - Prüfen: `?debug=1&mock=1&fresh=1&phase=act4.room`, Konsole `__game.services.get('film').play('klingel')`.
+- Musik (`vorspann`, `juna`) ist selbst gerechnet und auf die Schnitte komponiert: `python3 tools/sound/musik.py <Ordner>`, danach schneiden. ElevenLabs-Musik darf im jetzigen Tarif nicht in Spiele (`docs/audio.md`). Die übrigen drei Filme haben keine Musik, nur Geräusche und Originalton der Videos.
 - Neu schneiden: `tools/tv/filme.sh <Ordner> [Film ...]`, Rohaufnahmen, Musik und Geräusche liegen im Projektordner unter `tv-roh/film/`.
