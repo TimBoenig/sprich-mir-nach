@@ -11,7 +11,6 @@ import { tr } from '../../i18n/lang';
 /** "Band löschen" in a safe booth: 15 s eyes closed and total silence, −8 %, once per visit. */
 export async function eraseTape(s: Script, okLine: string, failLine: string): Promise<void> {
   const { ctx } = s;
-  if (ctx.settings.difficulty === 'full') return;
   const used = { v: false };
   s.offer('booth.tape', tr('Band löschen'), () => {
     if (used.v) return;

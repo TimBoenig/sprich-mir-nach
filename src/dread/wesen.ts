@@ -12,11 +12,11 @@
  * Immer nur eines zugleich. Wann eines kommt, entscheidet planner.ts, index.ts ruft `start(id)`.
  */
 import * as THREE from 'three';
-import type { GameContext } from '@core';
+import { rulesFor, type GameContext } from '@core';
 import type { Door } from '../world/interact/Door';
 import type { WorldStage } from './index';
 import { clearLine } from './sicht';
-import { Nachgaenger, NACHGAENGER, Spur } from './nachgaenger';
+import { eased, Nachgaenger, NACHGAENGER, Spur } from './nachgaenger';
 
 export type WesenId = 'follower' | 'peek' | 'mimic' | 'corner' | 'skitter' | 'ceiling';
 export const WESEN = 'dread_wesen';
@@ -134,7 +134,7 @@ export function createWesen(env: WesenEnv) {
   const follower = (): boolean => {
     const path = followerPath(), rules = NACHGAENGER[env.act()];
     if (!path || !rules) return false;
-    const n = new Nachgaenger(path, rules);
+    const n = new Nachgaenger(path, eased(rules, rulesFor(ctx.settings.difficulty)));
     const place = (pose: string): boolean => {
       const id = world()?.roomAt(n.pos.x, n.pos.z) ?? room;
       if (!id || !put(id, n.pos.x, n.pos.z, facing(n.pos.x, n.pos.z), pose)) return false;

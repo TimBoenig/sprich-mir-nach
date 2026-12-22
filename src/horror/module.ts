@@ -9,7 +9,7 @@
  *   sich die Welt vom Bus.
  */
 import * as THREE from 'three';
-import { defineModule, type GameContext } from '@core';
+import { defineModule, rulesFor, type GameContext } from '@core';
 import { line, SPEAKER_LABEL } from '../story/lines';
 import type { AudioApi, BlindFake, SituationResult } from '@core/types';
 import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Inventory, Listen, MirrorIntrusion, SmileLock, VoiceLock, type FakeStyle, type Mechanic } from './mechanics';
@@ -119,7 +119,7 @@ export default defineModule({
 
     const tune = () => tuningFor(ctx.director.act, ctx.settings.difficulty);
     ctx.services.provide('horror', {
-      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [], quietMarginDb: tune().marginDb })),
+      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [], quietMarginDb: tune().marginDb, mercy: rulesFor(ctx.settings.difficulty).mercy })),
       listen: o => situation(new Listen({ duration: o.until ? 0 : o.duration, provocations: o.provocations ?? ['question', 'bang'], lamps: o.lamps ?? ['record'], marginDb: tune().marginDb }), {
         // `until` beendet früher; ohne `until` läuft die Dauer ab.
         goal: o.until ? (() => { const t0 = ctx.time.now; return () => o.until!() || ctx.time.now - t0 >= o.duration; })() : undefined,
@@ -134,13 +134,13 @@ export default defineModule({
       blankReached: () => sys.director.reached(),
       abortAll: () => sys.abortAll(),
       eraseTape: () => {
-        if (!sys.canErase || ctx.settings.difficulty === 'full') return Promise.resolve({ ok: false, gave: 0 });
+        if (!sys.canErase) return Promise.resolve({ ok: false, gave: 0 });
         return situation(new EraseTape()).then(r => { if (r.ok) sys.markErased(); return r; });
       },
       safeRoom: inside => (inside ? sys.enterSafeRoom() : sys.leaveSafeRoom()),
       mirror: o => situation(new MirrorIntrusion({ figure: o?.figure ?? 'copy' })),
       inventory: async o => {
-        const m = new Inventory({ entityId: o.id, lines: o.lines, arriveAt: o.arriveAt, duration: o.duration, quietMarginDb: tune().marginDb });
+        const m = new Inventory({ entityId: o.id, lines: o.lines, arriveAt: o.arriveAt, duration: o.duration, quietMarginDb: tune().marginDb, mercy: rulesFor(ctx.settings.difficulty).mercy });
         return { ...(await situation(m)), moved: m.moved };
       },
       calibrate: (mode, clip, seconds) => sys.calibrate(mode, clip, seconds),

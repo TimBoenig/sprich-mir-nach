@@ -6,7 +6,7 @@ Bei Widerspruch gilt der Code.
 ## Stack & Start
 
 - TypeScript (strict), Vite, Three.js (0.187), WebAudio, getUserMedia, MediaPipe (lokal, im Sensor-Modul). Vitest für Tests.
-- Dev-URL-Parameter: `?debug=1` (Overlay F3, Phase vor F2, Sensor-Hotkeys), `?mock=1` (Tastatur-Ersatz), `?phase=act2.blind` (direkt in eine Phase springen, überspringt Menüs), `?fresh=1` (Speicherstand löschen).
+- Dev-URL-Parameter: `?debug=1` (Overlay F3, Phase vor F2, Sensor-Hotkeys), `?mock=1` (Tastatur-Ersatz), `?phase=act2.blind` (direkt in eine Phase springen, überspringt Menüs), `?fresh=1` (Speicherstand löschen), `?difficulty=visit|donation|full`.
 - Aliase: `@core` (= `src/core/index.ts`), `@core/<datei>`, `@/<pfad>` (= `src/<pfad>`).
 
 ## Ordner & Andocken

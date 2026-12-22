@@ -11,7 +11,7 @@
  *   Prozentzahl einen Grund (cause.ts).
  */
 import * as THREE from 'three';
-import { defineModule, type GameContext } from '@core';
+import { defineModule, rulesFor, type GameContext } from '@core';
 import type { GoalSense, StoryGoal } from '../story/script';
 import { CAMERA_SENSES, WHERE, dryKey, goText } from './places';
 import { HIDDEN_WAY_S, hintFor, showWay, StuckMeter } from './logic';
@@ -158,7 +158,7 @@ export default defineModule({
       const dist = wp ? Math.hypot(wp.point.x - feet.x, wp.point.z - feet.z) : null;
       const stuckFor = g ? stuck.update(now, dist) : 0;
       const act = ACT_NUM[ctx.director.act] ?? 1;
-      const timing = { act, age: g ? now - g.at : 0, stuck: stuckFor, asked, eyesClosed: ctx.sensors.camera.eyesClosed };
+      const timing = { act, age: g ? now - g.at : 0, stuck: stuckFor / rulesFor(ctx.settings.difficulty).hintAfter, asked, eyesClosed: ctx.sensors.camera.eyesClosed };
 
       // Kasten oben links (alle 0,1 s reicht)
       acc += dt;

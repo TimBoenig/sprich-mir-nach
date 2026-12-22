@@ -116,9 +116,12 @@ export class DreadPlanner {
   private used: Partial<Record<HauntId, number>> = {};
   private patience = 0;
 
+  /** Faktor auf alle Pausen (Schwierigkeit). Gilt ab der nächsten Pause. */
+  pace = 1;
+
   constructor(private rng: Rng = Math.random) {}
 
-  private between([a, b]: [number, number]): number { return a + (b - a) * this.rng(); }
+  private between([a, b]: [number, number]): number { return (a + (b - a) * this.rng()) * this.pace; }
 
   /** Akt gewechselt: Uhren und Budgets neu. */
   setAct(act: number): void {

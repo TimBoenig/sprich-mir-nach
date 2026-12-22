@@ -55,7 +55,7 @@ Regel für alle: zuerst `signals.health` prüfen. Ist es `covered`, `frozen` ode
 
 ## Schwierigkeit und Feinjustierung
 
-`cam.setDifficulty('besuch' | 'spende' | 'vollabgleich')` setzt Lid- und Lächelschwellen wie in story.md §12. Alle Schwellen stehen in `DEFAULT_TUNING` (`processor.ts`) und lassen sich mit `cam.setTuning({...})` ändern.
+`cam.setDifficulty('visit' | 'donation' | 'full')` folgt von selbst der Einstellung. Nur „Leicht“ erkennt Lächeln und Wegsehen großzügiger, „Schwer“ erkennt wie „Normal“. Alle Schwellen stehen in `DEFAULT_TUNING` (`processor.ts`) und lassen sich mit `cam.setTuning({...})` ändern.
 
 ## Tastatur-Ersatz
 

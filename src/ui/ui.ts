@@ -3,6 +3,7 @@ import '@fontsource/alfa-slab-one/400.css';
 import '@fontsource/special-elite/400.css';
 import './styles.css';
 import { codeLabel } from '@core/input';
+import { DIFFICULTIES, RECOMMENDED } from '@core/difficulty';
 import type { Consent, DamageKind, FailReport, HudState, Settings, SlotView, Ui, UiCallbacks, Widgets } from './types';
 import { btn, el } from './dom';
 import { setLang, t, formatTime } from './i18n';
@@ -22,9 +23,9 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 
   const root = el('div', 'ui-root');
   host.append(root);
-  const screens = { main: el('div', 'screen'), consent: el('div', 'screen'), settings: el('div', 'screen'), slots: el('div', 'screen'), pause: el('div', 'screen'), fail: el('div', 'screen fail') };
+  const screens = { main: el('div', 'screen'), consent: el('div', 'screen'), settings: el('div', 'screen'), slots: el('div', 'screen'), grade: el('div', 'screen'), pause: el('div', 'screen'), fail: el('div', 'screen fail') };
   const hud = el('div', 'hud');
-  root.append(screens.main, screens.consent, screens.settings, screens.slots, screens.pause, screens.fail, hud);
+  root.append(screens.main, screens.consent, screens.settings, screens.slots, screens.grade, screens.pause, screens.fail, hud);
 
   let settingsReturn: 'main' | 'pause' = 'main';
   let settingsExternal = false;
@@ -50,7 +51,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     (Object.keys(screens) as (keyof typeof screens)[]).forEach((k) => screens[k].classList.toggle('on', k === name));
     root.classList.toggle('menu-sub', menuOpen && name !== 'main');
     holdCaption();
-    if (name) { select(screens[name].querySelector<HTMLElement>('.tab.cur') ?? focusables(screens[name])[0], true, true); screens[name].querySelectorAll('.panel').forEach((n) => { n.scrollTop = 0; }); } else (document.activeElement as HTMLElement | null)?.blur?.();
+    if (name) { select(screens[name].querySelector<HTMLElement>('.tab.cur, [data-first]') ?? focusables(screens[name])[0], true, true); screens[name].querySelectorAll('.panel').forEach((n) => { n.scrollTop = 0; }); } else (document.activeElement as HTMLElement | null)?.blur?.();
   }
   const hints = (body: ParentNode): string => cb.input?.device() === 'pad' ? t('osd.hintsPad', { ok: codeLabel('Pad0'), back: codeLabel('Pad1'), tabs: `${codeLabel('Pad4')}/${codeLabel('Pad5')}` })
     : [t('osd.hints'), body.querySelector('.tab') ? t('osd.hintsTabs') : '', body.querySelector('[data-back]') ? t('osd.hintsBack') : ''].filter(Boolean).join('   ');
@@ -133,7 +134,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     logo.dataset.text = t('title');
     p.append(el('div', 'brand', t('brand.presents')), logo, el('p', 'tag', t('tagline')));
     const list = el('div', 'menu-list');
-    const start = () => (settings.consent.given || cb.skipConsentGate ? cb.onStart() : (renderConsent(), show('consent')));
+    const start = () => (settings.consent.given || cb.skipConsentGate ? (renderGrade((d) => cb.onStart(d), () => ui.showMainMenu()), show('grade')) : (renderConsent(), show('consent')));
     // Liegt schon ein Spielstand im Rekorder, erst fragen, welche Kassette bespielt wird.
     const begin = () => (hasSave && cb.slots ? (renderSlots(), show('slots')) : start());
     if (cb.onContinue && hasSave) list.append(withInfo(btn(t('menu.continue'), '', () => cb.onContinue!()), info.continue));
@@ -154,8 +155,22 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   /** Kleine Zusatzangabe rechts im Menüeintrag (per CSS, der Knopftext bleibt unverändert). */
   function withInfo(b: HTMLButtonElement, info?: string): HTMLButtonElement { if (info) b.dataset.info = info; return b; }
 
+  // ---------- Schwierigkeit: vor jedem neuen Spiel, der empfohlene Grad ist vorgewählt ----------
+  function renderGrade(pick: (d: Settings['difficulty']) => void, cancel: () => void): void {
+    const p = el('div', 'panel wide grades');
+    p.append(el('h2', '', t('set.difficulty')));
+    for (const d of DIFFICULTIES) {
+      const b = btn(t(`grade.${d}`), 'grade', () => pick(d));
+      if (d === RECOMMENDED) { b.dataset.first = '1'; b.append(el('span', 'grade-tag', t('grade.recommended'))); }
+      b.append(el('span', 'grade-text', t(`grade.${d}.hint`)));
+      p.append(b);
+    }
+    p.append(el('p', 'hint', t('grade.later')), back(cancel));
+    screens.grade.replaceChildren(frame('panel', '● REC', p));
+  }
+
   // ---------- Spielstände: drei Kassetten ----------
-  function slotLine(x: SlotView): string { return x.used ? `${x.where} · ${x.percent} % · SP ${x.time} · ${x.date}` : t('slot.empty'); }
+  function slotLine(x: SlotView): string { return x.used ? `${x.where} · ${x.percent} % · ${t(`grade.${x.difficulty}`)} · SP ${x.time} · ${x.date}` : t('slot.empty'); }
   /** Knopf, der erst beim zweiten Druck wirkt (Überspielen, Löschen). */
   function sure(label: string, ask: string, cls: string, run: () => void): HTMLButtonElement {
     let armed = false;
@@ -164,6 +179,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     return b;
   }
   function renderSlots(): void {
+    const fresh = (slot: number) => { renderGrade((d) => cb.slots!.play(slot, 'new', d), () => { renderSlots(); show('slots'); }); show('grade'); };
     const p = el('div', 'panel wide slots');
     p.append(el('h2', '', t('menu.slots')));
     for (const x of cb.slots!.list()) {
@@ -171,9 +187,9 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       const keys = el('div', 'btnrow');
       if (x.used) {
         keys.append(btn(t('slot.continue'), '', () => cb.slots!.play(x.slot, 'continue')));
-        keys.append(sure(t('slot.new'), t('slot.new.sure'), 'ghost', () => cb.slots!.play(x.slot, 'new')));
+        keys.append(sure(t('slot.new'), t('slot.new.sure'), 'ghost', () => fresh(x.slot)));
         keys.append(sure(t('slot.delete'), t('slot.delete.sure'), 'ghost', () => { cb.slots!.remove(x.slot); if (x.active) hasSave = false; renderSlots(); show('slots'); }));
-      } else keys.append(btn(t('slot.start'), '', () => cb.slots!.play(x.slot, 'new')));
+      } else keys.append(btn(t('slot.start'), '', () => fresh(x.slot)));
       row.append(keys);
       p.append(row);
     }
@@ -267,6 +283,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const graphicsRow = () => [select$(t('set.graphics'), settings.graphics, (['auto', 'ultra', 'high', 'medium', 'low'] as const).map((q) => [q, t(`set.graphics.${q}`)]), (v) => { commit({ graphics: v as Settings['graphics'] }); hint.textContent = t(`set.graphics.${v}.hint`); }), hint];
     if (own) body.append(...(own.id === 'display' ? graphicsRow() : []), ...own.build(widgets));
     else if (tab === 'general') {
+      const grade = el('p', 'hint', t(`grade.${settings.difficulty}.hint`));
+      body.append(select$(t('set.difficulty'), settings.difficulty, DIFFICULTIES.map((d) => [d, `${t(`grade.${d}`)}${d === RECOMMENDED ? ` (${t('grade.recommended')})` : ''}`]), (v) => { commit({ difficulty: v as Settings['difficulty'] }); grade.textContent = t(`grade.${v}.hint`); }), grade);
       body.append(select$(t('set.language'), settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { commit({ lang: v as Settings['lang'] }); renderAll(); show('settings'); }));
       body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
       if (!extra.some((x) => x.id === 'display')) body.append(...graphicsRow());

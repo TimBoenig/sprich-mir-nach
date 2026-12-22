@@ -8,7 +8,7 @@
  *    mock (C = eyes closed, F6 = covered, F8 = no face, G = hand) plus a few extra keys
  *    (Z smile, X look away, N grimace, T next grimace, Alt+E second face, ...).
  */
-import { defineModule, type CalibrationData, type CameraSource as CoreCameraSource, type CameraState, type GameContext } from '@core';
+import { defineModule, type CalibrationData, type CameraSource as CoreCameraSource, type CameraState, type GameContext, type Settings } from '@core';
 import { defaultCameraState } from '@core';
 import type {
   CalibrationProfile,
@@ -31,7 +31,7 @@ import type { SensorBase } from './sensorBase';
 
 // ------------------------------------------------------------------ public API (service)
 
-export type CameraDifficulty = 'besuch' | 'spende' | 'vollabgleich';
+export type CameraDifficulty = Settings['difficulty'];
 
 export interface CameraApi {
   /** Rich, smoothed signals of the ACTIVE sensor (webcam when live, keyboard mock otherwise). */
@@ -52,7 +52,7 @@ export interface CameraApi {
   readonly calibration: Readonly<CalibrationProfile>;
   readonly tuning: Readonly<CameraTuning>;
   setTuning(t: Partial<CameraTuning>): void;
-  /** Story difficulty presets (story.md §12): looser lid/smile thresholds on 'besuch'. */
+  /** Story difficulty presets (story.md §12): smiles and looks are easier on 'visit'. Never stricter than normal. */
   setDifficulty(d: CameraDifficulty): void;
   /** The keyboard stand-in (for debug UIs and scripted tests). */
   readonly mock: MockCameraSensor;
@@ -118,19 +118,15 @@ declare module '@core/events' {
 
 // ------------------------------------------------------------------ difficulty presets
 
+const NORMAL = (({ eyesOpenDebounceMs, smileMin, smileRelative, smileOffMs, lookAwayOnMs }) => ({ eyesOpenDebounceMs, smileMin, smileRelative, smileOffMs, lookAwayOnMs }))(DEFAULT_TUNING);
+/**
+ * Nur „Besuch“ erkennt großzügiger. „Vollabgleich“ erkennt genau wie „Spende“: Strengere Schwellen brächten Fehlalarme, keine
+ * Schwierigkeit. Die Lidschwellen bleiben überall gleich, sonst zählten bei „nicht blinzeln“ mehr Lidschläge.
+ */
 export const DIFFICULTY_TUNING: Record<CameraDifficulty, Partial<CameraTuning>> = {
-  // Generous: eyes count as closed earlier and stay closed longer; smiles are easier.
-  besuch: { eyesCloseAt: 0.57, eyesOpenAt: 0.38, eyesOpenDebounceMs: 120, smileMin: 0.26, smileRelative: 0.45, smileOffMs: 500, lookAwayOnMs: 250 },
-  spende: {
-    eyesCloseAt: DEFAULT_TUNING.eyesCloseAt,
-    eyesOpenAt: DEFAULT_TUNING.eyesOpenAt,
-    eyesOpenDebounceMs: DEFAULT_TUNING.eyesOpenDebounceMs,
-    smileMin: DEFAULT_TUNING.smileMin,
-    smileRelative: DEFAULT_TUNING.smileRelative,
-    smileOffMs: DEFAULT_TUNING.smileOffMs,
-    lookAwayOnMs: DEFAULT_TUNING.lookAwayOnMs,
-  },
-  vollabgleich: { eyesCloseAt: 0.68, eyesOpenAt: 0.48, eyesOpenDebounceMs: 30, smileMin: 0.35, smileRelative: 0.7, smileOffMs: 150 },
+  visit: { eyesOpenDebounceMs: 120, smileMin: 0.26, smileRelative: 0.45, smileOffMs: 600, lookAwayOnMs: 250 },
+  donation: NORMAL,
+  full: NORMAL,
 };
 
 // ------------------------------------------------------------------ core adapter
@@ -222,9 +218,10 @@ class CameraModule implements CameraApi {
     const base = (import.meta.env?.BASE_URL ?? './') + 'mediapipe/';
     this.webcam = new WebcamSensor({ assetBase: base, calibration, persistCalibration: false, deviceId: ctx.save.settings.cameraId || undefined, fps: FPS_BY_QUALITY[ctx.render?.quality ?? 'medium'] });
     ctx.bus.on('graphics:quality', ({ level }) => this.webcam.setFps(FPS_BY_QUALITY[level]));
-    ctx.bus.on('settings:change', ({ settings }) => { void this.webcam.setDevice(settings.cameraId ?? ''); });
+    ctx.bus.on('settings:change', ({ settings }) => { void this.webcam.setDevice(settings.cameraId ?? ''); this.setDifficulty(settings.difficulty); });
     this.mock = new MockCameraSensor({ calibration, persistCalibration: false, manual: true, keys: GAME_MOCK_KEYS, devKeys: ctx.save.settings.debug });
     void this.mock.start();
+    this.setDifficulty(ctx.save.settings.difficulty);
     for (const name of Object.keys(CAMERA_BUS_EVENTS) as CameraEventName[]) {
       const forward = (from: SensorBase) => (p: unknown) => {
         if (this.active !== from) return;
@@ -331,7 +328,10 @@ class CameraModule implements CameraApi {
     this.mock.setTuning(t);
   }
 
+  private difficulty: CameraDifficulty = 'donation';
   setDifficulty(d: CameraDifficulty): void {
+    if (d === this.difficulty || !DIFFICULTY_TUNING[d]) return; // setTuning setzt die Entprellung zurück
+    this.difficulty = d;
     this.setTuning(DIFFICULTY_TUNING[d]);
   }
 

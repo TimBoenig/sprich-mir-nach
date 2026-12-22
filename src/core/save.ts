@@ -3,6 +3,7 @@
  * Sensor data is NEVER saved except the numeric calibration baselines.
  */
 import type { EventBus } from './events';
+import { isDifficulty, type Difficulty } from './difficulty';
 import { DEFAULT_SETTINGS, type ActId, type CalibrationData, type FlagValue, type Settings } from './types';
 
 export const SAVE_VERSION = 1;
@@ -15,6 +16,8 @@ export interface SaveData {
   checkpoint: string | null;
   /** Zuletzt begonnener Story-Abschnitt: hier geht es nach Beenden oder Abbruch weiter. */
   resume: string | null;
+  /** Gehört zum Spielstand, nicht zum Gerät: Jede Kassette hat ihren Grad. `settings.difficulty` folgt der gewählten Kassette. */
+  difficulty: Difficulty;
   flags: Record<string, FlagValue>;
   calibration: CalibrationData;
   stats: { deaths: number; playTime: number; runs: number; resetCellsUsed: number };
@@ -40,6 +43,7 @@ export function newSave(): SaveData {
     phase: null,
     checkpoint: null,
     resume: null,
+    difficulty: DEFAULT_SETTINGS.difficulty,
     flags: {},
     calibration: emptyCalibration(),
     stats: { deaths: 0, playTime: 0, runs: 0, resetCellsUsed: 0 },
@@ -61,6 +65,7 @@ export interface SlotInfo {
   completeness: number;
   playTime: number;
   updatedAt: number;
+  difficulty: Difficulty;
 }
 
 export class SaveManager {
@@ -91,6 +96,7 @@ export class SaveManager {
       return {
         slot, used: !!d?.checkpoint, act: d?.act ?? 'boot',
         completeness: Number(d?.flags.completeness) || 0, playTime: d?.stats.playTime ?? 0, updatedAt: d?.updatedAt ?? 0,
+        difficulty: d?.difficulty ?? DEFAULT_SETTINGS.difficulty,
       };
     });
   }
@@ -101,7 +107,7 @@ export class SaveManager {
     this._slot = slot;
     this.store(SaveManager.SLOT_KEY, slot);
     const d = this.read(slot);
-    if (d) this.data = d;
+    if (d) { this.data = d; this.adoptDifficulty(d.difficulty); }
   }
 
   deleteSlot(slot: number): void {
@@ -119,7 +125,7 @@ export class SaveManager {
       const parsed = JSON.parse(raw) as Partial<SaveData>;
       if (parsed.version !== SAVE_VERSION) { console.warn('[save] version mismatch, starting fresh'); return null; }
       const base = newSave();
-      return { ...base, ...parsed, calibration: { ...base.calibration, ...parsed.calibration }, stats: { ...base.stats, ...parsed.stats } };
+      return { ...base, ...parsed, difficulty: isDifficulty(parsed.difficulty) ? parsed.difficulty : base.difficulty, calibration: { ...base.calibration, ...parsed.calibration }, stats: { ...base.stats, ...parsed.stats } };
     } catch (e) {
       console.warn('[save] corrupt save ignored', e);
       return null;
@@ -130,7 +136,7 @@ export class SaveManager {
     const s = this.storage.getItem(SaveManager.SETTINGS_KEY);
     if (s) { try { this.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(s) }; } catch { /* keep defaults */ } }
     const d = this.read(this._slot);
-    if (d) this.data = d;
+    if (d) { this.data = d; this.settings.difficulty = d.difficulty; }
     return !!d;
   }
 
@@ -170,12 +176,36 @@ export class SaveManager {
     if (!full) this.data.calibration = calib;
     this.data.stats.runs = runs + 1;
     this.storage.removeItem(this.keyOf(this._slot));
+    this.data.difficulty = this.nextDifficulty ?? this.settings.difficulty;
+    this.nextDifficulty = null;
+    this.adoptDifficulty(this.data.difficulty);
+  }
+
+  /**
+   * Grad für das nächste neue Spiel. Gilt erst mit reset(): Wer vor dem Start (Kamera, Mikro) wieder umkehrt, hat an seinem
+   * alten Spielstand nichts verändert.
+   */
+  nextDifficulty: Difficulty | null = null;
+
+  private adoptDifficulty(difficulty: Difficulty): void {
+    if (difficulty === this.settings.difficulty) return;
+    this.settings = { ...this.settings, difficulty };
+    this.store(SaveManager.SETTINGS_KEY, this.settings);
+    this.bus.emit('settings:change', { settings: this.settings });
   }
 
   updateSettings(patch: Partial<Settings>): void {
+    if (patch.difficulty && patch.difficulty !== this.settings.difficulty) this.changeDifficulty(patch.difficulty);
     this.settings = { ...this.settings, ...patch };
     this.store(SaveManager.SETTINGS_KEY, this.settings);
     this.bus.emit('settings:change', { settings: this.settings });
+  }
+
+  /** Mitten im Spiel umgestellt. Auf der Platte ändert sich nur der Grad, der übrige Stand bleibt der vom letzten Speichern. */
+  private changeDifficulty(difficulty: Difficulty): void {
+    this.data.difficulty = difficulty;
+    const stored = this.read(this._slot);
+    if (stored) this.store(this.keyOf(this._slot), { ...stored, difficulty });
   }
 
   setCalibration(patch: Partial<CalibrationData>): void {

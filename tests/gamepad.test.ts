@@ -115,6 +115,9 @@ describe('Gamepad im Menü', () => {
   it('A startet das Spiel, ohne dass der Druck im Spiel ankommt', () => {
     const { log, tap } = setup();
     tap(PAD.A);
+    expect(log).toEqual([]);
+    expect(active()).toContain('Normal'); // empfohlener Grad ist vorgewählt
+    tap(PAD.A);
     expect(log).toEqual(['start']);
     expect(input.wasPressed('interact')).toBe(false);
   });

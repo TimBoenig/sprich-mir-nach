@@ -8,6 +8,7 @@
  *  - Geschlossene Türen halten ihn eine Weile auf.
  *  - Ist er da, atmet er erst. Wer sich dann umdreht, erschrickt nur. Wer es nicht tut, wird berührt.
  */
+import type { DifficultyRules } from '@core';
 export interface SpurPunkt { x: number; z: number }
 
 /** Weg des Spielers als Kette von Punkten in festem Abstand. */
@@ -58,6 +59,10 @@ export const NACHGAENGER: Record<number, NachgaengerRegeln> = {
   3: { step: 0.55, every: 0.5, stare: 3.6, reach: 1.15, grace: 2.8, life: 75, door: 3.5 },
   4: { step: 0.6, every: 0.44, stare: 4.6, reach: 1.1, grace: 2.2, life: 85, door: 2.5 },
 };
+
+/** Regeln je Schwierigkeit: Schrittfolge, Zeit bis zur Berührung und wie lange man ihn ansehen muss. */
+export const eased = (r: NachgaengerRegeln, d: Pick<DifficultyRules, 'mercy' | 'chase'>): NachgaengerRegeln =>
+  ({ ...r, every: r.every / d.chase, grace: r.grace * d.mercy, stare: r.stare / Math.sqrt(d.mercy) });
 
 export type NachgaengerSignal = 'step' | 'breath' | 'face' | 'touch' | 'knock' | 'open' | 'gone';
 export interface NachgaengerSicht {

@@ -20,6 +20,9 @@ export class OpenEyes {
   private mercyUntil = -1;
   private lastGive = -Infinity;
 
+  /** Faktor auf die Schonfrist nach der Warnung (Schwierigkeit). */
+  constructor(private mercy = 1) {}
+
   /** `trap`: Der Spieler ist gerade auf eine Täuschung hereingefallen, dann gibt es keine Warnung. */
   update(s: Pick<Signals, 't' | 'eyesClosed'>, trap = false): OpenVerdict {
     if (s.eyesClosed) { this.since = -1; this.given = false; return 'fine'; }
@@ -27,7 +30,7 @@ export class OpenEyes {
     if (s.t - this.since <= OPEN_AFTER_S) return 'fine';
     if (this.given) return 'drain';
     if (!trap) {
-      if (!this.warned) { this.warned = true; this.mercyUntil = s.t + MERCY_S; return 'warn'; }
+      if (!this.warned) { this.warned = true; this.mercyUntil = s.t + MERCY_S * this.mercy; return 'warn'; }
       if (s.t < this.mercyUntil) return 'fine';
       if (s.t - this.lastGive < GIVE_GAP_S) return 'drain';
     }

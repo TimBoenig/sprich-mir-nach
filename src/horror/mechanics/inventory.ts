@@ -22,12 +22,14 @@ export interface InventoryOptions {
   /** Ende des Zählens, danach summt Juna und sagt „Jetzt.“ */
   duration: number;
   quietMarginDb: number;
+  /** Faktor auf die Schonfrist bei offenen Augen (Schwierigkeit). */
+  mercy: number;
   /** Bewegung vor der Kamera (0..1), ab der es hinsieht. */
   motionLimit: number;
   closeWithinS: number;
 }
 
-const DEFAULTS: InventoryOptions = { entityId: 'inventur', lines: [], arriveAt: 20, duration: 40, quietMarginDb: 8, motionLimit: 0.28, closeWithinS: 8 };
+const DEFAULTS: InventoryOptions = { entityId: 'inventur', lines: [], arriveAt: 20, duration: 40, quietMarginDb: 8, mercy: 1, motionLimit: 0.28, closeWithinS: 8 };
 const HUM_S = 3.6;
 const STEP_S = 0.85;
 
@@ -45,14 +47,14 @@ export class Inventory implements Mechanic {
   private queue: { at: number; id: string }[] = [];
   private nextStep = 1.5;
   private nextBreath = 0;
-  private eyes = new OpenEyes();
+  private eyes: OpenEyes;
   private lateGiven = false;
   private loudSince = -1;
   private loudGiven = false;
   private moveSince = -1;
   private moveRest = -1;
 
-  constructor(opts: Partial<InventoryOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; }
+  constructor(opts: Partial<InventoryOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; this.eyes = new OpenEyes(this.o.mercy); }
 
   start(_ctx: MechanicContext, t: number) {
     this.stageT = t;
