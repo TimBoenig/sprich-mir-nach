@@ -3,7 +3,7 @@ import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../buil
 import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { createGestalt, type GestaltVariant } from '../style/gestalten';
-import { createGestaltMotion } from '../style/gestaltMotion';
+import { createGestaltMotion, type GestaltFace } from '../style/gestaltMotion';
 import { tr } from '../../i18n/lang';
 import { openScreenView } from './screenView';
 
@@ -210,7 +210,8 @@ registerProp('rohling', (b) => {
    * Gebaut in src/world/style/gestalten.ts, bewegt von gestaltMotion.ts (still, solange man hinsieht).
    * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('maske' | 'verhuellt' | 'belegschaft'), color/bare (heller Kittel), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
-   * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit), setPose(name | null), releaseHead().
+   * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null), releaseHead(),
+   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null).
    */
   const pose = b.p<string>('pose', 'stehen');
   const sit = pose === 'sitzen';
@@ -240,12 +241,14 @@ registerProp('rohling', (b) => {
   b.api('setHead', ((yawDeg: number, pitchDeg = 0, rollDeg = 0) => { motion.setHead(deg(yawDeg), deg(pitchDeg), deg(rollDeg)); }) as never);
   b.api('releaseHead', (() => motion.releaseHead()) as never);
   b.api('setArms', ((leftDeg: number, rightDeg: number) => { motion.setArms(deg(leftDeg), deg(rightDeg)); }) as never);
+  b.api('setFace', ((f: GestaltFace | null) => motion.setFace(f)) as never);
+  b.api('setHang', ((h: number | null) => motion.setHang(h)) as never);
   b.api('setPose', ((name: string | null) => motion.setPose(name)) as never);
   /** Kopf dreht sich zu einem Weltpunkt (nur um die Hochachse, höchstens limit Grad). */
-  b.api('lookAt', ((x: number, z: number, limit = 80) => {
+  b.api('lookAt', ((x: number, z: number, limit = 80, pitch = 0, roll = 0) => {
     const p = new THREE.Vector3(); b.group.getWorldPosition(p);
     const world = Math.atan2(x - p.x, z - p.z) - b.group.rotation.y;
-    motion.setHead(THREE.MathUtils.clamp(Math.atan2(Math.sin(world), Math.cos(world)), -deg(limit), deg(limit)), 0, 0);
+    motion.setHead(THREE.MathUtils.clamp(Math.atan2(Math.sin(world), Math.cos(world)), -deg(limit), deg(limit)), deg(pitch), deg(roll));
   }) as never);
   if (b.p('solid', true)) b.collide(0.46 * scale, 0.4 * scale, (sit ? 1.5 : 1.9) * scale);
 });

@@ -106,7 +106,7 @@ describe('Menü-Verträge des Kerns', () => {
     expect(document.querySelector('.caption .cap-name')?.textContent).toBe('Juna');
     expect(document.querySelector('.caption .cap-text')?.textContent).toBe('Bitte lächeln.');
     expect(document.querySelector('.caption')?.classList.contains('spk-juna')).toBe(true);
-    expect(document.body.textContent).toContain('[E] Tür öffnen');
+    expect(document.body.textContent).toContain('E Tür öffnen');
   });
 });
 

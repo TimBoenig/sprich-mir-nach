@@ -9,6 +9,7 @@ import { hasLine } from '../lines';
 import { SPEAKER_LABEL, type Speaker } from '../lines';
 import { playHum } from '../hum';
 import { goText } from '../../guide/places';
+import { bildElement } from '../../world/build/bilder';
 import { recapFor, whoFor } from './recap';
 import { T } from './text';
 
@@ -29,8 +30,8 @@ export interface Mappe {
   hasFund(id: string): boolean;
   notes(): string[];
   funde(): string[];
-  /** Blatt groß zeigen; fertig, wenn der Spieler weiterdrückt. */
-  showDoc(title: string, text: string): Promise<void>;
+  /** Blatt groß zeigen, mit Foto (Verweis aus world/build/bilder.ts), wenn es eines gibt; fertig, wenn der Spieler weiterdrückt. */
+  showDoc(title: string, text: string, bild?: string): Promise<void>;
   readonly isOpen: boolean;
   close(): void;
 }
@@ -54,6 +55,8 @@ const CSS = `
 #story-mappe .inhalt p.offen{opacity:.4}
 #story-mappe .inhalt b{color:#b3561c}
 #story-mappe .dok{font-size:1.25em;line-height:1.6;padding:26px 30px;white-space:pre-line}
+#story-mappe .foto{float:right;width:min(46%,38vh);margin:.2em 0 1em 1.2em;border:8px solid #efe6cf;border-bottom-width:22px;box-shadow:0 3px 10px rgba(0,0,0,.4);transform:rotate(1.6deg)}
+#story-mappe .foto[hidden]{display:none}
 #story-mappe .pruefung p{padding:.45em .7em;border-left:4px solid transparent;cursor:pointer}
 #story-mappe .pruefung p.wahl{border-left-color:#b3561c;background:rgba(255,154,60,.22)}
 #story-mappe .pruefung p.weg{text-decoration:line-through;text-decoration-thickness:.16em;opacity:.55;cursor:default}
@@ -285,11 +288,13 @@ export function createMappe(ctx: GameContext): Mappe {
     hasFund: (id) => list('mappe_funde').includes(id),
     notes: () => list('mappe_notes'),
     funde: () => list('mappe_funde'),
-    showDoc(title, text) {
+    showDoc(title, text, bild) {
       if (!hasDom) return Promise.resolve();
       return new Promise<void>((resolve) => {
         docDone = resolve;
         show(`<div class="blatt"><div class="kopf"><h2>${esc(title)}</h2></div><div class="inhalt dok">${esc(text).replace(/\. (?=\d\. )/g, '.\n')}</div><div class="fuss">${esc(footer('MAPPE_09'))}</div></div>`);
+        const foto = bild ? bildElement(bild, 720) : null;
+        if (foto) { foto.className = 'foto'; root?.querySelector('.dok')?.prepend(foto); }
       });
     },
     get isOpen() { return open; },

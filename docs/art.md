@@ -56,6 +56,7 @@ Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/ar
 
 - Bauen: `createGestalt(style.materials, { variant: 'maske', sit, height, pale })` in `src/world/style/gestalten.ts`. In der Welt weiter als Requisite `rohling` (Parameter und api wie vorher, dazu `setPose`, `releaseHead`, `variant`).
 - Bewegen: `createGestaltMotion` in `gestaltMotion.ts`. Man sieht sie nie gehen. Beim Hinsehen stehen sie still und drehen den Kopf unmerklich nach. Beim Wegsehen wechseln sie ruckartig die Haltung. Beim Blinzeln und kurz danach sind die Augen der Maske offen. Selten zuckt der Kopf. Die Stärke hängt am Verfall (unter 0.1 reine Musterfigur).
+- **Fassung 3 (22.12.):** Vom Kopf hängt Bandsalat statt Haar (fällt auch beim Kriechen und Hängen nach unten), der Kittel hat Falten, Knopfleiste und zerfransten Saum, der Mund ist zugenäht, die Finger sind länger. Dritte Maske mit aufgerissenem Kiefer, aus dem Band läuft: nur aus nächster Nähe und nur für einen Moment, `setFace('schrei')`. Neue Haltungen `kauern`, `kriechen`, `kriechen2`, `packen`, `spaehen`, `spaehen2`, `verbergen`, `schritt2`, dazu `setHang(Höhe)` für die Decke. Bilder: `docs/art/figuren-fassung3.jpg`, `docs/dread/wesen.jpg`.
 - Zwei weitere Varianten sind fertig nutzbar: `verhuellt` (Mensch unter Laken, Gesicht dreht sich unter dem Stoff nach) und `belegschaft` (Uniform von 1979, verschmiertes Gesicht).
 - Lehre: Das Taschenlicht kommt von vorn und macht Relief flach. Gesichtszüge sind darum als Schatten in die Textur gemalt, Farben per eigener Textur dunkler als die Palette.
 - Testszene: `/src/world/style/demo/gestalten.html?v=maske&shot=nah`.
@@ -68,7 +69,7 @@ Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/ar
 - **Staub** schwebt im Licht der Lampe und des Taschenlichts (`style/dust.ts`).
 - **Kanten:** `rbox` gibt allem über 9 cm eine schmale Fase. Rund wird es nur mit negativem Wert (Polster).
 - **Pflanzen** bestehen aus einzelnen Blättern, Bäume aus unregelmäßigen Ballen mit Blattbüscheln. Keine glatten Kugeln mehr.
-- **Plakate und Bilder** malt `picture()` in `build/shapes.ts` zur Laufzeit, keine Bilddateien nötig.
+- **Plakate und Bilder** malt `picture()` in `build/shapes.ts` zur Laufzeit. Fotos, Porträts und Plakatmotive kommen als Dateien aus `public/bilder/` (`docs/bilder.md`), das gemalte Bild ist der Ersatz, bis sie geladen sind.
 - **Lampen aus** immer über `intensity` oder `setOn`, nie über `visible` (sonst übersetzt die Grafikkarte neu und das Spiel hakt).
 
 ### Ergänzung 22.12.

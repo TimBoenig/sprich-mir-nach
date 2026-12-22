@@ -544,7 +544,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 **Die Wahl.** Auf der Leine hängen drei Bilder: Juna, Margit und der Spieler. Das Bad reicht für eines. Die Schale wird gewiegt, indem man den Kopf langsam neigt (oder mit A und D). Die anderen zwei werden schwarz. Danach löst die Kamera von selbst aus, und auf dem Bild steht jemand hinter dem Spieler.
 
-- Flag `fixed`: `juna` (im letzten Lied wird ein Ausrutscher verziehen, Zeile in Ende A), `margit` (sie erkennt sich in `act4.margit`, 12 % statt weniger), `du` (sofort 8 % weniger).
+- Flag `fixed`: `juna` (im letzten Lied wird ein Ausrutscher verziehen, Zeile in Ende A), `margit` (sie erkennt sich in `act4.margit`, 12 % statt 8 % weniger), `du` (sofort 8 % weniger).
 - Die Kamera bleibt beim Spieler. Ab Akt 3 stehen in sechs Räumen Schatten, die nur sie sieht (Flag `shadows`, Erfolg `ERF_24`).
 
 Reihenfolge: … → `act2.foley` → **`act2.darkroom`** → `act2.phone` → …

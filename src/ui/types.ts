@@ -85,6 +85,8 @@ export interface HudObjective {
   key?: string;
   /** Tipp, wenn der Spieler feststeckt. */
   hint?: string;
+  /** Gerade ist nichts zu tun („Hör zu“): ruhig anzeigen, ohne Blinken. */
+  quiet?: boolean;
 }
 
 /** Ein Messpunkt für die Fail-Replay-Karte. Der Kern liefert ca. 10 pro Sekunde. */
@@ -141,6 +143,8 @@ export interface UiCallbacks {
   sensorRows?(w: Widgets): Node[];
   /** Spielstände; ohne sie gibt es nur einen. */
   slots?: { list(): SlotView[]; play(slot: number, how: 'continue' | 'new'): void; remove(slot: number): void };
+  /** Tastenübersicht für die Pause: Tasten und was sie tun, in der aktuellen Belegung. */
+  controls?(): { keys: string[]; text: string }[];
   /** Womit gerade gespielt wird und wie die Taste einer Aktion heißt. */
   input?: { device(): 'keyboard' | 'pad'; label(action: string): string };
   onStart(): void; // Neues Spiel nach erfolgter Einwilligung
@@ -193,6 +197,8 @@ export interface Ui {
   notice(text: string, kind?: 'info' | 'warn' | 'system'): void;
   fade(to: number, seconds: number, color?: string): Promise<void>;
   isMenuOpen(): boolean;
+  /** Das Spiel steht (Pause, Mappe, Mikrofon weg): Der laufende Untertitel wartet mit. */
+  setPaused(v: boolean): void;
   startHud(): void;
   updateHud(s: HudState): void;
   applyDamage(kind: DamageKind, intensity: number): void;

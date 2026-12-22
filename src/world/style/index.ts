@@ -218,6 +218,15 @@ export class Style {
     this.post.apply(this.time, p, this.state);
   }
 
+  /**
+   * Alle Shader des Hauses übersetzen, bevor das erste Bild gezeichnet wird. Wo der Browser es kann, geschieht das
+   * nebenher; sonst käme es als Standbild beim ersten Blick und noch einmal beim Betreten neuer Räume.
+   */
+  async prepare(): Promise<void> {
+    this.update(0); // legt fest, welche Lampen leuchten; davon hängen die Shader ab
+    await this.post.prepare(this.scene, this.camera);
+  }
+
   /** Ersetzt `renderer.render(scene, camera)`. Optional in ein eigenes Ziel. */
   render(target: WebGLRenderTarget | null = null): void {
     this.renderer.getDrawingBufferSize(this.bufferSize);

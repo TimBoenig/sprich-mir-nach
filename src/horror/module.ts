@@ -180,7 +180,9 @@ export function snapshot(ctx: GameContext): SensorSnapshot {
       covered: cam.covered || ctx.sensors.isLost('camera'),
       faceVisible: cam.faceVisible,
       faceCount: cam.faceCount ?? (cam.faceVisible ? 1 : 0),
-      eyesClosed: cam.eyesClosed ? Math.max(0.95, 1 - cam.eyeOpenness) : 1 - cam.eyeOpenness,
+      // Ob die Augen zu sind, entscheidet allein die Kamera-Auswertung (sie kennt Kopfneigung und Ruhewerte).
+      // Halb zu, z. B. beim Blick nach unten, darf hier nicht ein zweites Mal an einer anderen Schwelle als zu gelten.
+      eyesClosed: cam.eyesClosed ? Math.max(0.95, 1 - cam.eyeOpenness) : Math.min(0.35, 1 - cam.eyeOpenness),
       blinkCount: cam.blinkCount ?? 0,
       lookingAway: cam.lookingAway ?? false,
       headYaw: cam.head.yaw * DEG,

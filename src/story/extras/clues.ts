@@ -52,6 +52,13 @@ export const CLUES: Clue[] = [
   { id: 'M6', obj: 'fund.m6', kind: 'tape', line: 'M416_6', after: 'M416_6J', from: 'act4.archive' },
 ];
 
+/** Fotos auf den Fundstücken (Verweise aus world/build/bilder.ts): am Aufnahmetag, danach. */
+const DOC_BILD: Record<string, [string, string?]> = {
+  '01': ['haus', 'haus_2'], '02': ['titel'], '03': ['kinderfunk', 'kinderfunk_2'], '05': ['juna'], '07': ['stimmen:8'], '13': ['kontaktbogen'],
+  '10': ['kinder:5'], '15': ['stimmen_leer:8'], '16': ['sonni'], '17': ['doppelt'],
+};
+const docBild = (id: string, nacht: boolean): string | undefined => { const b = DOC_BILD[id]; return b && (nacht ? b[1] ?? b[0] : b[0]); };
+
 /** Nach welcher gesprochenen Zeile welche Notiz in die Mappe kommt. */
 export const NOTE_AFTER: Record<string, string> = {
   A1_FILM_08: 'FILM', A2_BLI_02: 'KIPP', A2_BLI_03: 'AUGEN', A2_HIN_03: 'NACHHALL', A2_HIN_07: 'ZAHL', A2_HIN_09: 'SUMMEN',
@@ -80,7 +87,7 @@ export function installClues(ctx: GameContext): Mappe {
     const s = new Script(ctx, cur);
     try {
       const first = !mappe.hasFund(c.id);
-      if (c.kind === 'doc') await mappe.showDoc(T(`FUND_${c.id}_T`), T(`FUND_${c.id}_D`));
+      if (c.kind === 'doc') await mappe.showDoc(T(`FUND_${c.id}_T`), T(`FUND_${c.id}_D`), docBild(c.id, ctx.director.act !== 'act1'));
       else if (c.line) { s.cue('sfx:tape_play'); await s.say(c.line); }
       s.check();
       if (first) {

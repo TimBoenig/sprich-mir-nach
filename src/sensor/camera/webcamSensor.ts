@@ -6,7 +6,7 @@ import { FaceLandmarker, FilesetResolver, GestureRecognizer, type FaceLandmarker
 import type { CameraStatus } from './types';
 import { SensorBase, type SensorOptions } from './sensorBase';
 import { computeFrameStats, type FrameStats } from './analysis/frameStats';
-import { reduceFace, reduceFaceDetail, type FaceDetail, type FaceRaw } from './analysis/face';
+import { countFaces, faceBox, reduceFace, reduceFaceDetail, type FaceDetail, type FaceRaw } from './analysis/face';
 import { reduceHand, type HandRaw } from './analysis/hand';
 
 export interface WebcamSensorOptions extends SensorOptions {
@@ -27,6 +27,7 @@ export interface WebcamSensorOptions extends SensorOptions {
   deviceId?: string;
 }
 
+const MIN_FACE = 0.3;
 const STATS_W = 64;
 const STATS_H = 48;
 /** Neustarts der Kamera nach einem Abbruch: Versuche und Pause (ms × Versuch). */
@@ -309,9 +310,10 @@ export class WebcamSensor extends SensorBase {
         baseOptions: { modelAssetPath: this.opts.assetBase + 'face_landmarker.task', delegate },
         runningMode: 'VIDEO',
         numFaces: 3,
-        minFaceDetectionConfidence: 0.5,
-        minFacePresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5,
+        // In dark rooms (the usual place for this game) 0.5 loses the face twice as often as 0.3, see docs/camera.md.
+        minFaceDetectionConfidence: MIN_FACE,
+        minFacePresenceConfidence: MIN_FACE,
+        minTrackingConfidence: MIN_FACE,
         outputFaceBlendshapes: true,
         outputFacialTransformationMatrixes: true,
       });
@@ -420,20 +422,10 @@ export class WebcamSensor extends SensorBase {
       faceCount = r ? r.faceLandmarks.length : -1;
       if (r && faceCount > 0) {
         const aspect = v.videoWidth / v.videoHeight;
-        // Pick the largest face: that is the player; others are "extra".
-        let best = 0;
-        let bestW = -1;
-        r.faceLandmarks.forEach((lm, i) => {
-          let lo = 1, hi = 0;
-          for (const p of lm) {
-            if (p.x < lo) lo = p.x;
-            if (p.x > hi) hi = p.x;
-          }
-          if (hi - lo > bestW) {
-            bestW = hi - lo;
-            best = i;
-          }
-        });
+        // The largest face is the player; the others only count if they really are somewhere else.
+        const boxes = r.faceLandmarks.map(faceBox);
+        const best = boxes.reduce((m, x, i) => (x.w > boxes[m].w ? i : m), 0);
+        faceCount = countFaces(boxes, best);
         face = reduceFace(
           r.faceLandmarks[best],
           r.faceBlendshapes?.[best]?.categories,
