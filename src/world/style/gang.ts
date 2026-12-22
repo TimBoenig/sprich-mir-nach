@@ -83,7 +83,7 @@ export function standAus(pose: GestaltPose, ruhe: number[][], L: Fuss, R: Fuss):
   return Math.min(a, b) - ruhe[0][1] - 0.004;
 }
 
-export type Gangart = 'gehen' | 'schleppen' | 'kriechen';
+export type Gangart = 'gehen' | 'schleppen' | 'rennen' | 'kriechen';
 export interface Gangbild {
   L: Fuss; R: Fuss;
   /** Becken: seitlich, Höhe, vor und zurück, dazu Drehung. */
@@ -100,6 +100,7 @@ export const gangbild = (): Gangbild => ({ L: leer(), R: leer(), bx: 0, by: 0, b
 /** Weg eines vollen Schrittpaars bei Tempo `v` (m/s). */
 export function zyklus(art: Gangart, v: number): number {
   if (art === 'kriechen') return clamp(0.55 + 0.16 * v, 0.55, 1.3);
+  if (art === 'rennen') return clamp(0.9 + 0.42 * v, 1.2, 2.6);
   if (art === 'schleppen') return clamp(0.55 + 0.42 * v, 0.55, 1.15);
   return clamp(0.6 + 0.6 * v, 0.6, 1.5);
 }
@@ -110,7 +111,7 @@ const weich = (t: number): number => { const k = clamp(t, 0, 1); return k * k * 
 const mod1 = (v: number): number => v - Math.floor(v);
 
 /** Anteil eines Schrittpaars, in dem ein Fuß am Boden ist. */
-export const STAND = { gehen: 0.62, schleppen: 0.68, kriechen: 0.6 } as const;
+export const STAND = { gehen: 0.62, schleppen: 0.68, rennen: 0.38, kriechen: 0.6 } as const;
 
 function fuss(m: BeinMass, phase: number, D: number, S: number, hub: number, breite: number, gier: number, schleift: number, bew: number, out: Fuss): void {
   const halb = (D * S) / 2;
@@ -134,17 +135,27 @@ function fuss(m: BeinMass, phase: number, D: number, S: number, hub: number, bre
 
 /**
  * Schrittbild. `phase` 0 bis 1 (0: linker Fuß setzt vorn auf), `S` Weg je Schrittpaar, `bew` 0 steht mitten im Schritt still, 1 geht.
- * Beim Schleppen zieht das rechte Bein nach und der Oberkörper fällt über das linke.
+ * Beim Rennen gibt es Flugphasen. Beim Schleppen zieht das rechte Bein nach und der Oberkörper fällt über das linke.
  */
-export function gang(art: 'gehen' | 'schleppen', mL: BeinMass, mR: BeinMass, phase: number, S: number, bew: number, out: Gangbild): void {
+export function gang(art: 'gehen' | 'schleppen' | 'rennen', mL: BeinMass, mR: BeinMass, phase: number, S: number, bew: number, out: Gangbild): void {
   const D = STAND[art], p = mod1(phase), schlepp = art === 'schleppen';
   const lang = mL.ober + mL.unter, halb = (D * S) / 2;
-  fuss(mL, p, D, S, schlepp ? 0.075 : 0.06, schlepp ? 1.05 : 0.75, schlepp ? 0.04 : 0.1, 0, bew, out.L);
-  fuss(mR, mod1(p + (schlepp ? 0.44 : 0.5)), D, S, schlepp ? 0.006 : 0.06, schlepp ? 1.3 : 0.75, schlepp ? 0.5 : 0.1, schlepp ? 1 : 0, bew, out.R);
+  const hub = art === 'rennen' ? 0.24 : 0.06;
+  fuss(mL, p, D, S, schlepp ? 0.075 : hub, schlepp ? 1.05 : 0.75, schlepp ? 0.04 : 0.1, 0, bew, out.L);
+  fuss(mR, mod1(p + (schlepp ? 0.44 : 0.5)), D, S, schlepp ? 0.006 : hub, schlepp ? 1.3 : 0.75, schlepp ? 0.5 : 0.1, schlepp ? 1 : 0, bew, out.R);
   const c = Math.cos(TAU * p), mitte = Math.cos(TAU * (p - D / 2)), gross = clamp(S / 1.3, 0.4, 1);
   const tief = (lang - Math.sqrt(Math.max(0.01, lang * lang - halb * halb))) * 0.55;
   out.bz = 0;
-  if (schlepp) {
+  if (art === 'rennen') {
+    // Zwischen den Schritten fliegt der Körper kurz. Ein Arm greift voraus, der andere schlenkert, der Kopf fällt von Seite zu Seite.
+    for (const f of [out.L, out.R]) { const vorn = (f.z - mL.knoechelZ) / Math.max(halb, 0.01); if (f.y > mL.knoechel * 1.6) f.nick = clamp(0.75 - 0.6 * (vorn + 1) / 2, 0.1, 0.8) * (0.35 + 0.65 * bew); }
+    out.bx = -0.02 * mitte; out.by = -0.075 + 0.035 * Math.cos(2 * TAU * (p - (D + 0.5) / 2)) * bew; out.bz = 0.03;
+    out.br = [0.16, 0.17 * c, -0.05 * mitte];
+    out.spine = [0.24 + 0.05 * Math.cos(2 * TAU * p), -0.26 * c, 0.07 * mitte];
+    out.armL = -0.95 + 0.28 * Math.cos(TAU * (p - 0.05)); out.armR = 0.12 - 0.6 * Math.cos(TAU * (p - 0.1));
+    out.ellbogenL = 0.35 + 0.15 * Math.sin(TAU * p); out.ellbogenR = 0.55 - 0.3 * Math.cos(TAU * (p - 0.12));
+    out.kopf = [0.06 * Math.cos(2 * TAU * (p - 0.12)), 0, 0.2 * Math.cos(TAU * (p - 0.2))];
+  } else if (schlepp) {
     // Das Gewicht fällt auf das linke Bein, das rechte wird aus der Hüfte nachgezogen
     out.bx = -0.045 * mitte - 0.012; out.by = -tief - 0.028 - 0.022 * mitte;
     out.br = [0.06, 0.13 * c * gross, 0.055 * mitte + 0.02];

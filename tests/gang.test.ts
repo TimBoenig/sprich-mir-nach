@@ -37,8 +37,8 @@ describe('Beine und Gang der Figuren', () => {
     });
 
     it(`${name}: Im Stand rutscht kein Fuß, und keiner taucht in den Boden`, () => {
-      for (const art of ['gehen', 'schleppen'] as const) {
-        const S = zyklus(art, 1), b = gangbild(), n = 200;
+      for (const art of ['gehen', 'schleppen', 'rennen'] as const) {
+        const S = zyklus(art, art === 'rennen' ? 3 : 1), b = gangbild(), n = 200;
         let vorher: Fuss | null = null;
         for (let i = 0; i <= n; i++) {
           const phase = i / n;

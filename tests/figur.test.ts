@@ -91,4 +91,14 @@ describe('Vorher normal, nachher unheimlich', () => {
     fig.updateWorldMatrix(true, true);
     fig.traverse((o) => { for (const e of o.matrixWorld.elements) if (!Number.isFinite(e)) throw new Error(o.name); });
   });
+
+  it('ein Verfolger, der in den nächsten Raum neu gebaut wird, läuft ohne Bruch weiter', () => {
+    const bau = () => { const fig = createGestalt(materials, { seed: 0.4, leer: true }), m = createGestaltMotion(fig, { seed: 0.4, id: 'jagd' }); return { fig, m, body: fig.userData.body as THREE.Group }; };
+    let a = bau(), t = 0, z = 0;
+    for (let i = 0; i < 40; i++) { if (i % 5 === 0) a.fig.position.z = z += 0.33; a.m.update(0.022, t += 0.022, sense(1, false)); }
+    const vorher = z + a.body.position.z * a.fig.scale.y;
+    a = bau(); a.fig.position.z = z += 0.33;
+    a.m.update(0.022, t += 0.022, sense(1, false));
+    expect(Math.abs(z + a.body.position.z * a.fig.scale.y - vorher)).toBeLessThan(0.2);
+  });
 });
