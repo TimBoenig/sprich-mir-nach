@@ -38,10 +38,10 @@ Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort mus
 | `brief` (6 s) | `ending.a` ohne `letter_taken`, vor `EA_13` | Der Umschlag fällt durch den Briefschlitz |
 | `heimweg` (6 s) | `ending.a` mit `letter_taken`, vor `EA_12` | dieselbe Straße, heller, bis ins Weiß |
 | `ankunft` (7 s) | `ending.c`, vor `EC_05` | Das „Gleich“ aus „Bis gleich“: Juna kommt zu Hause an |
-| `wand`, `wand_still` (31 s) | nach jedem Ende, vor dem Abspann | Finale, gemalt: siehe unten |
+| `wand`, `wand_still` (28 s) | nach jedem Ende, vor dem Abspann | Finale, gemalt: siehe unten |
 | `nachspiel` (14 s) | nach jedem Abspann, vor dem Hauptmenü | gemalt: ein Monitor geht noch einmal an |
 
-- Die Enden selbst sind keine Videos mehr, sondern Kamerafahrten im echten Haus: `docs/enden.md`. Den Spieltitel zeigt danach der Abspann, deshalb hört „Die Wand“ kurz nach dem Schwarz auf (`until`).
+- Die Enden selbst sind keine Videos mehr, sondern Kamerafahrten im echten Haus: `docs/enden.md`. Den Spieltitel zeigt danach der Abspann, deshalb hört „Die Wand“ kurz nach dem Schwarz auf (`cut`).
 - Story: `await film(s, '<id>')` (`src/story/extras/film.ts`). Liste, Längen, Vorladen: `src/film/list.ts`.
 - Überspringen: Leertaste, Enter, Klick, A am Gamepad. Das Pausenmenü hält den Film an.
 - Lädt ein Film nicht, geht die Story nach 4 Sekunden ohne ihn weiter.
