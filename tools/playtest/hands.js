@@ -19,7 +19,7 @@
   window.__botExtra = (g, goal, api) => {
     if (wiredG !== g) wire(g);
     const ph = g.director.current, now = api.now;
-    if (!/^act2\.foley|^act3\.(calls|mask|show|boiler|dorm)|^act4\.(morning|erase)/.test(ph)) return false;
+    if (!/^act2\.foley|^act3\.(calls|mask|show|boiler|dorm)|^act4\.(morning|erase|place|door)/.test(ph)) return false;
     const only = (o) => { window.__bot.own = true; for (const c of HANDS) api.key(c, !!o[c]); };
     const press = (id) => { // hingehen, ansehen, E
       const it = g.interaction.get(`${ph}:${id}`); if (!it) return false;
@@ -28,6 +28,14 @@
       return true;
     };
     if (ph === 'act3.calls' && goal?.sense === 'head') { if (/ANR_H\dB$/.test(st.line)) only({ KeyH: Math.floor(now * 2) % 2 }); else only({ KeyK: Math.floor(now * 2) % 2 }); return true; }
+    if (ph === 'act4.place') { // Monitor ansehen; __bot.turn: umdrehen
+      if (goal?.kind === 'do') { only({}); api.key('KeyW', false); g.player.yaw = window.__bot.turn && now - st.goalAt > 12 ? Math.PI : 0; return true; }
+      return false;
+    }
+    if (ph === 'act4.door') { // __bot.letter: Einladung mitnehmen
+      if (goal?.target === 'zone.forecourt.door' && window.__bot.letter && !g.flags.get('letter_taken')) { only({}); return press('reception.printer'); }
+      return false;
+    }
     if (ph === 'act4.erase') { if (goal?.sense === 'cover') { only({ KeyC: 1 }); api.key('KeyW', false); return true; } only({}); if (goal?.kind === 'use') return press(goal.target); return true; }
     if (ph === 'act3.show') { // Kommandos auch ohne eigenes Ziel befolgen
       const m = /^A3_SHW_J(\d)$/.exec(st.line || '');

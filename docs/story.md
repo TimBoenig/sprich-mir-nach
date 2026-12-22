@@ -204,7 +204,7 @@ Feste Requisiten mit Bedeutung:
 
 Schwellen:
 - **ab 50 %:** Es trägt dein Gesicht. Monitore zeigen dich.
-- **ab 75 %:** Es spricht frei. An der Tür macht es deine erste Grimasse nach.
+- **ab 75 %:** Es spricht frei. An der Tür macht es deine erste Grimasse schon ab 55 % nach (Fassung 4).
 - **ab 90 %:** An der Tür macht es auch die zweite nach.
 - **100 %:** Ende B, sofort, egal wo.
 
@@ -315,14 +315,14 @@ Die Tür stellt Aufgaben. Das Andenken kann alles, was du dem Haus je gegeben ha
 3. „Bitte summen Sie." Beide. Unentschieden.
 4. Die Tür: „Abgleich nicht eindeutig." Juna, summend, sehr leise: „Es kann nur, was du ihm gegeben hast. Gib der Tür etwas, das du hier noch niemandem gegeben hast."
 5. Lösung: eine Grimasse, die das Spiel nie verlangt hat. Zwinkern, Backen aufblasen, Kussmund, Augenbrauen hoch. Eine Sekunde halten.
-6. Unter 75 %: Das Andenken steht hilflos da. Tür auf. Ab 75 %: Es macht sie nach, du brauchst eine zweite, andere. Ab 90 %: Auch die macht es nach, du brauchst eine dritte, und es gibt nur vier. Wer dabei lacht, schreit oder spricht, gibt weiter.
+6. Unter 55 %: Das Andenken steht hilflos da. Tür auf. Ab 55 %: Es macht sie nach, du brauchst eine zweite, andere. Ab 88 %: Auch die macht es nach, du brauchst eine dritte, und es gibt nur vier. Wer dabei lacht, schreit oder spricht, gibt weiter.
 7. Das Andenken redet die ganze Zeit. Nicht drohend. Verzweifelt.
 
 ## 14. Enden
 
 ### A „Morgen"
 Die Tür öffnet sich. Du trittst hinaus, `decay` fällt auf 0, die Farben kommen zurück, Vögel. Hinter dir, hinter dem Glas, steht dein Andenken und hebt langsam die Hand. Es winkt nicht. Es legt sie an die Scheibe.
-- **Unter 25 %:** Es lächelt nicht. Es summt die fünf Töne, richtig. Abspann.
+- **Fast nichts gegeben** (höchstens 5 Punkte über der Untergrenze, Abschnitt 21): Es lächelt nicht. Es summt die fünf Töne, richtig. Abspann.
 - **Ab 25 %:** Du gehst los, und in der Scheibe des Schaukastens am Vorplatz geht dein Spiegelbild einen halben Schritt später los als du. Abspann.
 
 ### B „Abgleich abgeschlossen"
@@ -371,7 +371,7 @@ Wer nach dem Kipp-Moment das Spiel verlässt, wird nicht aufgehalten. Die Pause-
 - **Später möglich (nicht für die erste Version):** Der Chat als Chor. Nachrichten aus dem Chat erscheinen als Aufschrift auf Bändern im Archiv, und der Chat darf abstimmen, welchen deiner Sätze der Nachhall als Nächstes abspielt.
 
 ### Erfolge (Namen stehen im Skript)
-Kleine, teilbare Auszeichnungen wie „Kein Wimpernschlag" (Rohlingslager ohne Blinzler), „Unter 25" (Ende A ohne Nachspiel), „Stumm wie ein Fisch" (Akt 2 ohne ein Geräusch bei AUFNAHME), „Bis gleich".
+Kleine, teilbare Auszeichnungen wie „Kein Wimpernschlag" (Rohlingslager ohne Blinzler), „Fast nichts gegeben“ (Ende A ohne Nachspiel), „Stumm wie ein Fisch" (Akt 2 ohne ein Geräusch bei AUFNAHME), „Bis gleich".
 
 ## 16. Zustimmung und Schutz der Spieler
 
@@ -521,3 +521,19 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 - Flags `helga`, `taxi`: Wer den Menschen am Telefon geglaubt hat, wird in Ende A abgeholt; Helga erkennt Margit nur, wenn sie befreit wurde.
 - Flag `margit_free`: Ende A und Ende D erwähnen Margit.
 - Nach Ende B beginnt der neue Versuch bei `act3.show` oder `act4.morning`, je nachdem, wie voll die Kopie dort war.
+
+## 21. Fassung 4: für wen, dein Platz, kein leichter Ausgang
+
+**Für wen (roter Faden).** In Akt 1 fragt Juna, für wen das Andenken ist. Der Spieler nennt einen Menschen, der ihm wichtig ist (Clip `FUER`, nur im Arbeitsspeicher). In Akt 3 kommt der Name aus dem Fernseher und aus dem Schneideraum zurück. In Akt 4 liegt die Karteikarte 0418 im Archiv: Genau dieser Mensch ist der nächste Gast, eingeladen mit der Stimme des Spielers. Wer nichts sagt, bekommt eigene Sätze („Freie Felder füllen sich hier meistens von allein“).
+
+**Morgenroths Kopfhörer.** Er hört keine alten Sendungen, sondern Junas Bänder von 0414 bis 0417. Jedem Gast hat sie Wort für Wort dieselben Sätze gesagt, auch „Das hat sich vor dir keiner getraut“. Nur das Summen war jedes Mal neu. Juna bleibt auf der Seite des Spielers, aber er weiß jetzt, was sie ist.
+
+**Der Brief.** Am Ausgang liegt die Einladung 0418 im Drucker. Juna sagt es im Archiv und kann später nicht mehr erinnern. Das Ziel sagt nur „Geh hinaus“. Mitgenommen: Die Kette reißt (Erfolg `ERF_23`). Vergessen: Ende A endet mit dem Brief im Schlitz des anderen und den Clips `FUER` und `S6`. Auch Ende B klingelt bei diesem Menschen.
+
+**Dein Platz (`act4.place`, Kulisse 0417).** Das Haus hat den Ort nachgebaut, an dem der Spieler gerade sitzt, mit echter Uhrzeit und „anwesend seit … Minuten“. Auf dem Stuhl sitzt jemand und bewegt den Kopf wie er. Auf dem Monitor kommt von hinten etwas näher. Regel: nicht umdrehen, auch nicht auf dem echten Stuhl. Umgedreht: Es steht da, +8 %. Nicht umgedreht: Dann dreht die Figur ihren Kopf um.
+
+**Die Mappe lügt.** In Akt 3 schreibt das Haus drei falsche Regeln in die Mappe. In Stimmkabine 2 streicht der Spieler drei Sätze. Falsch gestrichen: Die eigene Notiz ist weg, +4 % je Notiz, die Lügen bleiben stehen. In Akt 4 kommt noch eine dazu („Die Einladung im Drucker ist nicht wichtig“), ohne Warnung.
+
+**Das blasse Andenken** läuft ab Stimmkabine 2 zwischen den Szenen herum. Es kommt näher, solange man es ansieht. Wegsehen und bis vier zählen hilft (`docs/dread.md`).
+
+**Schwierigkeit.** Die Vollständigkeit hat eine Untergrenze, die mit dem Weg steigt: 10 % (Beginn Akt 2), 18 % (Akt 3), 30 % (Akt 4), 40 % (Tür), bei „Besuch“ die Hälfte, bei „Vollabgleich“ das 1,2-Fache. Löschen geht nie darunter. Gehör, Blick, Lächeln und Lidschlag werden von Akt zu Akt strenger (`src/horror/tuning.ts`), die Zeit an der Tür sinkt auf 45 s. „Besuch“ bleibt durchgehend mild.

@@ -7,7 +7,7 @@ export const PHASE_ORDER = [
   'act2.blind1', 'act2.backhouse', 'act2.blanks', 'act2.listen1', 'act2.booth1', 'act2.control', 'act2.kitchen', 'act2.foley', 'act2.phone',
   'act3.calls', 'act3.tv', 'act3.lures', 'act3.cutting', 'act3.mask', 'act3.fakejuna', 'act3.booth2', 'act3.show', 'act3.blindwalk', 'act3.light', 'act3.blackout',
   'act3.boiler', 'act3.dorm', 'act3.dontlook', 'act3.smilegate', 'act3.meet',
-  'act4.stairs', 'act4.archive', 'act4.room', 'act4.song', 'act4.return', 'act4.erase', 'act4.corridor', 'act4.morning', 'act4.margit', 'act4.door',
+  'act4.stairs', 'act4.archive', 'act4.room', 'act4.song', 'act4.place', 'act4.return', 'act4.erase', 'act4.corridor', 'act4.morning', 'act4.margit', 'act4.door',
 ] as const;
 
 export function phaseIndex(id: string | null | undefined): number {

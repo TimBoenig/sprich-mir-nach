@@ -13,13 +13,19 @@ import { recapFor, whoFor } from './recap';
 import { T } from './text';
 
 /** Alle Fundstücke in der Reihenfolge der Mappe. */
-export const FUNDE = ['01', '02', '03', '05', '06', '07', '13', '09', '10', '14', '15', '16', '17', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'] as const;
+export const FUNDE = ['01', '02', '03', '05', '06', '07', '13', '09', '10', '14', '15', '16', '17', '18', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'] as const;
 
 export interface Mappe {
   /** Notiz NOTIZ_<id> aufnehmen. true, wenn sie neu ist. */
   note(id: string): boolean;
   /** Fundstück FUND_<id> aufnehmen. true, wenn es neu ist. */
   fund(id: string): boolean;
+  /** Notiz unterschieben: keine Einblendung, keine Markierung. So schreibt das Haus in die Mappe. */
+  forge(id: string): void;
+  /** Notiz entfernen (herausgestrichen). */
+  strike(id: string): void;
+  /** Prüfblatt: Der Spieler streicht `count` der gezeigten Notizen. Gibt die gestrichenen zurück. */
+  audit(ids: string[], count: number): Promise<string[]>;
   hasFund(id: string): boolean;
   notes(): string[];
   funde(): string[];
@@ -48,6 +54,9 @@ const CSS = `
 #story-mappe .inhalt p.offen{opacity:.4}
 #story-mappe .inhalt b{color:#b3561c}
 #story-mappe .dok{font-size:1.25em;line-height:1.6;padding:26px 30px;white-space:pre-line}
+#story-mappe .pruefung p{padding:.45em .7em;border-left:4px solid transparent;cursor:pointer}
+#story-mappe .pruefung p.wahl{border-left-color:#b3561c;background:rgba(255,154,60,.22)}
+#story-mappe .pruefung p.weg{text-decoration:line-through;text-decoration-thickness:.16em;opacity:.55;cursor:default}
 #story-mappe .fuss{padding:8px 26px 14px;font-size:.85em;opacity:.7;text-align:right}
 `;
 
@@ -70,6 +79,8 @@ export function createMappe(ctx: GameContext): Mappe {
   const said: { who: string; text: string }[] = [];
   let now: { id: number; text: string } | null = null;
   let docDone: (() => void) | null = null;
+  /** Laufendes Prüfblatt (audit). */
+  let check: { ids: string[]; count: number; at: number; struck: Set<number>; done: (ids: string[]) => void } | null = null;
   let openedAt = 0;
   let inputWas = true;
   let pausedByUs = false;
@@ -87,6 +98,11 @@ export function createMappe(ctx: GameContext): Mappe {
     root = document.createElement('div');
     root.id = 'story-mappe';
     root.addEventListener('click', (e) => {
+      if (check) {
+        const row = (e.target as HTMLElement).closest<HTMLElement>('[data-notiz]');
+        if (row) { check.at = Number(row.dataset.notiz); strikeAt(); }
+        return;
+      }
       if (docDone) { finishDoc(); return; }
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]');
       if (t) { tab = Number(t.dataset.tab); render(); } else if (e.target === root) hide();
@@ -100,6 +116,7 @@ export function createMappe(ctx: GameContext): Mappe {
     const pad = ctx.input.device === 'pad';
     const text = T(id);
     if (id === 'MAPPE_09') return text.replace(/^E:/, `${pad ? 'A' : 'E'}:`);
+    if (id === 'A3_MAP_F') return pad ? text.replace('W / S', '▲ / ▼').replace(/\bE:/, 'A:') : text;
     if (id === 'MAPPE_17') return pad ? text.replace(/^R:/, 'X:') : text; // X kommt in Menüs als Digit1 an
     if (id === 'MAPPE_07') return text.replace(/^M:/, `${ctx.input.label('folder')}:`);
     return pad ? text.replace('A / D', '◀ / ▶').replace('W / S', '▲ / ▼').replace(/\bM:/, 'B:') : text.replace(/\bM:/, `${ctx.input.label('folder')}:`);
@@ -139,6 +156,24 @@ export function createMappe(ctx: GameContext): Mappe {
     d?.();
   };
 
+  const renderCheck = (): void => {
+    if (!check) return;
+    const c = check;
+    show(`<div class="blatt"><div class="kopf"><h2>${esc(T('A3_MAP_T'))}</h2></div><div class="inhalt pruefung">${c.ids.map((id, i) =>
+      `<p data-notiz="${i}" class="${i === c.at ? 'wahl ' : ''}${c.struck.has(i) ? 'weg' : ''}">· ${esc(T(`NOTIZ_${id}`))}</p>`).join('')}</div><div class="fuss">${esc(footer('A3_MAP_F').replace('{n}', String(c.struck.size)))}</div></div>`);
+    root?.querySelector('.wahl')?.scrollIntoView({ block: 'nearest' });
+  };
+  const strikeAt = (): void => {
+    if (!check || check.struck.has(check.at) || performance.now() - openedAt < 350) return;
+    check.struck.add(check.at);
+    const c = check;
+    if (c.struck.size < c.count) { renderCheck(); return; }
+    renderCheck();
+    check = null;
+    hide();
+    c.done([...c.struck].map((i) => c.ids[i]));
+  };
+
   const render = (): void => {
     const notes = list('mappe_notes'), funde = list('mappe_funde');
     const phase = ctx.director.current;
@@ -174,6 +209,13 @@ export function createMappe(ctx: GameContext): Mappe {
   if (hasDom) {
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      if (check) {
+        const step = ['KeyW', 'ArrowUp'].includes(e.code) ? -1 : ['KeyS', 'ArrowDown'].includes(e.code) ? 1 : 0;
+        if (step) { check.at = (check.at + step + check.ids.length) % check.ids.length; renderCheck(); }
+        else if (['KeyE', 'Enter', 'Space'].includes(e.code)) strikeAt();
+        e.preventDefault();
+        return;
+      }
       if (docDone) {
         if ((['KeyE', 'Enter', 'Space', 'Escape'].includes(e.code) || isFolderKey(e.code)) && performance.now() - openedAt > 350) { e.preventDefault(); finishDoc(); }
         return;
@@ -188,7 +230,7 @@ export function createMappe(ctx: GameContext): Mappe {
       if (isFolderKey(e.code) && inGame() && !ctx.time.paused && !ctx.services.get('ui').isMenuOpen()) { e.preventDefault(); tab = !fresh.size ? 0 : [...fresh].some((f) => f[0] === 'N') ? 1 : 2; render(); }
     });
   }
-  ctx.bus.on('phase:change', () => { if (open && !docDone && !inGame()) hide(); });
+  ctx.bus.on('phase:change', () => { if (open && !docDone && !inGame()) { check = null; hide(); } });
 
   ctx.bus.on('story:line' as never, ((e: { speaker: Speaker; text: string }) => {
     const who = SPEAKER_LABEL[e.speaker];
@@ -233,6 +275,12 @@ export function createMappe(ctx: GameContext): Mappe {
       ctx.flags.set('funde', list('mappe_funde').length);
       hint();
       return true;
+    },
+    forge(id) { if (hasLine(`NOTIZ_${id}`)) add('mappe_notes', id); },
+    strike(id) { ctx.flags.set('mappe_notes', list('mappe_notes').filter((n) => n !== id).join(',')); },
+    audit(ids, count) {
+      if (!hasDom) return Promise.resolve([]);
+      return new Promise((done) => { check = { ids, count, at: 0, struck: new Set(), done }; renderCheck(); });
     },
     hasFund: (id) => list('mappe_funde').includes(id),
     notes: () => list('mappe_notes'),

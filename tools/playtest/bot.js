@@ -88,6 +88,7 @@
     if (now0() > 4 * 3600) { B.stop = true; }
     // menus
     if (menuT-- <= 0) { menuT = 6;
+      const pr = document.querySelector('#story-mappe.on .pruefung [data-notiz]:not(.weg)'); if (pr) { pr.click(); return; }
       const sm = document.querySelector('#story-mappe.on'); if (sm) { (sm.querySelector('.inhalt.dok, .dok') || sm).click(); if (document.querySelector('#story-mappe.on')) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM', key: 'm' })), window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyM' })); }
       const sc = document.querySelector('.screen.on'); if (sc && (g.time.paused || g.services.get('ui').isMenuOpen())) { sc.querySelectorAll('input[type=checkbox]:not(:checked):not(:disabled)').forEach((c) => c.click()); const b = [...sc.querySelectorAll('button:not(:disabled)')].filter((x) => x.offsetParent !== null); if (b.length) { (B.menus ??= {})[sc.className + ':' + b.map((x) => x.textContent.slice(0, 14)).join('|')] = 1; (b.find((x) => !x.classList.contains('ghost')) || b[0]).click(); } }
       if (!sc && g.time.paused) { B.pausedN = (B.pausedN || 0) + 1; if (B.pausedN % 40 === 0) { B.log.push('paused without menu ' + B.phase + ' ' + [...document.body.children].filter((x) => x.offsetParent !== null || getComputedStyle(x).position === 'fixed').map((x) => x.id || x.className).join(',')); const bt = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null); if (bt[0]) bt[0].click(); } }

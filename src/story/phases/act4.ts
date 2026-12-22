@@ -7,6 +7,8 @@ import { playTape } from './act1';
 import { safeRoom } from './act2';
 import { shelves } from '../extras/scenes';
 import { inventory } from '../extras/night';
+import { headphones, invitation, theLetter } from '../extras/forWhom';
+import { place } from '../extras/place';
 import { tr } from '../../i18n/lang';
 
 export const act4: PhaseDef[] = [
@@ -32,13 +34,14 @@ export const act4: PhaseDef[] = [
     await s.say('A4_ARC_07');
     await s.say('A4_ARC_08');
     s.offer('archive.tape4', tr('Diktatband 4 anhören'), () => void playTape(s, 4));
-    s.offer('archive.card', tr('Karteikarte lesen'), () => { s.sign('A4_ARC_09'); void s.say('A4_ARC_10').catch(() => {}); });
+    await headphones(s);
+    await invitation(s);
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
     await shelves(s);
     s.next();
   }),
 
-  scene('act4.room', 'act4', { spawn: 'juna', next: 'act4.return', checkpoint: true, decay: 0.88 }, async (s) => {
+  scene('act4.room', 'act4', { spawn: 'juna', next: 'act4.place', checkpoint: true, decay: 0.88 }, async (s) => {
     const { ctx } = s;
     safeRoom(s);
     await s.sayAll('A4_JUN_01', 'A4_JUN_02', 'A4_JUN_03', 'A4_JUN_04');
@@ -77,7 +80,7 @@ export const act4: PhaseDef[] = [
   }),
 
   // Juna's last song: 60 s of lies, then 10 s of silence. Eyes closed and silent the whole time = Ende C.
-  scene('act4.song', 'act4', { spawn: 'juna', next: 'act4.return', decay: 0.95 }, async (s) => {
+  scene('act4.song', 'act4', { spawn: 'juna', next: 'act4.place', decay: 0.95 }, async (s) => {
     const { ctx } = s;
     ctx.player.movementLocked = true;
     s.goal(tr('Augen zu und ganz still bleiben, bis das Lied vorbei ist'), { kind: 'do', sense: 'eyes', hint: tr('Summen darfst du. Sprechen und Hinsehen nicht.') });
@@ -115,9 +118,12 @@ export const act4: PhaseDef[] = [
     s.next();
   }),
 
+  place,
+
   // A4.4 the way back: everything overlaid; the Nachhall hums now, only the last tone gives it away
   scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.erase', checkpoint: true, decay: 0.96 }, async (s) => {
     const { ctx } = s;
+    ctx.services.tryGet('mappe')?.forge('F4'); // noch eine fremde Notiz, diesmal ohne Prüfblatt
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
     const songFailed = ctx.flags.get('song_result') === 'failed';
     if (songFailed) await s.say('A4_RUE_08');
@@ -158,6 +164,7 @@ export const act4: PhaseDef[] = [
     s.check();
     if (r === 'passed') {
       if (Number(ctx.flags.get('grimaces_used', 0)) <= 1) ctx.bus.emit('story:achievement', { id: 'ERF_16' });
+      await theLetter(s);
       s.goto('ending.a');
     } else {
       await s.say('A4_TUE_11');

@@ -414,6 +414,7 @@ export function scene(id: string, act: ActId, o: SceneOpts, body: (s: Script) =>
     id, act, spawn: o.spawn, next: o.next, checkpoint: o.checkpoint,
     enter(ctx) {
       if (o.decay !== undefined) { ctx.flags.set('decay', o.decay); ctx.bus.emit('decay:set', { value: o.decay }); }
+      bumpGeneration(); // auch beim erneuten Betreten desselben Abschnitts läuft nur ein Ablauf
       const s = new Script(ctx, id);
       body(s).catch((e) => {
         if (e instanceof Abort) return;
