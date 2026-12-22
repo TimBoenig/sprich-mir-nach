@@ -145,7 +145,7 @@ const wartezimmer: RoomDef = {
     { id: 'warte_palme', type: 'pflanze', x: 4.5, z: 5.5, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'warte_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.0, pot: 'sun' } },
     { id: 'warte_lampe', type: 'stehlampe', x: 1.1, z: 5.6, params: { color: 'orange' } },
-    { id: 'warte_heft', type: 'gegenstand', x: 2.5, z: 3.55, y: 0.45, rot: 20, params: { form: 'karte', name: tr('Broschüre'), tags: ['broschuere'] } },
+    { id: 'warte_heft', type: 'gegenstand', x: 2.5, z: 3.55, y: 0.45, rot: 20, params: { form: 'zeitschrift', bild: 'titel', titel: tr('Hör zu, bleib da'), name: tr('Broschüre'), tags: ['broschuere'] } },
     vu('warte_vu', warteSize, 'w', 4.9),
     speaker('warte_lautsprecher', warteSize, 's', 4.5),
   ],
@@ -579,7 +579,7 @@ const junasZimmer: RoomDef = {
   triggers: [{ id: 'juna_betreten', once: true }],
   props: [
     { id: 'juna_bett', type: 'bett', x: 0.6, z: 1.15, params: { color: 'sky' } },
-    { id: 'juna_poster', type: 'bild', ...wall(junaSize, 'n', 2.4, 1.6), params: { motif: 'sonne', w: 0.6, h: 0.8 } },
+    { id: 'juna_poster', type: 'bild', ...wall(junaSize, 'n', 2.4, 1.6), params: { motif: 'sonne', bild: 'juna', w: 0.6, h: 0.75 } },
     { id: 'juna_poster2', type: 'bild', ...wall(junaSize, 'e', 1.2, 1.6), params: { motif: 'abstrakt', w: 0.5, h: 0.7 } },
     { id: 'juna_tisch', type: 'tisch', x: 3.6, z: 0.5, params: { w: 1.2, d: 0.6, h: 0.6 } },
     { id: 'juna_plattenspieler', type: 'plattenspieler', x: 3.6, z: 0.5, y: 0.6, params: { prompt: tr('Platte auflegen') } },

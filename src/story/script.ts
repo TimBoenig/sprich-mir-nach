@@ -329,7 +329,10 @@ export class Script {
     const stop = this.every((dt) => {
       const m = this.ctx.sensors.mic;
       const voiced = accept(m.voiceClass) || m.speaking || (this.ctx.time.now - t0 > 3 && this.softVoice());
-      if (voiced) { acc += dt; quiet = 0; } else quiet += dt;
+      if (voiced) acc += dt;
+      // Mit echtem Mikro zählt die wirkliche Pause: Der Satz ist gleich nach dem letzten Wort zu Ende.
+      const pause = this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals()?.pauseFor : undefined;
+      quiet = pause !== undefined ? pause - 0.15 : voiced ? 0 : quiet + dt;
       this.ctx.bus.emit('coach:progress', { value: Math.min(1, acc / seconds) });
     });
     try {

@@ -69,7 +69,7 @@ Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/ar
 - **Staub** schwebt im Licht der Lampe und des Taschenlichts (`style/dust.ts`).
 - **Kanten:** `rbox` gibt allem über 9 cm eine schmale Fase. Rund wird es nur mit negativem Wert (Polster).
 - **Pflanzen** bestehen aus einzelnen Blättern, Bäume aus unregelmäßigen Ballen mit Blattbüscheln. Keine glatten Kugeln mehr.
-- **Plakate und Bilder** malt `picture()` in `build/shapes.ts` zur Laufzeit, keine Bilddateien nötig.
+- **Plakate und Bilder** malt `picture()` in `build/shapes.ts` zur Laufzeit. Fotos, Porträts und Plakatmotive kommen als Dateien aus `public/bilder/` (`docs/bilder.md`), das gemalte Bild ist der Ersatz, bis sie geladen sind.
 - **Lampen aus** immer über `intensity` oder `setOn`, nie über `visible` (sonst übersetzt die Grafikkarte neu und das Spiel hakt).
 
 ### Ergänzung 22.12.

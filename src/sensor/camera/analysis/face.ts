@@ -20,6 +20,11 @@ export interface FaceRaw {
   /** eyeBlinkLeft / eyeBlinkRight blendshapes 0..1 (subject's left/right). */
   blinkL: number;
   blinkR: number;
+  /**
+   * Eye opening from the landmarks: lid distance / eye width, mean of both eyes. About 0.3 open, 0.2 looking
+   * down, below 0.05 closed. Independent of the blink score, which is already half way up when looking down.
+   */
+  lidGap?: number;
   /** Eye-only gaze in blendshape units (≈ -0.8..0.8). +x = player's right, +y = up. */
   gazeX: number;
   gazeY: number;
@@ -51,7 +56,18 @@ const CHIN = 152;
 const EYE_R_OUTER = 33;
 const EYE_L_OUTER = 263;
 
+/** [upper lid, lower lid, outer corner, inner corner] */
+const LIDS = [[159, 145, 33, 133], [386, 374, 263, 362]] as const;
+
 const RAD = 180 / Math.PI;
+
+function lidGap(lm: readonly Point3[], aspect: number): number | undefined {
+  if (lm.length < 468) return undefined;
+  const dist = (a: number, b: number) => Math.hypot((lm[a].x - lm[b].x) * aspect, lm[a].y - lm[b].y);
+  let sum = 0;
+  for (const [up, low, outer, inner] of LIDS) sum += dist(up, low) / Math.max(1e-6, dist(outer, inner));
+  return sum / LIDS.length;
+}
 
 export function blendshapeMap(cats: readonly BlendshapeCategory[] | undefined): Record<string, number> {
   const m: Record<string, number> = {};
@@ -134,6 +150,7 @@ export function reduceFace(
   return {
     blinkL: g('eyeBlinkLeft'),
     blinkR: g('eyeBlinkRight'),
+    lidGap: lidGap(landmarks, aspect),
     // Subject's left eye looking "out" = towards the player's left.
     gazeX: (g('eyeLookOutRight') + g('eyeLookInLeft') - g('eyeLookOutLeft') - g('eyeLookInRight')) / 2,
     gazeY: (g('eyeLookUpLeft') + g('eyeLookUpRight') - g('eyeLookDownLeft') - g('eyeLookDownRight')) / 2,
@@ -201,4 +218,21 @@ export function reduceFaceDetail(landmarks: readonly Point3[], blendshapes: read
       mouth: rectOf(landmarks, MOUTH, 0.3),
     },
   };
+}
+
+export interface FaceBox { x: number; y: number; w: number }
+
+export function faceBox(lm: readonly Point3[]): FaceBox {
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  for (const p of lm) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0 };
+}
+
+/**
+ * Player plus real other people. In dark pictures the detector sometimes reports a second, ghostly face on top
+ * of the player or a tiny one in the noise; those must not become "someone is standing behind you".
+ */
+export function countFaces(boxes: readonly FaceBox[], player: number): number {
+  const p = boxes[player];
+  return 1 + boxes.filter((b, i) => i !== player && b.w >= Math.max(0.05, p.w * 0.25) && Math.hypot(b.x - p.x, b.y - p.y) > (b.w + p.w) * 0.45).length;
 }

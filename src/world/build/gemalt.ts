@@ -15,6 +15,11 @@ const SKIN = ['#d9a883', '#e2b592', '#c98f68', '#dcae8e'];
 const CLOTH = ['#a8472a', '#2f6f74', '#c9902f', '#5a4636', '#7d8a4e', '#8c5b7a'];
 const BACK = ['#7f96a0', '#8f8a62', '#a07c58', '#6d8580'];
 
+/** Mit etwas Spitzem ausgekratzt: Striche um (cx, cy), fw und fh sind die halbe Breite und Höhe des Gesichts. */
+export function kratzer(g: G, cx: number, cy: number, fw: number, fh: number, r: () => number = rng(cx + cy)): void {
+  for (let i = 0; i < 70; i++) { const a = (r() - 0.5) * 0.9 + (r() > 0.5 ? 0.7 : -0.7), l = fh * (0.4 + r() * 0.9), px = cx + (r() - 0.5) * fw * 1.5, py = cy + (r() - 0.5) * fh * 1.1; g.strokeStyle = r() > 0.35 ? `rgba(236,226,200,${0.5 + r() * 0.5})` : 'rgba(30,18,12,0.7)'; g.lineWidth = Math.max(0.7, fw * 0.03 * (0.4 + r())); g.beginPath(); g.moveTo(px - Math.cos(a) * l / 2, py - Math.sin(a) * l / 2); g.lineTo(px + Math.cos(a) * l / 2, py + Math.sin(a) * l / 2); g.stroke(); }
+}
+
 /**
  * Atelierfoto einer Person: weiches Licht von links, leicht vergilbt.
  * mode 'leer': das Gesicht ist glatt verwischt. 'zerkratzt': mit etwas Spitzem ausgekratzt.
@@ -70,9 +75,7 @@ export function bildnis(g: G, x: number, y: number, w: number, h: number, nr: nu
   g.beginPath(); g.moveTo(cx - fw * 1.12, cy + fh * (long ? 0.35 : -0.02)); g.bezierCurveTo(cx - fw * 1.4, cy - fh * 1.3, cx + fw * 1.4, cy - fh * 1.3, cx + fw * 1.12, cy + fh * (long ? 0.35 : -0.02)); g.bezierCurveTo(cx + fw * 0.98, cy - fh * 0.35, cx + fw * 0.7, cy - fh * 0.62, cx + fw * (0.1 + r() * 0.3), cy - fh * 0.62); g.bezierCurveTo(cx - fw * 0.4, cy - fh * 0.52, cx - fw * 0.92, cy - fh * 0.4, cx - fw * 1.12, cy + fh * (long ? 0.35 : -0.02)); g.fill();
   g.strokeStyle = 'rgba(255,225,180,0.14)'; g.lineWidth = Math.max(1, fw * 0.03);
   for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(cx - fw * 0.15, cy - fh * 0.45, fw * (0.5 + i * 0.08), fh * (0.42 + i * 0.045), 0, Math.PI * 1.1, Math.PI * 1.6); g.stroke(); }
-  if (mode === 'zerkratzt') {
-    for (let i = 0; i < 70; i++) { const a = (r() - 0.5) * 0.9 + (r() > 0.5 ? 0.7 : -0.7), l = fh * (0.4 + r() * 0.9), px = cx + (r() - 0.5) * fw * 1.5, py = cy + (r() - 0.5) * fh * 1.1; g.strokeStyle = r() > 0.35 ? `rgba(236,226,200,${0.5 + r() * 0.5})` : 'rgba(30,18,12,0.7)'; g.lineWidth = Math.max(0.7, fw * 0.03 * (0.4 + r())); g.beginPath(); g.moveTo(px - Math.cos(a) * l / 2, py - Math.sin(a) * l / 2); g.lineTo(px + Math.cos(a) * l / 2, py + Math.sin(a) * l / 2); g.stroke(); }
-  }
+  if (mode === 'zerkratzt') kratzer(g, cx, cy, fw, fh, r);
   if (backdrop) {
     // Alter Abzug: Farben ausgeblichen, Korn, warmer Stich
     g.globalCompositeOperation = 'color'; g.fillStyle = 'rgba(150,112,72,0.5)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
