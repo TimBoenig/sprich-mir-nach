@@ -258,11 +258,16 @@ export class Style {
   }
   private later: Group | null = null;
 
-  /** Ersetzt `renderer.render(scene, camera)`. Optional in ein eigenes Ziel. */
-  render(target: WebGLRenderTarget | null = null): void {
+  /** Ersetzt `renderer.render(scene, camera)`. Optional in ein eigenes Ziel. `stage`: fremde Szene mit eigenem Licht, gleiches Bandbild. */
+  render(target: WebGLRenderTarget | null = null, stage: Scene | null = null): void {
     this.renderer.getDrawingBufferSize(this.bufferSize);
     this.post.setSize(this.bufferSize.x, this.bufferSize.y);
     this.camera.getWorldPosition(this.camPos);
+    if (stage) {
+      this.camera.updateWorldMatrix(true, false); // hängt an der Spielwelt, die hier nicht gezeichnet wird
+      this.post.render(stage, this.camera, target, null);
+      return;
+    }
     let torch: HazeInput['torch'] = null;
     for (const f of this.lights.flashlights) if (f.light.intensity > (torch?.intensity ?? 0)) torch = f.light;
     this.haze.torch = torch;

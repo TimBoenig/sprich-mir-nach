@@ -3,13 +3,14 @@
  * baut das Studio Morgenrot und zeichnet mit dem Stil aus src/world/style.
  * Alles Weitere: docs/world.md.
  */
+import type { Scene } from 'three';
 import { ladeFiguren } from './style/figur';
 import { defineModule } from '@core/types';
 import type { WorldStyle } from './core/styleBridge';
 import { createWarmup } from './game/warmup';
 import { createGameWorld, type FullStyle, type GameWorld } from './game/GameWorld';
 
-type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setQuality?(q: string): void; prepare?(): Promise<void> } };
+type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(target?: null, stage?: Scene | null): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setQuality?(q: string): void; prepare?(): Promise<void> } };
 // Der Stil gehört dem Grafik-Thread. Fehlt er, läuft die Welt mit einem schlichten Ersatz weiter.
 const styles = import.meta.glob<StyleModule>('./style/index.ts', { eager: true });
 
@@ -31,6 +32,7 @@ export default defineModule({
         ctx.render.prepare = async () => { await s.prepare?.(); };
         ctx.render.setPipeline((dt) => {
           s.update(dt);
+          if (ctx.render.stage) { s.render(null, ctx.render.stage); return; }
           const show = game?.world.cullRooms();
           try { s.render(); } finally { show?.(); }
         });

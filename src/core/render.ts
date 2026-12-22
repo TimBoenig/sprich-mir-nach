@@ -59,6 +59,9 @@ export class RenderHost {
     } catch { return '?'; }
   }
 
+  /** Eigene Szene statt der Spielwelt, solange eine Kamerafahrt (src/kino) dort spielt. */
+  stage: THREE.Scene | null = null;
+
   /** Vom Stil gesetzt: Shader vorab übersetzen, solange die Ladeanzeige steht. */
   prepare: (() => Promise<void>) | null = null;
 
@@ -90,6 +93,6 @@ export class RenderHost {
   render(dt: number): void {
     if (this.contextLost) return;
     if (this.pipeline) this.pipeline(dt);
-    else this.renderer.render(this.scene, this.camera);
+    else this.renderer.render(this.stage ?? this.scene, this.camera);
   }
 }
