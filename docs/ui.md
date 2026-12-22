@@ -1,6 +1,6 @@
 # UI-Bereich (src/ui)
 
-Angepasst an story.md („SPRICH MIR NACH“, Studio Morgenrot) und art.md („Sonntagsbild“).
+Angepasst an story.md („SPRICH MIR NACH“, Studio Morgenrot) und art.md (Videokassette).
 
 Stand: erste Version. Reines DOM/CSS über dem Three.js-Canvas, keine Laufzeit-Abhängigkeiten.
 

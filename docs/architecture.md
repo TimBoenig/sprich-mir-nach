@@ -1,29 +1,17 @@
 # Architektur & Schnittstellen (Kern-Thread)
 
-Stand: lauffähiges Gerüst. Quelltext der Wahrheit: `src/core/types.ts`, `src/core/events.ts`, `src/core/context.ts`.
-Bei Widerspruch gilt der Code. Fragen/Wünsche an den Kern: in `docs/core-notes.md` unter "Wünsche an den Kern" eintragen.
+Überblick, Befehle und Regeln stehen in `CLAUDE.md`, hier die Schnittstellen. Quelltext der Wahrheit: `src/core/types.ts`, `src/core/events.ts`, `src/core/context.ts`.
+Bei Widerspruch gilt der Code.
 
 ## Stack & Start
 
 - TypeScript (strict), Vite, Three.js (0.187), WebAudio, getUserMedia, MediaPipe (lokal, im Sensor-Modul). Vitest für Tests.
-- Projektwurzel = `/mnt/project-files/game/`. Lokal arbeiten, nur Quelltext/Doku zurückkopieren (kein `node_modules`, kein `dist`).
-- `npm install` → `npm run dev` (http://localhost:5173) · `npm run build` · `npm test` · `npm run typecheck`
 - Dev-URL-Parameter: `?debug=1` (Overlay F3, Phase vor F2, Sensor-Hotkeys), `?mock=1` (Tastatur-Ersatz), `?phase=act2.blind` (direkt in eine Phase springen, überspringt Menüs), `?fresh=1` (Speicherstand löschen).
 - Aliase: `@core` (= `src/core/index.ts`), `@core/<datei>`, `@/<pfad>` (= `src/<pfad>`).
 
-## Ordner & Zuständigkeit
+## Ordner & Andocken
 
-| Ordner | Wer | Einstieg |
-|---|---|---|
-| `src/core/` | Kern | — |
-| `src/sensor/camera/` | Kamera | `index.ts` |
-| `src/sensor/mic/` | Mikro | `index.ts` |
-| `src/world/` | Welt/Level/Grafik | `index.ts` |
-| `src/audio/` | Ton | `index.ts` |
-| `src/horror/` | Horror-Mechaniken | `index.ts` |
-| `src/story/` | Story/Phasen/Dialoge | `index.ts` |
-| `src/ui/` | Menüs/HUD | `index.ts` |
-| `tests/` | alle, Datei pro Bereich (`tests/<bereich>.test.ts`) | |
+Ordnerliste: `CLAUDE.md`. Tests liegen in `tests/<bereich>.test.ts`.
 
 **Andocken:** Jeder Bereich hat genau eine `src/<bereich>/index.ts` (bzw. `src/sensor/<x>/index.ts`), deren `default export` ein `GameModule` (oder ein Array davon) ist. `src/modules.ts` findet sie automatisch per `import.meta.glob`. Niemand muss `main.ts` oder Kern-Dateien anfassen.
 
@@ -155,12 +143,9 @@ declare module '@core/events' {
 - `save.data.modules['<modul-id>']` für eigene, JSON-fähige Modul-Daten.
 - **Keine Bild-/Tondaten speichern oder senden.** Nur Zahlen-Baselines (`CalibrationData`). Aufnahmen (Stimme, Kamerabild) nur im Speicher der laufenden Sitzung.
 
-## Regeln für alle Threads
+## Dateien fürs Spiel
 
-1. Nur im eigenen Ordner schreiben. Kern-Änderungswünsche in `docs/core-notes.md`.
-2. `npm run typecheck` und `npm test` müssen grün sein, bevor ihr in den geteilten Ordner kopiert.
-3. Keine neuen npm-Abhängigkeiten ohne Eintrag in eurer Notizdatei (Kern pflegt `package.json`). MediaPipe (`@mediapipe/tasks-vision`) ist für den Kamera-Thread vorgesehen; Modelle/WASM lokal unter `public/mediapipe/` ablegen.
-4. Assets: `public/<bereich>/...` (wird unverändert ausgeliefert), Pfade relativ (`./audio/x.ogg`).
+Unter `public/<bereich>/...` ablegen (wird unverändert ausgeliefert), Pfade relativ (`./audio/x.ogg`).
 
 ## Vollständigkeit (ersetzt Tod und Reset-Zellen)
 

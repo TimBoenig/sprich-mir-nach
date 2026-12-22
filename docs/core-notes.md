@@ -1,4 +1,6 @@
-# Kern – Notizen
+# Kern – Notizen (Archiv vom 20.12.2026)
+
+Alle Wünsche hier sind umgesetzt. Aktueller Stand: `architecture.md`.
 
 ## Annahmen
 - Bereich `src/story/` existiert für Story/Phasen (falls Story nur Doku liefert, registriert der Horror- oder Kern-Thread die Phasen).
