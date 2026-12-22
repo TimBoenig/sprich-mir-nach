@@ -24,6 +24,7 @@ Fotos, Porträts, Plakatmotive, Postkarten und Kinderzeichnungen liegen als WebP
 | `landschaft`, `ruhe` (je mit `_2`) | Gemälde und Plakat, die sich ändern | Wände |
 | `konzert`, `stimme`, `sonni` | Plakatmotive, Schrift kommt zweisprachig aus dem Code | Foyer und Flure |
 | `titel`, `kontaktbogen`, `technik`, `weihnacht`, `doppelt` | Zeitschrift, Kontaktabzüge, Gruppenfotos | verteilt |
+| `gaeste_wand` | 32 Passbilder erfundener Gäste, 8 mal 4 | Finale „Die Wand“ (`src/film/wand.ts`) |
 
 `docs/art/titelbild.jpg` ist ein Werbebild für die Steam-Seite und wird im Spiel nicht geladen.
 

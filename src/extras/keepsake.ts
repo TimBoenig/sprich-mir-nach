@@ -52,7 +52,7 @@ export function vhsify(c: HTMLCanvasElement, seed = 1): void {
 
 const CAPTION: Record<ShotKind, ExtraKey> = { before: 'cap.before', shock: 'cap.shock', scream: 'cap.scream', blind: 'cap.blind', lockdown: 'cap.lockdown' };
 
-function stamp(lang: Lang, at: number): string {
+export function stamp(lang: Lang, at: number): string {
   const d = new Date(at);
   const t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
   return lang === 'de' ? `▶ ${t}` : `▶ ${t}`;

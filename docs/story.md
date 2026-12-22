@@ -343,6 +343,11 @@ Wer in Schritt 4 scheitert: Juna ist fort, aber der Nachhall hat ihr Lied. Ab je
 ### D „Bleiben"
 Neben Morgenroth steht ein zweiter, leerer Sessel mit Kopfhörern. Wer sich setzt, die Augen schließt und sechzig Sekunden lang nichts sagt, bleibt. Die Prozentzahl hört auf zu steigen. Das Bild wird nicht schwarz, sondern friedlich dunkel. Texttafel: „Du hast aufgehört, etwas zu geben. Es wartet. Es hat Zeit." Man kann jederzeit wieder aufstehen, solange man will. Das Ende tritt erst ein, wenn man fünf Minuten sitzen bleibt. Streamer werden es als Mutprobe spielen.
 
+### Finale (alle Enden)
+Kein Ende hört einfach auf (Tims Wunsch, 22.12.2026). Reihenfolge: eigener Film, „Die Wand“, Album, Abspann, Nachspiel, Hauptmenü. Technik: `docs/tv.md`, `src/story/extras/finale.ts`.
+- **Die Wand:** Ein Monitor zeigt den Durchlauf des Spielers, dann fährt die Kamera zurück, bis alle 417 zu sehen sind. A: Einer nach dem anderen geht aus, bis nur 0417 bleibt, daneben geht 0418 an. B: Alle 417 bekommen das Gesicht und die Stimme des Spielers. C: Alle Bilder werden zu Morgenlicht. D: Die Wand ist nur eine von vielen.
+- **Nachspiel:** A: Auf 0418 rauscht es, Juna fragt „Und für wen ist es?“, geantwortet wird mit dem Namen des Spielers. A mit Einladung: nur Licht und das ganze Lied. B: Der Nachhall setzt „Guten Morgen, ich bin's“ aus Silben zusammen. C: „Bis gleich.“ D: „Bitte lächeln.“, und die Zahl steigt um eins.
+
 ### Beenden mitten im Spiel
 Wer nach dem Kipp-Moment das Spiel verlässt, wird nicht aufgehalten. Die Pause-Seite sagt nur: „Du kannst gehen. Es bleibt hier. Es hat schon 41 %." Beim nächsten Start begrüßt das Menü mit: „Schön, dass du wieder da bist."
 

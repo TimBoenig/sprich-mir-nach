@@ -8,12 +8,16 @@
 import { defineModule, type GameContext } from '@core';
 import { tr } from '../i18n/lang';
 import { FILM, filmsFor, type Film, type FilmId } from './list';
+import { epilogue, wall, type Painter, type WallScene } from './wand';
 
 export interface FilmApi {
-  play(id: FilmId): Promise<void>;
+  /** `scene` nur für gemalte Filme (wand.ts). */
+  play(id: FilmId, scene?: WallScene): Promise<void>;
   /** Laufenden Film sofort beenden. */
   stop(): void;
   readonly playing: FilmId | null;
+  /** Sekunde im laufenden Film, sonst 0. Was zum Bild passen muss, richtet sich danach statt nach der Spieluhr. */
+  readonly clock: number;
 }
 declare module '@core/types' {
   interface Services { film: FilmApi }
@@ -26,7 +30,8 @@ const TICK = 100;
 const CSS = `
 .film { position: fixed; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; opacity: 0; transition: opacity .35s linear; cursor: none; }
 .film.on { opacity: 1; }
-.film video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.film video, .film canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.film video.film-sound { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .film .film-frame { position: absolute; width: min(100vw, 235.3vh); aspect-ratio: 960 / 408; pointer-events: none; overflow: hidden;
   background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.5) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.13) 0 1px, transparent 1px 3px); }
 .film .film-grain { position: absolute; inset: -128px; opacity: .1; mix-blend-mode: overlay; animation: film-grain .4s steps(1) infinite; }
@@ -78,8 +83,9 @@ export default defineModule({
     let noise: string | null = null;
     let end: (() => void) | null = null;
     let playing: FilmId | null = null;
+    let current: HTMLVideoElement | null = null;
 
-    const play = (id: FilmId): Promise<void> => new Promise((resolve) => {
+    const play = (id: FilmId, scene?: WallScene): Promise<void> => new Promise((resolve) => {
       end?.();
       const film: Film = FILM[id];
       const video = ready.get(id) ?? makeVideo(id);
@@ -101,12 +107,14 @@ export default defineModule({
       hint.className = 'film-skip';
       hint.textContent = ctx.input.device === 'pad' ? tr('A: überspringen') : tr('Leertaste: überspringen');
       frame.append(dots);
+      const painted: Painter | null = film.paint && scene ? (film.paint === 'wall' ? wall : epilogue)(scene) : null;
+      if (painted) { video.className = 'film-sound'; root.append(painted.canvas); }
       root.append(video, frame, title, hint);
       // Vor der Oberfläche einhängen: Untertitel und Pausenmenü liegen darüber.
       const ui = document.getElementById('ui-root');
       if (ui?.parentElement) ui.before(root); else document.body.append(root);
       document.body.classList.add('film-on');
-      playing = id;
+      playing = id; current = video;
 
       let waited = 0, ran = 0, last = -1, padHeld = true, before = performance.now();
       const halted = (): boolean => ctx.time.paused || document.hidden;
@@ -118,7 +126,7 @@ export default defineModule({
       };
       const finish = (): void => {
         if (end !== finish) return;
-        end = null; playing = null;
+        end = null; playing = null; current = null;
         clearInterval(timer);
         window.removeEventListener('keydown', onKey, true);
         document.body.classList.remove('film-on');
@@ -133,6 +141,18 @@ export default defineModule({
         if (halted() || e.repeat || !['Space', 'Enter'].includes(e.code)) return;
         e.preventDefault(); e.stopPropagation();
         finish();
+      };
+      // Gemaltes Bild: läuft mit jedem Bildwechsel weiter und richtet sich nach der Uhr des Tons.
+      let at = 0, drawn = performance.now();
+      const paint = (now: number): void => {
+        if (end !== finish || !painted) return;
+        requestAnimationFrame(paint);
+        const step = Math.max(0, now - drawn) / 1000;
+        drawn = now;
+        if (halted() || video.paused) return;
+        at += step;
+        if (Math.abs(at - video.currentTime) > 0.2) at = video.currentTime;
+        painted.draw(at);
       };
       const tick = (): void => {
         const now = performance.now(), passed = now - before;
@@ -157,10 +177,11 @@ export default defineModule({
       audio?.duck?.(0.9, film.seconds);
       const timer = setInterval(tick, TICK);
       requestAnimationFrame(() => root.classList.add('on'));
+      if (painted) requestAnimationFrame(paint);
       tick();
     });
 
-    ctx.services.provide('film', { play, stop: () => end?.(), get playing() { return playing; } });
+    ctx.services.provide('film', { play, stop: () => end?.(), get playing() { return playing; }, get clock() { return current?.currentTime ?? 0; } });
     const off = ctx.bus.on('phase:change', (e) => {
       const next = filmsFor(e.to);
       for (const [id, v] of [...ready]) if (!next.includes(id)) { drop(v); ready.delete(id); }

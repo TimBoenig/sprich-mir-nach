@@ -222,16 +222,80 @@ def film_juna():
     return take(L, 19.4, 0.9)
 
 
+def film_wand():
+    """Finale „Die Wand“ (Zeitpunkte: CUT in src/film/wand.ts): 1 s Monitor an, 9,5 bis 19,5 s Rückfahrt, 26 s Schlag und Schwarz."""
+    L = Loop(38)
+    n = 26 * SR
+    L.add(filt(rng.standard_normal(n), 3200, 'highpass') * env(n, 1, 0.02), 0, 0.012)
+    L.add(drum(60, 0.5), 1, 0.5)
+    L.add(metal(1.2, 900), 1, 0.03)
+    # Das Morgenlied, zögernd, ohne seinen letzten Ton
+    for at, m in ((2.0, 79), (3.6, 76), (5.2, 79), (7.0, 81)):
+        L.add(bell(m, 3.6), at, 0.26, 0.15)
+    for m, g in ((36, 0.16), (43, 0.1)):
+        L.add(strings(m, 9.5, 420, 3, 1.5), 1, g)
+    # Rückfahrt: Ton für Ton kommt eine Stimme dazu
+    for i, m in enumerate((29, 36, 41, 48, 53, 56, 60, 63, 65, 68, 72)):
+        at = 9.5 + i * 0.95
+        L.add(strings(m, 26 - at, 420 + i * 130, 1.6, 0.03, 5, 5 if i > 6 else 0), at, 0.15 if i < 4 else 0.085, (i % 5 - 2) * 0.35)
+    beat = 9.5
+    step = 1.9
+    while beat < 25.8:
+        L.add(drum(42, 1.6), beat, 0.5 + 0.03 * (beat - 9.5))
+        beat += step
+        step = max(0.22, step * 0.875)
+    # Das große Umschalten, 19,5 bis 26 s: Halbtöne schwellen an
+    for m in (77, 78, 83, 84, 89):
+        L.add(strings(m, 6.5, 3600, 6.2, 0.02, 5, 8), 19.5, 0.055, rng.uniform(-0.7, 0.7))
+    s = metal(5, 230)[::-1]
+    L.add(s * env(len(s), 0.5, 0.02), 26 - len(s) / SR, 0.1)
+    # Schwarz
+    L.add(drum(32, 4.2), 26, 1.7)
+    L.add(metal(4, 190), 26, 0.08)
+    L.add(bell(81, 3), 27.4, 0.22, 0.2)
+    L.add(bell(78, 4), 28.4, 0.26, 0.2)
+    L.room(3.4, 0.4, 2600)
+    return take(lifted(L), 31, 1.6)
+
+
+def film_wand_still():
+    """Dieselben Zeitpunkte, aber es löst sich auf. Der fünfte Ton des Lieds fehlt: Den summt in Ende C der Spieler."""
+    L = Loop(38)
+    for at, dur, chord in ((1, 5.6, (48, 55, 64)), (5.4, 5.4, (45, 52, 60)), (9.5, 5.6, (41, 53, 57, 60, 69)), (14.2, 6, (43, 55, 59, 62, 67)), (19.5, 5, (48, 55, 60, 64, 67, 76)), (23.6, 7, (48, 55, 64, 67, 72))):
+        for m in chord:
+            L.add(strings(m, dur, 800 if at < 9 else 1300, 1.6, 1.7, 6), at, 0.11, rng.uniform(-0.6, 0.6))
+    for at, m in ((2.0, 79), (3.6, 76), (5.2, 79), (7.0, 81), (10.4, 77), (11.6, 81), (12.8, 84), (14.6, 83), (15.8, 79), (17.0, 74), (19.6, 76), (20.8, 79), (22.0, 84), (27.4, 79), (28.2, 76), (29.0, 79), (29.8, 81)):
+        L.add(bell(m, 3.8), at, 0.28, 0.15)
+    L.wow(0.001, 8)
+    L.room(3.0, 0.45, 3000)
+    return take(L, 31.5, 1.2)
+
+
+def film_nachspiel():
+    """Nach dem Abspann: Netzbrummen, eine Röhre geht an und bei 12,8 s wieder aus."""
+    L = Loop(18)
+    n = int(11.6 * SR)
+    t = np.arange(n) / SR
+    hum = (np.sin(2 * np.pi * 50 * t) + 0.6 * np.sin(2 * np.pi * 100 * t) + 0.35 * np.sin(2 * np.pi * 150 * t + 1) + 0.12 * np.sin(2 * np.pi * 300 * t)) * env(n, 0.4, 0.03)
+    L.add(hum, 1.2, 0.05)
+    L.add(filt(rng.standard_normal(n), 2500, 'highpass') * env(n, 0.05, 0.03), 1.2, 0.012)
+    for at in (1.2, 12.8):
+        L.add(drum(70, 0.4), at, 0.5)
+        L.add(metal(0.9, 1100), at, 0.02)
+    L.room(2.2, 0.3, 2200)
+    return take(L, 14, 0.4)
+
+
 def lifted(L):
     L.x = lift(L.x)
     return L
 
 
 if __name__ == '__main__':
-    # python3 tools/sound/musik.py <ordner>: schreibt musik_vorspann.wav und musik_juna.wav für tools/tv/filme.sh
+    # python3 tools/sound/musik.py <ordner>: schreibt musik_<film>.wav für tools/tv/filme.sh
     import os, sys
     from scipy.io import wavfile
-    for name, make in (('vorspann', film_vorspann), ('juna', film_juna)):
+    for name, make in (('vorspann', film_vorspann), ('juna', film_juna), ('wand', film_wand), ('wand_still', film_wand_still), ('nachspiel', film_nachspiel)):
         x = make()
         x *= 10 ** (-20 / 20) / np.sqrt(np.mean(x ** 2))
         x = np.tanh(x * 1.0)
