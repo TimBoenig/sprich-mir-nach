@@ -431,6 +431,7 @@ export const EN: Record<string, string> = {
   "SPRICH MIR NACH": "REPEAT AFTER ME",
   "A: überspringen": "A: skip",
   "Leertaste: überspringen": "Space: skip",
+  'KEIN BILD': 'NO PICTURE',
   // Kleinigkeiten in den Räumen
   "Für 100 Stimmen": "For 100 voices",
   "Für 200 Stimmen": "For 200 voices",

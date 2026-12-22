@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FILM, FILM_IDS, filmsFor } from '../src/film/list';
 import { PHASE_ORDER } from '../src/story/extras/order';
 
-const story = ['phases/act1', 'phases/act4', 'phases/endings', 'extras/forWhom'].map((f) => readFileSync(`src/story/${f}.ts`, 'utf8')).join('\n');
+const story = ['phases/act1', 'phases/act4', 'phases/endings', 'extras/forWhom', 'extras/finale'].map((f) => readFileSync(`src/story/${f}.ts`, 'utf8')).join('\n');
 
 describe('Filmsequenzen', () => {
   it('haben beide Dateien, klein genug fürs Web', () => {
@@ -17,7 +17,7 @@ describe('Filmsequenzen', () => {
   });
 
   it('laufen alle genau einmal in der Story', () => {
-    const used = [...story.matchAll(/film\(s, '(\w+)'\)/g)].map((m) => m[1]);
+    const used = [...story.matchAll(/film\(s, '(\w+)'[,)]/g)].map((m) => m[1]);
     expect(used.sort()).toEqual([...FILM_IDS].sort());
   });
 

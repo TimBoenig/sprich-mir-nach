@@ -9,6 +9,8 @@ export interface Film {
   volume: number;
   /** Spieltitel einblenden ab dieser Sekunde. */
   titleAt?: number;
+  /** Gemalt statt gefilmt (wand.ts): Die Dateien enthalten nur den Ton, das Bild folgt seiner Uhr. */
+  paint?: 'wall' | 'epilogue';
   /** Abschnitte, in denen der Film schon geladen wird. */
   preload: readonly string[];
 }
@@ -19,6 +21,13 @@ export const FILM = {
   klingel: { seconds: 7, volume: 1.2, preload: ['ending.b'] },
   brief: { seconds: 6, volume: 1.3, preload: ['ending.a'] },
   heimweg: { seconds: 6, volume: 1.2, preload: ['ending.a'] },
+  scheibe: { seconds: 6, volume: 1.2, preload: ['ending.a'] },
+  fortgehen: { seconds: 7, volume: 1.2, preload: ['ending.b'] },
+  ankunft: { seconds: 7, volume: 1.2, preload: ['ending.c'] },
+  sessel: { seconds: 7, volume: 1.2, preload: ['ending.d'] },
+  wand: { seconds: 31, volume: 1.2, titleAt: 27, paint: 'wall', preload: ['ending.a', 'ending.b', 'ending.d'] },
+  wand_still: { seconds: 31, volume: 1.1, titleAt: 27.6, paint: 'wall', preload: ['ending.a', 'ending.c'] },
+  nachspiel: { seconds: 14, volume: 1.2, paint: 'epilogue', preload: ['ending.a', 'ending.b', 'ending.c', 'ending.d'] },
 } as const satisfies Record<string, Film>;
 export type FilmId = keyof typeof FILM;
 export const FILM_IDS = Object.keys(FILM) as FilmId[];

@@ -47,3 +47,23 @@ film brief "$(shot 0 a 0 6 1 "fade=in:0:15,fade=out:st=5.2:d=0.8")$(echo ';[a]nu
 
 # Ende A ohne Haken: Heimweg im Morgenlicht.
 film heimweg "$(shot 0 a 0 6 0.75 "eq=gamma=1.35:contrast=1.12:saturation=1.5,colorbalance=rm=.10:rh=.22:gh=.08:bh=-.18:bs=.02,fade=in:0:20,fade=out:st=5:d=1:color=white")$(echo ';[a]null[v]');[0:a]atrim=0:6,afade=in:d=0.8,afade=out:st=4.8:d=1.2[a]" fahrt.mp4
+
+# Ende A: Hinter der Scheibe bleibt jemand stehen und legt die Hand ans Glas.
+film scheibe "$(shot 0 a 0 6 0.35 "fade=in:0:20,fade=out:st=5.3:d=0.7")$(echo ';[a]null[v]');[0:a]atrim=0:6,volume=6,afade=in:d=0.5,afade=out:st=5:d=1[a]" scheibe.mp4
+
+# Ende B: Es geht. Von innen gesehen.
+film fortgehen "$(shot 0 a 0 6 0 "setpts=1.166*PTS,fade=in:0:15,fade=out:st=6.6:d=0.4")$(echo ';[a]null[v]');[0:a]atrim=0:6,atempo=0.8575,volume=10,afade=in:d=0.4,afade=out:st=6.4:d=0.6[a]" fortgehen.mp4
+
+# Ende C: Juna kommt an. Nur bis zur Umarmung, dann Weiß.
+film ankunft "$(shot 0 a 0 4 0.35 "setpts=1.75*PTS,fade=in:0:25,fade=out:st=5.4:d=1.6:color=0xfff0d0")$(echo ';[a]null[v]');[0:a]atrim=0:6,volume=9,apad=whole_dur=7,afade=in:d=0.8,afade=out:st=4.6:d=1.4[r];[1:a]atrim=9.5:16.5,volume=0.8,afade=in:d=1.2,afade=out:st=5.5:d=1.5[m];[r][m]amix=inputs=2:normalize=0,atrim=0:7[a]" ankunft.mp4 musik_wand_still.wav
+
+# Ende D: Der freie Platz.
+film sessel "$(shot 0 a 0 6 0.75 "setpts=1.166*PTS,fade=in:0:20,fade=out:st=6.2:d=0.8")$(echo ';[a]null[v]');[0:a]atrim=0:6,atempo=0.8575,volume=1.6,afade=in:d=0.8,afade=out:st=6:d=1[a]" sessel.mp4
+
+# Gemalte Filme (src/film/wand.ts): Hier entsteht nur der Ton, das Bild zeichnet das Spiel dazu.
+sound() {
+  [[ "$only" != "  " && "$only" != *" $1 "* ]] && return 0
+  ffmpeg -v error -y -i "$raw/musik_$1.wav" -c:a aac -b:a 128k -movflags +faststart "$out/$1.mp4" -c:a libopus -b:a 96k "$out/$1.webm"
+  echo "$1"
+}
+sound wand; sound wand_still; sound nachspiel

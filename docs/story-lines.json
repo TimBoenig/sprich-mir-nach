@@ -8847,7 +8847,7 @@
   {
    "id": "ABS_02",
    "speaker": "UI",
-   "text": "Deine Stimme und dein Bild haben dieses Gerät nie verlassen. Sie sind jetzt gelöscht.",
+   "text": "Deine Stimme und dein Bild haben dieses Gerät nie verlassen. Sie verschwinden, sobald du das Spiel schließt.",
    "section": "Abspann",
    "direction": "ehrlich, nicht Teil der Fiktion"
   },

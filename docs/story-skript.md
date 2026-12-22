@@ -1770,7 +1770,7 @@ Viele dieser Texte stehen schon in `src/ui/i18n.ts`. Hier steht nur, was neu ist
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
 | ABS_01 | UI | SPRICH MIR NACH | |
-| ABS_02 | UI | Deine Stimme und dein Bild haben dieses Gerät nie verlassen. Sie sind jetzt gelöscht. | ehrlich, nicht Teil der Fiktion |
+| ABS_02 | UI | Deine Stimme und dein Bild haben dieses Gerät nie verlassen. Sie verschwinden, sobald du das Spiel schließt. | ehrlich, nicht Teil der Fiktion |
 | ABS_03 | UI | Andenken 0417 wurde nicht gespeichert. | |
 | ABS_04 | UI | Danke fürs Spielen. Bis gleich. | |
 
