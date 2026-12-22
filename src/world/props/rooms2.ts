@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { bake, ball, capsule, cyl, disc, label, part, picture, put, rbox, torus } from '../build/shapes';
-import { registerProp, type PropBuild } from './registry';
+import { bildFlaeche } from '../build/bilder';
+import { registerProp, wechselBild, type PropBuild } from './registry';
 import { createGestalt } from '../style/gestalten';
 import { tr } from '../../i18n/lang';
 
@@ -104,9 +105,9 @@ registerProp('plakat', (b) => {
   // Gerahmtes Plakat des Studios. params: art ('konzert' | 'stimme' | 'sonni' | 'ruhe'), w, frame
   const w = b.p('w', 0.6), h = w * 1.42, p = POSTERS[b.p('art', 'konzert')] ?? POSTERS.konzert;
   if (b.p('frame', true)) put(b.group, rbox(w + 0.05, h + 0.05, 0.025, b.m({ color: 'black', roughness: 0.4 } as never), 0.004), 0, 0, 0.0125);
-  put(b.group, picture(w, h, (g, W, H) => {
-    g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
-    p.art(g, W, H);
+  const art = b.p('art', 'konzert');
+  /** Schrift, Knicke und Rand liegen über dem Motiv, damit das Plakat in beiden Sprachen stimmt. */
+  const druck = (g: CanvasRenderingContext2D, W: number, H: number): void => {
     g.fillStyle = p.fg; g.textAlign = 'center'; g.textBaseline = 'middle';
     const lines = p.title().split('\n');
     let size = H * 0.095;
@@ -118,7 +119,9 @@ registerProp('plakat', (b) => {
     // Knicke und vergilbter Rand
     g.strokeStyle = 'rgba(255,240,200,0.18)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, H * 0.5); g.lineTo(W, H * 0.505); g.moveTo(W * 0.5, 0); g.lineTo(W * 0.495, H); g.stroke();
     const e = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.72); e.addColorStop(0, 'rgba(60,35,10,0)'); e.addColorStop(1, 'rgba(60,35,10,0.42)'); g.fillStyle = e; g.fillRect(0, 0, W, H);
-  }), 0, 0, 0.027);
+  };
+  const motiv = put(b.group, bildFlaeche(w, h, art, (g, W, H) => { g.fillStyle = p.bg; g.fillRect(0, 0, W, H); p.art(g, W, H); druck(g, W, H); }, { px: 512, darueber: druck }), 0, 0, 0.027);
+  wechselBild(b, motiv, art);
 });
 
 registerProp('wandlampe', (b) => {

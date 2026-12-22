@@ -132,6 +132,7 @@ export function picture(w: number, h: number, draw: (g: CanvasRenderingContext2D
   const geo = cached(`pc|${r3(w)}|${r3(h)}`, () => new THREE.PlaneGeometry(w, h));
   let mat: THREE.Material = new THREE.MeshBasicMaterial({ color: 0xcfc4a4 });
   let tex: THREE.CanvasTexture | null = null;
+  let redraw: ((d: typeof draw) => void) | undefined;
   if (typeof document !== 'undefined') {
     const c = document.createElement('canvas');
     c.width = w >= h ? px : Math.round((px * w) / h); c.height = w >= h ? Math.round((px * h) / w) : px;
@@ -142,11 +143,14 @@ export function picture(w: number, h: number, draw: (g: CanvasRenderingContext2D
       tex.colorSpace = THREE.SRGBColorSpace;
       mat.dispose();
       mat = labelMaterial ? labelMaterial(tex) : new THREE.MeshBasicMaterial({ map: tex });
+      redraw = (d) => { if (!tex) return; d(g, c.width, c.height); tex.needsUpdate = true; };
     }
   }
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'label';
-  mesh.userData.dispose = () => { tex?.dispose(); (mesh.material as THREE.Material).dispose(); };
+  // Später neu malen, z. B. wenn eine Bilddatei geladen ist (bilder.ts)
+  mesh.userData.redraw = redraw;
+  mesh.userData.dispose = () => { tex?.dispose(); tex = null; (mesh.material as THREE.Material).dispose(); };
   return mesh;
 }
 

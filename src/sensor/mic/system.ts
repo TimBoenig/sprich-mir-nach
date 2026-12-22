@@ -33,8 +33,18 @@ export class MicSystem {
   }
   stop() { clearInterval(this.staleTimer); this.source.stop(); }
 
+  /**
+   * Zeit nach gehörten Samples statt nach Uhr: Ruckelt das Bild, kommen mehrere Tonstücke auf einmal an und hätten
+   * sonst alle dieselbe Zeit. Töne wären dann zu kurz. Läuft beides auseinander (Pause, Gerätewechsel), gilt die Uhr.
+   */
+  private audioT = -Infinity;
+  private audioTime(dt: number): number {
+    const now = this.clock(), next = this.audioT + dt;
+    return (this.audioT = Math.abs(now - next) > 0.6 ? now : next);
+  }
+
   /** Für Tests und manuelles Treiben (Quelle ohne Timer). */
-  onFrame(x: Float32Array, sr: number, t = this.clock()) {
+  onFrame(x: Float32Array, sr: number, t = this.audioTime(x.length / sr)) {
     const sig = this.analyzer.push(x, sr, t);
     this.recorder.feed(x, sr, sig);
     this.melody.feed(sig);

@@ -13,25 +13,25 @@ const karte = (id: string, x: number, z: number, y: number, rot: number, name: s
 
 export const CLUE_PROPS: Record<string, PropDef[]> = {
   empfang: [
-    karte('fund_einladung', 1.72, 2.18, 1.06, 100, tr('Einladung')),
+    { id: 'fund_einladung', type: 'gegenstand', x: 1.72, z: 2.18, y: 1.06, rot: 100, params: { form: 'postkarte', bild: 'haus', name: tr('Einladung'), tags: ['fund'] } },
     band('fund_m2', 1.5, 3.62, 1.06, 30),
   ],
   wartezimmer: [
     // Begrüßungsfilm (Akt 1) und „Sendeschluss“ (Akt 3)
     { id: 'warte_fernseher', type: 'monitor', x: 4.5, z: 1.9, rot: -90, params: { stand: 0.7, size: 1.5, text: 'STUDIO\nMORGENROT', on: false } },
-    { id: 'fund_foto_juna', type: 'bild', x: 4.98, z: 2.85, y: 1.62, rot: -90, params: { w: 0.42, h: 0.34, motif: 'sonne' } },
-    { id: 'fund_foto_schild', type: 'schild', x: 4.98, z: 2.85, y: 1.34, rot: -90, params: { text: tr('Kinderfunk 1972'), w: 0.4, aspect: 5 } },
+    { id: 'fund_foto_juna', type: 'bild', x: 0.02, z: 4.44, y: 1.62, rot: 90, params: { w: 0.44, h: 0.37, motif: 'sonne', bild: 'kinderfunk' } },
+    { id: 'fund_foto_schild', type: 'schild', x: 0.02, z: 4.44, y: 1.36, rot: 90, params: { text: tr('Kinderfunk 1972'), w: 0.4, aspect: 5 } },
   ],
   hinterhaus: [
-    { id: 'fund_zeitung', type: 'schild', x: 7.7, z: 0.02, y: 1.45, rot: 0, params: { text: tr('17. November 1979\nRundfunksprecherin\nverunglückt'), w: 0.5, aspect: 1.5 } },
+    { id: 'fund_zeitung', type: 'aushang', x: 7.7, z: 0.004, y: 1.45, rot: 0, params: { text: tr('17. November 1979\nRundfunksprecherin\nverunglückt'), w: 0.44, ratio: 1.35, bild: 'juna', bildH: 0.5, grau: true } },
     { id: 'fund_hausordnung', type: 'schild', x: 6.4, z: 1.98, y: 1.45, rot: 180, params: { text: tr('Hausordnung\nfür das Personal\n1986'), w: 0.46, aspect: 1.3 } },
   ],
   regie: [
-    { id: 'fund_akte_0416', type: 'schild', x: 0.02, z: 1.9, y: 1.8, rot: 90, params: { text: tr('Akte 0416\nSander, M.'), w: 0.4, aspect: 1.6 } },
+    { id: 'fund_akte_0416', type: 'aushang', x: 0.004, z: 1.9, y: 1.75, rot: 90, params: { text: tr('Akte 0416\nSander, M.'), w: 0.34, ratio: 1.4, bild: 'stimmen:8', bildH: 0.52 } },
   ],
   teekueche: [band('fund_m1', 2.92, 2.9, 0.74, 15)],
   lichtstudio: [
-    { id: 'fund_kontaktbogen', type: 'schild', x: 2.7, z: 0.02, y: 1.5, rot: 0, params: { text: tr('Schlafbilder\n0409 bis 0417'), w: 0.46, aspect: 1.5 } },
+    { id: 'fund_kontaktbogen', type: 'aushang', x: 2.7, z: 0.004, y: 1.5, rot: 0, params: { text: tr('Schlafbilder\n0409 bis 0417'), w: 0.42, ratio: 1.45, bild: 'kontaktbogen', bildH: 0.74 } },
     band('fund_m3', 4.5, 5.35, 0, 40),
   ],
   schneideraum: [

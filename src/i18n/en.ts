@@ -460,4 +460,6 @@ export const EN: Record<string, string> = {
   "Hör zu": "Listen",
   "Die ganze Steuerung steht in der Pause.": "All controls are listed in the pause menu.",
   "{w}{a}{s}{d} gehen · Maus schauen · {e} benutzen · {q} Weg zeigen · {m} Mappe · Esc Pause": "{w}{a}{s}{d} walk \u00b7 Mouse look \u00b7 {e} use \u00b7 {q} show the way \u00b7 {m} folder \u00b7 Esc pause",
+  // Bilder im Haus
+  "Hör zu, bleib da": "Listen, Stay Put",
 };

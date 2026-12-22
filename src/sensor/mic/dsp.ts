@@ -34,7 +34,7 @@ export function decimate(x: Float32Array, factor: number): Float32Array {
 }
 
 /** Normierte Autokorrelation: Stärke 0..1 und Grundfrequenz (parabolisch interpoliert, Oktavfehler gedämpft). */
-export function voicing(x: Float32Array, sr: number, fmin = 70, fmax = 400): { strength: number; f0: number | null } {
+export function voicing(x: Float32Array, sr: number, fmin = 58, fmax = 620): { strength: number; f0: number | null } {
   const n = x.length;
   let mean = 0;
   for (let i = 0; i < n; i++) mean += x[i];
@@ -68,4 +68,10 @@ export function percentile(values: number[], p: number): number {
   if (!values.length) return NaN;
   const s = [...values].sort((a, b) => a - b);
   return s[clamp(Math.round((s.length - 1) * p), 0, s.length - 1)];
+}
+
+/** Verschiebt `st` um ganze Oktaven in die Nähe von `ref`, wenn die Messung eine Oktave danebenlag. */
+export function foldOctave(st: number, ref: number): number {
+  const k = Math.round((st - ref) / 12);
+  return k !== 0 && Math.abs(st - ref - 12 * k) < 1.5 ? st - 12 * k : st;
 }
