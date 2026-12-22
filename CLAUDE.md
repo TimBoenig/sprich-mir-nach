@@ -47,6 +47,7 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 | `src/tv`, `src/film` | Videos auf den Fernsehern, Filmsequenzen im Vollbild | `tv.md` |
 | `src/kino` | Kamerafahrten durch die Spielwelt (Einleitung, Enden) | `kino.md` |
 | `src/dread` | Grusel zwischen den Situationen | `dread.md` |
+| `src/haus` | das Haus selbst ist falsch: sieben einmalige Stellen, gelöste Tapete | `haus.md` |
 | `src/audio` | Geräusche, Musik, Sprechstimmen | `audio.md`, `voices.md` |
 | `src/ui` | Menüs, Untertitel, Anzeige | `ui.md` |
 | `src/photo` | Sofortbildkamera: Verborgenes, das nur auf Fotos zu sehen ist | `photo.md` |

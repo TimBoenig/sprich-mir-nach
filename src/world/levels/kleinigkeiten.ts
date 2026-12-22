@@ -40,7 +40,7 @@ const PLAN: Record<string, Satz> = {
     ],
     nacht: [
       i('papiere', at(3.3, 3.2), { n: 14, spread: 0.7 }), i('papiere', at(2.4, 1.0), { n: 6, spread: 0.4 }), i('spuren', at(4.4, 3.4, 172), { len: 4.2 }), i('deckenloch', at(5.4, 3.0, 20, 2.8)),
-      E.an('abdruecke', 'n', 5.25, 1.25, { w: 0.6, n: 4 }), E.an('gekritzel', 'e', 5.3, 1.35, { w: 1.1, h: 1.2, zeilen: 11 }), i('koffer', at(1.6, 5.66, 175), { n: 3, tags: ['0409', '0411', '0416'] }), E.webe('n'), E.webe('e'),
+      E.an('abdruecke', 'n', 5.25, 1.25, { w: 0.6, n: 4 }), i('koffer', at(1.6, 5.66, 175), { n: 3, tags: ['0409', '0411', '0416'] }), E.webe('n'), E.webe('e'),
     ],
   },
 
@@ -64,7 +64,7 @@ const PLAN: Record<string, Satz> = {
     ],
     tag: [G.an('pinnwand', 'w', 13.15, 1.5, { w: 0.85, text: tr('Heute lächeln\nwir alle!') }), i('bandwagen', at(2.76, 8.85, 90)), i('schirmstaender', at(2.78, 17.05))],
     nacht: [
-      G.an('gekritzel', 'w', 5.25, 1.35, { w: 1.7, h: 1.4, zeilen: 12 }), G.an('gekritzel', 'w', 13.1, 1.35, { w: 1.3, h: 1.3 }), G.an('abdruecke', 'e', 9.6, 1.25, { w: 0.8, n: 5 }), G.an('abdruecke', 'e', 12.0, 1.1, { w: 1.2, n: 7 }), G.an('abdruecke', 'w', 9.9, 1.2, { w: 0.8 }),
+      G.an('gekritzel', 'w', 5.25, 1.35, { w: 1.7, h: 1.4, zeilen: 12 }), G.an('abdruecke', 'e', 9.6, 1.25, { w: 0.8, n: 5 }), G.an('abdruecke', 'e', 12.0, 1.1, { w: 1.2, n: 7 }), G.an('abdruecke', 'w', 9.9, 1.2, { w: 0.8 }),
       i('deckenloch', at(1.7, 12.4, 0, 2.8)), i('deckenloch', at(1.4, 4.2, 180, 2.8)), i('papiere', at(1.2, 11.2), { n: 10, spread: 0.7 }), i('spuren', at(0.75, 7.5), { len: 5 }), i('bandsalat', at(2.6, 13.2), { r: 0.3 }), G.webe('n'), G.webe('s'),
     ],
   },

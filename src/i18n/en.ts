@@ -205,6 +205,7 @@ export const EN: Record<string, string> = {
   "Stimmkabine: Sprachaufnahme": "Voice booth: voice recording",
   "Lichtstudio: Gesichtsaufnahme": "Light studio: face recording",
   "Teepause": "Tea break",
+  "Hier war\nmeine Tür.": "My door\nwas here.",
   "Abgleich": "Matching",
   "Feierabend": "Closing time",
   "hier entlang": "this way",

@@ -10,6 +10,8 @@ const S = {
   empfang: { w: 8, d: 6 }, warte: { w: 5, d: 6 }, gang: { w: 3, d: 18 }, studio: { w: 7, d: 6.2 }, hinter: { w: 10, d: 2 }, schnitt: { w: 5, d: 5.5 }, juna: { w: 4.4, d: 3.6 }, lager: { w: 9, d: 7.4 }, archiv: { w: 14, d: 12 },
 };
 const p = (id: string, type: string, at: Omit<PropDef, 'id' | 'type' | 'params'>, params: Record<string, unknown> = {}): PropDef => ({ id: `deko_${id}`, type, ...at, params });
+/** Tapete, die sich ab dem Verfall `ab` von der Wand löst (props/haus.ts, docs/haus.md). */
+const bahn = (id: string, r: { w: number; d: number }, side: 'n' | 'e' | 's' | 'w', at: number, params: Record<string, unknown>): PropDef => p(`${id}_tapete`, 'tapetenbahn', wall(r as never, side, at, 0, 0), params);
 
 const DEKO: Record<string, PropDef[]> = {
   empfang: [
@@ -17,6 +19,7 @@ const DEKO: Record<string, PropDef[]> = {
     p('empfang_korb', 'papierkorb', { x: 0.35, z: 3.75 }),
     p('empfang_loescher', 'feuerloescher', wall(S.empfang, 'e', 4.75, 1.1)),
     p('empfang_plakat', 'plakat', wall(S.empfang, 'n', 2.15, 1.45, 0.005), { art: 'konzert', w: 0.48 }),
+    bahn('empfang', S.empfang, 'e', 5.35, { w: 0.7, ab: 0.67, bis: 1.2, inhalt: 'striche' }),
   ],
   wartezimmer: [
     p('warte_korb', 'papierkorb', { x: 3.95, z: 5.65 }, { color: 'petrol' }),
@@ -29,6 +32,10 @@ const DEKO: Record<string, PropDef[]> = {
     p('gang_ausgang', 'notausgang', wall(S.gang, 's', 1.5, 2.52, 0)),
     p('gang_plakat_1', 'plakat', wall(S.gang, 'w', 3.6, 1.55, 0.005), { art: 'ruhe', w: 0.5 }),
     p('gang_plakat_2', 'plakat', wall(S.gang, 'e', 4.35, 1.55, 0.005), { art: 'stimme', w: 0.5 }),
+    // Akt 2, Akt 3 und Akt 4: Jedes Mal hängt mehr herunter. Die letzte dort, wo in act3.plan etwas hinter der Wand war.
+    bahn('gang_1', S.gang, 'e', 11.5, { w: 0.44, ab: 0.62, bis: 1.35, inhalt: 'masse' }),
+    bahn('gang_2', S.gang, 'w', 1.0, { w: 0.7, ab: 0.76, bis: 1.0, inhalt: 'tuer' }),
+    bahn('gang_3', S.gang, 'w', 13.05, { w: 1.0, ab: 0.835, bis: 1.05, inhalt: 'masse' }),
   ],
   regie: [p('regie_kabel', 'kabel', { x: 2.5, z: 2.4, rot: 10 }, { len: 2.4, n: 2 }), p('regie_stapel', 'stapel', { x: 0.5, z: 0.4 }, { n: 4 })],
   stimmkabine_1: [p('kabine1_kabel', 'kabel', { x: 2.0, z: 1.7, rot: -30 }, { len: 1.8, n: 2 })],

@@ -12,7 +12,7 @@ import { rng, rod, roomGlow } from './rooms2';
 const PI = Math.PI;
 
 /** Eigene Geometrie so anhängen, dass bake() sie mit dem Rest zusammenfasst. */
-function eigen(parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
+export function eigen(parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
   const m = put(parent, new THREE.Mesh(geo, mat), x, y, z);
   m.userData.ownGeometry = m.userData.baked = true;
   return m;
@@ -29,7 +29,7 @@ registerProp('deckenraster', (b) => {
 });
 
 /** Rahmen mit runden Ecken: außen eckig bis an Wand und Decke, innen gerundet, unten offen. */
-function bogenForm(w: number, h: number, post: number, top: number, r: number): THREE.Shape {
+export function bogenForm(w: number, h: number, post: number, top: number, r: number): THREE.Shape {
   const a = w / 2, i = a - post, y = h - top, s = new THREE.Shape();
   s.moveTo(-a, 0); s.lineTo(-a, h); s.lineTo(a, h); s.lineTo(a, 0); s.lineTo(i, 0); s.lineTo(i, y - r);
   s.absarc(i - r, y - r, r, 0, PI / 2, false); s.lineTo(-i + r, y); s.absarc(-i + r, y - r, r, PI / 2, PI, false); s.lineTo(-i, 0); s.closePath();
