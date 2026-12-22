@@ -53,11 +53,13 @@ export const PHASE_CUES: Record<string, Cue> = {
   // Akt 3: Suchen, dann die Sendung, dann hinunter.
   'act3.tv': C(null, 0, 0.55, { radio: 1 }),
   'act3.lures': C(null, 0, 0.6),
+  'act3.cutting': C(null, 0, 0.5),
   'act3.mask': C('mus_show', 0.28, 0.55, { wait: 18, play: 40, rest: 45 }),
   'act3.fakejuna': C(null, 0, 0.7),
   'act3.booth2': C(null, 0, 0.45),
   'act3.slides': C('mus_show', 0.22, 0.55, { wait: 25, play: 35, rest: 70 }),
   'act3.show': C('mus_show', 0.7, 0.6, { wait: 1, play: 80, rest: 12 }),
+  'act3.regler': C(null, 0, 0.55),
   'act3.blackout': C('mus_keller', 0.65, 0.7, { wait: 16 }),
   'act3.boiler': C('mus_keller', 0.8, 0.75, { wait: 5, play: 100, rest: 25 }),
   'act3.dorm': C('mus_keller', 0.5, 0.65, { wait: 20, play: 50, rest: 60 }),

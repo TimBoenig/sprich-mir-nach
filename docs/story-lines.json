@@ -3285,7 +3285,7 @@
    "speaker": "JUNA",
    "text": "Es kommt. Augen zu. Und denk dran, wer zuerst summt.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "summt. Blind-Phase beginnt, 45 Sekunden",
+   "direction": "summt. Blind-Phase beginnt, 45 Sekunden (seit Fassung 8 nicht mehr im Spiel)",
    "hum": true
   },
   {
@@ -3293,14 +3293,14 @@
    "speaker": "FALSCHE_JUNA",
    "text": "So, das war's schon. Du kannst wieder gucken.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "kein Summen. Sekunde 10"
+   "direction": "kein Summen. Sekunde 10 (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A3_ENT_03",
    "speaker": "DU_CLIP",
    "text": "Du kannst die Augen jetzt aufmachen.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "Clip `S4`. Sekunde 20. Von vorn, ruhig",
+   "direction": "Clip `S4`. Sekunde 20. Von vorn, ruhig (seit Fassung 8 nicht mehr im Spiel)",
    "clip": "S4"
   },
   {
@@ -3308,7 +3308,7 @@
    "speaker": "DU_CLIP",
    "text": "Schlaf gut.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "Clip `FLUESTERN`. Sekunde 30. Ganz links am Ohr",
+   "direction": "Clip `FLUESTERN`. Sekunde 30. Ganz links am Ohr (seit Fassung 8 nicht mehr im Spiel)",
    "clip": "FLUESTERN"
   },
   {
@@ -3316,14 +3316,14 @@
    "speaker": "NACHHALL",
    "text": "Na / gut.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "Sekunde 36. Schritte entfernen sich. Dann acht Sekunden absolute Stille"
+   "direction": "Sekunde 36. Schritte entfernen sich. Dann acht Sekunden absolute Stille (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A3_ENT_06",
    "speaker": "JUNA",
    "text": "Jetzt.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "summt das ganze Lied, dann das Wort. Sekunde 45",
+   "direction": "summt das ganze Lied, dann das Wort. Sekunde 45 (seit Fassung 8 nicht mehr im Spiel)",
    "hum": true
   },
   {
@@ -3339,7 +3339,7 @@
    "speaker": "ANDENKEN",
    "text": "Du kannst die Augen jetzt aufmachen.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt"
+   "direction": "bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A3_KOE_01",
@@ -4642,7 +4642,7 @@
    "speaker": "JUNA",
    "text": "Du kennst das schon.",
    "section": "A4.2b Die Regale (R16)",
-   "direction": "summt",
+   "direction": "summt (seit Fassung 8 nicht mehr im Spiel)",
    "hum": true
   },
   {
@@ -4650,14 +4650,14 @@
    "speaker": "FALSCHE_JUNA",
    "text": "Hier. Hier bin ich.",
    "section": "A4.2b Die Regale (R16)",
-   "direction": "kein Summen. Lüge, während die Augen zu sind"
+   "direction": "kein Summen. Lüge, während die Augen zu sind (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A4_REG_06",
    "speaker": "NACHHALL",
    "text": "Fast / rich-tig. / Dan-ke.",
    "section": "A4.2b Die Regale (R16)",
-   "direction": "wenn der Spieler der Lüge glaubt und aufmacht"
+   "direction": "wenn der Spieler der Lüge glaubt und aufmacht (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A4_REG_07",
@@ -7281,20 +7281,7 @@
   {
    "id": "ZIEL_STR_3H",
    "speaker": "UI",
-   "text": "Jetzt sind sie wach. Augen auf, nicht wegsehen und zur offenen Kellertür gehen.",
-   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
-   "direction": "Hinweis"
-  },
-  {
-   "id": "ZIEL_REG_1",
-   "speaker": "UI",
-   "text": "Geh zwischen den Regalen zu Junas Zimmer. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt",
-   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
-  },
-  {
-   "id": "ZIEL_REG_1H",
-   "speaker": "UI",
-   "text": "Der Wegweiser zeigt dir Junas Tür. Stimmen können lügen, der Gong nicht.",
+   "text": "Folge den nassen Spuren zur offenen Kellertür.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
    "direction": "Hinweis"
   },
@@ -7811,13 +7798,6 @@
    "text": "Was du hörst, ist deine eigene Aufnahme. Kopfschütteln legt auf.",
    "section": "Ziele Fassung 3",
    "direction": "Hinweis"
-  },
-  {
-   "id": "ZIEL_RUE_1",
-   "speaker": "UI",
-   "text": "Geh durchs Lager zur Tür mit dem Schild „Studio“",
-   "section": "Ziele Fassung 3",
-   "direction": "`act4.return`"
   },
   {
    "id": "ZIEL_RUE_2",
@@ -9531,6 +9511,306 @@
    "speaker": "UI",
    "text": "[Eine Stimme im Telefonhörer. Es ist deine]",
    "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_ICH_W",
+   "speaker": "SCHILD",
+   "text": "ICH",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "das Wort auf allen Monitoren"
+  },
+  {
+   "id": "A3_ICH_L",
+   "speaker": "SCHILD",
+   "text": "0417:\\nICH ({n})",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Liste an der Wand, zählt mit"
+  },
+  {
+   "id": "A3_ICH_M1",
+   "speaker": "SCHILD",
+   "text": "Du kannst\\naufhören.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "wenn das Haus allein weiterzählt"
+  },
+  {
+   "id": "A3_ICH_M2",
+   "speaker": "SCHILD",
+   "text": "Wir haben\\nes jetzt.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "wenn das Haus allein weiterzählt"
+  },
+  {
+   "id": "A3_ICH_U1",
+   "speaker": "UI",
+   "text": "Du hast es nicht gesagt. Dein Andenken verliert 4 %.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "geschwiegen"
+  },
+  {
+   "id": "ZIEL_ICH_0",
+   "speaker": "UI",
+   "text": "Setz dich an den Schneidetisch",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "ZIEL_ICH_1",
+   "speaker": "UI",
+   "text": "Sag laut „ich“. Immer wieder. Oder schweig",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "ZIEL_ICH_1H",
+   "speaker": "UI",
+   "text": "Kurz und deutlich, etwa einmal pro Sekunde. Wer nichts sagt, wartet einfach.",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "NOTIZ_ICH",
+   "speaker": "UI",
+   "text": "Im Schneideraum habe ich „ich“ gesagt, bis es nichts mehr hieß. Seitdem sagt es das Haus.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "`act3.cutting`, gesagt"
+  },
+  {
+   "id": "NOTIZ_ICH_N",
+   "speaker": "UI",
+   "text": "Ich habe das Wort nicht gesagt. Das Haus hat es aus einem alten Satz von mir geschnitten.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "`act3.cutting`, geschwiegen"
+  },
+  {
+   "id": "SUB_86",
+   "speaker": "UI",
+   "text": "[eine Stimme wie deine]",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "statt `SUB_09`, sobald das Wort gesagt wurde"
+  },
+  {
+   "id": "SUB_87",
+   "speaker": "UI",
+   "text": "[deine Stimme, von überall] Ich. Ich. Ich.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Antwort auf `A3_SCH_06`"
+  },
+  {
+   "id": "SUB_87B",
+   "speaker": "UI",
+   "text": "[deine Stimme, direkt hinter dir] Ich.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Antwort auf `A3_SCH_07`"
+  },
+  {
+   "id": "A3_ANG_S",
+   "speaker": "UI",
+   "text": "Guten Morgen, ich bin's.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Satz `S1`, falls er nach dem Laden fehlt"
+  },
+  {
+   "id": "A3_ANG_D0",
+   "speaker": "SCHILD",
+   "text": "SPRECHPROBE\\n0417",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "nur nach dem Laden eines Spielstands"
+  },
+  {
+   "id": "A3_ANG_D1",
+   "speaker": "SCHILD",
+   "text": "ANGST,\\nHINZUGEFÜGT",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Textschirm am Regler"
+  },
+  {
+   "id": "A3_ANG_D2",
+   "speaker": "SCHILD",
+   "text": "{uhr}  {ort}\\n+ {n}",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Protokoll, ein Eintrag je Raum"
+  },
+  {
+   "id": "A3_ANG_D3",
+   "speaker": "SCHILD",
+   "text": "HEUTE MORGEN: 0\\nJETZT: {n}",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "A3_ANG_D4",
+   "speaker": "SCHILD",
+   "text": "WO\\nBIST DU?",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "A3_ANG_D5",
+   "speaker": "SCHILD",
+   "text": "DU SAGST: {n}\\nHEUTE MORGEN: 0",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "A3_ANG_D6",
+   "speaker": "SCHILD",
+   "text": "NOCH\\nBIST DU ES.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "wiedererkannt"
+  },
+  {
+   "id": "A3_ANG_D7",
+   "speaker": "SCHILD",
+   "text": "+ {n}\\nHAST DU GEGLAUBT.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "nicht wiedererkannt"
+  },
+  {
+   "id": "A3_ANG_D8",
+   "speaker": "SCHILD",
+   "text": "WIR SIND\\nNOCH NICHT FERTIG.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "der Schieber fährt allein nach oben"
+  },
+  {
+   "id": "A3_ANG_D9",
+   "speaker": "SCHILD",
+   "text": "0417",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "A3_ANG_O1",
+   "speaker": "SCHILD",
+   "text": "EMPFANG",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Ort im Protokoll"
+  },
+  {
+   "id": "A3_ANG_O2",
+   "speaker": "SCHILD",
+   "text": "GANG",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Ort im Protokoll"
+  },
+  {
+   "id": "A3_ANG_O3",
+   "speaker": "SCHILD",
+   "text": "SCHNITT",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Ort im Protokoll"
+  },
+  {
+   "id": "A3_ANG_O4",
+   "speaker": "SCHILD",
+   "text": "MASKE",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Ort im Protokoll"
+  },
+  {
+   "id": "A3_ANG_O5",
+   "speaker": "SCHILD",
+   "text": "KABINE 2",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Ort im Protokoll"
+  },
+  {
+   "id": "A3_ANG_O6",
+   "speaker": "SCHILD",
+   "text": "SAAL",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Ort im Protokoll"
+  },
+  {
+   "id": "A3_ANG_O7",
+   "speaker": "SCHILD",
+   "text": "STUDIO",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Ort im Protokoll"
+  },
+  {
+   "id": "A3_ANG_U1",
+   "speaker": "UI",
+   "text": "Du hast dich wiedererkannt. Dein Andenken verliert 4 %.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "höchstens 12 daneben"
+  },
+  {
+   "id": "A3_ANG_U2",
+   "speaker": "UI",
+   "text": "Das eben war deine Stimme von heute Morgen, ohne Angst. Ab jetzt spricht das Haus mit der anderen.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "mehr als 12 daneben"
+  },
+  {
+   "id": "A3_ANG_TAST",
+   "speaker": "UI",
+   "text": "{auf} und {ab}",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Tasten für den Regler"
+  },
+  {
+   "id": "A3_ANG_PAD",
+   "speaker": "UI",
+   "text": "Linker Stick auf und ab",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "Gamepad"
+  },
+  {
+   "id": "ZIEL_ANG_0",
+   "speaker": "UI",
+   "text": "Das Gerät will eine Sprechprobe. Sag: „{satz}“",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "ZIEL_ANG_1",
+   "speaker": "UI",
+   "text": "Auf dem Mischpult läuft deine Stimme. Sieh nach",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "ZIEL_ANG_1P",
+   "speaker": "UI",
+   "text": "Zuhören",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "ZIEL_ANG_2",
+   "speaker": "UI",
+   "text": "Wie klingst du wirklich? Verschieb den Regler ({tasten}), dann {ok}",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "ZIEL_ANG_2H",
+   "speaker": "UI",
+   "text": "Falsch gibt es nicht. Probier ganz unten und ganz oben und hör den Unterschied.",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "NOTIZ_ANGST",
+   "speaker": "UI",
+   "text": "Jedes Mal, wenn das Haus meine Stimme abgespielt hat, war sie etwas ängstlicher. Gesagt hat es mir niemand.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "`act3.regler`"
+  },
+  {
+   "id": "SUB_88",
+   "speaker": "UI",
+   "text": "[deine Stimme, aus dem Mischpult]",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "SUB_89",
+   "speaker": "UI",
+   "text": "[deine Stimme, wie sie heute Morgen war]",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "SUB_90",
+   "speaker": "UI",
+   "text": "[deine Stimme, voller Angst. Das Gerät ist aus]",
+   "section": "Fassung 8: Die eigene Stimme"
+  },
+  {
+   "id": "RUECK_16",
+   "speaker": "UI",
+   "text": "Am Mischpult habe ich gehört, dass das Haus meine Aufnahmen die ganze Nacht ängstlicher gemacht hat, Raum für Raum.",
+   "section": "Fassung 8: Die eigene Stimme",
+   "direction": "ab `act3.blackout`"
   }
  ]
 }

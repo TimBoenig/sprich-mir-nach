@@ -13,17 +13,9 @@ const RULES = {
     yes: tr('Solange du nichts siehst, sieht es auch nichts.'),
     no: tr('Sind deine Augen offen, sieht es durch sie. Dann steigt die Zahl.'),
   }),
-  blind: () => ({
-    yes: tr('Zwei Zeichen gehören zusammen: erst das Summen, dann „Jetzt“.'),
-    no: tr('„Jetzt“ ohne Summen ist gelogen, egal in wessen Stimme.'),
-  }),
   blanks: () => ({
     yes: tr('Sieh in den Raum und geh weiter. Solange du summst, schlafen sie.'),
     no: tr('Jedes Blinzeln ist ein Schritt auf dich zu. Drehst du den echten Kopf weg, laufen sie.'),
-  }),
-  blanksBack: () => ({
-    yes: tr('Nicht blinzeln, nicht wegsehen, weitergehen. Summen hilft hier nicht mehr.'),
-    no: tr('Leuchtet die AUFNAHME-Lampe, hört es jeden lauten Ton.'),
   }),
   listen: () => ({
     yes: tr('Still sein, bis die Lampe ausgeht, etwa 40 Sekunden. Atmen und Flüstern gehen.'),
@@ -57,9 +49,9 @@ const RULES = {
     yes: tr('Bleib stehen und hör hin. Geh dorthin, wo es summt.'),
     no: tr('Hinter Türen, aus denen deine eigene Stimme kommt, steht jemand anderes.'),
   }),
-  interrogation: () => ({
-    yes: tr('Bleib gut eine Minute still, dann ist das Verhör vorbei.'),
-    no: tr('Alles kommt vom Band, auch deine eigene Stimme. Jede laute Antwort kostet.'),
+  word: () => ({
+    yes: tr('Sag das Wort auf den Monitoren, laut und immer wieder. Du darfst auch schweigen.'),
+    no: tr('Jedes Mal, wenn du es sagst, gehört es ein Stück mehr dem Haus.'),
   }),
   masks: () => ({
     yes: tr('Einmal benutzen: anhören. Noch einmal: abnehmen. Lies vorher das Buch auf dem Schminktisch.'),
@@ -81,6 +73,10 @@ const RULES = {
     yes: tr('Erst Summen, dann ein Befehl: sofort machen und kurz halten.'),
     no: tr('Ein Befehl ohne Summen ist eine Falle: gar nichts tun.'),
   }),
+  racks: () => ({
+    yes: tr('Es ist immer nur ein Gang offen. Fahren die Regale zusammen, renn weiter bis ans Ende.'),
+    no: tr('Bleibst du dazwischen stecken, drücken sie dich, und es kostet.'),
+  }),
   gaze: () => ({
     yes: tr('Bei Licht einfach weitergehen. Geht es aus: Augen zu, bis der Gong kommt.'),
     no: tr('Nur der Gong zählt, keine Stimme. Öffnest du früher, sieht es dich.'),
@@ -88,6 +84,10 @@ const RULES = {
   valves: () => ({
     yes: tr('Dröhnt der Kessel, ist es taub: Dreh jedes Ventil zweimal.'),
     no: tr('Ist es still, quietscht das Ventil. Das kostet, und die Drehung zählt nicht.'),
+  }),
+  exposure: () => ({
+    yes: tr('Schüttle den echten Kopf, solange der Verschluss offen ist. Dann bist du auf dem Bild nur ein Strich.'),
+    no: tr('Das Band will, dass du stillhältst. Wer stillhält, schenkt seiner Kopie ein scharfes Gesicht.'),
   }),
   decoy: () => ({
     yes: tr('Der Plan: Deine Stimme vom Band lockt ihn in Stimmkabine 1, du sperrst ihn dort ein.'),
@@ -137,6 +137,10 @@ const RULES = {
     yes: tr('Eine Dreiviertelminute: Augen zu, still, und auch vor deiner echten Kamera nicht bewegen.'),
     no: tr('Antworte nicht, wenn deine Nummer kommt. Jede Bewegung kostet.'),
   }),
+  march: () => ({
+    yes: tr('Gehen sie, geh mit. Bleiben sie stehen, bleib sofort stehen. Dein Platz ist unter dem Schild 0417.'),
+    no: tr('Wer sich rührt, während sie stehen, fällt auf. Das kostet.'),
+  }),
   erase: () => ({
     yes: tr('Halt deine echte Hand vor die Kamera: Dann bleibt deine Kopie stehen, und das Band wird gelöscht.'),
     no: tr('Sieht sie dich oder hört sie dich reden, kommt sie auf dich zu.'),
@@ -167,7 +171,6 @@ export const SIGNS_TOLD = 3;
 export type Sign = 'lampOn' | 'lampOff' | 'eyeOpen' | 'eyeShut';
 export function signText(rule: RuleId | undefined, sign: Sign): string | undefined {
   if (rule === 'voiceLock') return sign === 'lampOn' ? tr('Lampe an: warten') : sign === 'lampOff' ? tr('Lampe aus: jetzt sprechen') : undefined;
-  if (rule === 'blanksBack') return sign === 'lampOn' ? tr('Lampe an: kein lauter Ton') : sign === 'lampOff' ? tr('Lampe aus: es hört gerade nicht zu') : undefined;
   if (rule === 'dontLook') return sign === 'eyeOpen' ? tr('Das Auge ist offen: Kopf weg, weitergehen') : sign === 'eyeShut' ? tr('Das Auge ist zu: jetzt darfst du schauen') : undefined;
   return undefined;
 }

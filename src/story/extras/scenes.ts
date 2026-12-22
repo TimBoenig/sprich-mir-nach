@@ -5,8 +5,7 @@
  * - interimCheck: Zwischenabgleich an der Tür (Akt 2), die Zahl wird erklärt.
  * - act3.tv: Sendeschluss. Der Film läuft noch einmal, mit der Stimme des Spielers.
  * - act3.blindwalk: durch den Sonnengang, bei Licht aus Augen zu (blick.ts).
- * - act3.blackout: Stromausfall, Juna ist stumm, Sicherungen im Lager.
- * - shelves: dasselbe durch die Regale im Archiv (Akt 4), mit falschen Stimmen.
+ * - act3.blackout: Stromausfall, Juna ist stumm, Sicherungen im Lager, danach ist es leer.
  */
 import * as THREE from 'three';
 import type { PhaseDef } from '@core';
@@ -14,7 +13,8 @@ import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { gazeWalk } from './blick';
 import { T } from './text';
-import { around, aside, beside, freeSpot, move, shock } from './util';
+import { lager } from './marsch';
+import { around, aside, beside, freeSpot, move, sfx, shock } from './util';
 import type { ClipId } from '../../tv/programme';
 import { forWhomOnTv } from './forWhom';
 
@@ -82,31 +82,8 @@ export function hallFigures(s: Script, on: boolean, step = 0, look = false): voi
 }
 const hallArms = (s: Script, deg: number): void => HALL_BLANKS.forEach((_, i) => s.cue(`actor.arms:gang_r_${i}`, { l: deg }));
 
-// ------------------------------------------------------------------ Akt 4: die Regale
-export async function shelves(s: Script): Promise<void> {
-  s.brief('gaze');
-  await s.say('A4_REG_01');
-  await s.say('A4_REG_02');
-  // Bei jedem Blick steht einer mehr da: erst neben, dann schräg vor, dann dicht vor dem Spieler.
-  const spots: [number, number][] = [[70, 1.7], [-40, 1.6], [25, 1.3]];
-  const stand = (n: number): void => {
-    const at = around(s, spots[n][0], spots[n][1]);
-    s.cue(`actor.place:regal_r_${n}`, { room: 'archiv', wx: at.x, wz: at.z, face: true });
-  };
-  await gazeWalk(s, {
-    target: 'shelves.target', room: 'archiv',
-    done: () => s.near('zone.juna') || s.near('shelves.target', 1.6),
-    zone: () => s.near('zone.archive.shelves'),
-    goal: T('ZIEL_REG_1'), hint: T('ZIEL_REG_1H'),
-    looks: [{ at: 0.15, hold: 4 }, { at: 0.42, hold: 7, lie: 'A3_BLG_05' }, { at: 0.68, hold: 8, lie: 'A4_REG_04' }],
-    seen: 'A3_BLG_08', fooled: 'A4_REG_06',
-    onLook: stand,
-    onSeen: () => spots.forEach((_, i) => s.cue(`actor.arms:regal_r_${i}`, { l: 70 })),
-    onEnd: (n) => { s.cue(`actor.arms:regal_r_${n}`, { l: 0 }); if (n > 0) s.cue(`actor.hide:regal_r_${n - 1}`); },
-  });
-  await s.say('A4_REG_07');
-  await s.reach('zone.juna', { fallbackWait: 2 });
-}
+/** Nasse Fußspuren im leeren Lager, alle zur Kellertür: Mitte x/z im Raum, Richtung in Grad, Länge. */
+const SPUREN = [[5.7, 4.5, 141, 2.8], [4.0, 2.8, 105, 3.1], [7.35, 2.25, 135, 2.7], [6.7, 1.5, 108, 3.1], [8.05, 3.5, 171, 3.3]] as const;
 
 // ------------------------------------------------------------------ neue Abschnitte
 export const extraPhases: PhaseDef[] = [
@@ -281,6 +258,8 @@ export const extraPhases: PhaseDef[] = [
   // A3.4b Stromausfall
   scene('act3.blackout', 'act3', { spawn: 'hall', next: 'act3.boiler', checkpoint: true, decay: 0.82 }, async (s) => {
     const { ctx } = s;
+    const stage = ctx.services.tryGet('worldStage');
+    lager(s, true);
     s.cue('fuses.set', { values: [false, false, false, false] });
     await s.say('A3_STR_01', { wait: false });
     await s.wait(2.6);
@@ -346,8 +325,16 @@ export const extraPhases: PhaseDef[] = [
     await s.say('A3_STR_09', { wait: false });
     if (!stubWorld) {
       s.cue('door.open:tuer_keller'); s.cue('door.unlock:tuer_heizung');
+      // Jetzt sind sie wach. Als das Taschenlicht wieder angeht, steht hier niemand mehr. Nur nasse Spuren, alle in eine Richtung.
+      s.cue('torch:off');
+      for (let i = 0; i < 5; i++) { s.cue('sfx:barefoot_step'); await s.wait(0.32 - i * 0.04); }
+      lager(s, false);
+      const spuren = SPUREN.map(([x, z, rot, len], i) => { const id = `strom_spur_${i}`; stage?.world.removeProp(id); stage?.world.spawnProp('rohlingslager', { id, type: 'spuren', x, z, rot, params: { len } }); return id; });
+      await s.wait(1.4);
+      sfx(s, 'flicker'); s.cue('torch:on');
+      s.cue('sfx:sub_boom');
       const cellar = s.obj('zone.kellertreppe') ? 'zone.kellertreppe' : 'zone.heizungskeller';
-      await s.task(T('ZIEL_STR_3'), () => horror(ctx).blinkRoom({ id: 'blanks.back', blanks: ['blanks.*'], goal: () => s.near(cellar) || s.near('zone.heizungskeller') }), { kind: 'go', target: cellar, rule: 'blanks', hint: T('ZIEL_STR_3H') });
+      try { await s.reach(cellar, { fallbackWait: 1, goal: T('ZIEL_STR_3'), hint: T('ZIEL_STR_3H') }); } finally { for (const id of spuren) stage?.world.removeProp(id); }
       s.check();
     }
     s.next();

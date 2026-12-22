@@ -80,7 +80,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
         b.doorLabel('glastuer', false);
         if (soft) return;
         decay(s, 0.45);
-        b.put('ende_glas', 'empfang', 4, 3.6, SOUTH, { wer: 'herr', color: 'paper' });
+        b.put('ende_glas', 'empfang', 4, 3.6, SOUTH, { color: 'paper' });
         b.call('ende_glas', 'setPose', 'gerade');
       },
       onFrame: (t) => {
@@ -125,7 +125,7 @@ function endingB(s: Script, b: Buehne): Shot[] {
       onStart: () => {
         decay(s, 0.5); b.light('empfang', true);
         b.door('glastuer', false); b.door('tuer_empfang', false);
-        b.put('ende_ich', 'empfang', 4, 3, SOUTH, { wer: 'herr', color: 'paper' });
+        b.put('ende_ich', 'empfang', 4, 3, SOUTH, { color: 'paper' });
         b.call('ende_ich', 'setPose', 'gerade');
       },
       onFrame: (t) => {
@@ -140,7 +140,7 @@ function endingB(s: Script, b: Buehne): Shot[] {
         b.variant('sonnengang', null); b.light('sonnengang', true);
         for (let i = 0; i < 6; i++) b.lamp('sonnengang', i, false);
         b.hide('ende_ich');
-        b.put('ende_ich', 'sonnengang', 4.3, start, SOUTH, { wer: 'herr', color: 'paper' });
+        b.put('ende_ich', 'sonnengang', 4.3, start, SOUTH, { color: 'paper' });
         b.call('ende_ich', 'releaseHead'); b.call('ende_ich', 'setFace', null); b.call('ende_ich', 'setGang', 'gehen');
         for (const r of rows) { b.put(r.id, 'sonnengang', r.x, r.z, r.rot, { wer: r.wer }); b.call(r.id, 'setPose', 'gerade'); }
       },
