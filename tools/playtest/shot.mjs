@@ -2,7 +2,7 @@
 /**
  * Bild einer Szene, ohne von Hand dorthin zu spielen:
  *   npm run shot -- act3.calls --line A3_ANR_H2B --look winker --after 1 --out bild.jpg
- * --line: hält an, sobald diese Zeile lief (ohne: 2 s nach Beginn), --after: Spielsekunden danach, --look: Blick auf dieses Welt-Objekt, --lang en.
+ * --line: hält an, sobald diese Zeile lief (ohne: 2 s nach Beginn), --after: Spielsekunden danach, --look: Blick auf dieses Welt-Objekt, --lang en, --graphics medium (sonst niedrig: ohne Schatten).
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 import { gameUrl, launch, openPage, phaseOrder, serve } from './common.mjs';
 
 const { values: opt, positionals: [phase] } = parseArgs({ allowPositionals: true, options: {
-  line: { type: 'string' }, look: { type: 'string' }, after: { type: 'string', default: '2' }, lang: { type: 'string', default: 'de' },
+  line: { type: 'string' }, look: { type: 'string' }, after: { type: 'string', default: '2' }, lang: { type: 'string', default: 'de' }, graphics: { type: 'string' },
   out: { type: 'string', default: 'playtest-out/shot.jpg' }, 'no-build': { type: 'boolean', default: false },
 } });
 if (!phaseOrder().includes(phase)) { console.error(`Unbekannter Abschnitt: ${phase}`); process.exit(2); }
@@ -31,6 +31,7 @@ try {
   }, { line: opt.line, after: +opt.after });
   await page.goto(gameUrl(server.url, phase, 0), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__bot.hold, null, { timeout: 60000, polling: 200 });
+  if (opt.graphics) await page.evaluate((graphics) => window.__game.save.updateSettings({ graphics }), opt.graphics);
   const problem = await page.evaluate((look) => {
     const B = window.__bot, g = window.__game;
     if (look) {

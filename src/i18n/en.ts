@@ -455,4 +455,6 @@ export const EN: Record<string, string> = {
   "der Platz mit der Karte 0417, letzte Reihe": "the seat with the card 0417, back row",
   "der rote Griff am Filzvorhang": "the red handle on the felt curtain",
   "J drücken": "press J",
+  // Bilder im Haus
+  "Hör zu, bleib da": "Listen, Stay Put",
 };

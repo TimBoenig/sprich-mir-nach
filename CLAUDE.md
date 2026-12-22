@@ -36,7 +36,7 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 |---|---|---|
 | `src/core` | Schleife, Bus, Abschnitte (`director`), Spieler, Speichern, Grafikstufen, Absturz-Tafel | `architecture.md`, `stability.md` |
 | `src/sensor/camera`, `src/sensor/mic` | Gesicht, Blinzeln, Lächeln; Pegel, Summen, Aufnahme | `camera.md`, `mic.md` |
-| `src/world` | Räume als Daten (`levels/`), Möbel (`props/`), Look (`style/`), Namen und Zustand je Abschnitt (`game/names.ts`) | `world.md`, `art.md` |
+| `src/world` | Räume als Daten (`levels/`), Möbel (`props/`), Look (`style/`), Namen und Zustand je Abschnitt (`game/names.ts`) | `world.md`, `art.md`, `bilder.md` |
 | `src/story` | Abschnitte (`phases/`, `extras/`), Reihenfolge (`extras/order.ts`), Mappe | `story-impl.md`, `story.md` |
 | `src/horror` | die großen Situationen (Augen zu, Lauschen, Spiegel …) | `horror.md` |
 | `src/tv`, `src/film` | Videos auf den Fernsehern, Filmsequenzen im Vollbild | `tv.md` |

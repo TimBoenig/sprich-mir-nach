@@ -120,7 +120,7 @@ declare module '@core/events' {
 
 export const DIFFICULTY_TUNING: Record<CameraDifficulty, Partial<CameraTuning>> = {
   // Generous: eyes count as closed earlier and stay closed longer; smiles are easier.
-  besuch: { eyesCloseAt: 0.5, eyesOpenAt: 0.3, eyesOpenDebounceMs: 120, smileMin: 0.22, smileRelative: 0.45, smileOffMs: 500, lookAwayOnMs: 250 },
+  besuch: { eyesCloseAt: 0.57, eyesOpenAt: 0.38, eyesOpenDebounceMs: 120, smileMin: 0.26, smileRelative: 0.45, smileOffMs: 500, lookAwayOnMs: 250 },
   spende: {
     eyesCloseAt: DEFAULT_TUNING.eyesCloseAt,
     eyesOpenAt: DEFAULT_TUNING.eyesOpenAt,

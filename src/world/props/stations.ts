@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { bake, ball, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
+import { bildFlaeche } from '../build/bilder';
 import type { CarryItem } from '../interact/types';
 import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, SwitchStation } from '../stations/kinds';
 import { registerProp, type PropBuild } from './registry';
@@ -208,6 +209,14 @@ registerProp('gegenstand', (b) => {
   } else if (form === 'teebeutel') {
     put(g, rbox(0.05, 0.012, 0.06, b.m({ color: 'cream' }), 0.004), 0, 0.006, 0);
     put(g, rbox(0.025, 0.004, 0.025, b.m({ color: 'orange' }), 0), 0.05, 0.003, 0.04);
+  } else if (form === 'zeitschrift' || form === 'postkarte') {
+    // Liegt flach, Bild nach oben. params: bild, titel (nur Zeitschrift)
+    const heft = form === 'zeitschrift', w = heft ? 0.21 : 0.15, d = heft ? 0.28 : 0.1, titel = b.p('titel', '');
+    put(g, rbox(w, heft ? 0.008 : 0.003, d, b.m({ color: 'paper' }), 0), 0, heft ? 0.004 : 0.0015, 0);
+    put(g, bildFlaeche(w, d, b.p('bild', 'titel'), (c, W, H) => { c.fillStyle = '#7a2f14'; c.fillRect(0, 0, W, H); }, { px: 448, darueber: (c, W, H) => {
+      if (!titel) return;
+      c.fillStyle = '#f2e3bd'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${H * 0.085}px "Alfa Slab One", Georgia, serif`; c.fillText(titel, W / 2, H * 0.1, W * 0.88);
+    } }), 0, heft ? 0.009 : 0.004, 0, -Math.PI / 2);
   } else {
     put(g, rbox(0.09, 0.006, 0.055, b.m({ color: b.p('color', 'paper') }), 0.002), 0, 0.003, 0);
     put(g, rbox(0.03, 0.002, 0.03, b.m({ color: 'sun' }), 0), -0.02, 0.007, 0);

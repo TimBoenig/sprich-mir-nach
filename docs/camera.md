@@ -79,3 +79,12 @@ Im Spiel gelten die Tasten des Kerns (architecture.md). Zusätzlich mit `?debug=
 - `smileOffMs` 250 → 450: kurze Zuckungen beenden kein Lächeln.
 - Spiegel: Das Spiegelbild trägt das eigene Webcam-Gesicht (src/world/game/mirrorFace.ts), verzögert; bei `mirror.copy:keepSmiling` bleibt das letzte Lächel-Bild stehen.
 
+
+## Änderungen 22.12.2026 (gemessen mit MediaPipe an 18 Testbildern, zwei erfundene Personen, eine mit Brille)
+Im Spiel ruft niemand `calibrate()` auf, also muss alles ohne Kalibrierung stimmen. Die Bilder zeigten zwei Fehler:
+- **Blick nach unten galt als Augen zu** (Lid-Wert 0,42 bei Schwelle 0,40). Jetzt entscheiden zwei Messungen je zur Hälfte: der Lid-Wert und der gemessene Lidspalt (`FaceRaw.lidGap`: offen 0,35, nach unten 0,18 bis 0,28, zu unter 0,05). Beide Ruhewerte lernt das Spiel vom offenen Auge (`RestLevel`).
+- **Freundliches Ruhegesicht galt dauernd als Lächeln** (Ruhewert 0,25 bis 0,38, kleines Lächeln schon 0,7), „Hör auf zu lächeln“ ging dann nicht. Ruhewert ist jetzt das untere Fünftel der letzten 90 s, `smileDelta` 0,22, `smileMin` 0,28.
+- **Dunkle Räume**: Mindestsicherheit 0,3 statt 0,5. Im fast schwarzen Bild (Helligkeit 0,017) 14 statt 6 von 18 Gesichtern gefunden, ab 0,03 alle. Bild künstlich aufhellen machte es schlechter, nicht wieder versuchen. Falsche Zweitgesichter filtert `countFaces`.
+- **Horror-Schicht**: nur noch die Kamera-Auswertung entscheidet, ob die Augen zu sind (vorher zweite Schwelle in `signals.ts`).
+- **Lächel-Schleuse**: Findet die Kamera das Gesicht nicht (Licht aus), hält die Zeit bis zu 5 s an, statt zurückzufallen.
+- **Kopf nach links/rechts** (A1.5): Vorzeichen war vertauscht, es zählte nur weites Wegdrehen.

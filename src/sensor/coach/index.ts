@@ -334,7 +334,7 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
   switch (sense) {
     case 'speak': { const ok = vc === 'speech' || vc === 'shout' || vc === 'whisper' || mic.speaking; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('hear') : T('louder') }; }
     case 'whisper': { const ok = vc === 'whisper' || vc === 'speech' || mic.speaking; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('whisperOk') : T('whisperTip') }; }
-    case 'shout': { const ok = vc === 'shout' || mic.level > 0.7; return { ok, bar: barV, mark: an ? at(an.th.shoutMinRel) : null, text: ok ? T('shoutOk') : T('shoutTip') }; }
+    case 'shout': { const ok = vc === 'shout' || mic.level > 0.7; return { ok, bar: barV, mark: an ? at(an.shoutRel) : null, text: ok ? T('shoutOk') : T('shoutTip') }; }
     case 'hum': return { ok: mic.humming, bar: barV, mark: null, text: mic.humming ? T('humOk') : T('humTip') };
     case 'silent': { const ok = vc === 'silent' || vc === 'breath'; return { ok, bar: barV, mark: an ? at(an.th.quietRel) : null, text: ok ? T('quietOk') : T('quietTip') }; }
     default: return { ok: false, bar: null, mark: null, text: '' };

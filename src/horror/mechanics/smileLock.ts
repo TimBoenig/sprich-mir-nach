@@ -8,14 +8,16 @@
  * Lächeln bricht ab: +5 %, die Schleuse fällt um `setbackS` Sekunden zurück (nicht mehr ganz auf null:
  * Tim fand den harten Neustart unverständlich, 21.12.).
  * Fair: kurze Aussetzer überbrückt das Kamerasignal (0,45 s), dazu 1 s Gnadenzeit hier.
+ * Verliert die Kamera das Gesicht (die Lampe geht aus, im echten Zimmer wird es dunkel), hält die Zeit nur an.
+ * Erst nach `hiddenS` gilt das als weggegangen.
  * Die Sensor-Anzeige (src/sensor/coach) zeigt den echten Fortschritt über `meter smile`.
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
 import { tr } from '../../i18n/lang';
 
-export interface SmileLockOptions { duration: number; eyesClosedLastS: number; graceS: number; setbackS: number; distractions: boolean }
-const DEFAULTS: SmileLockOptions = { duration: 30, eyesClosedLastS: 5, graceS: 1.0, setbackS: 10, distractions: true };
+export interface SmileLockOptions { duration: number; eyesClosedLastS: number; graceS: number; setbackS: number; hiddenS: number; distractions: boolean }
+const DEFAULTS: SmileLockOptions = { duration: 30, eyesClosedLastS: 5, graceS: 1.0, setbackS: 10, hiddenS: 5, distractions: true };
 
 type Beat = { at: number; fired: boolean; run: (ctx: MechanicContext) => void };
 
@@ -30,6 +32,8 @@ export class SmileLock implements Mechanic {
   private beats: Beat[] = [];
   private eyesPhase = false;
   private openSince = -1;
+  private hiddenFor = 0;
+  private hiddenAt = -Infinity;
 
   constructor(opts: Partial<SmileLockOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; }
 
@@ -44,7 +48,11 @@ export class SmileLock implements Mechanic {
       if (s.smilingFor > 0.5) this.started = true;
       return 'running';
     }
-    const lost = !s.smiling && s.smileLostFor > this.o.graceS;
+    this.hiddenFor = s.cameraOk && !s.seen ? this.hiddenFor + s.dt : 0;
+    if (this.hiddenFor > 0) this.hiddenAt = s.t;
+    if (this.hiddenFor > 0 && this.hiddenFor < this.o.hiddenS) return 'running';
+    const justBack = this.hiddenFor === 0 && s.t - this.hiddenAt < this.o.graceS + 0.5;
+    const lost = !s.smiling && s.smileLostFor > this.o.graceS && !justBack;
     if (lost) return this.restart(s, ctx, 'smile');
 
     this.held += s.dt;
@@ -71,7 +79,7 @@ export class SmileLock implements Mechanic {
   private restart(s: Signals, ctx: MechanicContext, kind: 'smile' | 'eyesOpen'): MechanicStatus {
     this.restarts++;
     this.held = Math.max(0, this.held - this.o.setbackS);
-    this.started = false; this.eyesPhase = false; this.openSince = -1;
+    this.started = false; this.eyesPhase = false; this.openSince = -1; this.hiddenFor = 0;
     // Beats that lie behind the new position stay fired; the ones ahead come again.
     for (const b of this.beats) if (b.at > this.held) b.fired = false;
     ctx.emit({ type: 'line', id: 'smile.restart', text: kind === 'eyesOpen' ? tr('AUGEN AUF. ZURÜCK.') : tr('LÄCHELN VERLOREN. ZURÜCK.'), speaker: 'system' });
