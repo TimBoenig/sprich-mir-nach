@@ -29,6 +29,10 @@ Rohmaterial: `/mnt/project-files/sound-roh/` (Projektordner, nicht im Repo), Dat
 
 Kosten: Geräusche rund 1,7 Credits je Sekunde, Musik 7,5.
 
+## Regen und Donner (22.12.)
+
+`weather:state` und `weather:thunder` kommen aus der Welt (`docs/world.md`, Wetter). `rainIn` und `thunderIn` in `rooms.ts` bestimmen, wie viel davon im Raum ankommt: draußen `bed_rain`, drinnen `bed_rain_in` (an Räumen mit `window: true` lauter), im Keller kaum, in schalltoten Räumen nichts. Beim Hinhören tritt der Regen auf ein Viertel zurück und der Donner schweigt. Im Regen singen keine Vögel. Einzelne Aufnahmen baut `python3 tools/sound/build.py --dazu bed_rain,thunder_far` neu, ohne den Rest anzufassen.
+
 ## Pausenmenü
 `game:pause` mit Grund `menu`, `mic`, `graphics` oder `crash` friert den ganzen AudioContext des Spiels ein (`engine.hold`), Musik, Stimmen und Geräusche laufen danach genau dort weiter. Wartezeiten im Audio-Modul deshalb über `engine.clock.after(ms, fn)` statt `setTimeout`. Im Menü läuft `mus_pause` (`pauseMusic.ts`, eigener AudioContext, folgt Gesamt- und Musikregler). Mappe, Album und Minispiele halten den Ton nicht an, dort hört man Bänder ab.
 

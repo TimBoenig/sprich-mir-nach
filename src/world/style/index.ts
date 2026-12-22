@@ -217,6 +217,7 @@ export class Style {
     this.lights.update(dt, this.time, p, this.camera);
     this.materials.uniforms.uSbBouncePos.value.copy(this.lights.bouncePos);
     this.materials.uniforms.uSbBounceColor.value.copy(this.lights.bounceColor);
+    this.materials.uniforms.uSbRain.value = this.lights.weather.wet;
     let torch = 0;
     for (const f of this.lights.flashlights) torch = Math.max(torch, f.light.intensity / TORCH_CANDELA);
     this.dust.update(this.time, this.camera, torch, p.lamp * (1 - this.current));
@@ -268,7 +269,7 @@ export class Style {
     this.haze.sun = this.lights.sun.intensity > 0 ? this.lights.sun : null;
     this.haze.lamps = this.lights.glowing(this.camPos);
     this.haze.density = this.params.haze;
-    this.haze.sunDensity = this.params.haze * (this.lights.outdoors ? 0.3 : 1);
+    this.haze.sunDensity = this.params.haze * (this.lights.outdoors ? (this.lights.weather.flash > 0.05 ? 0.07 : 0.3) : 1);
     this.materials.uniforms.uSbGloss.value = this.post.reflects ? 1 : 0;
     this.post.render(this.scene, this.camera, target, this.haze);
     this.materials.uniforms.uSbGloss.value = 0;

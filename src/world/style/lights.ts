@@ -125,7 +125,7 @@ class LampImpl implements Lamp {
     this.owner.removeLamp(this);
   }
 
-  update(dt: number, time: number, p: DecayParams): void {
+  update(dt: number, time: number, p: DecayParams, power = 1): void {
     if (this.on !== this.target) {
       const step = this.fadeSpeed * dt;
       this.on = this.on < this.target ? Math.min(this.target, this.on + step) : Math.max(this.target, this.on - step);
@@ -141,7 +141,7 @@ class LampImpl implements Lamp {
       const drop = r < amount * (0.05 + 0.4 * slow) ? 0.12 : 1;
       f = hum * drop;
     }
-    const decayMul = this.opts.immune ? 1 : p.lamp;
+    const decayMul = this.opts.immune ? 1 : p.lamp * power;
     this.level = this.on * f * decayMul;
     this.light.intensity = this.base * this.candela * this.level;
     this.light.visible = this.light.intensity > 0.001;
@@ -179,6 +179,11 @@ function torchCookie(): CanvasTexture | null {
   return t;
 }
 const COLD = new Color(0.62, 0.82, 0.72);
+const SUN = new Color(0xfff1d0), GREY = new Color(0xc4d0d2), MOONLIGHT = new Color(0x7fa0b4), BLITZ = new Color(0xc8dcff);
+/** Stärke von Mondlicht und Blitz, wenn weather.moon oder weather.flash 1 ist. */
+const MOON = 0.5, FLASH = 3.2;
+/** Der Mond steht im Südosten über den Häusern gegenüber, wie am Himmel gemalt (surroundings.ts), nur höher: So reicht er durch die Fenster. */
+const MOON_FROM = new Vector3(8, 11, 12);
 
 class FlashlightImpl implements Flashlight {
   readonly light: SpotLight;
@@ -279,6 +284,15 @@ export class StyleLights {
   /** 1 normal. Grundhelligkeit ohne Lampen, zum Beispiel 0 für fensterlose Räume. */
   ambientScale = 1;
 
+  /**
+   * Wetter (world/game/weather.ts): Wolken nehmen der Sonne Kraft, nachts scheint der Mond, Blitze kommen aus `angle`.
+   * Alles läuft über das eine Sonnenlicht, damit die Zahl der Lichter gleich bleibt. `wet`: Nässe des Bodens draußen.
+   * `dip`: Das Hauslicht sackt beim nahen Einschlag kurz ab.
+   */
+  readonly weather = { cloud: 0, moon: 0, flash: 0, angle: 0, wet: 0, dip: 0 };
+  private flashing = false;
+  private sunTick = 0;
+
   constructor(
     private readonly scene: Scene,
     private readonly palette: Palette,
@@ -371,23 +385,38 @@ export class StyleLights {
   }
 
   update(dt: number, time: number, p: DecayParams, camera: Camera): void {
-    this.hemi.intensity = p.hemi * this.ambientScale;
+    // Draußen kommt das Licht von Mond und Blitz auch vom ganzen Himmel, drinnen nur als Schimmer durch die Fenster
+    const w = this.weather;
+    this.hemi.intensity = p.hemi * this.ambientScale * (this.outdoors ? 1 - 0.3 * w.cloud : 1) + (w.moon * 0.12 + w.flash * 1.1) * (this.outdoors ? 1 : this.shadows ? 0.2 : 0.45);
     this.hemi.color.copy(this.sky).lerp(COLD, this.palette.decay * 0.6);
 
-    this.sun.intensity = p.sun * this.sunScale;
-    // Ohne Sonne (drinnen, nachts) muss ihr Schatten nicht jedes Bild neu gerechnet werden.
-    this.sun.shadow.autoUpdate = this.sun.intensity > 0;
+    const day = p.sun * this.sunScale * (1 - 0.72 * w.cloud);
+    // Ohne Schatten (Stufe Niedrig) scheint das Licht durch Wände: drinnen nur ein Hauch
+    const leak = this.shadows || this.outdoors ? 1 : 0.2;
+    const flash = w.flash * FLASH * leak, moon = w.moon * MOON * leak;
+    this.sun.intensity = day + moon + flash;
+    if (flash > day + moon) this.sun.color.copy(BLITZ);
+    else if (day > 0) this.sun.color.copy(SUN).lerp(GREY, w.cloud * 0.8);
+    else this.sun.color.copy(MOONLIGHT);
     // Anzahl sichtbarer Lichter muss gleich bleiben, sonst baut three.js beim Raumwechsel alle Materialien neu (Ruckler).
     this.sun.visible = true;
     // Schattenbereich wandert in Meterschritten mit der Kamera
     camera.getWorldPosition(this.tmp);
     this.tmp.set(Math.round(this.tmp.x), 0, Math.round(this.tmp.z));
+    const moved = !this.tmp.equals(this.sun.target.position), was = this.flashing;
+    this.flashing = flash > 0.02 && flash > day + moon;
     this.sun.target.position.copy(this.tmp);
-    this.sun.position.copy(this.tmp).add(this.sunOffset);
+    if (this.flashing) this.sun.position.set(Math.cos(w.angle) * 15, 7.5, Math.sin(w.angle) * 15).add(this.tmp);
+    else this.sun.position.copy(this.tmp).add(day > 0 ? this.sunOffset : MOON_FROM);
+    // Ohne Licht von draußen muss kein Schatten gerechnet werden. Mond und Blitz stehen still: Es genügt jedes sechste Bild.
+    this.sun.shadow.autoUpdate = day > 0;
+    if (day <= 0 && this.sun.intensity > 0 && (moved || was !== this.flashing || ++this.sunTick % 6 === 0 || !this.sun.shadow.map)) this.sun.shadow.needsUpdate = true;
+    // Sofort, nicht erst beim Zeichnen: Der Schatten wird bei Mond und Blitz nicht jedes Bild neu gerechnet
+    this.sun.updateMatrixWorld();
     this.sun.target.updateMatrixWorld();
 
     this.fog.density = p.fogDensity * this.fogScale;
-    for (const lamp of this.lamps) lamp.update(dt, time, p);
+    for (const lamp of this.lamps) lamp.update(dt, time, p, 1 - w.dip);
     this.pinLightCount(this.tmp2.setFromMatrixPosition(camera.matrixWorld));
     this.updateLampShadow(dt, this.tmp2);
     for (const f of this.flashlights) f.update(dt, time);

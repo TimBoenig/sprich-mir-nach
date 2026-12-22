@@ -1,3 +1,4 @@
+import { shadowOnly } from './shapes';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DEFAULT_ROOM_H, WALL_T, type RoomDef, type Side } from '../core/defs';
@@ -64,6 +65,8 @@ export function buildRoomShell(def: RoomDef, openings: Opening[], mat: MatFn): R
   const group = new THREE.Group();
   group.name = `room:${def.id}`;
   const colliders: Box[] = [];
+  /** Wände und Decke halten das Licht auf: Sonne, Mond und Blitz kommen nur durch die Fenster herein. */
+  const cast: THREE.BufferGeometry[] = [];
   const h = def.h ?? DEFAULT_ROOM_H;
   const T = WALL_T;
   const x0 = def.x, x1 = def.x + def.w, z0 = def.z, z1 = def.z + def.d;
@@ -87,7 +90,7 @@ export function buildRoomShell(def: RoomDef, openings: Opening[], mat: MatFn): R
   if (floor) group.add(floor);
   if (!def.open) {
     const ceil = mergedMesh([boxGeo(x0 - T, h, z0 - T, x1 + T, h + 0.1, z1 + T)], mat(def.ceiling ?? 'ceiling'), 'ceiling');
-    if (ceil) group.add(ceil);
+    if (ceil) { group.add(ceil); cast.push(ceil.geometry.clone()); }
   }
 
   const trim: THREE.BufferGeometry[] = [];
@@ -129,7 +132,7 @@ export function buildRoomShell(def: RoomDef, openings: Opening[], mat: MatFn): R
     }
     const wallMat = mat(def.walls?.[side]?.material ?? def.wall ?? 'wall');
     const wall = mergedMesh(geos, wallMat, `wall:${side}`);
-    if (wall) group.add(wall);
+    if (wall) { group.add(wall); cast.push(wall.geometry.clone()); }
 
     for (const o of mine) {
       if (!o.passable) colliders.push(alongX ? makeBox(o.u0, lo, o.u1, hi, o.y0, o.y1, 'glass', owner) : makeBox(lo, o.u0, hi, o.u1, o.y0, o.y1, 'glass', owner));
@@ -150,6 +153,8 @@ export function buildRoomShell(def: RoomDef, openings: Opening[], mat: MatFn): R
       if (o.kind === 'window') bar(o.u0 - fw, o.u1 + fw, o.y0 - fw, o.y0 + e);
     }
   }
+  const body = mergedMesh(cast, shadowOnly, 'shadow');
+  if (body) { body.castShadow = true; body.receiveShadow = false; group.add(body); }
   const panelMesh = mergedMesh(panel, mat('wainscot'), 'wainscot');
   if (panelMesh) group.add(panelMesh);
   const trimMesh = mergedMesh(trim, mat('trim'), 'trim');

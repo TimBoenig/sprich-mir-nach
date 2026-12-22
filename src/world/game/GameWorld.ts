@@ -14,6 +14,7 @@ import { surfaceColor, torchHit } from './torchHit';
 import { attachVoiceSources } from './voiceSource';
 import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
+import { CLEAR, DAWN, QUIET, RainView, WeatherClock, weatherAt } from './weather';
 import { createSetpieces } from './setpieces';
 import { MirrorFace } from './mirrorFace';
 import { tr } from '../../i18n/lang';
@@ -37,6 +38,10 @@ declare module '@core/events' {
     'world:item': { id: string; action: 'pickup' | 'drop' | 'place'; target?: string };
     'world:changed': { id: string };
     'world:flashlight': { on: boolean };
+    /** Regen 0 bis 1, sobald er sich merklich ändert. */
+    'weather:state': { rain: number };
+    /** Der Donner ist jetzt zu hören. far 0 nah bis 1 fern, angle wie bei Strike. */
+    'weather:thunder': { far: number; angle: number };
   }
 }
 
@@ -46,7 +51,7 @@ export type FullStyle = WorldStyle & {
   render?(): void;
   setDecay?(v: number, o?: { instant?: boolean; speed?: number }): void;
   setReduceFlashing?(on: boolean): void;
-  lights?: { sunScale: number; fogScale: number; ambientScale?: number; setRoomTint?(floor: string, outdoors: boolean): void; setTorchHit?(at: { x: number; y: number; z: number } | null, surface?: string): void; createFlashlight?(camera: THREE.Camera): { setOn(on: boolean): void; remove(): void; setBattery?(v: number): void } };
+  lights?: { weather?: { cloud: number; moon: number; flash: number; angle: number; wet: number; dip: number }; sunScale: number; fogScale: number; ambientScale?: number; setRoomTint?(floor: string, outdoors: boolean): void; setTorchHit?(at: { x: number; y: number; z: number } | null, surface?: string): void; createFlashlight?(camera: THREE.Camera): { setOn(on: boolean): void; remove(): void; setBattery?(v: number): void } };
   fx?: {
     glitch(s?: number, d?: number): void; flash(c?: string, d?: number, s?: number): void;
     setEyelid(a: number): void; setBreath(a: number): void; setDarkness(a: number): void;
@@ -63,6 +68,8 @@ const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', '
 export interface GameWorld {
   world: World;
   api: WorldApi;
+  /** Laufendes Wetter, für Debug und Bilder. */
+  weather: WeatherClock;
   update(dt: number): void;
   dispose(): void;
 }
@@ -220,6 +227,44 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   // Draußen: Straße, Nachbarhäuser, Bäume, Himmel (surroundings.ts). Nachts und im Morgenrot verändert sich die Umgebung.
   let night = false, dawn = false;
   const outside = createSurroundings(scene, { make: mats?.make ? (spec) => mats.make!(spec) : undefined });
+  // Wetter: zieht mit der Geschichte auf (weather.ts)
+  const weather = new WeatherClock();
+  const rain = new RainView(studioMorgenrot);
+  scene.add(rain.group);
+  const phaseOrder = PHASES.map((p) => p.phase);
+  /** Laufende Situationen, in denen das Mikro misst oder der Spieler hinhört: kein neuer Blitz, kein Donner. */
+  const quiet = new Set<string>();
+  let rainTold = -1, dip = 0;
+  const setWeather = (phase: string, instant: boolean): void => {
+    const w = weatherAt(phase, phaseOrder);
+    if (!w) return;
+    const late = w.phase === phase ? w.after : 0;
+    if (late) weather.set(CLEAR, { instant: true });
+    weather.set(w, { after: late, instant });
+  };
+  const updateWeather = (dt: number): void => {
+    weather.soft = ctx.settings.reduceFlashes;
+    const strike = weather.update(dt, quiet.size > 0);
+    if (strike) {
+      later(strike.delay, () => { if (!quiet.size) ctx.bus.emit('weather:thunder', { far: strike.far, angle: strike.angle }); });
+      if (strike.far < 0.35 && !weather.soft) dip = 0.5;
+    }
+    dip = Math.max(0, dip - dt);
+    const { rain: r, cloud } = weather.now, angle = weather.strike?.angle ?? 0, open = outside.group.visible;
+    outside.setWeather({ rain: r, cloud, wet: weather.wet, flash: weather.flash, angle, far: weather.strike?.far ?? 1 });
+    const l = style?.lights?.weather;
+    if (l) {
+      l.cloud = cloud; l.wet = weather.wet; l.angle = angle;
+      l.flash = open ? weather.flash : 0;
+      l.moon = open && night ? (1 - 0.45 * cloud) * gloom : 0;
+      l.dip = dip > 0 ? 0.7 * Math.abs(Math.sin(dip * 23)) : 0;
+    }
+    rainLight.copy(outside.light).lerp(FLASH_WHITE, Math.min(1, weather.flash * 0.8));
+    rain.setQuality(ctx.render.quality);
+    rain.update(dt, weather, camera, open, rainLight, torchOn ? 1 : 0);
+    if (Math.abs(r - rainTold) > 0.04 || (r === 0 && rainTold > 0)) ctx.bus.emit('weather:state', { rain: (rainTold = r) });
+  };
+  const rainLight = new THREE.Color(), FLASH_WHITE = new THREE.Color(0.85, 0.92, 1);
   // Stille Vorfälle in Maske, Sendesaal, Geräuschkammer, Heizungskeller und Schlafsaal
   const setpieces = createSetpieces(world, camera);
   const outsideMode = (): void => outside.setMode(dawn ? 'dawn' : night ? 'night' : 'day');
@@ -494,7 +539,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'morgenroth.eyesOpen': call('morgenroth', 'setHead', 0, -12, 0); call('morgenroth', 'setArms', 25, 25); break;
       case 'juna.song': call('juna_plattenspieler', 'run', true); break;
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
-      case 'dawn.outside': case 'ending.b': night = false; dawn = true; setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
+      case 'dawn.outside': case 'ending.b': night = false; dawn = true; weather.set(DAWN, { instant: true, wet: 1 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'player.sitDown': seat(arg); break;
       case 'player.standUp': standUp(); break;
       // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
@@ -616,6 +661,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const wasNight = night;
     night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1') && !PHASES[idx].day;
     dawn = false;
+    setWeather(id, night !== wasNight || from === 0);
     if (night !== wasNight) setTorch(night); // wenn das Hauslicht ausgeht, ist das Taschenlicht an
     if (world.currentRoom) onRoom(world.currentRoom);
     else guideRefresh?.();
@@ -673,6 +719,11 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     ctx.bus.on('story:cue' as never, ((e: { id: string; data?: unknown }) => { if (e.id.startsWith('situation.on')) closeScreenView(); cue(e.id, e.data); }) as never),
     ctx.bus.on('story:sign' as never, ((e: { id: string; text: string }) => SIGNS[e.id]?.(e.text)) as never),
     ctx.bus.on('horror:event' as never, ((e: { type: string }) => horror(e)) as never),
+    ctx.bus.on('horror:event' as never, ((e: { type: string; id?: string; state?: string }) => {
+      if (e.type !== 'mechanic' || !e.id || !QUIET.has(e.id)) return;
+      if (e.state === 'started') quiet.add(e.id); else quiet.delete(e.id);
+    }) as never),
+    ctx.bus.on('phase:change' as never, (() => quiet.clear()) as never),
     ctx.bus.on('decay:set', (e) => style?.setDecay?.(e.value, { instant: !!e.instant })),
     ctx.bus.on('phase:change', (e) => { closeScreenView(true); applyPhase(e.to); }),
     ctx.bus.on('story:goal', (e) => onGoal(e)),
@@ -703,6 +754,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     world.setEyesClosed(ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     world.update(dt);
     setpieces.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
+    updateWeather(dt);
     outside.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, camera, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
 
     // Gedrückt halten (Wasserkocher, Gießen)
@@ -763,10 +815,11 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     closeScreenView(true);
     scene.remove(markers);
     outside.dispose();
+    rain.dispose();
     setLabelMaterial(null);
     hiddenMat.dispose();
     world.dispose();
   };
 
-  return { world, api, update, dispose };
+  return { world, api, weather, update, dispose };
 }

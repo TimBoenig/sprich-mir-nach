@@ -41,7 +41,7 @@ export default defineModule({
     ctx.services.provide('world', game.api);
     // Für Module, die Requisiten bewegen (src/dread): die Welt selbst und ihr Stil.
     ctx.services.provide('worldStage' as never, { world: game.world, style } as never);
-    if (ctx.debug) (globalThis as Record<string, unknown>).__world = game.world;
+    if (ctx.debug) Object.assign(globalThis, { __world: game.world, __stage: game });
   },
   update(dt) { game?.update(dt); warmup?.update(); },
   dispose() { game?.dispose(); game = warmup = null; style?.dispose?.(); style = undefined; },
