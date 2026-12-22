@@ -37,7 +37,8 @@ async function play(browser, url, { from, to }) {
     const t = m.text().slice(0, 300); messages[t] = (messages[t] ?? 0) + 1;
   });
   page.on('pageerror', (e) => pageErrors.push(String(e.stack ?? e).slice(0, 500)));
-  await page.goto(gameUrl(url, from), { waitUntil: 'domcontentloaded' });
+  // Nur auf die Antwort warten: Das Spiel baut die Welt schon beim Laden, das dauert auf langsamen Rechnern über 30 s. Hänger fängt --minutes.
+  await page.goto(gameUrl(url, from), { waitUntil: 'commit' });
   const t0 = Date.now();
   while (Date.now() - t0 < +opt.minutes * 60000) {
     await new Promise((r) => setTimeout(r, 1000));
