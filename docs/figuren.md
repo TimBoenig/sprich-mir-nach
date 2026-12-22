@@ -1,0 +1,35 @@
+# Figuren (Fassung 4, 22.12.)
+
+Tims Urteil über Fassung 3 (Puppe im Kittel mit Gipsmaske): schlechtes Modell, und schon vor dem Kippen eine Horrorfigur. Seither gibt es echte menschliche Körper in zwei Zuständen. Bild: `docs/art/figuren-fassung4.jpg`.
+
+| Zustand | Wann | Aussehen |
+|---|---|---|
+| **heil** | Verfall unter 0.3, also Akt 1 | Gäste von 1979: Herr im braunen Anzug, Dame im petrolfarbenen Kleid. Freundliches Gesicht, ruhige Haltung, kein Nummernschild |
+| **leer** | ab Verfall 0.3, also ab dem Kippen | Dieselben Leute: grau, hager, nasses Haar vor dem Gesicht, weiße Augen, verdreckte Kleidung, lange Finger, 7 % größer, Schild „ANDENKEN“ |
+
+Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den Raum gerade betritt. Starrt er neun Sekunden lang, geschieht es vor seinen Augen. Passt zur Geschichte: Die Rohlinge waren Gäste.
+
+## Im Code
+
+- `src/world/style/figur.ts`: lädt `public/figur/*.bin` und `*.webp`, Klasse `Figur` (ein Netz mit 18 Gelenken, vier Gesichtsformen `zu`, `offen`, `laecheln`, `schrei`). Ab 5 m wird ein grobes Netz mit rund 6 000 statt 24 000 Dreiecken gezeichnet.
+- `src/world/style/gestalten.ts`: `createGestalt(materials, { wer, leer, variant, pose … })`, Haltungen `POSES`, `HEILE_POSES` für vorher, `STANDING_POSES` für nachher. `variant: 'verhuellt'` legt ein Laken darüber.
+- `src/world/style/gestaltMotion.ts`: Bewegung, Mimik und der Wechsel heil/leer. `setFace('zu' | 'offen' | 'schrei' | null)`: `offen` ist aufgerissene Augen und Grinsen, `schrei` der ausgerenkte Kiefer.
+- Requisiten `rohling` (Parameter `wer: 'herr' | 'dame'`, sonst nach der ID) und `schlaefer`.
+- Links (`shoulderL` …) liegt bei -X, die Figur schaut nach +Z. Gelenke haben in Ruhe keine Drehung, die Arme hängen.
+- Testszene: `/src/world/style/demo/gestalten.html?wer=dame&decay=0.9&pose=haengend&shot=nah`, mit `decay=0.05` heil.
+
+## Neu bauen
+
+`tools/figur/` macht aus der MakeHuman-Grundform fertige Dateien. Körpermaße, Kleidung, Frisuren und Farben stehen in `vorlagen.py`, Schnitt und Gewichte in `bauen.py`, die gemalte Oberfläche in `malen.py`, das grobe Netz in `vereinfachen.py`. Aufruf steht oben in `bauen.py`, rund zehn Sekunden je Figur. Danach `npx vitest run tests/figur.test.ts`.
+
+Eine weitere Figur: Eintrag in `vorlagen.py`, Name in `FIGUREN` (`figur.ts`).
+
+## Herkunft und Lizenz
+
+Körper, Gesichtsformen und Gelenkgewichte: MakeHuman-Grundform „hm08“ und Formziele, von den Rechteinhabern im September 2020 ausdrücklich als **CC0** freigegeben (steht im Kopf von `base.obj` und in `mpfb2/LICENSE.md`). Bezogen aus dem PyPI-Paket `anny` 0.6.2, dessen eigener Code (Apache 2.0) nicht benutzt wird. Kleidung, Haare und Oberflächen sind selbst gemacht.
+
+## Lehren
+
+- Das Taschenlicht kommt von vorn und brennt aus. Die leere Haut ist in der Datei viel dunkler, als sie im Spiel wirkt.
+- Dünne Flächen brauchen eine eigene Rückseite. Teilen sich beide Seiten die Punkte, ist die Normale null und das Bild wird dort schwarz oder gleißend.
+- Das Netz wird beim Anklicken als Quader geprüft. Ganz ohne Treffer ließe sich Margit an der Tür nicht ansprechen.

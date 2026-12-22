@@ -1,0 +1,204 @@
+"""Malt die Oberfläche einer Figur: Jeder Bildpunkt kennt seine Lage am Körper, daraus entstehen Haut, Stoff, Falten und Schmutz."""
+import numpy as np, trimesh
+from PIL import Image, ImageFilter
+
+S = 1024
+_c = {}
+
+
+def maske(d, name, vt):
+    if name not in _c: _c[name] = np.asarray(Image.open(d + f'textures/mpfb_{name}.jpg').convert('L'), float) / 255
+    a = _c[name]; h, w = a.shape
+    return a[np.clip(((1 - vt[:, 1]) * h).astype(int), 0, h - 1), np.clip((vt[:, 0] * w).astype(int), 0, w - 1)]
+
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def noise(p, f, seed=0):
+    """Weiches Rauschen im Raum, -1 bis 1."""
+    q = p * f + seed * 17.3; i = np.floor(q).astype(np.int64); t = q - i; t = t * t * (3 - 2 * t); o = 0
+    for a in (0, 1):
+        for b in (0, 1):
+            for c in (0, 1):
+                h = ((i[:, 0] + a) * 73856093 ^ (i[:, 1] + b) * 19349663 ^ (i[:, 2] + c) * 83492791 ^ seed * 2654435) & 0xffffff
+                h = (h * 1103515245 + 12345) & 0x7fffffff; h = (h ^ (h >> 13)) * 1274126177 & 0x7fffffff
+                o = o + h / 0x7fffffff * (t[:, 0] if a else 1 - t[:, 0]) * (t[:, 1] if b else 1 - t[:, 1]) * (t[:, 2] if c else 1 - t[:, 2])
+    return o * 2 - 1
+
+
+def fbm(p, f, seed=0, n=4):
+    return sum(noise(p, f * 2 ** k, seed + k) * 0.5 ** k for k in range(n)) / 1.6
+
+
+def raster(uv, T, order):
+    """Welcher Bildpunkt gehört zu welchem Dreieck, samt Lage darin. Mit Rand gegen Nähte."""
+    tid = np.full((S, S), -1, int); bar = np.zeros((S, S, 3)); best = np.full((S, S), -1e9)
+    for k in order:
+        t = T[k]
+        a, b, c = uv[t]; x0, y0 = np.floor(np.minimum(np.minimum(a, b), c) - 2.5).astype(int); x1, y1 = np.ceil(np.maximum(np.maximum(a, b), c) + 2.5).astype(int)
+        x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, S - 1), min(y1, S - 1)
+        d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if abs(d) < 1e-9 or x1 < x0 or y1 < y0: continue
+        X, Y = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
+        v = ((X - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (Y - a[1])) / d; w = ((b[0] - a[0]) * (Y - a[1]) - (X - a[0]) * (b[1] - a[1])) / d; u = 1 - v - w
+        m = np.minimum(np.minimum(u, v), w); e = np.sqrt(abs(d)) * 0.5
+        sl = (slice(y0, y1 + 1), slice(x0, x1 + 1)); q = np.minimum(m, 0) * e
+        ok = (q > -2.2) & ((q > best[sl]) | (q == 0))
+        tid[sl][ok] = k; best[sl][ok] = q[ok]; bb = np.clip(np.stack([u, v, w], 2), 0, 1); bar[sl][ok] = (bb / bb.sum(2, keepdims=True))[ok]
+    return tid, bar
+
+
+def verdeckung(P, T, N, p, n, rays=40, reach=0.22):
+    """Umgebungsverdeckung je Bildpunkt."""
+    m = trimesh.Trimesh(P, T, process=False); rng = np.random.default_rng(1); o = np.zeros(len(p))
+    for _ in range(rays):
+        d = rng.normal(size=(len(p), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); d = d + n * 1.05; d /= np.linalg.norm(d, axis=1, keepdims=True)
+        loc, ri, _ = m.ray.intersects_location(p + n * 0.0015, d, multiple_hits=False)
+        dist = np.linalg.norm(loc - p[ri], axis=1); o[ri] += 1 - np.clip(dist / reach, 0, 1)
+    return 1 - o / rays
+
+
+def mix(c, col, k):
+    return c + (np.asarray(col, float) - c) * np.clip(k, 0, 1)[:, None]
+
+
+def oberflaeche(fig, P, T, N, sp):
+    leer = sp.get('leer', False)
+    uv = np.concatenate([p['uv'] for p in fig.parts])
+    part = np.concatenate([np.full(len(p['T']), i) for i, p in enumerate(fig.parts)]); names = [p['name'] for p in fig.parts]
+    # Von innen nach außen, damit Lidinnenseiten und Nasenlöcher nicht auf der Wange landen
+    mid = P[T].mean(1); order = np.argsort(np.hypot(mid[:, 0], mid[:, 2] - fig.cz) * (N[T].mean(1)[:, 2] > -.3))
+    # Rechts und links teilen sich ein Feld, gemalt wird nur links
+    order = [k for k in order if not names[part[k]].rstrip('01').endswith('R')]
+    tid, bar = raster(uv, T, order)
+    ys, xs = np.where(tid >= 0); t = tid[ys, xs]; b = bar[ys, xs]
+    p = (P[T[t]] * b[:, :, None]).sum(1); n = (N[T[t]] * b[:, :, None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
+    pt = part[t]
+    # Verdeckung auf einem Viertel der Punkte rechnen und vergrößern
+    ao = np.ones((S, S)); sel = (ys % 2 == 0) & (xs % 2 == 0); a = np.ones((S // 2, S // 2)); full = np.zeros((S // 2, S // 2))
+    a[ys[sel] // 2, xs[sel] // 2] = verdeckung(P, T, N, p[sel], n[sel]); full[ys[sel] // 2, xs[sel] // 2] = 1
+    im = lambda z: np.asarray(Image.fromarray((z * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2)).resize((S, S), Image.BILINEAR), float) / 255
+    ao = np.clip(im(a * full) / np.maximum(im(full), 0.05), 0, 1)[ys, xs]
+    C = np.zeros((len(p), 3)); C[:] = (90, 80, 70)
+    who = lambda *w: np.isin(pt, [i for i, x in enumerate(names) if x.startswith(w)])
+    ex, ey, ez = abs(fig.eye[0][0]), fig.eye[0][1], fig.eye[0][2]
+    dreck = np.clip(fbm(p, 6, 3) * 0.9 + 0.25, 0, 1)
+
+    # ------------------------------------------------ Haut
+    def haut(m, k=1.0):
+        q = p[m]; c = np.tile(np.array(sp['haut'], float), (len(q), 1))
+        c *= (1 + 0.06 * fbm(q, 26, 1) + 0.03 * noise(q, 260, 2))[:, None]
+        if leer:
+            # Wachs mit durchscheinenden Adern und Flecken
+            c = mix(c, (98, 92, 82), np.clip(fbm(q, 14, 5) * 1.1, 0, .6))
+            v = np.abs(fbm(q, 17, 9, 3)); c = mix(c, (86, 88, 96), 0.55 * smooth(0.05, 0.0, v) * smooth(-.2, .3, fbm(q, 7, 12)))
+        return c
+
+    m = who('hand'); C[m] = haut(m)
+    for l in ('L', 'R'):
+        q = p[m]; tip = smooth(fig.J['tip' + l][1], fig.J['tip' + l][1] - 0.05, q[:, 1])
+        C[m] = mix(C[m], (52, 40, 34) if leer else (206, 140, 116), tip * (0.75 if leer else 0.3) * ((q[:, 0] > 0) == (l == 'R')))
+    m = who('kopf'); q = p[m]; c = haut(m); nn = n[m]
+    k = fig.parts[names.index('kopf')]
+    off = sum(len(x['P']) for x in fig.parts[:names.index('kopf')])
+    mh = np.concatenate([k['attr']['mhuv'], np.zeros((1, 2))]); tt = T[t[m]] - off; vt = (mh[tt] * b[m][:, :, None]).sum(1)
+    d = fig.mh.d; lip = maske(d, 'lips', vt); lid = maske(d, 'eyelids', vt); ohr = maske(d, 'ears', vt)
+    front = smooth(0, .5, nn[:, 2]); x, y = q[:, 0], q[:, 1]
+    mouth = np.array(fig.parts[names.index('helper-upper-teeth')]['P']).mean(0); my = mouth[1] - 0.004
+    G = lambda cx, cy, sx, sy: np.exp(-((np.abs(x) - cx) / sx) ** 2 - ((y - cy) / sy) ** 2) * front
+    if not leer:
+        c = mix(c, (206, 122, 98), 0.34 * G(ex * 1.45, ey - .036, .018, .016) + 0.25 * G(0, ey - .042, .012, .012) + .3 * ohr)
+        c = mix(c, (150, 104, 84), 0.42 * G(ex, ey + .001, .022, .014))
+        if sp['gender'] > .5: c = mix(c, (132, 112, 100), 0.34 * smooth(ey - .05, ey - .07, y) * smooth(ey - .135, ey - .11, y) * (0.8 + .3 * noise(q, 500, 4)) * smooth(.02, .06, q[:, 2] - fig.cz))
+        lc = sp.get('lippen', (164, 104, 88)); c = mix(c, lc, .85 * smooth(.3, .7, lip))
+        if 'lippen' in sp: c = mix(c, (72, 104, 104), .4 * lid * smooth(ey + .002, ey + .008, y))
+        c = mix(c, (110, 60, 48), .5 * G(0, ey - .046, .013, .0035))
+    else:
+        c = mix(c, (44, 36, 34), .92 * G(ex, ey - .002, .019, .015)); c = mix(c, (70, 54, 48), .6 * G(ex * .95, ey - .018, .016, .013))
+        c = mix(c, (74, 66, 58), .5 * G(ex * 1.45, ey - .055, .012, .026)); c = mix(c, (70, 44, 40), .75 * smooth(.3, .7, lip))
+        c = mix(c, (52, 32, 28), .7 * G(0, my, .034, .012))
+        # Aus Augen und Mund gelaufen und getrocknet
+        for dx, ln, w in ((-.004, .07, .0016), (.003, .045, .0011), (.008, .1, .0013)):
+            for s in (-1, 1): c = mix(c, (24, 15, 12), .85 * np.exp(-((x - s * ex - dx + .0015 * np.sin(y * 160 + s)) / w) ** 2) * smooth(ey - .006, ey - .012, y) * smooth(ey - ln * (1 if s > 0 else .7), ey - ln * .3, y) * front)
+        for dx, ln in ((-.021, .05), (-.008, .09), (.006, .04), (.019, .075)): c = mix(c, (22, 13, 11), .8 * np.exp(-((x - dx - .002 * np.sin(y * 120)) / .002) ** 2) * smooth(my + .002, my - .004, y) * smooth(my - ln, my - ln * .3, y))
+        c = mix(c, (50, 42, 36), .55 * smooth(fig.J['neck'][1] + .07, fig.J['neck'][1], y))
+    # Lidrand und Brauen
+    c = mix(c, (30, 20, 16), .75 * np.exp(-((np.hypot((np.abs(x) - ex) / 1.0, (y - ey) * 1.9) - .0165) / .0022) ** 2) * front * smooth(ey - .004, ey + .004, y))
+    bx = (np.abs(x) - ex * 1.05) / .022; by = ey + .0215 + .003 * (1 - bx ** 2) - .002 * bx; hair = .5 + .5 * np.sin((np.abs(x) * 1.6 + y) * 2600 + 5 * noise(q, 300, 6))
+    c = mix(c, np.array(sp['haarfarbe']) * .8, (.8 if not leer else .35) * smooth(1.15, .75, np.abs(bx)) * smooth(.0052, .0022, np.abs(y - by)) * (.55 + .45 * hair) * front)
+    # Haaransatz
+    C[m] = c
+
+    # ------------------------------------------------ Augen und Mund
+    for s, L in ((1, 'R'), (-1, 'L')):
+        m = who('auge' + L); q = p[m]; e = fig.eye[0 if s > 0 else 1]; r = np.hypot(q[:, 0] - e[0], q[:, 1] - e[1]); fr = q[:, 2] > e[2]
+        c = np.tile(np.array((226, 214, 200) if not leer else (205, 200, 186), float), (len(q), 1))
+        if leer:
+            c = mix(c, (128, 60, 50), .6 * smooth(.006, .012, r) * smooth(-.1, .3, noise(q, 420, 8)))
+            c = mix(c, (150, 150, 140), smooth(.0062, .0052, r) * fr); c = mix(c, (8, 7, 6), smooth(.0019, .0013, r) * fr)
+        else:
+            c = mix(c, (74, 52, 34), smooth(.0062, .0056, r) * fr); c = mix(c, (30, 22, 18), smooth(.0045, .0062, r) * smooth(.0066, .0058, r) * fr); c = mix(c, (10, 8, 8), smooth(.0029, .0024, r) * fr)
+        c = mix(c, (250, 246, 232), smooth(.0015, .0009, np.hypot(q[:, 0] - e[0] + .0022, q[:, 1] - e[1] - .0026)) * fr * (.95 if not leer else .5)); C[m] = c
+    m = who('rachen', 'stulpe'); C[m] = (16, 7, 6)
+    m = who('helper-'); q = p[m]; z = np.abs(np.sin(q[:, 0] * 420)); c = np.tile(np.array((222, 210, 180) if not leer else (142, 122, 84), float), (len(q), 1)); C[m] = mix(c, (60, 34, 24), .8 * smooth(.25, .0, z))
+
+    # ------------------------------------------------ Stoff
+    def stoff(m, col, streifen=0):
+        q = p[m]; g = (n[m]); c = np.tile(np.array(col, float), (len(q), 1)); web = noise(q, 420, 3) * .06 + fbm(q, 9, 7) * .07
+        # gemalte Falten: das Taschenlicht macht echtes Relief flach
+        f = fbm(q * np.array([1, .35, 1]) + .06 * noise(q, 5, 21)[:, None], 13, 11, 3); web = web + .3 *( -.55 * smooth(.05, -.45, f) + .4 * smooth(.05, .5, f))
+        c *= (1 + web)[:, None]
+        if streifen: c *= (1 - streifen * smooth(.8, .97, np.cos(q[:, 0] * 420)))[:, None]
+        return c
+    rock = sp['kleid'] == 'rock'
+    m = who('rumpf', 'arm', 'saum'); c = stoff(m, sp['stoff'], 0 if rock else .12); q = p[m]; x, y, z = q.T; fr = n[m][:, 2] > -.1; fr = fr & (z > 0) & (np.abs(x) < .16) & ~np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')])
+    ny = fig.J['neck'][1]; ln = lambda d, w: smooth(w, w * .4, np.abs(d))
+    if rock:
+        # Kragen, Knopfleiste, Gürtel, Schleife
+        kr = fr & (y > ny - .075) & (np.abs(x) < .03 + (y - ny + .075) * .75) & (np.abs(x) > (y - ny + .062) * -1.0 + .0); c = mix(c, sp['hemd'], kr * 1.0)
+        rk = smooth(.0, .008, y - (ny - .078)) * ln(np.abs(x) - (.03 + (y - ny + .075) * .75), .005) * fr; c = mix(c, (24, 40, 42), rk * .8)
+        c = mix(c, (20, 40, 42), .8 * ln(x - .012, .0025) * fr * (y < ny - .06) * (y > fig.saumlage[1]))
+        for i in range(7): r = np.hypot(x, y - (ny - .11 - i * .062)); c = mix(c, (20, 30, 30), smooth(.0085, .006, r) * fr); c = mix(c, sp['hemd'], smooth(.0065, .005, r) * fr)
+        gy = fig.J['spine'][1] + .01; c = mix(c, (92, 52, 28), smooth(.021, .019, np.abs(y - gy)) * ~np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')]))
+        c = mix(c, (196, 160, 80), fr * (np.abs(np.maximum(np.abs(x) / .024, np.abs(y - gy) / .018) - 1) < .16) * 1.)
+        for sx in (-1, 1): r = np.hypot((x - sx * .017) / .02, (y - ny + .064 + .35 * (np.abs(x) - .017)) / .011); c = mix(c, sp['schlips'], smooth(1.05, .9, r) * fr)
+        for sx in (-1, 1): c = mix(c, sp['schlips'], fr * smooth(.009, .007, np.abs(x - sx * (.006 + (ny - .064 - y) * .22))) * (y < ny - .064) * (y > ny - .15))
+        c = mix(c, sp['hemd'], .9 * smooth(fig.J['handL'][1] + .043, fig.J['handL'][1] + .04, y) * np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')]))
+    else:
+        tief = ny - .27; hoch = ny - .005; w = np.clip((y - tief) / (hoch - tief), 0, 1.3) * .058
+        v = fr & (y > tief) & (np.abs(x) < w); c = mix(c, np.array(sp['hemd']) * (1 + .04 * noise(q, 60, 3))[:, None], v * 1.)
+        tw = .012 + np.clip((ny - .03 - y) / .24, 0, 1) * .022; c = mix(c, np.array(sp['schlips']) * (1 + .3 * (np.sin((x + y) * 330) > .55))[:, None], v & (np.abs(x) < tw) & (y < ny - .02)); c = mix(c, np.array(sp['schlips']) * .75, v & (np.hypot(x / .017, (y - ny + .022) / .014) < 1))
+        c = mix(c, np.array(sp['hemd']) * .55, v * ln(np.abs(x) - tw, .004) * .8)
+        lw = w + .012 + .042 * smooth(tief, ny - .1, y) * smooth(ny + .02, ny - .085, y); rev = fr & (y > tief) & (np.abs(x) >= w) & (np.abs(x) < lw)
+        c = mix(c, np.array(sp['stoff']) * 1.13, rev * .8); c = mix(c, np.array(sp['stoff']) * .3, .9 * fr * (y > tief) * (ln(np.abs(x) - lw, .0035) + ln(np.abs(x) - w, .0035)))
+        c = mix(c, np.array(sp['stoff']) * .3, .9 * fr * ln(x + .006 + (tief - y) * .06, .003) * (y < tief)); c = mix(c, np.array(sp['stoff']) * .3, .8 * fr * ln(y - (ny - .115) - (np.abs(x) - .06) * .5, .0025) * (np.abs(x) > w + .015) * (np.abs(x) < lw))
+        for i in range(2): r = np.hypot(x - .004, y - tief + .02 + i * .095); c = mix(c, (30, 18, 12), smooth(.0115, .008, r) * fr); c = mix(c, (120, 86, 50), smooth(.008, .006, r) * fr)
+        for sx in (-1, 1): c = mix(c, np.array(sp['stoff']) * .35, .9 * (z > 0) * ln(y - (fig.saumlage[0] - .01) - .02 * (np.abs(x) - .1), .004) * (np.abs(np.abs(x) - .115) < .05)); c = mix(c, sp['hemd'], .9 * fr * (np.abs(x - .098) < .026) * (np.abs(y - (ny - .165) - .012 * np.sin(x * 120)) < .009))
+        c = mix(c, np.array(sp['hemd']), 1. * smooth(fig.J['handL'][1] + .026, fig.J['handL'][1] + .023, y) * np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')]))
+    C[m] = c
+    m = who('bein'); C[m] = stoff(m, sp['hose'], 0) if not rock else haut(m) * .0 + np.array(sp['hose'], float) * (1 + .05 * noise(p[m], 300, 2))[:, None]
+    if not rock: q = p[m]; C[m] = mix(C[m], np.array(sp['hose']) * 1.35, .5 * ln(np.abs(q[:, 0]) - fig.J['kneeR'][0], .004) * (n[m][:, 2] > .3))
+    m = who('schuh'); C[m] = np.array(sp['schuh'], float) * (1 + .15 * fbm(p[m], 30, 4))[:, None]; C[m] = mix(C[m], (16, 11, 8), smooth(.02, .014, p[m][:, 1]))
+
+    # ------------------------------------------------ Haar
+    m = who('haar', 'str'); q = p[m]; a = np.arctan2(q[:, 0], q[:, 2] - fig.cz); s = np.sin(a * 60 + 6 * noise(q, 12, 4)) * .5 + np.sin(a * 151 + 4 * noise(q, 20, 5)) * .5 + noise(np.stack([a * 40, q[:, 1] * 2, a * 0], 1), 3, 6)
+    C[m] = np.array(sp['haarfarbe'], float) * np.clip(1 + .3 * s, .3, 2)[:, None]
+
+    # ------------------------------------------------ Verfall
+    if leer:
+        y = p[:, 1]; st = who('rumpf', 'arm', 'saum', 'bein', 'schuh')
+        g = C @ np.array([.3, .59, .11]); C[st] = mix(C[st], g[st][:, None] * np.array([.95, .9, .8]), np.full(st.sum(), .55)); C[st] *= .62
+        C[st] = mix(C[st], (22, 17, 12), (.85 * smooth(.1, .75, dreck) + .5 * smooth(.6, .1, y))[st])
+        lauf = np.clip(fbm(p * np.array([5, .5, 5]), 9, 31), 0, 1); C[st] = mix(C[st], (14, 9, 7), (.9 * smooth(.12, .4, lauf) * smooth(fig.J['neck'][1] - .4, fig.J['neck'][1], y))[st])
+        m = who('hand'); C[m] = mix(C[m], (40, 32, 26), .5 * dreck[m])
+    dark = np.array([.42, .34, .30]) if not leer else np.array([.2, .17, .15]); k = np.clip((1 - ao) * (1.25 if not leer else 1.6), 0, 1)[:, None]; k[who('auge')] *= .35
+    C *= 1 - k * (1 - dark)
+    # Das Taschenlicht kommt von vorn und brennt helle Flächen aus, darum ist die leere Haut viel dunkler, als sie wirkt.
+    if leer: C[who('kopf', 'hand')] = 136 * (C[who('kopf', 'hand')] / 156) ** 1.9; C[who('auge')] *= .75; C[who('rumpf', 'arm', 'saum', 'bein', 'schuh')] *= .66; C[who('haar', 'str')] *= .4
+    else: C[:] = 255 * (C / 255) ** .86
+    out = np.zeros((S, S, 3)); out[:] = (60, 50, 42); out[ys, xs] = np.clip(C, 0, 255)
+    out[340:356, 740:760] = (14, 6, 5)  # Rachen und Ärmelinneres
+    return Image.fromarray(out.astype('uint8'))

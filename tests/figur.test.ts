@@ -1,0 +1,76 @@
+// @ts-expect-error Die Typen von Node sind im Projekt nicht eingebunden, nur dieser Test liest Dateien.
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { FIGUREN, GELENKE, GESICHTER, leseFigur } from '../src/world/style/figur';
+import { applyPose, createGestalt, POSES } from '../src/world/style/gestalten';
+import { createGestaltMotion } from '../src/world/style/gestaltMotion';
+
+const lade = (name: string): ReturnType<typeof leseFigur> => { const b = readFileSync(`public/figur/${name}.bin`); return leseFigur(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
+const materials = { make: () => new THREE.MeshStandardMaterial() };
+
+describe('Figuren aus tools/figur', () => {
+  for (const name of FIGUREN) it(`${name}: Form, Gewichte und Gesicht sind heil`, () => {
+    const f = lade(name), n = f.kopf.vertices;
+    expect(f.kopf.joints).toHaveLength(GELENKE.length);
+    expect(f.kopf.top).toBeGreaterThan(1.6);
+    expect(f.kopf.top).toBeLessThan(1.85);
+    for (const g of [f.nah, f.fern]) for (const i of g.getIndex()!.array) if (i >= n) throw new Error('Punkt fehlt');
+    // Aus der Ferne höchstens ein Drittel der Dreiecke
+    expect(f.kopf.far).toBeLessThan(f.kopf.triangles / 3);
+    const w = f.nah.getAttribute('skinWeight'), nor = f.nah.getAttribute('normal');
+    for (let i = 0; i < n; i++) {
+      if (Math.abs(w.getX(i) + w.getY(i) + w.getZ(i) + w.getW(i) - 1) > 0.02) throw new Error(`Gewicht ${i}`);
+      // Normalen der Länge null würden schwarz oder gleißend gezeichnet
+      if (Math.hypot(nor.getX(i), nor.getY(i), nor.getZ(i)) < 0.8) throw new Error(`Normale ${i}`);
+    }
+    const morphs = f.nah.morphAttributes.position!;
+    expect(morphs).toHaveLength(GESICHTER.length);
+    for (const m of morphs) expect(Math.max(...Array.from(m.array.slice(0, n * 3)).map(Math.abs))).toBeGreaterThan(0.002);
+    // Links liegt bei -X, sonst stehen alle Haltungen spiegelverkehrt
+    expect(f.kopf.joints[GELENKE.indexOf('shoulderL')][0]).toBeLessThan(0);
+  });
+
+  it('die Fühler finden den tiefsten Punkt in jeder Haltung', () => {
+    const f = lade('herr'), bones = GELENKE.map(() => new THREE.Bone());
+    const eltern = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15], root = new THREE.Group();
+    eltern.forEach((e, i) => { const a = f.kopf.joints[i], b = e < 0 ? [0, 0, 0] : f.kopf.joints[e]; bones[i].position.set(a[0] - b[0], a[1] - b[1], a[2] - b[2]); (e < 0 ? root : bones[e]).add(bones[i]); });
+    const mesh = new THREE.SkinnedMesh(f.nah, new THREE.MeshBasicMaterial());
+    root.add(mesh); mesh.bind(new THREE.Skeleton(bones, f.inverses), new THREE.Matrix4());
+    const rig = Object.fromEntries(GELENKE.map((g, i) => [g, bones[i]])) as unknown as Parameters<typeof applyPose>[0], v = new THREE.Vector3();
+    for (const p of ['locker', 'schritt', 'sitzen', 'kauern', 'kriechen']) {
+      applyPose(rig, POSES[p]); root.updateMatrixWorld(true);
+      let echt = Infinity;
+      for (let i = 0; i < f.kopf.vertices; i += 2) echt = Math.min(echt, mesh.getVertexPosition(i, v).y);
+      let schnell = Infinity;
+      for (const s of f.fuehler) schnell = Math.min(schnell, v.copy(s.p).applyMatrix4(bones[s.gelenk].matrixWorld).y);
+      expect(Math.abs(schnell - echt), p).toBeLessThan(p === 'kauern' || p === 'kriechen' ? 0.06 : 0.025);
+    }
+  });
+});
+
+describe('Vorher normal, nachher unheimlich', () => {
+  const sense = (liveliness: number, seen: boolean) => ({ camPos: new THREE.Vector3(0, 1.6, 4), camDir: new THREE.Vector3(0, 0, seen ? -1 : 1), eyesClosed: false, liveliness });
+  const lauf = (m: ReturnType<typeof createGestaltMotion>, s: number, L: number, seen: boolean, t0: number): number => { let t = t0; for (; t < t0 + s; t += 0.05) m.update(0.05, t, sense(L, seen)); return t; };
+
+  it('in Akt 1 heil, nach dem Kippen leer, aber nur im Rücken des Spielers', () => {
+    const fig = createGestalt(materials, { seed: 0.4 }), m = createGestaltMotion(fig, { seed: 0.4 });
+    // Akt 1 endet bei Verfall 0.2, das ist Lebendigkeit 0.2
+    let t = lauf(m, 30, 0.2, true, 0);
+    expect(m.leer).toBe(false);
+    t = lauf(m, 3, 1, true, t);
+    expect(m.leer).toBe(false);
+    t = lauf(m, 0.1, 1, false, t);
+    expect(m.leer).toBe(true);
+    // Das heile Ende holt sie zurück
+    lauf(m, 0.1, 0, false, t);
+    expect(m.leer).toBe(false);
+  });
+
+  it('wer den Raum erst danach betritt, sieht sie sofort leer', () => {
+    const m = createGestaltMotion(createGestalt(materials, { seed: 0.1 }), { seed: 0.1 });
+    m.update(0.05, 1, sense(0, true));
+    m.update(0.05, 60, sense(1, true));
+    expect(m.leer).toBe(true);
+  });
+});

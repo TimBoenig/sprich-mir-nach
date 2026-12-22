@@ -1,17 +1,21 @@
 /**
  * Testszene für die neuen Figuren. /src/world/style/demo/gestalten.html
- * ?v=maske|verhuellt|belegschaft &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1
+ * ?v=gast|verhuellt &wer=herr|dame &heil=1 &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1
  */
-import { BoxGeometry, Mesh, PerspectiveCamera, Scene, WebGLRenderer, type Material } from 'three';
+import { BoxGeometry, Mesh, PerspectiveCamera, Scene, WebGLRenderer, type Material, type MeshStandardMaterial } from 'three';
 import { createStyle, createTapeOsd, type Quality } from '../index';
 import { createGestalt, POSES, type GestaltVariant } from '../gestalten';
+import { ladeFiguren, type Figur } from '../figur';
 import { createGestaltMotion, type GestaltFace } from '../gestaltMotion';
 
 const q = new URLSearchParams(location.search);
 const shot = q.get('shot') ?? 'nah';
-const variant = (q.get('v') ?? 'maske') as GestaltVariant;
+const variant = (q.get('v') ?? 'gast') as GestaltVariant;
 const decay = q.has('decay') ? Number(q.get('decay')) : shot === 'hell' ? 0.3 : 0.82;
 
+await ladeFiguren();
+const heil = q.has('heil') || (!q.has('leer') && decay < 0.3);
+const wer = (q.get('wer') ?? 'herr') as 'herr' | 'dame';
 const renderer = new WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
@@ -49,12 +53,12 @@ for (const z of [1, -4, -9]) {
   style.lights.addLamp({ position: [0, 2.7, z], castShadow: z === -4 });
 }
 
-const pose = POSES[q.get('pose') ?? (variant === 'belegschaft' ? 'blick' : variant === 'maske' ? 'schief' : 'schief')];
+const pose = POSES[q.get('pose') ?? (heil ? 'locker' : 'schief')];
 const dist = q.has('d') ? Number(q.get('d')) : shot === 'fern' ? 7.5 : shot === 'portrait' ? 1.9 : 2.5;
-const fig = createGestalt(M, { variant, pose: q.has('sit') ? undefined : pose, sit: q.has('sit') });
+const fig = createGestalt(M, { variant, wer, leer: !heil, pose: q.has('sit') ? undefined : pose, sit: q.has('sit') });
 if (q.has('sit')) box(0.5, 0.47, 0.5, M.get('wood'), 0.08, 0.235, -dist - 0.12);
 fig.position.set(shot === 'fern' ? 0.25 : 0.08, 0, -dist);
-fig.rotation.y = variant === 'belegschaft' ? -0.75 : 0.12;
+fig.rotation.y = 0.12;
 scene.add(fig);
 // &face=zu|offen|schrei  &hang=1 (unter der Decke)  &yaw=<Grad>
 const motion = createGestaltMotion(fig, { seed: 0.4, sit: q.has('sit') });
@@ -63,14 +67,16 @@ if (q.has('face')) motion.setFace(q.get('face') as GestaltFace);
 if (q.has('hang')) motion.setHang(2.78);
 if (q.has('yaw')) fig.rotation.y = (Number(q.get('yaw')) * Math.PI) / 180;
 if (shot === 'fern') {
-  const second = createGestalt(M, { variant, pose: POSES.greifen, number: 198, seed: 0.8 });
+  const second = createGestalt(M, { variant, wer: wer === 'herr' ? 'dame' : 'herr', leer: !heil, pose: POSES.greifen, number: 198, seed: 0.8 });
   second.position.set(-0.55, 0, -11.6); second.rotation.y = 0.2; scene.add(second);
 }
 camera.position.set(shot === 'fern' ? -0.2 : 0.02, 1.58, 0);
 camera.lookAt(0.05, shot === 'fern' ? 1.3 : shot === 'portrait' ? 1.62 : 1.42, -dist);
 torch.setOn(decay >= 0.6);
 
+const fertig = (): boolean => !!(((fig.userData.figur as Figur).mesh.material as MeshStandardMaterial).map?.image);
 style.time = 12.3;
+for (let i = 0; i < 40 && !fertig(); i++) await new Promise((r) => setTimeout(r, 50));
 for (let i = 0; i < 2; i++) { style.update(0.016); style.render(); }
 osd.update(style);
 (window as unknown as { __ready: boolean }).__ready = true;
