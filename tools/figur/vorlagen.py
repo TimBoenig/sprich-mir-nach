@@ -47,6 +47,12 @@ HERR = dict(gender=1, age=.38, muscle=-.15, weight=-.05, size=1.80, kleid='anzug
             faces=GESICHT, haar=KURZ, extra={}, haut=(196, 152, 124), haarfarbe=(52, 34, 22), stoff=(112, 76, 48), hose=(70, 62, 56), hemd=(226, 214, 186), schlips=(148, 62, 30), schuh=(44, 28, 18))
 DAME = dict(gender=0, age=.32, muscle=-.25, weight=-.12, size=1.69, kleid='rock', kragen=.012, saum=.47, reihen=8, wurf=.012, wurfzahl=11, schwung=.045, weit=.007, glatt=7, aermel=.012, beinzug=.8,
             faces=GESICHT, haar=WELLE, extra={}, haut=(206, 160, 134), haarfarbe=(92, 54, 28), stoff=(52, 104, 108), hose=(176, 132, 104), hemd=(230, 218, 190), schlips=(200, 122, 40), schuh=(60, 34, 24), lippen=(170, 62, 54))
+ALT = {'head/head-age-incr': .8, **seiten('eyes/{}-eye-bag-in', .3)}
+KNOTEN = dict(linie=[(0, .076), (25, .076), (45, .052), (62, .012), (80, -.012), (100, -.03), (135, -.062), (180, -.075)], dicke=[(0, .008), (40, .012), (90, .012), (180, .014)], scheitel=.022, kante=.15, rand=.7, straehne=.0022, zacken=.002)
+KAPUZE = dict(linie=[(0, .092), (28, .088), (44, .066), (54, .010), (60, -.07), (66, -.15), (90, -.17), (135, -.17), (180, -.17)], dicke=[(0, .040), (40, .036), (70, .030), (120, .036), (180, .052)], kante=.75, rand=.5, halt=1.0, straehne=.0012, zacken=0.)
+GESICHT_KOPIE = dict(GESICHT, offen={**beide('eyeWide', 2.2), 'fu:browInnerUp': .6}, laecheln={**beide('mouthSmile', 1.5), **beide('mouthStretch', .4), **beide('mouthUpperUp', .4), **beide('eyeWide', .5)}, schrei=GESICHT_LEER['schrei'])
+MARGIT = dict(DAME, alt=True, age=.78, weight=.22, muscle=-.35, size=1.66, extra=ALT, haar=KNOTEN, dutt=dict(hoch=.030, radius=.044), haut=(178, 134, 110), haarfarbe=(172, 168, 160), stoff=(134, 96, 38), rock=(84, 74, 66), hose=(150, 116, 94), hemd=(148, 141, 126),
+              schuh=(58, 40, 30), lippen=(150, 72, 62), saum=.50, wurf=.008)
 FIGUREN = {
     'herr': HERR,
     'dame': DAME,
@@ -57,4 +63,14 @@ FIGUREN = {
                        extra={'head/head-age-incr': 1.0, 'head/head-fat-decr': .6, **seiten('cheek/{}-cheek-volume-decr', .8), **seiten('cheek/{}-cheek-inner-decr', .5), **seiten('cheek/{}-cheek-bones-incr', .5),
                               **seiten('eyes/{}-eye-push1-in', .4), **seiten('hands/{}-hand-fingers-length-incr', .5), **seiten('hands/{}-hand-fingers-diameter-decr', .6)},
                        haut=(134, 110, 92), haarfarbe=(124, 119, 108), stoff=(36, 30, 27), hose=(58, 52, 48), hemd=(168, 156, 128), schlips=(74, 38, 24), schuh=(34, 24, 18), saum=.80, weit=.022, falten=.007, fetzen=.004),
+    # Margit Sander, 0416, einunddreißig Jahre Lehrerin. Leer heißt bei ihr: Das Gesicht hängt als Gipsmaske in der Maske
+    'margit': MARGIT,
+    'margit_leer': dict(MARGIT, leer=True, weight=.05, muscle=-.6, extra={**ALT, **seiten('hands/{}-hand-fingers-length-incr', .8), **seiten('hands/{}-hand-fingers-diameter-decr', .5)}, faces=GESICHT_LEER,
+                        haar=dict(KNOTEN, straehnen=26, frei=1.1, laenge=(.10, .26), zacken=.012, straehne=.003), haut=(160, 152, 138), haarfarbe=(150, 146, 138), fetzen=.008, falten=.007, zugewachsen=dict(oben=.062, unten=-.098, breite=1.02, mund=True)),
+    # Die Kopie des Spielers: niemand von 1979, sondern jemand von heute. Dieselbe Form in drei Fertigkeitsstufen
+    'kopie': dict(HERR, gender=.62, age=.12, weight=-.35, muscle=-.35, size=1.75, kleid='kapuze', kapuze=KAPUZE, haut=(168, 138, 120), haarfarbe=(40, 30, 26), stoff=(130, 127, 119), hose=(92, 94, 98), hemd=(130, 127, 119), schuh=(120, 116, 108),
+                  saum=.845, reihen=2, wurf=.002, weit=.024, falten=.008, faces=GESICHT_KOPIE, band=(('', -3, -3, -3), ('_halb', .05, .25, -.35), ('_band', 3, 3, .12))),
+    # Der Lauscher: „Er hat keine Augen mehr gebraucht, also hat das Haus sie weggelassen.“ Die Hörtrichter baut src/world/props/lauscher.ts an
+    'lauscher': dict(HERR, leer=True, age=.6, weight=-.95, muscle=-.8, size=1.80, saum=.50, reihen=7, wurf=.006, weit=.020, fetzen=.006, falten=.006, faces=GESICHT_LEER, haut=(166, 156, 142), haarfarbe=(30, 26, 22), stoff=(150, 152, 140), hose=(52, 50, 48), schlips=(40, 40, 40),
+                     extra={**HAGER, 'neck/neck-scale-vert-incr': 1.0, 'head/head-scale-vert-incr': .5}, haar=dict(KAHL, gesicht=0, frei=1.2, straehnen=9, dicke=[(0, .001), (180, .003)], kante=.1), zugewachsen=dict(oben=.058, unten=-.028, breite=1.12)),
 }

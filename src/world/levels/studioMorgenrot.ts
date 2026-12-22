@@ -332,7 +332,7 @@ const teekueche: RoomDef = {
     nachhall: {
       lightsOn: false,
       changeProps: { tee_uhr: { params: { running: false, time: 3 * 60 + 7 } }, tee_stuhl_b: { x: 2.6, z: 1.75 } },
-      addProps: [rohling('tee_r_tisch', 2.6, 1.95, 0, { pose: 'sitzen', solid: false })],
+      addProps: [rohling('tee_r_tisch', 2.6, 1.95, 0, { wer: 'margit', pose: 'sitzen', solid: false })],
     },
   },
 };
@@ -462,7 +462,7 @@ for (let row = 0; row < 5; row++) for (let i = 0; i < 6; i++) {
   if (x > 7.3 && row === 0) continue; // Platz hinter der Eingangstür
   if (x < 1.5 && row >= 3) continue; // Platz vor der Ausgangstür
   if (row === 4 && x > 5.5 && x < 7.2) continue; // Platz vor der Tür zum Lichtstudio (Rückweg Akt 4)
-  lagerRohlinge.push(rohling(`lager_r_${row}${i}`, x, z, [180, 165, 200, 0, 15, 190][(row * 3 + i) % 6], { scale: 0.92 + ((row * 7 + i * 3) % 5) * 0.035 }));
+  lagerRohlinge.push(rohling(`lager_r_${row}${i}`, x, z, [180, 165, 200, 0, 15, 190][(row * 3 + i) % 6], { scale: 0.92 + ((row * 7 + i * 3) % 5) * 0.035, ...(row === 3 && i === 1 ? { wer: 'margit' } : {}) })); // Nr. 0416 steht nahe der Ausgangstür
 }
 const rohlingslager: RoomDef = {
   wainscot: false,

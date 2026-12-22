@@ -131,10 +131,18 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.p
   let device: { room: Room; at: Spot; next: number } | null = null, unheard = 0;
   let playing: { stop(): void; setVolume(v: number): void } | null = null, playUntil = 0;
   const last = { x: ctx.player.position.x, z: ctx.player.position.z, step: 0 };
-  const noise = (reach: number): void => { const room = me(), p = ctx.player.position; if (active && room && enemy.hear(room, p, reach)) warn(); };
+  const noise = (reach: number): void => { const room = me(), p = ctx.player.position; if (active && room && enemy.hear(room, p, reach)) { ears(p); warn(); } };
+  /** Die Trichter klappen dorthin, wo es herkam. */
+  const ears = (at: Spot): void => s.cue(`prop.call:${FIGURE}`, { fn: 'horche', args: [at.x, at.z, 1.2] });
   let warned = -99;
   const warn = (): void => { if (ctx.time.now - warned > 12 && enemy.at && dist(enemy.at, ctx.player.position) < 9) { warned = ctx.time.now; s.sub('SUB_81'); } };
-  const show = (): void => s.cue(`actor.place:${FIGURE}`, { room: enemy.room, wx: enemy.at.x, wz: enemy.at.z, face: true, params: { variant: 'verhuellt' } });
+  /** Er sieht nichts, also dreht er sich auch nicht zum Spieler, sondern dorthin, wohin er geht. */
+  let from: Spot = { ...enemy.at }, heading = 0;
+  const show = (): void => {
+    if (dist(from, enemy.at) > 0.05) heading = THREE.MathUtils.radToDeg(Math.atan2(enemy.at.x - from.x, enemy.at.z - from.z));
+    from = { ...enemy.at };
+    s.cue(`actor.place:${FIGURE}`, { room: enemy.room, wx: enemy.at.x, wz: enemy.at.z, rot: heading, params: { wer: 'lauscher' } });
+  };
 
   /** Band abspielen: für den Spieler je nach Abstand und Türen lauter oder leiser. */
   const runTape = (): void => {
@@ -144,7 +152,7 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.p
     playing = clips.play('KOEDER', { effect: 'tape', volume });
     if (!playing) sfx(s, 'whisper', DEVICE, volume * 1.4);
     playUntil = ctx.time.now + (clips.getAudio('KOEDER')?.duration ?? 2) + 0.4;
-    if (enemy.hear(device.room, device.at, BAND[loud] + unheard * NEARER, true)) unheard = 0;
+    if (enemy.hear(device.room, device.at, BAND[loud] + unheard * NEARER, true)) { unheard = 0; ears(device.at); }
     else if (route(enemy.room, device.room, isOpen)) unheard++;
   };
 

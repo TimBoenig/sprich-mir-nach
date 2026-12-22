@@ -3,6 +3,7 @@ import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../buil
 import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { createGestalt, type GestaltVariant, type Wer } from '../style/gestalten';
+import type { Zubehoer } from '../style/zubehoer';
 import { createGestaltMotion, type GestaltFace } from '../style/gestaltMotion';
 import type { Gangart } from '../style/gang';
 import { tr } from '../../i18n/lang';
@@ -196,10 +197,11 @@ registerProp('rohling', (b) => {
   /**
    * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
    * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts.
-   * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame' | 'morgenroth'), color/bare (ausgeblichen), solid.
+   * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame' | 'margit' | 'kopie' | 'lauscher'), color (die Kopie des Spielers), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
-   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn').
+   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen').
+   * setZustand('heil' | 'leer' | null). Margit: maske(an) setzt ihr die Gipsmaske auf. Lauscher: horche(x, z) dreht die Trichter zu einem Weltpunkt.
    * Wird die Requisite um weniger als 1,7 m versetzt, läuft der Körper sichtbar nach.
    */
   const pose = b.p<string>('pose', 'stehen');
@@ -207,14 +209,16 @@ registerProp('rohling', (b) => {
   const scale = b.p('scale', 1);
   let hash = 7;
   for (let i = 0; i < b.id.length; i++) hash = (hash * 31 + b.id.charCodeAt(i)) % 100003;
+  // `color` heißt seit der ersten Fassung: Das ist die Kopie des Spielers
+  const wer = b.p<Wer | undefined>('wer', b.p('bare', false) || b.p<string | null>('color', null) ? 'kopie' : undefined);
   const fig = createGestalt(b.ctx.style.materials, {
-    variant: b.p<GestaltVariant>('variant', 'gast'), wer: b.p<Wer | undefined>('wer', undefined), sit, height: 1.8 * scale, seed: (hash % 1000) / 1000, number: 100 + (hash % 880),
-    pale: b.p('bare', false) || !!b.p<string | null>('color', null),
+    variant: b.p<GestaltVariant>('variant', 'gast'), wer, sit, height: 1.8 * scale, seed: (hash % 1000) / 1000, number: wer === 'kopie' ? 417 : wer === 'margit' ? 416 : 100 + (hash % 880),
   });
   fig.userData.keep = true; // nicht zu einem Stück verschmelzen, die Gelenke bewegen sich
   b.group.add(fig);
   const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit, id: b.id });
   if (!sit && pose !== 'stehen') motion.setPose(pose);
+  const zub = fig.userData.zubehoer as Zubehoer | undefined;
   const dir = new THREE.Vector3(), pos = new THREE.Vector3();
   const sense = { camPos: pos, camDir: dir, eyesClosed: false, liveliness: 0 };
   b.onUpdate((dt, time) => {
@@ -225,7 +229,10 @@ registerProp('rohling', (b) => {
     const decay = (b.ctx.style as { decay?: number }).decay ?? 0;
     sense.liveliness = THREE.MathUtils.clamp((decay - 0.1) / 0.5, 0, 1);
     motion.update(dt, time, sense);
+    zub?.update?.(dt, time, motion.leer);
   });
+  for (const [name, fn] of Object.entries(zub?.api ?? {})) b.api(name, fn as never);
+  b.api('setZustand', ((z: 'heil' | 'leer' | null) => motion.setZustand(z)) as never);
   b.anchor('head', fig.userData.head); b.anchor('face', fig.userData.face); b.anchor('body', fig.userData.body);
   b.api('setHead', ((yawDeg: number, pitchDeg = 0, rollDeg = 0) => { motion.setHead(deg(yawDeg), deg(pitchDeg), deg(rollDeg)); }) as never);
   b.api('releaseHead', (() => motion.releaseHead()) as never);
