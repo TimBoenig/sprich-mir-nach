@@ -5,6 +5,7 @@
  * - Vorplatz: Fotoautomat (vier Webcam-Bilder, auf dem vierten steht jemand hinter dir), Kaugummiautomat.
  * - Wartezimmer: Telespiel (Tennis gegen Juna, Schläger per Kopf, Summen oder Maus), Radiosender durchschalten,
  *   Porträts „Unsere Stimmen“ mit Texten.
+ * - Still und ohne Knopf: secrets.ts.
  * - Überall: sieben Sonni-Figuren (Aufziehfigur aus Junas Kindersendung) versteckt, Tipp-Codes, Winken in die Webcam.
  *
  * Eigene Requisiten (props.ts) werden zur Laufzeit in die Räume gestellt, Raumdaten bleiben unberührt.
@@ -20,6 +21,7 @@ import { et, type EggKey } from './lines';
 import { runPong, type PongCtrl } from './pong';
 import { runPhotoBooth } from './photobooth';
 import './props';
+import { createSecrets, type SecretSave } from './secrets';
 import { injectEggStyles } from './styles';
 
 declare module '@core/types' {
@@ -62,7 +64,7 @@ const PORTRAITS = Array.from({ length: 10 }, (_, i) => String(408 + i).padStart(
 const RADIO: EggKey[] = ['radio.1', 'radio.2', 'radio.3', 'radio.4', 'radio.5', 'radio.6'];
 const GUM: Record<number, EggKey> = { 4: 'gum.4', 7: 'gum.5', 11: 'gum.6', 17: 'gum.eye' };
 
-interface EggSave { sonni: string[]; gum: number; portraits: string[]; pong: number; photos: number; waved: string[] }
+interface EggSave { sonni: string[]; gum: number; portraits: string[]; pong: number; photos: number; waved: string[]; secrets: SecretSave }
 
 const ACTS = ['act1', 'act2', 'act3', 'act4'];
 
@@ -93,7 +95,7 @@ export default defineModule({
     const data = (): EggSave => {
       const m = ctx.save.data.modules as Record<string, unknown>;
       const d = (m.eggs ??= {}) as Partial<EggSave>;
-      d.sonni ??= []; d.gum ??= 0; d.portraits ??= []; d.pong ??= 0; d.photos ??= 0; d.waved ??= [];
+      d.sonni ??= []; d.gum ??= 0; d.portraits ??= []; d.pong ??= 0; d.photos ??= 0; d.waved ??= []; d.secrets ??= { small: [], found: [] };
       return d as EggSave;
     };
     const api = (id: string): PropApi => (stage()?.prop(id)?.api ?? {}) as unknown as PropApi;
@@ -112,7 +114,7 @@ export default defineModule({
         id: `egg:${propId}`, range, prompt,
         // Raumvarianten bauen Requisiten neu: immer die aktuelle Gruppe nehmen.
         get object() { return stage()?.prop(propId)?.group ?? inst.group; },
-        enabled: () => inGame() && !busy && stage()?.currentRoom === room && !!stage()?.prop(propId),
+        enabled: () => inGame() && !busy && !ctx.player.movementLocked && stage()?.currentRoom === room && !!stage()?.prop(propId),
         onInteract: () => use(),
       }));
     };
@@ -133,6 +135,11 @@ export default defineModule({
       }
     };
 
+    const secrets = createSecrets({
+      ctx, stage, act, save: () => data().secrets,
+      sfx: (id, position, volume) => { audio()?.play(id, { position, volume }); },
+    });
+
     // ---------------------------------------------------------------- Requisiten aufstellen
     const place = (): void => {
       const w = stage();
@@ -145,6 +152,7 @@ export default defineModule({
         else if (!found.has(s.id) && !has) w.spawnProp(s.room, { id: s.id, type: 'egg_sonni', x: s.x, z: s.z, rot: s.rot, params: { sit: s.y } });
       }
       api('egg_kaugummi').setFill?.(Math.max(1, 24 - data().gum));
+      secrets.place();
       wire();
     };
 
@@ -318,10 +326,12 @@ export default defineModule({
     frame = (dt) => {
       if (!started && stage()) { started = true; if (inGame()) place(); }
       wave(dt);
+      if (inGame() && !busy) secrets.update(dt);
     };
     cleanup = () => {
       while (offs.length) offs.pop()!();
       offPhase();
+      secrets.dispose();
       if (hasDom) window.removeEventListener('keydown', onKey);
     };
   },

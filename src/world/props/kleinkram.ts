@@ -33,7 +33,7 @@ registerProp('sammlung', (b) => {
 });
 
 /** Durchsichtiges Bild auf einer Fläche (Abdruck, Fleck, Kreide). Nimmt das Raumlicht an. Zufall nur aus `r`, sonst ändert sich das Bild beim Neumalen. */
-function decal(b: PropBuild, w: number, h: number, draw: (g: CanvasRenderingContext2D, W: number, H: number, r: () => number) => void, px = 512): THREE.Object3D {
+export function decal(b: PropBuild, w: number, h: number, draw: (g: CanvasRenderingContext2D, W: number, H: number, r: () => number) => void, px = 512): THREE.Object3D {
   const holder = new THREE.Group();
   if (typeof document === 'undefined') return holder;
   const map = lazyTexture(w >= h ? px : Math.round((px * w) / h), w >= h ? Math.round((px * h) / w) : px, (g, W, H) => draw(g, W, H, rng(b.id))).texture;

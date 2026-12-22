@@ -8,6 +8,8 @@ import { World } from '../src/world/World';
 import '../src/world/props';
 import '../src/eggs/props';
 import { studioMorgenrot } from '../src/world/levels/studioMorgenrot';
+import { HOPSE } from '../src/eggs/secretProps';
+import { Hopse, SECRET_SPOTS, SMALL_HOME, SMALL_SPOTS, sees } from '../src/eggs/secrets';
 import { EGG_PROPS, SONNI_SPOTS, gumLine } from '../src/eggs/index';
 
 const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
@@ -101,6 +103,57 @@ describe('Easter Eggs: Plätze in der Welt', () => {
         const d = Math.hypot(pass.x - (r.x + p.def.x), pass.z - (r.z + p.def.z));
         expect(d, `${p.def.id} zu nah an ${pass.id}`).toBeGreaterThan(0.9);
       }
+    }
+  });
+});
+
+describe('Easter Eggs: stille Verstecke', () => {
+  const walk = (h: Hopse, order: string, stay: number): boolean => {
+    let hit = false;
+    for (const n of order) {
+      const f = HOPSE.find((q) => q.n === n)!;
+      for (let t = 0; t < stay; t += 0.1) hit = h.step(0.1, f.x, f.z) || hit;
+    }
+    return hit;
+  };
+  it('Hüpfkästchen: 0, 4, 1, 7 im Stehen, nicht im Vorbeilaufen', () => {
+    expect(walk(new Hopse(), '0417', 1)).toBe(true);
+    expect(walk(new Hopse(), '0417', 0.4)).toBe(false);
+    expect(walk(new Hopse(), '0147', 1)).toBe(false);
+    expect(walk(new Hopse(), '2350417', 1)).toBe(true);
+  });
+
+  it('sees: Winkel und Entfernung', () => {
+    const o = { x: 0, y: 0, z: 0 }, n = { x: 0, y: 0, z: -1 };
+    expect(sees(o, n, { x: 0, y: 0, z: -2 }, 3, 10)).toBe(true);
+    expect(sees(o, n, { x: 1, y: 0, z: -2 }, 3, 10)).toBe(false);
+    expect(sees(o, n, { x: 0, y: 0, z: -4 }, 3, 10)).toBe(false);
+  });
+
+  // Höhen sind auf die Möbel gemessen: Wer ein Möbel verschiebt, sieht hier, dass der Kleine in der Luft steht
+  const scene = new THREE.Scene();
+  const w = new World({ scene, camera: new THREE.PerspectiveCamera(), def: studioMorgenrot });
+  scene.updateMatrixWorld(true);
+  const meshes: THREE.Object3D[] = [];
+  scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o); });
+  for (const s of [...SMALL_SPOTS, SMALL_HOME]) {
+    it(`${s.id} steht auf etwas (${s.room})`, () => {
+      const inst = w.spawnProp(s.room, { id: s.id, type: 'egg_kleiner', x: s.x, z: s.z, y: s.y, rot: s.rot })!;
+      const from = inst.group.position.clone(); from.y += 0.06;
+      const hit = new THREE.Raycaster(from, new THREE.Vector3(0, -1, 0), 0, 0.5).intersectObjects(meshes, false)[0];
+      expect(hit?.distance, 'nichts darunter').toBeDefined();
+      expect(Math.abs(hit.distance - 0.06)).toBeLessThan(0.015);
+      expect(w.roomAt(from.x, from.z)).toBe(s.room);
+    });
+  }
+
+  it('nichts davon ist im Weg oder bedienbar', () => {
+    for (const s of SECRET_SPOTS) {
+      const inst = w.spawnProp(s.room, { id: s.id, type: s.type, x: s.x, z: s.z, y: s.y ?? 0, rot: s.rot ?? 0 })!;
+      expect(inst, s.id).toBeTruthy();
+      expect(inst.colliders.length, s.id).toBe(0);
+      expect(inst.interactables.length, s.id).toBe(0);
+      expect(w.roomAt(inst.group.position.x, inst.group.position.z), s.id).toBe(s.room);
     }
   });
 });
