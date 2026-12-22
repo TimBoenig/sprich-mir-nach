@@ -241,14 +241,6 @@
    "direction": "Textfeld, darf leer bleiben. Im Stream-Modus ausgeblendet"
   },
   {
-   "id": "A1_EMP_08",
-   "speaker": "JUNA",
-   "text": "Siehst du den Zeiger da an der Wand? Der tanzt, wenn du sprichst. Probier mal. Die hängen bei uns überall. Wir hören gern zu.",
-   "section": "A1.2 Empfang (R02)",
-   "direction": "summt. VU-Meter wird eingeführt",
-   "hum": true
-  },
-  {
    "id": "A1_EMP_09",
    "speaker": "JUNA",
    "text": "Jetzt das Wichtigste: dein Lächelfoto. Schau in die Kamera und denk an etwas, das du magst.",
@@ -488,13 +480,6 @@
    "direction": "Texttafel"
   },
   {
-   "id": "A1_FILM_08",
-   "speaker": "FILM",
-   "text": "Studio Morgenrot. Stimmen, die bleiben.",
-   "section": "A1.3b Begrüßungsfilm (R03)",
-   "direction": "Schlussjingle"
-  },
-  {
    "id": "A1_FILM_09",
    "speaker": "JUNA",
    "text": "Den Sprecher mochte ich nie. Aber es stimmt alles, was er sagt. Alles.",
@@ -612,14 +597,6 @@
    "hum": true
   },
   {
-   "id": "A1_STI_08",
-   "speaker": "JUNA",
-   "text": "Genau so. Als würdest du jemanden anrufen, der sich freut.",
-   "section": "A1.4 Stimmkabine (R05, R06)",
-   "direction": "summt. Lob 2",
-   "hum": true
-  },
-  {
    "id": "A1_STI_09",
    "speaker": "JUNA",
    "text": "Das klang nach dir.",
@@ -687,14 +664,6 @@
    "text": "Jetzt ganz leise. Flüstern. So, dass nur das Mikrofon es hört: „Schlaf gut.\"",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt, flüstert selbst. Aufnahme `FLUESTERN`",
-   "hum": true
-  },
-  {
-   "id": "A1_STI_13",
-   "speaker": "JUNA",
-   "text": "Oh, das war sehr leise. Das war fast gar nicht da. Das kannst du gut.",
-   "section": "A1.4 Stimmkabine (R05, R06)",
-   "direction": "summt",
    "hum": true
   },
   {
@@ -847,38 +816,6 @@
    "hum": true
   },
   {
-   "id": "A1_LIC_05",
-   "speaker": "JUNA",
-   "text": "Jetzt gar nichts. Schau einfach geradeaus, als würdest du auf den Bus warten.",
-   "section": "A1.5 Lichtstudio (R07)",
-   "direction": "summt. Neutrales Gesicht",
-   "hum": true
-  },
-  {
-   "id": "A1_LIC_06",
-   "speaker": "JUNA",
-   "text": "Jetzt dreh den Kopf nach links. Den echten, nicht den im Spiel. So, als hätte dort jemand deinen Namen gesagt.",
-   "section": "A1.5 Lichtstudio (R07)",
-   "direction": "summt",
-   "hum": true
-  },
-  {
-   "id": "A1_LIC_07",
-   "speaker": "JUNA",
-   "text": "Und nach rechts. Schön langsam.",
-   "section": "A1.5 Lichtstudio (R07)",
-   "direction": "summt",
-   "hum": true
-  },
-  {
-   "id": "A1_LIC_08",
-   "speaker": "JUNA",
-   "text": "Und wieder zu mir. Da bist du ja.",
-   "section": "A1.5 Lichtstudio (R07)",
-   "direction": "summt",
-   "hum": true
-  },
-  {
    "id": "A1_LIC_09",
    "speaker": "JUNA",
    "text": "Das Letzte ist das Schlafbild. Dafür machst du die Augen zu. Fünf Sekunden nur. Die Familien mögen das. Es sieht so friedlich aus.",
@@ -931,14 +868,6 @@
    "text": "Fünf. Und auf. Na, war doch gar nicht schlimm.",
    "section": "A1.5 Lichtstudio (R07)",
    "direction": "summt. Der zweite Hocker steht einen halben Meter näher",
-   "hum": true
-  },
-  {
-   "id": "A1_LIC_16",
-   "speaker": "JUNA",
-   "text": "Das war das Tonband in der Regie. Das läuft manchmal von allein. Altes Haus.",
-   "section": "A1.5 Lichtstudio (R07)",
-   "direction": "summt. Nur falls der Spieler länger als drei Sekunden den Hocker ansieht",
    "hum": true
   },
   {
@@ -1198,14 +1127,6 @@
    "hum": true
   },
   {
-   "id": "A2_HIN_05",
-   "speaker": "JUNA",
-   "text": "Und es kann dir nichts wegnehmen. Hörst du? Gar nichts. Es kann nur behalten, was du ihm gibst.",
-   "section": "A2.2 Hinterhaus (R10)",
-   "direction": "summt",
-   "hum": true
-  },
-  {
    "id": "A2_HIN_06",
    "speaker": "JUNA",
    "text": "Jeder Blick, wenn ich Augen zu sage. Jedes Wort, wenn die rote Lampe brennt. Jeder Schrei. Davon wird dein Andenken voller.",
@@ -1456,15 +1377,6 @@
    "hum": true
   },
   {
-   "id": "A2_KAB_11",
-   "speaker": "JUNA",
-   "text": "Ihr seid ja viele. Ich hör euch nicht, aber ich merk es, wenn jemand für andere spricht. Sagt ihm, er soll still sein, wenn die Lampe brennt. Auf mich hört er ja nicht.",
-   "section": "A2.5 Stimmkabine 1 (R05): sicher",
-   "direction": "summt. [Stream]",
-   "hum": true,
-   "streamOnly": true
-  },
-  {
    "id": "A2_KAB_R1",
    "speaker": "JUNA",
    "text": "Noch einmal, ganz einfach, weil vorhin alles so schnell ging. Erstens: Augen zu, wenn ich es sage. Zweitens: still, wenn die rote Lampe brennt. Drittens: Ich summe immer zuerst. Mehr musst du dir nicht merken.",
@@ -1617,25 +1529,9 @@
    "hum": true
   },
   {
-   "id": "A2_FOL_03",
-   "speaker": "JUNA",
-   "text": "Erst zum Üben. Ich spiele dir drei Geräusche vor, und du machst sie mir nach. In derselben Reihenfolge.",
-   "section": "A2.6c Geräuschkammer",
-   "direction": "summt",
-   "hum": true
-  },
-  {
-   "id": "A2_FOL_04",
-   "speaker": "JUNA",
-   "text": "Hör noch mal hin.",
-   "section": "A2.6c Geräuschkammer",
-   "direction": "summt zwei Töne. Falsche Reihenfolge beim Üben",
-   "hum": true
-  },
-  {
    "id": "A2_FOL_05",
    "speaker": "JUNA",
-   "text": "Du hast gute Ohren. Jetzt richtig. Auf dem Ständer liegt ein altes Hörspiel. Lies es, und mach genau die Geräusche, die darin passieren. Es hört ab jetzt zu.",
+   "text": "Auf dem Ständer liegt ein altes Hörspiel. Lies es, und mach genau die Geräusche, die darin passieren. Es hört ab jetzt zu.",
    "section": "A2.6c Geräuschkammer",
    "direction": "summt",
    "hum": true
@@ -3017,13 +2913,6 @@
    "direction": "Dia"
   },
   {
-   "id": "A3_DIA_K5",
-   "speaker": "SCHILD",
-   "text": "Kinderfunk, 1972",
-   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
-   "direction": "Dia, Gestalt hinter der Scheibe"
-  },
-  {
    "id": "A3_DIA_K6",
    "speaker": "SCHILD",
    "text": "16. November 1979",
@@ -3235,14 +3124,6 @@
    "text": "Mach das Licht nicht an. Hör zu. Sie sitzen nicht mehr.",
    "section": "A3.3c Sendesaal",
    "direction": "summt zwei Töne, flüstert. Im Dunkeln",
-   "hum": true
-  },
-  {
-   "id": "A3_SHW_12",
-   "speaker": "JUNA",
-   "text": "Alle Stühle leer. Sie stehen im Gang. Geh ans hintere Ende, ich sage dir, was wir machen.",
-   "section": "A3.3c Sendesaal",
-   "direction": "summt",
    "hum": true
   },
   {
@@ -3814,13 +3695,6 @@
    "text": "Warum schließt ihr nachts die Tür ab?",
    "section": "A3.4d Schlafsaal",
    "direction": "im Traum. Zweites Bett"
-  },
-  {
-   "id": "A3_SCL_05",
-   "speaker": "ANDENKEN",
-   "text": "Ich kann auch weniger lächeln. Ich kann das lernen.",
-   "section": "A3.4d Schlafsaal",
-   "direction": "im Traum. Drittes Bett"
   },
   {
    "id": "A3_SCL_06",
@@ -5236,19 +5110,6 @@
    "section": "A4.4 Der Rückweg"
   },
   {
-   "id": "A4_RUE_05",
-   "speaker": "ANDENKEN",
-   "text": "Ich laufe neben dir. Merkst du das? Ich mache jeden Schritt mit. Ich weiß nur nicht, wer von uns ihn zuerst macht.",
-   "section": "A4.4 Der Rückweg",
-   "direction": "Sonnengang"
-  },
-  {
-   "id": "A4_RUE_06",
-   "speaker": "ANDENKEN",
-   "text": "Wenn du an der Tür verlierst, tut es nicht weh. Das haben sie mir gesagt. Man wird nur leiser.",
-   "section": "A4.4 Der Rückweg"
-  },
-  {
    "id": "A4_RUE_07",
    "speaker": "JUNA",
    "text": "Noch ein Raum. Ich bleib bei dir, so lang mein Band reicht.",
@@ -6284,7 +6145,7 @@
   {
    "id": "FUND_09_D",
    "speaker": "SCHILD",
-   "text": "Schnittplan 0417. Vorhanden: Name, sieben Sätze, Flüstern, Rufen, Lächeln, Schlafbild. Fehlt: Angst. Fehlt: Blick. Fehlt: Abschied. Beschaffung: heute Nacht.",
+   "text": "Schnittplan 0417. Vorhanden: Name, Sätze, Flüstern, Rufen, Lächeln, Schlafbild. Fehlt: Angst. Fehlt: Blick. Fehlt: Abschied. Beschaffung: heute Nacht.",
    "section": "Fundstücke"
   },
   {
@@ -6804,7 +6665,7 @@
   {
    "id": "RUECK_2",
    "speaker": "UI",
-   "text": "Ich habe sieben Sätze nachgesprochen, gesummt, gelächelt und mit geschlossenen Augen Modell gesessen. Alles davon ist jetzt auf Band.",
+   "text": "Ich habe Sätze nachgesprochen, gesummt, gelächelt und mit geschlossenen Augen Modell gesessen. Alles davon ist jetzt auf Band.",
    "section": "Mappe 0417: Notizen",
    "direction": "ab `act1.tea`"
   },
@@ -6993,7 +6854,7 @@
   {
    "id": "NOTIZ_STIMME",
    "speaker": "UI",
-   "text": "Es hat meine sieben Sätze und ruft mich mit meiner eigenen Stimme. Nicht darauf hören.",
+   "text": "Es hat meine Sätze und ruft mich mit meiner eigenen Stimme. Nicht darauf hören.",
    "section": "Mappe 0417: Notizen",
    "direction": "nach `A3_LOC_06`"
   },
@@ -7042,7 +6903,7 @@
   {
    "id": "NOTIZ_SAETZE",
    "speaker": "UI",
-   "text": "Meine sieben Sätze sind die, die Morgenroth von Juna noch wollte. Auf dem Weg zu ihm ist sie gestorben.",
+   "text": "Die sieben Sätze aus der Kabine sind die, die Morgenroth von Juna noch wollte. Auf dem Weg zu ihm ist sie gestorben.",
    "section": "Mappe 0417: Notizen",
    "direction": "nach `A4_JUN_03`"
   },
@@ -7537,12 +7398,6 @@
    "section": "Ziele Fassung 3"
   },
   {
-   "id": "ZIEL_FOL_2",
-   "speaker": "UI",
-   "text": "Mach die drei Geräusche in derselben Reihenfolge nach ({n} von 3)",
-   "section": "Ziele Fassung 3"
-  },
-  {
    "id": "ZIEL_FOL_3",
    "speaker": "UI",
    "text": "Lies das Hörspiel auf dem Ständer",
@@ -7741,12 +7596,6 @@
    "id": "ZIEL_SHW_4",
    "speaker": "UI",
    "text": "Der Moderator will, dass du sprichst. Hat jemand gesummt?",
-   "section": "Ziele Fassung 3"
-  },
-  {
-   "id": "ZIEL_SHW_5",
-   "speaker": "UI",
-   "text": "Geh ans hintere Ende des Sonnengangs",
    "section": "Ziele Fassung 3"
   },
   {
@@ -9028,6 +8877,183 @@
    "speaker": "UI",
    "text": "Setz dich bequem hin. Atmen darfst du. Antworte nicht, wenn deine Nummer kommt.",
    "section": "Horror-Szenen: Überwachungsbild und Inventur",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "A1_STI_V1",
+   "speaker": "VORGAENGER",
+   "text": "Nicht den siebten. Hörst du? Sag ihnen nicht den siebten.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "geflüstert, hastig, im Kopfhörer, nach dem sechsten Satz. Untertitel nur „Kopfhörer“"
+  },
+  {
+   "id": "A1_STI_V2",
+   "speaker": "JUNA",
+   "text": "Oh. Das war ein altes Band. Das passiert hier manchmal. … Weiter.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "summt nicht. Einen Moment zu schnell",
+   "hum": true
+  },
+  {
+   "id": "A1_STI_V3",
+   "speaker": "JUNA",
+   "text": "Nicht? … Dann eben sechs. Das hat hier noch keiner gemacht.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "leise, überrascht. Wenn der Spieler beim siebten Satz schweigt",
+   "hum": false
+  },
+  {
+   "id": "A2_KUE_10",
+   "speaker": "JUNA",
+   "text": "Die Stimme heute Morgen, im Kopfhörer: Das war sie. Ich habe es gewusst. Und ich habe gesagt, es ist ein altes Band.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "summt. Beschämt, nach `A2_KUE_09`",
+   "hum": true
+  },
+  {
+   "id": "A3_UHR_01",
+   "speaker": "HAUS",
+   "text": "Achtung, eine Durchsage. Andenken null-vier-eins-sieben wird heute zugestellt. Abfahrt des Wagens: sechs Uhr.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "Gong, freundlich. Nach dem Sendeschluss"
+  },
+  {
+   "id": "A3_UHR_02",
+   "speaker": "JUNA",
+   "text": "Sechs Uhr. Bis dahin musst du durch die Tür sein. Sonst fährt es zu dir nach Hause, und du bleibst.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "summt, erschrocken",
+   "hum": true
+  },
+  {
+   "id": "A3_UHR_03",
+   "speaker": "HAUS",
+   "text": "Andenken null-vier-eins-sieben, bitte ankleiden. Ihre Familie freut sich schon.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "Gong. Anfang von `act3.dontlook`"
+  },
+  {
+   "id": "A4_UHR_04",
+   "speaker": "HAUS",
+   "text": "Andenken null-vier-eins-sieben, bitte verabschieden Sie sich. Der Wagen fährt gleich vor.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "Gong. Anfang von `act4.return`"
+  },
+  {
+   "id": "A4_UHR_05",
+   "speaker": "HAUS",
+   "text": "Der Wagen ist da. Bitte beeilen Sie sich. Der Motor läuft.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "Gong. Anfang von `act4.margit`"
+  },
+  {
+   "id": "A3_KEL_15",
+   "speaker": "JUNA",
+   "text": "In den Spind, schnell! Steht es vor dir, mach die Augen zu. Sonst sieht es dich durch dich.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "summt nicht, hastig",
+   "hum": true
+  },
+  {
+   "id": "A3_SHW_13",
+   "speaker": "JUNA",
+   "text": "Sie sind hinter dir. Lauf! Durchs Foyer, in den Sonnengang, bis ganz ans Ende!",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "ruft. Ersetzt das leise Weggehen",
+   "hum": false
+  },
+  {
+   "id": "A3_FLU_01",
+   "speaker": "JUNA",
+   "text": "Sieh dich nicht um! Wenn du hinsiehst, wird es schneller.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "ruft. Beim ersten Blick zurück",
+   "hum": false
+  },
+  {
+   "id": "A4_FLU_02",
+   "speaker": "JUNA",
+   "text": "Es hat ein neues Wort gefunden. Lauf! Vorn stehen sie. Hinten herum, durch den Schneideraum!",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "ruft. Anfang von `act4.corridor`",
+   "hum": false
+  },
+  {
+   "id": "A4_FLU_03",
+   "speaker": "NACHHALL",
+   "text": "War-te. / War-te.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "läuft hinter dem Spieler, ruft alle paar Sekunden"
+  },
+  {
+   "id": "A3_TV_X4",
+   "speaker": "UI",
+   "text": "SATZ 7 FEHLT",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "Tafel im Fernseher statt `A3_TV_04`, wenn der siebte Satz fehlt"
+  },
+  {
+   "id": "A3_UHR_U1",
+   "speaker": "UI",
+   "text": "{uhr} Uhr. Abfahrt um 06:00.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "beim Betreten eines Abschnitts"
+  },
+  {
+   "id": "A3_UHR_U2",
+   "speaker": "UI",
+   "text": "Das Haus stellt die Uhr vor: {uhr} Uhr. Abfahrt um 06:00.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "nach einer Berührung"
+  },
+  {
+   "id": "ZIEL_VER_1",
+   "speaker": "UI",
+   "text": "Versteck dich im Spind neben der Tür",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz"
+  },
+  {
+   "id": "ZIEL_VER_1P",
+   "speaker": "UI",
+   "text": "In den Spind steigen",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz"
+  },
+  {
+   "id": "ZIEL_VER_2",
+   "speaker": "UI",
+   "text": "Still sein. Sieh durch die Schlitze, wo es ist.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz"
+  },
+  {
+   "id": "ZIEL_VER_3",
+   "speaker": "UI",
+   "text": "Es steht vor dir. Augen zu!",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz"
+  },
+  {
+   "id": "ZIEL_VER_H",
+   "speaker": "UI",
+   "text": "Sprich nicht. Mach die Augen zu, sobald es vor der Tür steht, und erst wieder auf, wenn es geht.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_FLU_1",
+   "speaker": "UI",
+   "text": "Lauf ans hintere Ende des Sonnengangs!",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz"
+  },
+  {
+   "id": "ZIEL_FLU_2",
+   "speaker": "UI",
+   "text": "Lauf zum Empfang, hinten herum durch den Schneideraum!",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz"
+  },
+  {
+   "id": "ZIEL_FLU_H",
+   "speaker": "UI",
+   "text": "Umschalt halten zum Rennen. Nicht umsehen. Türen hinter dir zumachen hält es auf.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
    "direction": "Hinweis"
   }
  ]

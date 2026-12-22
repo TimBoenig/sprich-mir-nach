@@ -508,7 +508,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 | `act2.foley` | Geräuschkammer | Geräusche nachmachen, dann die Reihenfolge aus einem alten Hörspiel lesen und dem Nachhall vorspielen, man sei gegangen. Ausatmen, still bleiben | Auf dem Band sind sechs Geräusche statt fünf |
 | `act3.calls` | Empfang | Das Telefon klingelt. Nach jedem Anruf „Wie bitte?“ fragen: andere Worte heißt Mensch, Wort für Wort gleich heißt Band. Nicken hält die Leitung, Kopfschütteln legt auf | Der letzte Anrufer antwortet mit dem „Wie bitte?“ des Spielers. Wer Helga und das Taxi durchlässt, trifft sie in Ende A wieder |
 | `act3.mask` | Maske | Sechs Gipsmasken, fünf behaupten Margit zu sein. Buch und Sprachnotizen verraten die echte. Danach vier Witze lang ernst bleiben | Diesmal ist Lächeln der Fehler |
-| `act3.show` | Sendesaal | „Sprich mir nach“ live: gehorchen nur, wenn Juna vorher summt. 14 Runden, dazwischen eine Publikumsrunde | Bei Fehlern steht jemand im Publikum auf; wer spricht, hört sich im Chor |
+| `act3.show` | Sendesaal | „Sprich mir nach“ live: gehorchen nur, wenn Juna vorher summt. 11 Runden, dazwischen eine Publikumsrunde | Bei Fehlern steht jemand im Publikum auf; wer spricht, hört sich im Chor |
 | `act3.boiler` | Heizungskeller | Drei Ventile, nur im Dröhnen des Kessels drehen. Dann eine von drei eigenen Aufnahmen verbrennen | Die verbrannte Aufnahme fehlt der Kopie später an der Tür |
 | `act3.dorm` | Schlafsaal | Aufwachende Andenken mit geflüstertem „Schlaf gut“ hinlegen, dann Fragen der eigenen Kopie mit Nicken oder Kopfschütteln beantworten | Ausgang durch eine Tür, die es am Morgen nicht gab |
 | `act4.erase` | Lichtstudio | Die Kopie geht nur, solange die Webcam den Spieler sieht. Hand vor die Kamera: Sie steht, aber es ist dunkel, und sie hört. Drei Bänder löschen, nur im Dunkeln | Was sonst Schummeln ist, ist hier die Lösung. Danach steht sie vor dem Spieler und findet kein Wort mehr |
@@ -547,7 +547,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 Drei Abschnitte, die Lücken schließen: Wer war Juna, bevor sie eine Regel im Radio wurde? Was wurde aus dem Spiegelbild nach Akt 1? Woraus ist der Nachhall gemacht?
 
-**`act3.slides`, Lichtbildvortrag (Sendesaal, vor der Sendung).** Morgenroths Diaprojektor schaltet weiter, sobald jemand blinzelt. Familiendias von 1966 bis 1979. Auf drei Bildern steht der Nachhall: Auf einem Foto kann er sich nicht verstecken. Nicht blinzeln, sonst ist das Bild leer und er sitzt im Saal. Mit jedem Lidschlag füllt sich das Publikum, das danach in `act3.show` sitzt. Zwei Bilder kann es nicht geben (Weihnachten 1979, Juna mit vierzig): Das Haus malt sich aus, was ihm fehlt. Das letzte Bild zeigt den Spieler von hinten, neben ihm sitzt jemand. Hier fällt zum ersten Mal „Bis gleich“ statt „Auf Wiedersehen“.
+**`act3.slides`, Lichtbildvortrag (Sendesaal, vor der Sendung).** Morgenroths Diaprojektor schaltet weiter, sobald jemand blinzelt. Familiendias von 1966 bis 1979. Auf zwei Bildern steht der Nachhall: Auf einem Foto kann er sich nicht verstecken. Nicht blinzeln, sonst ist das Bild leer und er sitzt im Saal. Mit jedem Lidschlag füllt sich das Publikum, das danach in `act3.show` sitzt. Zwei Bilder kann es nicht geben (Weihnachten 1979, Juna mit vierzig): Das Haus malt sich aus, was ihm fehlt. Das letzte Bild zeigt den Spieler von hinten, neben ihm sitzt jemand. Hier fällt zum ersten Mal „Bis gleich“ statt „Auf Wiedersehen“.
 
 **`act3.reverse`, Nachabgleich (Abgleichraum, vor der Schleuse).** Der Spiegel aus Akt 1, andersherum: Das Spiegelbild macht vor, der Spieler macht nach. Juna erklärt, was daran falsch ist. Stillhalten, selbst führen, dann Augen zu, denn das muss es dann auch. Es steht trotzdem auf. Danach bleibt der Spiegel leer.
 
@@ -573,3 +573,17 @@ Reihenfolge: … → `act2.foley` → **`act2.darkroom`** → `act2.phone` → �
 **`act4.memory` (Archiv), zwischen `act4.stairs` und `act4.archive`.** Der Monitor bei der Kartei liest sechs Sätze vor, drei wahr, drei falsch: über das Haus und über den eigenen Durchlauf (verbranntes Wort, fixiertes Bild, Zahl am Schloss). Stimmt der Satz, spricht der Spieler, sonst schweigt er. Jeder Fehler gibt dem Haus drei Prozent, ohne Fehler gehen fünf ab. Der siebte Satz hat keine richtige Antwort: Darauf antwortet das Haus mit der Stimme des Spielers.
 
 Reihenfolge: … → `act3.light` → **`act3.decoy`** → `act3.blackout` → … → `act4.stairs` → **`act4.memory`** → `act4.archive` → …
+
+## 25. Fassung 6: Uhr, Versteck, Flucht
+
+Anlass: Tim, 22.12.: „dass es nicht so langweilig wird und dass es halt eben auch so Spannung gibt“. Gemessen mit dem Testspieler: lange Strecken, in denen nur geredet wird, „Augen zu“ sechsmal, kein Rennen, kein Verstecken, kein Zeitdruck.
+
+**Der siebte Satz (`act1.booth`).** Nach dem sechsten Satz flüstert jemand im Kopfhörer: Sag ihnen nicht den siebten. Juna nennt es ein altes Band. Wer schweigt, behält den Satz (Flag `no_seventh`): Im Sendeschluss bleibt der Film an der Stelle hängen (6 % weniger), und überall sonst muss das Haus den dritten Satz nehmen. In `act2.kitchen` gibt Juna zu, dass es Margit war und dass sie gelogen hat.
+
+**Die Uhr (`uhr.ts`).** Seit dem Sendeschluss steht fest: Das Andenken wird um sechs Uhr zugestellt. Jeder Abschnitt hat eine Uhrzeit, 00:48 bis 05:13. Jede Berührung kostet sechs Minuten, höchstens 42, dann stellt das Haus die Uhr vor. Zu spät kommt niemand, aber wer Zeit verloren hat, startet die letzte Flucht mit weniger Vorsprung. Die Wanduhren zeigen dieselbe Zeit, nur im falschen Morgen ist es sechs. Das Haus sagt den Wagen an vier Stellen an.
+
+**Das Versteck (`act3.boiler`, `versteck.ts`).** Statt der Blind-Phase nach dem Verbrennen: in den Spind, Tür zu, durch die Schlitze zusehen. Reden verrät immer. Steht es vor der Tür, müssen die Augen zu sein. Es kommt zweimal, beim zweiten Mal ohne Schritte. Gefunden: 12 % und von vorn.
+
+**Die Flucht (`flucht.ts`).** Etwas läuft dem Spieler auf seiner eigenen Spur nach. Wer rennt, entkommt; wer geht, wird eingeholt; wer sich umsieht, macht es schneller; eine geschlossene Tür hält es zwei Sekunden auf. Zweimal: am Ende von `act3.show` das Publikum (Foyer, Empfang, Sonnengang) und in `act4.corridor` die Kopie (Schneideraum, Maske, Sendesaal, Foyer, Empfang, denn vorn im Gang stehen sie). Die zweite Flucht endet im falschen Morgen.
+
+**Gestrichen oder gekürzt:** VU-Meter am Empfang, Lob und zweite Vorführung in der Kabine, Kopfdrehen im Lichtstudio, Reden im Stehen im Hinterhaus (jetzt im Gehen), Übung in der Geräuschkammer, ein Band in der Vermittlung, ein Dia, drei Runden der Sendung, eine Umdrehung je Ventil, ein Traum im Schlafsaal, die Blind-Phase auf dem Rückweg, „Sieh nicht hin“ und Stimmschloss im letzten Gang.

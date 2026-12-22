@@ -12,7 +12,7 @@ Beides läuft in GitHub bei jedem Pull Request (`.github/workflows/pruefung.yml`
 
 - Spielt das gebaute Spiel mit Tastatur-Ersatz, echter Kollision, echten Türen und Zielen, rund 50-mal so schnell und ohne Bild. Vier Teilstücke laufen gleichzeitig, die Anfänge stehen in `play.mjs` (`STARTS`).
 - `bot.js` folgt den Zielen (`story:goal`). Aufgaben, die mehr brauchen, stehen in `hands.js`. Ein neues Ziel ohne `sense` und ohne `target` kann er nicht lösen, dann dreht er sich im Kreis und meldet einen Hänger.
-- Weitere Schalter: `--mode lazy` (tut bei Sensor-Aufgaben nichts), `--mode blinky` (blinzelt ständig), `--cap 60` (Deckel für die Vollständigkeit, sonst endet er früh in Ende B), `--lang en`, `--no-build`.
+- Weitere Schalter: `--mode lazy` (tut bei Sensor-Aufgaben nichts), `--mode blinky` (blinzelt ständig), `--mode slow` (rennt auf der Flucht nicht), `--cap 60` (Deckel für die Vollständigkeit, sonst endet er früh in Ende B), `--lang en`, `--no-build`.
 - Die Spielzeit ist eine Untergrenze: Er kennt jeden Weg und zögert nie. Stand 22.12.2026: 62 Minuten bis Ende A.
 - Einzelheiten zu jedem Lauf: `playtest-out/<abschnitt>.json`.
 

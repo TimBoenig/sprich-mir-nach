@@ -1,12 +1,11 @@
 /**
- * act2.foley: Geräuschkammer (docs/story.md, Abschnitt 20). Der Nachhall glaubt, was er hört. Erst drei Geräusche
- * nachmachen, dann die Reihenfolge aus dem Hörspiel lesen, ausatmen, still bleiben. Beim Abhören ist ein Geräusch zu viel.
+ * act2.foley: Geräuschkammer (docs/story.md, Abschnitt 20). Der Nachhall glaubt, was er hört. Die Reihenfolge aus dem Hörspiel lesen, ausatmen, still bleiben. Beim Abhören ist ein Geräusch zu viel.
  */
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { T } from './text';
-import { around, move, sfx, shock, shuffle, situation } from './util';
+import { around, move, sfx, shock, situation } from './util';
 
 const SOUNDS = {
   KEYS: { obj: 'foley.keys', sfx: 'keys', sub: 'SUB_60', label: 'A2_FOL_L_KEYS' },
@@ -49,13 +48,6 @@ export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next
   const pressed: Sound[] = [];
   const world = ALL.every((k) => s.obj(SOUNDS[k].obj));
   for (const k of ALL) s.offer(SOUNDS[k].obj, T(SOUNDS[k].label), () => { ring(s, k); pressed.push(k); }, false);
-
-  // Übung: drei Geräusche aus dem Gedächtnis.
-  await s.say('A2_FOL_03');
-  const practice = shuffle(ALL).slice(0, 3);
-  const demo = async (): Promise<void> => { for (const k of practice) { await s.wait(0.7); ring(s, k); await s.wait(1.5); } };
-  await demo();
-  if (world) await repeat(s, practice, pressed, (n) => T('ZIEL_FOL_2', { n }), undefined, async () => { await s.say('A2_FOL_04'); await demo(); });
 
   // Das Hörspiel: Die Reihenfolge steht in der Geschichte, nicht in der Satzfolge.
   s.cue('lamp.on:geraeuschkammer');

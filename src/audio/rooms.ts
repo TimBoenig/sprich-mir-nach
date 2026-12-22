@@ -73,9 +73,9 @@ export const HEAVY_DOORS: ReadonlySet<string> = new Set(['tuer_kabine_1', 'tuer_
  * In diesen Situationen hört der Spieler auf Einzelheiten oder das Mikro misst ihn (auch über Lautsprecher):
  * Musik zurück, keine Zufallsgeräusche in der Nähe, nichts wird von Wänden verschluckt.
  */
-export const LISTENING: ReadonlySet<string> = new Set(['blind_phase', 'listen', 'voice_lock', 'inventory']);
+export const LISTENING: ReadonlySet<string> = new Set(['blind_phase', 'listen', 'voice_lock', 'inventory', 'versteck']);
 /** Hier darf die Musik treiben: Man sieht hin, das Mikro ist unwichtig. */
-export const DRIVING: ReadonlySet<string> = new Set(['dont_look', 'blink_room', 'exit_door']);
+export const DRIVING: ReadonlySet<string> = new Set(['dont_look', 'blink_room', 'exit_door', 'flucht']);
 
 export interface Passage { a: string; b: string; open: boolean }
 /**

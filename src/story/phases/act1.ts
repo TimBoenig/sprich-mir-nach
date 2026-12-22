@@ -59,8 +59,6 @@ export const act1: PhaseDef[] = [
       ctx.lockPointer();
       s.check();
     }
-    await s.say('A1_EMP_08');
-    await s.wait(2);
     await s.say('A1_EMP_09');
     s.sign('A1_EMP_10');
     let nagged = 0;
@@ -101,7 +99,7 @@ export const act1: PhaseDef[] = [
         if (rounds === 0) await s.say('A1_WAR_09'); else await s.say('A1_WAR_11');
         const startBlinks = ctx.sensors.camera.blinkCount;
         const startT = ctx.time.now;
-        await s.task(tr('Starr Herrn Schuppe an. Nicht blinzeln!'), () => s.until(() => ctx.sensors.camera.blinkCount > startBlinks, 60), { kind: 'do', sense: 'noBlink' });
+        await s.task(tr('Starr Herrn Schuppe an. Nicht blinzeln!'), () => s.until(() => ctx.sensors.camera.blinkCount > startBlinks, 31), { kind: 'do', sense: 'noBlink' });
         const secs = Math.round(ctx.time.now - startT);
         if (secs > 20) { await s.say('A1_WAR_13', { vars: { n: secs } }); if (secs >= 30) ctx.bus.emit('story:achievement', { id: 'ERF_03' }); }
         else if (rounds === 0) { await s.say('A1_WAR_10'); ctx.bus.emit('story:achievement', { id: 'ERF_02' }); }
@@ -131,10 +129,10 @@ export const act1: PhaseDef[] = [
     s.cue('lamp.on:booth1'); s.sub('SUB_06');
     await s.say('A1_STI_05');
     // Seven sentences, kept brisk (Tim 21.12.: the recording took too long and often missed the first try):
-    // any voice counts, the take runs until the player has finished, no hum before each sentence, praise once.
+    // any voice counts, the take runs until the player has finished, no hum before each sentence.
     // The sentence stays on screen while the player speaks; Enter skips a sentence the mic does not get.
-    const praise: Record<number, string> = { 3: 'A1_STI_08' };
     for (let i = 1; i <= 7; i++) {
+      if (i === 7) { await seventh(s); break; }
       await s.say(`A1_STI_S${i}`, i > 1 ? { hum: false, extraWait: 0 } : { extraWait: 0 });
       const quote = /[„“"](.+?)["“”]?$/.exec(line(`A1_STI_S${i}`).text)?.[1];
       const repeat = quote ? tr('Sprich nach: „{q}“', { q: quote }) : tr('Sprich Juna den Satz nach');
@@ -142,13 +140,11 @@ export const act1: PhaseDef[] = [
         const done = quote ? s.prompter(tr('„{q}“', { q: quote }), `${i}/7`) : () => {};
         try { return await s.speech(0.4, t ? 8 : 7, undefined, repeat); } finally { done(); }
       }, 'A1_STI_10');
-      if (praise[i]) await s.say(praise[i], { hum: false });
     }
     await s.say('A1_STI_11');
     await askForWhom(s);
     await s.say('A1_STI_12');
     await s.takeVoice('FLUESTERN', () => s.speech(0.4, 10, (c) => c === 'whisper' || c === 'speech' || c === 'breath', tr('Flüstere „Schlaf gut“ ins Mikrofon'), 'whisper'));
-    await s.say('A1_STI_13');
     await s.say('A1_STI_14');
     await s.takeVoice('LAUT', async () => {
       // Mikrofone mit Pegelautomatik machen Rufe leiser: Nach 4 s reicht hörbar lauter als die eigene Sprechstimme.
@@ -165,9 +161,9 @@ export const act1: PhaseDef[] = [
     await s.say('A1_STI_16', { hum: false });
     // Only the direction counts (twice downwards), a dot shows the player's own pitch, R plays it again.
     // Learn the Morgenlied: three tones like "Mor-gen-rot", shown as a staircase that lights up with
-    // Juna's hum, twice. Then the player hums it back; each tone lights up green when it is hit.
+    // Juna's hum. Then the player hums it back; each tone lights up green when it is hit.
     const demo = async () => { ctx.bus.emit('coach:melody', { mode: 'demo', toneS: TONE }); await s.hum('full'); await s.wait(0.5); };
-    await demo(); await demo();
+    await demo();
     s.ui('A1_STI_17');
     const melody = () => ctx.services.tryGet('mic')?.live.sys.melody;
     const hitAll = () => ctx.sensors.mode !== 'live' ? ctx.sensors.mic.humming : (melody()?.contour(MORGENLIED) ?? 0) >= MORGENLIED.length;
@@ -227,7 +223,7 @@ export const act1: PhaseDef[] = [
     s.next();
   }),
 
-  // A1.5 light studio: smile hold, neutral, head left/right, the sleep picture (eyes closed 5 s)
+  // A1.5 light studio: smile hold, the sleep picture (eyes closed 5 s)
   scene('act1.light', 'act1', { spawn: 'light', next: 'act1.tea', decay: 0.12 }, async (s) => {
     const { ctx } = s;
     const cam = ctx.sensors.camera;
@@ -239,13 +235,6 @@ export const act1: PhaseDef[] = [
       await s.say('A1_LIC_03');
       await s.task(tr('Lächle und halte es, bis der Balken voll ist'), () => s.hold(() => s.smiles(), 3, 18, undefined, 0.8), { kind: 'do', sense: 'smile', skip: true });
       await s.say('A1_LIC_04');
-      await s.say('A1_LIC_05');
-      await s.wait(2.5);
-      await s.say('A1_LIC_06');
-      await s.task(tr('Dreh deinen echten Kopf nach links'), () => s.until(() => cam.head.yaw < -0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
-      await s.say('A1_LIC_07');
-      await s.task(tr('Und jetzt nach rechts'), () => s.until(() => cam.head.yaw > 0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
-      await s.say('A1_LIC_08');
       await s.say('A1_LIC_09');
       await s.say('A1_LIC_10');
       let firstTry = true;
@@ -276,7 +265,6 @@ export const act1: PhaseDef[] = [
       }
       if (firstTry) ctx.bus.emit('story:achievement', { id: 'ERF_04' });
     } finally { ctx.player.movementLocked = false; }
-    if (await s.hold(() => s.lookingAt('light.stool2'), 3, 6)) await s.say('A1_LIC_16');
     await s.say('A1_LIC_17');
     await s.reach('zone.kitchen', { fallbackWait: 1 });
     s.next();
@@ -346,6 +334,25 @@ export const act1: PhaseDef[] = [
     s.next();
   }),
 ];
+
+/**
+ * Der siebte Satz (Fassung 6): Jemand flüstert im Kopfhörer, man solle ihn nicht sagen. Wer schweigt, behält ihn. Das Flag
+ * `no_seventh` wirkt bis zum Ende (Script.clip, act3.tv).
+ */
+async function seventh(s: Script): Promise<void> {
+  const { ctx } = s;
+  await s.say('A1_STI_V1', { label: tr('Kopfhörer') });
+  await s.wait(0.5);
+  await s.say('A1_STI_V2');
+  await s.say('A1_STI_S7', { hum: false, extraWait: 0 });
+  const quote = /[„“"](.+?)["“”]?$/.exec(line('A1_STI_S7').text)?.[1] ?? '';
+  const said = await s.takeVoice('S7', async () => {
+    const done = s.prompter(tr('„{q}“', { q: quote }), '7/7');
+    try { return await s.speech(0.4, 11, undefined, tr('Sprich den siebten Satz nach. Oder schweig.')); } finally { done(); }
+  });
+  ctx.flags.set('no_seventh', !said);
+  if (!said) { ctx.services.get('clips').forget('S7'); await s.wait(0.6); await s.say('A1_STI_V3'); }
+}
 
 export async function playTape(s: Script, n: number, junaLine?: string): Promise<void> {
   const ctx = s.ctx;

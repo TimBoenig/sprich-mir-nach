@@ -34,7 +34,6 @@ export const SLIDES: Slide[] = [
   { img: 'garten', caption: 'A3_DIA_K2', line: 'A3_DIA_04' },
   { img: 'kueche', caption: 'A3_DIA_K3', line: 'A3_DIA_05', figure: { x: 0.93, y: 0.16, size: 0.95, alpha: 0.8, cut: 0.36 }, hold: 5 },
   { img: 'meer', caption: 'A3_DIA_K4', line: 'A3_DIA_07' },
-  { img: 'funk', caption: 'A3_DIA_K5', figure: { x: 0.56, y: 0.13, size: 0.62, alpha: 0.7, cut: 0.4 }, hold: 6 },
   { img: 'auto', caption: 'A3_DIA_K6', line: 'A3_DIA_08' },
   { img: 'weihnacht', caption: 'A3_DIA_K7', line: 'A3_DIA_09', figure: { x: 0.165, y: 0.16, size: 0.6, alpha: 0.6, cut: 0.78 }, hold: 7 },
   { img: 'vierzig', caption: 'A3_DIA_K8', line: 'A3_DIA_10' },

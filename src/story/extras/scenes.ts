@@ -14,7 +14,7 @@ import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { blindWalk } from './blind';
 import { T } from './text';
-import { beside, freeSpot, shock } from './util';
+import { aside, beside, freeSpot, shock } from './util';
 import type { ClipId } from '../../tv/programme';
 import { forWhomOnTv } from './forWhom';
 
@@ -42,7 +42,6 @@ export async function welcomeFilm(s: Script): Promise<void> {
   show(s, 'schlafbild'); await s.say('A1_FILM_05');
   show(s, 'zeiger', 'A1_FILM_K3'); await s.say('A1_FILM_06');
   show(s, 'abgleich', 'A1_FILM_K4'); await s.say('A1_FILM_07');
-  show(s, 'sonnenaufgang', 'A1_FILM_K0'); await s.say('A1_FILM_08');
   s.clearGoal(g);
   await s.wait(0.8);
   s.cue('prop.on:warte_fernseher', { on: false });
@@ -197,6 +196,7 @@ export const extraPhases: PhaseDef[] = [
     s.cue('actor.hide:margit');
     await s.say('A2_KUE_08');
     await s.say('A2_KUE_09');
+    await s.say('A2_KUE_10');
     mappe(s)?.fund('M1');
     s.next();
   }),
@@ -214,7 +214,14 @@ export const extraPhases: PhaseDef[] = [
     await s.say('A3_TV_02');
     show(s, 'aufnahme_417', 'A1_FILM_K2');
     await s.say('A3_TV_03');
-    await s.say('A3_TV_04');
+    if (ctx.flags.get('no_seventh')) {
+      // Er hat ihn nie gesagt. Der Film bleibt an der Stelle hängen.
+      s.cue('tv.stop:warte_fernseher');
+      s.cue('sfx:static_burst');
+      tv(s, 'A3_TV_X4');
+      ctx.completeness.erase(6);
+      await s.wait(2.6);
+    } else await s.say('A3_TV_04');
     const photo = ctx.services.get('clips').getImage('FOTO_LAECHELN');
     if (photo) s.cue('prop.image:warte_fernseher', { canvas: photo });
     await s.say('A3_TV_05');
@@ -237,6 +244,11 @@ export const extraPhases: PhaseDef[] = [
     s.cue('torch:on');
     shock(s, 'sendeschluss', 0.8);
     await s.say('A3_TV_09');
+    // Ab hier läuft die Uhr (uhr.ts).
+    s.cue('sfx:gong');
+    await s.say('A3_UHR_01');
+    ctx.bus.emit('uhr:start' as never, {} as never);
+    aside(s, 'A3_UHR_02');
     await s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_TV_2') });
     s.cue('actor.hide:tv_gast');
     s.next();

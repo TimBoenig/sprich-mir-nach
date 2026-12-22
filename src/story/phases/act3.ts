@@ -120,6 +120,8 @@ export const act3: PhaseDef[] = [
   // A3.5 don't look: physically turn away from the screen and keep walking
   scene('act3.dontlook', 'act3', { spawn: 'hall', next: 'act3.reverse', checkpoint: true, decay: 0.83 }, async (s) => {
     const { ctx } = s;
+    s.cue('sfx:gong');
+    await s.say('A3_UHR_03');
     await s.say('A3_SIE_01');
     await s.say('A3_SIE_02');
     s.ui('A3_SIE_03');

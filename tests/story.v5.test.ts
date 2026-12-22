@@ -31,7 +31,7 @@ describe('Lichtbildvortrag', () => {
   it('jedes Dia hat Bild und Beschriftung, jede Gestalt eine Haltezeit', () => {
     for (const d of [...SLIDES.flatMap((x) => x.img ?? []), 'saal']) expect(pictures.includes(`../public/dia/${d}.webp`), d).toBe(true);
     for (const d of SLIDES) { expect(line(d.caption).text).toBeTruthy(); expect(!!d.figure).toBe(!!d.hold); }
-    expect(SLIDES.filter((d) => d.figure)).toHaveLength(3);
+    expect(SLIDES.filter((d) => d.figure)).toHaveLength(2);
   });
 });
 

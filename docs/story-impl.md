@@ -105,6 +105,14 @@ Prüfen: `tests/story.v3.test.ts`.
 
 `extras/memory.ts` (`act4.memory`): `pick` mischt feste und eigene Sätze (`personal` aus den Flags `burned`, `fixed`, `dark_code`), `speaks` wertet nur das Mikro aus, während keine Stimme aus dem Spiel läuft. `wrap` bricht für den Bildschirm um. Ergebnis im Flag `witness` (0 bis 6 richtige).
 
+## Fassung 6
+
+- `extras/uhr.ts`: `installClock` hängt an `phase:change` und `completeness:change`. `uhr:start` (Bus, aus `act3.tv`) setzt das Flag `uhr`, erst danach erscheint die Zeit. `uhr_verloren` zählt die Minuten. **Neuer Abschnitt ab Akt 3:** Uhrzeit in `TIMES` eintragen, der Test prüft die Reihenfolge.
+- `extras/flucht.ts`: `flee(s, …)` stellt die Verfolger als `flucht_<id>_<n>` auf und setzt sie neunmal je Sekunde neu. `Verfolger` ist reine Logik mit Test. `doors` öffnet die Türen des Wegs; wer einen Abkürzungsweg hat, muss ihn vorher schließen (`door.lock`).
+- `extras/versteck.ts`: `hide(s)` gibt `false` zurück, wenn der Spieler gefunden wurde. Dann ist der Abschnitt schon neu gestartet, der Aufrufer hört auf.
+- `Script.clip`: Fehlt der siebte Satz (`no_seventh`), läuft überall `S3`.
+- Testspieler: rennt auf der Flucht. `--mode slow`: geht.
+
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.

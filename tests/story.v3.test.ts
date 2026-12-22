@@ -40,12 +40,12 @@ describe('Nicken und Kopfschütteln', () => {
 });
 
 describe('Fassung 3', () => {
-  it('Sendung: 14 Runden, erst echt, echt, Falle, danach gemischt, nie zweimal dieselbe Aktion', () => {
+  it('Sendung: 11 Runden, erst echt, echt, Falle, danach gemischt, nie zweimal dieselbe Aktion', () => {
     for (let k = 0; k < 50; k++) {
       const r = makeRounds(rnd);
-      expect(r).toHaveLength(14);
+      expect(r).toHaveLength(11);
       expect(r.slice(0, 3).map((x) => x.real)).toEqual([true, true, false]);
-      expect(r.filter((x) => !x.real)).toHaveLength(6);
+      expect(r.filter((x) => !x.real)).toHaveLength(5);
       r.forEach((x, i) => { expect(x.action).toBeGreaterThanOrEqual(0); expect(x.action).toBeLessThan(5); if (i) expect(x.action).not.toBe(r[i - 1].action); });
     }
   });
@@ -62,10 +62,10 @@ describe('Fassung 3', () => {
     }
   });
 
-  it('Vermittlung: erst ein Band, dann ein Mensch, jeder ruft genau einmal an', () => {
+  it('Vermittlung: erst ein Band, dann ein Mensch, niemand ruft zweimal an', () => {
     for (let k = 0; k < 50; k++) {
       const o = callOrder(rnd);
-      expect(new Set(o.map((c) => c.id)).size).toBe(5);
+      expect(new Set(o.map((c) => c.id)).size).toBe(4);
       expect([isTape(o[0]), isTape(o[1])]).toEqual([true, false]);
       expect(o.filter((c) => !isTape(c)).every((c) => c.flag && c.thanks)).toBe(true);
     }

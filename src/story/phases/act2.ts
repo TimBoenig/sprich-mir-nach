@@ -61,10 +61,10 @@ export const act2: PhaseDef[] = [
 
   scene('act2.backhouse', 'act2', { spawn: 'backhouse', next: 'act2.blanks', decay: 0.6 }, async (s) => {
     s.sign('A2_HIN_01');
-    await s.sayAll('A2_HIN_02', 'A2_HIN_03', 'A2_HIN_04', 'A2_HIN_05', 'A2_HIN_06', 'A2_HIN_07');
     s.offer('backhouse.shoes', tr('Schuhe ansehen'), () => void s.say('A2_HIN_08').catch(() => {}));
-    await s.say('A2_HIN_09');
-    await s.reach('zone.blanks', { fallbackWait: 1, goal: tr('Geh weiter ins Rohlingslager') });
+    // Sie erklärt im Gehen: Das Ziel steht von Anfang an da.
+    const talk = s.sayAll('A2_HIN_02', 'A2_HIN_03', 'A2_HIN_04', 'A2_HIN_06', 'A2_HIN_07', 'A2_HIN_09');
+    await Promise.all([talk, s.reach('zone.blanks', { fallbackWait: 1, goal: tr('Geh weiter ins Rohlingslager') })]);
     s.next();
   }),
 
@@ -111,7 +111,6 @@ export const act2: PhaseDef[] = [
     await s.sayAll('A2_KAB_03', 'A2_KAB_04', 'A2_KAB_05', 'A2_KAB_06');
     await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
     s.offer('booth1.tape2', tr('Diktatband 2 anhören'), () => void playTape(s, 2));
-    await s.say('A2_KAB_11');
     await s.say('A2_KAB_10');
     await s.reach('zone.control', { fallbackWait: 4, goal: tr('Geh durch die Seitentür der Kabine in die Regie'), hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
     s.next();

@@ -28,11 +28,10 @@ const CALLERS: Caller[] = [
 ];
 export const isTape = (c: Caller): boolean => c.first === c.again;
 
-/** Reihenfolge der Anrufe: zuerst ein Band zum Lernen, dann ein Mensch, der Rest gemischt. */
+/** Reihenfolge der Anrufe: zuerst ein Band zum Lernen, dann ein Mensch, danach gemischt der andere Mensch und eins der beiden übrigen Bänder. */
 export function callOrder(rnd: () => number = Math.random): Caller[] {
-  const rest = shuffle(CALLERS, rnd);
-  const human = rest.findIndex((c) => !isTape(c));
-  return [FIRST, ...rest.splice(human, 1), ...rest];
+  const all = shuffle(CALLERS, rnd), people = all.filter((c) => !isTape(c)), tape = all.find(isTape)!;
+  return [FIRST, people[0], ...shuffle([people[1], tape], rnd)];
 }
 
 /** Gestalt am Fenster des Empfangs, die dem Taxi winkt. Nimmt den Arm in immer gleichem Takt hoch. */

@@ -10,6 +10,10 @@ import { inventory } from '../extras/night';
 import { headphones, invitation, theLetter } from '../extras/forWhom';
 import { place } from '../extras/place';
 import { film } from '../extras/film';
+import { flee } from '../extras/flucht';
+import { lateness } from '../extras/uhr';
+import { T } from '../extras/text';
+import { aside } from '../extras/util';
 import { tr } from '../../i18n/lang';
 
 export const act4: PhaseDef[] = [
@@ -130,18 +134,17 @@ export const act4: PhaseDef[] = [
 
   place,
 
-  // A4.4 the way back: everything overlaid; the Nachhall hums now, only the last tone gives it away
+  // A4.4 the way back: everything overlaid
   scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.erase', checkpoint: true, decay: 0.96 }, async (s) => {
     const { ctx } = s;
     ctx.services.tryGet('mappe')?.forge('F4'); // noch eine fremde Notiz, diesmal ohne Prüfblatt
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
+    s.cue('sfx:gong');
+    await s.say('A4_UHR_04');
     const songFailed = ctx.flags.get('song_result') === 'failed';
     if (songFailed) await s.say('A4_RUE_08');
     else await s.say('A4_RUE_07');
     const h = horror(ctx);
-    await s.task(tr('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.'), () => h.blindPhase({ id: 'act4.return.blind', duration: 25, fakes: songFailed ? ['playervoice', 'whisper'] : ['wronghum', 'playervoice'] }),
-      { kind: 'do', sense: 'eyes', hint: tr('Es summt jetzt auch. Hör auf den letzten Ton: Ist er zu tief, ist es nicht Juna.') });
-    s.check();
     await s.say('A4_RUE_03');
     await s.say('A4_RUE_04');
     await inventory(s);
@@ -151,16 +154,15 @@ export const act4: PhaseDef[] = [
     s.next();
   }),
 
-  scene('act4.corridor', 'act4', { spawn: 'light', next: 'act4.morning', decay: 0.96 }, async (s) => {
-    const h = horror(s.ctx);
-    await s.say('A4_RUE_05');
-    await s.say('A4_RUE_06');
-    await s.task(tr('Geh den Sonnengang entlang'), () => h.dontLook({ id: 'hall.return', goal: () => s.near('zone.hall.end') }),
-      { kind: 'go', target: 'zone.hall.end', hint: tr('Wenn das Auge offen ist: deinen echten Kopf von der Kamera wegdrehen.') });
-    s.check();
-    await s.task(tr('Sprich zur Tür, aber nur, wenn die Lampe aus ist'), () => h.voiceLock({ id: 'control.return', door: 'reception', seconds: 1.2, listen: true }), { kind: 'do', sense: 'speak' });
-    s.check();
-    await s.reach('zone.reception', { fallbackWait: 1, goal: tr('Geh zum Empfang. Dort ist die Tür nach draußen.') });
+  // Die Kopie hat wieder ein Wort und läuft. Im Gang ist der Weg nach vorn versperrt: einmal hinten herum durch das halbe Haus.
+  scene('act4.corridor', 'act4', { spawn: 'light', next: 'act4.morning', checkpoint: true, decay: 0.96 }, async (s) => {
+    aside(s, 'A4_FLU_02');
+    await flee(s, {
+      id: 'kopie', start: { room: 'lichtstudio', x: 3.0, z: 5.0 }, headStart: 4.6 - lateness(s.ctx) * 2, params: { color: 'paper' },
+      rooms: ['lichtstudio', 'sonnengang', 'schneideraum', 'maske', 'sendesaal', 'foyer', 'empfang'],
+      doors: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'],
+      goal: T('ZIEL_FLU_2'), target: 'zone.reception', hint: T('ZIEL_FLU_H'), lookLine: 'A3_FLU_01', call: 'A4_FLU_03',
+    });
     s.next();
   }),
 
