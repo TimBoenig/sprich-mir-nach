@@ -399,6 +399,8 @@ export const EN: Record<string, string> = {
   "Heizung\nZutritt verboten": "Boiler room\nNo entry",
   "DRUCK\nZU HOCH": "PRESSURE\nTOO HIGH",
   "OFFEN": "OPEN",
+  "BELEGT": "TAKEN",
+  "FREI": "VACANT",
   "ZU": "SHUT",
   "400 STIMMEN\n20 GRAD": "400 VOICES\n20 DEGREES",
   "Diktatband 6": "Dictation tape 6",

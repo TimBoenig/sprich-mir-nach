@@ -379,6 +379,9 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const ids = blankIds();
     if (!blankHome.size) for (const id of ids) { const d = world.prop(id)!.def; blankHome.set(id, { x: d.x, z: d.z, rot: d.rot ?? 0 }); }
     const pl = local('rohlingslager', core.position.x, core.position.z);
+    // Die Wand der Gesichter und die Schiene machen jeden Schritt mit (props/lager.ts)
+    if (action === 'spawn' || action === 'step') call('lager_gesichter', 'setOut', clamp(progress, 0, 1) * 0.7);
+    if (action === 'step') call('bau_lager_bahn', 'ruck', 0.05);
     if (action === 'despawn') { for (const [id, h] of blankHome) world.changeProp(id, { ...h }, 'offscreen'); return; }
     if (action === 'sleep' || action === 'wake') { for (const id of ids) call(id, 'setArms', action === 'sleep' ? 0 : 35, action === 'sleep' ? 0 : 35); return; }
     if (action === 'lunge') {
@@ -483,6 +486,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     call('schleuse_monitor', 'setText', `0417\n${Math.round(ctx.completeness.value)} %`);
   };
   let monitorsOn = false;
+  /** Der offene Abdruck 0417 im Lager füllt sich mit der Vollständigkeit. */
+  const fillForm = (): void => { call('lager_form_0417', 'setLevel', ctx.completeness.value / 100); };
 
   const SIGNS: Record<string, (text: string) => void> = {
     A1_EMP_14: (t) => call('empfang_drucker', 'print', t),
@@ -686,6 +691,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1') && !PHASES[idx].day;
     dawn = false;
     setWeather(id, night !== wasNight || from === 0);
+    fillForm();
     if (night !== wasNight) setTorch(night); // wenn das Hauslicht ausgeht, ist das Taschenlicht an
     if (world.currentRoom) onRoom(world.currentRoom);
     else guideRefresh?.();
@@ -753,7 +759,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     ctx.bus.on('decay:set', (e) => style?.setDecay?.(e.value, { instant: !!e.instant })),
     ctx.bus.on('phase:change', (e) => { closeScreenView(true); applyPhase(e.to); }),
     ctx.bus.on('story:goal', (e) => onGoal(e)),
-    ctx.bus.on('completeness:change', () => { if (monitorsOn) showCompleteness(); }),
+    ctx.bus.on('completeness:change', () => { if (monitorsOn) showCompleteness(); fillForm(); }),
     ctx.bus.on('player:respawn', () => { closeScreenView(true); standUp(false); }),
     ctx.bus.on('interact:use', (e) => {
       const name = e.id.slice(e.id.indexOf(':') + 1);

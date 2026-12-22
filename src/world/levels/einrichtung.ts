@@ -44,7 +44,6 @@ const DEKO: Record<string, PropDef[]> = {
   ],
   rohlingslager: [
     p('lager_rohre', 'rohre', { x: 4.5, z: 0.22, y: 2.75 }, { len: 8.8, n: 3 }), p('lager_tropfen', 'tropfen', { x: 4.55, z: 3.05 }, { h: 2.9, r: 0.55 }),
-    p('lager_stapel', 'stapel', { x: 8.6, z: 4.9 }, { n: 6 }), p('lager_lueftung', 'lueftung', wall(S.lager, 'w', 4.2, 2.5, 0)),
   ],
   schneideraum: [
     p('schnitt_kabel', 'kabel', { x: 2.5, z: 1.4 }, { len: 2.4, n: 3 }), p('schnitt_korb', 'papierkorb', { x: 2.1, z: 3.85 }, { color: 'petrol' }),

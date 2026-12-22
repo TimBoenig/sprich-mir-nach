@@ -6,6 +6,7 @@ import './stations';
 import './story';
 import './rooms2';
 import './kessel';
+import './lager';
 import './kleinkram';
 import './dunkelkammer';
 import './koeder';
