@@ -42,6 +42,15 @@ describe('Horror-Modul am Kern', () => {
     for (const k of ['blindPhase', 'listen', 'blinkRoom', 'voiceLock', 'dontLook', 'smileGate', 'exitDoor', 'abortAll'] as const) expect(typeof api[k]).toBe('function');
   });
 
+  it('Verfall: Die Regie dunkelt den falschen Morgen nicht ab, sonst schon', () => {
+    const { ctx, step, events } = fakeCtx();
+    const decays = (): number => events.filter((e) => e.type === 'decay').length;
+    ctx.director.act = 'act4'; ctx.director.current = 'act4.morning'; step(6);
+    expect(decays()).toBe(0);
+    ctx.director.current = 'act4.margit'; step(6);
+    expect(decays()).toBeGreaterThan(0);
+  });
+
   it('Blind-Phase über den Kern: Augen offen schreibt in ctx.completeness', async () => {
     const { api, cam, step, completeness } = fakeCtx();
     const p = api.blindPhase({ id: 'A2_1', duration: 10 });

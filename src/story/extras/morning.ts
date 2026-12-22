@@ -74,6 +74,7 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
   const ui = ctx.services.get('ui');
   const clips = ctx.services.get('clips');
   const fade = async (to: number, sec: number): Promise<void> => { await ui.fade?.(to, sec, '#fff6dc'); s.check(); };
+  s.decay(0, true); // sofort hell, sonst dämmert es 20 Sekunden lang aus dem Dunkel der Flucht herauf
   if (!ctx.flags.get('morning_seen')) await falseEnding(s);
   ctx.flags.set('morning_seen', true);
   if (!s.obj('zone.hall.back') || !s.obj('zone.hall.end')) { await fade(0, 0.5); await s.say('A4_MOR_15'); s.next(); return; }

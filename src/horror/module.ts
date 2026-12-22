@@ -224,6 +224,8 @@ function seedFromCalibration(ctx: GameContext, sys: HorrorSystem) {
 function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuffer>) {
   // In den Enden und in Kamerafahrten bestimmt die Story den Verfall. Sonst kippte auch das gute Ende langsam zurück ins Dunkle.
   if (e.type === 'decay' && (ctx.director?.act === 'ending' || ctx.services.tryGet?.('kino')?.playing)) return;
+  // Der falsche Morgen liegt in Akt 4 und ist hell. Die Regie zöge ihn nach ein paar Sekunden ins Dunkle, und die Taschenlampe ist dort aus.
+  if (e.type === 'decay' && ctx.director?.current === 'act4.morning') return;
   ctx.bus.emit('horror:event', e);
   const audio = ctx.services.tryGet('audio') as (AudioApi & {
     setTension?(v: number, r?: number): void; scare?(intensity: number): Promise<void>;
