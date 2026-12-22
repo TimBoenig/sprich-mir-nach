@@ -6,6 +6,7 @@
  * verdeckten Tab hält der Film an. Untertitel und Pausenmenü liegen über dem Film, Anzeige und Wegweiser verschwinden.
  */
 import { defineModule, type GameContext } from '@core';
+import { codeLabel } from '@core/input';
 import { tr } from '../i18n/lang';
 import { FILM, filmsFor, type Film, type FilmId } from './list';
 import { epilogue, wall, type Painter, type WallScene } from './wand';
@@ -105,7 +106,7 @@ export default defineModule({
       title.textContent = film.titleAt === undefined ? '' : tr('SPRICH MIR NACH');
       const hint = document.createElement('div');
       hint.className = 'film-skip';
-      hint.textContent = ctx.input.device === 'pad' ? tr('A: überspringen') : tr('Leertaste: überspringen');
+      hint.textContent = ctx.input.device === 'pad' ? tr('{key}: überspringen', { key: codeLabel('Pad0') }) : tr('Leertaste: überspringen');
       frame.append(dots);
       const painted: Painter | null = film.paint && scene ? (film.paint === 'wall' ? wall : epilogue)(scene) : null;
       if (painted) { video.className = 'film-sound'; root.append(painted.canvas); }

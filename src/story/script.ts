@@ -299,7 +299,7 @@ export class Script {
 
   // ------------------------------------------------------------------ player input via sensors
   /** Player pressed Enter on a goal that may be skipped (`skip: true`). */
-  skipped(): boolean { return goalSkip && this.ctx.input.wasKeyPressed('Enter'); }
+  skipped(): boolean { return goalSkip && (this.ctx.input.wasKeyPressed('Enter') || this.ctx.input.wasPressed('skip')); }
 
   /** Seconds since the current goal was set. */
   private get goalAge(): number { return goalNow ? this.ctx.time.now - goalAt : 0; }

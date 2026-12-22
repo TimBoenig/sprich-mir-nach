@@ -44,7 +44,7 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 ## Offen
 - Screenshots in Chrome geprüft (Menü, HUD, Verfall, Protokoll), 13 jsdom-Tests grün.
 - Demo: `demo-ui/` (Knöpfe unten, oder `#hud,decay+,fail` in der URL).
-- Gamepad-Navigation der Menüs fehlt, Tastatur/Maus funktionieren.
+- Gamepad: alle Menüs gehen damit (`docs/desktop.md`, Abschnitt Steuerung). Der rechte Stick blättert lange Seiten; Fenster außerhalb von `.screen` brauchen dafür `data-pad-scroll`. Die Namenseingabe wählt Buchstaben mit dem Steuerkreuz (`dialName`).
 
 ## Untertitel (Fassung 3)
 - Einstellungen, Reiter „Untertitel“: „Untertitel anzeigen“ schaltet alles ab (Sätze zum Nachsprechen und Lesen bleiben), Größe als Regler von 50 bis 200 % (100 % = 1,85 % der Bildhöhe), Lesezeit (1 / 1,35 / 1,8), dunkler Hintergrund, mit Probezeile. Liegt im Kern (`subtitleScale`, `subtitlePace`, `subtitleBackdrop`), damit die Story bei längerer Lesezeit auch länger wartet.

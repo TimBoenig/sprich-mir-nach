@@ -4051,7 +4051,7 @@
   {
    "id": "A3_UMK_T",
    "speaker": "UI",
-   "text": "(Komma und Punkt: neigen · H: nicken · K: wegdrehen)",
+   "text": "({neigen}: neigen · {nicken}: nicken · {weg}: wegdrehen)",
    "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
    "direction": "nur ohne Kamera, hinter dem Ziel"
   },
@@ -7613,7 +7613,7 @@
   {
    "id": "ZIEL_KEL_2H",
    "speaker": "UI",
-   "text": "Jedes Ventil braucht drei Drehungen. Warte auf das Dröhnen, dann E drücken. Ist es still, hört es dich.",
+   "text": "Jedes Ventil braucht drei Drehungen. Warte auf das Dröhnen, dann {taste} drücken. Ist es still, hört es dich.",
    "section": "Ziele Fassung 3"
   },
   {

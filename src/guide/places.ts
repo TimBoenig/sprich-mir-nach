@@ -2,6 +2,9 @@
  * Klartext für Ziele: wohin (Zonen, Orte) und wo etwas liegt (Objekte zum Benutzen).
  * Namen aus src/world/game/names.ts (Vertrag docs/story-impl.md).
  */
+import { faceLabel } from '@core/gamepad';
+import type { InputDevice } from '@core/input';
+import { MOCK_KEYS } from '@core/sensors';
 import type { GoalSense } from '../story/script';
 import { tr } from '../i18n/lang';
 
@@ -90,6 +93,22 @@ export const DRY_KEY: Record<GoalSense, string> = {
   grimace: tr('7, 8, 9 oder 0 halten'),
   cover: tr('C halten'),
 };
+
+/** Text neben dem Ziel, wenn eine Taste oder ein Knopf den Sinn ersetzt. Am Gamepad ersetzen Knöpfe nur die Kamera. */
+export function dryKey(sense: GoalSense, device: InputDevice): string {
+  if (device !== 'pad') return DRY_KEY[sense];
+  const k = (code: string): string => faceLabel(code, 'pad');
+  switch (sense) {
+    case 'smile': return tr('{key} halten', { key: k(MOCK_KEYS.smile) });
+    case 'stopSmile': return tr('{key} loslassen', { key: k(MOCK_KEYS.smile) });
+    case 'eyes': case 'cover': return tr('{key} halten', { key: k(MOCK_KEYS.eyesClosed) });
+    case 'blink': return tr('{key} drücken', { key: k(MOCK_KEYS.blink) });
+    case 'noBlink': return tr('{key} nicht drücken (blinzeln)', { key: k(MOCK_KEYS.blink) });
+    case 'head': return tr('{key} halten', { key: k(MOCK_KEYS.lookAway) });
+    case 'grimace': return tr('{a}, {b}, {c} oder {d} halten', { a: k(MOCK_KEYS.grimace1), b: k(MOCK_KEYS.grimace2), c: k(MOCK_KEYS.grimace3), d: k(MOCK_KEYS.grimace4) });
+    default: return DRY_KEY[sense];
+  }
+}
 
 export function goText(target: string): string {
   const to = GO_TO[target];

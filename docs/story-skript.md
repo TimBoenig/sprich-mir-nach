@@ -817,7 +817,7 @@ Erst nachmachen, dann stillhalten, dann selbst führen, dann Augen zu.
 | A3_UMK_10 | JUNA | Ich höre Schritte. Drüben. … Es hat die Augen zu und ist trotzdem aufgestanden. Mach sie auf. | summt, flüstert. Augen des Spielers zu |
 | A3_UMK_11 | HAUS | Der Nachabgleich ist abgeschlossen. Original und Kopie sind nicht mehr zu unterscheiden. Wir danken Ihnen beiden. | freundlich |
 | A3_UMK_12 | JUNA | Schau noch mal in den Spiegel, bevor du gehst. Da sitzt niemand. Auch du nicht. … Geh zur Schleuse. Schnell. | summt |
-| A3_UMK_T | UI | (Komma und Punkt: neigen · H: nicken · K: wegdrehen) | nur ohne Kamera, hinter dem Ziel |
+| A3_UMK_T | UI | ({neigen}: neigen · {nicken}: nicken · {weg}: wegdrehen) | nur ohne Kamera, hinter dem Ziel |
 
 ### A3.6 Lächel-Schleuse (R14)
 
@@ -1540,7 +1540,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_SHW_4 | UI | Der Moderator will, dass du sprichst. Hat jemand gesummt? |  |
 | ZIEL_KEL_1 | UI | Geh in den Heizungskeller |  |
 | ZIEL_KEL_2 | UI | Dreh die drei Ventile zu, aber nur, wenn der Kessel dröhnt ({n} von 3) |  |
-| ZIEL_KEL_2H | UI | Jedes Ventil braucht drei Drehungen. Warte auf das Dröhnen, dann E drücken. Ist es still, hört es dich. |  |
+| ZIEL_KEL_2H | UI | Jedes Ventil braucht drei Drehungen. Warte auf das Dröhnen, dann {taste} drücken. Ist es still, hört es dich. |  |
 | ZIEL_KEL_3 | UI | Verbrenne eine deiner drei Spulen am Ofen |  |
 | ZIEL_KEL_4 | UI | Geh durch die Tür hinter dem Kessel in den Schlafsaal |  |
 | ZIEL_SCL_1 | UI | Geh leise zu Bett 0416 |  |

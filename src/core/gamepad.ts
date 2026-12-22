@@ -3,9 +3,30 @@
  * In play: sticks and buttons go to Input as codes 'Pad0'… In menus and overlays: the pad moves the selection and
  * sends the same key events a keyboard would (arrows, Enter, Escape), so every menu works without knowing about pads.
  */
-import type { Input } from './input';
+import { codeLabel, setPadId, type Input, type InputDevice } from './input';
+import { MOCK_KEYS } from './sensors';
 
 export const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
+
+/**
+ * Without a camera, keys replace the face (sensors.ts). On a gamepad: RB closes the eyes (works while walking),
+ * LB held is the "face grip" and gives the other buttons a second meaning. RB keeps its own, so smiling with closed eyes works.
+ */
+export const EYES_BUTTON = PAD.RB;
+export const FACE_GRIP: Readonly<Record<number, string>> = {
+  [PAD.A]: MOCK_KEYS.smile, [PAD.B]: MOCK_KEYS.blink, [PAD.X]: MOCK_KEYS.handRaise, [PAD.Y]: MOCK_KEYS.lookAway,
+  [PAD.LEFT]: MOCK_KEYS.tiltLeft, [PAD.RIGHT]: MOCK_KEYS.tiltRight, [PAD.DOWN]: MOCK_KEYS.nod,
+  [PAD.LT]: MOCK_KEYS.grimace1, [PAD.R3]: MOCK_KEYS.grimace2, [PAD.RT]: MOCK_KEYS.grimace3, [PAD.UP]: MOCK_KEYS.grimace4,
+};
+/** Reserved while there is no camera. */
+export const FACE_BUTTONS: readonly string[] = [`Pad${PAD.LB}`, `Pad${EYES_BUTTON}`];
+/** Name of a face key on the device in use: "N" or "LB+A". */
+export function faceLabel(code: string, device: InputDevice): string {
+  if (device !== 'pad') return codeLabel(code);
+  if (code === MOCK_KEYS.eyesClosed) return codeLabel(`Pad${EYES_BUTTON}`);
+  const i = Object.keys(FACE_GRIP).find((k) => FACE_GRIP[Number(k)] === code);
+  return i === undefined ? codeLabel(code) : `${codeLabel(`Pad${PAD.LB}`)}+${codeLabel(`Pad${i}`)}`;
+}
 const DEAD = 0.18;
 const REPEAT_FIRST = 0.42;
 const REPEAT_NEXT = 0.12;
@@ -17,6 +38,9 @@ export function deadzone(x: number, y: number, dead = DEAD): { x: number; y: num
   const k = Math.min(1, (len - dead) / (1 - dead)) / len;
   return { x: x * k, y: y * k };
 }
+
+/** The face grip counts first, so LB and another button pressed in the same frame belong together. */
+const ORDER = [PAD.LB, ...Array.from({ length: 16 }, (_, i) => i).filter((i) => i !== PAD.LB)];
 
 type Dir = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
 
@@ -32,6 +56,11 @@ export class GamepadDriver {
   capture: ((code: string) => void) | null = null;
   onDisconnect: (() => void) | null = null;
   vibration = true;
+  /** Set by the game: no camera, so the pad has to stand in for the face. */
+  faceKeys = false;
+  /** The face grip is held right now. */
+  get grip(): boolean { return this.faceKeys && this.gripping; }
+  private gripping = false;
 
   constructor(private input: Input, private getPads: () => readonly (Gamepad | null)[] = () => navigator.getGamepads?.() ?? []) {}
 
@@ -45,7 +74,7 @@ export class GamepadDriver {
       if (cur?.connected) {
         // another pad takes over when it is used
         const other = pads.find((p) => p && p.connected && p.mapping === 'standard' && p.index !== this.index && p.buttons.some((b) => b.pressed));
-        if (other && !cur.buttons.some((b) => b.pressed)) { this.index = other.index; return other; }
+        if (other && !cur.buttons.some((b) => b.pressed)) return other;
         return cur;
       }
     }
@@ -63,18 +92,19 @@ export class GamepadDriver {
       }
       return;
     }
-    this.index = pad.index;
+    if (this.index !== pad.index) { this.index = pad.index; setPadId(pad.id ?? ''); }
     const l = deadzone(pad.axes[0] ?? 0, pad.axes[1] ?? 0), r = deadzone(pad.axes[2] ?? 0, pad.axes[3] ?? 0);
     if (l.x || l.y || r.x || r.y || pad.buttons.some((b) => b.pressed)) this.input.setDevice('pad');
 
-    for (let i = 0; i < Math.min(16, pad.buttons.length); i++) {
+    for (const i of ORDER) {
       const b = pad.buttons[i];
+      if (!b) continue;
       const now = b.pressed || b.value > 0.5;
       if (now && !this.held.has(i)) { this.held.add(i); this.press(i, menu); }
       else if (!now && this.held.has(i)) { this.held.delete(i); this.release(i); }
     }
 
-    if (menu) { if (this.input.device === 'pad') this.input.setSticks(0, 0, 0, 0); this.navigate(dt, l); } else {
+    if (menu) { if (this.input.device === 'pad') this.input.setSticks(0, 0, 0, 0); this.navigate(dt, l); this.scroll(dt, r.y); } else {
       this.endDir();
       if (this.input.device === 'pad') this.input.setSticks(l.x, l.y, r.x, r.y);
     }
@@ -83,6 +113,11 @@ export class GamepadDriver {
   private press(i: number, menu: boolean): void {
     if (this.capture) { const fn = this.capture; this.capture = null; fn(`Pad${i}`); return; }
     if (!menu) {
+      if (this.faceKeys) {
+        if (i === PAD.LB) { this.gripping = true; return; }
+        const face = i === EYES_BUTTON ? MOCK_KEYS.eyesClosed : this.gripping ? FACE_GRIP[i] : undefined;
+        if (face) { this.hold(i, face); return; }
+      }
       this.inGame.add(i);
       this.input.padDown(`Pad${i}`);
       // the folder listens to its key, not to the frame loop
@@ -109,6 +144,7 @@ export class GamepadDriver {
   }
 
   private release(i: number): void {
+    if (i === PAD.LB) this.gripping = false;
     if (this.inGame.delete(i)) this.input.padUp(`Pad${i}`);
     const k = this.keyHeld.get(i);
     if (k) { this.keyHeld.delete(i); this.key('keyup', k); }
@@ -144,6 +180,17 @@ export class GamepadDriver {
       return;
     }
     this.key('keydown', d);
+  }
+  /** Right stick: scroll long pages (achievements, credits, folder, settings). */
+  private scroll(dt: number, y: number): void {
+    if (!y) return;
+    const can = (e: Element): boolean => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY);
+    const scope = document.querySelector('[data-crash]') ?? document.querySelector('.screen.on') ?? document.querySelector('[data-pad-scroll]');
+    if (!scope) return;
+    let box: Element | null = document.activeElement;
+    while (box && scope.contains(box) && !can(box)) box = box.parentElement;
+    if (!box || !scope.contains(box)) box = can(scope) ? scope : [...scope.querySelectorAll('*')].find(can) ?? null;
+    if (box) box.scrollTop += y * 1100 * dt;
   }
   private endDir(): void { if (this.dir) { this.key('keyup', this.dir); this.dir = null; } }
 

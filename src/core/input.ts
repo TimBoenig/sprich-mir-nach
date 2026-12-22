@@ -23,12 +23,16 @@ export const DEFAULT_BINDINGS: Record<string, string[]> = {
   folder: ['KeyM', 'Pad2'],
   drop: ['KeyQ', 'Pad13'],
   photo: ['KeyR', 'Pad6'],
+  // Tastatur: fest (Enter, R, F1), am Gamepad belegbar
+  skip: ['Enter', 'Pad15'],
+  replay: ['Pad14'],
+  help: ['F1', 'Pad8'],
 };
 
 /** What the settings menu offers, in this order. */
 export const REBINDABLE: ActionName[] = ['forward', 'back', 'left', 'right', 'run', 'crouch', 'interact', 'flashlight', 'hint', 'folder', 'drop', 'photo', 'pause'];
 /** On a gamepad the left stick walks; only these actions have buttons. */
-export const PAD_REBINDABLE: ActionName[] = ['run', 'crouch', 'interact', 'flashlight', 'hint', 'folder', 'drop', 'photo', 'pause'];
+export const PAD_REBINDABLE: ActionName[] = ['run', 'crouch', 'interact', 'flashlight', 'hint', 'folder', 'drop', 'photo', 'skip', 'replay', 'help', 'pause'];
 /** Actions that share a key by default on purpose. */
 const MAY_SHARE = [['hint', 'drop']];
 const mayShare = (a: string, b: string): boolean => MAY_SHARE.some((p) => p.includes(a) && p.includes(b));
@@ -64,10 +68,21 @@ export function rebind(map: BindingMap, action: ActionName, code: string, pad = 
   return next;
 }
 
-const PAD_LABELS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', '▲', '▼', '◀', '▶'];
+const ARROWS = ['▲', '▼', '◀', '▶'];
+const PAD_NAMES = {
+  xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', ...ARROWS],
+  playstation: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', ...ARROWS],
+  // same places, other letters: the lower button is B there
+  nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'L3', 'R3', ...ARROWS],
+};
+let padNames: string[] = PAD_NAMES.xbox;
+/** Button names follow the controller in use (Gamepad.id holds its name or vendor number). */
+export function setPadId(id: string): void {
+  padNames = /054c|playstation|dualshock|dualsense/i.test(id) ? PAD_NAMES.playstation : /057e|nintendo|joy-?con|switch/i.test(id) ? PAD_NAMES.nintendo : PAD_NAMES.xbox;
+}
 const KEY_LABELS: Record<string, string> = {
   ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Shift', ShiftRight: 'Shift R', ControlLeft: 'Ctrl', ControlRight: 'Ctrl R',
-  AltLeft: 'Alt', AltRight: 'Alt Gr', Space: '␣', Escape: 'Esc', Mouse0: 'LMB', Mouse1: 'MMB', Mouse2: 'RMB', Mouse3: 'M4', Mouse4: 'M5',
+  AltLeft: 'Alt', AltRight: 'Alt Gr', Space: '␣', Escape: 'Esc', Comma: ',', Period: '.', Mouse0: 'LMB', Mouse1: 'MMB', Mouse2: 'RMB', Mouse3: 'M4', Mouse4: 'M5',
 };
 /** Printed key names of the player's own keyboard layout (KeyZ is "Y" on QWERTZ). */
 let layout: { get(code: string): string | undefined } | null = null;
@@ -76,7 +91,7 @@ export async function loadKeyLayout(): Promise<void> {
 }
 export function codeLabel(code: string | undefined): string {
   if (!code) return '–';
-  if (isPadCode(code)) return PAD_LABELS[Number(code.slice(3))] ?? code;
+  if (isPadCode(code)) return padNames[Number(code.slice(3))] ?? code;
   if (KEY_LABELS[code]) return KEY_LABELS[code];
   const printed = layout?.get(code);
   if (printed) return printed.toUpperCase();
@@ -191,6 +206,7 @@ export class Input {
   padDown(code: string): void {
     this.down.add(code);
     this.pressed.add(code);
+    if (!this.enabled) return; // films and menus: nothing may stay switched on
     for (const a of LATCHING) {
       if (!this.getBinding(a).includes(code)) continue;
       const on = !this.latched.has(a);
@@ -198,6 +214,8 @@ export class Input {
       if (on) this.latched.add(a);
     }
   }
+  /** End running/crouching that a click left on (the click meant something else, e.g. leaving a screen). */
+  releaseLatch(): void { this.latched.clear(); }
   padUp(code: string): void { this.down.delete(code); this.released.add(code); }
   setSticks(mx: number, my: number, lx: number, ly: number): void {
     this.padMove.x = mx; this.padMove.y = my; this.padLook.x = lx; this.padLook.y = ly;

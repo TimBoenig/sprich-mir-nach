@@ -45,7 +45,7 @@ export function openScreenView(screen: THREE.Object3D): void {
   if (!host || leave || host.player.view || host.player.movementLocked) return;
   const { player, input } = host;
   let k = 0, closing = false, open = 0;
-  const end = (): void => { if (player.view === view) player.view = null; leave = null; };
+  const end = (): void => { if (player.view === view) player.view = null; leave = null; input.releaseLatch?.(); };
   leave = (now = false) => { closing = true; if (now) end(); };
   const view: CameraView = {
     prompt: () => (closing || open > HINT ? null : tr('Zurück')),

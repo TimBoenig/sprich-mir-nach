@@ -5,6 +5,8 @@
  *
  * Ohne Kamera: Komma und Punkt neigen den Kopf, H nickt, K dreht weg.
  */
+import { faceLabel } from '@core/gamepad';
+import { MOCK_KEYS } from '@core/sensors';
 import { scene, type Script } from '../script';
 import { HeadGesture } from './gesture';
 import { T } from './text';
@@ -60,7 +62,8 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
   const { ctx } = s;
   const cam = ctx.sensors.camera;
   const seen = (): boolean => cam.faceVisible || !ctx.sensors.cameraLive;
-  const keys = ctx.sensors.cameraLive ? '' : ` ${T('A3_UMK_T')}`;
+  const k = (code: string): string => faceLabel(code, ctx.input.device);
+  const keys = ctx.sensors.cameraLive ? '' : ` ${T('A3_UMK_T', { neigen: `${k(MOCK_KEYS.tiltLeft)} / ${k(MOCK_KEYS.tiltRight)}`, nicken: k(MOCK_KEYS.nod), weg: k(MOCK_KEYS.lookAway) })}`;
   const base = (): { yaw: number; roll: number } => ({ yaw: cam.head.yaw, roll: cam.head.roll });
   s.cue('room.lights:abgleich', { on: true });
   s.cue('room.lights:abgleich_spiegel', { on: true });

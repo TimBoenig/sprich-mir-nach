@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { defineModule, type GameContext } from '@core';
 import type { GoalSense, StoryGoal } from '../story/script';
-import { CAMERA_SENSES, DRY_KEY, WHERE, goText } from './places';
+import { CAMERA_SENSES, WHERE, dryKey, goText } from './places';
 import { hintFor, showWay, StuckMeter } from './logic';
 import { agendaFor } from './agenda';
 import { Lessons, type LessonId } from './lessons';
@@ -193,7 +193,7 @@ function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[
     id: g.id,
     text,
     detail,
-    key: g.sense && byKey(g.sense) ? DRY_KEY[g.sense] : undefined,
+    key: g.sense && byKey(g.sense) ? dryKey(g.sense, ctx.input.device) : undefined,
     hint: hintFor(g, t, ctx.input.label('interact')),
   };
 }

@@ -15,6 +15,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run build` | Typen und Bau nach `dist/` | 2 s |
 | `npm run playtest` | spielt das ganze Spiel automatisch durch, meldet Hänger und Fehler | 80 s |
 | `npm run playtest -- --from act3.calls --to act3.tv` | nur ein Stück davon | |
+| `npm run playtest -- --mode pad` | dasselbe über ein nachgemachtes Gamepad | 120 s |
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
 
 Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.

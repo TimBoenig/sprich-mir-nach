@@ -8,11 +8,23 @@
   window.requestAnimationFrame = (f) => { cbs.push(f); return ++id; };
   const ch = new MessageChannel();
   const B = window.__bot = { log: [], phases: [], stuck: [], assists: [], stop: false, frames: 0, cap: 60, hold: false, lines: [], lowSay: 0 };
-  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
+  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); if (B.pad) padFrame(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
   ch.port2.postMessage(0);
   let g, w, wired = false, goal = null, goalAt = 0, eyeOpen = false, smileEyes = false, path = null, pathAt = -9, held = new Set(), useT = 0, menuT = 0, lampOn = false, lastPos = [0, 0], still = 0, phaseAt = 0;
-  const key = (c, on) => { const i = g.input; if (on) { if (!i.down.has(c)) i.pressed.add(c); i.down.add(c); held.add(c); } else if (i.down.has(c)) { i.down.delete(c); held.delete(c); } };
-  const tap = (c) => { g.input.pressed.add(c); };
+  // --mode pad: dieselben Handgriffe über ein nachgemachtes Gamepad (nur das Mikrofon bleibt auf Tasten).
+  const PAD = { KeyE: [0], KeyF: [3], KeyM: [2], KeyR: [6], KeyQ: [13], KeyC: [5], KeyN: [4, 0], KeyJ: [4, 1], KeyG: [4, 2], KeyK: [4, 3], Comma: [4, 14], Period: [4, 15], KeyH: [4, 13], Digit7: [4, 6], Digit8: [4, 11], Digit9: [4, 7], Digit0: [4, 12], KeyW: [], KeyA: [], KeyS: [], KeyD: [] };
+  const padHeld = new Set(); let padTaps = new Set(), padLast = new Set();
+  const pad = { index: 0, id: 'Testspieler', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+  const realPads = navigator.getGamepads?.bind(navigator);
+  navigator.getGamepads = () => (B.pad ? [pad] : realPads?.() ?? []);
+  function padFrame() {
+    const taps = new Set([...padTaps].filter((c) => !padLast.has(c))), on = new Set([...padHeld, ...taps].flatMap((c) => PAD[c]));
+    pad.buttons.forEach((b, i) => { b.pressed = on.has(i); b.value = +b.pressed; if (b.pressed) (B.padUsed ??= {})[i] = 1; });
+    const h = (c) => +padHeld.has(c); pad.axes[0] = h('KeyD') - h('KeyA'); pad.axes[1] = h('KeyS') - h('KeyW');
+    padLast = taps; padTaps = new Set();
+  }
+  const key = (c, on) => { if (B.pad && PAD[c]) { on ? padHeld.add(c) : padHeld.delete(c); return; } const i = g.input; if (on) { if (!i.down.has(c)) i.pressed.add(c); i.down.add(c); held.add(c); } else if (i.down.has(c)) { i.down.delete(c); held.delete(c); } };
+  const tap = (c) => { if (B.pad && PAD[c]) { padTaps.add(c); return; } g.input.pressed.add(c); };
   function wire() {
     wired = true;
     Object.defineProperty(g.input, 'locked', { get: () => true, set() {} });

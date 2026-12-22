@@ -3,7 +3,7 @@
  * Automatischer Testspieler: spielt das gebaute Spiel in Teilstücken gleichzeitig durch und meldet Hänger und Fehler.
  *   npm run playtest                                  alles
  *   npm run playtest -- --from act3.calls --to act3.tv   nur ein Stück (--to = Abschnitt, bei dem Schluss ist)
- *   Weitere: --lang en, --mode lazy|blinky|turn|letter, --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
+ *   Weitere: --lang en, --mode lazy|blinky|turn|letter|pad (alles über ein nachgemachtes Gamepad), --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
  * Endet mit Code 1 bei Hängern, Abbrüchen oder Seitenfehlern. Protokolle: playtest-out/*.json
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -45,8 +45,8 @@ async function play(browser, url, { from, to }) {
     if (await page.evaluate(() => window.__bot.done || window.__bot.stop)) break;
   }
   const r = await page.evaluate(() => {
-    const { done, now, phases, stuck, log, gives, goal, pos, room, last, lines } = window.__bot;
-    return { done: !!done, now: now ?? 0, phases, stuck, log, gives, goal, pos, room, last, lastLines: lines.slice(-5) };
+    const { done, now, phases, stuck, log, gives, goal, pos, room, last, lines, padUsed } = window.__bot;
+    return { done: !!done, now: now ?? 0, phases, stuck, log, gives, goal, pos, room, last, padUsed, lastLines: lines.slice(-5) };
   });
   await page.close();
   r.messages = messages; r.pageErrors = pageErrors; r.wall = Math.round((Date.now() - t0) / 1000);

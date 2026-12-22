@@ -300,6 +300,7 @@ input.text.sel, input.text:focus { box-shadow: 0 0 0 2px var(--osd-hot); }
 .cap-stage { display: flex; justify-content: center; margin-top: .8em; }
 .caption.preview { position: static; transform: none; max-width: 100%; font-family: 'Nunito', 'Trebuchet MS', system-ui, sans-serif; letter-spacing: 0; }
 /* ---------- Steuerung, Spielstände, Gamepad ---------- */
+body:not(.pad) .name-pad { display: none; }
 body.pad, body.pad * { cursor: none !important; }
 .bindings { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .12em .5em; align-items: center; margin: .3em 0 .5em; }
 .bindings .bh { color: var(--osd-hot); text-transform: uppercase; }
