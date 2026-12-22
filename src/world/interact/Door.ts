@@ -39,6 +39,9 @@ export class Door implements Interactable {
   private autoCloseT = 0;
   private lastBy: 'player' | 'script' = 'script';
   private wasClosed = true;
+  /** Tempo des Blatts und Nachfedern, nur für das Auge. */
+  private swing = 0;
+  private rebound = 0; private reboundDir = 1; private reboundT = 9;
   readonly collider: Box;
   private pivot: THREE.Group;
   private base: number;
@@ -194,10 +197,13 @@ export class Door implements Interactable {
       if (!blocked) {
         const k = this.slamming ? 14 : this.speed;
         const diff = this.target - this.angle;
-        const step = Math.sign(diff) * Math.max(Math.abs(diff) * k, this.slamming ? 6 : 0.9) * dt;
-        this.angle = Math.abs(step) >= Math.abs(diff) ? this.target : this.angle + step;
-      }
-    }
+        // Eine Tür hat Gewicht: Sie kommt erst in Schwung und federt am Ende kurz nach
+        this.swing += (Math.sign(diff) * Math.max(Math.abs(diff) * k, this.slamming ? 6 : 0.9) - this.swing) * (1 - Math.exp(-dt / (this.slamming ? 0.03 : this.opts.heavy ? 0.16 : 0.08)));
+        const step = this.swing * dt;
+        if (step * diff > 0 && Math.abs(step) >= Math.abs(diff)) { this.angle = this.target; this.settle(closing); } else this.angle += step;
+      } else this.swing = 0;
+    } else this.swing = 0;
+    this.reboundT += dt;
     if (this.rattleT > 0) this.rattleT = Math.max(0, this.rattleT - dt);
     const closed = this.angle === 0;
     if (closed && !this.wasClosed) {
@@ -208,9 +214,19 @@ export class Door implements Interactable {
     this.apply();
   }
 
+  /** Angekommen: Offen schwingt sie nach, zugeschlagen prallt sie einmal vom Rahmen ab. */
+  private settle(closing: boolean): void {
+    this.reboundT = 0;
+    this.rebound = closing ? (this.slamming ? 0.03 : 0.006) : 0.028;
+    this.reboundDir = Math.sign(this.swing) * (closing ? -1 : 1);
+    this.swing = 0;
+  }
+
   private apply(): void {
     const wobble = this.rattleT > 0 ? Math.sin(this.rattleT * 70) * 0.025 * Math.min(1, this.rattleT * 6) : 0;
-    this.pivot.rotation.y = this.base + this.angle + wobble;
+    // Geschlossen darf das Blatt nur zu der Seite ausschlagen, von der es kam
+    const wave = Math.sin(this.reboundT * (this.angle === 0 ? 24 : 9)), after = this.reboundT < 1 ? this.reboundDir * this.rebound * Math.exp(-this.reboundT * (this.angle === 0 ? 11 : 5)) * (this.angle === 0 ? Math.abs(wave) : wave) : 0;
+    this.pivot.rotation.y = this.base + this.angle + wobble + after;
     this.collider.enabled = Math.abs(this.angle) < 0.15;
   }
 }

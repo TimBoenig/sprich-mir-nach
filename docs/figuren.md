@@ -11,12 +11,30 @@ Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den 
 
 ## Im Code
 
-- `src/world/style/figur.ts`: lädt `public/figur/*.bin` und `*.webp`, Klasse `Figur` (ein Netz mit 18 Gelenken, vier Gesichtsformen `zu`, `offen`, `laecheln`, `schrei`). Ab 5 m wird ein grobes Netz mit rund 6 000 statt 24 000 Dreiecken gezeichnet.
+- `src/world/style/figur.ts`: lädt `public/figur/*.bin` und `*.webp`, Klasse `Figur` (ein Netz mit 20 Gelenken, Füße inbegriffen, vier Gesichtsformen `zu`, `offen`, `laecheln`, `schrei`). Ab 5 m wird ein grobes Netz mit rund 6 000 statt 24 000 Dreiecken gezeichnet.
 - `src/world/style/gestalten.ts`: `createGestalt(materials, { wer, leer, variant, pose … })`, Haltungen `POSES`, `HEILE_POSES` für vorher, `STANDING_POSES` für nachher. `variant: 'verhuellt'` legt ein Laken darüber.
-- `src/world/style/gestaltMotion.ts`: Bewegung, Mimik und der Wechsel heil/leer. `setFace('zu' | 'offen' | 'schrei' | null)`: `offen` ist aufgerissene Augen und Grinsen, `schrei` der ausgerenkte Kiefer.
+- `src/world/style/gestaltMotion.ts`: Bewegung, Mimik und der Wechsel heil/leer (Abschnitt Bewegung). `setFace('zu' | 'offen' | 'schrei' | null)`: `offen` ist aufgerissene Augen und Grinsen, `schrei` der ausgerenkte Kiefer.
+- `src/world/style/gang.ts`: Beine aus Fußzielen und die Schrittbilder, reine Rechnung (`tests/gang.test.ts`).
 - Requisiten `rohling` (Parameter `wer: 'herr' | 'dame'`, sonst nach der ID) und `schlaefer`.
 - Links (`shoulderL` …) liegt bei -X, die Figur schaut nach +Z. Gelenke haben in Ruhe keine Drehung, die Arme hängen.
 - Testszene: `/src/world/style/demo/gestalten.html?wer=dame&decay=0.9&pose=haengend&shot=nah`, mit `decay=0.05` heil.
+
+## Bewegung
+
+Tims Wunsch vom 22.12.: bessere Animationen, auch bei den Horrorfiguren. Vorher sprangen sie zwischen starren Haltungen.
+
+Je Bild: Haltung als Ziel, dann Federn für den Übergang (Hüfte zuerst, Hände zuletzt), dann der Gang, dann Atem, Gesten und Zucken, zuletzt die Beine aus den Fußzielen. Die Füße stehen also fest, während der Körper darüber atmet oder das Gewicht verlagert.
+
+| | Verhalten |
+|---|---|
+| **heil** | atmet, blinzelt, wechselt das Standbein, sieht sich um und den Spieler an, nickt oder winkt einmal zum Gruß. Gesten: `uhr`, `kragen`, `kinn`, `winken` (auch von außen: `setGeste`) |
+| **leer** | steht fast still: flacher Atem mit Pausen, kriechende Finger, Kopf dreht sich unmerklich nach. Wer lange hinsieht, sieht das Grinsen wachsen. Selten reißt es Kopf und Schulter. Kauernde schluchzen |
+
+**Gang.** Niemand spielt eine Gehanimation ab. Versetzt jemand die Requisite um weniger als 1,7 m, läuft der Körper der neuen Stelle nach, und der wirklich zurückgelegte Weg treibt die Schritte. Weitere Sprünge gelten sofort, ebenso alles bei geschlossenen Augen (außer mit gesetzter Gangart). `setGang`: `gehen` (heile Gäste, Nachahmer), `schleppen` (leer, zieht das rechte Bein nach), `kriechen`. Wer sich nach dem Nachgänger umdreht, sieht noch das Ende seines Schritts, dann bleibt er mitten darin stehen.
+
+Neue Erscheinung: Ort in kleinen Schritten versetzen (`changeProp(…, 'now')`, etwa 20-mal je Sekunde), Gangart und Haltung setzen, fertig.
+
+**Ansehen.** `npm run dev`, dann `node tools/figur/film.mjs <ordner> [szene …]`: macht aus der Testszene kleine Filme und Bildfolgen (Gehen, Schleppen, Kriechen, Gesten, Haltungen, Decke …).
 
 ## Neu bauen
 
@@ -33,3 +51,5 @@ Körper, Gesichtsformen und Gelenkgewichte: MakeHuman-Grundform „hm08“ und F
 - Das Taschenlicht kommt von vorn und brennt aus. Die leere Haut ist in der Datei viel dunkler, als sie im Spiel wirkt.
 - Dünne Flächen brauchen eine eigene Rückseite. Teilen sich beide Seiten die Punkte, ist die Normale null und das Bild wird dort schwarz oder gleißend.
 - Das Netz wird beim Anklicken als Quader geprüft. Ganz ohne Treffer ließe sich Margit an der Tür nicht ansprechen.
+- Bewegung nur als Film beurteilen. Einzelbilder der Haltungen sahen gut aus, das Springen dazwischen nicht.
+- Bei geneigtem Rumpf (Kriechen, Kauern, Zupacken, Decke) muss der Kopf im Raum gerechnet werden, sonst sieht man statt des Gesichts den Scheitel.
