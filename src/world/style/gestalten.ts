@@ -34,6 +34,7 @@ export type GestaltVariant = 'maske' | 'verhuellt' | 'belegschaft';
 
 export interface GestaltPose {
   /** Alle Winkel in Bogenmaß. */
+  pelvis?: [number, number, number];
   spine?: [number, number, number];
   neck?: [number, number, number];
   head?: [number, number, number];
@@ -66,6 +67,8 @@ export interface GestaltRig {
   pelvis: Group; spine: Group; neck: Group; head: Group;
   shoulderL: Group; shoulderR: Group; elbowL: Group; elbowR: Group;
   hipL: Group; hipR: Group; kneeL: Group; kneeR: Group;
+  /** Langer Kittel, falls die Figur einen trägt. */
+  coat?: Mesh;
 }
 
 type Ring = [y: number, rx: number, rz: number, cx?: number, cz?: number];
@@ -294,8 +297,8 @@ function jacketTexture(): CanvasTexture {
   return t;
 }
 
-/** Vorderschale des Schädels als Maske. `open` 0: Augen zu, 1: Augen sind Löcher. */
-export function maskGeometry(open: number): BufferGeometry {
+/** Vorderschale des Schädels als Maske. `open` 0: Augen zu, 1: Augen sind Löcher. `scream` 0 bis 1 reißt den Kiefer nach unten auf. */
+export function maskGeometry(open: number, scream = 0): BufferGeometry {
   const full = skull({ sockets: 0.75, nose: 1, mouth: 0.25, brow: 0.9, lids: 1, lips: 1, open }, 1.07);
   const p = full.getAttribute('position');
   const src = full.getIndex()!;
@@ -305,14 +308,160 @@ export function maskGeometry(open: number): BufferGeometry {
     if (tri.every((k) => p.getZ(k) > 0.03 + 0.25 * Math.abs(p.getX(k)) * 0 && p.getY(k) > -0.108 && p.getY(k) < 0.092)) keep.push(...tri);
   }
   full.setIndex(keep);
+  if (scream > 0) {
+    // Mundlinie liegt bei y = -0.063. Alles darunter rutscht nach unten, die Mitte fällt nach innen.
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i);
+      const low = Math.min(1, Math.max(0, (-0.056 - y) / 0.016));
+      const mouth = gauss(x, y + 0.064, 0.03, 0.012);
+      p.setXYZ(i, x * (1 - 0.12 * low * scream), y - 0.052 * low * scream, p.getZ(i) - (0.034 * mouth + 0.012 * low) * scream);
+    }
+    full.computeVertexNormals();
+  }
   return full;
 }
 
-function plasterTexture(seed: number, open = 0): CanvasTexture {
+/**
+ * Bandsalat statt Haar: Streifen aus Tonband hängen vom Kopf und zum Teil vor der Maske.
+ * `mouth`: stattdessen das Band, das der aufgerissenen Maske aus dem Mund läuft.
+ */
+function tapeGeometry(mouth: boolean): BufferGeometry {
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  let s = mouth ? 977 : 4241;
+  const rnd = (): number => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const strip = (at: (t: number) => [number, number, number], side: (t: number) => [number, number], width: number, n = 7): void => {
+    const base = pos.length / 3;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, [x, y, z] = at(t), [sx, sz] = side(t);
+      pos.push(x - sx * width, y, z - sz * width, x + sx * width, y, z + sz * width);
+      uv.push(0, t, 1, t);
+      if (i < n) { const k = base + i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+    }
+  };
+  if (mouth) {
+    for (let k = 0; k < 7; k++) {
+      const x0 = (rnd() - 0.5) * 0.03, len = 0.3 + rnd() * 0.42, w = rnd() * 6, tw = 2 + rnd() * 4;
+      strip((t) => [x0 * (1 + t * 2.4) + Math.sin(t * 7 + w) * 0.012 * t, 0.012 - t * len, 0.075 + Math.sin(Math.min(1, t * 3) * Math.PI / 2) * 0.05 + Math.sin(t * 5 + w) * 0.01],
+        (t) => [Math.cos(t * tw + w), Math.sin(t * tw + w)], 0.0062, 9);
+    }
+  } else {
+    // Hinten und seitlich dicht, vorn einzelne Streifen, mehr auf der linken Gesichtshälfte
+    const angles: number[] = [];
+    for (let k = 0; k < 34; k++) angles.push(-0.25 + (k / 33) * (Math.PI + 0.5) + Math.PI);
+    angles.push(0.98, 1.1, 1.17, 2.24, 2.36, 0.62, 0.42, 2.52, 2.75);
+    for (const a of angles) {
+      const front = Math.sin(a) > 0.35;
+      const len = front ? 0.2 + rnd() * 0.17 : 0.27 + rnd() * 0.24, w = rnd() * 6, tw = (rnd() - 0.5) * 3, j = (rnd() - 0.5) * 0.1;
+      strip((t) => {
+        // Erst über den Scheitel, dann senkrecht fallen
+        const over = Math.min(1, t / 0.3), rr = Math.sin(over * Math.PI / 2);
+        const fall = Math.max(0, t - 0.2) / 0.8;
+        const flare = 1 + fall * (front ? 0.04 : 0.3);
+        const wob = Math.sin(t * 8 + w) * 0.006 * t;
+        return [Math.cos(a + j * t) * (0.093 * rr * flare + wob), 0.1 + 0.121 * Math.cos(over * Math.PI / 2) - fall * len, Math.sin(a + j * t) * ((front ? 0.124 : 0.112) * rr * flare + wob)];
+      }, (t) => [-Math.sin(a + tw * t * t), Math.cos(a + tw * t * t)], 0.0066);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Kittel in einem Stück: hängende Schultern, Falten ab der Taille, zerfranster Saum. v läuft gleichmäßig von Saum (0) bis Kragen (1). */
+const COAT_LOW = -0.8, COAT_TOP = 0.475;
+function coatGeometry(bunched = false): BufferGeometry {
+  const key: Ring[] = [
+    [COAT_LOW, 0.225, 0.195, 0, 0.02], [-0.5, 0.2, 0.17, 0, 0.015], [-0.2, 0.172, 0.138], [-0.02, 0.146, 0.1], [0.12, 0.155, 0.106], [0.24, 0.182, 0.122, 0, 0.004],
+    [0.32, 0.2, 0.11, 0, -0.006], [0.36, 0.188, 0.095, 0, -0.012], [0.4, 0.12, 0.078, 0, -0.012], [0.43, 0.075, 0.068, 0, -0.008], [COAT_TOP, 0.064, 0.066],
+  ];
+  const rings: Ring[] = [];
+  const N = 34;
+  for (let i = 0; i <= N; i++) {
+    const y = COAT_LOW + (i / N) * (COAT_TOP - COAT_LOW);
+    let k = 0;
+    while (k < key.length - 2 && key[k + 1][0] < y) k++;
+    const a = key[k], b = key[k + 1], t = Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0]))), e = t * t * (3 - 2 * t) * 0.5 + t * 0.5;
+    const mix = (n: 1 | 2 | 3 | 4): number => (a[n] ?? 0) + ((b[n] ?? 0) - (a[n] ?? 0)) * e;
+    rings.push([y, mix(1), mix(2), mix(3), mix(4)]);
+  }
+  const g = loft(rings, 44);
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count - 2; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x);
+    const low = Math.min(1, Math.max(0, (0.02 - y) / 0.75));
+    const fold = Math.pow(low, 0.8) * (0.026 * Math.sin(9 * a + 1.4 * Math.sin(2 * a + 0.6) + y * 1.8) + 0.013 * Math.sin(17 * a + 2.2 + y * 3));
+    // Querfalten, wo der Stoff an Brust und Bauch zieht
+    const pull = 0.0055 * Math.sin(y * 46 + 3.2 * Math.sin(a * 2 + 1)) * Math.max(0, 1 - Math.abs(y - 0.12) * 4);
+    const k = 1 + (fold + pull) / Math.max(0.08, Math.hypot(x, z));
+    const hem = y < COAT_LOW + 0.001 ? 0.03 * Math.sin(5 * a + 1) + 0.022 * Math.sin(13 * a) + 0.014 * Math.sin(29 * a) : 0;
+    if (bunched && y < -0.1) {
+      // Beim Kauern und Kriechen rutscht der Rock hoch und bauscht sich, sonst stünde er wie ein Rohr ab.
+      const t = (-0.1 - y) / 0.7;
+      p.setXYZ(i, x * k * (1 - 0.06 * t), -0.1 - (0.1 * t) + hem * 0.5, z * k * (1 + 0.02 * t));
+    } else p.setXYZ(i, x * k, y + hem, z * k);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Bild zum Kittel: gemalte Falten, Knopfleiste, Kragen, Ränder von alter Feuchtigkeit. Vorn liegt bei u = 0.25, v = 1 ist oben (Bildzeile 0). */
+function coatTexture(pale: boolean): CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d')!;
+  const base: [number, number, number] = pale ? [146, 136, 114] : [47, 45, 42];
+  g.drawImage(mottleTexture(base, pale ? 0.31 : 0.73, pale ? 0.16 : 0.26).image as HTMLCanvasElement, 0, 0, 512, 512);
+  let s = 31337;
+  const rnd = (): number => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const row = (y: number): number => (1 - (y - COAT_LOW) / (COAT_TOP - COAT_LOW)) * 512;
+  // Falten: dunkle Rinne, daneben eine helle Kante, von der Taille bis zum Saum breiter
+  for (let i = 0; i < 26; i++) {
+    const x = (i / 26) * 512 + rnd() * 12, top = row(0.05) + rnd() * 120, w = 4 + rnd() * 8;
+    for (const [dx, col] of [[0, pale ? 'rgba(60,48,32,0.32)' : 'rgba(4,4,4,0.6)'], [w, pale ? 'rgba(210,200,174,0.25)' : 'rgba(104,100,92,0.32)']] as const) {
+      const grd = g.createLinearGradient(0, top, 0, 512);
+      grd.addColorStop(0, col.replace(/[\d.]+\)$/, '0)')); grd.addColorStop(0.4, col); grd.addColorStop(1, col);
+      g.fillStyle = grd;
+      g.beginPath(); g.moveTo(x + dx, top); g.lineTo(x + dx + w, 512); g.lineTo(x + dx - w * 0.4, 512); g.fill();
+    }
+  }
+  const cx = 128, ink = pale ? 'rgba(52,40,26,0.85)' : 'rgba(6,5,5,0.95)';
+  // Knopfleiste, bis oben geschlossen, ein Knopf fehlt
+  g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + 5, row(0.42)); g.lineTo(cx + 6, 512); g.stroke();
+  [0.36, 0.25, 0.14, 0.03, -0.09, -0.21].forEach((y, i) => {
+    if (i === 2) return;
+    g.fillStyle = ink; g.beginPath(); g.arc(cx - 1, row(y) + 1, 5, 0, 7); g.fill();
+    g.fillStyle = pale ? '#8d8068' : '#5d574c'; g.beginPath(); g.arc(cx - 2, row(y), 3.4, 0, 7); g.fill();
+  });
+  // Stehkragen und Taschen
+  g.fillStyle = pale ? 'rgba(70,56,38,0.35)' : 'rgba(0,0,0,0.5)'; g.fillRect(0, row(0.4), 512, 5);
+  g.lineWidth = 2.5; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(cx + sx * 30, row(-0.12)); g.lineTo(cx + sx * 58, row(-0.1)); g.stroke(); }
+  // Wasserrand vom Saum herauf und dunkle Spur von der Brust abwärts
+  for (let i = 0; i < 2; i++) {
+    g.strokeStyle = pale ? 'rgba(88,66,34,0.5)' : 'rgba(120,108,84,0.32)'; g.lineWidth = 3 - i;
+    g.beginPath();
+    for (let x = 0; x <= 512; x += 8) { const y = row(-0.52 - i * 0.09) + Math.sin((x / 512) * Math.PI * 6 + i) * 10 + Math.sin((x / 512) * Math.PI * 22) * 5; if (x) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.stroke();
+  }
+  const hem = g.createLinearGradient(0, row(-0.5), 0, 512);
+  hem.addColorStop(0, 'rgba(12,9,6,0)'); hem.addColorStop(1, 'rgba(12,9,6,0.7)');
+  g.fillStyle = hem; g.fillRect(0, row(-0.5), 512, 512);
+  for (let i = 0; i < 9; i++) {
+    const x = cx - 26 + rnd() * 44, y0 = row(0.38 - rnd() * 0.06), len = 40 + rnd() * 130;
+    const grd = g.createLinearGradient(0, y0, 0, y0 + len);
+    grd.addColorStop(0, 'rgba(14,8,6,0.65)'); grd.addColorStop(1, 'rgba(14,8,6,0)');
+    g.fillStyle = grd; g.fillRect(x, y0, 2 + rnd() * 5, len);
+  }
+  return toTexture(c);
+}
+
+function plasterTexture(seed: number, open = 0, scream = false): CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const g = c.getContext('2d')!;
-  g.drawImage(mottleTexture([168, 162, 146], seed + 0.2, 0.1).image as HTMLCanvasElement, 0, 0, 512, 512);
+  g.drawImage(mottleTexture([150, 143, 126], seed + 0.2, 0.16).image as HTMLCanvasElement, 0, 0, 512, 512);
   // Das Taschenlicht kommt von vorn und macht jedes Relief flach, darum sind die Schatten des Gesichts aufgemalt.
   // Vorn ist u = 0.25 (x = 128). Augen in Zeile 241, Nasenspitze 292, Mund 341.
   const shade = (x: number, y: number, rx: number, ry: number, col: string): void => {
@@ -322,10 +471,15 @@ function plasterTexture(seed: number, open = 0): CanvasTexture {
   };
   const cx = 128;
   for (const sx of [-1, 1]) {
-    shade(cx + sx * 30, 236, 25, 17, 'rgba(52,42,34,0.8)');
-    if (open > 0) shade(cx + sx * 30, 240, 13, 9, `rgba(0,0,0,${open})`);
+    shade(cx + sx * 30, 237, 31, 25, 'rgba(26,18,14,0.95)');
+    shade(cx + sx * 27, 262, 17, 22, 'rgba(44,30,24,0.6)');
+    if (open > 0) {
+      g.fillStyle = `rgba(0,0,0,${open})`; g.beginPath(); g.ellipse(cx + sx * 30, 240, 14, 11, 0, 0, 7); g.fill();
+      // Weit hinten in der Höhle ein nasser Punkt
+      g.fillStyle = 'rgba(226,218,196,0.95)'; g.beginPath(); g.arc(cx + sx * 29, 241, 1.9, 0, 7); g.fill();
+    }
     else {
-      shade(cx + sx * 30, 239, 13, 6, 'rgba(190,184,168,0.6)');
+      shade(cx + sx * 30, 239, 13, 6, 'rgba(150,140,122,0.5)');
       g.strokeStyle = 'rgba(24,18,14,0.95)'; g.lineWidth = 2.4;
       g.beginPath(); g.moveTo(cx + sx * 16, 243); g.quadraticCurveTo(cx + sx * 30, 251, cx + sx * 45, 242); g.stroke();
     }
@@ -341,6 +495,20 @@ function plasterTexture(seed: number, open = 0): CanvasTexture {
   g.beginPath(); g.moveTo(cx - 23, 339); g.quadraticCurveTo(cx, 345, cx + 23, 339); g.stroke();
   shade(cx, 357, 17, 6, 'rgba(60,48,38,0.6)');
   shade(cx, 392, 30, 10, 'rgba(60,48,38,0.4)');
+  // Aus den Augen ist etwas gelaufen und getrocknet
+  for (const [x, len, w] of [[cx - 33, 92, 2.4], [cx - 26, 54, 1.6], [cx + 31, 128, 2.6], [cx + 37, 48, 1.4]] as const) {
+    const run = g.createLinearGradient(0, 246, 0, 246 + len);
+    run.addColorStop(0, 'rgba(18,10,8,0.85)'); run.addColorStop(1, 'rgba(18,10,8,0)');
+    g.fillStyle = run; g.fillRect(x, 246, w, len);
+  }
+  if (scream) {
+    g.fillStyle = '#020101'; g.beginPath(); g.ellipse(cx, 341, 24, 15, 0, 0, 7); g.fill();
+    shade(cx, 341, 36, 26, 'rgba(12,6,4,0.8)');
+  } else {
+    // Zugenähter Mund
+    g.strokeStyle = 'rgba(14,9,7,0.9)'; g.lineWidth = 1.7;
+    for (let i = -4; i <= 4; i++) { const x = cx + i * 5.4 + (i % 2), y = 342 - Math.abs(i) * 0.6; g.beginPath(); g.moveTo(x - 1, y - 7); g.lineTo(x + 1.4, y + 7); g.stroke(); }
+  }
   // Riss und vergilbte Ränder
   g.strokeStyle = 'rgba(26,18,14,0.9)'; g.lineWidth = 1.8;
   g.beginPath(); g.moveTo(84, 150); g.lineTo(100, 190); g.lineTo(96, 214); g.lineTo(108, 262); g.lineTo(104, 300); g.lineTo(112, 330); g.stroke();
@@ -503,17 +671,71 @@ export const POSES: Record<string, GestaltPose> = {
     shoulderL: [-0.3, 0, -0.06], shoulderR: [0.28, 0, 0.07], elbowL: 0.35, elbowR: 0.15,
     hipL: [0.3, 0.05, -0.02], hipR: [-0.38, -0.08, 0.03], kneeL: 0.5, kneeR: 0.1,
   },
+  /** Gegenstück zu `schritt`: das andere Bein vorn. */
+  schritt2: {
+    spine: [0.14, 0.14, 0.02], neck: [0.14, -0.1, -0.06],
+    shoulderL: [0.26, 0, -0.07], shoulderR: [-0.3, 0, 0.06], elbowL: 0.15, elbowR: 0.4,
+    hipL: [-0.38, 0.08, -0.03], hipR: [0.3, -0.05, 0.02], kneeL: 0.1, kneeR: 0.5,
+  },
+  /** Beugt sich um eine Ecke, eine Hand am Rahmen. */
+  spaehen: {
+    spine: [0.12, 0, -0.46], neck: [0.1, 0, -0.35],
+    shoulderL: [-0.2, 0, -0.12], shoulderR: [-1.5, 0, 0.5], elbowL: 0.3, elbowR: 0.9,
+    hipL: [-0.06, 0.1, 0.12], hipR: [0.04, -0.1, 0.16], kneeL: 0.12, kneeR: 0.06,
+  },
+  /** Hände vor dem Gesicht, als würde sie zählen. */
+  verbergen: {
+    spine: [0.18, 0, 0], neck: [0.25, 0, 0],
+    shoulderL: [-0.95, 0.35, 0.1], shoulderR: [-0.95, -0.35, -0.1], elbowL: 2.35, elbowR: 2.35,
+    hipL: [0, 0.05, 0], hipR: [0, -0.05, 0], kneeL: 0.04, kneeR: 0.04,
+  },
+  /** Alles nach vorn, beide Arme zum Spieler. */
+  packen: {
+    spine: [0.34, 0, 0.05], neck: [-0.1, 0, 0.1],
+    shoulderL: [-1.55, 0, 0.12], shoulderR: [-1.75, 0, -0.1], elbowL: 0.35, elbowR: 0.2,
+    hipL: [-0.42, 0.05, -0.03], hipR: [0.35, -0.08, 0.03], kneeL: 0.35, kneeR: 0.3,
+  },
+  /** Kauert mit angezogenen Knien. */
+  kauern: {
+    pelvis: [0.12, 0, 0], spine: [0.72, 0, 0.04], neck: [0.3, 0, 0],
+    shoulderL: [-1.15, 0, 0.2], shoulderR: [-1.05, 0, -0.2], elbowL: 0.9, elbowR: 1.0,
+    hipL: [-2.1, 0.16, -0.05], hipR: [-2.05, -0.16, 0.05], kneeL: 2.45, kneeR: 2.4,
+  },
+  /** Auf allen vieren, der Kopf liegt im Nacken. */
+  kriechen: {
+    pelvis: [1.42, 0, 0.05], spine: [0.1, 0, 0.08], neck: [-0.95, 0, 0],
+    shoulderL: [-1.95, 0, -0.35], shoulderR: [-1.2, 0, 0.4], elbowL: 0.35, elbowR: 0.6,
+    hipL: [-1.0, 0.3, -0.3], hipR: [-1.75, -0.3, 0.35], kneeL: 1.3, kneeR: 1.75,
+  },
+  kriechen2: {
+    pelvis: [1.42, 0, -0.05], spine: [0.1, 0, -0.08], neck: [-0.95, 0, 0],
+    shoulderL: [-1.2, 0, -0.4], shoulderR: [-1.95, 0, 0.35], elbowL: 0.6, elbowR: 0.35,
+    hipL: [-1.75, 0.3, -0.35], hipR: [-1.0, -0.3, 0.3], kneeL: 1.75, kneeR: 1.3,
+  },
   sitzen: {
     spine: [0.06, 0, 0], neck: [0.1, 0, 0],
     shoulderL: [-0.5, 0, -0.04], shoulderR: [-0.5, 0, 0.04], elbowL: 0.75, elbowR: 0.75,
     hipL: [-1.5, 0.06, 0], hipR: [-1.5, -0.06, 0], kneeL: 1.5, kneeR: 1.5,
   },
 };
+/** Gespiegelte Haltung: links und rechts vertauscht. */
+function mirrorPose(p: GestaltPose): GestaltPose {
+  const m = (r?: [number, number, number]): [number, number, number] | undefined => r && [r[0], -r[1], -r[2]];
+  return {
+    ...(p.pelvis && { pelvis: m(p.pelvis) }), spine: m(p.spine), neck: m(p.neck), shoulderL: m(p.shoulderR), shoulderR: m(p.shoulderL), elbowL: p.elbowR, elbowR: p.elbowL,
+    hipL: m(p.hipR), hipR: m(p.hipL), kneeL: p.kneeR, kneeR: p.kneeL,
+  };
+}
+POSES.spaehen2 = mirrorPose(POSES.spaehen);
 /** Haltungen, zwischen denen eine stehende Figur wechselt, wenn niemand hinsieht. */
 export const STANDING_POSES = ['schief', 'gerade', 'blick', 'haengend', 'zurueck', 'schritt'] as const;
 
 export function applyPose(rig: GestaltRig, pose: GestaltPose): void {
   const set = (g: Group, r?: [number, number, number]): void => { if (r) g.rotation.set(r[0], r[1], r[2]); };
+  const p = pose.pelvis;
+  rig.pelvis.rotation.set(p?.[0] ?? 0, p?.[1] ?? 0, p?.[2] ?? 0);
+  const coat = rig.coat;
+  if (coat) coat.geometry = p ? geo('coat:bunched', () => coatGeometry(true)) : geo('coat', () => coatGeometry());
   set(rig.spine, pose.spine); set(rig.neck, pose.neck); set(rig.head, pose.head);
   set(rig.shoulderL, pose.shoulderL); set(rig.shoulderR, pose.shoulderR);
   set(rig.hipL, pose.hipL); set(rig.hipR, pose.hipR);
@@ -526,14 +748,25 @@ export function applyPose(rig: GestaltRig, pose: GestaltPose): void {
 const box = new Box3();
 const basePos = new Vector3();
 /** Nach einem Haltungswechsel aufrufen: stellt die Figur wieder mit den Füßen auf den Boden. */
-export function groundGestalt(root: Group): void {
+export function groundGestalt(root: Group, precise = false): void {
   const body = root.userData.body as Group;
+  body.rotation.z = 0;
   body.position.y = 0;
   // Eltern zuerst: Gerade aufgestellte Figuren in tiefer liegenden Räumen versinken sonst im Boden.
   root.updateWorldMatrix(true, true);
-  box.setFromObject(body);
+  box.setFromObject(body, precise);
   const base = root.getWorldPosition(basePos).y;
   body.position.y = (base - box.min.y) / (root.scale.y || 1);
+}
+
+/** Hängt die Figur kopfüber unter eine Decke in `height` Metern über ihrem Ursprung (mit einer Kriechhaltung). */
+export function hangGestalt(root: Group, height: number): void {
+  const body = root.userData.body as Group;
+  body.rotation.z = Math.PI;
+  body.position.y = 0;
+  root.updateWorldMatrix(true, true);
+  box.setFromObject(body, true);
+  body.position.y = (root.getWorldPosition(basePos).y + height - box.max.y) / (root.scale.y || 1);
 }
 
 export function createGestalt(materials: GestaltMaterials, options: GestaltOptions): Group {
@@ -572,13 +805,15 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
   mesh(geo(`pelvis${F}`, () => loft(dressed ? [[-0.13, 0.08, 0.075], [-0.05, 0.15, 0.095, 0, -0.01], [0.06, 0.14, 0.085], [0.17, 0.12, 0.08]] : [[-0.13, 0.085, 0.08], [-0.05, 0.16, 0.108, 0, -0.01], [0.06, 0.155, 0.1], [0.17, 0.132, 0.088]], 16)), dressed ? trousers : wax, pelvis);
   const spine = joint(pelvis, 0, 0.14);
   const chestKey = `chest:${v}:${sit ? 's' : 't'}`;
-  mesh(geo(chestKey, () => {
+  if (coat && !sit) {
+    const pale = !!options.pale;
+    root.userData.coat = mesh(geo('coat', () => coatGeometry()), mat(`coatBody${pale}`, () => ({ color: pale ? 'paper' : 'cloth', map: tex(`coat:${pale}`, () => coatTexture(pale)), roughness: 0.95, grime: 1.2 })), spine);
+  } else mesh(geo(chestKey, () => {
     const rings: Ring[] = [
       [-0.05, 0.132 * fat, 0.088 * fat], [0.1, 0.148 * fat, 0.098 * fat], [0.24, 0.168 * fat, 0.115 * fat, 0, 0.008],
       [0.33, 0.176 * fat, 0.1 * fat], [0.385, 0.15 * fat, 0.082 * fat], [0.425, 0.075, 0.064], [0.46, 0.05, 0.052],
     ];
-    if (coat && !sit) rings.unshift([-0.78, 0.23, 0.2, 0, 0.02], [-0.5, 0.21, 0.18, 0, 0.015], [-0.2, 0.185, 0.15]); // Kittel bis übers Knie
-    else if (dressed) rings.unshift([-0.24, 0.2, 0.165, 0, 0.012], [-0.16, 0.185, 0.145]);
+    if (dressed) rings.unshift([-0.24, 0.2, 0.165, 0, 0.012], [-0.16, 0.185, 0.145]);
     return loft(rings, 20);
   }), jacket, spine);
   const neck = joint(spine, 0, 0.44);
@@ -600,8 +835,18 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
     // Zweite Maske mit offenen Augen. Sie ist nur zu sehen, während der Spieler blinzelt und einen Moment danach.
     const open = mesh(geo('mask:1', () => maskGeometry(1)), mat('plasterOpen', () => ({ color: 'white', map: tex('plaster:1', () => plasterTexture(0.4, 1)), roughness: 0.9, grime: 1.6 })), holder);
     open.visible = false;
+    // Dritte Maske: Kiefer aufgerissen, Band läuft heraus. Nur aus nächster Nähe und nur für einen Moment (setFace in gestaltMotion.ts).
+    const tape = mat('tape', () => ({ color: 'black', map: mottle('tape', [34, 24, 18], 0.4), roughness: 0.55, grime: 0.2, doubleSided: true }));
+    const scream = joint(holder, 0, 0);
+    mesh(geo('mask:2', () => maskGeometry(1, 1)), mat('plasterScream', () => ({ color: 'white', map: tex('plaster:2', () => plasterTexture(0.4, 1, true)), roughness: 0.9, grime: 1.6 })), scream);
+    mesh(geo('tape:mouth', () => tapeGeometry(true)), tape, scream, 0, -0.095, 0);
+    scream.visible = false;
+    const hair = mesh(geo('tape:hair', () => tapeGeometry(false).translate(0, -0.1, 0)), tape, head, 0, 0.1, 0);
+    hair.receiveShadow = false;
     root.userData.mask = closed;
     root.userData.maskOpen = open;
+    root.userData.maskScream = scream;
+    root.userData.hair = hair;
     const strap = mesh(geo('strap', () => new CylinderGeometry(0.094, 0.094, 0.012, 24, 1, true)), dark, head, 0, 0.125, -0.004);
     strap.scale.set(0.93, 1, 1.12); strap.rotation.x = 0.12;
   } else {
@@ -634,17 +879,17 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
   }
 
   // Arme
-  const rig: Partial<GestaltRig> = { pelvis, spine, neck, head };
+  const rig: Partial<GestaltRig> = { pelvis, spine, neck, head, coat: root.userData.coat as Mesh | undefined };
   for (const side of [-1, 1] as const) {
-    const sh = joint(spine, side * 0.195 * (dressed ? 1.05 : 1), 0.365);
-    mesh(geo(`upperArm${F}`, () => loft([[0.03, 0.025 * fat, 0.03 * fat], [0, 0.047 * fat, 0.05 * fat], [-0.06, 0.05 * fat, 0.053 * fat], [-0.29, 0.038 * fat, 0.04 * fat], [-0.32, 0.036 * fat, 0.036 * fat]], 10)), suit, sh);
+    const sh = joint(spine, side * (coat && !sit ? 0.183 : 0.195 * (dressed ? 1.05 : 1)), coat && !sit ? 0.335 : 0.365);
+    mesh(geo(`upperArm${F}`, () => loft([[0.045, 0.012 * fat, 0.016 * fat], [0.034, 0.03 * fat, 0.034 * fat], [0.012, 0.044 * fat, 0.047 * fat], [-0.02, 0.05 * fat, 0.053 * fat], [-0.06, 0.05 * fat, 0.053 * fat], [-0.29, 0.038 * fat, 0.04 * fat], [-0.32, 0.036 * fat, 0.036 * fat]], 10)), suit, sh);
     const el = joint(sh, 0, -0.31);
     mesh(geo(`foreArm${F}`, () => loft([[0.02, 0.034 * fat, 0.034 * fat], [-0.06, 0.04 * fat, 0.039 * fat], [-0.28, 0.027 * fat, 0.031 * fat], [-0.31, 0.024, 0.02]], 10)), suit, el);
     // Hand in einem Stück: Finger etwas zu lang, leicht gekrümmt
     const hand = mesh(geo(`hand${side}`, () => {
       const parts: BufferGeometry[] = [loft([[0.01, 0.022, 0.014], [-0.05, 0.04, 0.013], [-0.095, 0.036, 0.011]], 8).toNonIndexed()];
       for (let f = 0; f < 4; f++) {
-        const len = [0.082, 0.098, 0.092, 0.07][f];
+        const len = [0.108, 0.132, 0.124, 0.09][f];
         const g = new CapsuleGeometry(0.0078, len, 2, 5).toNonIndexed();
         g.translate(0, -len / 2, 0); g.rotateX(-0.3 - f * 0.08); g.translate((f - 1.5) * 0.0185, -0.092, 0);
         parts.push(g);
@@ -655,7 +900,7 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
       const merged = mergeGeometries(parts);
       merged.computeVertexNormals();
       return merged;
-    }), wax, el, 0, -0.31, 0);
+    }), coat ? mat('hand', () => ({ color: 'clay', map: mottle('hand', [92, 80, 68], 0.34), roughness: 0.7, grime: 1.5 })) : wax, el, 0, -0.31, 0);
     hand.rotation.y = side * 0.5;
     if (side < 0) { rig.shoulderL = sh; rig.elbowL = el; } else { rig.shoulderR = sh; rig.elbowR = el; }
   }
@@ -678,7 +923,7 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
   const tagMat = mat(`tag:${nr}`, () => ({ color: 'paper', map: tex(`tag:${nr}`, () => tagTexture(['ANDENKEN', `NR. ${nr}`])), grime: 1, doubleSided: true }));
   const tagGeo = geo('tag', () => new PlaneGeometry(0.085, 0.042));
   if (v === 'verhuellt') mesh(tagGeo, tagMat, full.kneeR, 0.05, -0.37, 0.05).rotation.set(0.2, 0.6, 0.3); // Zettel am Knöchel
-  else mesh(tagGeo, tagMat, spine, -0.085, 0.27, dressed ? 0.131 : 0.117).rotation.set(-0.12, -0.25, 0.04);
+  else mesh(tagGeo, tagMat, spine, -0.085, 0.27, coat && !sit ? 0.127 : dressed ? 0.131 : 0.117).rotation.set(-0.12, -0.25, 0.04);
 
   root.userData.rig = full;
   root.userData.body = body;

@@ -17,7 +17,9 @@ export type Tier = 'small' | 'sign' | 'apparition';
 export type HauntId =
   | 'turn_to_you' | 'heads_follow' | 'moved_closer' | 'door_ajar' | 'light_flick'
   | 'knock' | 'steps_behind' | 'far_slam' | 'scratch' | 'own_words' | 'breath_sync'
-  | 'watcher' | 'torch_fail' | 'doorway' | 'circle' | 'pale';
+  | 'watcher' | 'torch_fail' | 'doorway' | 'circle' | 'pale'
+  // Figuren mit eigenem Verhalten (wesen.ts)
+  | 'follower' | 'peek' | 'mimic' | 'corner' | 'skitter' | 'ceiling';
 
 export interface HauntDef {
   id: HauntId;
@@ -47,6 +49,12 @@ export const HAUNTS: readonly HauntDef[] = [
   { id: 'circle', tier: 'apparition', minAct: 3, weight: 3, dark: true },
   // Das blasse Andenken: einzige Erscheinung, die etwas kostet. Erst, nachdem Juna die Regel erklärt hat (Prüfung in index.ts).
   { id: 'pale', tier: 'apparition', minAct: 3, weight: 5 },
+  { id: 'follower', tier: 'apparition', minAct: 2, weight: 5 },
+  { id: 'peek', tier: 'apparition', minAct: 2, weight: 4 },
+  { id: 'corner', tier: 'apparition', minAct: 2, weight: 3 },
+  { id: 'mimic', tier: 'apparition', minAct: 3, weight: 3 },
+  { id: 'skitter', tier: 'apparition', minAct: 3, weight: 4, dark: true },
+  { id: 'ceiling', tier: 'apparition', minAct: 3, weight: 3 },
 ];
 
 interface ActPlan {
@@ -58,9 +66,9 @@ interface ActPlan {
 
 export const PLAN: Record<number, ActPlan> = {
   1: { small: { first: [180, 260], gap: [100, 160], max: 3 } },
-  2: { small: { first: [20, 40], gap: [45, 85] }, sign: { first: [35, 60], gap: [60, 110] }, apparition: { first: [70, 110], gap: [180, 260], max: 5 } },
-  3: { small: { first: [15, 30], gap: [35, 65] }, sign: { first: [25, 45], gap: [45, 85] }, apparition: { first: [50, 90], gap: [140, 210], max: 9 } },
-  4: { small: { first: [10, 25], gap: [25, 50] }, sign: { first: [20, 35], gap: [35, 65] }, apparition: { first: [40, 70], gap: [100, 160], max: 8 } },
+  2: { small: { first: [20, 40], gap: [45, 85] }, sign: { first: [35, 60], gap: [60, 110] }, apparition: { first: [70, 110], gap: [150, 220], max: 7 } },
+  3: { small: { first: [15, 30], gap: [35, 65] }, sign: { first: [25, 45], gap: [45, 85] }, apparition: { first: [50, 90], gap: [110, 170], max: 12 } },
+  4: { small: { first: [10, 25], gap: [25, 50] }, sign: { first: [20, 35], gap: [35, 65] }, apparition: { first: [40, 70], gap: [85, 140], max: 11 } },
 };
 
 /** Ruhe nach einer Erscheinung bzw. nach einem Schock der Regie, Sekunden. */
@@ -88,6 +96,8 @@ export class DreadPlanner {
   private counts: Record<Tier, number> = { small: 0, sign: 0, apparition: 0 };
   private last: Partial<Record<Tier, HauntId>> = {};
   private quiet = 0;
+  /** Wie oft etwas schon vorkam: Neues wird bevorzugt, damit man im ganzen Spiel möglichst alles einmal trifft. */
+  private used: Partial<Record<HauntId, number>> = {};
 
   constructor(private rng: Rng = Math.random) {}
 
@@ -146,8 +156,10 @@ export class DreadPlanner {
         && (h.dark === undefined || h.dark === view.dark) && h.id !== this.last[t] && can(h.id));
       // Nichts Passendes (oder nur die Wiederholung): gleich noch einmal versuchen, dann darf auch dasselbe wieder.
       if (!pool.length) { this.timers[t] = RETRY; this.last[t] = undefined; continue; }
-      let r = this.rng() * pool.reduce((s, h) => s + h.weight, 0);
-      const pick = pool.find((h) => (r -= h.weight) < 0) ?? pool[pool.length - 1];
+      const weight = (h: HauntDef): number => h.weight / (1 + (t === 'apparition' ? 2 * (this.used[h.id] ?? 0) : 0));
+      let r = this.rng() * pool.reduce((s, h) => s + weight(h), 0);
+      const pick = pool.find((h) => (r -= weight(h)) < 0) ?? pool[pool.length - 1];
+      this.used[pick.id] = (this.used[pick.id] ?? 0) + 1;
       this.last[t] = pick.id;
       this.counts[t]++;
       this.timers[t] = this.between(p.gap);
