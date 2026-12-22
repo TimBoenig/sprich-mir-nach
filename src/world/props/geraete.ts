@@ -367,22 +367,3 @@ registerProp('hallanlage', (b) => {
   b.collide(0.72, 0.52, 1.6);
 });
 
-registerProp('druckanzeige', (b) => {
-  // Großes rundes Manometer mit Textfeld. api.setText, setLevel(0..1)
-  const dark = blende(b), steel = stahl(b), g = put(b.group, new THREE.Group(), 0, 0.14, 0);
-  put(g, cyl(0.29, 0.29, 0.03, lack(b), 40), 0, 0, 0.015, Math.PI / 2); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.5; put(g, cyl(0.014, 0.014, 0.014, steel, 6), Math.cos(a) * 0.268, Math.sin(a) * 0.268, 0.034, Math.PI / 2); }
-  put(g, cyl(0.24, 0.24, 0.05, dark, 40), 0, 0, 0.04, Math.PI / 2); ring(g, 0.236, 0.017, b.m({ color: 'sun', roughness: 0.35, metalness: 0.6 } as never), 0, 0, 0.066, 0, 0, 48);
-  const face = rundeSkala(0.222, (c, w) => {
-    c.fillStyle = '#241a12'; c.fillRect(0, 0, w, w); const f = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); f.addColorStop(0, '#f7e7bd'); f.addColorStop(0.75, '#e4c888'); f.addColorStop(1, '#8f6a34'); c.fillStyle = f; c.beginPath(); c.arc(w / 2, w / 2, w * 0.499, 0, 7); c.fill();
-    const at = (v: number): number => ((-210 + 240 * v) * Math.PI) / 180; c.strokeStyle = '#b02a18'; c.lineWidth = w * 0.045; c.beginPath(); c.arc(w / 2, w / 2, w * 0.4, at(0.75), at(1)); c.stroke();
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${Math.round(w * 0.075)}px Helvetica, Arial, sans-serif`;
-    for (let i = 0; i <= 40; i++) { const a = at(i / 40), gross = i % 5 === 0, r0 = w * (gross ? 0.35 : 0.385); c.strokeStyle = c.fillStyle = '#2a1a10'; c.lineWidth = w * (gross ? 0.012 : 0.005); c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * r0, w / 2 + Math.sin(a) * r0); c.lineTo(w / 2 + Math.cos(a) * w * 0.42, w / 2 + Math.sin(a) * w * 0.42); c.stroke(); if (gross) c.fillText(String((i / 5) * 2), w / 2 + Math.cos(a) * w * 0.285, w / 2 + Math.sin(a) * w * 0.285); }
-    c.font = `700 ${Math.round(w * 0.06)}px Helvetica, Arial, sans-serif`; c.fillText('bar', w / 2, w * 0.68);
-  }, 0.62, 320);
-  put(g, face, 0, 0, 0.0665);
-  const n = put(b.group, part('zeiger'), 0, 0.14, 0.074); put(n, rbox(0.007, 0.2, 0.003, dark, 0), 0, 0.07, 0); put(n, rbox(0.018, 0.06, 0.003, dark, 0), 0, -0.045, 0); put(n, cyl(0.02, 0.02, 0.01, steel, 20), 0, 0, 0.002, Math.PI / 2);
-  bake(n);
-  const t = put(b.group, b.sign(b.p('text', ''), { width: 0.6, aspect: 2.8 }), 0, -0.29, 0.02); put(b.group, rahmen(0.65, 0.265, 0.59, 0.205, 0.022, lack(b), 0.006), 0, -0.29, 0.006); put(b.group, rbox(0.63, 0.245, 0.01, dark, 0), 0, -0.29, 0.006); schrauben(b, b.group, 0.622, 0.236, 0.028, 0.006, 0, -0.29);
-  let level = b.p('level', 0.35), shown = level; b.onUpdate((dt, time) => { shown += (level - shown) * Math.min(1, dt * 2); n.rotation.z = deg(120 - 240 * shown) + Math.sin(time * 23) * 0.015; });
-  b.api('setLevel', ((v: number) => { level = v; }) as never); b.api('setText', ((s: string) => t.userData.setText(s)) as never);
-});
