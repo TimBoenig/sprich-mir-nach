@@ -4,7 +4,7 @@
  *   npm run playtest                                  alles
  *   npm run playtest -- --from act3.calls --to act3.tv   nur ein Stück (--to = Abschnitt, bei dem Schluss ist)
  *   Weitere: --lang en, --difficulty visit|donation|full, --mode lazy|blinky|turn|letter|silent|pad (alles über ein nachgemachtes Gamepad),
- *   idle|wander|full|quit|die (menschliche Fehler, siehe human.js), --at 5 (Zeitpunkt der Störung), --seed 3, --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
+ *   idle|wander|full|stay|quit|die|look (menschliche Fehler, siehe human.js), --at 5 (Zeitpunkt der Störung), --seed 3, --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
  * Endet mit Code 1 bei Hängern, Abbrüchen oder Seitenfehlern. Protokolle: playtest-out/*.json
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ const { values: opt } = parseArgs({ options: {
 } });
 
 /** Anfänge der Teilstücke, so gewählt, dass alle etwa gleich lang dauern. */
-const STARTS = opt.mode && ['idle', 'wander', 'full', 'quit', 'die'].includes(opt.mode)
+const STARTS = opt.mode && ['idle', 'wander', 'full', 'quit', 'die', 'look', 'stay'].includes(opt.mode)
   ? ['act2.blind1', 'act2.control', 'act2.darkroom', 'act3.tv', 'act3.fakejuna', 'act3.show', 'act3.decoy', 'act3.boiler', 'act3.dontlook', 'act4.stairs', 'act4.place', 'act4.corridor'] // dauern länger, dafür ohne Akt 1
   : ['act1.start', 'act2.kitchen', 'act3.fakejuna', 'act3.dontlook', 'act4.place'];
 

@@ -214,6 +214,8 @@ export function createWesen(env: WesenEnv) {
     run = {
       id: 'follower',
       update(dt) {
+        // Hält die Story den Spieler inzwischen fest, wäre er ihm wehrlos ausgeliefert.
+        if (player.movementLocked) { end('offscreen'); return; }
         if ((t += dt) < 1.1 || !takt.tick(dt)) return;
         const d = dist(pos.x, pos.z), go = 4.4 / 20;
         if (d > 1.05 && t < 5 && world()?.currentRoom === id) {

@@ -38,7 +38,9 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
 | `extras/order.ts` | Reihenfolge aller Abschnitte, für die Sichtbarkeit der Fundstücke |
 
-Abbruch: Wird ein Abschnitt mitten in `s.wait` verlassen (100 %, Scheitern, Sprung), kehrt das Warten nie zurück, auch ein `finally` läuft dann nicht. Blende (`ui.fade`), Lid und `player.noclip` setzt deshalb `clearView` in `src/story/index.ts` bei jedem Abschnittswechsel zurück. Wer etwas anderes Bleibendes am Bild oder Spieler ändert, trägt es dort ein.
+Abbruch: Wird ein Abschnitt mitten in `s.wait` oder `s.until` verlassen (100 %, Scheitern, Sprung, Hauptmenü), wirft der Aufruf `Abort`, und jedes `finally` läuft. Der neue Abschnitt beginnt erst im nächsten Bild, damit der alte vorher aufgeräumt hat. Wer etwas Bleibendes ändert (Sperre, Licht, Blende, Knopf), nimmt es deshalb in einem `finally` zurück und wartet dort nicht. Als zweites Netz setzt `clearView` in `src/story/index.ts` Blende (`ui.fade`), Lid und `player.noclip` bei jedem Abschnittswechsel zurück. Tests: `tests/story.abbruch.test.ts`.
+
+Nach 100 % (Ende B) zeigen `checkpoint` und `resume` im Spielstand beide auf den Abschnitt, an dem es weitergeht. Nur einen zu setzen, führt „Weiter“ in den verlorenen Abschnitt.
 
 Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, Namen in `names.ts`. Neue Story-Signale (`story:cue`), die `GameWorld.ts` versteht:
 

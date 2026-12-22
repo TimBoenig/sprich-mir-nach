@@ -16,6 +16,8 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run playtest` | spielt das ganze Spiel automatisch durch, meldet Hänger und Fehler | 80 s |
 | `npm run playtest -- --from act3.calls --to act3.tv` | nur ein Stück davon | |
 | `npm run playtest -- --mode pad` | dasselbe über ein nachgemachtes Gamepad | 120 s |
+| `npm run playtest -- --mode wander` | spielt wie ein Mensch: falsche Reihenfolge (`wander`), trödeln (`idle`), 100 % (`full`), sterben (`die`), Hauptmenü (`quit`), wegsehen und starren (`look`) | 5 bis 15 min |
+| `node tools/playtest/reload.mjs` | lädt jeden Abschnitt mittendrin neu und spielt ihn zu Ende | 6 min |
 | `npm run playtest -- --difficulty full` | auf einem anderen Schwierigkeitsgrad (`visit`, `donation`, `full`) | 80 s |
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
 | `npm run fahrt -- act1.start --at 1,5,20` | Bilder aus einer Kamerafahrt | 30 s |

@@ -2,17 +2,20 @@
 //   --mode idle    zu Beginn jedes Ziels 30 s nichts tun
 //   --mode wander  zu Beginn jedes Ziels Türen, Fundstücke und fremde Knöpfe benutzen, zwischendurch pausieren
 //   --mode full    in jedem Abschnitt einmal 100 % erreichen, danach über das Hauptmenü weiterspielen
+//   --mode stay    einmal 100 % erreichen und von dort weiterspielen, wohin das Spiel zurückführt
 //   --mode quit    in jedem Abschnitt einmal ins Hauptmenü gehen und weiterspielen
 //   --mode die     in jedem Abschnitt einmal vom Rohling erreicht werden
+//   --mode look    alle 15 s wegsehen, dem Nachgänger ins Gesicht starren, Lockvogel und Nachgänger je Abschnitt einmal rufen
 // __bot.at verschiebt den Zeitpunkt der Störung (Sekunden im Abschnitt, 0 = Zufall). Immer an: checkState meldet, was nach einer Situation hängen geblieben ist.
 (() => {
   const B = window.__bot;
-  let seed = 7, g, wired = false, lid = 0, black = 0, hit = new Set(), due = 0, dueFor = null, back = null, bad = 0, said = new Set(), toy = null, toyAt = 0, pauseAt = 0, pausedN = 0;
+  let seed = 7, g, wired = false, lid = 0, black = 0, hit = new Set(), due = 0, dueFor = null, back = null, bad = 0, said = new Set(), toy = null, toyAt = 0, pauseAt = 0, pausedN = 0, gone = 0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const wire = () => {
     wired = true;
     if (B.resumed) { back = B.resumed; B.quit = 1; B.only = 'nichts'; } // reload.mjs: Seite neu geladen, jetzt „Weiter“
     if (B.seed) seed = B.seed;
+    if (B.stay) B.full = 1;
     g.bus.on('horror:event', (e) => { if (e.type === 'eyelid') lid = e.amount; });
     const ui = g.services.get('ui'), fade = ui.fade.bind(ui);
     ui.fade = (to, ...a) => { black = to; return fade(to, ...a); };
@@ -46,7 +49,7 @@
     const cur = g.director.current;
     if (dueFor !== cur) { dueFor = cur; due = B.at || 2 + rnd() * 40; }
     if (!story(cur) || hit.has(cur) || g.time.now - api.phaseAt < due || g.time.paused) return false;
-    if (B.only && B.only !== cur) return false;
+    if (B.only && B.only !== cur || B.stay && hit.size) return false;
     hit.add(cur); (B.disturbed ??= []).push(cur + '@' + due.toFixed(0));
     api.release();
     if (B.full) { B.cap = 0; back = cur; g.completeness.frozen = false; g.completeness.give('give.noise', 300); if (g.director.current !== 'ending.b') report('100 % ohne Ende'); }
@@ -80,6 +83,25 @@
       return disturb(api);
     }
     if (B.idle) return !!goal && now - api.goalAt < 30 && story(cur) && (api.release(), !g.services.get('ui').isMenuOpen() && !g.time.paused);
+    if (B.look) {
+      const D = window.__dread, st = D?.state();
+      if (!st || !story(cur) || !goal || goal.kind === 'do' || goal.sense || g.player.movementLocked || g.services.get('ui').isMenuOpen()) { if (gone) { gone = 0; api.key('KeyK', false); } return false; }
+      if (g.flags.get('nachgaenger_rennt') && !said.has('rennt')) { said.add('rennt'); console.info('[dread] follower:rennt'); }
+      if (st.wesen === 'follower' && st.where) {
+        const p = g.player.position;
+        api.release(); g.player.yaw = Math.atan2(-(st.where.x - p.x), -(st.where.z - p.z)); g.player.pitch = 0;
+        return true;
+      }
+      if (st.wesen === 'lockvogel') { api.release(); if (st.where) g.player.yaw = Math.atan2(-(st.where.x - g.player.position.x), -(st.where.z - g.player.position.z)); return true; }
+      for (const id of ['lockvogel', 'follower']) {
+        const k = cur + id;
+        if (!hit.has(k) && now - api.phaseAt > 8 && !st.wesen && !st.busy && B.frames % 10 === 0 && st.can.includes(id) && D.fire(id)) { hit.add(k); return true; }
+      }
+      if (now - pauseAt > 15) { pauseAt = now; gone = now + 2.5; }
+      if (now < gone) { api.release(); api.key('KeyK', true); return true; }
+      if (gone) { gone = 0; api.key('KeyK', false); }
+      return false;
+    }
     if (B.wander) {
       if (g.time.paused && pausedN > 0) { if (--pausedN === 0) g.resume(); return true; }
       if (!goal || !story(cur) || goal.kind === 'do' || now - api.goalAt > 14 || g.services.get('ui').isMenuOpen()) { if (toy) { toy = null; api.key('KeyW', false); } return false; }

@@ -51,8 +51,8 @@ function say(ctx: GameContext, id: string): void {
 }
 
 /**
- * Bricht ein Abschnitt mitten in einer Wartezeit ab (100 %, Scheitern, Sprung), kehrt sein `wait` nie zurück und auch
- * sein `finally` läuft nicht mehr. Schwarze Blende, geschlossenes Lid und Spind würden sonst bis zum Neuladen bleiben.
+ * Zweites Netz beim Abschnittswechsel: Vergisst ein abgebrochener Abschnitt (100 %, Scheitern, Sprung) sein `finally`,
+ * würden schwarze Blende, geschlossenes Lid und Spind sonst bis zum Neuladen bleiben.
  */
 export function clearView(ctx: GameContext): void {
   void ctx.services.tryGet('ui')?.fade?.(0, 0.4);
