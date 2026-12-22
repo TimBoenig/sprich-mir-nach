@@ -20,7 +20,7 @@ import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
 import { hum, type HumKind } from './hum';
 import type { RuleId } from '../guide/rules';
 
-export class Abort extends Error { constructor() { super('phase left'); } }
+export class Abort extends Error { constructor() { super('phase left'); this.name = 'Abort'; } }
 
 declare module '@core/events' {
   interface GameEvents {
@@ -92,12 +92,14 @@ export class Script {
 
   // ------------------------------------------------------------------ time
   async wait(seconds: number): Promise<void> {
+    this.check(); // sonst wartet ein abgebrochener Ablauf im neuen Abschnitt weiter und räumt mitten darin auf
     if (seconds > 0) await this.ctx.timers.wait(seconds, this.phaseId);
     this.check();
   }
 
   /** true when pred() became true, false on timeout. */
   async until(pred: () => boolean, timeout: number | null = null): Promise<boolean> {
+    this.check();
     const ok = await this.ctx.timers.waitFor(pred, timeout, this.phaseId);
     this.check();
     return ok;
@@ -161,7 +163,7 @@ export class Script {
       const sub = kind === 'wrong' ? 'SUB_02' : kind === 'full' ? 'SUB_01' : 'SUB_03';
       this.ctx.services.get('ui').subtitle(line(sub).text, { duration: 2 });
     }
-    await hum(this.ctx, kind);
+    await hum(this.ctx, kind, { tag: this.phaseId });
     this.check();
   }
 
@@ -455,11 +457,16 @@ export function scene(id: string, act: ActId, o: SceneOpts, body: (s: Script) =>
       if (o.decay !== undefined) { ctx.flags.set('decay', o.decay); ctx.bus.emit('decay:set', { value: o.decay }); }
       bumpGeneration(); // auch beim erneuten Betreten desselben Abschnitts läuft nur ein Ablauf
       const s = new Script(ctx, id);
-      body(s).catch((e) => {
-        if (e instanceof Abort) return;
-        console.error(`[story] ${id}`, e);
-        ctx.bus.emit('game:stuck', { phase: id, error: e });
-      });
+      // Erst im nächsten Bild beginnen: Der abgebrochene Abschnitt räumt bis dahin in seinen `finally` auf (Sperren, Licht,
+      // Blende). Liefe er danach, nähme er dem neuen Abschnitt die Sperre wieder weg.
+      ctx.timers.after(0, () => {
+        if (!s.alive) return;
+        body(s).catch((e) => {
+          if (e instanceof Abort) return;
+          console.error(`[story] ${id}`, e);
+          ctx.bus.emit('game:stuck', { phase: id, error: e });
+        });
+      }, id);
     },
   };
 }

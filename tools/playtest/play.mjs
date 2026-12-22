@@ -3,7 +3,8 @@
  * Automatischer Testspieler: spielt das gebaute Spiel in Teilstücken gleichzeitig durch und meldet Hänger und Fehler.
  *   npm run playtest                                  alles
  *   npm run playtest -- --from act3.calls --to act3.tv   nur ein Stück (--to = Abschnitt, bei dem Schluss ist)
- *   Weitere: --lang en, --mode lazy|blinky|turn|letter|silent|pad (alles über ein nachgemachtes Gamepad), --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
+ *   Weitere: --lang en, --mode lazy|blinky|turn|letter|silent|pad (alles über ein nachgemachtes Gamepad),
+ *   idle|wander|full|quit|die (menschliche Fehler, siehe human.js), --at 5 (Zeitpunkt der Störung), --seed 3, --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
  * Endet mit Code 1 bei Hängern, Abbrüchen oder Seitenfehlern. Protokolle: playtest-out/*.json
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -14,11 +15,13 @@ import { gameUrl, launch, openPage, phaseOrder, root, serve } from './common.mjs
 
 const { values: opt } = parseArgs({ options: {
   from: { type: 'string' }, to: { type: 'string' }, mode: { type: 'string' },
-  lang: { type: 'string', default: 'de' }, cap: { type: 'string', default: '60' }, minutes: { type: 'string', default: '4' }, 'no-build': { type: 'boolean', default: false },
+  lang: { type: 'string', default: 'de' }, at: { type: 'string', default: '0' }, seed: { type: 'string', default: '0' }, cap: { type: 'string', default: '60' }, minutes: { type: 'string', default: '4' }, 'no-build': { type: 'boolean', default: false },
 } });
 
 /** Anfänge der Teilstücke, so gewählt, dass alle etwa gleich lang dauern. */
-const STARTS = ['act1.start', 'act2.kitchen', 'act3.fakejuna', 'act3.dontlook', 'act4.place'];
+const STARTS = opt.mode && ['idle', 'wander', 'full', 'quit', 'die'].includes(opt.mode)
+  ? ['act2.blind1', 'act2.control', 'act2.darkroom', 'act3.tv', 'act3.fakejuna', 'act3.show', 'act3.decoy', 'act3.boiler', 'act3.dontlook', 'act4.stairs', 'act4.place', 'act4.corridor'] // dauern länger, dafür ohne Akt 1
+  : ['act1.start', 'act2.kitchen', 'act3.fakejuna', 'act3.dontlook', 'act4.place'];
 
 const order = phaseOrder();
 for (const id of [...STARTS, opt.from, opt.to]) if (id && !order.includes(id)) { console.error(`Unbekannter Abschnitt: ${id}`); process.exit(2); }
@@ -31,7 +34,7 @@ mkdirSync(out, { recursive: true });
 
 async function play(browser, url, { from, to }) {
   const messages = {}, pageErrors = [];
-  const page = await openPage(browser, { width: 640, height: 360 }, opt.lang, { cap: +opt.cap, until: to, ...(opt.mode && { [opt.mode]: 1 }) });
+  const page = await openPage(browser, { width: 640, height: 360 }, opt.lang, { cap: +opt.cap, until: to, at: +opt.at, seed: +opt.seed, ...(opt.mode && { [opt.mode]: 1 }) });
   page.on('console', (m) => {
     if (!['error', 'warning'].includes(m.type()) || m.text().includes('GL Driver')) return;
     const t = m.text().slice(0, 300); messages[t] = (messages[t] ?? 0) + 1;
@@ -45,8 +48,8 @@ async function play(browser, url, { from, to }) {
     if (await page.evaluate(() => window.__bot.done || window.__bot.stop)) break;
   }
   const r = await page.evaluate(() => {
-    const { done, now, phases, stuck, log, gives, goal, pos, room, last, lines, padUsed } = window.__bot;
-    return { done: !!done, now: now ?? 0, phases, stuck, log, gives, goal, pos, room, last, padUsed, lastLines: lines.slice(-5) };
+    const { done, now, phases, stuck, log, gives, goal, pos, room, last, lines, padUsed, disturbed, returned, toys } = window.__bot;
+    return { done: !!done, now: now ?? 0, phases, stuck, log, gives, goal, pos, room, last, padUsed, disturbed, returned, toys, lastLines: lines.slice(-5) };
   });
   await page.close();
   r.messages = messages; r.pageErrors = pageErrors; r.wall = Math.round((Date.now() - t0) / 1000);
@@ -70,6 +73,7 @@ for (const p of parts) {
   minutes += r.now / 60; failed ||= !r.ok;
   console.log(`\n${r.ok ? 'OK    ' : 'FEHLER'} ${p.from} bis ${p.to || 'Ende'}: ${(r.now / 60).toFixed(1)} Spielminuten in ${r.wall} s`);
   console.log('  ' + r.phases.map((x) => `${x.id} ${x.dur ?? '-'}s`).join(', '));
+  if (r.returned) console.log('  gestört und zurück:', r.returned.join(', '));
   for (const s of r.stuck) console.log('  HÄNGER', JSON.stringify(s));
   if (!r.done) console.log('  NICHT FERTIG bei', JSON.stringify({ goal: r.goal, pos: r.pos, room: r.room, last: r.last, lines: r.lastLines }));
   for (const e of new Set(r.pageErrors)) console.log('  SEITENFEHLER', e);
