@@ -129,7 +129,7 @@ function leafGeo(len: number, w: number, bend: number, fold = 0.25): THREE.Buffe
   }
   return g;
 }
-const leafMat = (b: PropBuild, i: number) => b.m({ color: i % 3 === 0 ? 'petrol' : 'mint', pattern: 'none', grime: 0.9, doubleSided: true, roughness: 0.55 } as never);
+const leafMat = (b: PropBuild, i: number) => b.m({ color: i % 3 === 0 ? 'mint' : 'laub', pattern: 'none', grime: 0.9, doubleSided: true, roughness: 0.55 } as never);
 export function leaf(b: PropBuild, parent: THREE.Object3D, i: number, len: number, w: number, bend: number, x: number, y: number, z: number, yaw: number, lift: number): void {
   const holder = put(parent, new THREE.Group(), x, y, z, 0, yaw, 0);
   put(holder, new THREE.Mesh(leafGeo(len, w, bend), leafMat(b, i)), 0, 0, 0, -lift).castShadow = true;

@@ -79,7 +79,7 @@ export class Style {
   private readonly opts: Required<Pick<StyleOptions, 'decaySpeed' | 'controlFov' | 'reduceFlashing'>>;
   private readonly bufferSize = new Vector2();
   private readonly camPos = new Vector3();
-  private readonly haze: HazeInput = { torch: null, lamps: [], density: 0 };
+  private readonly haze: HazeInput = { torch: null, sun: null, lamps: [], density: 0, sunDensity: 0 };
   private readonly glitches: Envelope[] = [];
   private readonly state: PostFx = {
     tape: 0,
@@ -212,10 +212,12 @@ export class Style {
 
     this.materials.update(this.time, p, changed, this.state.tape + glitch);
     this.lights.update(dt, this.time, p, this.camera);
+    this.materials.uniforms.uSbBouncePos.value.copy(this.lights.bouncePos);
+    this.materials.uniforms.uSbBounceColor.value.copy(this.lights.bounceColor);
     let torch = 0;
     for (const f of this.lights.flashlights) torch = Math.max(torch, f.light.intensity / TORCH_CANDELA);
     this.dust.update(this.time, this.camera, torch, p.lamp * (1 - this.current));
-    this.post.apply(this.time, p, this.state);
+    this.post.apply(this.time, dt, p, this.state);
   }
 
   /**
@@ -235,8 +237,10 @@ export class Style {
     let torch: HazeInput['torch'] = null;
     for (const f of this.lights.flashlights) if (f.light.intensity > (torch?.intensity ?? 0)) torch = f.light;
     this.haze.torch = torch;
+    this.haze.sun = this.lights.sun.intensity > 0 ? this.lights.sun : null;
     this.haze.lamps = this.lights.glowing(this.camPos);
     this.haze.density = this.params.haze;
+    this.haze.sunDensity = this.params.haze * (this.lights.outdoors ? 0.3 : 1);
     this.materials.uniforms.uSbGloss.value = this.post.reflects ? 1 : 0;
     this.post.render(this.scene, this.camera, target, this.haze);
     this.materials.uniforms.uSbGloss.value = 0;

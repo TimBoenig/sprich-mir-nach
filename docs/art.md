@@ -30,6 +30,7 @@ Warum dieser Stil: Er wirkt echt statt gezeichnet, ohne Fotorealismus zu brauche
 | `brown` | #8A4A22 | Leisten, dunkle Muster |
 | `petrol` | #2F6F74 | Türen, Linoleum, Akzente |
 | `mint`, `sky`, `sun`, `lilac` | #8FBF9A, #9CC7D8, #E2B04A, #A58FB0 | Tupfer, Pflanzen, Glas, Deko |
+| `gras`, `laub` | #7C8F45, #5C7A38 | Rasen, Hecken, Bäume und Zimmerpflanzen |
 | `wood` | #7A4A26 | Holz |
 | `coral` | #E2543A | Aufnahme-Rot. Am Anfang sparsam, am Ende die einzige Farbe |
 | `clay`, `cloth` | #D9D0C4, #2A2826 | Haut und Kleidung der Rohlinge |
@@ -77,6 +78,17 @@ Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/ar
 - **Spiegelungen** nur auf glänzenden, nach oben zeigenden Flächen, aus dem Bild selbst (`REFLECT_FRAG`). Der Glanz steht im Alphakanal der Szene, deshalb nur während `StylePost.render`.
 - **Porträts und Landschaften** malt `build/gemalt.ts`: `bildnis(…, 'heil' | 'leer' | 'zerkratzt')` und `landschaft()`.
 - **Kein `ctx.filter`** auf 2D-Flächen, Safari kennt es nicht. Weiche Kanten aus Verläufen oder gestapelten Rechtecken.
+
+### Filmisches Bild (22.12., zweite Runde)
+- **Streulicht der Taschenlampe:** Der Fleck, den sie trifft, leuchtet den Raum schwach mit aus, in der Farbe der Fläche. Der Treffer wird gegen die Kollisionsquader gerechnet (`world/game/torchHit.ts`), das Licht selbst im Material (`uSbBouncePos`, `uSbBounceColor`). Kein zusätzliches three.js-Licht, die Lichterzahl bleibt gleich.
+- **Lampe in der Hand:** Der Kegel folgt dem Blick kurz verzögert und steht nie ganz still (`sway` in `style/lights.ts`).
+- **Belichtungsautomatik:** Das Bild regelt helle Szenen träge herunter und dunkle fast nicht hoch (`METER_FRAG` in `style/post.ts`). Dunkel bleibt dunkel.
+- **Röhrenkamera:** Helle Stellen ziehen beim Schwenken nach (`lag` in `decay.ts`) und haben einen roten Saum (`halation`).
+- **Farben:** `contrast` und `split` in `decay.ts`. Schatten blaugrün, Lichter warm, der Gelbstich im heilen Bild ist halbiert.
+- **Sonnenstrahlen** durch Fenster und Baumkronen ab Stufe Mittel (Schattenbild der Sonne in `HAZE_FRAG`).
+- **Raumfarbe:** Der Boden färbt das Licht, das von unten kommt (`setRoomTint`).
+- **Gebrauchsspuren:** Feste Flächen haben hellere und dunklere Zonen, ungleichmäßigen Glanz und oben vergilbte Wände (`uSbWear`).
+- **Draußen:** Palettenfarben `gras` und `laub`, Muster `rasen` und `hecke`, Wolken im Shader (`CLOUD_GLSL` in `game/surroundings.ts`). Im Haus bleibt `mint` die Tupferfarbe.
 
 ## Menüs und Oberfläche (für `src/ui`)
 

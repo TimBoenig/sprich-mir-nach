@@ -1,5 +1,6 @@
 import {
   Color,
+  Vector3,
   DoubleSide,
   FrontSide,
   MeshStandardMaterial,
@@ -92,6 +93,9 @@ export interface SharedMaterialUniforms {
   uSbGhosts: IUniform<number>;
   /** 1, solange die Nachbearbeitung den Glanz im Alphakanal braucht (Spiegelungen). */
   uSbGloss: IUniform<number>;
+  /** Streulicht der Taschenlampe: Fleck, den sie trifft, und was er zurück in den Raum wirft (lights.ts). */
+  uSbBouncePos: IUniform<Vector3>;
+  uSbBounceColor: IUniform<Color>;
 }
 
 interface Managed {
@@ -166,6 +170,9 @@ uniform float uSbRim;
 uniform float uSbBump;
 uniform float uSbWet;
 uniform float uSbGloss;
+uniform float uSbWear;
+uniform vec3 uSbBouncePos;
+uniform vec3 uSbBounceColor;
 varying vec3 vSbWorldPos;
 varying vec3 vSbObjPos;
 varying vec3 vSbWorldNormal;
@@ -177,6 +184,7 @@ ${NOISE_GLSL}
 const FRAGMENT_MAP = /* glsl */ `
 float sbHeight = 0.0;
 float sbDamp = 0.0;
+float sbPolish = 1.0;
 float sbWallness = 1.0 - abs(normalize(vSbWorldNormal).y);
 #if defined( USE_MAP ) && defined( SB_PATTERN_UV )
   diffuseColor *= texture2D(map, vMapUv);
@@ -201,6 +209,14 @@ float sbWallness = 1.0 - abs(normalize(vSbWorldNormal).y);
 }
 #endif
 {
+  // Gebrauch: Flächen sind nie gleichmäßig. Große helle und dunkle Zonen, Glanz mal blank, mal stumpf, oben vergilbt vom Rauch.
+  if (uSbWear > 0.0) {
+    float broad = sbNoise3(vSbWorldPos * 0.62 + 3.1);
+    float mid = sbNoise3(vSbWorldPos * vec3(2.6, 1.5, 2.6) + 17.0);
+    diffuseColor.rgb *= 1.0 + (broad * 0.62 + mid * 0.38 - 0.5) * 0.42 * uSbWear;
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.80, 0.70, 0.52), smoothstep(1.5, 2.9, vSbWorldPos.y + broad * 0.5 - 0.25) * 0.55 * sbWallness * uSbWear);
+    sbPolish = 1.0 + (mid * 0.55 + broad * 0.45 - 0.5) * 0.9 * uSbWear;
+  }
   float sbG = uSbGrime * uSbGrimeAmount;
   if (sbG > 0.001) {
     vec3 gp = vSbWorldPos;
@@ -246,6 +262,12 @@ float sbWallness = 1.0 - abs(normalize(vSbWorldNormal).y);
 `;
 
 const RIM_MAIN = /* glsl */ `
+if (uSbBounceColor.g > 0.0005) {
+  vec3 sbL = uSbBouncePos - vSbWorldPos;
+  float sbD2 = dot(sbL, sbL);
+  float sbN = dot(normalize(vSbWorldNormal) * faceDirection, sbL / sqrt(sbD2 + 1e-4));
+  totalEmissiveRadiance += diffuseColor.rgb * uSbBounceColor * (0.22 + 0.78 * max(sbN, 0.0)) / (0.9 + sbD2) * smoothstep(0.1, 1.8, sbD2); // der Fleck selbst wird nicht heller
+}
 if (uSbRim > 0.0) {
   float sbFres = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
   totalEmissiveRadiance += diffuseColor.rgb * sbFres * uSbRim;
@@ -296,6 +318,8 @@ export class StyleMaterials {
       uSbPatternWarp: { value: 0 },
       uSbGhosts: { value: 0 },
       uSbGloss: { value: 0 },
+      uSbBouncePos: { value: new Vector3() },
+      uSbBounceColor: { value: new Color(0, 0, 0) },
     };
   }
 
@@ -340,7 +364,9 @@ export class StyleMaterials {
       uSbGhostAmount: { value: spec.ghosts ? 1 : 0 },
       uSbRim: { value: spec.rim ?? 0 },
       uSbBump: { value: spec.map ? 0 : (spec.bump ?? 1) * 1.6 },
-      uSbWet: { value: spec.patternInObjectSpace || spec.map || pattern === 'carpet' ? 0 : 1 },
+      // Nur feste Flächen im Raum. An beweglichen Dingen würden die Zonen beim Tragen wandern.
+      uSbWear: { value: spec.patternInObjectSpace || spec.map || spec.emissive || opacity < 1 ? 0 : 1 },
+      uSbWet: { value: spec.patternInObjectSpace || spec.map || pattern === 'carpet' || pattern === 'rasen' || pattern === 'hecke' ? 0 : 1 },
     };
     const shared = this.uniforms;
     material.onBeforeCompile = (shader) => {
@@ -351,7 +377,7 @@ export class StyleMaterials {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`)
         .replace('#include <map_fragment>', FRAGMENT_MAP)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, sbDamp);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(clamp(roughnessFactor * sbPolish, 0.08, 1.0), 0.12, sbDamp);')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${BUMP_MAIN}`)
         .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${GLOSS_MAIN}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${RIM_MAIN}`);

@@ -16,11 +16,15 @@ const CURVES = {
   /** Verstärkung der Kamera. Im Dunkeln dreht sie auf, das Bild wird heller und rauscht. */
   gain: [1.0, 1.0, 1.05, 1.25, 1.5],
   /** Farbsättigung des Bandes. */
-  saturation: [1.35, 1.3, 1.0, 0.72, 0.5],
+  saturation: [1.2, 1.16, 0.95, 0.72, 0.5],
+  /** Filmkurve: tiefere Schatten, weichere Lichter. */
+  contrast: [0.5, 0.52, 0.45, 0.3, 0.22],
+  /** Schatten kippen ins Blaugrüne, Lichter ins Warme. */
+  split: [0.55, 0.6, 0.7, 0.55, 0.4],
   /** Wie stark Aufnahme-Rot von der Entsättigung ausgenommen wird. */
   redKeep: [0.0, 0.2, 0.7, 1.0, 1.0],
   /** Warmes, vergilbtes Band. */
-  warm: [1.0, 0.85, 0.4, 0.1, 0.0],
+  warm: [0.5, 0.45, 0.25, 0.08, 0.0],
   /** Grünstich wie bei Restlicht-Aufnahmen. */
   night: [0.0, 0.0, 0.25, 0.7, 1.0],
   /** Bildrauschen. */
@@ -38,6 +42,10 @@ const CURVES = {
   vignette: [0.3, 0.34, 0.5, 0.7, 0.82],
   /** Lichthöfe um helle Stellen. */
   bloom: [0.22, 0.24, 0.3, 0.4, 0.5],
+  /** Roter Saum um helle Stellen, wie Licht, das im Filmmaterial streut. */
+  halation: [0.22, 0.25, 0.35, 0.45, 0.55],
+  /** Sekunden, die helle Stellen auf der Kameraröhre nachziehen. */
+  lag: [0.05, 0.06, 0.12, 0.2, 0.28],
   /** Bild atmet, ohne dass jemand `setBreath` ruft. */
   breath: [0.0, 0.0, 0.05, 0.16, 0.3],
   /** Dunkelheit kriecht unregelmäßig vom Rand ins Bild. */
@@ -55,9 +63,9 @@ const CURVES = {
 
   // Licht
   sun: [2.2, 2.0, 0.9, 0.1, 0.0],
-  hemi: [1.2, 1.1, 0.48, 0.1, 0.012],
+  hemi: [0.8, 0.76, 0.42, 0.1, 0.012],
   /** Hauslicht stirbt. Lampen mit `immune` und das Taschenlicht bleiben. */
-  lamp: [0.8, 0.82, 0.68, 0.3, 0.0],
+  lamp: [0.8, 0.82, 0.7, 0.3, 0.0],
   lampFlicker: [0.0, 0.02, 0.25, 0.7, 1.0],
   /** Dunst in der Luft: Lichtkegel und Schein um Lampen. */
   haze: [0.3, 0.35, 0.6, 0.85, 1.0],
