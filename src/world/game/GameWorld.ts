@@ -423,7 +423,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const kopieGesicht = new MirrorFace(ctx, 0.5, true);
   const updateKopie = (dt: number): void => {
     kopieStand.prozent = ctx.completeness.value;
-    const id = kopieStand.prozent >= KOPIE_GANZ && !mirror.on ? ['andenken_tuer', 'andenken', 'platz_du'].find((x) => actors.has(x) && world.prop(x)?.group.visible) : undefined;
+    const id = kopieStand.prozent >= KOPIE_GANZ && !mirror.on ? ['andenken_tuer', 'andenken', 'platz_du', 'ende_glas', 'ende_ich'].find((x) => world.prop(x)?.group.visible) : undefined;
     if (id) kopieGesicht.update(dt, world.prop(id)?.anchors.face); else kopieGesicht.detach();
   };
   const mirrorGuest = (action: string, side = 1): void => {
