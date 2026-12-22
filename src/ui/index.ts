@@ -137,6 +137,15 @@ export default defineModule({
         sensorRows: (w) => deviceRows(ctx, w),
         input: { device: () => ctx.input.device, label: (a) => ctx.input.label(a) },
       } : {}),
+      ...(ctx.input ? { controls: () => {
+        const pad = ctx.input.device === 'pad', k = (a: string) => ctx.input.label(a);
+        return [
+          { keys: pad ? [t('keys.stickL')] : ['forward', 'left', 'back', 'right'].map(k), text: t('keys.move') },
+          { keys: [pad ? t('keys.stickR') : t('keys.mouse')], text: t('keys.look') },
+          ...(['interact', 'run', 'crouch', 'flashlight', 'hint', 'folder'] as const).map((a) => ({ keys: [k(a)], text: t(`act.${a}`) })),
+          ...(ctx.sensors.cameraLive || ctx.sensors.mode === 'mock' ? [] : [{ keys: ['F1'], text: t('keys.face') }]),
+        ];
+      } } : {}),
       slots: {
         list: () => ctx.save.slots().map((s) => ({
           slot: s.slot, used: s.used, active: s.slot === ctx.save.slot,
@@ -188,6 +197,8 @@ export default defineModule({
     // Pause per Taste schließen (Esc, P, Enter, Leertaste), damit man die Maus nicht treffen muss.
     document.addEventListener('keydown', (e) => {
       if (pending?.id !== 'pause' || !ui.isMenuOpen() || e.repeat) return;
+      // Einstellungen und Erfolge in der Pause: „P“ soll dort nicht das ganze Menü schließen.
+      if (host.querySelector('.screen.on [data-back]')) return;
       const active = document.activeElement;
       if (e.code === 'Escape' || (ctx.input?.getBinding('pause') ?? ['KeyP']).includes(e.code)) { e.preventDefault(); ui.hidePause(); settle('resume', 'pause'); return; }
       if ((e.code === 'Enter' || e.code === 'Space') && (!active || active === document.body)) { e.preventDefault(); ui.hidePause(); settle('resume', 'pause'); }
@@ -261,10 +272,17 @@ export default defineModule({
 
     // Ereignisse anderer Bereiche in Anzeige übersetzen.
     ctx.bus.on('game:start', ({ newGame }) => { ui.hideAll(); ui.hideFail(); ui.startHud(); if (newGame) { ctx.completeness.clearProtocol(); ctx.save.data.modules.ui = extrasOf(settings); } });
+    ctx.bus.on('game:pause', () => ui.setPaused(true));
+    ctx.bus.on('game:resume', () => ui.setPaused(false));
     let lastUp = 0;
     ctx.bus.on('completeness:change', ({ from, to }) => {
       const now = performance.now();
       if (to - from >= 1 && now - lastUp > 1200) { lastUp = now; ui.applyDamage('completenessUp', Math.min(1, (to - from) / 10)); }
+      // Beim ersten Zuwachs einmal sagen, was die Zahl bedeutet.
+      if (to > from && ctx.director.act !== 'boot' && !ctx.flags.get('ui_percent_told')) {
+        ctx.flags.set('ui_percent_told', true);
+        void ctx.timers.wait(2.5).then(() => ui.notice(t('hud.completeTold')));
+      }
     });
     // Erfolge zeigt src/achievements selbst an (Einblendung + Übersicht).
     ctx.bus.on('player:respawn', () => { ui.hideFail(); ui.hideAll(); ui.startHud(); });

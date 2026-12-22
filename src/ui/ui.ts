@@ -47,15 +47,18 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     root.classList.toggle('menu-open', menuOpen);
     document.body.classList.toggle('menu-open', menuOpen);
     (Object.keys(screens) as (keyof typeof screens)[]).forEach((k) => screens[k].classList.toggle('on', k === name));
-    if (name) { select(focusables(screens[name])[0], true, true); screens[name].querySelectorAll('.panel').forEach((n) => { n.scrollTop = 0; }); } else (document.activeElement as HTMLElement | null)?.blur?.();
+    root.classList.toggle('menu-sub', menuOpen && name !== 'main');
+    holdCaption();
+    if (name) { select(screens[name].querySelector<HTMLElement>('.tab.cur') ?? focusables(screens[name])[0], true, true); screens[name].querySelectorAll('.panel').forEach((n) => { n.scrollTop = 0; }); } else (document.activeElement as HTMLElement | null)?.blur?.();
   }
-  const hints = (): string => t(cb.input?.device() === 'pad' ? 'osd.hintsPad' : 'osd.hints');
+  const hints = (body: ParentNode): string => cb.input?.device() === 'pad' ? t('osd.hintsPad')
+    : [t('osd.hints'), body.querySelector('.tab') ? t('osd.hintsTabs') : '', body.querySelector('[data-back]') ? t('osd.hintsBack') : ''].filter(Boolean).join('   ');
   /** Rahmen jeder Menüseite: Anzeige eines Videorekorders (Status oben, Tastenhinweise unten) um Liste oder Tafel. */
   function frame(kind: 'list' | 'panel', status: string, body: HTMLElement, corner = ''): HTMLElement {
     const f = el('div', `osd-frame lay-${kind}`);
     if (status) f.append(el('div', 'osd-c osd-tl', status));
     if (corner) f.append(el('div', 'osd-c osd-tr', corner));
-    f.append(body, el('div', 'osd-c osd-bl', hints()));
+    f.append(body, el('div', 'osd-c osd-bl', hints(body)));
     return f;
   }
   /** „Zurück“: am Gamepad auch mit B. */
@@ -84,8 +87,23 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (!scr) return;
     const list = focusables(scr);
     if (!list.length) return;
-    const i = list.indexOf(document.activeElement as HTMLElement);
+    const at = document.activeElement as HTMLElement;
+    // Reiter und Seite sind zwei Spalten: hoch/runter bleibt in der Spalte, der Reiter wechselt dabei gleich mit.
+    const tabs = list.filter((n) => n.classList.contains('tab'));
+    if (tabs.includes(at)) { tabs[(tabs.indexOf(at) + dir + tabs.length) % tabs.length].click(); return; }
+    if (tabs.length) list.splice(0, list.length, ...list.filter((n) => !tabs.includes(n)));
+    const i = list.indexOf(at);
     select(list[i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length]);
+  }
+  /** Links/rechts: vom Reiter in die Seite und zurück. Regler und Listen behalten ihre Pfeiltasten. */
+  function crossColumns(dir: 1 | -1): boolean {
+    const scr = activeScreen(), at = document.activeElement as HTMLElement | null;
+    const cur = scr?.querySelector<HTMLElement>('.tab.cur');
+    if (!scr || !cur || !at) return false;
+    if (at.classList.contains('tab')) { if (dir > 0) select(focusables(scr).find((n) => !n.classList.contains('tab'))); return dir > 0; }
+    if (dir > 0 || at.matches('input[type=range], input[type=text], select')) return false;
+    select(cur);
+    return true;
   }
   function commit(patch: Partial<Settings>): void {
     settings = applyStreamRules({ ...settings, ...patch });
@@ -123,7 +141,11 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (cb.onExit) list.append(btn(t('menu.exit'), '', () => cb.onExit!()));
     p.append(list);
     if (cb.playable?.() === false) p.append(el('p', 'hint warn', t('menu.noKeyboard')));
-    screens.main.replaceChildren(frame('list', '▶ PLAY', p));
+    const f = frame('list', '▶ PLAY', p);
+    // Oben rechts die jeweils andere Sprache, in dieser Sprache geschrieben: Wer die falsche vor sich hat, findet sie sofort.
+    const other = settings.lang === 'de' ? 'en' : 'de';
+    f.append(btn(other === 'en' ? 'English' : 'Deutsch', 'lang', () => { commit({ lang: other }); renderAll(); show('main'); }));
+    screens.main.replaceChildren(f);
   }
 
   /** Kleine Zusatzangabe rechts im Menüeintrag (per CSS, der Knopftext bleibt unverändert). */
@@ -158,10 +180,10 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 
   // ---------- Einwilligung ----------
   function renderConsent(): void {
-    const p = el('div', 'panel wide');
+    const p = el('div', 'panel wide consent');
     p.append(el('h2', '', t('consent.title')), el('p', '', t('consent.lead')));
     p.append(el('div', 'safe', t('consent.local')));
-    p.append(el('p', '', t('consent.rec')));
+    p.append(el('p', '', t('consent.rec')), el('p', 'content-note', t('consent.content')));
     p.append(el('ul', 'facts', ...[t('consent.cam'), t('consent.mic')].map((s) => el('li', '', s))));
     if (settings.streamSafe) p.append(el('p', 'hint', t('consent.stream')));
     p.append(btn(t('consent.allow'), '', () => {
@@ -219,17 +241,23 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   let tab = 'general';
   const widgets: Widgets = { slider, check, select: select$, redraw: (keep, note) => { renderSettings(keep); if (note) flash(note, 'dmg'); } };
   function renderSettings(keep?: string): void {
+    const old = screens.settings.querySelector<HTMLElement>('.tabbody');
+    const scroll = old?.dataset.tab === tab ? old.scrollTop : 0;
     const p = el('div', 'panel wide settings');
     p.append(el('h2', '', t('set.title')));
     const tabs = el('div', 'tabs');
     tabs.setAttribute('role', 'tablist');
     for (const id of TABS) {
       const ex = extra.find((x) => x.id === id);
-      const b = btn(ex ? ex.label() : t(`set.tab.${id}`), `tab${id === tab ? ' cur' : ''}`, () => { extra.find((x) => x.id === tab)?.leave?.(); tab = id; renderSettings(`tab:${id}`); });
+      const b = btn(ex ? ex.label() : t(`set.tab.${id}`), `tab${id === tab ? ' cur' : ''}`, () => {
+        // Noch einmal auf den offenen Reiter: hinein in die Seite.
+        if (id === tab) { crossColumns(1); return; }
+        extra.find((x) => x.id === tab)?.leave?.(); tab = id; renderSettings(`tab:${id}`); });
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === tab)); b.dataset.keep = `tab:${id}`;
       tabs.append(b);
     }
     const body = el('div', 'tabbody');
+    body.dataset.tab = tab;
     const again = (label: string) => renderSettings(label);
     const own = extra.find((x) => x.id === tab);
     const hint = el('p', 'hint', t(`set.graphics.${settings.graphics}.hint`));
@@ -274,6 +302,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     p.append(tabs, body);
     p.append(back(() => (settingsExternal && cb.onSettingsBack ? cb.onSettingsBack() : settingsReturn === 'pause' ? ui.showPause() : ui.showMainMenu())));
     screens.settings.replaceChildren(frame('panel', '■ MENU', p));
+    body.scrollTop = scroll;
     if (keep && screens.settings.classList.contains('on')) {
       const again$ = focusables(screens.settings).find((n) => n.dataset.keep === keep || n.getAttribute('aria-label') === keep);
       select(again$);
@@ -298,7 +327,21 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (cb.onPauseRestart) list.append(btn(t('menu.restart'), '', () => cb.onPauseRestart!()));
     list.append(btn(t('menu.quit'), '', () => cb.onQuitToMenu()));
     p.append(list);
-    screens.pause.replaceChildren(frame('list', '❚❚ PAUSE', p, info.pause));
+    const f = frame('list', '❚❚ PAUSE', p, info.pause);
+    const side = pauseSide();
+    if (side) p.after(side);
+    screens.pause.replaceChildren(f);
+  }
+
+  /** Rechts in der Pause: was gerade zu tun ist und welche Taste was macht. */
+  function pauseSide(): HTMLElement | null {
+    const o = lastHud?.objective;
+    const keys = cb.controls?.() ?? [];
+    if (!keys.length && !o) return null;
+    const side = el('div', 'pause-side');
+    if (o && !o.quiet) side.append(el('div', 'obj-tag', t('hud.now')), el('div', 'side-goal', o.text), ...(o.hint ?? o.detail ? [el('p', 'hint', o.hint ?? o.detail!)] : []));
+    if (keys.length) side.append(el('div', 'side-head', t('set.tab.controls')), el('div', 'side-keys', ...keys.flatMap((k) => [el('span', 'side-key', ...k.keys.map((x) => el('kbd', '', x))), el('span', '', k.text)])));
+    return side;
   }
 
   // ---------- HUD ----------
@@ -321,6 +364,25 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   const ipt = el('div', 'ipt');
   const fader = el('div', 'fader');
   let capTimer: ReturnType<typeof setTimeout> | undefined;
+  // Der Untertitel hält mit an, wenn das Spiel anhält (Pause, Mappe): Die Zeile steht danach noch da.
+  let capNext: (() => void) | null = null;
+  let capLeft = 0, capSince = 0, capHeld = false, gamePaused = false;
+  function capAfter(ms: number, fn: () => void): void {
+    if (capTimer) clearTimeout(capTimer);
+    capTimer = undefined;
+    capNext = fn; capLeft = ms; capSince = performance.now();
+    if (!capHeld) capTimer = setTimeout(() => { capTimer = undefined; capNext = null; fn(); }, ms);
+  }
+  function capStop(): void { if (capTimer) clearTimeout(capTimer); capTimer = undefined; capNext = null; }
+  function holdCaption(): void {
+    const hold = hudOn && gamePaused;
+    if (hold === capHeld) return;
+    capHeld = hold;
+    if (!capNext) return;
+    if (hold) { if (capTimer) clearTimeout(capTimer); capTimer = undefined; capLeft = Math.max(400, capLeft - (performance.now() - capSince)); } else capAfter(capLeft, capNext);
+  }
+  /** Wer zuletzt sprach: Rolle und Quelle stehen nur beim Wechsel da, sonst liest man bei jedem Satz dasselbe. */
+  let lastWho = '', lastWhoAt = -Infinity;
   hud.append(tasksBox, sensBox, cellsBox, promptBox, timerBox, lockBox);
   root.append(caption, toast, ipt, overlay, fader);
 
@@ -346,13 +408,15 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const objBox: Node[] = [];
     if (o) {
       const box = el('div', 'obj');
-      box.append(el('div', 'obj-tag', t('hud.now')), el('div', 'obj-text', o.text));
+      if (!o.quiet) box.append(el('div', 'obj-tag', t('hud.now')));
+      box.append(el('div', 'obj-text', o.text));
       if (o.detail) box.append(el('div', 'obj-detail', o.detail));
-      if (o.key) box.append(el('div', 'obj-key', `${t('hud.dryKey')}: ${o.key}`));
+      if (o.key) box.append(el('div', 'obj-key', `${t('hud.dryKey')}: `, el('kbd', '', o.key)));
       if (o.hint) box.append(el('div', 'obj-hint', o.hint));
       objBox.push(box);
     }
-    if (o && o.id !== lastObjId) {
+    tasksBox.classList.toggle('quiet', !!o?.quiet);
+    if (o && !o.quiet && o.id !== lastObjId) {
       lastObjId = o.id;
       tasksBox.classList.remove('fresh'); void tasksBox.offsetWidth; tasksBox.classList.add('fresh');
     }
@@ -368,6 +432,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     // Im Stream-Modus zeigt die UI nie Gerätenamen oder Vorschau; hier gibt es sowieso keine.
     const pct = Math.round(Math.min(100, Math.max(0, s.completeness)));
     const bar = el('i'); bar.style.width = `${pct}%`;
+    // Am Anfang sagt „0 %“ niemandem etwas: Der Kasten kommt erst, wenn die Zahl zählt.
+    cellsBox.classList.toggle('off', pct === 0 && s.act === 1);
     cellsBox.classList.toggle('high', pct >= 70);
     cellsBox.replaceChildren(el('div', '', `${t('hud.complete')}: ${pct} ${t('hud.completeSuffix')}`), el('div', 'meter', bar));
     promptBox.textContent = s.promptKey ? t(s.promptKey) : '';
@@ -444,12 +510,17 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 
   // ---------- Tasten ----------
   const onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape' && cb.handleEscape !== false && hudOn && !failOn) { pausedOn ? cb.onResume() : ui.showPause(); }
     if (menuOpen && !e.altKey && !e.ctrlKey && !e.metaKey) {
       const typing = (e.target as HTMLElement | null)?.matches?.('input[type=text]') ?? false;
       const dir = e.code === 'ArrowDown' || (!typing && e.code === 'KeyS') ? 1 : e.code === 'ArrowUp' || (!typing && e.code === 'KeyW') ? -1 : 0;
       if (dir) { e.preventDefault(); moveSelection(dir); }
+      const side = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0;
+      if (side && crossColumns(side)) e.preventDefault();
+      // Esc geht auf Unterseiten eine Seite zurück, statt gleich ins Spiel zu springen.
+      const up = e.key === 'Escape' || e.code === 'Escape' ? activeScreen()?.querySelector<HTMLElement>('[data-back]') : null;
+      if (up) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) up.click(); return; }
     }
+    if (e.key === 'Escape' && cb.handleEscape !== false && hudOn && !failOn) { pausedOn ? cb.onResume() : ui.showPause(); }
     if (e.code === (cb.clipKey ?? 'Insert') && hudOn) { e.preventDefault(); cb.onClipMarker?.(performance.now()); flash(t('hud.clip')); }
   };
   document.addEventListener('keydown', onKey);
@@ -472,11 +543,12 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     showCustom(node) { screens.pause.replaceChildren(frame('panel', '', node)); show('pause'); },
     setHasSave(v) { hasSave = v; },
     isMenuOpen() { return menuOpen; },
-    showPrompt(text) { ipt.textContent = text ? `[${cb.input?.label('interact') ?? 'E'}] ${text}` : ''; },
+    showPrompt(text) { ipt.replaceChildren(...(text ? [el('kbd', '', cb.input?.label('interact') ?? 'E'), ` ${text}`] : [])); },
+    setPaused(v) { gamePaused = v; holdCaption(); },
     subtitle(text, opts = {}) {
       // Namensschild (wer), Rolle, Quelle und Richtung (woher), darunter der Text.
       const who = speakerInfo(opts.speaker);
-      if (capTimer) clearTimeout(capTimer);
+      capStop();
       if (!text) { caption.classList.remove('on'); capSrc.dataset.line = ''; return; }
       caption.className = `caption on ${who ? `spk spk-${who.cls}` : 'sound'}`;
       // Lange Zeilen in Häppchen von höchstens zwei Zeilen, im Tempo der Stimme.
@@ -486,13 +558,18 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       const times = pageSeconds(pages, spoken, total);
       const showPage = (i: number): void => {
         capText.textContent = pages[i];
-        capTimer = setTimeout(() => {
+        capAfter(times[i] * 1000, () => {
           if (i + 1 < pages.length) { showPage(i + 1); return; }
           caption.classList.remove('on'); capSrc.dataset.line = '';
-        }, times[i] * 1000);
+        });
       };
       capName.textContent = who?.name ?? '';
       capRole.textContent = who?.role ?? '';
+      if (who) {
+        const at = performance.now();
+        caption.classList.toggle('again', who.name === lastWho && at - lastWhoAt < 25000);
+        lastWho = who.name; lastWhoAt = at + total * 1000;
+      }
       capHead.hidden = !who;
       // Die Welt meldet die Quelle kurz vor dem Untertitel (voice:source).
       if (!who || !capSrc.dataset.fresh || performance.now() - Number(capSrc.dataset.fresh) > 250) { capSrc.textContent = ''; capSrc.dataset.line = ''; }
@@ -503,7 +580,9 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       if (v.update && capSrc.dataset.line !== v.line) return;
       capSrc.dataset.line = v.line;
       if (!v.update) capSrc.dataset.fresh = String(performance.now());
-      capSrc.textContent = sourceText(v.kind, v.dir);
+      const where = v.kind === 'none' ? '' : t(`src.${v.kind}`), arrow = v.kind !== 'all' && v.dir ? t(`dir.${v.dir}`) : '';
+      capSrc.replaceChildren(...(where ? [el('span', 'src-where', where)] : []), ...(where && arrow ? [el('span', 'src-where', ' · ')] : []), arrow);
+      capSrc.classList.toggle('no-dir', !arrow);
     },
     notice(text, kind = 'info') { flash(text, kind === 'warn' ? 'dmg' : ''); },
     fade(to, seconds, color = '#000') {
@@ -540,7 +619,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     hideFail() { failOn = false; show(null); },
     setSettings(p) { commit(p); renderAll(); },
     getSettings() { return settings; },
-    refreshHints() { root.querySelectorAll('.osd-bl').forEach((n) => { n.textContent = hints(); }); },
+    refreshHints() { root.querySelectorAll('.osd-bl').forEach((n) => { n.textContent = hints(n.parentElement!); }); },
     destroy() {
       document.removeEventListener('keydown', onKey);
       timers.forEach(clearTimeout);
@@ -578,11 +657,4 @@ function speakerInfo(label?: string): { cls: string; name: string; role: string 
   const hit = SPEAKERS[label.toLowerCase()];
   if (!hit) return { cls: 'other', name: label, role: '' };
   return { cls: hit.cls, name: hit.name ?? label, role: t(hit.role) };
-}
-
-function sourceText(kind: string, dir: string | null): string {
-  const where = kind === 'none' ? '' : t(`src.${kind}`);
-  const arrow = dir ? t(`dir.${dir}`) : '';
-  if (kind === 'all') return where;
-  return [where, arrow].filter(Boolean).join(' · ');
 }
