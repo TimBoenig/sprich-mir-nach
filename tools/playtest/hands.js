@@ -85,6 +85,7 @@
     }
     if (ph === 'act4.memory') { // Bei jedem zweiten Satz sprechen, sonst schweigen
       if (goal?.kind !== 'do') { only({}); return false; }
+      st.asked ??= {};
       if (st.asked.at !== st.goalAt) { st.asked.at = st.goalAt; st.asked.n = (st.asked.n || 0) + 1; }
       only({ KeyV: st.asked.n % 2 && now - st.goalAt > 1 }); return true;
     }

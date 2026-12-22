@@ -46,11 +46,22 @@ export function pick(flag: (id: string) => unknown, rnd: () => number = Math.ran
 const ANSWER_S = 7, SPOKEN_S = 0.35;
 export const speaks = (m: Pick<MicState, 'voiceClass' | 'speaking'>): boolean => m.speaking || m.voiceClass === 'speech' || m.voiceClass === 'whisper' || m.voiceClass === 'shout';
 
+/** Der Bildschirm bricht nicht selbst um: ein langer Satz in einer Zeile wäre unlesbar klein. */
+export function wrap(text: string, width = 15): string {
+  const lines: string[] = [''];
+  for (const word of text.split(' ')) {
+    const last = lines[lines.length - 1];
+    if (last && last.length + 1 + word.length > width) lines.push(word);
+    else lines[lines.length - 1] = last ? `${last} ${word}` : word;
+  }
+  return lines.join('\n');
+}
+
 export const memory = scene('act4.memory', 'act4', { spawn: 'archive', next: 'act4.archive', checkpoint: true, decay: 0.92 }, async (s) => {
   const { ctx } = s, ui = ctx.services.get('ui');
-  const show = (text: string): void => { s.cue('prop.on:archiv_monitor', { on: true }); s.cue('prop.text:archiv_monitor', { text }); };
+  const show = (text: string): void => { s.cue('prop.on:archiv_monitor', { on: true }); s.cue('prop.text:archiv_monitor', { text: wrap(text) }); };
   show('0417\n?');
-  await s.reach('archive.card', { radius: 2.4, fallbackWait: 1, goal: T('ZIEL_ZEU_1') });
+  await s.reach('zone.archive.screen', { fallbackWait: 1, goal: T('ZIEL_ZEU_1') });
   await s.say('A4_ZEU_01');
   await s.say('A4_ZEU_02');
 

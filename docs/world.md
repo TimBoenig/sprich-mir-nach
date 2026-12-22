@@ -128,7 +128,7 @@ Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.e
 ## Welt verändern
 
 - Raumvariante: `world.setRoomVariant('wartezimmer', 'nachhall', 'unseen')`. Varianten stehen im Level unter `variants` (Requisiten dazu, weg, verändert, Licht).
-- Einzelnes Ding: `world.changeProp('studio_hocker', { x: 5.25 }, 'eyesClosed')`, `spawnProp`, `removeProp`.
+- Einzelnes Ding: `world.changeProp('studio_hocker', { x: 5.25 }, 'eyesClosed')`, `spawnProp`, `removeProp`. `removeProp` vergisst auch die Änderungen an einem zur Laufzeit gestellten Ding. `actor.place` mit einem anderen Raum stellt die Figur dort neu auf.
 - Zeitpunkt: `now`, `unseen` (Raum nicht sichtbar), `offscreen` (nicht im Bild), `eyesClosed` (Augen zu, erfüllt alles).
 - Vorhandene Varianten: Empfang `nachhall`, `finale`. Wartezimmer, Teeküche, Innenhof, Lichtstudio `nachhall`. Sonnengang `geteilt`, `nachhall`. Spiegelraum `leer`.
 

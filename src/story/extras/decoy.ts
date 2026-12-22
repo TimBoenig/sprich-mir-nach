@@ -112,12 +112,15 @@ function putDevice(s: Script, room: string, x: number, z: number, y = 0): void {
   w.spawnProp(room, { id: DEVICE, type: 'diktiergeraet', x: x - r.x, z: z - r.z, y });
 }
 
+/** Beim Laden eines Spielstands startet der Abschnitt zweimal kurz hintereinander. Nur der letzte Lauf darf am Ende aufräumen, sonst fehlt das Diktiergerät. */
+let runs = 0;
+
 export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.blackout', checkpoint: true, decay: 0.81 }, async (s) => {
   const { ctx } = s;
   const stage = ctx.services.tryGet('worldStage') as Stage | undefined;
   const mic = ctx.sensors.mic, clips = ctx.services.get('clips'), ui = ctx.services.get('ui');
   if (!stage || !s.obj('zone.control')) { await s.say('A3_KOE_01'); s.next(); return; }
-  const world = stage.world;
+  const world = stage.world, run = ++runs;
   const isOpen = (id: string): boolean => (world.door(id)?.openness ?? 1) > 0.15;
   const enemy = new Listener(isOpen);
   const me = (): Room | null => { const r = world.currentRoom; return r === 'sonnengang' || r === 'regie' || r === 'stimmkabine_1' ? r : null; };
@@ -269,8 +272,10 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
     stop();
     for (const off of offs) off();
     (playing as { stop(): void } | null)?.stop();
-    s.cue(`actor.hide:${FIGURE}`);
-    world.removeProp(DEVICE);
+    if (run === runs) {
+      s.cue(`actor.hide:${FIGURE}`);
+      world.removeProp(DEVICE);
+    }
   }
   s.next();
 });

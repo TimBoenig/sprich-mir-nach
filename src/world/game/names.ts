@@ -153,6 +153,7 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.hall.blindend': { room: 'sonnengang', rect: [0, 10, 3, 2.6] },
   'zone.blanks.fuse': { room: 'rohlingslager', rect: [3.2, 5.7, 2.6, 1.7] },
   'zone.archive.shelves': { room: 'archiv', rect: [0, 1.7, 14, 5.2] },
+  'zone.archive.screen': { room: 'archiv', rect: [8.7, 9.5, 1.7, 1.5] }, // vor dem Bildschirm, nicht dahinter
   // Westflügel und Untergeschoss
   'zone.foyer': { room: 'foyer' },
   'zone.dunkelkammer': { room: 'dunkelkammer' },

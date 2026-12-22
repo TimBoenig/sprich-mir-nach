@@ -560,3 +560,11 @@ Drei Abschnitte, die Lücken schließen: Wer war Juna, bevor sie eine Regel im R
 - Die Kamera bleibt beim Spieler. Ab Akt 3 stehen in sechs Räumen Schatten, die nur sie sieht (Flag `shadows`, Erfolg `ERF_24`).
 
 Reihenfolge: … → `act2.foley` → **`act2.darkroom`** → `act2.phone` → …
+
+## 24. Fassung 5, dritter Teil: Köder und Zeugenprobe
+
+**`act3.decoy` (Sonnengang, Regie, Stimmkabine 1), zwischen `act3.light` und `act3.blackout`.** Im Gang geht der Lauscher auf und ab. Er sieht nichts, hört aber Schritte, Türen, den Blitz der Kamera und die Stimme des Spielers. In der Regie liegt ein Diktiergerät: Der Spieler spricht einen Satz darauf (je lauter, desto weiter trägt das Band), legt es in Stimmkabine 1 ab, wartet und schließt beide Türen von außen. Danach ist der Satz noch einmal zu hören, obwohl das Band steht. Wer nie berührt wird, verliert vier Prozent Vollständigkeit, jede Berührung gibt dem Haus fünf dazu.
+
+**`act4.memory` (Archiv), zwischen `act4.stairs` und `act4.archive`.** Der Monitor bei der Kartei liest sechs Sätze vor, drei wahr, drei falsch: über das Haus und über den eigenen Durchlauf (verbranntes Wort, fixiertes Bild, Zahl am Schloss). Stimmt der Satz, spricht der Spieler, sonst schweigt er. Jeder Fehler gibt dem Haus drei Prozent, ohne Fehler gehen fünf ab. Der siebte Satz hat keine richtige Antwort: Darauf antwortet das Haus mit der Stimme des Spielers.
+
+Reihenfolge: … → `act3.light` → **`act3.decoy`** → `act3.blackout` → … → `act4.stairs` → **`act4.memory`** → `act4.archive` → …

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { BAND, Listener, PATROL, REACH, route, TRAP, WAYS, type Room } from '../src/story/extras/decoy';
-import { personal, pick, ROUNDS } from '../src/story/extras/memory';
+import { personal, pick, ROUNDS, wrap } from '../src/story/extras/memory';
 import { phaseIndex } from '../src/story/extras/order';
 import { hasLine } from '../src/story/lines';
 import { studioMorgenrot } from '../src/world/levels/studioMorgenrot';
@@ -67,6 +67,12 @@ describe('Zeugenprobe', () => {
       expect(p.A4_ZEU_P4.truth).toBe(p.A4_ZEU_P4.vars!.n === 4);
     }
     expect(personal(() => undefined)).toEqual([]);
+  });
+  it('bricht Sätze für den Bildschirm um, ohne Wörter zu verlieren', () => {
+    const t = 'Juna ist vierzig Jahre alt geworden.';
+    expect(wrap(t).split('\n').every((l) => l.length <= 15)).toBe(true);
+    expect(wrap(t).replace(/\n/g, ' ')).toBe(t);
+    expect(wrap('0417\n?')).toBe('0417\n?');
   });
   it('beide Abschnitte stehen an ihrem Platz', () => {
     expect(phaseIndex('act3.decoy')).toBe(phaseIndex('act3.light') + 1);

@@ -18,7 +18,7 @@ const { values: opt } = parseArgs({ options: {
 } });
 
 /** Anfänge der Teilstücke, so gewählt, dass alle etwa gleich lang dauern. */
-const STARTS = ['act1.start', 'act2.kitchen', 'act3.fakejuna', 'act3.dontlook'];
+const STARTS = ['act1.start', 'act2.kitchen', 'act3.fakejuna', 'act3.dontlook', 'act4.place'];
 
 const order = phaseOrder();
 for (const id of [...STARTS, opt.from, opt.to]) if (id && !order.includes(id)) { console.error(`Unbekannter Abschnitt: ${id}`); process.exit(2); }
