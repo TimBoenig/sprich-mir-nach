@@ -4,17 +4,17 @@
  * - act2.kitchen: Teeküche bei Nacht. Margits erste Notiz, das Licht fällt aus, sie steht hinter dir.
  * - interimCheck: Zwischenabgleich an der Tür (Akt 2), die Zahl wird erklärt.
  * - act3.tv: Sendeschluss. Der Film läuft noch einmal, mit der Stimme des Spielers.
- * - act3.blindwalk: Blindgang durch den Sonnengang.
+ * - act3.blindwalk: durch den Sonnengang, bei Licht aus Augen zu (blick.ts).
  * - act3.blackout: Stromausfall, Juna ist stumm, Sicherungen im Lager.
- * - shelves: Blindgang durch die Regale im Archiv (Akt 4), mit falschem Summen.
+ * - shelves: dasselbe durch die Regale im Archiv (Akt 4), mit falschen Stimmen.
  */
 import * as THREE from 'three';
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { horror } from '../horror';
-import { blindWalk } from './blind';
+import { gazeWalk } from './blick';
 import { T } from './text';
-import { aside, beside, freeSpot, shock } from './util';
+import { around, aside, beside, freeSpot, shock } from './util';
 import type { ClipId } from '../../tv/programme';
 import { forWhomOnTv } from './forWhom';
 
@@ -69,43 +69,39 @@ export async function interimCheck(s: Script): Promise<void> {
   await s.say(smiled || spoke ? 'A2_ZWI_08' : 'A2_ZWI_09');
 }
 
-// ------------------------------------------------------------------ Akt 3: Figuren im Sonnengang für den Blindgang
+// ------------------------------------------------------------------ Akt 3: Figuren im Sonnengang
 const HALL_BLANKS: [number, number][] = [[0.45, 3.2], [2.55, 4.1], [0.45, 5.3], [2.55, 6.2], [0.5, 7.4], [2.5, 8.3], [0.45, 9.4], [2.55, 10.0]];
-export function hallFigures(s: Script, on: boolean): void {
+/** `step`: wie weit sie schon von der Wand in den Gang gerückt sind. `look`: Sie sehen den Spieler an. */
+export function hallFigures(s: Script, on: boolean, step = 0, look = false): void {
   HALL_BLANKS.forEach(([x, z], i) => {
-    if (on) s.cue(`actor.place:gang_r_${i}`, { room: 'sonnengang', x, z, rot: x < 1.5 ? 90 : -90, params: { scale: 0.94 + (i % 3) * 0.04 } });
+    const left = x < 1.5;
+    if (on) s.cue(`actor.place:gang_r_${i}`, { room: 'sonnengang', x: x + (left ? step : -step), z, rot: left ? 90 : -90, face: look, params: { scale: 0.94 + (i % 3) * 0.04 } });
     else s.cue(`actor.hide:gang_r_${i}`);
   });
 }
 const hallArms = (s: Script, deg: number): void => HALL_BLANKS.forEach((_, i) => s.cue(`actor.arms:gang_r_${i}`, { l: deg }));
 
-const DIRS = { left: 'A3_BLG_L', right: 'A3_BLG_R', back: 'A3_BLG_U', ahead: 'A3_BLG_V' };
-
 // ------------------------------------------------------------------ Akt 4: die Regale
 export async function shelves(s: Script): Promise<void> {
   await s.say('A4_REG_01');
   await s.say('A4_REG_02');
-  s.ui('A4_REG_03');
-  let k = 0;
-  await s.task(T('ZIEL_REG_1'), () => blindWalk(s, {
-    target: 'shelves.target',
+  // Bei jedem Blick steht einer mehr da: erst neben, dann schräg vor, dann dicht vor dem Spieler.
+  const spots: [number, number][] = [[70, 1.7], [-40, 1.6], [25, 1.3]];
+  const stand = (n: number): void => {
+    const at = around(s, spots[n][0], spots[n][1]);
+    s.cue(`actor.place:regal_r_${n}`, { room: 'archiv', wx: at.x, wz: at.z, face: true });
+  };
+  await gazeWalk(s, {
+    target: 'shelves.target', room: 'archiv',
     done: () => s.near('zone.juna') || s.near('shelves.target', 1.6),
     zone: () => s.near('zone.archive.shelves'),
-    decoys: ['shelves.decoy1', 'shelves.decoy2'],
-    lines: { opened: 'A3_BLG_08', fake: 'A4_REG_04', real: 'A4_REG_05', decoy: 'A4_REG_06', ...DIRS },
-    onOpened: () => {
-      // Sie stehen in den Gängen: einer vor, einer neben dem Spieler.
-      const p = s.ctx.player.position, f = s.ctx.player.forward();
-      s.cue('actor.place:regal_r_0', { room: 'archiv', wx: p.x + f.x * 1.6, wz: p.z + f.z * 1.6, face: true });
-      s.cue('actor.place:regal_r_1', { room: 'archiv', wx: p.x - f.z * 1.1, wz: p.z + f.x * 1.1, face: true });
-      s.cue('actor.arms:regal_r_0', { l: 60 });
-    },
-    onDecoy: () => {
-      const p = s.ctx.player.position, f = s.ctx.player.forward();
-      s.cue(`actor.place:regal_d_${k}`, { room: 'archiv', wx: p.x + f.x * 0.8, wz: p.z + f.z * 0.8, face: true });
-      s.cue(`actor.arms:regal_d_${k++}`, { l: 75 });
-    },
-  }), { kind: 'do', sense: 'eyes', hint: T('ZIEL_REG_1H') });
+    goal: T('ZIEL_REG_1'), hint: T('ZIEL_REG_1H'),
+    looks: [{ at: 0.15, hold: 4 }, { at: 0.42, hold: 7, lie: 'A3_BLG_05' }, { at: 0.68, hold: 8, lie: 'A4_REG_04' }],
+    seen: 'A3_BLG_08', fooled: 'A4_REG_06',
+    onLook: stand,
+    onSeen: () => spots.forEach((_, i) => s.cue(`actor.arms:regal_r_${i}`, { l: 70 })),
+    onEnd: (n) => { s.cue(`actor.arms:regal_r_${n}`, { l: 0 }); if (n > 0) s.cue(`actor.hide:regal_r_${n - 1}`); },
+  });
   await s.say('A4_REG_07');
   await s.reach('zone.juna', { fallbackWait: 2 });
 }
@@ -254,23 +250,26 @@ export const extraPhases: PhaseDef[] = [
     s.next();
   }),
 
-  // A3.3b Blindgang
+  // A3.3b Der Blick im Sonnengang
   scene('act3.blindwalk', 'act3', { spawn: 'hall_north', next: 'act3.light', checkpoint: true, decay: 0.79 }, async (s) => {
     hallFigures(s, true);
     await s.say('A3_BLG_01');
+    await s.say('A2_BLI_03', { hum: false });
     await s.say('A3_BLG_02');
-    s.ui('A3_BLG_03');
-    const r = await s.task(T('ZIEL_BLG_1'), () => blindWalk(s, {
-      target: 'blind.hall.target',
+    const r = await gazeWalk(s, {
+      target: 'blind.hall.target', room: 'sonnengang',
       done: () => s.near('zone.hall.blindend'),
       zone: () => s.near('zone.hall.blind'),
-      fakeBehind: 'blind.hall.behind',
-      lines: { opened: 'A3_BLG_08', mid: 'A3_BLG_04', fake: 'A3_BLG_05', notFake: 'A3_BLG_06', nearClip: 'FLUESTERN', ...DIRS },
-      onOpened: () => hallArms(s, 70),
-    }), { kind: 'do', sense: 'eyes', hint: T('ZIEL_BLG_1H') });
+      goal: T('ZIEL_BLG_1'), hint: T('ZIEL_BLG_1H'),
+      looks: [{ at: 0.2, hold: 3.5 }, { at: 0.46, hold: 5 }, { at: 0.7, hold: 10, lie: 'A3_BLG_05' }],
+      notMe: 'A3_BLG_06', seen: 'A3_BLG_08',
+      onLook: (n) => hallFigures(s, true, 0.16 * n, true),
+      onSeen: () => hallArms(s, 70),
+      onEnd: (n) => { hallFigures(s, true, 0.16 * (n + 1)); hallArms(s, 0); },
+    });
     await s.say('A3_BLG_09');
     hallFigures(s, false);
-    if (r.opened === 0) await s.say('A3_BLG_10');
+    if (r.seen === 0) await s.say('A3_BLG_10');
     await s.reach('zone.light', { fallbackWait: 1, goal: T('ZIEL_BLG_2') });
     s.next();
   }),
