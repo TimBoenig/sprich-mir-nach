@@ -51,16 +51,9 @@ Flächen werden mit dem Verfall nur etwas grauer und schmutziger. Dunkel wird es
 
 Der Wert soll langsam wandern (über Minuten) und nur bei Schocks springen. Vorschlag: Der Kern leitet ihn aus Akt und Vollständigkeit ab (Akt 1 bei 0 bis 0.2, Kipp-Moment Sprung auf 0.7, danach 0.6 bis 1) und gibt denselben Wert an `HudState.decay`.
 
-## Rohlinge: „Die Schlafenden“ (Fassung 2, 21.12.)
+## Figuren
 
-Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/art/figuren-entwuerfe.jpg`) wurden die Schlafenden gewählt: menschlich gebaute Figur im dunklen Kittel, der Kopf in Tuch gewickelt, davor die Gipsmaske eines Spenders mit geschlossenen Augen. Schild „ANDENKEN NR. …“ an der Brust.
-
-- Bauen: `createGestalt(style.materials, { variant: 'maske', sit, height, pale })` in `src/world/style/gestalten.ts`. In der Welt weiter als Requisite `rohling` (Parameter und api wie vorher, dazu `setPose`, `releaseHead`, `variant`).
-- Bewegen: `createGestaltMotion` in `gestaltMotion.ts`. Man sieht sie nie gehen. Beim Hinsehen stehen sie still und drehen den Kopf unmerklich nach. Beim Wegsehen wechseln sie ruckartig die Haltung. Beim Blinzeln und kurz danach sind die Augen der Maske offen. Selten zuckt der Kopf. Die Stärke hängt am Verfall (unter 0.1 reine Musterfigur).
-- **Fassung 3 (22.12.):** Vom Kopf hängt Bandsalat statt Haar (fällt auch beim Kriechen und Hängen nach unten), der Kittel hat Falten, Knopfleiste und zerfransten Saum, der Mund ist zugenäht, die Finger sind länger. Dritte Maske mit aufgerissenem Kiefer, aus dem Band läuft: nur aus nächster Nähe und nur für einen Moment, `setFace('schrei')`. Neue Haltungen `kauern`, `kriechen`, `kriechen2`, `packen`, `spaehen`, `spaehen2`, `verbergen`, `schritt2`, dazu `setHang(Höhe)` für die Decke. Bilder: `docs/art/figuren-fassung3.jpg`, `docs/dread/wesen.jpg`.
-- Zwei weitere Varianten sind fertig nutzbar: `verhuellt` (Mensch unter Laken, Gesicht dreht sich unter dem Stoff nach) und `belegschaft` (Uniform von 1979, verschmiertes Gesicht).
-- Lehre: Das Taschenlicht kommt von vorn und macht Relief flach. Gesichtszüge sind darum als Schatten in die Textur gemalt, Farben per eigener Textur dunkler als die Palette.
-- Testszene: `/src/world/style/demo/gestalten.html?v=maske&shot=nah`.
+Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/figuren.md`, Bild `docs/art/figuren-fassung4.jpg`. Frühere Fassungen (Kapsel-Puppen, „Die Schlafenden“ im Kittel mit Gipsmaske) sind verworfen, die Gipsmasken hängen noch als Requisite im Maskenraum.
 
 ## Licht und Oberfläche (Nacht 21./22.12.)
 

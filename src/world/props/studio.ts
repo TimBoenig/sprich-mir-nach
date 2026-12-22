@@ -206,9 +206,9 @@ registerProp('hintergrund', (b) => {
 
 registerProp('rohling', (b) => {
   /**
-   * Die Schlafenden: dunkler Kittel, Kopf in Tuch gewickelt, davor die Gipsmaske eines Spenders mit geschlossenen Augen.
-   * Gebaut in src/world/style/gestalten.ts, bewegt von gestaltMotion.ts (still, solange man hinsieht).
-   * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('maske' | 'verhuellt' | 'belegschaft'), color/bare (heller Kittel), solid.
+   * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
+   * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts (still, solange man hinsieht).
+   * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame'), color/bare (ausgeblichen), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null), releaseHead(),
    * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null).
@@ -219,7 +219,7 @@ registerProp('rohling', (b) => {
   let hash = 7;
   for (let i = 0; i < b.id.length; i++) hash = (hash * 31 + b.id.charCodeAt(i)) % 100003;
   const fig = createGestalt(b.ctx.style.materials, {
-    variant: b.p<GestaltVariant>('variant', 'maske'), sit, height: 1.93 * scale, seed: (hash % 1000) / 1000, number: 100 + (hash % 880),
+    variant: b.p<GestaltVariant>('variant', 'gast'), wer: b.p<'herr' | 'dame' | undefined>('wer', undefined), sit, height: 1.8 * scale, seed: (hash % 1000) / 1000, number: 100 + (hash % 880),
     pale: b.p('bare', false) || !!b.p<string | null>('color', null),
   });
   fig.userData.keep = true; // nicht zu einem Stück verschmelzen, die Gelenke bewegen sich
