@@ -143,7 +143,9 @@ export const act4: PhaseDef[] = [
     await s.say('A4_UHR_04');
     const songFailed = ctx.flags.get('song_result') === 'failed';
     if (songFailed) await s.say('A4_RUE_08');
-    else { await s.say('A4_PLN_04'); await s.say('A4_RUE_07'); }
+    // Immer: Ohne diesen Satz käme die Durchsage A4_PLN_05 („weicht vom Plan ab“) aus dem Nichts.
+    await s.say('A4_PLN_04');
+    if (!songFailed) await s.say('A4_RUE_07');
     const h = horror(ctx);
     await s.say('A4_RUE_03');
     await s.say('A4_RUE_04');
@@ -161,7 +163,7 @@ export const act4: PhaseDef[] = [
       id: 'kopie', start: { room: 'lichtstudio', x: 3.0, z: 5.0 }, headStart: 4.6 - lateness(s.ctx) * 2, params: { color: 'paper' },
       rooms: ['lichtstudio', 'sonnengang', 'schneideraum', 'maske', 'sendesaal', 'foyer', 'empfang'],
       doors: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'],
-      goal: T('ZIEL_FLU_2'), target: 'zone.reception', hint: T('ZIEL_FLU_H'), lookLine: 'A3_FLU_01', call: 'A4_FLU_03',
+      goal: T('ZIEL_FLU_2'), target: 'zone.reception', hint: T('ZIEL_FLU_H', { taste: s.ctx.input.label('run') }), lookLine: 'A3_FLU_01', call: 'A4_FLU_03',
     });
     // Juna hat den Plan verlassen. Das Haus hält ihr Band an, und gleich darauf ist es ein schöner Morgen.
     s.cue('sfx:gong');

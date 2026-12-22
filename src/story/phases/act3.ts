@@ -37,7 +37,7 @@ export const act3: PhaseDef[] = [
   scene('act3.cutting', 'act3', { spawn: 'cutting', next: 'act3.mask', decay: 0.75 }, async (s) => {
     const { ctx } = s;
     const clips = ctx.services.get('clips');
-    s.sign('A3_SCH_01'); s.sign('A3_SCH_02'); s.sign('A3_SCH_03', { n: clips.screams() });
+    s.sign('A3_SCH_01'); s.sign('A3_SCH_02'); s.sign('A3_SCH_03', { n: clips.screams(), l: ctx.flags.get('laugh_recorded') ? 1 : 0 });
     s.cue('monitors.face:parts');
     forgeNotes(s); // solange der Spieler hier sitzt, schreibt das Haus in seine Mappe
     if (ctx.completeness.value >= 50) s.sign('A3_SCH_14');
@@ -54,7 +54,6 @@ export const act3: PhaseDef[] = [
       await s.task(tr('Bleib still, egal was du hörst'), () => horror(ctx).listen({ id: 'cutting', duration: 70, provocations }), { kind: 'do', sense: 'silent', rule: 'interrogation', hint: tr('Auch deine eigene Stimme ist nur eine Aufnahme. Nicht antworten.') });
     } finally { ctx.player.movementLocked = false; }
     await s.say('A3_SCH_13');
-    s.offer('cutting.tape3', tr('Diktatband 3 anhören'), () => void playTape(s, 3));
     s.next();
   }),
 

@@ -60,7 +60,7 @@ export interface GameEvents {
   'voice:source': {
     line: string; speaker: string; text: string; seconds: number;
     at: { x: number; y: number; z: number } | null;
-    kind: 'speaker' | 'all' | 'radio' | 'figure' | 'tape' | 'none';
+    kind: 'speaker' | 'all' | 'radio' | 'figure' | 'tape' | 'phone' | 'none';
     dir: 'front' | 'left' | 'right' | 'behind' | 'here' | null;
     update?: boolean;
   };

@@ -4,6 +4,7 @@
  */
 import type { PhaseDef } from '@core';
 import { tr } from '../../i18n/lang';
+import { playTape } from '../phases/act1';
 import { scene, type Script } from '../script';
 import { T } from './text';
 import { move, shock, sfx, situation } from './util';
@@ -53,6 +54,8 @@ async function findMargit(s: Script): Promise<void> {
 export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', next: 'act3.fakejuna', checkpoint: true, decay: 0.77 }, async (s) => {
   const { ctx } = s;
   const cam = ctx.sensors.camera;
+  // Das Band liegt nebenan im Schneideraum. Angeboten wird es hier, denn act3.cutting endet, sobald Juna davon erzählt hat.
+  s.offer('cutting.tape3', tr('Diktatband 3 anhören'), () => void playTape(s, 3));
   await s.say('A3_MAS_01');
   await s.reach('zone.maske', { fallbackWait: 1, goal: T('ZIEL_MAS_1') });
   await s.say('A3_MAS_02');

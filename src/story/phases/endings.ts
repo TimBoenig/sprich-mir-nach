@@ -53,7 +53,7 @@ export const endings: PhaseDef[] = [
     }
     if (ctx.flags.get('taxi')) await s.say('EA_10', { label: 'Taxi Krüger' });
     const low = ctx.completeness.value < lowAtDoor(ctx.settings.difficulty);
-    if (!ctx.flags.get('farewell_given')) await s.say('EA_02');
+    if (!ctx.flags.get('farewell_given')) await s.say(ctx.flags.get('echo_off') ? 'EA_02B' : 'EA_02');
     if (low) await s.say('EA_03', { hum: 'full' });
     const soft = isSoft('a', !!ctx.flags.get('letter_taken'));
     await endingDrive(s, 'a', soft);
@@ -81,7 +81,7 @@ export const endings: PhaseDef[] = [
     await endingDrive(s, 'b');
     await plates(s, ['EB_05', 'EB_06', 'EB_07']);
     await film(s, 'klingel');
-    await plates(s, ['EB_09']);
+    await plates(s, [ctx.flags.get('zuhause_gewarnt') ? 'EB_09B' : 'EB_09']);
     await playFor(s);
     if (ctx.flags.has('zuhause_gewarnt')) await plates(s, [ctx.flags.get('zuhause_gewarnt') ? 'EB_10' : 'EB_11']);
     ctx.bus.emit('story:achievement', { id: 'ERF_18' });
@@ -112,7 +112,7 @@ export const endings: PhaseDef[] = [
     await plates(s, ['EC_05', 'EC_06', 'EC_07']);
     ctx.bus.emit('story:achievement', { id: 'ERF_19' });
     await finale(s, 'c');
-    // secret: hum the missing fifth tone during the credits
+    // secret: hum the missing third tone during the credits
     const credit = credits(s, 'c');
     const hummed = await s.until(() => ctx.sensors.mic.humming, 30).catch(() => false);
     if (hummed) { s.ui('EC_08'); ctx.bus.emit('story:achievement', { id: 'ERF_21' }); }
