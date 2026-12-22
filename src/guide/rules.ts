@@ -10,7 +10,7 @@ export interface Rule { /** Das hilft. */ yes: string; /** Das kostet. */ no: st
 
 const RULES = {
   blindFirst: () => ({
-    yes: tr('Augen zu, bis Juna summt und danach „Jetzt“ sagt.'),
+    yes: tr('Solange du nichts siehst, sieht es auch nichts.'),
     no: tr('Sind deine Augen offen, sieht es durch sie. Dann steigt die Zahl.'),
   }),
   blind: () => ({

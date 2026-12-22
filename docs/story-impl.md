@@ -118,4 +118,5 @@ Prüfen: `tests/story.v3.test.ts`.
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.
+- Situationen mit eigenen Regeln: `s.brief(rule)` vor der Erklärung, `rule` am Ziel, `s.count(n, max)` bei mehreren Runden (`docs/guide.md`, „Wozu, Regel, Grund“).
 - Ziele mit `skip: true` lassen sich mit Enter überspringen; `s.skipped()`, `hold` und `speech` beachten das. Die Sensor-Anzeige bietet es nach 6 s an.

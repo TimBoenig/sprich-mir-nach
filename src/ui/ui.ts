@@ -334,6 +334,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (cb.onPauseRestart) list.append(btn(t('menu.restart'), '', () => cb.onPauseRestart!()));
     list.append(btn(t('menu.quit'), '', () => cb.onQuitToMenu()));
     p.append(list);
+    // Was die Prozentzahl bedeutet, stand im Spiel nur einmal kurz da.
+    if ((lastHud?.act ?? 0) >= 2) p.append(el('p', 'tag percent', `${t('hud.complete')}: ${Math.round(lastHud!.completeness)} ${t('hud.completeSuffix')}. ${t('hud.completeTold')}`));
     const f = frame('list', '❚❚ PAUSE', p, info.pause);
     const side = pauseSide();
     if (side) p.after(side);
@@ -345,9 +347,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const o = lastHud?.objective;
     const keys = cb.controls?.() ?? [];
     if (!keys.length && !o) return null;
-    const side = el('div', 'pause-side');
-    if (o && !o.quiet) side.append(el('div', 'obj-tag', t('hud.now')), el('div', 'side-goal', o.text), ...(o.why ? [el('p', 'hint', o.why)] : []), ...(o.rule ? [ruleCard(o.rule)] : []), ...(o.hint ?? o.detail ? [el('p', 'hint', o.hint ?? o.detail!)] : []));
-    if ((lastHud?.act ?? 0) >= 2) side.append(el('p', 'hint', `${t('hud.complete')}: ${Math.round(lastHud!.completeness)} ${t('hud.completeSuffix')}. ${t('hud.completeTold')}`));
+    const side = el('div', o?.rule || o?.why ? 'pause-side full' : 'pause-side');
+    if (o && !o.quiet) side.append(el('div', 'obj-tag', t('hud.now')), el('div', 'side-goal', o.text), ...(o.why ? [el('p', 'hint', o.why)] : []), ...(o.rule ? [ruleCard(o.rule)] : []), ...(o.hint ?? (o.rule ? undefined : o.detail) ? [el('p', 'hint', o.hint ?? o.detail!)] : []));
     if (keys.length) side.append(el('div', 'side-head', t('set.tab.controls')), el('div', 'side-keys', ...keys.flatMap((k) => [el('span', 'side-key', ...k.keys.map((x) => el('kbd', '', x))), el('span', '', k.text)])));
     return side;
   }

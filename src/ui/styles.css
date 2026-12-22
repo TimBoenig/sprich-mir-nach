@@ -355,6 +355,12 @@ body.menu-open .lesson, body.film-on .lesson { visibility: hidden; }
 .pause-side .obj-tag { display: inline-block; padding: 0 .5em; font-size: .8em; letter-spacing: .22em; text-transform: uppercase; color: #120e0c; background: var(--osd-hot); }
 .pause-side .side-goal { margin: .15em 0 .3em; font-size: 1.2em; line-height: 1.05; text-transform: uppercase; color: #fff; }
 .pause-side .hint { margin: 0; }
+/* Mit Wozu und Regel daneben: alles kleiner und unter der Kopfzeile, damit auch die letzte Taste ins Bild passt */
+.pause-side.full { margin-top: 1.6em; padding: .4em .9em .5em; font-size: .84em; width: min(22em, 40vw); }
+.pause-side.full .side-goal { font-size: 1.1em; }
+.pause-side.full .side-head { margin-top: .4em; }
+.pause-side.full .side-keys { font-size: .84em; gap: .1em .8em; }
+.menu-col .tag.percent { max-width: 34em; margin-top: 1.2em; }
 .pause-side .side-head { margin: .7em 0 .25em; letter-spacing: .2em; text-transform: uppercase; color: var(--osd-hot); }
 .pause-side .side-head:first-child { margin-top: 0; }
 .side-keys { display: grid; grid-template-columns: auto 1fr; gap: .22em .8em; align-items: center; font-size: .92em; }

@@ -503,7 +503,7 @@ export const EN: Record<string, string> = {
   "Nichts Verborgenes": "Nothing hidden",
   "{foto} auslösen · {taste} Kamera senken": "{foto} take photo \u00b7 {taste} lower camera",
   // Regelkarten, Wozu und Gründe für die Prozentzahl (src/guide/rules.ts, why.ts, cause.ts)
-  "Augen zu, bis Juna summt und danach „Jetzt“ sagt.": "Eyes closed until Juna hums and then says “Now”.",
+  "Solange du nichts siehst, sieht es auch nichts.": "As long as you see nothing, it sees nothing either.",
   "Sind deine Augen offen, sieht es durch sie. Dann steigt die Zahl.": "While your eyes are open, it sees through them. Then the number goes up.",
   "Zwei Zeichen gehören zusammen: erst das Summen, dann „Jetzt“.": "Two signs belong together: first the humming, then “Now”.",
   "„Jetzt“ ohne Summen ist gelogen, egal in wessen Stimme.": "“Now” without humming is a lie, no matter whose voice it is.",

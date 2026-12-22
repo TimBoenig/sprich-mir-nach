@@ -26,6 +26,10 @@ const ACT_NUM: Record<string, number> = { boot: 0, act1: 1, act2: 2, act3: 3, ac
 const ASK_SECONDS = 8;
 /** So lange steht eine neue Regelkarte im Kasten, und so lange das Wozu zu Beginn eines Abschnitts (s). */
 const RULE_SECONDS = 16, WHY_SECONDS = 14;
+/** War die Karte schon während der Erklärung zu sehen, bleibt sie nach Beginn nur noch so lange (s). */
+const REMIND_SECONDS = 9;
+/** So lange geht zu Beginn das Wozu vor, auch wenn schon eine Regel angekündigt ist (s). */
+const WHY_FIRST_SECONDS = 7;
 /** Ein erklärter Lampen- oder Augenwechsel bleibt höchstens so lange stehen (s). */
 const SIGN_SECONDS = 7;
 
@@ -59,6 +63,7 @@ export default defineModule({
     ctx.bus.on('story:goal', (g) => {
       if (g.clear) { if (goal?.id === g.id) { goal = null; count = undefined; sign = null; } return; }
       if (g.rule !== goal?.rule) signs = 0;
+      if (g.rule && briefed === g.rule) ruleAt.set(g.rule, ctx.time.now - RULE_SECONDS + REMIND_SECONDS);
       count = undefined; sign = null; briefed = null;
       goal = { ...g, phase: ctx.director.current, at: ctx.time.now };
       stuck.reset(ctx.time.now);
@@ -160,20 +165,25 @@ export default defineModule({
       if (acc >= 0.1) {
         acc = 0;
         // Akt 1: Zwischen zwei Aufgaben sagt der Kasten, dass gerade nur zugehört wird.
-        // Danach gilt das auch, wenn gleich eine Situation beginnt: Die Regelkarte steht schon da.
+        const night = act >= 2 && act <= 4;
         const rule = g?.rule ?? briefed ?? undefined;
-        if (rule && !ruleAt.has(rule)) ruleAt.set(rule, now);
+        if (g?.rule && !ruleAt.has(g.rule)) ruleAt.set(g.rule, now);
         // Mit geschlossenen Augen liest niemand: Die Frist der Karte läuft erst weiter, wenn sie zu sehen ist.
-        else if (rule && ctx.sensors.camera.eyesClosed) ruleAt.set(rule, ruleAt.get(rule)! + 0.1);
-        const ruleOn = !!rule && (asked || now - ruleAt.get(rule)! < RULE_SECONDS);
-        const why = act >= 2 ? whyFor(ctx.director.current) : undefined;
-        const base = g ? describe(ctx, g, timing) : (act === 1 || rule) && now < talkUntil ? { id: -1, text: tr('Hör zu'), quiet: true } : null;
+        else if (g?.rule && ctx.sensors.camera.eyesClosed) ruleAt.set(g.rule, ruleAt.get(g.rule)! + 0.1);
+        const why = night ? whyFor(ctx.director.current) : undefined;
+        const young = now - phaseAt;
+        // Eine angekündigte Regel bleibt stehen, bis die Situation beginnt.
+        const announced = !g && !!briefed && !(why && young < WHY_FIRST_SECONDS);
+        const ruleOn = !!rule && (asked || announced || (!!g?.rule && now - ruleAt.get(g.rule)! < RULE_SECONDS));
+        const whyOn = !!why && (asked || (!ruleOn && young < WHY_SECONDS));
+        const quiet = now < talkUntil && (act === 1 || ruleOn || whyOn);
+        const base = g ? describe(ctx, g, timing, ruleOn) : quiet ? { id: -1, text: tr('Hör zu'), quiet: true } : null;
         const view = base && {
           ...base,
           count,
           sign: sign && now - sign.at < SIGN_SECONDS ? sign.text : undefined,
           rule: rule && ruleText(rule), ruleOn,
-          why, whyOn: !!why && (asked || (!ruleOn && now - phaseAt < WHY_SECONDS)),
+          why, whyOn,
           // Regel und Tipp zugleich wären eine Textwand.
           hint: ruleOn && !asked && 'hint' in base ? undefined : (base as { hint?: string }).hint,
         };
@@ -239,7 +249,7 @@ function fallbackPoint(ctx: GameContext, name: string): { point: THREE.Vector3; 
   return { point, final: true };
 }
 
-function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[1]) {
+function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[1], ruleOn: boolean) {
   const byKey = (s: GoalSense) => ctx.sensors.mode === 'mock' || (CAMERA_SENSES.includes(s) && !ctx.sensors.cameraLive);
   let text = g.text ?? '';
   let detail: string | undefined;
@@ -250,7 +260,7 @@ function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[
     detail = `${where ? `${cap(where)} · ` : ''}${tr('hinsehen und {key} drücken', { key: ctx.input.label('interact') })}`;
   } else if (g.kind === 'go' && !g.text && g.target) text = goText(g.target);
   if (g.target && g.kind !== 'do' && !showWay(g, t) && t.act >= 2 && !(g.hiddenWay && t.age < HIDDEN_WAY_S / 2)) detail = `${detail ? `${detail} · ` : ''}${tr('{key} zeigt den Weg', { key: ctx.input.label('hint') })}`;
-  else if (g.rule && !t.asked && t.act >= 2) detail = `${detail ? `${detail} · ` : ''}${tr('{key} zeigt die Regel', { key: ctx.input.label('hint') })}`;
+  else if (g.rule && !ruleOn && t.act >= 2) detail = `${detail ? `${detail} · ` : ''}${tr('{key} zeigt die Regel', { key: ctx.input.label('hint') })}`;
   return {
     id: g.id,
     text,
