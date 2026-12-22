@@ -50,7 +50,7 @@ const foyer: RoomDef = {
 
 const geraeuschSize = { w: 6, d: 5 };
 const geraeuschkammer: RoomDef = {
-  id: 'geraeuschkammer', name: tr('Geräuschkammer'), x: -12.4, z: 0, ...geraeuschSize, h: 2.9, surface: 'holz', wainscot: false,
+  id: 'geraeuschkammer', name: tr('Geräuschkammer'), x: -12.4, z: 0, ...geraeuschSize, h: 2.9, surface: 'holz', tags: ['finster'], wainscot: false,
   floor: 'floor', wall: { color: 'clay', grime: 0.8 },
   lamps: [{ x: 3.0, z: 2.5, range: 7.5 }],
   triggers: [{ id: 'geraeusch_betreten', once: true }],
@@ -129,7 +129,7 @@ const sendesaal: RoomDef = {
 const maskeSize = { w: 5.4, d: 4 };
 const MASKEN = [388, 402, 411, 415, 416, 417];
 const maske: RoomDef = {
-  id: 'maske', name: 'Maske', x: -8.0, z: -13.4, ...maskeSize, h: 2.7, surface: 'linoleum', wainscot: false,
+  id: 'maske', name: 'Maske', x: -8.0, z: -13.4, ...maskeSize, h: 2.7, surface: 'linoleum', tags: ['finster'], wainscot: false,
   floor: 'lino', wall: { color: 'lilac', grime: 1 },
   lamps: [{ x: 2.6, z: 0.8, y: 2.0, range: 6, fixture: 'none' }, { x: 1.4, z: 2.3, range: 5 }],
   triggers: [{ id: 'maske_betreten', once: true }],
@@ -153,7 +153,7 @@ const maske: RoomDef = {
 const UNTEN = -3;
 const beton = { floor: { color: 'fog', grime: 1.8 }, wall: { color: 'cream', grime: 2 } };
 const kellertreppe: RoomDef = {
-  id: 'kellertreppe', name: 'Kellertreppe', x: 15.2, z: -18.2, w: 2.2, d: 8.2, y: UNTEN, h: 5.7, surface: 'beton', wainscot: false, ...beton,
+  id: 'kellertreppe', name: 'Kellertreppe', x: 15.2, z: -18.2, w: 2.2, d: 8.2, y: UNTEN, h: 5.7, surface: 'beton', tags: ['finster'], wainscot: false, ...beton,
   stairs: { high: 'n', rise: 3, steps: 17, topLanding: 1.8, bottomLanding: 1.4 },
   lamps: [{ x: 1.1, z: 0.9, y: 5.3, range: 5, fixture: 'none' }, { x: 1.1, z: 7.4, y: 2.3, range: 4.5, fixture: 'none', color: 'orange' }],
   triggers: [{ id: 'keller_oben', x: 0, z: 0, w: 2.2, d: 1.8 }, { id: 'keller_unten', x: 0, z: 6.8, w: 2.2, d: 1.4 }],
@@ -167,7 +167,7 @@ const kellertreppe: RoomDef = {
 const heizungSize = { w: 10, d: 7 };
 const spule = (id: string, x: number, text: string): PropDef => ({ id, type: 'spule', x, z: 4.42, y: 0.74, rot: 180, params: { text, size: 1.35 } });
 const heizungskeller: RoomDef = {
-  id: 'heizungskeller', name: 'Heizungskeller', x: 13.4, z: -9.8, ...heizungSize, y: UNTEN, h: 3, surface: 'beton', wainscot: false, ...beton,
+  id: 'heizungskeller', name: 'Heizungskeller', x: 13.4, z: -9.8, ...heizungSize, y: UNTEN, h: 3, surface: 'beton', tags: ['finster'], wainscot: false, ...beton,
   lamps: [
     { x: 2.9, z: 2.2, y: 2.2, range: 6, fixture: 'none' }, { x: 8.0, z: 1.6, y: 2.2, range: 6, fixture: 'none' },
     { x: 5.6, z: 3.7, y: 0.75, kind: 'point', color: 'orange', range: 6, intensity: 0.7, fixture: 'none', always: true, flicker: 2 },
@@ -210,7 +210,7 @@ const BETTEN: { x: number; z: number; rot: number; nr: string }[] = [
 ];
 const DECKEN = ['petrol', 'clay', 'mint', 'petrol', 'brown', 'petrol', 'clay', 'mint'];
 const schlafsaal: RoomDef = {
-  id: 'schlafsaal', name: 'Schlafsaal', x: 23.6, z: -9.8, ...schlafSize, y: UNTEN, h: 2.9, surface: 'linoleum', wainscot: false,
+  id: 'schlafsaal', name: 'Schlafsaal', x: 23.6, z: -9.8, ...schlafSize, y: UNTEN, h: 2.9, surface: 'linoleum', tags: ['finster'], wainscot: false,
   floor: { color: 'fog', pattern: 'tiles', patternScale: 0.4, grime: 1.4 }, wall: { color: 'mint', grime: 1.6 },
   lamps: [{ x: 3.2, z: 1.8, range: 6 }, { x: 3.2, z: 5.0, range: 6 }, { x: 3.2, z: 8.2, range: 6 }],
   triggers: [{ id: 'schlaf_betreten', once: true }, { id: 'schlaf_mitte', x: 0, z: 4, w: 6.4, d: 2.4 }],
@@ -235,7 +235,7 @@ const schlafsaal: RoomDef = {
 };
 
 const hoftreppe: RoomDef = {
-  id: 'hoftreppe', name: 'Hoftreppe', x: 13.2, z: -2.6, w: 10.2, d: 2.2, y: UNTEN, h: 5.7, surface: 'beton', wainscot: false, ...beton,
+  id: 'hoftreppe', name: 'Hoftreppe', x: 13.2, z: -2.6, w: 10.2, d: 2.2, y: UNTEN, h: 5.7, surface: 'beton', tags: ['finster'], wainscot: false, ...beton,
   stairs: { high: 'w', rise: 3, steps: 17, topLanding: 1.6, bottomLanding: 2.4 },
   lamps: [{ x: 0.9, z: 1.1, y: 5.2, range: 5, fixture: 'none' }, { x: 9.2, z: 1.1, y: 2.3, range: 5, fixture: 'none' }],
   triggers: [{ id: 'hoftreppe_oben', x: 0, z: 0, w: 1.6, d: 2.2 }],

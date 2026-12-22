@@ -431,7 +431,7 @@ const spiegel: RoomDef = {
 const hinterSize = { w: 10, d: 2 };
 const hinterhaus: RoomDef = {
   wainscot: false,
-  id: 'hinterhaus', name: tr('Hinterhaus'), x: 6.0, z: -20.4, ...hinterSize, h: 2.5, surface: 'beton', lightsOn: false,
+  id: 'hinterhaus', name: tr('Hinterhaus'), x: 6.0, z: -20.4, ...hinterSize, h: 2.5, surface: 'beton', tags: ['finster'], lightsOn: false,
   floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
   lamps: [{ x: 1.5, z: 1, range: 5 }, { x: 5, z: 1, range: 5 }, { x: 8.5, z: 1, range: 5 }],
   triggers: [{ id: 'hinterhaus_anfang', x: 0, z: 0, w: 2.5, d: 2 }, { id: 'hinterhaus_mitte', x: 3.8, z: 0, w: 2.5, d: 2 }, { id: 'hinterhaus_ende', x: 7.5, z: 0, w: 2.5, d: 2 }],
@@ -465,7 +465,7 @@ for (let row = 0; row < 5; row++) for (let i = 0; i < 6; i++) {
 }
 const rohlingslager: RoomDef = {
   wainscot: false,
-  id: 'rohlingslager', name: 'Rohlingslager', x: 6.0, z: -18.2, ...lagerSize, h: 3, surface: 'beton', lightsOn: false,
+  id: 'rohlingslager', name: 'Rohlingslager', x: 6.0, z: -18.2, ...lagerSize, h: 3, surface: 'beton', tags: ['finster'], lightsOn: false,
   floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
   lamps: [{ x: 2.2, z: 1.8, range: 5.5 }, { x: 6.8, z: 1.8, range: 5.5 }, { x: 2.2, z: 5.6, range: 5.5 }, { x: 6.8, z: 5.6, range: 5.5 }],
   triggers: [{ id: 'lager_betreten', once: true }, { id: 'lager_mitte', x: 3, z: 2.5, w: 3, d: 2.4 }, { id: 'lager_ausgang', x: 0, z: 5.2, w: 1.6, d: 2.2 }],
@@ -488,7 +488,7 @@ const schnittMonitore: PropDef[] = Array.from({ length: 6 }, (_, i) => ({
   params: { text: [tr('Auge L'), tr('Mund'), tr('Auge R'), tr('Stirn'), tr('Kinn'), '0417'][i], on: false },
 }));
 const schneideraum: RoomDef = {
-  id: 'schneideraum', name: 'Schneideraum', x: -2.4, z: -14.6, ...schnittSize, surface: 'linoleum', lightsOn: false,
+  id: 'schneideraum', name: 'Schneideraum', x: -2.4, z: -14.6, ...schnittSize, surface: 'linoleum', tags: ['finster'], lightsOn: false,
   floor: { color: 'fog', pattern: 'tiles', patternScale: 0.4 }, wall: { color: 'cream', grime: 1.5 },
   lamps: [{ x: 2.5, z: 2.8, range: 6 }],
   triggers: [{ id: 'schnitt_betreten', once: true }],
@@ -531,7 +531,7 @@ const schleuse: RoomDef = {
 const UNTEN = -3;
 const treppenhaus: RoomDef = {
   wainscot: false,
-  id: 'treppenhaus', name: 'Treppenhaus', x: -4.4, z: -23, w: 2.6, d: 8.2, y: UNTEN, h: 5.7, surface: 'beton',
+  id: 'treppenhaus', name: 'Treppenhaus', x: -4.4, z: -23, w: 2.6, d: 8.2, y: UNTEN, h: 5.7, surface: 'beton', tags: ['finster'],
   // Juna zählt zwölf Stufen. Es sind siebzehn.
   stairs: { high: 's', rise: 3, steps: 17, topLanding: 1.8, bottomLanding: 1.4 },
   floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.8 },
@@ -554,7 +554,7 @@ for (let r = 0; r < 5; r++) for (let i = 0; i < 5; i++) {
 }
 const archiv: RoomDef = {
   wainscot: false,
-  id: 'archiv', name: tr('Archiv'), x: -15.8, z: -35.2, ...archivSize, y: UNTEN, h: 3.1, surface: 'beton', tags: ['nebel'],
+  id: 'archiv', name: tr('Archiv'), x: -15.8, z: -35.2, ...archivSize, y: UNTEN, h: 3.1, surface: 'beton', tags: ['nebel', 'finster'],
   floor: { color: 'fog', grime: 1.8 }, wall: { color: 'cream', grime: 2 },
   lamps: [{ x: 12.7, z: 10.6, range: 5 }, { x: 9.5, z: 8.6, range: 5.5, color: 'cream' }, { x: 3.5, z: 4.5, range: 4.5 }],
   triggers: [{ id: 'archiv_betreten', once: true }, { id: 'archiv_morgenroth', x: 8.2, z: 7.4, w: 3, d: 2.6 }, { id: 'archiv_vor_juna', x: 5, z: 0, w: 4, d: 1.6 }],

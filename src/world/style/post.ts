@@ -211,6 +211,7 @@ uniform float uHasShadow, uTime, uDensity;
 uniform vec2 uProj, uClip;
 uniform mat4 uCamWorld, uShadowMat;
 uniform vec3 uTorchPos, uTorchDir, uTorchColor;
+uniform vec2 uTorchCone;
 uniform sampler2DShadow tSunShadow;
 uniform mat4 uSunMat;
 uniform vec3 uSunDir, uSunColor;
@@ -243,7 +244,7 @@ void main() {
       float t = reach * k * k;
       vec3 w = ro + rd * t, l = w - uTorchPos;
       float d = length(l);
-      float cone = smoothstep(0.80, 0.985, dot(l / max(d, 0.001), uTorchDir));
+      float cone = smoothstep(uTorchCone.x, uTorchCone.y, dot(l / max(d, 0.001), uTorchDir));
       if (cone > 0.0) {
         float lit = 1.0;
         if (uHasShadow > 0.5) {
@@ -553,7 +554,7 @@ export class StylePost {
       uniforms: {
         tDepth: { value: null }, tShadow: { value: null }, uHasShadow: { value: 0 }, uTime: { value: 0 }, uDensity: { value: 0 },
         uProj: { value: new Vector2() }, uClip: { value: new Vector2() }, uCamWorld: { value: new Matrix4() }, uShadowMat: { value: new Matrix4() },
-        uTorchPos: { value: new Vector3() }, uTorchDir: { value: new Vector3() }, uTorchColor: { value: new Vector3() },
+        uTorchPos: { value: new Vector3() }, uTorchCone: { value: new Vector2(0.8, 0.985) }, uTorchDir: { value: new Vector3() }, uTorchColor: { value: new Vector3() },
         tSunShadow: { value: null }, uSunMat: { value: new Matrix4() }, uSunDir: { value: new Vector3() }, uSunColor: { value: new Vector3() },
         uGlow: { value: [0, 1, 2, 3].map(() => new Vector4()) }, uGlowColor: { value: [0, 1, 2, 3].map(() => new Vector3()) },
       },
@@ -838,6 +839,7 @@ export class StylePost {
       if (torch && torch.intensity > 0) {
         const c = torch.color, k = torch.intensity * 0.0022;
         u.uTorchColor.value.set(c.r * k, c.g * k, c.b * k);
+        u.uTorchCone.value.set(Math.cos(torch.angle * 0.975), Math.cos(torch.angle * 0.263));
         u.uTorchPos.value.setFromMatrixPosition(torch.matrixWorld);
         u.uTorchDir.value.setFromMatrixPosition(torch.target.matrixWorld).sub(u.uTorchPos.value).normalize();
         u.uShadowMat.value.copy(torch.shadow.matrix);
