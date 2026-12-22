@@ -118,7 +118,7 @@ Alles in `props/kessel.ts`. Der Kessel ist ein Tier und zeigt die Regel der Vent
 
 ## Abgleichraum (Neubau 22.12.)
 
-Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/sonnenspiegel.ts`, Bewegung in `game/spiegelreihe.ts`. Der Spiegel ist eine aufgehende Sonne aus Glühbirnen, ihre Strahlen laufen über Wand, Teppich und Decke. Hinter dem eigenen Bild hängt ein zweiter Spiegel, darin sitzt man noch einmal, und noch einmal: fünf Figuren in einer Reihe, die nach links wegbiegt.
+Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/schirmspiegel.ts`, Bewegung in `game/spiegelreihe.ts`. Der Spiegel ist eine aufgehende Sonne aus Glühbirnen, ihre Strahlen laufen über Wand, Teppich und Decke. Hinter dem eigenen Bild hängt ein zweiter Spiegel, darin sitzt man noch einmal, und noch einmal: fünf Figuren in einer Reihe, die nach links wegbiegt.
 
 - **Aufbau:** Das Glas ist ein Fenster ohne Scheibe in den Raum `abgleich_spiegel`, der kürzer ist als der echte (3,7 m), damit die Reihe nah genug sitzt. Seine Nordwand ist ausgeblendet, `spiegelreihe` baut dort den zweiten Rahmen und die sieben Räume dahinter (Lage in `REIHE`), nur von innen sichtbar.
 - **Nachahmen:** Was `spiegelbild` mit dem Kopf tut, läuft als Welle nach hinten (0,32 s je Figur), egal ob die Kamera oder die Story es bewegt. Jede zweite Figur zeigt anfangs den Rücken.

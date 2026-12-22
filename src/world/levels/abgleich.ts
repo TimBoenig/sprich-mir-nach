@@ -1,5 +1,5 @@
 import type { PropDef, RoomDef } from '../core/defs';
-import { REIHE } from '../props/sonnenspiegel';
+import { REIHE } from '../props/schirmspiegel';
 import { aufnahme, speaker, vu, wall } from './bausteine';
 import { tr } from '../../i18n/lang';
 
@@ -21,10 +21,10 @@ const haende = (id: string, side: 'w' | 'e', z0: number, z1: number, seite: numb
 
 export const abgleich: RoomDef = {
   id: 'abgleich', name: 'Abgleichraum', x: 0.8, z: -23.4, ...size, surface: 'teppich', ...boden,
-  lamps: [{ x: 2.5, z: 2.4, color: 'cream', intensity: 0.6, fixture: 'none' }, { x: 2.5, z: 0.7, y: 1.7, kind: 'point', color: 'sun', intensity: 0.7, range: 6, fixture: 'none' }],
+  lamps: [{ x: 2.5, z: 2.4, color: 'cream', intensity: 0.6, fixture: 'none' }, { x: 2.5, z: 0.7, y: 1.7, kind: 'point', color: 'cream', intensity: 0.65, range: 6, fixture: 'none' }],
   triggers: [{ id: 'abgleich_betreten', once: true }],
   props: [
-    { id: 'abgleich_sonne', type: 'sonnenspiegel', x: 2.5, z: 0 },
+    { id: 'abgleich_schirm', type: 'schirmspiegel', x: 2.5, z: 0 },
     { id: 'abgleich_stuhl', type: 'st_platz', x: 2.5, z: STUHL_Z, rot: 180, params: { visual: 'drehsessel', prompt: tr('Hinsetzen'), seated: true, lookDist: 1.8, lookY: 1.15, lookLimit: 40, allowLeave: false } },
     { id: 'abgleich_blind', type: 'blindspiegel', ...wall(size, 's', 1.55, 0, 0) },
     haende('abgleich_hand_w', 'w', 0.35, 4.7, 1), haende('abgleich_hand_e', 'e', 0.35, 3.2, 2),
@@ -37,12 +37,12 @@ const figur = { solid: false, wer: 'kopie', wie: 'spiegelbild' };
 export const spiegel: RoomDef = {
   id: 'abgleich_spiegel', name: 'Spiegel', x: 0.8, z: -23.6 - hinten.d, ...hinten, surface: 'teppich', tags: ['spiegel'], ...boden, walls: { n: { hidden: true } },
   lamps: [
-    { x: 2.5, z: 1.7, color: 'cream', intensity: 0.6, fixture: 'none' }, { x: 2.5, z: 3.0, y: 1.7, kind: 'point', color: 'sun', intensity: 0.7, range: 6, fixture: 'none' },
-    // Eine Lampe für je zwei Räume der Reihe, sie gehen mit den Birnen aus (game/spiegelreihe.ts)
-    ...[0, 2].map((k) => ({ x: REIHE[k].x, z: REIHE[k].z, y: 1.9, kind: 'point' as const, color: 'sun', intensity: 1.4, range: 6, fixture: 'none' as const })),
+    { x: 2.5, z: 1.7, color: 'cream', intensity: 0.6, fixture: 'none' }, { x: 2.5, z: 3.0, y: 1.7, kind: 'point', color: 'cream', intensity: 0.65, range: 6, fixture: 'none' },
+    // Eine Lampe für je zwei Räume der Reihe, sie gehen mit den Röhren aus (game/spiegelreihe.ts)
+    ...[0, 2].map((k) => ({ x: REIHE[k].x, z: REIHE[k].z, y: 1.9, kind: 'point' as const, color: 'cream', intensity: 1.4, range: 6, fixture: 'none' as const })),
   ],
   props: [
-    { id: 'spiegel_boden', type: 'sonnenspiegel', x: 2.5, z: hinten.d, rot: 180, params: { wand: false, d: hinten.d } },
+    { id: 'spiegel_boden', type: 'schirmspiegel', x: 2.5, z: hinten.d, rot: 180, params: { wand: false } },
     { id: 'spiegel_reihe', type: 'spiegelreihe', x: 0, z: 0 },
     { id: 'spiegel_stuhl', type: 'drehsessel', x: 2.5, z: hinten.d - STUHL_Z },
     { id: 'spiegelbild', type: 'rohling', x: 2.5, z: hinten.d - STUHL_Z + 0.02, params: { ...figur, pose: 'sitzen' } },

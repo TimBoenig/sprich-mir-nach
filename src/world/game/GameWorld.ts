@@ -411,10 +411,10 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const mirror = { on: false, delay: 0.5, tiltAlone: 0, tilting: false, buf: [] as { t: number; yaw: number; pitch: number; roll: number }[] };
   const mirrorFace = new MirrorFace(ctx); // eigenes Webcam-Gesicht auf dem Spiegelbild (src/world/game/mirrorFace.ts)
   const reihe = createSpiegelreihe(world); // die Reihe der Spiegelbilder hinter dem ersten
-  /** Sekunden, seit die Reihe ausgeht. Ist die Dunkelheit vorn, geht auch die Sonne unter, Birne für Birne. */
+  /** Sekunden, seit die Reihe ausgeht. Ist die Dunkelheit vorn, geht auch der große Schirm aus, Röhre für Röhre. */
   let untergang = -1;
   const updateMirror = (dt: number): void => {
-    if (untergang >= 0) { untergang += dt; call('abgleich_sonne', 'setRest', clamp(1 - (untergang - 2.4) / 1.8, 0.12, 1)); }
+    if (untergang >= 0) { untergang += dt; call('abgleich_schirm', 'setRest', clamp(1 - (untergang - 2.4) / 1.8, 0.12, 1)); }
     reihe.update(dt, ctx.time.now);
     if (!mirror.on || !world.prop('spiegelbild')) { mirrorFace.detach(); return; }
     mirrorFace.delay = mirror.delay;
@@ -675,7 +675,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       for (const a of actors) hideActor(a);
       for (const [bid, h] of blankHome) world.changeProp(bid, { ...h }, 'now');
       stopFaceMonitors();
-      mirror.on = false; monitorsOn = false; copySteps = 0; reihe.zuruecksetzen(); untergang = -1; call('abgleich_sonne', 'setRest', 1);
+      mirror.on = false; monitorsOn = false; copySteps = 0; reihe.zuruecksetzen(); untergang = -1; call('abgleich_schirm', 'setRest', 1);
       recordLamps('all', false);
       from = 0;
     }
@@ -688,7 +688,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       for (const d of s.lock ?? []) { world.door(d)?.close({ force: true }); world.door(d)?.lock(); }
       for (const d of s.unlock ?? []) world.door(d)?.unlock();
       for (const d of s.open ?? []) world.door(d)?.open('script');
-      if (s.reihe) { reihe.zuruecksetzen(); reihe.umdrehen(true); untergang = -1; call('abgleich_sonne', 'setRest', 1); }
+      if (s.reihe) { reihe.zuruecksetzen(); reihe.umdrehen(true); untergang = -1; call('abgleich_schirm', 'setRest', 1); }
       if (s.monitors) { monitorsOn = true; showCompleteness(); }
     }
     phaseIndex = idx;

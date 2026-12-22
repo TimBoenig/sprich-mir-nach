@@ -7,7 +7,7 @@ import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, Sw
 import { band, blende, fassung, knopf, lack, rahmen, schrauben, skala, stahl } from './geraet';
 import { registerProp, type PropBuild } from './registry';
 import { leaf } from './furniture';
-import { baueDrehsessel } from './sonnenspiegel';
+import { baueDrehsessel } from './schirmspiegel';
 import { buildCamera } from './studio';
 import { buildMic, MIC_LAMP } from './tontechnik';
 import { tr } from '../../i18n/lang';

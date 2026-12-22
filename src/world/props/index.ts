@@ -6,7 +6,7 @@ import './stations';
 import './story';
 import './rooms2';
 import './kessel';
-import './sonnenspiegel';
+import './schirmspiegel';
 import './kleinkram';
 import './dunkelkammer';
 import './koeder';
