@@ -12,7 +12,7 @@ import { T } from './text';
 import { shock, sfx, situation } from './util';
 
 const SLEEPERS = 8;
-const DREAMS = ['A3_SCL_03', 'A3_SCL_04', 'A3_SCL_06'];
+const DREAMS = ['A3_SCL_03', 'A3_SCL_04'];
 const QUESTIONS = 5;
 
 /** „Schlaf gut“: true, wenn geflüstert wurde; false bei lauter Stimme oder wenn nichts kommt. */
@@ -51,7 +51,7 @@ async function wake(s: Script, dream: string, awake: Set<number>): Promise<void>
   if (best >= 0) { s.cue(`prop.reset:${id}`); sfx(s, 'bed_creak', undefined, 0.5); }
 }
 
-export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', next: 'act3.dontlook', checkpoint: true, decay: 0.84 }, async (s) => {
+export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', next: 'act3.home', checkpoint: true, decay: 0.84 }, async (s) => {
   const { ctx } = s;
   await s.say('A3_SCL_01');
   await s.say('A3_SCL_02');
@@ -113,6 +113,6 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
   // Hinauf in den Innenhof: Die Tür zur Teeküche gab es heute Morgen nicht.
   await s.reach('zone.innenhof', { fallbackWait: 1, goal: T('ZIEL_SCL_6') });
   if (s.obj('zone.hoftreppe')) await s.say('A3_SCL_14');
-  await s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_SCL_7') });
+  await s.reach('zone.kitchen', { fallbackWait: 1, goal: T('ZIEL_SCL_8') });
   s.next();
 });

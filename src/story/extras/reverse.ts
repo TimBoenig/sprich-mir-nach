@@ -13,6 +13,8 @@ import { T } from './text';
 import { move, sfx, shock, shuffle, situation } from './util';
 
 export type Pose = 'left' | 'right' | 'turn' | 'nod';
+/** So viele Haltungen macht es vor. Mehr zieht sich. */
+const SHOWN = 5;
 export const POSES: Pose[] = ['left', 'right', 'turn', 'nod'];
 const COPY = 'spiegelbild';
 const deg = (rad: number): number => (rad * 180) / Math.PI;
@@ -80,7 +82,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
       // 1. Es macht vor, der Spieler macht nach
       let wrong = 0;
       const goal = s.goal(T('ZIEL_UMK_2') + keys, { kind: 'do', sense: 'head' });
-      for (const [i, pose] of makePoses().entries()) {
+      for (const [i, pose] of makePoses().slice(0, SHOWN).entries()) {
         const stop = perform(s, pose);
         sfx(s, 'creak', 'mirror.glass', 0.5);
         const reader = new PoseReader();
@@ -90,7 +92,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
         watch();
         if (ok) sfx(s, 'task_ok', undefined, 0.5);
         else { wrong++; ctx.completeness.give('give.looked', 2); sfx(s, 'ui_error', undefined, 0.6); }
-        if (i === 1 || (i === 5 && ok)) await s.say(wrong ? 'A3_UMK_05' : 'A3_UMK_04');
+        if (i === 1 || (i === SHOWN - 1 && ok)) await s.say(wrong ? 'A3_UMK_05' : 'A3_UMK_04');
         stop();
         await s.wait(0.9);
       }

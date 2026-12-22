@@ -3427,7 +3427,7 @@
   {
    "id": "A3_STR_01",
    "speaker": "JUNA",
-   "text": "Gut gemacht. Jetzt den Gang hinunter bis zur",
+   "text": "Es gibt einen Weg, der nicht im Plan steht. Geh den Gang hinunter bis zur",
    "section": "A3.4b Stromausfall (R04, R11)",
    "direction": "summt. Bricht mitten im Satz ab. Alle Geräte aus, das Taschenlicht flackert und erlischt",
    "hum": true
@@ -9055,6 +9055,435 @@
    "text": "Umschalt halten zum Rennen. Nicht umsehen. Türen hinter dir zumachen hält es auf.",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
    "direction": "Hinweis"
+  },
+  {
+   "id": "FUND_20_T",
+   "speaker": "UI",
+   "text": "Aufnahmeplan 0417, Seite 1: Tag",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Stimmkabine 1"
+  },
+  {
+   "id": "FUND_20_D",
+   "speaker": "SCHILD",
+   "text": "Aufnahmeplan für Gast 0417. Sprecherin: Fräulein Juna. Empfang: Name, Lächeln. Wartezimmer: Blinzeln. Stimmkabine: sieben Sätze, Flüstern, Lachen. Lichtstudio: Schlafbild. Abgleichraum: Hallo sagen. Danach weiter auf Seite 2: NACHT. Seite 2 hängt in der Regie und wird dem Gast bitte nicht gezeigt.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Aushang"
+  },
+  {
+   "id": "FUND_20_N",
+   "speaker": "UI",
+   "text": "Der Aufnahmeplan hat eine zweite Seite, für die Nacht. Ich soll sie nicht sehen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Mappe"
+  },
+  {
+   "id": "FUND_20_J1",
+   "speaker": "JUNA",
+   "text": "Das ist nur die Reihenfolge. Seite zwei ist langweilig.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt. Eine Spur zu schnell",
+   "hum": true
+  },
+  {
+   "id": "FUND_21_T",
+   "speaker": "UI",
+   "text": "Aufnahmeplan 0417, Seite 2: Nacht",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Regie"
+  },
+  {
+   "id": "FUND_21_D",
+   "speaker": "SCHILD",
+   "text": "Sprecherin: Fräulein Juna.\\nRohlingslager: Blick, ohne Blinzeln. ✓\\nEmpfang: viermal „Wie bitte?“ ✓\\nMaske: unterdrücktes Lachen. ✓\\nSendesaal: Gehorsam. ✓\\nSonnengang: Vertrauen, blind. ✓\\nRegie: ein Satz, frei gesprochen. ✓\\n\\nEs fehlen noch:\\nKeller: Angst, leise.\\nSchlafsaal: Ja und Nein.\\nSchleuse: falsches Lächeln.\\nAusgang: Lächeln, Name, Summen.\\n06:00 Zustellung.\\n\\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Aushang, handschriftlich abgehakt"
+  },
+  {
+   "id": "FUND_21_N",
+   "speaker": "UI",
+   "text": "Meine Flucht steht im Aufnahmeplan. Jede Station war eine Aufnahme, und Juna hat mich hindurchgeführt.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Mappe"
+  },
+  {
+   "id": "A3_PLN_T1",
+   "speaker": "SCHILD",
+   "text": "AUFNAHMEPLAN\\n0417\\nSeite 2: NACHT",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Blatt in der Regie"
+  },
+  {
+   "id": "A3_PLN_T2",
+   "speaker": "SCHILD",
+   "text": "Gast liest\\nden Plan. ✓",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "das Blatt schreibt weiter"
+  },
+  {
+   "id": "A3_PLN_T3",
+   "speaker": "SCHILD",
+   "text": "Gast hält\\nden Atem an. ✓",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "das Blatt schreibt weiter"
+  },
+  {
+   "id": "A3_PLN_T4",
+   "speaker": "SCHILD",
+   "text": "Gast nickt.\\nWie alle. ✓",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nach dem Nicken"
+  },
+  {
+   "id": "A3_PLN_T5",
+   "speaker": "SCHILD",
+   "text": "Gast schüttelt\\nden Kopf.\\nWie die meisten. ✓",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nach dem Kopfschütteln"
+  },
+  {
+   "id": "A3_PLN_T6",
+   "speaker": "SCHILD",
+   "text": "Gast schweigt.\\nNicht vorgesehen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "ohne Antwort. Kein Haken"
+  },
+  {
+   "id": "A3_PLN_U1",
+   "speaker": "UI",
+   "text": "Schweigen stand nicht im Plan. Dein Andenken verliert 4 %.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "ohne Antwort"
+  },
+  {
+   "id": "A3_PLN_01",
+   "speaker": "JUNA",
+   "text": "Lies das nicht. … Bitte.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt nicht. Leise, erschrocken",
+   "hum": true
+  },
+  {
+   "id": "A3_PLN_02",
+   "speaker": "JUNA",
+   "text": "Es ist wahr. Das Haus öffnet nur Türen, die im Plan stehen. Ich lese ihn vor, seit vierhundertsechzehn Gästen. Ich wollte es dir sagen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt zwei Töne. Beschämt",
+   "hum": true
+  },
+  {
+   "id": "A3_PLN_03",
+   "speaker": "JUNA",
+   "text": "Glaubst du mir noch?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "leise",
+   "hum": false
+  },
+  {
+   "id": "A4_PLN_04",
+   "speaker": "JUNA",
+   "text": "Der Weg, der nicht im Plan steht: Hier ist er. Durchs Lager, ins Lichtstudio. Ab jetzt lese ich nichts mehr vor.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt. Anfang von `act4.return`",
+   "hum": true
+  },
+  {
+   "id": "A4_PLN_05",
+   "speaker": "HAUS",
+   "text": "Fräulein Juna weicht vom Plan ab. Ihr Band wird angehalten.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Gong. Ende der Flucht in `act4.corridor`"
+  },
+  {
+   "id": "A3_HEI_W",
+   "speaker": "UI",
+   "text": "Am anderen Ende",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Name im Untertitel"
+  },
+  {
+   "id": "A3_HEI_01",
+   "speaker": "DU_CLIP",
+   "text": "Guten Morgen, ich bin's.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S1`, aus dem Hörer. Danach Clip `FUER`",
+   "clip": "S1"
+  },
+  {
+   "id": "A3_HEI_C1",
+   "speaker": "DU_CLIP",
+   "text": "Ich bin gleich bei dir.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S3`, aus dem Hörer",
+   "clip": "S3"
+  },
+  {
+   "id": "A3_HEI_C1B",
+   "speaker": "DU_CLIP",
+   "text": "Ich bin gleich bei dir.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S3`, genau dieselbe Aufnahme noch einmal",
+   "clip": "S3"
+  },
+  {
+   "id": "A3_HEI_C2",
+   "speaker": "DU_CLIP",
+   "text": "Hier ist niemand.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S5`, wenn der Spieler gerufen hat",
+   "clip": "S5"
+  },
+  {
+   "id": "A3_HEI_C2B",
+   "speaker": "DU_CLIP",
+   "text": "Hier ist niemand.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S5`",
+   "clip": "S5"
+  },
+  {
+   "id": "A3_HEI_C3",
+   "speaker": "DU_CLIP",
+   "text": "Ich bin es wirklich.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S7`, aus dem Hörer",
+   "clip": "S7"
+  },
+  {
+   "id": "A3_HEI_C4",
+   "speaker": "DU_CLIP",
+   "text": "Mach dir keine Sorgen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S2`, wenn der Spieler gerufen hat",
+   "clip": "S2"
+  },
+  {
+   "id": "A3_HEI_N0",
+   "speaker": "UI",
+   "text": "[verschlafen, dann erleichtert] Du? Um diese Zeit?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nur Untertitel, dazu Gemurmel"
+  },
+  {
+   "id": "A3_HEI_N1",
+   "speaker": "UI",
+   "text": "[lacht leise] Dann lasse ich dir das Licht an.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_N2",
+   "speaker": "UI",
+   "text": "Natürlich bist du es. Wer denn sonst?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_N3",
+   "speaker": "UI",
+   "text": "Das hast du eben schon gesagt. … Egal. Beeil dich.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_H1",
+   "speaker": "UI",
+   "text": "Moment. Wer hat da gerade gerufen?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_H2",
+   "speaker": "UI",
+   "text": "Da ist doch noch jemand. Der klingt genau wie du.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_H3",
+   "speaker": "UI",
+   "text": "[flüstert] Welcher von euch ist echt?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_E1",
+   "speaker": "UI",
+   "text": "[legt auf. Vorher fällt eine Türkette ins Schloss.]",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_E2",
+   "speaker": "UI",
+   "text": "[legt auf. Vorher geht ein Lichtschalter.]",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_J1",
+   "speaker": "JUNA",
+   "text": "Es ruft bei dir zu Hause an. Das steht nicht im Plan. Das war seine eigene Idee.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt zwei Töne, flüstert",
+   "hum": true
+  },
+  {
+   "id": "A3_HEI_J2",
+   "speaker": "JUNA",
+   "text": "Ruf dazwischen, wenn es still ist. Man hört dich dort. Nur das Haus hört dich auch.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt zwei Töne, schnell",
+   "hum": true
+  },
+  {
+   "id": "A3_HEI_A1",
+   "speaker": "ANDENKEN",
+   "text": "Jetzt hat da jemand Angst vor mir. Warum machst du so etwas?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nicht mehr aus dem Hörer, im dunklen Raum. Gewarnt"
+  },
+  {
+   "id": "A3_HEI_A2",
+   "speaker": "ANDENKEN",
+   "text": "Hast du gehört? Da macht jemand Licht an. Für mich.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nicht mehr aus dem Hörer, im dunklen Raum. Nicht gewarnt"
+  },
+  {
+   "id": "ZIEL_PLN_1",
+   "speaker": "UI",
+   "text": "In der Regie ist etwas umgefallen. Sieh nach",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_PLN_2",
+   "speaker": "UI",
+   "text": "Sieh dir das Blatt an der Wand an",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_PLN_3",
+   "speaker": "UI",
+   "text": "Glaubst du Juna noch? Nicken heißt ja, Kopfschütteln heißt nein",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_PLN_3H",
+   "speaker": "UI",
+   "text": "Du musst nicht antworten.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_SCL_8",
+   "speaker": "UI",
+   "text": "Geh durch die neue Tür in die Teeküche",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_HEI_1",
+   "speaker": "UI",
+   "text": "Neben dem Telefon liegt der Hörer. Jemand spricht. Hör zu",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_HEI_1P",
+   "speaker": "UI",
+   "text": "Hörer ans Ohr halten",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_HEI_2",
+   "speaker": "UI",
+   "text": "Jetzt ist es still. Ruf dazwischen, oder schweig ({n} von {max})",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_HEI_2H",
+   "speaker": "UI",
+   "text": "Rufen warnt den Menschen am anderen Ende und kostet jedes Mal 2 %.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "NOTIZ_VERRAT",
+   "speaker": "UI",
+   "text": "Juna hat mich nach einem Aufnahmeplan durch die Nacht geführt. Das Haus öffnet nur Türen, die im Plan stehen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nach `A3_PLN_02`"
+  },
+  {
+   "id": "NOTIZ_ABWEICHEN",
+   "speaker": "UI",
+   "text": "Juna liest den Plan nicht mehr vor. Ab jetzt weiß das Haus nicht, was ich als Nächstes tue.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nach `A4_PLN_04`"
+  },
+  {
+   "id": "NOTIZ_ZUHAUSE_J",
+   "speaker": "UI",
+   "text": "Meine Kopie hat zu Hause angerufen. Ich habe dazwischengerufen. Dort liegt jetzt die Kette vor.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "`act3.home`"
+  },
+  {
+   "id": "NOTIZ_ZUHAUSE_N",
+   "speaker": "UI",
+   "text": "Meine Kopie hat zu Hause angerufen. Dort brennt jetzt Licht, und jemand wartet auf sie.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "`act3.home`"
+  },
+  {
+   "id": "RUECK_14",
+   "speaker": "UI",
+   "text": "In der Regie hing ein Plan: Die ganze Nacht war eine Aufnahme, auch meine Flucht. Juna hat ihn vorgelesen, weil das Haus sonst keine Tür öffnet.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "ab `act3.blackout`"
+  },
+  {
+   "id": "RUECK_15",
+   "speaker": "UI",
+   "text": "Meine Kopie hat den Menschen angerufen, für den sie gemacht ist. Um sechs Uhr soll sie dort vor der Tür stehen. Ich muss vorher hinaus.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "ab `act3.dontlook`"
+  },
+  {
+   "id": "A4_ZEU_P5",
+   "speaker": "SCHILD",
+   "text": "Als Juna fragte, ob du ihr noch glaubst, hast du genickt.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Flag `juna_glaube`"
+  },
+  {
+   "id": "EA_17",
+   "speaker": "UI",
+   "text": "Zu Hause liegt die Kette vor. „Sag es noch einmal“, sagt jemand. Du sagst es noch einmal, mit anderen Worten. Die Kette geht auf.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Ende A, zu Hause gewarnt"
+  },
+  {
+   "id": "EA_18",
+   "speaker": "UI",
+   "text": "Zu Hause brennt Licht. „Du klingst anders als am Telefon“, sagt jemand.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Ende A, nicht gewarnt"
+  },
+  {
+   "id": "EB_10",
+   "speaker": "UI",
+   "text": "„Sag es noch einmal“, sagt jemand durch den Türspalt. Es sagt genau dasselbe. Die Kette bleibt vor.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Ende B, zu Hause gewarnt"
+  },
+  {
+   "id": "EB_11",
+   "speaker": "UI",
+   "text": "Das Licht brennt schon. Die Tür ist nicht abgeschlossen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Ende B, nicht gewarnt"
+  },
+  {
+   "id": "SUB_84",
+   "speaker": "UI",
+   "text": "[In der Regie fällt etwas um]",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "SUB_85",
+   "speaker": "UI",
+   "text": "[Eine Stimme im Telefonhörer. Es ist deine]",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
   }
  ]
 }

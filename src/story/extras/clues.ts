@@ -33,6 +33,7 @@ export const CLUES: Clue[] = [
   { id: '01', obj: 'fund.einladung', kind: 'doc', from: 'act1.reception' },
   { id: '02', obj: 'fund.zeitschrift', kind: 'doc', from: 'act1.waiting', until: 'act1.mirror' },
   { id: '03', obj: 'fund.foto', kind: 'doc', from: 'act1.waiting' },
+  { id: '20', obj: 'fund.plan1', kind: 'doc', from: 'act1.booth' },
   { id: '05', obj: 'fund.zeitung', kind: 'doc', from: 'act2.backhouse' },
   { id: '06', obj: 'fund.hausordnung', kind: 'doc', from: 'act2.backhouse' },
   { id: '07', obj: 'fund.akte0416', kind: 'doc', from: 'act2.control', hideProp: 'fund_akte_0416' },
@@ -69,7 +70,7 @@ export const NOTE_AFTER: Record<string, string> = {
   // Fassung 4
   A1_FUER_02: 'FUER', A3_BLK_02: 'BLASS', A4_KOP_04: 'BAND', A4_KOP_06: '0418', A4_PLA_10: 'PLATZ',
   // Fassung 5
-  A3_DIA_10: 'DIA', A3_UMK_06: 'UMKEHR', A4_HAL_09: 'HALL',
+  A3_DIA_10: 'DIA', A3_PLN_02: 'VERRAT', A4_PLN_04: 'ABWEICHEN', A3_UMK_06: 'UMKEHR', A4_HAL_09: 'HALL',
 };
 
 declare module '@core/types' {

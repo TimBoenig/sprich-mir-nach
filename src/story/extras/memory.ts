@@ -25,6 +25,8 @@ export function personal(flag: (id: string) => unknown, rnd: () => number = Math
     out.push({ id: 'A4_ZEU_P2', truth: flag('fixed') === 'margit' });
     out.push({ id: 'A4_ZEU_P3', truth: flag('phone_answered') === true });
   }
+  const belief = flag('juna_glaube');
+  if (belief) out.push({ id: 'A4_ZEU_P5', truth: belief === 'nod' });
   const code = String(flag('dark_code') ?? '');
   if (/^\d{4}$/.test(code)) {
     const truth = rnd() < 0.5, last = Number(code[3]);
