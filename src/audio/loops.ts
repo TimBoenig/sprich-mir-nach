@@ -1,0 +1,66 @@
+import type { AudioEngine } from './engine';
+
+/**
+ * Eine Schleife mit weichem Ein- und Ausblenden. `set(level)` genügt: Geladen wird erst, wenn sie
+ * hörbar werden soll, und nach einer Weile Stille gibt sie ihren Speicher wieder frei.
+ */
+export class LoopLayer {
+  readonly gain: GainNode;
+  private src: AudioBufferSourceNode | null = null;
+  private loading = false;
+  private level = 0;
+  private silentFor = 0;
+  private closed = false;
+
+  constructor(private engine: AudioEngine, readonly name: string, dest: AudioNode) {
+    this.gain = engine.ctx.createGain();
+    this.gain.gain.value = 0;
+    this.gain.connect(dest);
+  }
+
+  get playing(): boolean { return this.src !== null; }
+
+  set(level: number, seconds = 2): void {
+    if (this.closed) return;
+    if (level > 0.001) { this.silentFor = 0; if (!this.src) void this.open(); }
+    if (Math.abs(level - this.level) < 0.002) return;
+    this.level = level;
+    this.gain.gain.setTargetAtTime(level, this.engine.ctx.currentTime, Math.max(0.02, seconds / 3));
+  }
+
+  private async open(): Promise<void> {
+    if (this.loading) return;
+    this.loading = true;
+    const clip = await this.engine.samples.loop(this.name);
+    this.loading = false;
+    if (!clip || this.closed || this.src || this.level <= 0.001) return;
+    const src = this.engine.ctx.createBufferSource();
+    src.buffer = clip.buffer;
+    src.loop = true;
+    src.loopStart = clip.start;
+    src.loopEnd = clip.end;
+    src.connect(this.gain);
+    // Nicht immer dieselbe Stelle, wenn man in den Raum zurückkommt.
+    src.start(0, clip.start + (this.name.startsWith('mus_') ? 0 : Math.random() * (clip.end - clip.start)));
+    this.src = src;
+  }
+
+  update(dt: number): void {
+    if (this.level > 0.001 || !this.src) return;
+    this.silentFor += dt;
+    if (this.silentFor > 25) this.release();
+  }
+
+  private release(): void {
+    try { this.src?.stop(); } catch { /* lief noch nicht */ }
+    this.src?.disconnect();
+    this.src = null;
+  }
+
+  close(fade = 1): void {
+    if (this.closed) return;
+    this.gain.gain.setTargetAtTime(0, this.engine.ctx.currentTime, Math.max(0.02, fade / 3));
+    this.closed = true;
+    window.setTimeout(() => { this.release(); this.gain.disconnect(); }, fade * 1500 + 100);
+  }
+}

@@ -1,12 +1,37 @@
 # Sound und Musik (src/audio)
 
-Stand: Version 1. Alles wird per WebAudio im Code erzeugt, keine Audiodateien, daher komplett lizenzfrei (passt zu `dmcaSafeAudio`/Stream-Modus). Im Browser (Chrome) ohne Fehler und ohne NaN durchgelaufen, Pegel gemessen. **Klangqualität nach Gehör noch nicht beurteilt**: bitte mit Kopfhörern anspielen und Werte nachziehen.
+Stand 22.12.2026: Aufnahmen (ElevenLabs, `public/sound/`, 6 MB) über erzeugten Klängen (WebAudio). Jeder aufgenommene Klang hat einen erzeugten Ersatz, der spielt, solange die Datei nicht geladen ist oder fehlt. **Nach Gehör hat das noch niemand geprüft**, nur Pegel und Spektren sind gemessen.
+
+## Aufbau
+| Datei | Inhalt |
+|---|---|
+| `rooms.ts` | Daten: je Raum Raumton, Hall, Eigenschaften (`traits`); klingende Requisiten; Bodenbeläge; schwere Türen; welche Situationen Hinhören (`LISTENING`) oder Antreiben (`DRIVING`) sind; Dämpfung durch Wände |
+| `house.ts` | hört auf `world:*` und `horror:event` und setzt das um: Raum, Boden, Türen, Schalter, Taschenlampe, Dinge in der Hand |
+| `samples.ts`, `loops.ts` | lädt Einzelklänge im Hintergrund, Schleifen erst bei Bedarf; gibt ungenutzte nach 25 s frei |
+| `ambience.ts` | Raumton, `houseEvents` (was das Haus gerade von sich gibt), Herzschlag, Atempausen |
+| `music.ts` | erzeugte Spieluhr plus Schichten, Mischung in `musicMix` |
+| `sfx.ts` | alle Einzelklänge: `TAKES` (Aufnahme und Pegel) und die erzeugte Fassung |
+| `shocks.ts` | Schocks: Aufnahme oben, erzeugter Bass darunter |
+
+Neuer Raum: Eintrag in `ROOM_SOUNDS`, sonst schlägt `tests/audio.rooms.test.mjs` fehl.
+
+## Was der Spieler hört
+- **Räume:** eigener Raumton, Hall und Bodenbelag. Uhren ticken (stehengebliebene nicht), Kühlschrank, Ofen und Bandschleifen brummen am richtigen Ort. Stimmkabinen und Junas Zimmer sind schalltot, dort gibt es keine Zufallsgeräusche.
+- **Wände:** Geräusche aus anderen Räumen klingen dumpf, durch eine offene Tür weniger. Ausnahmen: Stimmen, alles unter 2,5 m, Augen zu, `LISTENING`.
+- **Türen und Schalter** klingen an ihrer Stelle. Was das Spiel in den ersten 1,2 s eines Abschnitts umbaut, bleibt stumm. `world:door` trägt dafür `slam`.
+- **Atempausen:** Ab Spannung 0,42 fallen Raumton und Musik alle ein bis zwei Minuten für 3 bis 6 s weg, danach kommt manchmal ein Geräusch.
+- **Hinhören:** Bei `blind_phase`, `listen`, `voice_lock`, `inventory` geht die Musik auf ein Viertel und nichts Zufälliges kommt nah heran. Das ist auch nötig, weil Lautsprecher ins Mikro streuen.
+- **Sprache:** Spricht jemand, gehen Musik (7 dB) und Raumton (4 dB) zurück.
+- **Schrecken der Horror-Schicht:** `scare(intensity)` wechselt zwischen passenden Schlägen und lässt nur 0,09 s Stille davor, damit Ton und Bild zusammen treffen. „Sanftere Schrecken“ gilt für jeden Schock.
+
+## Aufnahmen
+Rohmaterial: `/mnt/project-files/sound-roh/` (Projektordner, nicht im Repo), Dateien `<klang>-<nummer>.mp3`. `python3 tools/sound/build.py <ordner>` schneidet, gleicht an und schreibt `public/sound/` samt `manifest.json` neu. Aussortiert (fast stumm oder nur ein Pfeifton): `flicker`, `switch-2`, `sobbing`. Kosten: Geräusche rund 1,7 Credits je Sekunde, Musik 7,5.
 
 ## Einbindung
 `src/audio/index.ts` hat den `GameModule`-Default-Export (id `audio`, Priorität 30) und stellt `AudioService` (implementiert `AudioApi`) bereit. Holen: `ctx.services.get('audio') as AudioService`.
 - `resume()` nach dem Opt-in-Klick erzeugt die Engine und startet Musik und Raumklang. Davor sind alle Aufrufe stumm und harmlos (`play` gibt `null`).
 - Lautstärken kommen aus `ctx.save.settings` und `settings:change`.
-- Der Hörer folgt jedes Frame `ctx.player.camera`. Spielerschritte kommen aus `player.stepDistance`, Material über `audio.setSurface('tile'|'wood'|'carpet'|'concrete'|'metal'|'grass')` (Welt).
+- Der Hörer folgt jedes Frame `ctx.player.camera`. Spielerschritte kommen aus `player.stepDistance`, das Material setzt `house.ts` aus dem Raum.
 - Reagiert selbst auf `act:change` (Spannung: Akt 1 = 0, Akt 2 = 0.45, Akt 3 = 0.7, Akt 4 = 0.88), `sensor:lost` (Alarm und Lockdown-Sirene) und `sensor:restored`.
 
 ## Die Spannungsstufe (Hauptschalter)
@@ -21,7 +46,7 @@ Stand: Version 1. Alles wird per WebAudio im Code erzeugt, keine Audiodateien, d
 | 1 | Musik fast zerfallen, Tinnitus-Schimmer, schneller Herzschlag |
 
 ## Wichtige Aufrufe
-- `shock(kind, {intensity, at, gap, aftermath})`: `hit | scream | screech | slam | static | reverse | drop | close_whisper`. Jeder Schock schneidet erst 0,35 s Totenstille davor, dann Schlag, danach Ohrenklingeln, Dämpfung und Herzschlag-Aussetzer (die „Quittung“). `close_whisper` ist der leise Schock: 2,5 s Stille, dann Atem und Flüstern am Ohr.
+- `shock(kind, {intensity, at, gap, aftermath})`: `hit | scream | screech | slam | static | reverse | drop | close_whisper`. `shock` schneidet erst 0,35 s Totenstille davor, dann Schlag, danach Ohrenklingeln, Dämpfung und Herzschlag-Aussetzer (die „Quittung“). `close_whisper` ist der leise Schock: 2,5 s Stille, dann Atem und Flüstern am Ohr.
 - `silence(sekunden)`: lange unangenehme Stille, löst danach auf.
 - `setEyesClosed(true)`: Blind-Phase. Höhen gedämpft, Räumliches 1,6x lauter, mehr Detailgeräusche, Herzschlag lauter.
 - `play(id, {position, volume})` für Effekte. IDs siehe `SfxName` in `sfx.ts` (rund 70, u. a. `ui_*`, `task_ok`, `door_*`, `footstep`, `breath`, `whisper`, `child_laugh`, `lullaby`, `cam_*`, `scan`, `sensor_fail`, `lockdown`, `gesture_ok/fail`, `flicker`, `power_down`, `glitch`, `static_burst`).
@@ -33,7 +58,9 @@ Stand: Version 1. Alles wird per WebAudio im Code erzeugt, keine Audiodateien, d
 `audio.playBuffer(buffer, {effect})` nimmt Clips aus `MicSource.recordClip` bzw. `VoiceRecorder.pick`: Effekte `whisper, reverse, demon, stutter, child, ring, echo, crush, mimic, choir`. Standardposition: 0,5 bis 1,4 m hinter dem Spieler. Alternativ `engine.voice.feed(samples)` für fortlaufende Aufnahme mit eigener Sprach-Erkennung (`playBack()` spielt den letzten Satz), `engine.voice.isPlaying` sagt dem Mic-Modul, wann es Eigenwiedergabe ignorieren soll (Rückkopplung, Kopfhörer empfehlen).
 
 ## Prüfen
-`tests/audio.test.ts` (reine Hilfsfunktionen). Browser-Durchlauf mit allen Bereichen und Pegelmessung: `tests/audio-browser/` (Vite-Seite plus `run.mjs` mit puppeteer-core und Chrome).
+- `npx vitest run tests/audio`
+- `node tools/sound/pegel.mjs klaenge`: jeder Klang einzeln, erzeugt gegen Aufnahme.
+- `node tools/sound/pegel.mjs szenen [abschnitt…]`: Pegel im laufenden Spiel. Richtwert: Mittel um -20 dBFS, Spitze unter -1.
 
 ## Annahmen und offene Punkte
 - Akt-Spannung ist ein Vorschlag. Story/Horror dürfen `setTension` jederzeit überschreiben, am besten per Phase.

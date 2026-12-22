@@ -27,7 +27,10 @@ export class AudioService implements AudioApi {
   private pendingTension = 0;
   private pendingScene: Scene | null = null;
   private pendingMusic = true;
+  private pendingSoft = false;
   private starting?: Promise<void>;
+  /** Woher die Aufnahmen kommen (Pfad der Seite). */
+  base = './';
 
   get context(): AudioContext | null {
     return this.engine?.ctx ?? null;
@@ -40,7 +43,8 @@ export class AudioService implements AudioApi {
       return;
     }
     this.starting ??= (async () => {
-      const e = await AudioEngine.create();
+      const e = await AudioEngine.create({ base: this.base });
+      e.softShocks = this.pendingSoft;
       this.engine = e;
       e.setTension(this.pendingTension, 0);
       if (this.pendingScene) e.ambience.setScene(this.pendingScene, 0.1);
@@ -93,8 +97,8 @@ export class AudioService implements AudioApi {
   cue(id: string): boolean {
     const e = this.engine;
     if (!e) return false;
-    if (id === 'safe.enter') { e.setRoom('closet'); e.ambience.setHeartbeat(false); e.duckBuses(0.5, 1); return true; }
-    if (id === 'safe.leave') { e.setRoom('room'); e.ambience.setHeartbeat(true); return true; }
+    if (id === 'safe.enter') { e.setRoom('closet'); e.music.safe = true; e.ambience.setHeartbeat(false); e.duckBuses(0.5, 1); return true; }
+    if (id === 'safe.leave') { e.ambience.restore(); e.music.safe = false; e.ambience.setHeartbeat(true); return true; }
     if (id === 'headphones.on') { e.sfx.play('breath_headphones'); return true; }
     if (id === 'headphones.off') { e.setMuffle(0, 0.2); return true; }
     if (id.startsWith('ambience:')) return true; // Szene setzt die Story über setAmbience
@@ -150,6 +154,17 @@ export class AudioService implements AudioApi {
 
   shock(kind: ShockKind, opts?: ShockOpts): Promise<void> {
     return this.engine?.shocks.trigger(kind, opts) ?? Promise.resolve();
+  }
+
+  /** Schreck der Horror-Schicht: sucht selbst einen passenden, wechselnden Schlag aus. */
+  scare(intensity: number): Promise<void> {
+    return this.engine?.shocks.scare(intensity) ?? Promise.resolve();
+  }
+
+  /** Einstellung „sanftere Schrecken“. */
+  setSoftShocks(on: boolean): void {
+    this.pendingSoft = on;
+    if (this.engine) this.engine.softShocks = on;
   }
 
   silence(seconds: number): Promise<void> {

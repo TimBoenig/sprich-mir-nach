@@ -28,7 +28,7 @@ import { tr } from '../../i18n/lang';
 declare module '@core/events' {
   interface GameEvents {
     'world:room': { room: string; from: string | null };
-    'world:door': { id: string; state: 'open' | 'close' | 'locked' | 'unlock' | 'lock' | 'rattle'; by?: string };
+    'world:door': { id: string; state: 'open' | 'close' | 'locked' | 'unlock' | 'lock' | 'rattle'; by?: string; slam?: boolean };
     'world:footstep': { surface: string; run: boolean };
     'world:trigger': { id: string; room: string; inside: boolean };
     'world:light': { room: string; on: boolean; by: string };
@@ -206,7 +206,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     switch (type) {
       case 'room:enter': ctx.bus.emit('world:room', { room: e.room, from: e.from }); onRoom(e.room); break;
       case 'door:open': case 'door:close': case 'door:locked': case 'door:unlock': case 'door:lock': case 'door:rattle':
-        ctx.bus.emit('world:door', { id: e.door ?? e.id, state: type.slice(5) as 'open', by: e.by }); break;
+        ctx.bus.emit('world:door', { id: e.door ?? e.id, state: type.slice(5) as 'open', by: e.by, slam: e.slam }); break;
       case 'trigger:enter': case 'trigger:exit': ctx.bus.emit('world:trigger', { id: e.trigger, room: e.room, inside: type === 'trigger:enter' }); break;
       case 'light:switch': ctx.bus.emit('world:light', { room: e.room, on: e.on, by: e.by }); break;
       case 'station:change': case 'station:progress': case 'station:complete': case 'station:fail':

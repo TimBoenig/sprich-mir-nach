@@ -123,6 +123,12 @@ export class Speech {
     } catch { /* keine Aufnahmen: System-Stimme */ }
   }
 
+  /** Musik und Raumton weichen aus, solange gesprochen wird. */
+  private setBusy(on: boolean): void {
+    this._busy = on;
+    this.getEngine()?.setSpeaking(on);
+  }
+
   /** Läuft gerade eine Stimme? Die Story wartet darauf, bis die Zeile zu Ende gesprochen ist. */
   get busy(): boolean { return this._busy; }
 
@@ -143,7 +149,7 @@ export class Speech {
     const prof = PROFILES[req.speaker];
     if (!this.enabled || !prof || !speakable(req.text)) return false;
     if (this.hasClip(req.lang, req.id) && this.getEngine()) {
-      this._busy = true;
+      this.setBusy(true);
       void this.playClip(req, prof);
       return true;
     }
@@ -166,7 +172,7 @@ export class Speech {
     const done = () => { if (this.utter === u) this.finish(); };
     u.onend = done; u.onerror = done;
     this.utter = u;
-    this._busy = true;
+    this.setBusy(true);
     this.safety = setTimeout(done, Math.max(8, this.estimate(req) * 3) * 1000);
     synth.cancel();
     synth.speak(u);
@@ -200,7 +206,7 @@ export class Speech {
     const e = this.getEngine();
     if (!buf || !e) {
       // Datei fehlt oder nicht lesbar: auf die System-Stimme ausweichen.
-      this._busy = false;
+      this.setBusy(false);
       if (!this.speakSystem(req, prof)) this.finish();
       return;
     }
@@ -244,7 +250,7 @@ export class Speech {
     this.stopClip?.(); this.stopClip = null;
     this.utter = null;
     this.token = null;
-    this._busy = false;
+    this.setBusy(false);
   }
 
   stop(): void {

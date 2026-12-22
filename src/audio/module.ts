@@ -2,12 +2,14 @@ import { defineModule } from '@core';
 import { AudioService } from './service';
 import { Babble, BABBLE_BY_SPEAKER } from './babble';
 import { Speech } from './speech';
+import { attachHouse } from './house';
 
 const STRIDE = { walk: 1.7, run: 2.3, crouch: 1.2 };
 
 const svc = new AudioService();
 let nextStep = 0;
 let wasMoving = false;
+let house: ReturnType<typeof attachHouse> | null = null;
 
 export const audioService = svc;
 
@@ -16,12 +18,16 @@ export default defineModule({
   priority: 30,
 
   init(ctx) {
+    svc.base = import.meta.env?.BASE_URL ?? './';
     ctx.services.provide('audio', svc);
+    house = attachHouse(ctx, svc);
 
     const applySettings = () => {
       const s = ctx.save.settings;
       svc.engine?.applySettings({ masterVolume: s.masterVolume, musicVolume: s.musicVolume, sfxVolume: s.sfxVolume, voiceVolume: s.voiceVolume });
+      svc.setSoftShocks(!!s.softShocks);
     };
+    applySettings();
     svc.onReady = applySettings;
     ctx.bus.on('settings:change', applySettings);
 
@@ -78,9 +84,10 @@ export default defineModule({
     });
   },
 
-  update(_dt, ctx) {
+  update(dt, ctx) {
     const e = svc.engine;
     if (!e) return;
+    house?.update(dt);
     // Hörer = Kamera
     const m = ctx.player.camera.matrixWorld.elements;
     e.setListener({ x: m[12], y: m[13], z: m[14] }, { x: -m[8], y: -m[9], z: -m[10] }, { x: m[4], y: m[5], z: m[6] });
@@ -100,6 +107,8 @@ export default defineModule({
   },
 
   dispose() {
+    house?.dispose();
+    house = null;
     svc.speech?.stop();
     svc.engine?.dispose();
   },

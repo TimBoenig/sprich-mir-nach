@@ -1,0 +1,120 @@
+/**
+ * Verbindet die Welt mit dem Klang: Raumton, Hall und Bodenbelag je Raum, Türen, Schalter, Taschenlampe,
+ * Dinge in der Hand, Wände zwischen Quelle und Ohr und welche Horror-Situation gerade läuft.
+ * Die Daten dazu stehen in rooms.ts.
+ */
+import type { GameContext } from '@core';
+import type { World } from '../world/World';
+import type { AudioService } from './service';
+import type { Vec3 } from './synth';
+import { DEFAULT_ROOM, DRIVING, HEAVY_DOORS, LISTENING, PROP_SOUNDS, ROOM_SOUNDS, type Passage, occlusion, surfaceOf } from './rooms';
+
+/** Mehr gleichzeitige Quellen je Raum braucht es nicht. */
+const MAX_SOURCES = 3;
+/** Türen, die das Spiel beim Umbau zwischen zwei Abschnitten stellt, bleiben stumm. */
+const REBUILD_SECONDS = 1.2;
+const EARSHOT = 16;
+
+export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: number): void; dispose(): void } {
+  const world = (): World | null => (ctx.services.tryGet('worldStage') as { world?: World } | null)?.world ?? null;
+  const offs: (() => void)[] = [];
+  let room: string | null = null;
+  let applied = false;
+  let sinceRebuild = 99;
+  let poll = 0;
+  let passages: Passage[] = [];
+  const running = new Set<string>();
+
+  const occluded = (at: Vec3): number => {
+    const w = world();
+    return w ? occlusion(w.roomAt(at.x, at.z), room, passages) : 0;
+  };
+
+  const enter = (id: string): void => {
+    const e = svc.engine, w = world();
+    if (!e || !w) return;
+    const sources: { loop: string; level: number; at: Vec3 }[] = [];
+    for (const p of w.room(id)?.props.values() ?? []) {
+      const s = PROP_SOUNDS[p.def.type];
+      if (!s || sources.length >= MAX_SOURCES || sources.some((x) => x.loop === s.loop)) continue;
+      // Eine stehengebliebene Uhr tickt nicht.
+      if (s.needsRunning && (p.def.params as { running?: boolean } | undefined)?.running === false) continue;
+      p.group.updateWorldMatrix(true, false);
+      const m = p.group.matrixWorld.elements;
+      sources.push({ loop: s.loop, level: s.level, at: { x: m[12], y: m[13] + 0.6, z: m[14] } });
+    }
+    e.ambience.setSpace(ROOM_SOUNDS[id] ?? DEFAULT_ROOM, sources);
+  };
+
+  offs.push(ctx.bus.on('phase:change', () => {
+    sinceRebuild = 0;
+    // Der Umbau kann Uhren anhalten oder Räume tauschen: Quellen neu aufnehmen.
+    applied = false;
+    running.clear();
+    situation();
+  }));
+
+  offs.push(ctx.bus.on('world:door', ({ id, state, by, slam }) => {
+    const sfx = svc.engine?.sfx;
+    const c = world()?.door(id)?.center;
+    if (!sfx || !c) return;
+    if (by !== 'player' && sinceRebuild < REBUILD_SECONDS) return;
+    const p = ctx.player.position;
+    if (Math.hypot(c.x - p.x, c.z - p.z) > EARSHOT) return;
+    const at = { x: c.x, y: c.y, z: c.z };
+    const heavy = HEAVY_DOORS.has(id);
+    switch (state) {
+      case 'open': if (!sfx.recent(['door_open', 'door_creak'], 0.5)) { sfx.play('door_open', { at }); if (by !== 'player') sfx.play('door_creak', { at, delay: 0.15, gain: 0.8 }); } break;
+      case 'close':
+        if (sfx.recent(['door_slam', 'door_close', 'door_heavy'], 0.5)) break;
+        sfx.play(slam ? 'door_slam' : heavy ? 'door_heavy' : 'door_close', { at }); break;
+      // Eine verschlossene Tür meldet erst das Rütteln, dann „locked“: nur einmal klappern.
+      case 'rattle': sfx.play('door_locked', { at }); break;
+      case 'lock': case 'unlock': sfx.play('door_lock', { at }); break;
+    }
+  }));
+
+  offs.push(ctx.bus.on('world:light', ({ room: id, on, by }) => {
+    const sfx = svc.engine?.sfx;
+    if (!sfx || id !== room || sinceRebuild < REBUILD_SECONDS) return;
+    if (by === 'player') sfx.play('switch', { gain: 0.9 });
+    else if (!sfx.recent(['power_down', 'power_up', 'flicker', 'switch'], 0.8)) sfx.play(on ? 'switch' : 'power_down', { gain: 0.6 });
+  }));
+  offs.push(ctx.bus.on('world:flashlight', ({ on }) => {
+    if (sinceRebuild >= REBUILD_SECONDS) svc.engine?.sfx.play('torch', { gain: on ? 1 : 0.8 });
+  }));
+  offs.push(ctx.bus.on('world:item', ({ action }) => {
+    if (sinceRebuild >= REBUILD_SECONDS) svc.engine?.sfx.play(action === 'pickup' ? 'item_pickup' : 'item_drop');
+  }));
+
+  /** Mehrere Situationen können gleichzeitig laufen; Hinhören geht immer vor. */
+  const situation = (): void => {
+    const e = svc.engine;
+    if (!e) return;
+    e.listening = [...running].some((id) => LISTENING.has(id));
+    e.music.driving = !e.listening && [...running].some((id) => DRIVING.has(id));
+  };
+  offs.push(ctx.bus.on('horror:event', (ev) => {
+    const m = ev as { type: string; id?: string; state?: string };
+    if (m.type !== 'mechanic' || !m.id) return;
+    if (m.state === 'started') running.add(m.id); else running.delete(m.id);
+    situation();
+  }));
+
+  return {
+    update(dt) {
+      sinceRebuild += dt;
+      const e = svc.engine, w = world();
+      if (!e || !w) return;
+      e.occlusion ??= occluded;
+      poll -= dt;
+      const now = w.currentRoom;
+      if (now === room && applied && poll > 0) return;
+      poll = 0.4;
+      passages = w.passages().map((p) => ({ a: p.a, b: p.b, open: p.open && (w.door(p.id)?.isOpen ?? true) }));
+      svc.setSurface(surfaceOf(w.surfaceHere()));
+      if (now && (now !== room || !applied)) { room = now; applied = true; enter(now); }
+    },
+    dispose() { offs.forEach((off) => off()); },
+  };
+}
