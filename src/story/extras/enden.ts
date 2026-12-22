@@ -69,7 +69,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
   return [
     {
       // Mit eigenen Augen: hinaus in den Morgen
-      seconds: 7, path: [[4, 1.62, 3.4], [4, 1.6, 6.4], [4, 1.62, 10.6]], look: [[4, 1.5, 24], [4.4, 1.9, 34], [5.4, 3.4, 44]], fov: [58, 50], shake: 1.1, ease: 'linear', fadeIn: { seconds: 1.4 },
+      seconds: 7, path: [[4, 1.62, 3.4], [4, 1.6, 6.4], [4, 1.62, 10.6]], look: [[4, 1.5, 24], [4.4, 1.9, 34], [5.4, 3.4, 44]], fov: [72, 60], shake: 1.1, ease: 'linear', fadeIn: { seconds: 1.4 },
       onStart: () => { s.cue('dawn.outside'); decay(s, 0); lights(true); b.roof(); b.door('glastuer', true); b.door('tuer_empfang', false); },
       onFrame: cues([[4.6, () => { b.door('glastuer', false); b.sfx('door_close', 0.8, [4, 1.2, 6]); }]]),
     },
@@ -92,7 +92,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
     },
     {
       // Hoch über Zaun und Straße, und in jedem Fenster steht jemand
-      seconds: 16, path: [[4, 1.6, 11.5], [4.1, 1.9, 14], [3.6, 3.2, 18.5], [2.4, 6.2, 24]], look: [[4, 1.5, 6], [5.6, 1.6, 6], [6.6, 2.0, 5]], fov: [40, 36], ease: 'inOut', room: 'vorplatz',
+      seconds: 16, path: [[4, 1.6, 11.5], [4.1, 1.9, 14], [3.6, 3.2, 18.5], [2.4, 6.2, 24]], look: [[4, 1.5, 6], [5.6, 1.6, 6], [6.6, 2.0, 5]], fov: [42, 62], ease: 'inOut', room: 'vorplatz',
       fadeOut: soft ? { color: 'white', seconds: 3 } : undefined,
       onFrame: cues(soft ? [
         [6, () => b.light('wartezimmer', false)], [10, () => b.light('empfang', false)],
@@ -135,7 +135,7 @@ function endingB(s: Script, b: Buehne): Shot[] {
     },
     {
       // Der Gang steht Spalier
-      seconds: 12, path: [[4.3, 1.95, start - 2.5], [4.3, 1.6, start + 12 * speed - 2.6]], look: [[4.3, 1.2, start + 1.5], [4.3, 1.4, start + 12 * speed + 1.5]], fov: [52, 46], ease: 'linear', shake: 0.35, room: 'sonnengang',
+      seconds: 12, path: [[4.3, 1.95, start - 2.5], [4.3, 1.6, start + 12 * speed - 2.6]], look: [[4.3, 1.2, start + 1.5], [4.3, 1.4, start + 12 * speed + 1.5]], fov: [68, 60], ease: 'linear', shake: 0.35, room: 'sonnengang',
       onStart: () => {
         b.variant('sonnengang', null); b.light('sonnengang', true);
         for (let i = 0; i < 6; i++) b.lamp('sonnengang', i, false);
@@ -170,7 +170,7 @@ function endingB(s: Script, b: Buehne): Shot[] {
     {
       // Die Tür fällt zu, und das Haus holt sich zurück, was noch darin ist
       seconds: 12, path: BACK, look: [[4, 1.55, 12], [4, 1.6, 5.2], [4.2, 1.6, 1.5], [4.3, 1.5, -5], [4.3, 1.5, -11.5], [4.3, 1.5, -15.6], [2.6, 1.5, -16], [0.4, 1.5, -16], [-1.4, 1.5, -16], [-3, 1.2, -16.4], [-3.1, -0.2, -19.4], [-3.1, -1.3, -22.4], [-3.1, -1.5, -24]],
-      fov: [48, 84], ease: rush, shake: 1.2,
+      fov: [58, 96], ease: rush, shake: 1.2,
       onStart: () => {
         decay(s, 0.55);
         for (const d of ['tuer_empfang', 'schleuse_ein', 'schleuse_aus', 'tuer_archiv']) b.door(d, true);
@@ -187,7 +187,7 @@ function endingB(s: Script, b: Buehne): Shot[] {
     },
     {
       // Der zweite Sessel ist nicht mehr frei
-      seconds: 5, path: [[-6.9, -1.35, -28.3], [-7.45, -1.62, -27.35]], look: [[-7.6, -1.95, -26.3], [-7.62, -1.6, -26.3]], fov: [40, 24], ease: 'in', shake: 0.3, room: 'archiv',
+      seconds: 5, path: [[-6.9, -1.35, -28.3], [-7.45, -1.62, -27.35]], look: [[-7.6, -1.95, -26.3], [-7.62, -1.76, -26.3]], fov: [60, 27], ease: 'in', shake: 0.3, room: 'archiv',
       onStart: () => {
         s.sign('EB_04'); decay(s, 0.29); // Du bist noch der alte. Das Haus nicht.
         b.hide('ende_ich');
@@ -215,7 +215,7 @@ function endingC(s: Script, b: Buehne): Shot[] {
   return [
     {
       // Er macht die Augen auf und steht auf, zum ersten Mal seit 1987
-      seconds: 9, path: [[-4.4, -1.5, -27.2], [-4.9, -1.6, -28.3], [-6.3, -1.7, -28.8]], look: [[-6.2, -2.0, -26.6], [-6.2, -1.9, -26.6], [-6.4, -1.5, -26.9]], fov: [44, 36], shake: 0.4, room: 'archiv', fadeIn: { seconds: 1.2 },
+      seconds: 9, path: [[-4.4, -1.5, -27.2], [-4.9, -1.6, -28.3], [-6.3, -1.7, -28.8]], look: [[-6.2, -2.0, -26.6], [-6.2, -1.9, -26.6], [-6.4, -1.5, -26.9]], fov: [60, 48], shake: 0.4, room: 'archiv', fadeIn: { seconds: 1.2 },
       onStart: () => {
         decay(s, 0); b.light('archiv', true);
         b.cue('actor.hide:morgenroth'); b.cue('prop.show:morgenroth', { on: false });
@@ -229,7 +229,7 @@ function endingC(s: Script, b: Buehne): Shot[] {
     },
     {
       // Vierhundertsechzehn, und jeder erkennt den Weg
-      seconds: 11, path: [[4.3, 1.5, -6.2], [4.3, 1.65, -1.6]], look: [[4.3, 1.45, -12], [4.3, 1.4, -8]], fov: [40, 52], ease: 'linear', shake: 0.3, room: 'sonnengang',
+      seconds: 11, path: [[4.3, 1.5, -6.2], [4.3, 1.65, -1.6]], look: [[4.3, 1.45, -12], [4.3, 1.4, -8]], fov: [54, 66], ease: 'linear', shake: 0.3, room: 'sonnengang',
       onStart: () => {
         b.variant('sonnengang', null); b.light('sonnengang', true); b.light('empfang', true);
         for (let i = 0; i < 6; i++) b.lamp('sonnengang', i, true);
@@ -241,7 +241,7 @@ function endingC(s: Script, b: Buehne): Shot[] {
     },
     {
       // Hinaus, die Straße hinauf und hinunter
-      seconds: 14, path: [[4.6, 1.3, 13.4], [4.5, 1.9, 17], [3.4, 3.8, 21], [2.2, 6.6, 25]], look: [[4, 1.45, 6], [4.2, 1.5, 7], [5.4, 1.6, 8]], fov: [42, 48], room: 'vorplatz',
+      seconds: 14, path: [[4.6, 1.3, 13.4], [4.5, 1.9, 17], [3.4, 3.8, 21], [2.2, 6.6, 25]], look: [[4, 1.45, 6], [4.2, 1.5, 7], [5.4, 1.6, 8]], fov: [48, 62], room: 'vorplatz',
       onStart: () => {
         s.cue('day.outside'); b.door('glastuer', true); b.roof();
         for (let i = 0; i < 8; i++) { b.put(`ende_w${i}`, 'empfang', 4, 2.2, SOUTH, { wer: i % 2 ? 'herr' : 'dame' }); b.call(`ende_w${i}`, 'setGang', 'gehen'); }
@@ -249,7 +249,7 @@ function endingC(s: Script, b: Buehne): Shot[] {
       onFrame: (t) => { for (let i = 0; i < 8; i++) b.walk(`ende_w${i}`, [[4 + (i % 2 ? 0.2 : -0.2), 2.2], ...homes[i % 4].slice(1)], t + 2.6 - i * 1.35, 1.2 + (i % 3) * 0.08); },
     },
     {
-      seconds: 6, path: [[2.2, 6.6, 25], [1.8, 9, 26.5]], look: [[5.4, 1.6, 8], [6, 9, 0]], fov: [48, 50], ease: 'in', room: 'vorplatz', fadeOut: { color: 'white', seconds: 5 },
+      seconds: 6, path: [[2.2, 6.6, 25], [1.8, 9, 26.5]], look: [[5.4, 1.6, 8], [6, 9, 0]], fov: [62, 66], ease: 'in', room: 'vorplatz', fadeOut: { color: 'white', seconds: 5 },
       onFrame: (t) => { for (let i = 0; i < 8; i++) b.walk(`ende_w${i}`, [[4 + (i % 2 ? 0.2 : -0.2), 2.2], ...homes[i % 4].slice(1)], t + 16.6 - i * 1.35, 1.2 + (i % 3) * 0.08); },
       onEnd: () => { b.strike(); b.cue('prop.show:morgenroth', { on: true }); },
     },
@@ -260,6 +260,7 @@ function endingC(s: Script, b: Buehne): Shot[] {
 const SAAL = { x: -14.6, z: -9.2, rows: [5.6, 6.9, 8.2, 9.5], places: [1.3, 1.95, 2.6, 3.25, 5.75, 6.4, 7.05, 7.7] };
 const FREE: [number, number][] = [[0, 0], [0, 2], [0, 4], [0, 6], [0, 7], [1, 1], [1, 3], [1, 5], [2, 0], [2, 2], [2, 4], [2, 6], [3, 0], [3, 1], [3, 3], [3, 4], [3, 5], [3, 7]];
 function endingD(s: Script, b: Buehne): Shot[] {
+  const calm = s.ctx.settings.reduceFlashes;
   const seat: P3 = [-7.65, -1.95, -26.28];
   const around = (deg: number, r: number, y: number): P3 => [seat[0] + Math.sin((deg * Math.PI) / 180) * r, y, seat[2] + Math.cos((deg * Math.PI) / 180) * r];
   // Winkel um den Sessel: 180 ist vorn. Je Schlag kommen welche dazu, und alle rücken näher.
@@ -273,25 +274,25 @@ function endingD(s: Script, b: Buehne): Shot[] {
   };
   const hit = (seconds: number, step: number, path: P3 | P3[], look: P3, fov: [number, number], face = false): Shot => ({
     seconds, path, look, fov, shake: 0.5, ease: 'linear', room: 'archiv',
-    onStart: () => { gather(step); b.light('archiv', false); b.sfx('hit', 0.5); if (face) for (const c of crowd) b.call(c.id, 'setFace', 'offen'); },
-    onFrame: cues([[0.16, () => b.light('archiv', true)], [0.3, () => b.light('archiv', false)], [0.42, () => b.light('archiv', true)]]),
+    onStart: () => { gather(step); b.light('archiv', calm); b.sfx('hit', 0.5); if (face) for (const c of crowd) b.call(c.id, 'setFace', 'offen'); },
+    onFrame: calm ? undefined : cues([[0.16, () => b.light('archiv', true)], [0.3, () => b.light('archiv', false)], [0.42, () => b.light('archiv', true)]]),
   });
   return [
     {
       // Von deinem Platz aus. Du blinzelst nur einmal.
-      seconds: 6, path: [seat[0], -1.95, seat[2]], look: [[-8.3, -1.7, -29.5], [-8.1, -1.75, -29.5]], fov: [66, 60], shake: 0.6, room: 'archiv', fadeIn: { seconds: 1.5 },
+      seconds: 6, path: [seat[0], -1.95, seat[2]], look: [[-8.3, -1.7, -29.5], [-8.1, -1.75, -29.5]], fov: [74, 66], shake: 0.6, room: 'archiv', fadeIn: { seconds: 1.5 },
       onStart: () => { decay(s, 0.42); b.light('archiv', true); },
     },
-    { ...hit(4, 0, [around(20, 1.5, -1.2), around(26, 1.4, -1.25)], around(180, 2, -1.6), [46, 42]), onStart: () => { b.put('ende_du', 'archiv', seat[0], seat[2], 165, { pose: 'sitzen', wer: 'herr' }); gather(0); b.sfx('hit', 0.5); } },
-    hit(3.5, 1, [around(105, 3.1, -0.5), around(115, 3, -0.55)], [seat[0], -1.9, seat[2]], [46, 44]),
-    hit(3, 2, [around(-30, 1.7, -0.7), around(-24, 1.6, -0.8)], around(180, 1.2, -1.8), [52, 48]),
-    hit(2.5, 3, [around(66, 2.6, -1.0), around(72, 2.4, -1.05)], around(165, 0.7, -1.7), [50, 46]),
-    hit(2, 4, [around(10, 1.5, -0.3), around(8, 1.4, -0.35)], around(180, 1, -1.9), [58, 56]),
-    hit(1.5, 5, [seat[0], -1.95, seat[2] - 0.1], around(182, 2, -1.45), [70, 66]),
-    { ...hit(1.5, 6, [seat[0], -1.95, seat[2] - 0.1], around(180, 1.6, -1.2), [64, 46], true) },
+    { ...hit(4, 0, [around(20, 1.5, -1.2), around(26, 1.4, -1.25)], around(180, 2, -1.6), [66, 60]), onStart: () => { b.put('ende_du', 'archiv', seat[0], seat[2], 165, { pose: 'sitzen', wer: 'herr' }); gather(0); b.sfx('hit', 0.5); } },
+    hit(3.5, 1, [around(105, 3.1, -0.5), around(115, 3, -0.55)], [seat[0], -1.9, seat[2]], [60, 56]),
+    hit(3, 2, [around(-30, 1.7, -0.7), around(-24, 1.6, -0.8)], around(180, 1.2, -1.8), [70, 64]),
+    hit(2.5, 3, [around(66, 2.6, -1.0), around(72, 2.4, -1.05)], around(165, 0.7, -1.7), [66, 60]),
+    hit(2, 4, [around(10, 1.5, -0.3), around(8, 1.4, -0.35)], around(180, 1, -1.9), [74, 70]),
+    hit(1.5, 5, [seat[0], -1.95, seat[2] - 0.1], around(182, 2, -1.45), [80, 74]),
+    { ...hit(1.5, 6, [seat[0], -1.95, seat[2] - 0.1], around(180, 1.6, -1.2), [74, 50], true) },
     {
       // Der Saal ist ausverkauft. Heute und morgen.
-      seconds: 10, path: [[-6.9, 1.5, -4.7], [-6.2, 1.9, -4.7], [-3.4, 3.2, -4.7]], look: [[-14, 1.3, -4.7], [-12, 1.2, -4.7], [-10, 0.7, -4.7]], fov: [30, 62], ease: 'inOut', room: 'sendesaal',
+      seconds: 10, path: [[-6.9, 1.5, -4.7], [-6.2, 1.9, -4.7], [-3.4, 3.2, -4.7]], look: [[-14, 1.3, -4.7], [-12, 1.2, -4.7], [-10, 0.7, -4.7]], fov: [30, 66], ease: 'inOut', room: 'sendesaal',
       onStart: () => {
         for (const c of crowd) b.hide(c.id);
         b.light('archiv', true); b.light('sendesaal', true); b.variant('sendesaal', null);

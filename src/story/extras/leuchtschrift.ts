@@ -65,7 +65,7 @@ function halo(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(255,130,50,.8)'); r.addColorStop(0.5, 'rgba(255,90,30,.28)'); r.addColorStop(1, 'rgba(255,70,20,0)');
+  for (let i = 0; i <= 10; i++) { const a = 0.6 * (0.5 + 0.5 * Math.cos((Math.PI * i) / 10)) ** 2.4; r.addColorStop(i / 10, `rgb(${Math.round(255 * a)},${Math.round(105 * a)},${Math.round(34 * a)})`); }
   g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64);
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);

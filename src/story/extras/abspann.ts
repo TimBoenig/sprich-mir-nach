@@ -108,10 +108,10 @@ function shots(b: Buehne, sign: Sign, titles: Titles, bright: boolean, calm: boo
   const list: (Shot & { inside?: boolean })[] = [
     { seconds: 8, path: [[8.6, 1.1, 18.6], [6.9, 2.7, 15.6]], look: [[6.4, 4.0, 5.3], [6.4, 4.3, 5.3]], fov: [48, 42], ease: 'out', room: 'vorplatz', fadeIn: { seconds: 1.5 }, onStart: () => { b.cue('night.outside'); b.roof(); } },
     { seconds: 6, path: [[6.4, 2.9, 15.4], [6.4, 3.1, 14.6]], look: [[6.4, 3.0, 5.3], [6.4, 3.2, 5.3]], fov: 46, ease: 'linear', room: 'vorplatz' },
-    { seconds: 7, inside: true, path: [[4.3, 1.35, -1.4], [4.3, 1.35, -8.4]], look: [[4.3, 1.3, -14], [4.3, 1.3, -20]], fov: 48, ease: 'linear', room: 'sonnengang' },
-    { seconds: 6, inside: true, path: [[-11.1, 1.45, -6], [-11.1, 1.45, -3.2]], look: [[-5, 0.9, -5], [-5, 0.9, -4.2]], fov: 50, ease: 'linear', room: 'sendesaal' },
+    { seconds: 7, inside: true, path: [[4.3, 1.35, -1.4], [4.3, 1.35, -8.4]], look: [[4.3, 1.3, -14], [4.3, 1.3, -20]], fov: 60, ease: 'linear', room: 'sonnengang' },
+    { seconds: 6, inside: true, path: [[-11.1, 1.45, -6], [-11.1, 1.45, -3.2]], look: [[-5, 0.9, -5], [-5, 0.9, -4.2]], fov: 60, ease: 'linear', room: 'sendesaal' },
     { seconds: 6, inside: true, path: [[-4.9, -1.2, -29.6], [-6.2, -1.45, -28.8]], look: [[-7.6, -2.1, -26.3], [-7.7, -2.0, -26.3]], fov: [42, 34], ease: 'linear', room: 'archiv' },
-    { seconds: 7, inside: true, path: [[4.3, 1.35, -16.6], [4.3, 1.35, -9.8]], look: [[4.3, 1.3, -4], [4.3, 1.3, 2]], fov: 48, ease: 'linear', room: 'sonnengang' },
+    { seconds: 7, inside: true, path: [[4.3, 1.35, -16.6], [4.3, 1.35, -9.8]], look: [[4.3, 1.3, -4], [4.3, 1.3, 2]], fov: 60, ease: 'linear', room: 'sonnengang' },
     { seconds: 8, path: [[0.6, 1.1, 17.6], [1.8, 1.1, 17.8]], look: [[6.6, 5.4, 5], [7, 6.2, 5]], fov: 46, ease: 'linear', room: 'vorplatz' },
     { seconds: 16, path: [[6.2, 2.4, 13.6], [4.6, 3.4, 19], [2, 7, 25.4]], look: [[6.4, 4.0, 5.3], [6.4, 3.4, 5.3]], fov: [50, 34], ease: 'inOut', room: 'vorplatz', onStart: () => { if (bright) b.cue('dawn.outside'); } },
     { seconds: 8, path: [[2, 7, 25.4], [1.9, 7.1, 25.7]], look: [6.4, 3.4, 5.3], fov: [34, 31], ease: 'linear', room: 'vorplatz', fadeOut: { seconds: bright ? 2.5 : 0.3 } },
