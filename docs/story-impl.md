@@ -100,7 +100,7 @@ Prüfen: `tests/story.v3.test.ts`.
 |---|---|---|
 | `act3.slides` | `extras/slides.ts` | Liste `SLIDES`: Bild (`public/dia/<name>.webp`, 840 × 560), Beschriftung, Zeile, Gestalt mit Haltezeit. Die Gestalt wird erst im Spiel hineingemalt. Dia wechselt bei `camera.blinkCount`, spätestens nach 12 s. Blinzeln bei Gestalt: +3 %. Gar nicht geblinzelt: 4 % weniger |
 | `act3.reverse` | `extras/reverse.ts` | `makePoses` mischt acht Haltungen, vorgemacht werden fünf (`SHOWN`), `PoseReader` erkennt Neigen, Nicken, Wegdrehen. Wer beim Stillhalten mitgeht: +3 % je Bewegung. Ohne Kamera: Komma, Punkt, H, K |
-| `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Flag `echo_off` (true, false) für Ende A |
+| `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Vorhänge in freier Reihenfolge, das Licht geht erst mitten in der Kammer aus. Flag `echo_off` (true, false) für Ende A |
 
 `saal.webp` ist eine Aufnahme aus dem Spiel. Ändert sich der Sendesaal sichtbar, muss sie neu gemacht werden. Tests: `tests/story.v5.test.ts`. Handgriffe des Testspielers: `tools/playtest/hands.js`.
 

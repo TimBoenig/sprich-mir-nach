@@ -12,6 +12,7 @@ import './koeder';
 import './stimmregler';
 import './geraete';
 import './vortrag';
+import './schallkammer';
 import './spind';
 import './rollregale';
 import './architektur';
