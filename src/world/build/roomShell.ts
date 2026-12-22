@@ -155,7 +155,7 @@ export function buildRoomShell(def: RoomDef, openings: Opening[], mat: MatFn): R
   }
   const body = mergedMesh(cast, shadowOnly, 'shadow');
   if (body) { body.castShadow = true; body.receiveShadow = false; group.add(body); }
-  const panelMesh = mergedMesh(panel, mat('wainscot'), 'wainscot');
+  const panelMesh = mergedMesh(panel, mat(def.wainscotMaterial ?? 'wainscot'), 'wainscot');
   if (panelMesh) group.add(panelMesh);
   const trimMesh = mergedMesh(trim, mat('trim'), 'trim');
   if (trimMesh) group.add(trimMesh);

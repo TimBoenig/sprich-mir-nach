@@ -5,6 +5,7 @@ import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
 import { hallraum, hallVerbindungen } from './hallraum';
 import { mitEinrichtung } from './einrichtung';
 import { mitKleinigkeiten } from './kleinigkeiten';
+import { mitArchitektur, tiefenarchiv, tiefenVerbindungen } from './architektur';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
 import { tr } from '../../i18n/lang';
@@ -175,8 +176,8 @@ const sonnengang: RoomDef = {
   ],
   props: [
     aufnahme('gang_aufnahme_1', gangSize, 'w', 16.2), aufnahme('gang_aufnahme_2', gangSize, 'e', 12.2),
-    aufnahme('gang_aufnahme_3', gangSize, 'w', 8.0), aufnahme('gang_aufnahme_4', gangSize, 'e', 3.4),
-    vu('gang_vu_1', gangSize, 'e', 17.0), vu('gang_vu_2', gangSize, 'w', 12.4), vu('gang_vu_3', gangSize, 'e', 5.4),
+    aufnahme('gang_aufnahme_3', gangSize, 'w', 7.52), aufnahme('gang_aufnahme_4', gangSize, 'e', 3.4),
+    vu('gang_vu_1', gangSize, 'e', 17.1), vu('gang_vu_2', gangSize, 'w', 12.4), vu('gang_vu_3', gangSize, 'e', 5.0),
     speaker('gang_lautsprecher_1', gangSize, 'e', 14.6), speaker('gang_lautsprecher_2', gangSize, 'w', 5.0),
     { id: 'gang_bild1', type: 'bild', ...wall(gangSize, 'w', 14.6, 1.6), params: { motif: 'sonne' } },
     { id: 'gang_bild2', type: 'bild', ...wall(gangSize, 'e', 9.0, 1.6), params: { motif: 'abstrakt' } },
@@ -248,7 +249,7 @@ const regie: RoomDef = {
     { id: 'regie_band_0417', type: 'tonband', x: 0.4, z: 1.3, rot: 90, params: { prompt: tr('Band ansehen') } },
     { id: 'regie_band_b', type: 'tonband', x: 0.4, z: 2.5, rot: 90 },
     { id: 'regie_regal', type: 'regal', x: 1.5, z: 4.3, rot: 180, params: { w: 1.6, fill: 'baender' } },
-    { id: 'regie_regal2', type: 'regal', x: 3.2, z: 4.3, rot: 180, params: { w: 1.2, fill: 'akten' } },
+    { id: 'regie_schrank_1', type: 'geraeteschrank', x: 2.92, z: 4.27, rot: 180 }, { id: 'regie_schrank_2', type: 'geraeteschrank', x: 3.54, z: 4.27, rot: 180 },
     { id: 'regie_pegel', type: 'st_regler', ...wall(regieSize, 'w', 3.7, 1.35), params: { prompt: tr('Pegel einstellen') } },
     { id: 'regie_stimmschloss', type: 'st_platz', ...wall(regieSize, 'e', 3.2, 1.35), params: { visual: 'schloss', prompt: tr('Stimmschloss'), dist: 0.7, lookLimit: 60 } },
     aufnahme('regie_aufnahme', regieSize, 's', 2.5), vu('regie_vu', regieSize, 'e', 0.8), speaker('regie_lautsprecher', regieSize, 'w', 0.5),
@@ -636,8 +637,8 @@ const connections: ConnectionDef[] = [
 
 export const studioMorgenrot: WorldDef = {
   id: 'studio-morgenrot',
-  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417, dunkelkammer, hallraum].map(withClues).map(mitEinrichtung).map(mitKleinigkeiten),
-  connections: [...connections, ...neueVerbindungen, ...platzVerbindungen, ...dunkelVerbindungen, ...hallVerbindungen],
+  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417, dunkelkammer, hallraum, tiefenarchiv].map(mitArchitektur).map(withClues).map(mitEinrichtung).map(mitKleinigkeiten),
+  connections: [...connections, ...neueVerbindungen, ...platzVerbindungen, ...dunkelVerbindungen, ...hallVerbindungen, ...tiefenVerbindungen],
   spawn: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
   // Namen wie in docs/story.md, Abschnitt 18
   spawns: {

@@ -501,6 +501,8 @@ export const EN: Record<string, string> = {
   "Hier ist nichts": "Nothing here",
   "Zu weit weg": "Too far away",
   "Nichts Verborgenes": "Nothing hidden",
+  "Tiefenarchiv": "Deep archive",
+  "TIEFENARCHIV\nBitte nicht rufen.": "DEEP ARCHIVE\nPlease do not call out.",
   "{foto} auslösen · {taste} Kamera senken": "{foto} take photo \u00b7 {taste} lower camera",
   // Regelkarten, Wozu und Gründe für die Prozentzahl (src/guide/rules.ts, why.ts, cause.ts)
   "Solange du nichts siehst, sieht es auch nichts.": "As long as you see nothing, it sees nothing either.",

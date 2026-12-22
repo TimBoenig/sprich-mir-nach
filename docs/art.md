@@ -84,6 +84,7 @@ Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/fi
 - **Raumfarbe:** Der Boden färbt das Licht, das von unten kommt (`setRoomTint`).
 - **Gebrauchsspuren:** Feste Flächen haben hellere und dunklere Zonen, ungleichmäßigen Glanz und oben vergilbte Wände (`uSbWear`).
 - **Draußen:** Palettenfarben `gras` und `laub`, Muster `rasen` und `hecke`, Wolken im Shader (`CLOUD_GLSL` in `game/surroundings.ts`). Im Haus bleibt `mint` die Tupferfarbe.
+- **Baustoffe:** Muster `ziegel` (überstrichenes Mauerwerk) und `schalung` (Sichtbeton mit Bretterabdruck) für Hinterhaus und Keller (`docs/world.md`, „Architektur“).
 
 ### Licht von draußen (22.12.)
 

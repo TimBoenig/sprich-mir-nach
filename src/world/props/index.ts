@@ -10,4 +10,5 @@ import './dunkelkammer';
 import './koeder';
 import './vortrag';
 import './spind';
+import './architektur';
 export { registerProp, propTypes, hasProp, type PropBuild, type PropFactory, type PropInstance } from './registry';
