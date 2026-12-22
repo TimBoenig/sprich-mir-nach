@@ -22,7 +22,7 @@
   window.__botExtra = (g, goal, api) => {
     if (wiredG !== g) wire(g);
     const ph = g.director.current, now = api.now;
-    if (!/^act2\.(foley|darkroom)|^act3\.(calls|decoy|mask|slides|reverse|show|boiler|dorm|plan|home)|^act4\.(memory|morning|erase|place|door|echo)/.test(ph)) return false;
+    if (!/^act2\.(foley|darkroom)|^act3\.(calls|decoy|mask|slides|reverse|show|boiler|cutting|dorm|plan|regler|home)|^act4\.(memory|morning|erase|place|door|echo)/.test(ph)) return false;
     const only = (o) => { window.__bot.own = true; for (const c of HANDS) api.key(c, !!o[c]); };
     const press = (id) => { // hingehen, ansehen, E
       const it = g.interaction.get(`${ph}:${id}`); if (!it) return false;
@@ -142,6 +142,14 @@
     if (ph === 'act3.dorm' && goal?.kind === 'go' && goal.target === 'dorm.bed0416') { api.walk('dorm.bed0416', 1.7); return true; }
     if (ph === 'act3.dorm' && goal?.kind === 'use') return press(goal.target);
     if (ph === 'act3.home' && goal?.sense === 'speak') { only({ KeyV: window.__bot.silent ? 0 : 1 }); return true; } // __bot.silent: nicht dazwischenrufen
+    if (ph === 'act3.cutting') { if (goal?.sense !== 'speak' || !window.__bot.silent) return false; only({}); return true; } // __bot.silent: das Wort verweigern
+    if (ph === 'act3.regler') { // Schieber hörbar herunterfahren, dann bestätigen; __bot.fader: Sekunden mit gedrückter Taste
+      if (goal?.kind !== 'do' || goal.sense) { api.key('KeyS', false); return false; }
+      const down = now - st.goalAt < (window.__bot.fader ?? 1.2);
+      only({}); api.key('KeyW', false); api.key('KeyS', down);
+      if (!down && now - st.use > 1.2) { st.use = now; api.tap('KeyE'); }
+      return true;
+    }
     if ((ph === 'act3.dorm' || ph === 'act3.plan') && goal?.sense === 'head') { only({ KeyH: Math.floor(now * 2) % 2 }); return true; }
     if (ph === 'act4.morning' && goal?.kind === 'go' && !goal.target) {
       if (st.lastGoal !== goal.id) { st.lastGoal = goal.id; st.half = false; }

@@ -8,6 +8,7 @@ import './rooms2';
 import './kleinkram';
 import './dunkelkammer';
 import './koeder';
+import './stimmregler';
 import './vortrag';
 import './spind';
 import './architektur';

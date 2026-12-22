@@ -88,7 +88,9 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     sfx(s, 'barefoot_step', GUEST, 1);
     if (did === 'dark') return;
     // Es antwortet mit der Stimme des Spielers, verzögert wie ein Echo
-    const names = ['S3', 'S5', 'NAME', 'S1', 'LAUT'].filter((n) => ctx.services.get('clips').hasAudio(n));
+    // Hat der Schneideraum das Wort „ich“, antwortet es nur noch damit.
+    const has = (n: string): boolean => ctx.services.get('clips').hasAudio(n);
+    const names = has('ICH') ? ['ICH'] : ['S3', 'S5', 'NAME', 'S1', 'LAUT'].filter(has);
     if (names.length) ctx.services.get('clips').play(names[Math.floor(Math.random() * names.length)], { effect: 'echo', volume: 0.7 });
     else sfx(s, 'whisper', GUEST, 1);
   });

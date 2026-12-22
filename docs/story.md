@@ -617,3 +617,19 @@ Anlass: Tim, 22.12.: Das Spiel ist 6 von 10 und soll 8 von 10 werden, die Story 
 **Gekürzt:** drei Haltungen im Nachabgleich, ein Traum im Schlafsaal.
 
 Reihenfolge: … → `act3.decoy` → **`act3.plan`** → `act3.blackout` → … → `act3.dorm` → **`act3.home`** → `act3.dontlook` → …
+
+## 27. Fassung 8: Die eigene Stimme
+
+Anlass: Tim, 22.12.: originelle, einmalige Szenen statt Wiederholungen, dazu die Frage nach psychologischen Effekten, die Spiele bisher kaum nutzen. Zwei davon passen genau zu diesem Spiel, weil es die Stimme des Spielers hat.
+
+**Die heimliche Veränderung (Akt 2 und 3).** Jedes Mal, wenn das Haus eine Aufnahme des Spielers abspielt, klingt sie ein wenig ängstlicher als beim letzten Mal. In Akt 1 ist sie echt, danach wächst der Wert von Abschnitt zu Abschnitt auf 60 von 100. Nichts im Spiel weist darauf hin. Hintergrund: Menschen bemerken eine langsam veränderte eigene Stimme meist nicht und übernehmen sogar das Gefühl darin.
+
+**`act3.regler` „Der Regler“ (Regie), zwischen `act3.plan` und `act3.blackout`.** Hier kommt es heraus. Ein Gerät auf dem Mischpult spielt den ersten Satz aus Akt 1 und zeigt das Protokoll der Nacht: wo, wann und wie viel Angst dazukam. Dann soll der Spieler den Schieber selbst dahin stellen, wo er sich hört. Danach zeigt es, wie weit er danebenliegt, und spielt das Original. Bis 12 gilt er als wiedererkannt (4 % weniger). Sonst glaubt er etwas über sich, das nicht stimmt, und das Haus spricht von da an mit diesem Wert. Am Ende fährt der Schieber allein auf 100, das Gerät geht aus, und die Stimme kommt noch einmal, hinter ihm.
+
+**`act3.cutting` „Ein Wort“ (Schneideraum), ersetzt das lange Verhör zum Zuhören.** Dem Haus fehlt ein Wort: „ich“. Der Spieler sagt es immer wieder, bis es nach nichts mehr klingt (semantische Sättigung), und die Schrift auf den Monitoren zerfällt mit. Ab dem sechsten Mal fällt seine eigene Aufnahme ein, nach dem sechzehnten zählt das Haus ohne ihn bis 30. Dann beantwortet es seine Fragen selbst: „Bist du allein?“ „Wie heißt du?“ „Ich.“ Schweigen geht: Dann schneidet es das Wort aus einem alten Satz, und es gibt 4 % weniger.
+
+**Folgen.** Das eine Wort kommt nur noch zweimal zurück: am Telefon und im Hallraum. Der eingestellte Wert färbt jede Aufnahme in Akt 4 und den Enden.
+
+**Verworfen:** ein fremdes Gesicht im Spiegel (Spiegel gibt es schon mehrfach, ohne Kamera wirkungslos) und untergeschobene Entscheidungen (das macht die Zeugenprobe).
+
+Reihenfolge: … → `act3.lures` → **`act3.cutting`** → `act3.mask` → … → `act3.plan` → **`act3.regler`** → `act3.blackout` → …

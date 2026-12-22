@@ -1896,3 +1896,55 @@ Technik und Aufbau: docs/story.md, Abschnitt 26.
 | EB_11 | UI | Das Licht brennt schon. Die Tür ist nicht abgeschlossen. | Ende B, nicht gewarnt |
 | SUB_84 | UI | [In der Regie fällt etwas um] |  |
 | SUB_85 | UI | [Eine Stimme im Telefonhörer. Es ist deine] |  |
+
+### Fassung 8: Die eigene Stimme
+
+Nur Text und die Aufnahmen des Spielers, keine neuen Sprechzeilen. `A3_SCH_09` bis `A3_SCH_12` und `A3_SCH_15` laufen seitdem nicht mehr, ihre Aufnahmen bleiben liegen.
+
+| ID | Sprecher | Text | Hinweis |
+|---|---|---|---|
+| A3_ICH_W | SCHILD | ICH | das Wort auf allen Monitoren |
+| A3_ICH_L | SCHILD | 0417:\nICH ({n}) | Liste an der Wand, zählt mit |
+| A3_ICH_M1 | SCHILD | Du kannst\naufhören. | wenn das Haus allein weiterzählt |
+| A3_ICH_M2 | SCHILD | Wir haben\nes jetzt. | wenn das Haus allein weiterzählt |
+| A3_ICH_U1 | UI | Du hast es nicht gesagt. Dein Andenken verliert 4 %. | geschwiegen |
+| ZIEL_ICH_0 | UI | Setz dich an den Schneidetisch |  |
+| ZIEL_ICH_1 | UI | Sag laut „ich“. Immer wieder. Oder schweig |  |
+| ZIEL_ICH_1H | UI | Kurz und deutlich, etwa einmal pro Sekunde. Wer nichts sagt, wartet einfach. |  |
+| NOTIZ_ICH | UI | Im Schneideraum habe ich „ich“ gesagt, bis es nichts mehr hieß. Seitdem sagt es das Haus. | `act3.cutting`, gesagt |
+| NOTIZ_ICH_N | UI | Ich habe das Wort nicht gesagt. Das Haus hat es aus einem alten Satz von mir geschnitten. | `act3.cutting`, geschwiegen |
+| SUB_86 | UI | [eine Stimme wie deine] | statt `SUB_09`, sobald das Wort gesagt wurde |
+| SUB_87 | UI | [deine Stimme, von überall] Ich. Ich. Ich. | Antwort auf `A3_SCH_06` |
+| SUB_87B | UI | [deine Stimme, direkt hinter dir] Ich. | Antwort auf `A3_SCH_07` |
+| A3_ANG_S | UI | Guten Morgen, ich bin's. | Satz `S1`, falls er nach dem Laden fehlt |
+| A3_ANG_D0 | SCHILD | SPRECHPROBE\n0417 | nur nach dem Laden eines Spielstands |
+| A3_ANG_D1 | SCHILD | ANGST,\nHINZUGEFÜGT | Textschirm am Regler |
+| A3_ANG_D2 | SCHILD | {uhr}  {ort}\n+ {n} | Protokoll, ein Eintrag je Raum |
+| A3_ANG_D3 | SCHILD | HEUTE MORGEN: 0\nJETZT: {n} |  |
+| A3_ANG_D4 | SCHILD | WO\nBIST DU? |  |
+| A3_ANG_D5 | SCHILD | DU SAGST: {n}\nHEUTE MORGEN: 0 |  |
+| A3_ANG_D6 | SCHILD | NOCH\nBIST DU ES. | wiedererkannt |
+| A3_ANG_D7 | SCHILD | + {n}\nHAST DU GEGLAUBT. | nicht wiedererkannt |
+| A3_ANG_D8 | SCHILD | WIR SIND\nNOCH NICHT FERTIG. | der Schieber fährt allein nach oben |
+| A3_ANG_D9 | SCHILD | 0417 |  |
+| A3_ANG_O1 | SCHILD | EMPFANG | Ort im Protokoll |
+| A3_ANG_O2 | SCHILD | GANG | Ort im Protokoll |
+| A3_ANG_O3 | SCHILD | SCHNITT | Ort im Protokoll |
+| A3_ANG_O4 | SCHILD | MASKE | Ort im Protokoll |
+| A3_ANG_O5 | SCHILD | KABINE 2 | Ort im Protokoll |
+| A3_ANG_O6 | SCHILD | SAAL | Ort im Protokoll |
+| A3_ANG_O7 | SCHILD | STUDIO | Ort im Protokoll |
+| A3_ANG_U1 | UI | Du hast dich wiedererkannt. Dein Andenken verliert 4 %. | höchstens 12 daneben |
+| A3_ANG_U2 | UI | Das eben war deine Stimme von heute Morgen, ohne Angst. Ab jetzt spricht das Haus mit der anderen. | mehr als 12 daneben |
+| A3_ANG_TAST | UI | {auf} und {ab} | Tasten für den Regler |
+| A3_ANG_PAD | UI | Linker Stick auf und ab | Gamepad |
+| ZIEL_ANG_0 | UI | Das Gerät will eine Sprechprobe. Sag: „{satz}“ |  |
+| ZIEL_ANG_1 | UI | Auf dem Mischpult läuft deine Stimme. Sieh nach |  |
+| ZIEL_ANG_1P | UI | Zuhören |  |
+| ZIEL_ANG_2 | UI | Wie klingst du wirklich? Verschieb den Regler ({tasten}), dann {ok} |  |
+| ZIEL_ANG_2H | UI | Falsch gibt es nicht. Probier ganz unten und ganz oben und hör den Unterschied. |  |
+| NOTIZ_ANGST | UI | Jedes Mal, wenn das Haus meine Stimme abgespielt hat, war sie etwas ängstlicher. Gesagt hat es mir niemand. | `act3.regler` |
+| SUB_88 | UI | [deine Stimme, aus dem Mischpult] |  |
+| SUB_89 | UI | [deine Stimme, wie sie heute Morgen war] |  |
+| SUB_90 | UI | [deine Stimme, voller Angst. Das Gerät ist aus] |  |
+| RUECK_16 | UI | Am Mischpult habe ich gehört, dass das Haus meine Aufnahmen die ganze Nacht ängstlicher gemacht hat, Raum für Raum. | ab `act3.blackout` |

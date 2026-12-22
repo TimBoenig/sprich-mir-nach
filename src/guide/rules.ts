@@ -57,9 +57,9 @@ const RULES = {
     yes: tr('Bleib stehen und hör hin. Geh dorthin, wo es summt.'),
     no: tr('Hinter Türen, aus denen deine eigene Stimme kommt, steht jemand anderes.'),
   }),
-  interrogation: () => ({
-    yes: tr('Bleib gut eine Minute still, dann ist das Verhör vorbei.'),
-    no: tr('Alles kommt vom Band, auch deine eigene Stimme. Jede laute Antwort kostet.'),
+  word: () => ({
+    yes: tr('Sag das Wort auf den Monitoren, laut und immer wieder. Du darfst auch schweigen.'),
+    no: tr('Jedes Mal, wenn du es sagst, gehört es ein Stück mehr dem Haus.'),
   }),
   masks: () => ({
     yes: tr('Einmal benutzen: anhören. Noch einmal: abnehmen. Lies vorher das Buch auf dem Schminktisch.'),
