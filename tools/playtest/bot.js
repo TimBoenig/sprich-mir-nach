@@ -118,7 +118,7 @@
     if (!goal || goal.kind === 'do') { if (!want.walk && !hands) key('KeyW', false); }
     // stuck handling
     if (goal && now - goalAt > (goal.sense === 'silent' || /listen|smile|eyes/.test(goal.sense || '') ? 260 : 150)) {
-      if (B.holdStuck) { B.hold = true; return; } const rec = { phase: B.phase, goal: goal.text, target: goal.target, kind: goal.kind, sense: goal.sense, pos: B.pos, room: B.room, last: B.last }; B.stuck.push(rec); goalAt = now;
+      if (B.holdStuck) { B.hold = true; return; } const rec = { phase: B.phase, goal: goal.text, target: goal.target, kind: goal.kind, sense: goal.sense, pos: B.pos, room: B.room, last: B.last, focus: g.interaction.focusedId, canUse: g.interaction.enabled, view: !!g.player.view, look: [g.player.yaw, g.player.pitch, g.player.eyePosition().y].map((v) => +v.toFixed(2)) }; B.stuck.push(rec); goalAt = now;
       if (goal.target) { const t = targetPos(goal.target); if (t) { g.player.teleport(g.player.position.clone().set(t.x, V().y, t.z)); B.assists.push(B.phase + ':' + goal.target); path = null; } }
       if (B.stuck.length > 8) B.stop = true;
     }
