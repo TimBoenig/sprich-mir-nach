@@ -150,9 +150,11 @@ export const act4: PhaseDef[] = [
     await s.say('A4_RUE_03');
     await s.say('A4_RUE_04');
     await inventory(s);
-    await s.task(tr('Durchquere das Lager bis zum Ausgang'), () => h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true }),
+    await s.task(T('ZIEL_RUE_1'), () => h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true }),
       { kind: 'go', target: 'zone.blanks.exit', rule: 'blanksBack', hint: tr('Diesmal hilft Summen nicht, und es hört zu. Nicht blinzeln, leise bleiben.') });
     s.check();
+    // act4.erase schließt die Tür hinter dem Spieler ab. Bis dahin muss er hindurch sein, sonst sitzt er im Lager fest.
+    await s.reach('zone.light.inside', { fallbackWait: 1, goal: T('ZIEL_RUE_2') });
     s.next();
   }),
 

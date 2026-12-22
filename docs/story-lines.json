@@ -7813,21 +7813,35 @@
    "direction": "Hinweis"
   },
   {
+   "id": "ZIEL_RUE_1",
+   "speaker": "UI",
+   "text": "Geh durchs Lager zur Tür mit dem Schild „Studio“",
+   "section": "Ziele Fassung 3",
+   "direction": "`act4.return`"
+  },
+  {
+   "id": "ZIEL_RUE_2",
+   "speaker": "UI",
+   "text": "Geh ins Studio. Dort laufen deine letzten drei Bänder",
+   "section": "Ziele Fassung 3",
+   "direction": "`act4.return`, nach dem Lager"
+  },
+  {
    "id": "ZIEL_ERA_1",
    "speaker": "UI",
-   "text": "Drück an einem der drei Geräte auf Löschen ({n} von 3)",
+   "text": "Nimm deiner Kopie die Stimme: Lösch die drei Bänder im Raum ({n} von 3 gelöscht)",
    "section": "Ziele Fassung 3"
   },
   {
    "id": "ZIEL_ERA_1H",
    "speaker": "UI",
-   "text": "Solange die Kamera dich sieht, kommt es näher. Hand vor die Kamera: Es bleibt stehen, aber du gehst im Dunkeln.",
+   "text": "Geh zu einem Tonbandgerät und drück {taste}. Sieht die Kamera dich, kommt deine Kopie näher. Mit der Hand davor bleibt sie stehen.",
    "section": "Ziele Fassung 3"
   },
   {
    "id": "ZIEL_ERA_2",
    "speaker": "UI",
-   "text": "Hand vor die Kamera, bis das Band leer ist. Sei leise",
+   "text": "Bleib am Gerät, Hand vor die Kamera, bis das Band leer ist. Sei leise",
    "section": "Ziele Fassung 3"
   },
   {
