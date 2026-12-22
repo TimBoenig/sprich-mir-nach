@@ -1,0 +1,196 @@
+/**
+ * Dr. Morgenroth im Archiv und das Tonband, das aus ihm gewachsen ist (Story act4.archive, Ende C).
+ * Körper aus tools/figur (`morgenroth`), Haltung `versunken`. Er kippt nie und schaut nie zum Spieler: Er hat die Augen seit 1987 zu.
+ */
+import * as THREE from 'three';
+import { ball, capsule, put } from '../build/shapes';
+import { createGestalt } from '../style/gestalten';
+import type { Figur } from '../style/figur';
+import { createGestaltMotion } from '../style/gestaltMotion';
+import { registerProp } from './registry';
+import { buildHeadphones } from './tontechnik';
+
+const deg = THREE.MathUtils.degToRad;
+/** Weiches Nachführen, unabhängig von der Bildrate. */
+const zu = (x: number, ziel: number, tempo: number, dt: number): number => x + (ziel - x) * (1 - Math.exp(-dt * tempo));
+
+registerProp('morgenroth', (b) => {
+  /**
+   * api: kopf(nicken, gier, roll in Grad, tempo) führt den Kopf langsam, 0 Nicken heißt gesenkt wie in der Haltung.
+   * kopfhoerer(an), mitsprechen(an): der Kiefer spricht stumm mit, hand('ruhe' | 'tasten' | 'heben'), finger(an): klopft das Morgenlied,
+   * traene(): eine Träne läuft in den Bart, wach(an): Augen auf (Ende C).
+   */
+  const fig = createGestalt(b.ctx.style.materials, { wer: 'morgenroth', sit: true, height: 1.8, seed: 0.31 });
+  fig.userData.keep = true;
+  b.group.add(fig);
+  const figur = fig.userData.figur as Figur, g = figur.gelenke;
+  const motion = createGestaltMotion(fig, { seed: 0.31, sit: true, id: b.id });
+  motion.setPose('versunken', 0); motion.setFace('zu'); motion.setHead(0, 0, 0);
+
+  // Der Kopfhörer sitzt seit Jahrzehnten: Das Haar ist darüber und darunter gewachsen
+  const hoerer = put(g.head, new THREE.Group(), 0, 0.062, 0.012, deg(-8));
+  buildHeadphones(b, hoerer);
+  hoerer.scale.set(1.26, 1.12, 1.2);
+
+  // Tränen: Spur auf jeder Wange und ein Tropfen, der sie zieht
+  const nass = b.m({ color: 'white', roughness: 0.05, grime: 0, opacity: 0.75 } as never);
+  const traenen = [-1, 1].map((s) => {
+    const tropfen = put(g.head, ball(0.0034, nass, 8)), spur = put(g.head, capsule(0.0013, 0.01, nass));
+    tropfen.visible = spur.visible = false;
+    return { s, tropfen, spur, t: -1, verz: 0, weg: null as THREE.Vector3[] | null };
+  });
+  /** Weg der Träne: vom Lid über die Wange bis in den Bart, auf der wirklichen Gesichtsfläche. */
+  const wegFinden = (s: number): THREE.Vector3[] | null => {
+    const form = figur.form;
+    if (!form) return null;
+    const p = form.nah.getAttribute('position'), k = form.kopf.joints[3], eye = form.kopf.eye, out: THREE.Vector3[] = [];
+    for (let i = 0; i <= 6; i++) {
+      const x = s * (0.030 + 0.0012 * i), y = eye - 0.013 - i * 0.0075;
+      let best = -Infinity;
+      for (let n = 0; n < p.count; n++) if (Math.abs(p.getX(n) - x) < 0.006 && Math.abs(p.getY(n) - y) < 0.006 && p.getZ(n) > best) best = p.getZ(n);
+      if (best > -Infinity) out.push(new THREE.Vector3(x - k[0], y - k[1], best - k[2] + 0.0005));
+    }
+    return out.length > 2 ? out : null;
+  };
+
+  let wach = false, mit = false, hand: 'ruhe' | 'tasten' | 'heben' = 'ruhe', klopf = -1;
+  const kopf = { n: 0, y: 0, r: 0, tempo: 1.2 }, ist = { n: 0, y: 0, r: 0, kiefer: 0, tast: 0, heb: 0 };
+  const dir = new THREE.Vector3(), pos = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
+  const sense = { camPos: pos, camDir: dir, eyesClosed: false, liveliness: 0 };
+  b.onUpdate((dt, time) => {
+    if (!b.group.visible) return;
+    b.ctx.camera.getWorldPosition(pos); b.ctx.camera.getWorldDirection(dir);
+    ist.n = zu(ist.n, kopf.n, kopf.tempo, dt); ist.y = zu(ist.y, kopf.y, kopf.tempo, dt); ist.r = zu(ist.r, kopf.r, kopf.tempo, dt);
+    motion.setHead(deg(ist.y), deg(ist.n) + 0.012 * Math.sin(time * 0.5), deg(ist.r + 1.2 * Math.sin(time * 0.23)));
+    motion.update(dt, time, sense);
+    // Kiefer: Silben, dazwischen kurze Pausen. Man sieht es nur am Bart
+    const silbe = mit ? Math.max(0, Math.sin(time * 15.5) * 0.6 + Math.sin(time * 9.1 + 1) * 0.5) * (Math.sin(time * 2.3) > -0.75 ? 1 : 0) : 0;
+    ist.kiefer = zu(ist.kiefer, silbe * 0.34, 22, dt);
+    figur.gesichtsform('schrei', ist.kiefer);
+    figur.gesichtsform('laecheln', 0);
+    // Handflächen liegen auf den Lehnen
+    g.handL.rotation.x -= 0.42; g.handR.rotation.x -= 0.42;
+    // Rechte Hand: sucht zitternd in der Luft nach dem, was fehlt, oder hebt sich, als säße jemand vor ihm
+    ist.tast = zu(ist.tast, hand === 'tasten' ? 1 : 0, 2.6, dt); ist.heb = zu(ist.heb, hand === 'heben' ? 1 : 0, 0.9, dt);
+    const h = Math.max(ist.tast, ist.heb), z = ist.tast * (0.05 * Math.sin(time * 17) + 0.09 * Math.sin(time * 1.9)) + ist.heb * 0.02 * Math.sin(time * 11);
+    if (h > 0.001) {
+      g.shoulderR.rotation.x -= 0.62 * ist.tast + 0.78 * ist.heb + z; g.shoulderR.rotation.z -= 0.22 * h; g.elbowR.rotation.x -= 0.12 * ist.tast - 0.35 * ist.heb;
+      g.handR.rotation.x += 0.35 * h + z; g.fingerR.rotation.z += 0.16 * h; g.tipR.rotation.z += 0.2 * h;
+    }
+    // Drei Töne, drei Schläge auf die Lehne
+    if (klopf >= 0) {
+      klopf += dt;
+      const schlag = [0, 0.7, 1.4].reduce((a, t) => a + Math.exp(-(((klopf - t - 0.12) / 0.1) ** 2)), 0);
+      g.fingerL.rotation.x -= 0.42 * schlag; g.handL.rotation.x -= 0.1 * schlag;
+      if (klopf > 2.8) klopf = -1;
+    }
+    for (const t of traenen) {
+      if (t.t < 0) continue;
+      t.weg ??= wegFinden(t.s);
+      if (!t.weg) continue;
+      t.t += dt;
+      // Erst sammelt sie sich, dann läuft sie, stockt und läuft weiter
+      const u = Math.max(0, t.t - 0.9 - t.verz) / 3.4, k = Math.min(1, u < 0.4 ? u * 0.75 : u < 0.6 ? 0.3 + (u - 0.4) * 0.15 : 0.33 + (u - 0.6) * 1.675), n = (t.weg.length - 1) * k, i = Math.min(t.weg.length - 2, Math.floor(n));
+      t.tropfen.visible = k < 1; t.spur.visible = k > 0.03;
+      t.tropfen.position.lerpVectors(t.weg[i], t.weg[i + 1], n - i);
+      t.tropfen.scale.setScalar(Math.min(1, Math.max(0.01, t.t - t.verz) / 0.8)).multiply(v.set(0.8, 1.25, 0.6));
+      const a = t.weg[0], len = a.distanceTo(t.tropfen.position);
+      t.spur.position.copy(a).lerp(t.tropfen.position, 0.5);
+      t.spur.quaternion.setFromUnitVectors(hoch, v.copy(t.tropfen.position).sub(a).normalize());
+      t.spur.scale.set(0.8, Math.max(0.1, len / 0.0126), 0.5);
+    }
+  });
+
+  b.anchor('head', g.head); b.anchor('face', figur.gesicht); b.anchor('body', fig.userData.body);
+  b.api('kopf', ((nicken: number, gier = 0, roll = 0, tempo = 1.2) => { Object.assign(kopf, { n: nicken, y: gier, r: roll, tempo }); }) as never);
+  b.api('kopfhoerer', ((an: boolean) => { hoerer.visible = an; }) as never);
+  b.api('mitsprechen', ((an: boolean) => { mit = an; }) as never);
+  b.api('hand', ((was: typeof hand) => { hand = was; }) as never);
+  b.api('finger', (() => { klopf = 0; }) as never);
+  b.api('traene', (() => { for (const t of traenen) { t.t = 0; t.verz = t.s > 0 ? 1.4 : 0; } }) as never);
+  b.api('wach', ((an: boolean) => {
+    wach = an;
+    motion.setFace(wach ? null : 'zu'); hoerer.visible = !wach; mit = false; hand = 'ruhe';
+    Object.assign(kopf, wach ? { n: -46, y: 0, r: 0, tempo: 0.7 } : { n: 0, y: 0, r: 0, tempo: 1.2 });
+  }) as never);
+});
+
+/** Bänder als ein einziges Netz: flache, verdrehte Streifen entlang von Kurven. */
+class Streifen {
+  private readonly pos: number[] = [];
+  private readonly idx: number[] = [];
+  band(kurve: THREE.Curve<THREE.Vector3>, stuecke: number, breite: number, dreh: number, drall: number): void {
+    const p = new THREE.Vector3(), t = new THREE.Vector3(), q = new THREE.Vector3(), r = new THREE.Vector3(), start = this.pos.length / 3;
+    for (let i = 0; i <= stuecke; i++) {
+      const u = i / stuecke;
+      kurve.getPoint(u, p); kurve.getTangent(u, t);
+      q.set(0, 1, 0); if (Math.abs(t.y) > 0.9) q.set(1, 0, 0);
+      q.cross(t).normalize(); r.crossVectors(t, q);
+      const a = dreh + drall * u, c = Math.cos(a) * breite * 0.5, s = Math.sin(a) * breite * 0.5;
+      this.pos.push(p.x + q.x * c + r.x * s, p.y + q.y * c + r.y * s, p.z + q.z * c + r.z * s, p.x - q.x * c - r.x * s, p.y - q.y * c - r.y * s, p.z - q.z * c - r.z * s);
+      if (i) { const k = start + i * 2; this.idx.push(k - 2, k, k - 1, k - 1, k, k + 1); }
+    }
+  }
+  netz(mat: THREE.Material): THREE.Mesh {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((this.pos.length / 3) * 2), 2));
+    g.setIndex(this.idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat);
+    m.userData.ownGeometry = true;
+    return m;
+  }
+}
+
+registerProp('gespinst', (b) => {
+  /**
+   * Tonband, das sich in Jahrzehnten um Mann und Sessel gelegt hat, als Stamm zur Decke steigt und dort zu jedem Regal läuft.
+   * params: h (Deckenhöhe), ziele (Raumkoordinaten [x, z], an denen es in den Regalen endet)
+   */
+  const h = b.p('h', 2.8), ziele = b.p<[number, number][]>('ziele', []), rot = deg(b.inst.def.rot ?? 0);
+  let s = 41;
+  const rnd = (a = 0, c = 1): number => { s = (s * 16807) % 2147483647; return a + (s / 2147483647) * (c - a); };
+  const P = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
+  const dunkel = new Streifen(), hell = new Streifen(), wahl = (): Streifen => (rnd() < 0.3 ? hell : dunkel);
+
+  // Schlingen um Brust und Lehne, jede etwas anders geneigt
+  for (let i = 0; i < 17; i++) {
+    const y = rnd(0.72, 1.0), nx = rnd(-0.1, 0.1), nz = rnd(-0.1, 0.12), rx = rnd(0.37, 0.4), hinten = rnd(-0.43, -0.39), vorn = rnd(0.1, 0.15), pts: THREE.Vector3[] = [];
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2, c = Math.cos(a), d = Math.sin(a);
+      const x = Math.sign(c) * Math.abs(c) ** 0.6 * rx * (d > 0 ? 1 - 0.32 * d : 1), z = d > 0 ? vorn * d ** 0.8 : hinten * Math.abs(d) ** 0.5;
+      pts.push(P(x, y + nx * x * 2 + nz * z + 0.008 * Math.sin(a * 5 + i), z));
+    }
+    wahl().band(new THREE.CatmullRomCurve3(pts, true), 72, 0.0085, Math.PI / 2 + rnd(-0.3, 0.3), 0);
+  }
+  // Unterarme sind an die Lehnen gewickelt
+  for (const seite of [-1, 1]) for (let i = 0; i < 9; i++) {
+    const z = 0.02 + i * 0.026 + rnd(-0.01, 0.01), pts: THREE.Vector3[] = [], schief = rnd(-0.03, 0.03);
+    for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; pts.push(P(seite * 0.32 + Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.6 * 0.105, 0.56 + Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.7 * 0.19, z + schief * Math.sin(a))); }
+    wahl().band(new THREE.CatmullRomCurve3(pts, true), 40, 0.0085, Math.PI / 2, 0);
+  }
+  // Stamm: aus Lehne und Schultern nach oben, in sich verdreht, an der Decke auseinander
+  const co = Math.cos(rot), si = Math.sin(rot), ox = b.inst.def.x, oz = b.inst.def.z;
+  const N = 54;
+  for (let i = 0; i < N; i++) {
+    const a = rnd(0, Math.PI * 2), r0 = rnd(0.12, 0.3), dreh = rnd(1.2, 2.6);
+    const at = (y: number, r: number, w: number): THREE.Vector3 => P(Math.cos(a + w) * r, y, -0.33 + Math.sin(a + w) * r * 0.55);
+    const oben = h - rnd(0.02, 0.2), pts = [at(rnd(0.55, 0.9), r0 + 0.05, 0), at(1.12, r0 * 0.8, dreh * 0.25), at(1.6, 0.075 + r0 * 0.18, dreh * 0.55), at(2.15, 0.08 + r0 * 0.25, dreh * 0.85), at(oben - 0.12, 0.2 + r0 * 0.5, dreh)];
+    const ziel = ziele[i % Math.max(1, ziele.length)];
+    if (ziel) {
+      const dx = ziel[0] + rnd(-0.35, 0.35) - ox, dz = ziel[1] + rnd(-0.5, 0.5) - oz, lx = dx * co - dz * si, lz = dx * si + dz * co, von = pts[4], weit = Math.hypot(lx, lz), haengt = rnd(0.06, 0.12) * weit;
+      // Nie tiefer als über Kopfhöhe, sonst liefe man hindurch
+      for (const u of [0.25, 0.5, 0.75]) pts.push(P(von.x + (lx - von.x) * u, Math.max(2.12, oben - haengt * Math.sin(u * Math.PI)), von.z + (lz - von.z) * u));
+      pts.push(P(lx, 2.3, lz), P(lx + rnd(-0.1, 0.1), rnd(1.5, 1.95), lz + rnd(-0.1, 0.1)));
+    }
+    wahl().band(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 64, 0.0085, rnd(0, 3), rnd(-9, 9));
+  }
+  // Was übrig ist, liegt um den Sessel
+  for (let i = 0; i < 26; i++) {
+    const a = rnd(0, Math.PI * 2), r = rnd(0.42, 0.95), x = Math.cos(a) * r, z = Math.sin(a) * r * 0.9, pts: THREE.Vector3[] = [P(Math.cos(a) * 0.36, rnd(0.1, 0.4), Math.sin(a) * 0.36)];
+    for (let k = 0; k < 9; k++) pts.push(P(x + rnd(-0.17, 0.17), rnd(0.006, 0.05), z + rnd(-0.17, 0.17)));
+    wahl().band(new THREE.CatmullRomCurve3(pts), 60, 0.0085, rnd(0, 3), rnd(-7, 7));
+  }
+  put(b.group, dunkel.netz(b.m({ color: 'black', roughness: 0.22, metalness: 0.3, grime: 0.6, doubleSided: true } as never)));
+  put(b.group, hell.netz(b.m({ color: 'brown', roughness: 0.25, metalness: 0.3, grime: 0.6, doubleSided: true } as never)));
+});

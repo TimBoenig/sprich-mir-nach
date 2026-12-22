@@ -549,7 +549,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'memento.appear': actor('andenken', 'treppenhaus', 1.3, 3.4, 180, { solid: false, color: 'paper' }); break;
       case 'memento.walkBackDown': world.changeProp('andenken', { x: 1.3, z: 0.7, rot: 0 }, 'offscreen'); break;
       case 'memento.standBeside': hideActor('andenken'); actor('andenken_tuer', 'empfang', 5.1, 5.2, 200, { solid: false, color: 'paper' }); break;
-      case 'morgenroth.eyesOpen': call('morgenroth', 'setHead', 0, -12, 0); call('morgenroth', 'setArms', 25, 25); break;
+      case 'morgenroth.eyesOpen': call('morgenroth', 'wach', true); break;
       case 'juna.song': call('juna_plattenspieler', 'run', true); break;
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
       case 'dawn.outside': case 'ending.b': night = false; dawn = true; weather.set(DAWN, { instant: true, wet: 1 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;

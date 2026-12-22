@@ -45,6 +45,9 @@ export interface GestaltPose {
   kneeR?: number;
 }
 
+/** `morgenroth` ist kein Gast: ein einziger Zustand, kippt nie, trägt kein Schild. */
+export type Wer = 'herr' | 'dame' | 'morgenroth';
+
 export interface GestaltOptions {
   /** Standard `gast`. */
   variant?: GestaltVariant;
@@ -57,10 +60,10 @@ export interface GestaltOptions {
   seed?: number;
   /** Sitzend, Hände auf den Knien. */
   sit?: boolean;
-  /** Ausgeblichen und hell (Morgenroth, die Kopie des Spielers). */
+  /** Ausgeblichen und hell (die Kopie des Spielers). */
   pale?: boolean;
   /** Wer dasteht. Ohne Angabe entscheidet `seed`. */
-  wer?: 'herr' | 'dame';
+  wer?: Wer;
   /** Von Anfang an leer statt heil. */
   leer?: boolean;
 }
@@ -465,6 +468,12 @@ export const POSES: Record<string, GestaltPose> = {
     shoulderL: [-1.2, 0, -0.4], shoulderR: [-1.95, 0, 0.35], elbowL: 0.6, elbowR: 0.35,
     hipL: [-1.75, 0.3, -0.35], hipR: [-1.0, -0.3, 0.3], kneeL: 1.75, kneeR: 1.3,
   },
+  /** Morgenroth im Sessel: zurückgesunken, Kopf geneigt, Unterarme auf den Lehnen. */
+  versunken: {
+    pelvis: [-0.3, 0, 0.02], spine: [0.24, 0, 0.03], neck: [0.08, 0, 0],
+    shoulderL: [-0.2, 0, -0.26], shoulderR: [-0.14, 0, 0.28], elbowL: 0.84, elbowR: 0.86,
+    hipL: [-1.2, 0.16, -0.05], hipR: [-1.24, -0.12, 0.05], kneeL: 1.42, kneeR: 1.5,
+  },
   sitzen: {
     spine: [0.06, 0, 0], neck: [0.1, 0, 0],
     shoulderL: [-0.5, 0, -0.04], shoulderR: [-0.5, 0, 0.04], elbowL: 0.75, elbowR: 0.75,
@@ -556,7 +565,7 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
   const body = new Group();
   root.add(body);
   const wer = verhuellt ? 'herr' : options.wer ?? (seed * 7.13 % 1 < 0.5 ? 'herr' : 'dame');
-  const figur = new Figur(materials, body, (options.leer ? `${wer}_leer` : wer) as FigurName, options.pale);
+  const figur = new Figur(materials, body, (options.leer && wer !== 'morgenroth' ? `${wer}_leer` : wer) as FigurName, options.pale);
   const rig: GestaltRig = figur.gelenke;
 
   // Schild mit Nummer
@@ -567,7 +576,7 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
   else { tag.position.set(-0.085, wer === 'herr' ? 0.22 : 0.17, wer === 'herr' ? 0.155 : 0.185); tag.rotation.set(-0.16, -0.32, 0.04); }
 
   // Die Nummer bekommt erst, wer nicht mehr nach Hause geht
-  tag.visible = verhuellt || !!options.leer;
+  tag.visible = verhuellt || (!!options.leer && wer !== 'morgenroth');
   root.userData.schild = tag;
   root.userData.rig = rig;
   root.userData.figur = figur;

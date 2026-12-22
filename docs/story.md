@@ -133,7 +133,7 @@ Du hast eine Einladung bekommen: „Jemand, der Sie vermisst, hat Sie empfohlen.
 ### Dr. Albrecht Morgenroth
 
 - Auf fünf **Diktatbändern** zu hören (ruhige, müde Männerstimme, spricht Datum und Bandnummer an). Die Bänder erzählen rückwärts gelesen eine Liebesgeschichte und vorwärts gelesen ein Geständnis.
-- Im Archiv sitzt er in einem Sessel mit Kopfhörern, Augen geschlossen, Hände auf den Knien. Er sieht aus wie ein Rohling, der fast fertig ist. Er lebt. Er reagiert auf nichts, außer in Ende C und D.
+- Im Archiv sitzt er in einem Sessel mit Kopfhörern, Augen geschlossen, Hände auf den Lehnen, eingesponnen in Tonband, mit Bart bis auf die Brust. Er lebt. Er reagiert auf nichts, außer in Ende C und D.
 - Er ist kein Bösewicht. Er ist das, was passiert, wenn man nicht loslässt.
 
 ### Der Nachhall
@@ -544,6 +544,8 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 **Für wen (roter Faden).** In Akt 1 fragt Juna, für wen das Andenken ist. Der Spieler nennt einen Menschen, der ihm wichtig ist (Clip `FUER`, nur im Arbeitsspeicher). In Akt 3 kommt der Name aus dem Fernseher und aus dem Schneideraum zurück. In Akt 4 liegt die Karteikarte 0418 im Archiv: Genau dieser Mensch ist der nächste Gast, eingeladen mit der Stimme des Spielers. Wer nichts sagt, bekommt eigene Sätze („Freie Felder füllen sich hier meistens von allein“).
 
 **Morgenroths Kopfhörer.** Er hört keine alten Sendungen, sondern Junas Bänder von 0414 bis 0417. Jedem Gast hat sie Wort für Wort dieselben Sätze gesagt, auch „Das hat sich vor dir keiner getraut“. Nur das Summen war jedes Mal neu. Juna bleibt auf der Seite des Spielers, aber er weiß jetzt, was sie ist.
+
+**Der Vater, neu inszeniert (22.12., Tim: „sehr unspektakulär“).** Er ist vom eigenen Tonband eingesponnen, eine einzige Lampe brennt über ihm. Ohne Kopfhörer tastet seine Hand danach, und er spricht Junas Sätze stumm mit, weiter noch, als das Band schon steht. Summt Juna, hebt er den Kopf und weint. Seine Anzeige steigt von 99 auf 99,9 %, dann presst er den Mund zu. In Ende C steht dort 100 %. Kein neuer Sprechtext.
 
 **Der Brief.** Am Ausgang liegt die Einladung 0418 im Drucker. Juna sagt es im Archiv und kann später nicht mehr erinnern. Das Ziel sagt nur „Geh hinaus“. Mitgenommen: Die Kette reißt (Erfolg `ERF_23`). Vergessen: Ende A endet mit dem Brief im Schlitz des anderen und den Clips `FUER` und `S6`. Auch Ende B klingelt bei diesem Menschen.
 

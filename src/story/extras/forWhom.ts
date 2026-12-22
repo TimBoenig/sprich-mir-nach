@@ -11,8 +11,6 @@ import { film } from './film';
 import { sfx, shock } from './util';
 
 const CLIP = 'FUER';
-/** Fassung des Archivs: Junas Sätze von drei Bändern, dreimal derselbe Wortlaut. */
-const EVERY_TAPE: [band: string, id: string][] = [['0414', 'A2_BLI_05'], ['0415', 'A2_BLI_05'], ['0416', 'A2_BLI_05']];
 
 export const recorded = (s: Script): boolean => !!s.ctx.flags.get('fuer_named') && s.ctx.services.get('clips').hasAudio(CLIP);
 /** Den Namen abspielen, wenn es ihn gibt. */
@@ -32,35 +30,6 @@ export async function forWhomOnTv(s: Script): Promise<void> {
   if (!s.ctx.flags.get('fuer_named')) { await s.say('A3_TV_11'); return; }
   await s.say('A3_TV_10');
   await playFor(s);
-}
-
-/** Akt 4, Archiv: Morgenroths Kopfhörer. Juna hat jedem dieselben Sätze gesagt. */
-export async function headphones(s: Script): Promise<void> {
-  if (s.ctx.flags.get('kopfhoerer')) return;
-  await s.say('A4_KOP_01');
-  await s.interact('archive.chair', T('A4_KOP_P'), { fallbackWait: 1, range: 2.6, goal: T('A4_KOP_Z1') });
-  const { ctx } = s;
-  const band = async (n: string, id: string): Promise<void> => {
-    sfx(s, 'tape_play', undefined, 0.7);
-    await s.wait(0.5);
-    await s.say(id, { label: T('A4_KOP_B', { n }), hum: false, extraWait: 0.2 });
-    sfx(s, 'tape_stop', undefined, 0.6);
-    await s.wait(0.4);
-  };
-  ctx.player.movementLocked = true;
-  try {
-    ctx.services.get('audio').duck?.(0.8, 30);
-    for (const [n, id] of EVERY_TAPE) await band(n, id);
-    // 0416 hat es gemerkt und nachgefragt. Zur Antwort kommt der nächste Satz vom Band.
-    await s.say('A4_KOP_G1', { hum: false });
-    await s.wait(1.2);
-    await band('0416', 'A3_BLG_10');
-    await band('0417', 'A3_BLG_10');
-    await s.wait(1.5);
-  } finally { ctx.player.movementLocked = false; }
-  await s.sayAll('A4_KOP_02', 'A4_KOP_03');
-  await s.say('A4_KOP_04');
-  ctx.flags.set('kopfhoerer', true);
 }
 
 /** Akt 4, Archiv: die oberste Karteikarte und die Einladung für 0418, gesprochen vom Spieler. */

@@ -57,7 +57,7 @@ const GROESSER = 1.07;
 const SPRUNG = 1.7;
 const UNHEIMLICH = new Set(['packen', 'kauern', 'kriechen', 'kriechen2', 'spaehen', 'spaehen2', 'verbergen']);
 /** Haltungen, in denen nicht die Füße den Körper tragen: Beine kommen aus der Haltung statt aus den Fußzielen. */
-const BODEN = new Set(['kauern', 'kriechen', 'kriechen2', 'sitzen']);
+const BODEN = new Set(['kauern', 'kriechen', 'kriechen2', 'sitzen', 'versunken']);
 /** Hier führen die Arme die Haltung auch im Gehen. */
 const ARME_FEST = new Set(['packen', 'greifen']);
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
@@ -440,7 +440,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       if (time - zuletzt > 0.6) neu = true;
       zuletzt = time;
       // Wer kriecht, kauert, an der Decke hängt oder schreit, ist nie heil.
-      const soll = UNHEIMLICH.has(pose) || hang !== null || face === 'schrei' || (leer ? L > 0.3 : L > 0.4);
+      const soll = wer !== 'morgenroth' && (UNHEIMLICH.has(pose) || hang !== null || face === 'schrei' || (leer ? L > 0.3 : L > 0.4));
       if (soll !== leer) {
         kippIn += dt;
         if (neu || !seen || dist > 14 || kippIn > 9) { kippe(soll); kippIn = 0; if (seen && !neu) zucken(); }
