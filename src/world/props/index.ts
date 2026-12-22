@@ -20,4 +20,5 @@ import './huelle';
 import './morgenroth';
 import './haus';
 import './nachhall';
+import './empfang';
 export { registerProp, propTypes, hasProp, type PropBuild, type PropFactory, type PropInstance } from './registry';

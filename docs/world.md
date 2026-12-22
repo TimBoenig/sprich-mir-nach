@@ -131,6 +131,18 @@ Alles in `props/aquarium.ts`. In der Raummitte (`MITTE` im Level, Achse des Durc
 - Mund und Sonne gehören dem Empfang nebenan, hier bitte keine.
 - Um das Sofa muss man rundherum gehen können, der Durchgang bleibt zur Säule hin frei (`tests/world.wartezimmer.test.ts`).
 
+## Empfang (Neubau 22.12.)
+
+Alles in `props/empfang.ts`. Hinter dem runden Tresen geht eine Sonne auf, ihre Strahlen laufen als Balken über die Decke und als Bänder über den Teppich durch den ganzen Raum. Mittelpunkt ist `EMPFANG_MITTE` (`levels/studioMorgenrot.ts`).
+
+- **Tag:** Wer spricht, lässt die Sonne steigen, und seine Stimme läuft als Lichtwelle durch die Lichterketten in den Raum hinaus. Stimmen aus den Lautsprechern tun dasselbe. In der Einleitung steigt sie mit der Stimme vom Band.
+- **Nacht:** Im Dunkeln steht sie zuerst noch richtig. Hat man sie gesehen und dreht sich weg, hängt sie kopfüber unter dem Horizont und ist ein Mund. Die Birnen glimmen rot, das Licht läuft auf ihn zu, und wenn es da ist (rund eine Sekunde), spricht er stumm nach. Zwei Birnen fehlen.
+- **Falscher Morgen** (`act4.morning`, Variante `falsch`): alles hell und freundlich, nur die Sonne hängt verkehrt herum. **Finale:** von Anfang an kopfüber.
+- `morgensonne`: `setMund(true | false | null)` erzwingt die Lage, `isMund`, `getAuf`. `morgensonne` und `strahlendecke` bekommen von der Welt `setLevel` (Mikro) und `setTalk` (Lautsprecher spricht), Liste `PEGEL_REQUISITEN` in `game/GameWorld.ts`.
+- Dinge auf dem Tresen stellt `tresen(winkel, abstand)` auf den Bogen. Der Blick durch den Bogen ins Wartezimmer (z 1,9 bis 4,1) bleibt frei. Beides prüft `tests/world.empfang.test.ts`.
+- Leuchten, Birnen und Schein sind keine echten Lampen. Der Raum hat drei: zwei an der Decke, eine vor der Sonne.
+- Die Farbe `tinte` ist das dunkle Petrol des Teppichs. Unter den Lampen wirken Böden viel heller als Wände.
+
 ## Dunkelkammer (Fassung 5)
 
 `levels/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. Möbel in `props/dunkelkammer.ts`. Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.

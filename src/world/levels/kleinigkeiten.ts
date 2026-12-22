@@ -34,7 +34,7 @@ const PLAN: Record<string, Satz> = {
   empfang: {
     tag: [i('sonnenlicht', wall({ w: 8, d: 6 }, 's', 1.5, 0, 0), { schraeg: -0.4 }), i('sonnenlicht', wall({ w: 8, d: 6 }, 's', 6.5, 0, 0), { schraeg: -0.4 }), i('sonnenlicht', wall({ w: 8, d: 6 }, 's', 4.0, 0, 0), { w: 1.2, sill: 0.1, h: 2, schraeg: -0.4 })],
     immer: [
-      E.an('postfaecher', 'w', 2.4, 1.22, { w: 1.5, h: 0.7 }), i('stempel', at(1.72, 3.02, 90, 1.06)), i('schirmstaender', at(5.8, 5.72)),
+      E.an('postfaecher', 'w', 3.56, 1.62, { w: 0.5, h: 0.98 }), i('stempel', at(1.5, 3.02, 70, 1.06)), i('schirmstaender', at(5.8, 5.72)),
       E.an('goldplatte', 'n', 6.4, 1.32), E.an('goldplatte', 'n', 7.0, 1.32, { color: 'coral', text: tr('Für 200 Stimmen') }), E.an('goldplatte', 'n', 7.6, 1.32, { text: tr('Für 400 Stimmen') }),
       E.an('foto', 's', 5.32, 1.75, { w: 0.42, bild: 'technik' }), E.an('pinnwand', 'n', 3.1, 1.45, { w: 0.6, h: 0.5 }), i('zeitungsstaender', at(6.6, 5.75, 180)),
     ],

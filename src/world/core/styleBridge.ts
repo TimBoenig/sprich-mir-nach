@@ -65,7 +65,7 @@ export class MaterialCache {
 }
 
 /** Farbnamen des Stils (docs/art.md). Ältere Namen werden auf die nächste Farbe gelegt. */
-const COLORS = new Set(['gras', 'laub', 'cream', 'orange', 'brown', 'petrol', 'mint', 'sky', 'sun', 'lilac', 'wood', 'coral', 'clay', 'cloth', 'white', 'black', 'paper', 'ink']);
+const COLORS = new Set(['tinte', 'gras', 'laub', 'cream', 'orange', 'brown', 'petrol', 'mint', 'sky', 'sun', 'lilac', 'wood', 'coral', 'clay', 'cloth', 'white', 'black', 'paper', 'ink']);
 const OLD_COLORS: Record<string, string> = { fog: 'clay' };
 function cleanSpec(ref: MatSpec): MatSpec {
   const out = { ...ref } as Record<string, unknown>;

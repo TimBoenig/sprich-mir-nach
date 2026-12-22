@@ -61,6 +61,8 @@ export type FullStyle = WorldStyle & {
   };
 };
 
+/** Requisiten, die den Mikro-Pegel zeigen (setLevel) und mitgehen, wenn eine Stimme spricht (setTalk). */
+const PEGEL_REQUISITEN = new Set(['aquarium', 'vu', 'tiefenlichter', 'morgensonne', 'strahlendecke']);
 const rad = THREE.MathUtils.degToRad;
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
@@ -819,7 +821,11 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       vuTimer = 0.05;
       const level = noise >= 0 ? noise : Math.max(ctx.sensors.mic.level, ctx.sensors.mic.peak * 0.8);
       const rt = world.currentRoom ? world.room(world.currentRoom) : null;
-      if (rt) for (const p of rt.props.values()) if (p.def.type === 'vu' || p.def.type === 'tiefenlichter' || p.def.type === 'aquarium') (p.api as unknown as Api).setLevel?.(level);
+      if (rt) {
+        let redet = false; // spricht gerade jemand aus einem Lautsprecher im Raum?
+        for (const p of rt.props.values()) if ((p.api as unknown as Api).isTalking?.()) redet = true;
+        for (const p of rt.props.values()) if (PEGEL_REQUISITEN.has(p.def.type)) { const a = p.api as unknown as Api; a.setLevel?.(level); a.setTalk?.(redet); }
+      }
     }
 
     if (faceFeeds.length) {

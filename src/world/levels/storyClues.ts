@@ -13,8 +13,8 @@ const karte = (id: string, x: number, z: number, y: number, rot: number, name: s
 
 export const CLUE_PROPS: Record<string, PropDef[]> = {
   empfang: [
-    { id: 'fund_einladung', type: 'gegenstand', x: 1.72, z: 2.18, y: 1.06, rot: 100, params: { form: 'postkarte', bild: 'haus', name: tr('Einladung'), tags: ['fund'] } },
-    band('fund_m2', 1.5, 3.62, 1.06, 30),
+    { id: 'fund_einladung', type: 'gegenstand', x: 1.68, z: 2.2, y: 1.06, rot: 100, params: { form: 'postkarte', bild: 'haus', name: tr('Einladung'), tags: ['fund'] } },
+    band('fund_m2', 1.1, 3.46, 1.06, 30),
   ],
   wartezimmer: [
     // Begrüßungsfilm (Akt 1) und „Sendeschluss“ (Akt 3)
