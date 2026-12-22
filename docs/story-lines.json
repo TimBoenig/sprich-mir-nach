@@ -7302,6 +7302,18 @@
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
+   "id": "ZIEL_KOE_7",
+   "speaker": "UI",
+   "text": "Nimm das Band wieder mit, es liegt nicht in der Kabine",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_KOE_7H",
+   "speaker": "UI",
+   "text": "Geh ganz hinein, bevor du es ablegst.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
    "id": "ZIEL_ZEU_1",
    "speaker": "UI",
    "text": "Geh zum Monitor bei der Kartei",

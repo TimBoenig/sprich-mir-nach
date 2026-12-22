@@ -1242,6 +1242,8 @@
     "ZIEL_KOE_5": "Shut both booth doors from the outside ({n} of 2)",
     "ZIEL_KOE_5H": "One door leads to the hallway, the other to the control room.",
     "ZIEL_KOE_6": "Go into the sun hallway",
+    "ZIEL_KOE_7": "Pick the tape up again, it isn't inside the booth",
+    "ZIEL_KOE_7H": "Step all the way in before you put it down.",
     "SUB_81": "[He stops and listens]",
     "SUB_82": "[Your sentence, without the tape]",
     "A4_ZEU_01": "The monitor is on. The house does that shortly before the end: it reads out what it knows about you and checks who remembers better.",

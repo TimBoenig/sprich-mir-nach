@@ -94,10 +94,21 @@
       const W = window.__world, room = (st.room = W.roomAt(g.player.position.x, g.player.position.z) || st.room), open = (id) => W.door(id).target !== 0;
       const shut = (id) => { api.key('KeyW', false); api.aim(W.door(id).object, Math.floor(now * 5)); if (now - st.use > 1.2 && g.interaction.focusedId === `world:${id}`) { api.tap('KeyE'); st.use = now; } return true; };
       const go = (id, reach) => { const w = api.walk(id, reach); if (w !== 'walk' && w !== 'door') api.key('KeyW', false); return w; };
-      if (goal.target) { if (go(goal.target, 0.8) === 'there' && now - st.use > 1) { api.tap('KeyQ'); st.use = now; } return true; }
+      if (goal.target === 'diktiergeraet') { // daneben gelegt: wieder aufheben
+        if (go(goal.target, 0.8) === 'there') { api.aim(g.services.get('world').getObject(goal.target), Math.floor(now * 5)); if (now - st.use > 1.2 && g.interaction.focusedId === 'act3.decoy:band') { api.tap('KeyE'); st.use = now; } }
+        return true;
+      }
+      if (goal.target) { if (go(goal.target, now - st.goalAt > 12 ? 0.4 : 0.8) === 'there' && now - st.use > 1) { api.tap('KeyQ'); st.use = now; } return true; }
       if (room === 'stimmkabine_1') { go('zone.control', 1); return true; }
       if (room === 'regie') { if (open('tuer_kabine_regie')) return shut('tuer_kabine_regie'); go('zone.hall.back', 1); return true; }
-      if (!/\d (von|of) \d/.test(goal.text)) { go('zone.hall.back', 1); return true; }
+      if (!/\d (von|of) \d/.test(goal.text)) {
+        if (!open('tuer_kabine_1')) { // eine Tür muss offen stehen, sonst kommt er nicht hinein
+          const k = W.door('tuer_kabine_1').center, q = g.player.position;
+          if (Math.hypot(k.x - q.x, k.z - q.z) < 1.6) return shut('tuer_kabine_1'); // E schaltet um
+          go('zone.hall.blind', 1); return true;
+        }
+        go('zone.hall.back', 1); return true;
+      }
       const c = W.door('tuer_kabine_1').center, p = g.player.position;
       if (Math.hypot(c.x - p.x, c.z - p.z) < 1.6 && open('tuer_kabine_1')) return shut('tuer_kabine_1');
       go('zone.hall.blind', 1); // führt an der Tür vorbei

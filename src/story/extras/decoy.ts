@@ -207,7 +207,7 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
       const key = ctx.input.label('drop');
       let goal = 0, state = '';
       const say = (id: string, vars: Record<string, string | number>, o: { target?: string; kind: 'go' | 'do' }): void => {
-        const now = `${id}${JSON.stringify(vars)}`;
+        const now = `${id}${JSON.stringify(vars)}`; // jedes Ziel hat seinen eigenen Text, also auch seinen eigenen Wegweiser
         if (now === state) return;
         state = now;
         goal = s.goal(T(id, vars), { ...o, hint: T(`${id}H`) });
@@ -239,7 +239,7 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
           inside = there;
           const n = shut();
           if (there && me() !== TRAP && n === 2) return true;
-          if (device.room !== TRAP) say('ZIEL_KOE_3', { taste: key }, { kind: 'do', target: DEVICE });
+          if (device.room !== TRAP) say('ZIEL_KOE_7', {}, { kind: 'do', target: DEVICE });
           else if (!there) say('ZIEL_KOE_4', {}, { kind: 'do' });
           else say('ZIEL_KOE_5', { n }, { kind: 'do' });
           return false;

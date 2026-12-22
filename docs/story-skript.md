@@ -1471,6 +1471,8 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_KOE_5 | UI | Schließ von außen beide Türen der Kabine ({n} von 2) |  |
 | ZIEL_KOE_5H | UI | Eine Tür führt in den Gang, die andere in die Regie. |  |
 | ZIEL_KOE_6 | UI | Geh in den Sonnengang |  |
+| ZIEL_KOE_7 | UI | Nimm das Band wieder mit, es liegt nicht in der Kabine |  |
+| ZIEL_KOE_7H | UI | Geh ganz hinein, bevor du es ablegst. |  |
 | ZIEL_ZEU_1 | UI | Geh zum Monitor bei der Kartei |  |
 | ZIEL_ZEU_2 | UI | Stimmt der Satz? Dann sag etwas. Stimmt er nicht, schweig |  |
 | ZIEL_ZEU_2H | UI | Es zählt nur, ob du etwas sagst, nicht was. Du hast sieben Sekunden. |  |
