@@ -10,7 +10,7 @@ function empfang(licht: boolean, verfall: number): { w: World; ruf: (id: string,
   (w.style as unknown as { decay: number }).decay = verfall;
   w.teleportTo('empfang', 4, 2.45, 90);
   w.setRoomLights('empfang', licht);
-  const blick = (hin: boolean): void => { cam.position.set(4, 1.6, 2.45); cam.rotation.set(0, hin ? Math.PI / 2 : -Math.PI / 2, 0); cam.updateMatrixWorld(true); };
+  const blick = (hin: boolean): void => { w.teleportTo('empfang', 4, 2.45, hin ? 90 : -90); w.update(0.001); cam.updateMatrixWorld(true); w.prop('empfang_sonne')!.group.updateWorldMatrix(true, true); };
   blick(true);
   return { w, blick, ruf: (id, fn, ...a) => (w.prop(id)!.api[fn] as Fn)(...a), lauf: (s) => { for (let i = 0; i < s * 20; i++) w.update(0.05); } };
 }
