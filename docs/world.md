@@ -106,6 +106,13 @@ Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freis
 Treppe hoch, Schleuse, Gang. Vier Rohlinge versperren den Gang nach Süden (Variante `rueckweg` des Sonnengangs). Durch die Lagertür ins Rohlingslager (Blinzel-Raum), Ausgang ist jetzt die Tür `tuer_lager_studio` ins Lichtstudio, von dort zurück in den Gang und nach Süden zur Tür `tuer_empfang`. Die war vorher ein offener Bogen; jetzt ist sie eine Tür, die beim Rückweg zu ist und vom Stimmschloss geöffnet wird (`horror:event door` `reception`).
 Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.exit` vor der neuen Tür, `zone.hall.end` am Südende des Gangs. `getObject` liefert immer die aktuelle Lage.
 
+## Kleinigkeiten (22.12.)
+- `levels/kleinigkeiten.ts` füllt jeden Raum: `immer`, `tag` (weg in Fassungen mit `lightsOn: false`), `nacht` (nur dort). Neue Dinge einfach in die Liste schreiben, Ids `klein_…`.
+- Fabriken in `props/kleinkram.ts`. Jede Liste wird eine `sammlung` und kostet nur einen Zeichenaufruf je Material. Nur für Dinge ohne Bedienung.
+- Es bewegt sich etwas, wenn man wegsieht: Teddy (ab Verfall 0,15) dreht den Kopf zum Spieler, Schaukelpferd (ab 0,25) schaukelt, Bauklötze legen ein neues Wort.
+- `sonnenlicht` malt Fensterlicht auf den Boden und verschwindet mit dem Verfall.
+- Prüfen: `tests/world.kleinigkeiten.test.ts` und `tests/world.wege.test.ts`.
+
 ## Welt verändern
 
 - Raumvariante: `world.setRoomVariant('wartezimmer', 'nachhall', 'unseen')`. Varianten stehen im Level unter `variants` (Requisiten dazu, weg, verändert, Licht).

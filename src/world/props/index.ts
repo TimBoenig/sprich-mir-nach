@@ -4,4 +4,5 @@ import './studio';
 import './stations';
 import './story';
 import './rooms2';
+import './kleinkram';
 export { registerProp, propTypes, hasProp, type PropBuild, type PropFactory, type PropInstance } from './registry';

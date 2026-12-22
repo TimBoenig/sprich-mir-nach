@@ -25,7 +25,7 @@ import { registerBootPhases, FIRST_STORY_PHASE } from './boot';
 import { DebugOverlay, MockKeyHelp } from './debug';
 import { runOptIn } from './boot';
 import { CrashGuard } from './crash';
-import { AutoQuality } from './quality';
+import { AutoQuality, guessLevel } from './quality';
 
 /** So lange (und mindestens so viele Bilder) darf ein Kernteil am Stück scheitern, bevor der Neustart kommt. */
 const FATAL_SECONDS = 2;
@@ -121,7 +121,7 @@ export class Game {
     (window as unknown as { __game?: GameContext }).__game = ctx;
     if (ctx.debug) this.debugOverlay = new DebugOverlay(ctx, opts.uiRoot);
     this.keyHelp = new MockKeyHelp(ctx, opts.uiRoot);
-    this.auto = new AutoQuality(ctx.settings.graphicsAuto);
+    this.auto = new AutoQuality(ctx.settings.graphicsFound ?? guessLevel(render.gpuName()));
     this.applyQuality();
     const gpu = render.gpuName();
     this.crash.info = () => `Grafik: ${gpu} · Stufe ${render.quality} · ${render.width}x${render.height} @${window.devicePixelRatio}\nBrowser: ${navigator.userAgent}`;
@@ -262,7 +262,7 @@ export class Game {
     const level = this.auto.frame(rawDt);
     if (!level) return;
     console.info(`[game] Grafik-Automatik: ${level}`);
-    ctx.save.updateSettings({ graphicsAuto: level }); // löst settings:change und damit applyQuality aus
+    ctx.save.updateSettings({ graphicsFound: level }); // löst settings:change und damit applyQuality aus
   }
 
   private abort(reason: 'graphics' | 'loop' | 'story', err: unknown, resume?: () => void): void {

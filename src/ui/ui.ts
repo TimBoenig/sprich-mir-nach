@@ -231,12 +231,13 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const body = el('div', 'tabbody');
     const again = (label: string) => renderSettings(label);
     const own = extra.find((x) => x.id === tab);
-    const graphicsRow = () => select$(t('set.graphics'), settings.graphics, (['auto', 'low', 'medium', 'high'] as const).map((q) => [q, t(`set.graphics.${q}`)]), (v) => commit({ graphics: v as Settings['graphics'] }));
-    if (own) body.append(...(own.id === 'display' ? [graphicsRow()] : []), ...own.build(widgets));
+    const hint = el('p', 'hint', t(`set.graphics.${settings.graphics}.hint`));
+    const graphicsRow = () => [select$(t('set.graphics'), settings.graphics, (['auto', 'ultra', 'high', 'medium', 'low'] as const).map((q) => [q, t(`set.graphics.${q}`)]), (v) => { commit({ graphics: v as Settings['graphics'] }); hint.textContent = t(`set.graphics.${v}.hint`); }), hint];
+    if (own) body.append(...(own.id === 'display' ? graphicsRow() : []), ...own.build(widgets));
     else if (tab === 'general') {
       body.append(select$(t('set.language'), settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { commit({ lang: v as Settings['lang'] }); renderAll(); show('settings'); }));
       body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
-      if (!extra.some((x) => x.id === 'display')) body.append(graphicsRow());
+      if (!extra.some((x) => x.id === 'display')) body.append(...graphicsRow());
     } else if (tab === 'sound') {
       body.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
       body.append(...slider(t('set.voiceVol'), settings.voiceVolume, 0, 1, 0.05, (v) => commit({ voiceVolume: v })));

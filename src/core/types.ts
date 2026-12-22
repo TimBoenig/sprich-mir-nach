@@ -189,8 +189,8 @@ export interface Settings {
   hideName: boolean;
   /** Grafikstufe (core/quality.ts). */
   graphics: QualitySetting;
-  /** Was die Automatik auf diesem Rechner gefunden hat. */
-  graphicsAuto: 'low' | 'medium';
+  /** Was die Automatik auf diesem Rechner gefunden hat, null vor der ersten Messung. */
+  graphicsFound: import('./quality').AutoLevel | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -222,7 +222,7 @@ export const DEFAULT_SETTINGS: Settings = {
   softShocks: false,
   hideName: false,
   graphics: 'auto',
-  graphicsAuto: 'medium',
+  graphicsFound: null,
 };
 
 // ---------------------------------------------------------------- services
