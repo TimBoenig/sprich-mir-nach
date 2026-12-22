@@ -97,7 +97,10 @@ export function mitArchitektur(room: RoomDef): RoomDef {
   const bau = BAU[room.id];
   if (!bau) return room;
   const r = { ...room, ...bau.patch };
-  return { ...r, props: [...(room.props ?? []), ...(bau.props?.(r) ?? [])] };
+  // Schalter in Räumen aus Mauerwerk und Beton haben ein sichtbares Rohr bis unter die Decke
+  const roh = bau.patch?.wall === beton || bau.patch?.wall === ziegel;
+  const props = (room.props ?? []).map((q) => (roh && q.type === 'lichtschalter' ? { ...q, params: { ...q.params, leitung: hoehe(r) - (q.y ?? 1.25) } } : q));
+  return { ...r, props: [...props, ...(bau.props?.(r) ?? [])] };
 }
 
 // ---------------------------------------------------------------- Tiefenarchiv

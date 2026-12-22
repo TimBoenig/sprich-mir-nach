@@ -15,6 +15,7 @@ import './vortrag';
 import './spind';
 import './rollregale';
 import './architektur';
+import './huelle';
 import './morgenroth';
 import './haus';
 import './nachhall';

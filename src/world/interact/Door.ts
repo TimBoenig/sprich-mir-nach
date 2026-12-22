@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { WALL_T, type DoorOptions } from '../core/defs';
 import { makeBox, type Box } from '../core/collision';
-import { ball, cyl, disc, label, put, rbox, torus } from '../build/shapes';
+import { put } from '../build/shapes';
+import { baueTuerblatt, bauartVon } from '../build/tuerblatt';
 import type { Interactable, UseContext, WorldContext } from './types';
 import { tr } from '../../i18n/lang';
 
@@ -48,6 +49,10 @@ export class Door implements Interactable {
   private hingeX: number; private hingeZ: number;
   readonly center: THREE.Vector3;
   private sign?: THREE.Mesh;
+  /** Klinken und wie weit sie gerade gedrückt sind (0 bis 1). */
+  private griffe: THREE.Group[];
+  private druck = 0;
+  private seiten: THREE.Group[];
   /** Text, wenn die Tür verschlossen ist und man es schon probiert hat. */
   private knownLocked = false;
 
@@ -67,39 +72,12 @@ export class Door implements Interactable {
     this.object = new THREE.Group();
     this.object.name = `door:${this.id}`;
     this.pivot = put(this.object, new THREE.Group(), this.hingeX, y0, this.hingeZ);
-    const pw = width - 0.05, ph = height - 0.03;
+    const pw = width - 0.05, ph = height - 0.04;
     const thick = opts.heavy ? 0.09 : 0.05;
-    const panelMat = ctx.mat({ color: opts.color ?? 'mint' });
-    if (opts.glass) {
-      put(this.pivot, rbox(pw - 0.12, ph - 0.12, 0.02, ctx.mat('glass'), 0.005), pw / 2, ph / 2 + 0.01, 0);
-      for (const s of [0, 1]) {
-        put(this.pivot, rbox(0.07, ph, thick, panelMat, 0.02), s ? pw - 0.035 : 0.035, ph / 2 + 0.01, 0);
-        put(this.pivot, rbox(pw, 0.07, thick, panelMat, 0.02), pw / 2, s ? ph - 0.025 : 0.045, 0);
-      }
-    } else {
-      const panel = put(this.pivot, rbox(pw, ph, thick, panelMat, 0.02), pw / 2, ph / 2 + 0.01, 0);
-      panel.castShadow = true;
-    }
-    const knobMat = ctx.mat({ color: 'sun' });
-    for (const s of [-1, 1]) {
-      put(this.pivot, cyl(0.015, 0.015, 0.06, knobMat, 8), pw - 0.1, 1.02, s * (thick / 2 + 0.03), Math.PI / 2);
-      put(this.pivot, ball(0.04, knobMat, 10), pw - 0.1, 1.02, s * (thick / 2 + 0.07));
-    }
-    if (opts.porthole) {
-      const glass = ctx.mat('glass');
-      for (const s of [-1, 1]) {
-        put(this.pivot, disc(0.16, glass), pw / 2, 1.55, s * (thick / 2 + 0.004), 0, s > 0 ? 0 : Math.PI);
-        put(this.pivot, torus(0.17, 0.02, knobMat), pw / 2, 1.55, s * (thick / 2 + 0.004));
-      }
-    }
-    if (opts.label) {
-      for (const s of [-1, 1]) {
-        // Ohne eigenes Material: Mit dem Material des Stils blieb das Schild leer (die Schrift kam nicht an).
-        const plate = label(opts.label, { width: Math.min(0.62, pw - 0.16), aspect: 3.6 });
-        if (s > 0) this.sign = plate;
-        put(this.pivot, plate, pw / 2, opts.porthole ? 1.2 : 1.6, s * (thick / 2 + 0.004), 0, s > 0 ? 0 : Math.PI);
-      }
-    }
+    const blatt = baueTuerblatt(this.pivot, (ref) => ctx.mat(ref), pw, ph, thick, bauartVon(place.rooms, opts), opts);
+    this.griffe = blatt.griffe;
+    this.seiten = blatt.seiten;
+    this.sign = blatt.schilder[0];
 
     const t = WALL_T;
     this.collider = axis === 'x'
@@ -205,6 +183,14 @@ export class Door implements Interactable {
     } else this.swing = 0;
     this.reboundT += dt;
     if (this.rattleT > 0) this.rattleT = Math.max(0, this.rattleT - dt);
+    this.zeigeSeiten();
+    // Die Klinke geht nach unten, solange das Blatt aus dem Schloss kommt, und zittert, wenn jemand rüttelt
+    const soll = this.rattleT > 0 ? 0.35 + 0.65 * Math.abs(Math.sin(this.rattleT * 23)) : this.target !== 0 && Math.abs(this.angle) < Math.min(0.5, Math.abs(this.target)) ? 1 : 0;
+    if (this.druck !== soll) {
+      this.druck += (soll - this.druck) * (1 - Math.exp(-dt * (soll > this.druck ? 30 : 9)));
+      if (Math.abs(this.druck - soll) < 0.004) this.druck = soll;
+      for (const k of this.griffe) k.rotation.z = this.druck * (k.userData.hub as number);
+    }
     const closed = this.angle === 0;
     if (closed && !this.wasClosed) {
       this.ctx.events.emit('door:close', { door: this.id, slam: this.slamming, by: this.lastBy, position: this.center });
@@ -212,6 +198,16 @@ export class Door implements Interactable {
     }
     this.wasClosed = closed;
     this.apply();
+  }
+
+  /** Nur die Seite des Blatts zeichnen, die man sehen kann. In der Nähe der Ebene beide. */
+  private zeigeSeiten(): void {
+    const c = this.ctx.camera.matrixWorld.elements, a = this.pivot.rotation.y;
+    const z = (c[12] - this.hingeX) * Math.sin(a) + (c[14] - this.hingeZ) * Math.cos(a);
+    this.seiten[0].visible = z > -0.3; this.seiten[1].visible = z < 0.3;
+    // Schrauben, Nägel und Klinken nur in der Nähe
+    const nah = Math.hypot(c[12] - this.center.x, c[14] - this.center.z) < 8;
+    for (const s of this.seiten) (s.userData.klein as THREE.Object3D).visible = nah;
   }
 
   /** Angekommen: Offen schwingt sie nach, zugeschlagen prallt sie einmal vom Rahmen ab. */

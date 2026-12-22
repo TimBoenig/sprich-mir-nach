@@ -64,6 +64,18 @@ Maßstab ist das Gerät aus „Der Regler“. Alles Technische im Studio stammt 
 - **Dreiecke:** ein Gerät 2.000 bis 10.000, das Regiepult 27.000. Was kleiner als 2,5 cm ist, wirft bei Requisiten mit vielen Materialien keinen Schatten (`SHADOW_MIN` in `build/shapes.ts`).
 - Ansehen: `node tools/playtest/nah.mjs regie_pult=0.6,25,0.4 regie_vu` (Name in der Welt = Weite, Drehung, Höhe, Zielpunkt).
 
+## Hülle der Räume (22.12., nachts)
+
+Türen, Leisten, Schilder und Rahmen stammen aus derselben Werkstatt. Tapete, Holz und Farben bleiben, dazu kommt Messing (`sun`, halb metallisch).
+
+- **Türen** (`src/world/build/tuerblatt.ts`): `bauartVon` wählt aus Türdaten und Räumen. `studio`: lackiert, unten das Tapetenmotiv als Relief, Trittblech. `schall` (`heavy`): Rautenpolster mit Ziernägeln, Hebelgriff. `blech` (Hinterhaus, Keller, Hof): Kantungen, Nieten, Warnstreifen, Lüftungsschlitze. `holz` (`color: 'wood'`): Kassetten und Schmiedebänder. `glas`: Griffstange. Farbe, Text und Maße kommen weiter aus dem Level.
+- Die **Klinke** geht beim Öffnen herunter und zittert beim Rütteln. Unten bleiben 2 cm Spalt.
+- **Leisten** haben Querschnitte (`PROFIL` in `build/profile.ts`), an der Wand höchstens 4 cm tief. Räume in `GLATT` (`build/roomShell.ts`) werden eigens gestaltet und behalten glatte Leisten. Fenster ins Freie haben Flügelrahmen, Griff und Bank (`Opening.aussen`), Türen eine Messingschwelle (Mesh `messing`).
+- **Schilder** (Requisite `schild`, Fabrik in `props/huelle.ts`): `art` ist `emaille`, `spruch` (groß im Holzrahmen), `etikett` (klein im Messinghalter) oder `zettel` (Papier mit Reißzwecken). Ohne Angabe entscheidet die Größe. Das ganze Schild hängt an der Beschriftung: Wer sie versteckt, versteckt alles.
+- **Bilderrahmen:** `gerahmt` und `schmalGerahmt` in `props/rahmen.ts`.
+- **Schalter** in Räumen aus Mauerwerk und Beton haben ein Rohr bis zur Decke (`params.leitung`), sonst eine Steckdose darunter.
+- **Sparen:** Runde Rahmen mit `rundrahmen` statt `rahmen` (ein Viertel der Dreiecke). `userData.flach = true` vor `bake()`: kein Schatten. Türen zeichnen nur die Seite, vor der die Kamera steht, Kleinteile und Klinken nur bis 8 m. Eine Tür kostet so 1.500 bis 5.000 Dreiecke.
+
 ## Figuren
 
 Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/figuren.md`, Bild `docs/art/figuren-fassung4.jpg`. Frühere Fassungen (Kapsel-Puppen, „Die Schlafenden“ im Kittel mit Gipsmaske) sind verworfen, die Gipsmasken hängen noch als Requisite im Maskenraum.

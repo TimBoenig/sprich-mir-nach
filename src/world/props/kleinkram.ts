@@ -4,6 +4,7 @@ import { bildnis, kratzer, landschaft } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
 import { lazyTexture } from '../build/lazyTexture';
 import { buildProp, decayOf, registerProp, watched, wechselBild, type PropBuild } from './registry';
+import { schmalGerahmt } from './rahmen';
 import { rng, rod } from './rooms2';
 import type { PropDef } from '../core/defs';
 import { tr } from '../../i18n/lang';
@@ -114,7 +115,7 @@ registerProp('foto', (b) => {
   /** Gerahmtes Foto. params: w, art ('gruppe' | 'bildnis' | 'landschaft'), mode ('heil' | 'leer' | 'zerkratzt'), nr, stand (steht auf einem Tisch), bild (Verweis aus build/bilder.ts, sonst aus art und nr) */
   const w = b.p('w', 0.34), h = w * b.p('ratio', 0.75), art = b.p<string>('art', 'gruppe'), mode = b.p<'heil' | 'leer' | 'zerkratzt'>('mode', 'heil'), nr = b.p('nr', 7);
   const g = put(b.group, new THREE.Group(), 0, b.p('stand', false) ? h / 2 + 0.02 : 0, 0, b.p('stand', false) ? deg(-12) : 0, 0, deg(b.p('schief', 0)));
-  put(g, rbox(w + 0.05, h + 0.05, 0.022, b.m(b.p('frame', 'wood')), 0), 0, 0, 0.011);
+  put(g, rbox(w + 0.01, h + 0.01, 0.022, b.m(b.p('frame', 'wood')), 0), 0, 0, 0.011); schmalGerahmt(g, w, h, b.m(b.p('frame', 'wood')));
   put(g, rbox(w + 0.02, h + 0.02, 0.003, paper(b), 0), 0, 0, 0.0235);
   // Feld 8 des Gästebogens bleibt frei (Postbote mit Horn auf der Mütze)
   const ref = b.p('bild', art === 'landschaft' ? 'landschaft' : art === 'bildnis' ? `${mode === 'leer' ? 'gaeste_leer' : 'gaeste'}:${nr % 8}` : GRUPPEN[nr % GRUPPEN.length]);
