@@ -8,7 +8,8 @@ import {
 } from './core/defs';
 import { createFallbackStyle, MaterialCache, type LampHandle, type LampSpec, type WorldStyle } from './core/styleBridge';
 import { buildRoomShell, type Opening } from './build/roomShell';
-import { disposeTree, put, rbox } from './build/shapes';
+import { disposeTree } from './build/shapes';
+import { deckenleuchte } from './build/leuchten';
 import { buildProp, type PropInstance } from './props/registry';
 import { imRaumHalten } from './build/gruen';
 import { Door, type DoorState } from './interact/Door';
@@ -309,12 +310,9 @@ export class World implements WorldContext {
       const handle = this.addLamp({ position: pos, kind: l.kind ?? 'ceiling', color: l.color ?? 'cream', range: l.range ?? 9, intensity: l.intensity ?? 0.7, immune: !!l.always, flicker: l.flicker ?? 1, angle: l.angle });
       let fixture: THREE.Object3D | undefined;
       if ((l.fixture ?? 'ceiling') === 'ceiling') {
-        fixture = new THREE.Group();
-        // Leuchtstoffkasten flach unter der Decke: Blechrahmen und Leuchtfläche
-        put(fixture, rbox(1.26, 0.05, 0.36, this.mat('metal')), 0, top - 0.025 - pos.y, 0);
-        put(fixture, rbox(1.18, 0.02, 0.28, this.mat('glow')), 0, top - 0.058 - pos.y, 0).name = 'bulb';
+        fixture = deckenleuchte((ref) => this.mat(ref));
         fixture.position.copy(pos);
-        fixture.position.y -= by; // die Raumgruppe ist schon angehoben
+        fixture.position.y = top - by; // die Raumgruppe ist schon angehoben
         rt.group.add(fixture);
       }
       rt.lamps.push({ def: l, handle, fixture });

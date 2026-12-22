@@ -83,7 +83,7 @@ const PALETTE: Record<string, number> = {
 };
 const TEMPLATES: Record<string, MatSpec> = {
   wall: { color: 'cream' }, wallAccent: { color: 'petrol' }, wainscot: { color: 'wood' }, trim: { color: 'brown' }, lino: { color: 'cream' }, cloth: { color: 'cloth' }, floor: { color: 'wood' }, carpet: { color: 'orange' }, tiles: { color: 'white' },
-  ceiling: { color: 'white' }, wood: { color: 'wood' }, metal: { color: 'sky' }, plastic: { color: 'cream' }, fabric: { color: 'lilac' },
+  ceiling: { color: 'white' }, wood: { color: 'wood' }, woodQuer: { color: 'wood' }, metal: { color: 'sky' }, plastic: { color: 'cream' }, fabric: { color: 'lilac' },
   plant: { color: 'mint' }, glass: { color: 'sky', opacity: 0.32 }, prop: { color: 'sun' }, danger: { color: 'coral' },
   glow: { color: 'sun', emissive: 'sun' }, rohling: { color: 'clay' },
 };

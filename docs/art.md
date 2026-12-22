@@ -77,6 +77,19 @@ Türen, Leisten, Schilder und Rahmen stammen aus derselben Werkstatt. Tapete, Ho
 - **Schalter** in Räumen aus Mauerwerk und Beton haben ein Rohr bis zur Decke (`params.leitung`), sonst eine Steckdose darunter.
 - **Sparen:** Runde Rahmen mit `rundrahmen` statt `rahmen` (ein Viertel der Dreiecke). `userData.flach = true` vor `bake()`: kein Schatten. Türen zeichnen nur die Seite, vor der die Kamera steht, Kleinteile und Klinken nur bis 8 m. Eine Tür kostet so 1.500 bis 5.000 Dreiecke.
 
+## Möbel und Lampen (22.12., nachts)
+
+Sessel, Betten, Theken, Regale, Leuchten, Pflanzen und Teppiche sind aus einem gemeinsamen Baukasten: `src/world/props/moebelbau.ts`. Die Stücke stehen in `sitzmoebel.ts`, `kastenmoebel.ts`, `lampen.ts` und `gruenzeug.ts`, die Rasterleuchte unter der Decke in `src/world/build/leuchten.ts`.
+
+- **Werkstoffe:** Nussbaum (`nuss` hochkant, `nussQuer` liegend), Messing, Stahl, Gummi, Lack (`glatt`), Cord, Webstoff, Leder, Rohrgeflecht. Die Maserung kommt aus den Mustern `furnier`, `furnierquer`, `cord`, `stoff`, `leder`, `geflecht` (`style/textures.ts`). Farben weiter nur mit Palettennamen.
+- **Formen:** `kissen` (weicher Körper mit Bauch, Mulde und Heftknöpfen), `keder` (Schnur um eine Kante), `sitzkissen`, `schale` (Sitzschale aus Querschnitten), `rohr` (gebogenes Rohr), `bein` (konisch, mit Messingschuh), `dreh` (Drehteil mit Achse nach oben, `falten` gibt Plissee), `griff`.
+- **Jedes Stück hat Holz, Metall und einen weichen oder farbigen Teil** und mindestens ein Detail, das man erst aus der Nähe sieht: Schrauben, Etiketten, eine Zugkette, ein Handtuch im Fach.
+- **Leuchtendes** mit `schein` bauen: zwei Fassungen desselben Teils, an und aus, folgen dem Raumlicht. Das Licht selbst bleibt eine Lampe in der Raumbeschreibung, die Zahl der Lichter ändert sich nicht.
+- **Zimmerpflanzen** wählen ihre Art nach der ID (Fensterblatt, Gummibaum, Bogenhanf) oder über `kind`.
+- **Sparen:** Jedes eigene Material ist ein Zeichenaufruf je Möbel, deshalb kennt `glatt` nur zwei Glanzstufen. Was oft steht (Saalstühle, Krankenbetten, Regale), nimmt `grob` bei `kissen` und bleibt unter etwa 3500 Dreiecken und sechs Aufrufen. Richtwert für Umbauten: je Raum höchstens 40 Aufrufe und 40 000 Dreiecke mehr.
+- Maße, Kollision, Anker und `api` der Stücke sind fest: Figuren sitzen und liegen darauf.
+- Ansehen und messen: `node tools/playtest/schau.mjs sofa sessel stehlampe` (ohne Namen: alle).
+
 ## Figuren
 
 Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/figuren.md`, Bild `docs/art/figuren-fassung4.jpg`. Frühere Fassungen (Kapsel-Puppen, „Die Schlafenden“ im Kittel mit Gipsmaske) sind verworfen, die Gipsmasken hängen noch als Requisite im Maskenraum.
