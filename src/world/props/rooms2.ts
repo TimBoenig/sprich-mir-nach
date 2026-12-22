@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { bake, ball, capsule, cyl, disc, label, part, picture, put, rbox, torus } from '../build/shapes';
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, wechselBild, type PropBuild } from './registry';
+import { schmalGerahmt } from './rahmen';
 import { Figur } from '../style/figur';
 import { gipsmaske } from '../style/gestalten';
 import { tr } from '../../i18n/lang';
@@ -105,7 +106,7 @@ const POSTERS: Record<string, { bg: string; fg: string; title: () => string; sub
 registerProp('plakat', (b) => {
   // Gerahmtes Plakat des Studios. params: art ('konzert' | 'stimme' | 'sonni' | 'ruhe'), w, frame
   const w = b.p('w', 0.6), h = w * 1.42, p = POSTERS[b.p('art', 'konzert')] ?? POSTERS.konzert;
-  if (b.p('frame', true)) put(b.group, rbox(w + 0.05, h + 0.05, 0.025, b.m({ color: 'black', roughness: 0.4 } as never), 0.004), 0, 0, 0.0125);
+  if (b.p('frame', true)) { const m = b.m({ color: 'black', roughness: 0.4 } as never); put(b.group, rbox(w, h, 0.025, m, 0), 0, 0, 0.0125); schmalGerahmt(b.group, w, h, m); }
   const art = b.p('art', 'konzert');
   /** Schrift, Knicke und Rand liegen über dem Motiv, damit das Plakat in beiden Sprachen stimmt. */
   const druck = (g: CanvasRenderingContext2D, W: number, H: number): void => {
@@ -203,32 +204,6 @@ registerProp('getraenkeautomat', (b) => {
   b.onUpdate((_d, t) => { front.visible = b.p('on', true) && (Math.sin(t * 2.1) > -0.985 || b.ctx.roomLightsOn(b.roomId)); });
   b.collide(0.86, 0.62, 1.85);
   useEvent(b, 'automat', b.p('prompt', null as string | null));
-});
-
-registerProp('rohre', (b) => {
-  /** Rohrbündel an der Decke oder Wand. Läuft entlang X. params: len, n, r, drop (Abzweig nach unten), color */
-  const len = b.p('len', 4), n = b.p('n', 3), r = b.p('r', 0.05), rnd = rng(b.id);
-  const cols = [b.m({ color: b.p('color', 'cream'), grime: 1.6, roughness: 0.5 } as never), b.m({ color: 'brown', grime: 1.4, roughness: 0.45 } as never), b.m({ color: 'petrol', grime: 1.4, roughness: 0.5 } as never)];
-  for (let i = 0; i < n; i++) {
-    const z = i * r * 3.1, y = -(i % 2) * r * 1.4, rr = r * (0.7 + rnd() * 0.6), m = cols[i % 3];
-    put(b.group, cyl(rr, rr, len, m, 10), 0, y, z, 0, 0, Math.PI / 2);
-    for (let x = -len / 2 + 0.4 + rnd() * 0.5; x < len / 2; x += 1.3 + rnd()) put(b.group, cyl(rr * 1.35, rr * 1.35, 0.06, m, 10), x, y, z, 0, 0, Math.PI / 2);
-  }
-  for (let x = -len / 2 + 0.3; x < len / 2; x += 1.6) put(b.group, rbox(0.03, r * 5, n * r * 3.1 + 0.04, b.m('metal'), 0), x, r * 0.8, ((n - 1) * r * 3.1) / 2);
-});
-
-registerProp('lueftung', (b) => {
-  const w = b.p('w', 0.5), h = b.p('h', 0.3);
-  put(b.group, rbox(w, h, 0.03, b.m('metal'), 0), 0, 0, 0.015);
-  put(b.group, rbox(w - 0.06, h - 0.06, 0.004, b.m({ color: 'black' }), 0), 0, 0, 0.032);
-  for (let i = 0; i < 6; i++) put(b.group, rbox(w - 0.05, 0.022, 0.012, b.m('metal'), 0), 0, -h / 2 + 0.05 + (i * (h - 0.1)) / 5, 0.036, deg(35));
-});
-
-registerProp('notausgang', (b) => {
-  // Grünes Leuchtschild, bleibt auch im Dunkeln an. Das Licht dazu steht als Lampe im Raum.
-  put(b.group, rbox(0.5, 0.2, 0.08, b.m('metal'), 0.01), 0, 0, 0.04);
-  const h = put(b.group, part('schild'), 0, 0, 0.082);
-  put(h, label(b.p('text', tr('AUSGANG')), { width: 0.46, aspect: 2.8, glow: true, bg: '#0d4a2c', fg: '#a8f5c4' }));
 });
 
 registerProp('stapel', (b) => {

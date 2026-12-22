@@ -1,10 +1,7 @@
 import * as THREE from 'three';
-import { ball, capsule, cyl, disc, label, part, put, rbox } from '../build/shapes';
+import { ball, capsule, cyl, disc, part, put, rbox } from '../build/shapes';
 import { istGruen } from '../build/gruen';
-import { bildnis, landschaft } from '../build/gemalt';
-import { bildFlaeche } from '../build/bilder';
-import { registerProp, wechselBild, type PropBuild } from './registry';
-import { tr } from '../../i18n/lang';
+import { registerProp, type PropBuild } from './registry';
 
 /** Möbel und Dekoration für Studio Morgenrot (Einrichtung um 1979). Lokale Achsen: +Z vorne, Ursprung am Boden. */
 
@@ -218,24 +215,6 @@ registerProp('teppich', (b) => {
   }
 });
 
-registerProp('bild', (b) => {
-  const w = b.p('w', 0.7), h = b.p('h', 0.5), motif = b.p<string>('motif', 'sonne');
-  put(b.group, rbox(w, h, 0.035, b.m('wood'), 0.012), 0, 0, 0.018);
-  put(b.group, rbox(w - 0.05, h - 0.05, 0.006, b.m({ color: 'paper' }), 0), 0, 0, 0.034);
-  let nr = 0; for (const c of b.id) nr += c.charCodeAt(0);
-  const paint = (vorgabe: string, ersatz: (g: CanvasRenderingContext2D, W: number, H: number) => void): void => {
-    const ref = b.p('bild', vorgabe);
-    wechselBild(b, put(b.group, bildFlaeche(w - 0.09, h - 0.09, ref, ersatz), 0, 0, 0.0385), ref);
-  };
-  if (motif === 'sonne') paint('landschaft', (g, W, H) => landschaft(g, W, H, nr));
-  // Porträt ohne Gesicht: am Anfang harmlos, später nicht mehr.
-  else if (motif === 'portrait') paint(`gaeste_leer:${nr % 8}`, (g, W, H) => bildnis(g, 0, 0, W, H, nr, 'leer'));
-  else {
-    put(b.group, disc(h * 0.18, b.m({ color: 'orange' })), -w * 0.15, 0.02, 0.045);
-    put(b.group, rbox(w * 0.3, h * 0.3, 0.004, b.m({ color: 'sun' }), 0.001), w * 0.14, -0.03, 0.044, 0, 0, deg(20));
-  }
-});
-
 registerProp('uhr', (b) => {
   const r = b.p('r', 0.18);
   put(b.group, cyl(r, r, 0.04, b.m({ color: 'sun' }), 20), 0, 0, 0.02, Math.PI / 2);
@@ -266,15 +245,6 @@ registerProp('logo', (b) => {
   b.api('setText', ((t: string) => text.userData.setText(t)) as never);
 });
 
-registerProp('schild', (b) => {
-  const w = b.p('w', 0.6), aspect = b.p('aspect', 4);
-  put(b.group, rbox(w + 0.04, w / aspect + 0.04, 0.02, b.m('wood'), 0.008), 0, 0, 0.01);
-  const text = put(b.group, (b.p('glow', false) ? label : b.sign)(b.p('text', ''), { width: w, aspect }), 0, 0, 0.022);
-  b.anchor('text', text);
-  b.api('setText', ((t: string) => text.userData.setText(t)) as never);
-  b.api('setColors', ((bg: string, fg: string) => text.userData.setColors(bg, fg)) as never);
-});
-
 registerProp('garderobe', (b) => {
   put(b.group, cyl(0.2, 0.22, 0.04, b.m('wood'), 14), 0, 0.02, 0);
   put(b.group, cyl(0.025, 0.025, 1.7, b.m('wood'), 8), 0, 0.87, 0);
@@ -288,17 +258,6 @@ registerProp('kiste', (b) => {
   put(b.group, rbox(w, h, d, b.m({ color: b.p('color', 'wood') }), 0.015), 0, h / 2, 0);
   put(b.group, rbox(w * 0.3, 0.004, d + 0.004, b.m({ color: 'cream' }), 0), 0, h - 0.001, 0);
   b.collide(w, d, h);
-});
-
-registerProp('lichtschalter', (b) => {
-  put(b.group, rbox(0.09, 0.09, 0.015, b.m({ color: 'paper' }), 0.008), 0, 0, 0.008);
-  const rocker = put(b.group, part('wippe'), 0, 0, 0.018);
-  put(rocker, rbox(0.045, 0.06, 0.014, b.m({ color: 'cream' }), 0.005));
-  const room = b.p('room', b.roomId);
-  const show = () => { rocker.rotation.x = b.ctx.roomLightsOn(room) ? deg(-10) : deg(10); };
-  show();
-  b.onUpdate(show);
-  b.interact({ id: b.id, kind: 'lichtschalter', object: b.group, enabled: true, range: 1.8, prompt: () => (b.ctx.roomLightsOn(room) ? tr('Licht aus') : tr('Licht an')), use: () => b.ctx.setRoomLights(room, !b.ctx.roomLightsOn(room), 'player') });
 });
 
 registerProp('kuechenzeile', (b) => {

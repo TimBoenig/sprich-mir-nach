@@ -68,6 +68,8 @@ export interface LabelOptions {
   font?: string;
   /** Selbstleuchtend (Bildschirm, Leuchtschild). */
   glow?: boolean;
+  /** Untergrund: Email mit Randlinie und Rostnarben oder ein benutztes Blatt Papier. Ohne Angabe glatt. */
+  art?: 'emaille' | 'papier';
   /** Eigenes Material (z. B. vom Stil), das die Schrift als Bild bekommt. Wird mit der Tafel freigegeben. */
   material?: THREE.Material;
 }
@@ -81,6 +83,38 @@ let labelMaterial: ((map: THREE.Texture) => THREE.Material) | null = null;
 /** Der Stil liefert das Material für beleuchtete Schilder. null: selbstleuchtende Ersatztafeln. */
 export function setLabelMaterial(fn: ((map: THREE.Texture) => THREE.Material) | null): void { labelMaterial = fn; }
 
+/** Alter eines Schilds oder Zettels, immer gleich für denselben Text. */
+function untergrund(g: CanvasRenderingContext2D, w: number, h: number, art: 'emaille' | 'papier', fg: string, text: string): void {
+  let n = 7; for (const c of text) n = (n * 31 + c.charCodeAt(0)) % 2147483647;
+  const r = (): number => (n = (n * 16807) % 2147483647) / 2147483647;
+  g.save();
+  if (art === 'emaille') {
+    const v = g.createLinearGradient(0, 0, 0, h);
+    v.addColorStop(0, 'rgba(255,250,235,0.22)'); v.addColorStop(0.3, 'rgba(255,250,235,0)'); v.addColorStop(1, 'rgba(70,40,15,0.2)');
+    g.fillStyle = v; g.fillRect(0, 0, w, h);
+    // Randlinie mit eingezogenen Ecken, wie auf Straßenschildern
+    const a = Math.max(5, h * 0.07), k = Math.max(6, h * 0.1);
+    g.strokeStyle = fg; g.lineWidth = Math.max(2, h * 0.018); g.beginPath();
+    g.moveTo(a + k, a); g.lineTo(w - a - k, a); g.arc(w - a, a, k, Math.PI, Math.PI / 2, true); g.lineTo(w - a, h - a - k); g.arc(w - a, h - a, k, -Math.PI / 2, Math.PI, true);
+    g.lineTo(a + k, h - a); g.arc(a, h - a, k, 0, -Math.PI / 2, true); g.lineTo(a, a + k); g.arc(a, a, k, Math.PI / 2, 0, true); g.closePath(); g.stroke();
+    // Abgeplatzte Stellen am Rand, darunter Rost, der nach unten läuft
+    for (let i = 0; i < 4; i++) {
+      const x = r() < 0.5 ? r() * w * 0.03 : w * (0.97 + r() * 0.03), y = h * r(), q = h * (0.015 + r() * 0.035);
+      const lauf = g.createLinearGradient(0, y, 0, y + h * 0.4); lauf.addColorStop(0, 'rgba(120,58,20,0.4)'); lauf.addColorStop(1, 'rgba(120,58,20,0)');
+      g.fillStyle = lauf; g.fillRect(x - q * 0.5, y, q, h * 0.4);
+      for (const [c, f] of [['#7a3d18', 1.35], ['#22150e', 0.8]] as const) { g.fillStyle = c; g.beginPath(); for (let j = 0; j < 7; j++) { const b = (j / 7) * Math.PI * 2, d = q * f * (0.7 + r() * 0.6); g.lineTo(x + Math.cos(b) * d, y + Math.sin(b) * d); } g.closePath(); g.fill(); }
+    }
+  } else {
+    // Papier: Falz, Fleck vom Becher, dunkler Rand
+    const e = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.62);
+    e.addColorStop(0, 'rgba(90,55,20,0)'); e.addColorStop(1, 'rgba(90,55,20,0.3)'); g.fillStyle = e; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(70,45,20,0.22)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, h * (0.48 + r() * 0.04)); g.lineTo(w, h * (0.48 + r() * 0.04)); g.stroke();
+    g.strokeStyle = 'rgba(255,250,230,0.35)'; g.beginPath(); g.moveTo(0, h * 0.5 + 2); g.lineTo(w, h * 0.5 + 2); g.stroke();
+    if (r() < 0.6) { g.strokeStyle = 'rgba(96,52,18,0.24)'; g.lineWidth = h * 0.016; g.beginPath(); g.arc(w * (0.75 + r() * 0.2), h * (0.7 + r() * 0.2), h * 0.17, r() * 6, r() * 6 + 5.2); g.stroke(); }
+  }
+  g.restore();
+}
+
 export function label(text: string, opts: LabelOptions = {}): THREE.Mesh {
   const width = opts.width ?? 0.5, aspect = opts.aspect ?? 4;
   const geo = cached(`lb|${r3(width)}|${r3(aspect)}`, () => new THREE.PlaneGeometry(width, width / aspect));
@@ -88,13 +122,15 @@ export function label(text: string, opts: LabelOptions = {}): THREE.Mesh {
   const state = { bg: opts.bg ?? '#F3E6C4', fg: opts.fg ?? '#2A1A10', text };
   const image = hasDom ? lazyTexture(512, Math.round(512 / aspect), (g, w, h) => {
     g.fillStyle = state.bg; g.fillRect(0, 0, w, h);
+    if (opts.art) untergrund(g, w, h, opts.art, state.fg, state.text);
     g.fillStyle = state.fg; g.textAlign = 'center'; g.textBaseline = 'middle';
     const lines = state.text.split('\n');
-    let size = Math.floor((h * 0.62) / lines.length);
+    const breit = opts.art === 'emaille' ? 0.76 : 0.9;
+    let size = Math.floor((h * (opts.art === 'emaille' ? 0.56 : 0.62)) / lines.length);
     const fam = opts.font ?? '"Helvetica Neue", Helvetica, Arial, sans-serif';
     g.font = `600 ${size}px ${fam}`;
     const widest = Math.max(...lines.map((l) => g.measureText(l).width), 1);
-    if (widest > w * 0.9) { size = Math.floor((size * w * 0.9) / widest); g.font = `600 ${size}px ${fam}`; }
+    if (widest > w * breit) { size = Math.floor((size * w * breit) / widest); g.font = `600 ${size}px ${fam}`; }
     lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * size * 1.15));
   }) : null;
   const tex = image?.texture ?? null;
@@ -199,9 +235,11 @@ const SHADOW_MIN = 0.025;
 /**
  * Fasst alle unbeweglichen Meshes einer Requisite je Material zu einem Mesh zusammen (weniger Zeichenaufrufe).
  * Ausgenommen: alles unter einer part()-Gruppe, Beschriftungen und Meshes mit userData.keep.
+ * `userData.flach` an der Wurzel: liegt flach an Wand oder Tür und wirft gar keinen Schatten (spart Dreiecke und Aufrufe).
  * Requisiten aus vielen Materialien werfen ihren Schatten mit einem gemeinsamen Körper statt mit jedem Teil einzeln.
  */
 export function bake(root: THREE.Object3D): void {
+  const flach = root.userData.flach === true;
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const byMat = new Map<THREE.Material, { geo: THREE.BufferGeometry; matrix: THREE.Matrix4 }[]>();
@@ -222,12 +260,12 @@ export function bake(root: THREE.Object3D): void {
   walk(root);
   if (remove.length < 2) return;
   const solid = [...byMat.keys()].filter((m) => m.side === THREE.FrontSide && !m.transparent);
-  const together = solid.length >= SHADOW_BODY_FROM;
+  const together = !flach && solid.length >= SHADOW_BODY_FROM;
   for (const [mat, parts] of byMat) {
     const mesh = new THREE.Mesh(merge(parts), mat);
     mesh.userData.ownGeometry = true;
     mesh.userData.baked = true; // darf in einer Sammlung noch einmal zusammengefasst werden
-    mesh.castShadow = !(together && solid.includes(mat)); mesh.receiveShadow = true;
+    mesh.castShadow = !flach && !(together && solid.includes(mat)); mesh.receiveShadow = true;
     root.add(mesh);
   }
   if (together) {

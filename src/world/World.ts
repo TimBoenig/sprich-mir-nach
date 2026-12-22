@@ -280,12 +280,13 @@ export class World implements WorldContext {
       out.push({
         side: e.sideA, u0: at - dims.width / 2, u1: at + dims.width / 2, y0: lift, y1: lift + dims.height,
         kind: c.def.type, glass: c.def.type === 'window' && c.def.glass !== false && c.def.a === rt.id, passable: c.def.type !== 'window',
+        ohneSchwelle: c.def.id === 'tuer_regie', aussen: c.def.type === 'window' && !!other.def.open,
       });
     }
     for (const w of d.windows ?? []) {
       const base = w.side === 'n' || w.side === 's' ? d.x : d.z;
       const sill = w.sill ?? 0.9, height = w.height ?? 1.3;
-      out.push({ side: w.side, u0: base + w.at - w.width / 2, u1: base + w.at + w.width / 2, y0: sill, y1: sill + height, kind: 'window', glass: true });
+      out.push({ side: w.side, u0: base + w.at - w.width / 2, u1: base + w.at + w.width / 2, y0: sill, y1: sill + height, kind: 'window', glass: true, aussen: true });
     }
     return out;
   }

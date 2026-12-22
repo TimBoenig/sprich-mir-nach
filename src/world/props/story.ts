@@ -4,6 +4,7 @@ import { istGruen } from '../build/gruen';
 import { bildnis, kratzer } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, type PropBuild } from './registry';
+import { gerahmt } from './rahmen';
 import { talkIndicator } from './talk';
 import { tr } from '../../i18n/lang';
 
@@ -24,7 +25,7 @@ registerProp('portrait', (b) => {
    * anchors.bild ist die Bildfläche, api.setTexture hängt z. B. das Schlafbild hinein.
    */
   const w = 0.42, h = 0.52, face = b.p<string>('face', 'lacht');
-  put(b.group, rbox(w, h, 0.035, b.m('wood'), 0.012), 0, 0, 0.018);
+  put(b.group, rbox(w - 0.04, h - 0.04, 0.035, b.m('wood'), 0), 0, 0, 0.018); gerahmt(b, b.group, w + 0.03, h + 0.03);
   const pic = put(b.group, part('bild'), 0, 0.03, 0.037);
   const bgCols = ['sky', 'mint', 'lilac', 'sun'];
   const nr = b.p('nr', 1);
@@ -259,34 +260,6 @@ registerProp('auge', (b) => {
   b.api('setOpen', ((v: boolean) => { target = v ? 1 : 0; lamp.setOn?.(v); }) as never);
   b.api('setVisible', ((v: boolean) => { b.group.visible = v; if (!v) lamp.setOn?.(false); }) as never);
   if (b.p('hidden', false)) b.group.visible = false;
-});
-
-registerProp('raumschild', (b) => {
-  /**
-   * Fahnenschild über einer Tür: steht quer von der Wand ab, damit man es den Gang hinunter lesen kann.
-   * Beidseitig beschriftet. api.setOn(true) lässt es leuchten (Leitsystem: „Bitte eintreten“, Ziel der Geschichte).
-   * params: text, w (Länge von der Wand weg), aspect
-   */
-  const w = b.p('w', 0.66), aspect = b.p('aspect', 3.3), h = w / aspect, text = b.p('text', '');
-  const metal = b.m('metal');
-  put(b.group, rbox(0.03, 0.03, w + 0.1, metal, 0.01), 0, h / 2 + 0.03, 0.05 + w / 2);
-  put(b.group, rbox(0.05, 0.1, 0.02, metal, 0.01), 0, h / 2 + 0.01, 0.01);
-  put(b.group, rbox(0.024, h + 0.03, w + 0.03, b.m('wood'), 0.006), 0, 0, 0.05 + w / 2);
-  const glow: THREE.Object3D[] = [];
-  for (const s of [-1, 1]) {
-    put(b.group, b.sign(text, { width: w, aspect }), s * 0.0135, 0, 0.05 + w / 2, 0, s * Math.PI / 2);
-    const holder = put(b.group, part('leuchte'), s * 0.016, 0, 0.05 + w / 2, 0, s * Math.PI / 2);
-    put(holder, label('▸ ' + text, { width: w, aspect, glow: true, bg: '#b8f0cf', fg: '#143d2a' }));
-    holder.visible = false;
-    glow.push(holder);
-  }
-  let on = false;
-  const lamp = b.ctx.addLamp({ position: b.group.localToWorld(new THREE.Vector3(0, -0.25, 0.05 + w / 2)), color: 'mint', range: b.p('range', 3.2), intensity: 0.8, immune: true });
-  lamp.setOn?.(false);
-  b.group.userData.dispose = () => lamp.remove?.();
-  const set = (v: boolean) => { on = v; for (const g of glow) g.visible = v; lamp.setOn?.(v); };
-  b.api('setOn', set as never);
-  b.api('isOn', (() => on) as never);
 });
 
 registerProp('dachkante', (b) => {
