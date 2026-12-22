@@ -37,9 +37,10 @@ const BAU: Record<string, Bau> = {
     p('dachschrift', 'dachschrift', { x: 5.0, z: 0.35, y: hoehe(r) + 0.46 }),
   ] },
   empfang: { patch: { ceiling: putz('cream') }, props: (r) => [
-    // Kassetten, in deren Mitte die Leuchtkästen sitzen; im Teppich geht die Sonne auf
-    raster(r, [1.55, 3.25, 4.95, 6.65], [0.75, 2.25, 3.75, 5.25]),
-    p('empfang_sonne', 'wandsonne', { x: 4.9, z: 4.1 }, { r: 1.25, liegend: true, strahlen: 9, farben: ['brown', 'sun', 'cream', 'coral'] }),
+    // Alles geht von der Sonne hinter dem Tresen aus (props/empfang.ts)
+    p('empfang_decke', 'strahlendecke', { x: 0, z: 0, y: hoehe(r) }, { w: r.w, d: r.d }),
+    p('empfang_teppich', 'strahlenteppich', { x: 0, z: 0 }, { w: r.w, d: r.d, ringe: [['cream', 2.0, 2.12], ['sun', 2.22, 2.5], ['orange', 2.62, 3.02], ['coral', 3.16, 3.4]], strahlen: [['brown', 3.7], ['orange', 3.95]] }),
+    p('empfang_bogen', 'bogenrahmen', wall(r, 'e', 3.0, 0, 0)),
   ] },
   sonnengang: { patch: { ceiling: putz('cream', 1.4) }, props: (r) => GANGBOEGEN.map((z, k) => p(`gang_bogen_${k + 1}`, 'rundbogen', { x: r.w / 2, z }, { w: r.w, h: hoehe(r) })) },
   teekueche: { patch: { wainscot: 1.2, wainscotMaterial: { color: 'white', pattern: 'tiles', patternColor: 'sun', roughness: 0.3, grime: 1.3 } as MaterialRef } },
@@ -60,7 +61,7 @@ const BAU: Record<string, Bau> = {
     p('treppe_lauf_w', 'handlauf', { x: 0, z: 1.4 }, { run: 5, rise: 3, oben: 1.2 }),
   ] },
   archiv: { patch: { ceiling: beton, wall: beton }, props: (r) => [
-    raster(r, [], [1.1, 3.3, 5.75, 7.6, 9.35], RIPPE),
+    raster(r, [], [1.1, 3.3, 5.75, 10.35], RIPPE),
     // Stirnseiten der Regalreihen: welche Andenken wo stehen
     ...['0001 – 0083', '0084 – 0166', '0167 – 0249', '0250 – 0332', '0333 – 0416'].map((text, k) => p(`archiv_reihe_${k + 1}`, 'schild', { x: 1.4 + k * 2.3, z: k < 3 ? 9.57 : 6.22, y: 1.95 }, { text, w: 0.36, aspect: 2.6 })),
     p('archiv_tiefe', 'tiefenlichter', { x: TIEFE.x - r.x, z: 0, y: TIEFE.y - (r.y ?? 0) }, { w: TIEFE.w, d: TIEFE.d, h: TIEFE.h }),
@@ -96,7 +97,10 @@ export function mitArchitektur(room: RoomDef): RoomDef {
   const bau = BAU[room.id];
   if (!bau) return room;
   const r = { ...room, ...bau.patch };
-  return { ...r, props: [...(room.props ?? []), ...(bau.props?.(r) ?? [])] };
+  // Schalter in Räumen aus Mauerwerk und Beton haben ein sichtbares Rohr bis unter die Decke
+  const roh = bau.patch?.wall === beton || bau.patch?.wall === ziegel;
+  const props = (room.props ?? []).map((q) => (roh && q.type === 'lichtschalter' ? { ...q, params: { ...q.params, leitung: hoehe(r) - (q.y ?? 1.25) } } : q));
+  return { ...r, props: [...props, ...(bau.props?.(r) ?? [])] };
 }
 
 // ---------------------------------------------------------------- Tiefenarchiv

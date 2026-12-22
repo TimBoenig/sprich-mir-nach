@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { blende, gestanzt, lack, maleZeiger, rahmen, skala, stahl, tafel } from './geraet';
 import { ball, cyl, label, part, picture, put, rbox } from '../build/shapes';
 import { landschaft } from '../build/gemalt';
 import { registerProp, decayOf } from './registry';
@@ -12,7 +13,7 @@ import { rng, rod, roomGlow } from './rooms2';
 const PI = Math.PI;
 
 /** Eigene Geometrie so anhängen, dass bake() sie mit dem Rest zusammenfasst. */
-function eigen(parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
+export function eigen(parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
   const m = put(parent, new THREE.Mesh(geo, mat), x, y, z);
   m.userData.ownGeometry = m.userData.baked = true;
   return m;
@@ -29,7 +30,7 @@ registerProp('deckenraster', (b) => {
 });
 
 /** Rahmen mit runden Ecken: außen eckig bis an Wand und Decke, innen gerundet, unten offen. */
-function bogenForm(w: number, h: number, post: number, top: number, r: number): THREE.Shape {
+export function bogenForm(w: number, h: number, post: number, top: number, r: number): THREE.Shape {
   const a = w / 2, i = a - post, y = h - top, s = new THREE.Shape();
   s.moveTo(-a, 0); s.lineTo(-a, h); s.lineTo(a, h); s.lineTo(a, 0); s.lineTo(i, 0); s.lineTo(i, y - r);
   s.absarc(i - r, y - r, r, 0, PI / 2, false); s.lineTo(-i + r, y); s.absarc(-i + r, y - r, r, PI / 2, PI, false); s.lineTo(-i, 0); s.closePath();
@@ -131,29 +132,6 @@ registerProp('deckensegel', (b) => {
   for (const x of [-w * 0.42, w * 0.42]) for (const z of [-d * 0.4, d * 0.4]) rod(b.group, [x, 0, z], [x, -tief, z], 0.006, seil, 4);
 });
 
-registerProp('foerderbahn', (b) => {
-  /** Laufschiene unter der Lagerdecke mit Haken und Nummern, dazwischen vergessene Mäntel. Ursprung: Raumecke auf Deckenhöhe. params: punkte ([x, z][]), tief, maentel (jeder wievielte Haken), nr */
-  const pts = b.p<[number, number][]>('punkte', []), tief = b.p('tief', 0.32), jeder = b.p('maentel', 4), eisen = b.m({ color: 'black', roughness: 0.35, metalness: 0.6 } as never), blech = b.m({ color: 'sun', roughness: 0.5, grime: 1.6 } as never), rnd = rng(b.id);
-  const stoffe = ['cloth', 'brown', 'petrol', 'clay'].map((c) => b.m({ color: c, pattern: 'carpet', roughness: 1, grime: 1.6 } as never));
-  let k = 0;
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const [ax, az] = pts[i], [cx, cz] = pts[i + 1], len = Math.hypot(cx - ax, cz - az), rot = Math.atan2(cx - ax, cz - az);
-    put(b.group, rbox(0.045, 0.07, len + 0.045, eisen, 0), (ax + cx) / 2, -tief, (az + cz) / 2, 0, rot);
-    for (let u = 0.3; u < len - 0.1; u += 0.46) {
-      const x = ax + ((cx - ax) * u) / len, z = az + ((cz - az) * u) / len, g = put(b.group, new THREE.Group(), x, -tief, z, 0, rot + (rnd() - 0.5) * 0.7);
-      rod(g, [0, 0, 0], [0, -0.16, 0], 0.006, eisen, 4);
-      put(g, rbox(0.075, 0.05, 0.004, blech, 0), 0, -0.19, 0);
-      if (k++ % jeder === 1) {
-        // Mantel auf dem Bügel: hängt über Kopfhöhe, unten offen
-        const m = stoffe[Math.floor(rnd() * stoffe.length)], h = 0.42 + rnd() * 0.12;
-        const c = put(g, cyl(0.08, 0.2, h, m, 9), 0, -0.24 - h / 2, 0); c.scale.z = 0.45;
-        for (const s of [-1, 1]) put(g, cyl(0.045, 0.05, h * 0.85, m, 7), s * 0.17, -0.28 - h * 0.42, 0, 0, 0, s * 0.14);
-      }
-      if (u < 0.5) rod(b.group, [x, 0, z], [x, -tief, z], 0.012, eisen, 5);
-    }
-  }
-});
-
 registerProp('bahnhaken', (b) => {
   /** Einzelner Bügel an der Laufschiene mit leuchtendem Nummernschild auf Augenhöhe: ein freier Platz in der Reihe. Vorn ist +Z. params: text, h (Höhe der Schiene) */
   const h = b.p('h', 2.66), eisen = b.m({ color: 'black', roughness: 0.35, metalness: 0.6 } as never), halter = put(b.group, part('haken'));
@@ -167,22 +145,29 @@ registerProp('bahnhaken', (b) => {
 
 registerProp('geraeteschrank', (b) => {
   /** Technikschrank bis über Kopfhöhe: Einschübe, Zeiger, Lämpchen, die laufen, solange das Haus Strom hat. params: w, h */
-  const w = b.p('w', 0.6), h = b.p('h', 2.0), d = 0.42, rnd = rng(b.id), blech = b.m({ color: 'petrol', roughness: 0.4, grime: 1 } as never), hell = b.m({ color: 'clay', roughness: 0.5, grime: 1 } as never), dunkel = b.m({ color: 'black', roughness: 0.4 } as never);
-  put(b.group, rbox(w, h, d, blech, 0.01), 0, h / 2, 0);
-  const lampen: { x: number; y: number }[] = [];
-  let y = 0.14;
-  while (y < h - 0.2) {
-    const e = Math.min(0.13 + Math.floor(rnd() * 3) * 0.07, h - 0.08 - y), art = Math.floor(rnd() * 4), z = d / 2;
-    put(b.group, rbox(w - 0.07, e - 0.012, 0.018, art === 3 ? dunkel : hell, 0), 0, y + e / 2, z + 0.009);
-    if (art === 0) for (let i = 0; i < 6; i++) { put(b.group, cyl(0.017, 0.017, 0.022, dunkel, 10), -w * 0.34 + i * w * 0.136, y + e / 2, z + 0.028, PI / 2); lampen.push({ x: -w * 0.34 + i * w * 0.136, y: y + e / 2 + 0.036 }); }
-    if (art === 1) for (const s of [-1, 1]) { put(b.group, rbox(w * 0.3, e * 0.62, 0.008, b.m({ color: 'paper' }), 0), s * w * 0.2, y + e / 2, z + 0.022); put(b.group, rbox(0.004, e * 0.44, 0.004, dunkel, 0), s * w * 0.2 + 0.01, y + e / 2 - 0.006, z + 0.028, 0, 0, s * 0.5); }
-    if (art === 2) for (let i = 0; i < 11; i++) put(b.group, rbox(0.012, e * 0.6, 0.006, dunkel, 0), -w * 0.36 + i * w * 0.072, y + e / 2, z + 0.02);
-    if (art === 3) for (let i = 0; i < 9; i++) lampen.push({ x: -w * 0.36 + i * w * 0.09, y: y + e / 2 });
+  const w = b.p('w', 0.6), h = b.p('h', 2.0), d = 0.42, rnd = rng(b.id), g = b.group, blech = lack(b), hell = b.m({ color: 'clay', roughness: 0.6, grime: 1.1 } as never), dunkel = blende(b), m = stahl(b);
+  // Gehäuse mit Sockel, Lüftungsgitter und gelochten Schienen, dazwischen geschraubte Einschübe
+  put(g, rbox(w, h - 0.08, d - 0.03, blech, 0.012), 0, h / 2 + 0.04, -0.015); put(g, rbox(w - 0.05, 0.08, d - 0.08, dunkel, 0), 0, 0.04, -0.01);
+  for (const s of [-1, 1]) { put(g, rbox(0.024, h - 0.08, 0.034, blech, 0), s * (w / 2 - 0.012), h / 2 + 0.04, d / 2 - 0.014); for (let y = 0.2; y < h - 0.1; y += 0.2) put(g, rbox(0.002, 0.012, d - 0.14, dunkel, 0), s * (w / 2 + 0.0005), y, 0); }
+  put(g, rbox(w, 0.024, 0.034, blech, 0), 0, h - 0.012, d / 2 - 0.014); put(g, rbox(w, 0.024, 0.034, blech, 0), 0, 0.092, d / 2 - 0.014);
+  const lampen: { x: number; y: number }[] = [], iw = w - 0.056;
+  let y = 0.108;
+  while (y < h - 0.13) {
+    const e = Math.min(0.13 + Math.floor(rnd() * 3) * 0.07, h - 0.028 - y), art = Math.floor(rnd() * 4), z = d / 2 - 0.008, mitte = y + e / 2;
+    put(g, gestanzt(tafel(iw, e - 0.008, 0.006), 0.012, art === 3 ? dunkel : hell, 0.002, 4), 0, mitte, z - 0.012);
+    for (const s of [-1, 1]) for (const t of e > 0.18 ? [-1, 1] : [0]) put(g, cyl(0.0055, 0.0055, 0.003, m, 8), s * (iw / 2 - 0.014), mitte + t * (e / 2 - 0.028), z + 0.002, PI / 2);
+    if (art === 0) for (let i = 0; i < 5; i++) { const x = -w * 0.32 + i * w * 0.16; const k = put(g, new THREE.Group(), x, mitte - 0.008, z, 0, 0, rnd() * 4 - 2); put(k, cyl(0.016, 0.021, 0.022, dunkel, 12), 0, 0, 0.011, PI / 2); put(k, cyl(0.011, 0.011, 0.002, m, 10), 0, 0, 0.023, PI / 2); put(k, rbox(0.003, 0.012, 0.002, hell, 0), 0, 0.011, 0.0235); lampen.push({ x, y: mitte + 0.034 }); }
+    if (art === 1) for (const s of [-1, 1]) {
+      // Zeigerinstrument im Rahmen
+      const iB = w * 0.31, iH = Math.min(0.11, e * 0.66); put(g, rahmen(iB + 0.016, iH + 0.016, iB, iH, 0.008, dunkel, 0.008), s * w * 0.19, mitte, z);
+      put(g, skala(iB, iH, (c, cw, ch) => maleZeiger(c, cw, ch, s < 0 ? 'dB' : 'mA'), 0.35), s * w * 0.19, mitte, z + 0.002); put(g, rbox(0.003, iH * 0.62, 0.002, dunkel, 0), s * w * 0.19 + 0.012 * s, mitte - iH * 0.06, z + 0.005, 0, 0, s * 0.5);
+    }
+    if (art === 2) { for (let i = 0; i < 12; i++) put(g, rbox(0.014, e * 0.5, 0.004, dunkel, 0), -w * 0.33 + i * w * 0.06, mitte, z + 0.001); for (const s of [-1, 1]) for (const t of [-1, 1]) put(g, cyl(0.004, 0.004, 0.02, m, 5), s * w * 0.4, mitte + t * 0.028, z + 0.01, PI / 2); for (const s of [-1, 1]) put(g, cyl(0.004, 0.004, 0.064, m, 6), s * w * 0.4, mitte, z + 0.021); }
+    if (art === 3) { put(g, rbox(iw - 0.07, 0.003, 0.003, m, 0), 0, mitte - 0.026, z + 0.001); for (let i = 0; i < 9; i++) { const x = -w * 0.34 + i * w * 0.085; lampen.push({ x, y: mitte + 0.014 }); put(g, cyl(0.007, 0.007, 0.005, m, 8), x, mitte - 0.014, z + 0.002, PI / 2); } }
     y += e;
   }
-  for (const s of [-1, 1]) put(b.group, rbox(0.012, h - 0.2, 0.02, b.m('metal'), 0), s * (w / 2 - 0.02), h / 2, d / 2 + 0.02);
-  const halter = put(b.group, part('laempchen')), geo = new THREE.BoxGeometry(0.013, 0.013, 0.006), mat = new THREE.MeshBasicMaterial();
-  const feld = put(halter, new THREE.InstancedMesh(geo, mat, Math.max(1, lampen.length)), 0, 0, d / 2 + 0.022), mm = new THREE.Matrix4(), c = new THREE.Color();
+  const halter = put(b.group, part('laempchen')), geo = new THREE.SphereGeometry(0.007, 8, 5), mat = new THREE.MeshBasicMaterial();
+  const feld = put(halter, new THREE.InstancedMesh(geo, mat, Math.max(1, lampen.length)), 0, 0, d / 2 - 0.006), mm = new THREE.Matrix4(), c = new THREE.Color();
   lampen.forEach((l, i) => { feld.setMatrixAt(i, mm.setPosition(l.x, l.y, 0)); feld.setColorAt(i, c.setRGB(0.1, 0.02, 0.01)); });
   halter.userData.dispose = () => { geo.dispose(); mat.dispose(); feld.dispose(); };
   let warte = 0;

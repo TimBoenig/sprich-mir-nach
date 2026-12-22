@@ -53,6 +53,8 @@ export interface LampDef {
   /** Bleibt an, auch wenn das Raumlicht aus ist, und stirbt nicht mit dem Verfall (Ofenglut, Notlicht). */
   always?: boolean;
   flicker?: number;
+  /** Halber Öffnungswinkel im Bogenmaß, nur 'ceiling'. Standard 1,25. */
+  angle?: number;
   /** Sichtbarer Lampenkörper. 'none' für reines Licht. */
   fixture?: 'ceiling' | 'none';
 }
@@ -112,6 +114,8 @@ export interface RoomDef extends RoomPatch {
   surface?: string;
   /** Kein Dach (Außenbereich). */
   open?: boolean;
+  /** Rundes Loch in der Decke (Raumkoordinaten), dahinter baut eine Requisite den Schacht. */
+  deckenloch?: { x: number; z: number; r: number };
   triggers?: TriggerDef[];
   variants?: Record<string, RoomPatch>;
   tags?: string[];

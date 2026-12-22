@@ -42,6 +42,6 @@ Die Zahl sichtbarer Lichter muss gleich bleiben, sonst übersetzt three.js alle 
 **Stand die Seite kurz**, meldet das Mikrofon keinen Ausfall mehr (`MicAnalyzer.tick`): Die Töne warten dann nur in der Schlange. Bleiben sie danach noch eine halbe Sekunde aus, gilt es als Ausfall.
 
 ## Zeichenaufrufe
-- `World.cullRooms()` blendet beim Zeichnen Räume aus, die durch keine Tür im Blickfeld liegen. `RoomRuntime.visible` (Licht, Veränderungen hinter dem Rücken) ändert sich dadurch nicht. Räume mit Requisiten außerhalb ihrer Wände bleiben stehen.
+- `World.cullRooms()` blendet beim Zeichnen Räume aus, die durch keine Tür im Blickfeld liegen. `RoomRuntime.visible` (Licht, Veränderungen hinter dem Rücken) ändert sich dadurch nicht. Räume mit Requisiten außerhalb ihrer Wände bleiben stehen. Das gilt auch für Filmkameras vor dem Haus und für Türen zwischen zwei ausgeblendeten Räumen.
 - `bake()` gibt Requisiten aus vier oder mehr Materialien einen gemeinsamen Schattenkörper (unsichtbares Mesh `nur-schatten`).
 - Teuer bleiben die Figuren: rund 19 Meshes je Figur, im Schatten noch einmal so viele.

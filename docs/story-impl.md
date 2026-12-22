@@ -34,7 +34,7 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 |---|---|
 | `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
 | `extras/blick.ts` | `gazeWalk`: Weg mit offenen Augen, dazwischen Licht aus, Augen zu bis zum Gong, falsche Stimmen. Nichts hängt an Richtung oder Tonhöhe, weil das mit Lautsprechern nicht zu hören ist (Tim, 22.12.2026) |
-| `extras/mappe.ts` | Mappe 0417 (Taste M): Notizen und Fundstücke, Dienst `mappe` |
+| `extras/mappe.ts`, `buch.ts`, `buchStil.ts` | Mappe 0417 (Taste M) als Buch: Inhalt und Dienst `mappe`, Umbruch und Umblättern, Aussehen |
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
 | `extras/order.ts` | Reihenfolge aller Abschnitte, für die Sichtbarkeit der Fundstücke |
 
@@ -56,7 +56,7 @@ Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, 
 | `prop.text:<id>`, `prop.image:<id>` | `{ text }`, `{ canvas }` | Bildschirm oder Schild beschriften |
 | `fuses.set` | `{ values: boolean[] }` | Sicherungskasten im Lager |
 
-Speicherstand: Flags `mappe_notes`, `mappe_funde` (Listen), `funde` (Anzahl), `kue_seen`.
+Speicherstand: Flags `mappe_notes`, `mappe_funde` (Listen), `mappe_folge` (beides in der Reihenfolge, in der es dazukam), `funde` (Anzahl), `kue_seen`.
 
 Prüfen: `tests/story.v2.test.ts` (Skript und JSON gleich, alle IDs vorhanden, Kette der Abschnitte, Fundstücke vollständig).
 
@@ -100,7 +100,7 @@ Prüfen: `tests/story.v3.test.ts`.
 |---|---|---|
 | `act3.slides` | `extras/slides.ts` | Liste `SLIDES`: Bild (`public/dia/<name>.webp`, 840 × 560), Beschriftung, Zeile, Gestalt mit Haltezeit. Die Gestalt wird erst im Spiel hineingemalt. Dia wechselt bei `camera.blinkCount`, spätestens nach 12 s. Blinzeln bei Gestalt: +3 %. Gar nicht geblinzelt: 4 % weniger |
 | `act3.reverse` | `extras/reverse.ts` | `makePoses` mischt acht Haltungen, vorgemacht werden fünf (`SHOWN`), `PoseReader` erkennt Neigen, Nicken, Wegdrehen. Wer beim Stillhalten mitgeht: +3 % je Bewegung. Ohne Kamera: Komma, Punkt, H, K |
-| `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Flag `echo_off` (true, false) für Ende A |
+| `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Vorhänge in freier Reihenfolge, das Licht geht erst mitten in der Kammer aus. Flag `echo_off` (true, false) für Ende A |
 
 `saal.webp` ist eine Aufnahme aus dem Spiel. Ändert sich der Sendesaal sichtbar, muss sie neu gemacht werden. Tests: `tests/story.v5.test.ts`. Handgriffe des Testspielers: `tools/playtest/hands.js`.
 
@@ -144,7 +144,11 @@ Konzept in `docs/story.md` Abschnitt 27. Tests: `tests/story.v8.test.ts`.
 - Testspieler: `__bot.still` hält beim Gruppenbild still, `__bot.stur` läuft bei Halt weiter.
 
 ## Rückblick und Einstiegshilfen
-- Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
+- Mappe (M) ist ein Buch mit Registerblättern: Überblick, Was bisher geschah, Wer ist wer, Was ich weiß, Fundstücke, Zuletzt gesagt. Überall steht das Neueste oben, Neues ist mit Textmarker angestrichen. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. M öffnet immer den Überblick. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
+- Bedienung: Klick auf eine Seite, A / D oder Mausrad blättert, W / S oder ein Registerblatt springt zum Kapitel, Einträge im Überblick und im Verzeichnis führen auf ihre Seite. Gerollt wird nirgends: `umbrechen` verteilt die Blöcke auf Seiten, gemessen wird im unsichtbaren `.messe`. Neue Inhalte als weitere HTML-Blöcke in `kapitel()` (`mappe.ts`).
+- Umblättern: Ein Blatt besteht aus neun ineinander gehängten Streifen (`blattWinkel`), Kapitelsprünge drehen bis zu drei Blätter. Eine neue Eingabe beendet die laufende Bewegung sofort. Kein `overflow`, `filter` oder `opacity` auf `.buch`, `.blatt-bewegt` und `.streif`, sonst wird das Blatt flach. Bei „weniger Bewegung“ im System liegt die neue Seite sofort da.
+- Gefälschte Notizen landen zwischen echten (`unterschieben`) und stehen nicht im Überblick, sonst verriete sie die Reihenfolge.
+- Ansehen: `node tools/playtest/buch.mjs` macht Bilder vom Aufschlagen, vom Umblättern und von jeder Doppelseite (`--lang en`, `--size 1280x720`, `--leer`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.
 - Situationen mit eigenen Regeln: `s.brief(rule)` vor der Erklärung, `rule` am Ziel, `s.count(n, max)` bei mehreren Runden (`docs/guide.md`, „Wozu, Regel, Grund“).
 - Ziele mit `skip: true` lassen sich mit Enter überspringen; `s.skipped()`, `hold` und `speech` beachten das. Die Sensor-Anzeige bietet es nach 6 s an.

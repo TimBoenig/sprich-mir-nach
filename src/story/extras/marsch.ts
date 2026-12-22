@@ -33,10 +33,12 @@ export function aufWeg(weg: readonly P2[], d: number): { x: number; z: number; r
   }
 }
 
-/** Alle Andenken im Lager zeigen oder verstecken. Nach dem Stromausfall und nach dem Marsch ist es leer. */
+/** Alle Andenken im Lager zeigen oder verstecken. Nach dem Stromausfall und nach dem Marsch ist es leer, dafür sind alle Gesichter aus der Wand getreten. */
 export function lager(s: Script, voll: boolean): void {
   const ids = s.ctx.services.tryGet('worldStage')?.world.room(RAUM)?.def.props?.flatMap((p) => (p.id?.startsWith('lager_r_') ? [p.id] : [])) ?? [];
   for (const id of ids) s.cue(`prop.show:${id}`, { on: voll });
+  s.cue('prop.call:lager_gesichter', { fn: 'setOut', args: [voll ? 0 : 1] });
+  if (voll) s.cue('prop.on:lager_form_0417');
 }
 
 export async function marsch(s: Script): Promise<void> {
@@ -65,6 +67,8 @@ export async function marsch(s: Script): Promise<void> {
     for (const r of reihe) b.call(r.id, 'setFace', 'offen');
     ctx.timers.after(1.4, () => { for (const r of reihe) b.call(r.id, 'setFace', null); }, s.phaseId);
   };
+  /** Die Hände an der Schiene ziehen mit der Reihe. */
+  const bahn = (an: boolean): void => { s.cue('prop.call:bau_lager_bahn', { fn: 'setRun', args: [an ? TEMPO : 0] }); };
   const lampe = (an: boolean): void => b.lamp(RAUM, 3, an, { level: an ? 0.4 : 1, fade: 1 });
 
   try {
@@ -98,7 +102,7 @@ export async function marsch(s: Script): Promise<void> {
       s.cue('torch:on'); s.cue('sfx:breath_headphones');
     });
   } finally {
-    b.strike(); world.removeProp(HAKEN);
+    b.strike(); world.removeProp(HAKEN); bahn(false);
     for (const t of SEITEN) s.cue(`door.unlock:${t}`);
     lampe(false);
     s.cue('torch:on');
@@ -108,7 +112,7 @@ export async function marsch(s: Script): Promise<void> {
     const zeile = (still: boolean): number => s.goal(still ? tr('Sie stehen. Bleib stehen') : tr('Sie gehen. Geh mit, bleib unter deinem Schild'), { kind: still ? 'do' : 'go', target: HAKEN, rule: 'march' });
     let takt = 0, steht = false, gewartet = false;
     let g = zeile(false);
-    s.cue('marsch:geh');
+    bahn(true); s.cue('marsch:geh');
     const schritt = s.every((dt) => {
       if (steht) return;
       d = Math.min(ZIEL, d + TEMPO * dt);
@@ -120,7 +124,7 @@ export async function marsch(s: Script): Promise<void> {
     });
     /** Die Reihe steht. Der Spieler hat kurz Zeit, es zu merken. */
     const anhalten = async (): Promise<void> => {
-      steht = true;
+      steht = true; bahn(false);
       s.cue('marsch:halt');
       s.clearGoal(g); g = zeile(true);
       ctx.services.get('audio').duck?.(0.85, 3);
@@ -144,7 +148,7 @@ export async function marsch(s: Script): Promise<void> {
       await s.wait(0.3);
       s.clearGoal(g); g = zeile(false);
       steht = false; takt = SCHRITT;
-      s.cue('marsch:geh');
+      bahn(true); s.cue('marsch:geh');
     };
     try {
       for (let i = 0; d < ZIEL;) {
@@ -152,7 +156,7 @@ export async function marsch(s: Script): Promise<void> {
         if (d >= ZIEL) break;
         if (i < HALTE.length && d >= HALTE[i]) { i++; await anhalten(); continue; }
         // Der Platz ist leer: Die ganze Reihe bleibt stehen und wartet
-        steht = true;
+        steht = true; bahn(false);
         s.cue('marsch:warten');
         koepfe(true);
         if (gewartet) ertappt(3); else shock(s, 'marsch_warten', 0.4);
@@ -164,7 +168,7 @@ export async function marsch(s: Script): Promise<void> {
         koepfe(false);
         await s.wait(0.5);
         steht = false;
-        s.cue('marsch:geh');
+        bahn(true); s.cue('marsch:geh');
       }
     } finally { schritt(); s.clearGoal(g); }
   }

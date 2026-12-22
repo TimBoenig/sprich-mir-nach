@@ -43,7 +43,7 @@ type Audio = { play(id: string, o?: { position?: THREE.Vector3; volume?: number 
 /** Verstecke der Sonni-Figuren: Raum, Raumkoordinaten, Höhe, Blickrichtung. Reihenfolge = ungefähr Spielweg. */
 export const SONNI_SPOTS: { id: string; room: string; x: number; z: number; y: number; rot: number }[] = [
   { id: 'egg_sonni_1', room: 'empfang', x: 0.45, z: 0.95, y: 0, rot: 90 }, // hinter dem Tresen auf dem Boden
-  { id: 'egg_sonni_2', room: 'wartezimmer', x: 0.32, z: 1.25, y: 1.29, rot: 90 }, // oben auf dem Aquarium
+  { id: 'egg_sonni_2', room: 'wartezimmer', x: 3.62, z: 2.85, y: 0.46, rot: 77 }, // sitzt auf dem runden Sofa, vom Eingang aus hinter dem Aquarium
   { id: 'egg_sonni_3', room: 'sonnengang', x: 2.6, z: 1.05, y: 0, rot: -90 }, // neben der Palme am Gangende
   { id: 'egg_sonni_4', room: 'teekueche', x: 4.15, z: 0.3, y: 1.21, rot: 0 }, // oben auf dem Schrank
   { id: 'egg_sonni_5', room: 'lichtstudio', x: 0.4, z: 5.85, y: 0, rot: 135 }, // neben der Musterfigur

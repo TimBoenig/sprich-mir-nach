@@ -1,5 +1,5 @@
 /**
- * act4.echo, „Der Hallraum“ (Fassung 5): Hinter der Archivwand liegt der Raum, durch den Morgenroth jedes Band geschickt hat. Hell ist es
+ * act4.echo, „Der Hallraum“ (Fassung 5, Raum neu gebaut am 22.12.): Hinter der Archivwand liegt der Raum, durch den Morgenroth jedes Band geschickt hat. Hell ist es
  * nur, solange die Stimme des Spielers nachklingt. Flüstern reicht für ein paar Schritte. Wer laut wird, sieht alles, und etwas
  * antwortet und kommt näher. Im Dunkeln kommt es auch. Drei Filzvorhänge schlucken den Hall, dann hört man, was als Letztes
  * übrig ist: Junas „Bis gleich, Papa“ vom Morgen des Unfalls. Der Spieler darf es abschalten oder laufen lassen.
@@ -8,7 +8,7 @@ import { scene, type Script } from '../script';
 import { T } from './text';
 import { move, sfx, shock, situation } from './util';
 
-const ROOM = 'hallraum', GUEST = 'hall_gast';
+const ROOM = 'hallraum', GUEST = 'hall_gast', CHAMBER = 'hall_kammer';
 /** Lichtstärke je Stimme: Flüstern, Sprechen, Rufen. */
 export const LIGHT = { whisper: 0.55, speech: 1.1, shout: 2.2 } as const;
 /** So viel näher kommt es nach einem lauten Ton (m) und nach zu langer Dunkelheit. */
@@ -45,18 +45,25 @@ export class EchoRoom {
   retreat(to = START): void { this.distance = Math.max(this.distance, to); this.calm = 4; }
 }
 
+/** Runde Kammer in Weltkoordinaten: Mitte mit dem Lautsprecher, dazwischen und davor bleibt die Gestalt (Maße: world/props/schallkammer.ts). */
+export const KREIS = { x: -21.8, z: -29, innen: 1.5, aussen: 3.0 } as const;
+/** Nächster Ort, an dem die Gestalt stehen kann. */
+export function standort(x: number, z: number): { x: number; z: number } {
+  const dx = x - KREIS.x, dz = z - KREIS.z, d = Math.hypot(dx, dz) || 1, r = Math.min(KREIS.aussen, Math.max(KREIS.innen, d));
+  return { x: KREIS.x + (dx / d) * r, z: KREIS.z + (dz / d) * r };
+}
+
 /** Gestalt in den Raum stellen: in Blickrichtung, wenn Platz ist, sonst dorthin, wo der Raum am längsten ist. */
-function placeGuest(s: Script, dist: number): void {
-  const p = s.ctx.player.position, x0 = -27, z0 = -34, w = 11, d = 10, m = 0.7;
-  const f = s.ctx.player.forward();
-  let best = { x: x0 + m, z: z0 + m }, score = -Infinity;
+function placeGuest(s: Script, dist: number): { x: number; z: number } {
+  const p = s.ctx.player.position, f = s.ctx.player.forward();
+  let best = standort(p.x + f.x * dist, p.z + f.z * dist), score = -Infinity;
   for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * Math.PI * 2, dx = Math.sin(a), dz = Math.cos(a), x = p.x + dx * dist, z = p.z + dz * dist;
-    const cx = Math.min(x0 + w - m, Math.max(x0 + m, x)), cz = Math.min(z0 + d - m, Math.max(z0 + m, z));
-    const v = -Math.hypot(cx - x, cz - z) * 3 + (dx * f.x + dz * f.z);
-    if (v > score) { score = v; best = { x: cx, z: cz }; }
+    const a = (i / 24) * Math.PI * 2, dx = Math.sin(a), dz = Math.cos(a), x = p.x + dx * dist, z = p.z + dz * dist, c = standort(x, z);
+    const v = -Math.hypot(c.x - x, c.z - z) * 3 + (dx * f.x + dz * f.z);
+    if (v > score) { score = v; best = c; }
   }
   s.cue(`actor.place:${GUEST}`, { room: ROOM, wx: best.x, wz: best.z, face: true, params: { type: 'nachhall' } });
+  return best;
 }
 
 export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.return', checkpoint: true, decay: 0.94 }, async (s) => {
@@ -65,29 +72,36 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
   await s.say('A4_HAL_01');
   await s.reach('zone.hallraum', { fallbackWait: 1, goal: T('ZIEL_HAL_1') });
   if (!s.obj('zone.hallraum')) { s.next(); return; }
+  // Erst mitten in der Kammer fällt die Tür zu und das Licht aus: Das erste Flüstern soll den ganzen Raum zeigen, nicht den Vorraum
+  await s.reach('hall.machine', { radius: 3.3, fallbackWait: 1, goal: T('ZIEL_HAL_1') });
   const room = new EchoRoom();
   let active = false;
+  /** Wo die Gestalt steht: Ihre Antwort kommt als rote Welle von dort. */
+  let guest: { x: number; z: number } = KREIS;
+  const antwort = (kraft: number): void => { move(s, GUEST, 'rufe', kraft); move(s, CHAMBER, 'welle', guest.x, guest.z, kraft * 1.3, 1); };
   /** Stimme, die gerade eine Figur aus dem Lautsprecher hat, soll über die Boxen nicht als Spieler zählen. */
   const voice = (): string => (ctx.services.get('audio').voiceBusy?.() ? 'silent' : mic.voiceClass === 'silent' && mic.speaking ? 'speech' : mic.voiceClass);
   const tick = s.every((dt) => {
     const p = ctx.player.position;
-    const did = room.update(voice(), dt);
+    const v = voice(), did = room.update(v, dt);
     move(s, 'hall_licht', 'set', p.x, p.z, 0.05 + room.light);
+    // Dieselbe Stimme läuft als Lichtwelle durch die Kammer und kommt aus jeder offenen Muschel zurück
+    move(s, CHAMBER, 'stimme', p.x, p.z, v === 'shout' ? LIGHT.shout : v === 'speech' ? LIGHT.speech : v === 'whisper' ? LIGHT.whisper : 0);
     if (!active) { room.distance = START; return; }
     if (!did) return;
-    // Jede Stimme im Raum macht ihm die Münder auf, einen nach dem anderen
-    if (did !== 'dark') move(s, GUEST, 'rufe', did === 'shout' ? 1 : 0.65);
     if (room.touching) {
-      placeGuest(s, 1.0);
-      move(s, GUEST, 'rufe', 1);
+      guest = placeGuest(s, 1.0);
+      antwort(1);
       room.light = 2;
       shock(s, 'hall_beruehrung', 0.95);
       ctx.completeness.give(did === 'dark' ? 'give.reached' : 'give.noise', 5);
       room.retreat();
-      ctx.timers.wait(0.7).then(() => { if (s.alive) placeGuest(s, room.distance); }).catch(() => { /* Abschnitt verlassen */ });
+      ctx.timers.wait(0.7).then(() => { if (s.alive && active) guest = placeGuest(s, room.distance); }).catch(() => { /* Abschnitt verlassen */ });
       return;
     }
-    placeGuest(s, room.distance);
+    guest = placeGuest(s, room.distance);
+    // Jede Stimme im Raum macht ihm die Münder auf, einen nach dem anderen
+    if (did !== 'dark') antwort(did === 'shout' ? 1 : 0.65);
     sfx(s, 'barefoot_step', GUEST, 1);
     if (did === 'dark') return;
     // Es antwortet mit der Stimme des Spielers, verzögert wie ein Echo
@@ -97,28 +111,46 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     if (names.length) ctx.services.get('clips').play(names[Math.floor(Math.random() * names.length)], { effect: 'echo', volume: 0.7 });
     else sfx(s, 'whisper', GUEST, 1);
   });
+  /** Das alte Band spricht: Aus der Mitte läuft bei jedem Wort eine goldene Welle. */
+  const band = async (id: string, words: number, o?: { hum: false; label: string }): Promise<void> => {
+    move(s, 'hall_anlage', 'spricht', words * 0.7);
+    let n = 0, t = 0.3;
+    const stop = s.every((dt) => { if (n < words && (t -= dt) <= 0) { t = 0.7; n++; move(s, CHAMBER, 'welle', KREIS.x, KREIS.z, 0.75, 2); } });
+    try { await s.say(id, o); } finally { stop(); }
+  };
   let off = false;
+  for (const n of [1, 2, 3]) { move(s, `hall_vorhang_${n}`, 'close', false); move(s, CHAMBER, 'zu', n, false); }
+  move(s, 'hall_anlage', 'run', true);
   try {
     s.cue('door.lock:tuer_hall');
     sfx(s, 'door_slam');
     s.cue('torch:off');
     s.cue('ambient:0.1');
     s.cue('sfx:tape_play');
-    await s.say('A4_HAL_02');
+    await band('A4_HAL_02', 12);
     s.brief('echo');
     await s.say('A4_HAL_03');
     await s.task(T('ZIEL_HAL_2'), () => s.until(() => room.light > 0.3, 25), { kind: 'do', sense: 'whisper', rule: 'echo' });
-    placeGuest(s, START);
+    guest = placeGuest(s, START);
     await s.wait(1.5);
     await s.say('A4_HAL_04');
     await situation(s, 'hallraum', async () => {
       active = true;
-      for (const n of [1, 2, 3]) {
-        await s.interact(`hall.curtain${n}`, T('ZIEL_HAL_3P'), { fallbackWait: 0.5, goal: T('ZIEL_HAL_3', { n }), rule: 'echo', hint: T('ZIEL_HAL_3H') });
-        move(s, `hall_vorhang_${n}`, 'close', true);
-        sfx(s, 'drawer', `hall_vorhang_${n}`, 1);
-        room.dead = n;
+      // Die Reihenfolge ist frei: Der Wegweiser zeigt auf den nächsten offenen Vorhang, zuziehen lässt sich jeder.
+      const open = new Set([1, 2, 3]);
+      let shut = 0;
+      for (const n of open) s.offer(`hall.curtain${n}`, T('ZIEL_HAL_3P'), () => {
+        open.delete(n);
+        room.dead = ++shut;
         room.retreat(4);
+        move(s, `hall_vorhang_${n}`, 'close', true);
+        move(s, CHAMBER, 'zu', n, true);
+        sfx(s, 'drawer', `hall_vorhang_${n}`, 1);
+      });
+      const far = (n: number): number => { const o = s.obj(`hall.curtain${n}`), p = ctx.player.position; return o ? Math.hypot(o.position.x - p.x, o.position.z - p.z) : 0; };
+      for (const n of [1, 2, 3]) {
+        const next = [...open].sort((x, y) => far(x) - far(y))[0];
+        if (next) await s.task(T('ZIEL_HAL_3', { n }), () => s.until(() => shut >= n), { kind: 'use', target: `hall.curtain${next}`, prompt: T('ZIEL_HAL_3P'), hint: T('ZIEL_HAL_3H'), rule: 'echo' });
         if (n < 3) await s.say(n === 1 ? 'A4_HAL_05' : 'A4_HAL_06');
       }
       active = false;
@@ -130,9 +162,9 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     s.cue('ambient:0.5');
     s.cue('torch:on');
     await s.reach('hall.machine', { radius: 2.2, fallbackWait: 1, goal: T('ZIEL_HAL_4') });
-    await s.say('A4_HAL_07', { hum: false, label: T('A4_HAL_B') });
+    await band('A4_HAL_07', 3, { hum: false, label: T('A4_HAL_B') });
     await s.wait(1.2);
-    await s.say('A4_HAL_07', { hum: false, label: T('A4_HAL_B') });
+    await band('A4_HAL_07', 3, { hum: false, label: T('A4_HAL_B') });
     await s.say('A4_HAL_08');
     await s.say('A4_HAL_09');
     await s.say('A4_HAL_10');
@@ -149,6 +181,7 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     } else await s.say('A4_HAL_12');
     ctx.flags.set('echo_off', off);
   } finally {
+    active = false;
     tick();
     s.cue('torch:on');
     s.cue('ambient:1');

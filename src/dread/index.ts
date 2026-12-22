@@ -47,6 +47,8 @@ declare module '@core/events' {
   interface GameEvents {
     /** Ein Spuk hat stattgefunden (für Entwickleranzeige, Erfolge, Statistik). */
     'dread:haunt': { id: string };
+    /** Bitte so viele Sekunden nichts erscheinen lassen: Gerade verändert sich das Haus selbst (src/haus). */
+    'dread:rest': { seconds: number };
   }
 }
 
@@ -757,6 +759,7 @@ export default defineModule({
         else if (name === 'situation.off') situationEnd();
       }),
       ctx.bus.on('horror:scare', () => planner.noteShock()),
+      ctx.bus.on('dread:rest', ({ seconds }) => { grace = Math.max(grace, seconds); }),
       ctx.bus.on('world:flashlight' as never, ((e: { on: boolean }) => { torchOn = e.on; }) as never),
       ctx.bus.on('phase:change', () => { mechanics = 0; cctv.stop(); reset(); }),
       ctx.bus.on('player:respawn', () => { mechanics = 0; reset(); }),

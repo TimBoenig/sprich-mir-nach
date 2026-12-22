@@ -1,13 +1,10 @@
 import * as THREE from 'three';
 import { cyl, part, put, rbox } from '../build/shapes';
 import { registerProp } from './registry';
-import { rod, useEvent } from './rooms2';
-import { tr } from '../../i18n/lang';
 
-/** Requisiten der Fassung 5: Lichtbildvortrag im Sendesaal, Hallraum neben dem Archiv. */
+/** Requisiten der Fassung 5: Lichtbildvortrag im Sendesaal, Stimmlicht im Hallraum (der Raum selbst: schallkammer.ts). */
 
 const deg = THREE.MathUtils.degToRad;
-const clamp = THREE.MathUtils.clamp;
 
 registerProp('leinwand', (b) => {
   /**
@@ -48,37 +45,6 @@ registerProp('leinwand', (b) => {
 registerProp('platzkarte', (b) => {
   // Reservierungskarte auf einem Klappstuhl des Saals. Der Ursprung ist der Sitzplatz.
   put(b.group, b.sign(b.p('text', '0417'), { width: 0.2, aspect: 2, bg: '#efe6cf', fg: '#3a2a20' }), 0, 0.78, -0.14, deg(-8));
-});
-
-registerProp('reflektor', (b) => {
-  /** Gewölbte Gipsplatte, wirft den Schall zurück. params: w, h, hang (hängt, sonst steht sie am Boden und ist fest) */
-  const w = b.p('w', 1.6), h = b.p('h', 2.6), hang = b.p('hang', false), m = b.m({ color: 'white', roughness: 0.55, doubleSided: true, grime: 0.6 } as never);
-  const g = new THREE.CylinderGeometry(w * 0.9, w * 0.9, h, 14, 1, true, -0.6, 1.2);
-  const mesh = put(b.group, new THREE.Mesh(g, m), 0, hang ? 0 : h / 2 + 0.05, -w * 0.78);
-  mesh.userData.ownGeometry = true; mesh.castShadow = true; mesh.receiveShadow = true;
-  if (hang) for (const s of [-1, 1]) rod(b.group, [s * w * 0.35, h / 2, 0], [s * w * 0.35, h / 2 + 0.9, 0], 0.006, b.m('metal'), 4);
-  else { put(b.group, rbox(w * 0.9, 0.06, 0.4, b.m('metal'), 0), 0, 0.03, 0); b.collide(w, 0.4, h); }
-});
-
-registerProp('filzvorhang', (b) => {
-  /** Schwerer Filz auf einer Schiene, zuerst zur Seite gerafft. Ursprung ist der rote Griff, damit Ziel und Blick dort landen. params: w, h. api: close(zu) */
-  const w = b.p('w', 3), h = b.p('h', 3), mid = w * 0.28, felt = b.m({ color: 'ink', roughness: 1, grime: 1.2, doubleSided: true } as never);
-  put(b.group, cyl(0.025, 0.025, w + 0.2, b.m('metal'), 8), mid, h + 0.05, 0.12, 0, 0, Math.PI / 2);
-  const g = put(b.group, part('filz'), mid - w / 2, 0, 0.12);
-  const n = 40, geo = new THREE.PlaneGeometry(1, h, n, 1), p = geo.getAttribute('position');
-  for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5; p.setXYZ(i, u, p.getY(i) + h / 2 + 0.02, Math.sin(u * Math.PI * 14) * 0.07); }
-  geo.computeVertexNormals();
-  const cloth = put(g, new THREE.Mesh(geo, felt)); cloth.userData.ownGeometry = true; cloth.receiveShadow = true;
-  let k = 0.2, want = 0.2;
-  cloth.scale.x = w * k;
-  b.onUpdate((dt) => { if (k === want) return; k = clamp(k + dt * 0.45, 0, want); cloth.scale.x = w * k; });
-  b.api('close', ((on: boolean) => { want = on ? 1 : 0.2; if (!on) { k = want; cloth.scale.x = w * k; } }) as never);
-  const grip = put(b.group, part('griff'), 0, 1.2, 0.24);
-  put(grip, rbox(0.05, 0.3, 0.05, b.m({ color: 'coral' }), 0.01));
-  // Unsichtbare Fläche zum Anfassen: das ganze geraffte Bündel samt Griff, nicht nur der schmale Griff
-  const touch = put(b.group, part('anfassen'), -w * 0.02, h / 2, 0.24);
-  touch.add(new THREE.Mesh(new THREE.BoxGeometry(w * 0.46, h, 0.12), new THREE.MeshBasicMaterial({ visible: false })));
-  useEvent(b, 'filzvorhang', b.p('prompt', null as string | null));
 });
 
 registerProp('stimmlicht', (b) => {

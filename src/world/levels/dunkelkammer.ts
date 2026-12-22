@@ -24,7 +24,7 @@ export const dunkelkammer: RoomDef = {
     { id: 'dunkel_geraet', type: 'vergroesserer', ...wall(size, 'e', 0.95, 0, 0.32) },
     { id: 'dunkel_regal', type: 'regal', ...wall(size, 'n', 2.6, 0, 0.2), params: { w: 1.4, h: 1.7 } },
     { id: 'dunkel_hocker', type: 'hocker', x: 3.45, z: 1.35 },
-    { id: 'dunkel_schild', type: 'schild', ...wall(size, 'w', 1.6, 1.6), params: { text: tr('Kein Licht!\nEs sieht sonst mit.'), w: 0.7, aspect: 2.4 } },
+    { id: 'dunkel_schild', type: 'schild', ...wall(size, 'w', 1.6, 1.6), params: { text: tr('Kein Licht!\nEs sieht sonst mit.'), w: 0.7, aspect: 2.4, art: 'zettel' } },
     { id: 'dunkel_korb', type: 'papierkorb', x: 4.3, z: 2.0 },
     aufnahme('dunkel_aufnahme', size, 'n', 3.9, 2.35), speaker('dunkel_lautsprecher', size, 'w', 2.5, 2.2), lightSwitch('dunkel_schalter', size, 'n', 1.35),
   ],

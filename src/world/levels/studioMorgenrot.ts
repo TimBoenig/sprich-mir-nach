@@ -1,4 +1,4 @@
-import type { ConnectionDef, PropDef, RoomDef, WorldDef } from '../core/defs';
+import type { ConnectionDef, LampDef, PropDef, RoomDef, WorldDef } from '../core/defs';
 import { withClues } from './storyClues';
 import { dunkelkammer, dunkelSpawns, dunkelVerbindungen } from './dunkelkammer';
 import { abgleich, spiegel } from './abgleich';
@@ -6,6 +6,7 @@ import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
 import { hallraum, hallVerbindungen } from './hallraum';
 import { mitEinrichtung } from './einrichtung';
 import { mitKleinigkeiten } from './kleinigkeiten';
+import { SCHACHT } from '../props/bandwerk';
 import { mitArchitektur, tiefenarchiv, tiefenVerbindungen } from './architektur';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
@@ -45,10 +46,10 @@ const vorplatz: RoomDef = {
   wainscot: false,
   id: 'vorplatz', name: 'Vorplatz', x: -1.0, z: 6.2, ...vorplatzSize, open: true, surface: 'kies',
   floor: { color: 'gras', pattern: 'rasen', grime: 1.3 },
-  wall: { color: 'cream', pattern: 'none', grime: 1.3 }, walls: { s: { hidden: true }, e: { material: hecke }, w: { material: hecke } },
+  wall: { color: 'cream', pattern: 'none', grime: 1.3 }, walls: { n: { material: { color: 'white', pattern: 'ziegel', patternColor: 'clay', patternStrength: 0.6, grime: 0.8 } }, s: { hidden: true }, e: { material: hecke }, w: { material: hecke } },
   triggers: [{ id: 'vorplatz_tuer', x: 3.8, z: 0, w: 2.4, d: 1.6 }],
   props: [
-    { id: 'vorplatz_weg', type: 'teppich', x: 5.0, z: 2.5, params: { w: 1.6, d: 4.9, color: 'cream', inner: 'cream' } },
+    { id: 'vorplatz_weg', type: 'plattenweg', x: 5.0, z: 2.5, params: { w: 1.6, d: 4.9 } },
     { id: 'vorplatz_busch_l', type: 'pflanze', x: 2.2, z: 0.6, params: { size: 1.3, pot: 'wood' } },
     { id: 'vorplatz_busch_r', type: 'pflanze', x: 7.95, z: 0.6, params: { size: 1.3, pot: 'wood' } },
     { id: 'vorplatz_baum', type: 'baum', x: 2.4, z: 3.2 },
@@ -59,8 +60,8 @@ const vorplatz: RoomDef = {
     { id: 'vorplatz_busch_4', type: 'pflanze', x: 10.2, z: 4.4, params: { size: 1.2, pot: 'wood' } },
     { id: 'vorplatz_busch_5', type: 'pflanze', x: 13.6, z: 0.6, params: { size: 1.1, pot: 'wood' } },
     { id: 'vorplatz_dach', type: 'dachkante', ...wall(vorplatzSize, 'n', 7.1, 2.8, 0), params: { w: 14.6 } },
-    // Über dem linken Fenster (Oberkante 2,2 m), unter der Dachkante
-    { id: 'vorplatz_logo', type: 'logo', ...wall(vorplatzSize, 'n', 2.5, 2.45, 0.03), params: { size: 0.5 } },
+    // Vor der Markise des linken Fensters, unter der Dachkante
+    { id: 'vorplatz_logo', type: 'logo', ...wall(vorplatzSize, 'n', 2.5, 2.5, 0.38), params: { size: 0.42 } },
     // Zwischen Glastür und rechtem Fenster steht massive Wand (Fenster 6.6 bis 8.4, Tür 4.35 bis 5.65).
     { id: 'vorplatz_schild', type: 'schild', ...wall(vorplatzSize, 'n', 6.125, 1.5), params: { text: tr('Stimmen, die bleiben.\nHerzlich willkommen\nzum Aufnahmetag!'), w: 0.9, aspect: 1.9 } },
     { id: 'vorplatz_hinweis', type: 'schild', ...wall(vorplatzSize, 'n', 4.0, 1.35), params: { text: tr('Bitte treten Sie vor die Tür\nund schauen Sie freundlich.'), w: 0.62, aspect: 2.6 } },
@@ -70,33 +71,39 @@ const vorplatz: RoomDef = {
 // ---------------------------------------------------------------- R02 Empfang
 
 const empfangSize = { w: 8, d: 6 };
+/** Auf dieser Höhe (z) sitzen Sonne und Tresen, von hier laufen alle Strahlen los. */
+export const EMPFANG_MITTE = 2.45;
+/** Platz auf dem runden Tresen: Winkel in Grad (positiv nach Süden), Abstand vom Mittelpunkt. */
+const tresen = (winkel: number, r = 1.4): { x: number; z: number; y: number; rot: number } => ({ x: 0.15 + Math.cos(winkel * Math.PI / 180) * r, z: EMPFANG_MITTE + Math.sin(winkel * Math.PI / 180) * r, y: 1.06, rot: 90 - winkel });
 const empfang: RoomDef = {
   id: 'empfang', name: tr('Empfang'), x: 0, z: 0, ...empfangSize, surface: 'teppich',
-  floor: 'carpet', wall: 'wall',
+  floor: { color: 'tinte', pattern: 'carpet', grime: 1.4, roughness: 1 }, wall: 'wall',
   windows: [{ side: 'w', at: 4.7, width: 1.6 }],
-  lamps: [{ x: 2.4, z: 3 }, { x: 5.8, z: 3 }],
+  // Leuchten in den Balken (strahlendecke), dazu der Schein der Sonne
+  lamps: [{ x: 2.6, z: EMPFANG_MITTE, fixture: 'none' }, { x: 5.9, z: EMPFANG_MITTE, fixture: 'none' }, { x: 0.75, z: EMPFANG_MITTE, y: 1.9, kind: 'point', color: 'sun', range: 5, intensity: 0.45, fixture: 'none' }],
   triggers: [{ id: 'empfang_theke', x: 2, z: 1.2, w: 1.8, d: 2.8 }, { id: 'empfang_ausgang', x: 2.8, z: 4.2, w: 2.4, d: 1.8 }],
   props: [
-    { id: 'empfang_theke', type: 'theke', x: 1.6, z: 2.4, rot: 90, params: { w: 2.6, color: 'petrol' } },
+    { id: 'empfang_theke', type: 'rundtresen', x: 0.15, z: EMPFANG_MITTE, rot: 90 },
+    { id: 'empfang_sonne', type: 'morgensonne', ...wall(empfangSize, 'w', EMPFANG_MITTE, 0, 0) },
     // Name ins Tischmikro sagen
-    { id: 'empfang_anmeldung', type: 'st_platz', x: 1.6, z: 1.85, y: 1.06, rot: 90, params: { visual: 'klingel', prompt: tr('Klingeln'), dist: 0.8, lookLimit: 70 } },
-    { id: 'empfang_telefon', type: 'telefon', x: 1.55, z: 3.3, y: 1.06, rot: 90, params: { color: 'orange' } },
-    { id: 'empfang_drucker', type: 'drucker', x: 1.6, z: 2.65, y: 1.06, rot: 90 },
-    { id: 'empfang_vu', type: 'vu', x: 1.45, z: 1.45, y: 1.17, rot: 90, params: { size: 0.8 } },
+    { id: 'empfang_anmeldung', type: 'st_platz', ...tresen(-22, 1.5), params: { visual: 'klingel', prompt: tr('Klingeln'), dist: 0.8, lookLimit: 70 } },
+    { id: 'empfang_telefon', type: 'telefon', ...tresen(34), params: { color: 'orange' } },
+    { id: 'empfang_drucker', type: 'drucker', ...tresen(8) },
+    { id: 'empfang_vu', type: 'vu', ...tresen(-39), y: 1.17, params: { size: 0.8 } },
     // Lächelfoto
     { id: 'empfang_foto', type: 'st_platz', x: 7.2, z: 1.1, rot: -90, params: { visual: 'kamera', prompt: tr('Vor die Kamera stellen'), dist: 1.6 } },
-    { id: 'empfang_logo', type: 'logo', ...wall(empfangSize, 'w', 2.4, 1.95, 0.03), params: { size: 0.85 } },
+    { id: 'empfang_fotomarke', type: 'fotomarke', x: 5.6, z: 1.1, rot: 90 },
     { id: 'empfang_uhr', type: 'uhr', ...wall(empfangSize, 'n', 1.4, 2.1) },
     { id: 'empfang_spruch', type: 'schild', ...wall(empfangSize, 'n', 6.9, 1.9), params: { text: tr('Bitte lächeln.'), w: 1.1, aspect: 4 } },
     aufnahme('empfang_aufnahme', empfangSize, 'n', 4.3, 2.58),
     speaker('empfang_lautsprecher', empfangSize, 'n', 2.6),
-    { id: 'empfang_palme', type: 'pflanze', x: 5.45, z: 0.75, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
+    { id: 'empfang_palme', type: 'pflanze', x: 7.15, z: 5.15, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'empfang_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.1, pot: 'sun' } },
-    { id: 'empfang_pflanze2', type: 'pflanze', x: 7.5, z: 5.5, params: { size: 0.9, pot: 'sun' } },
     { id: 'empfang_matte', type: 'teppich', x: 4, z: 5.3, params: { w: 1.6, d: 0.9, color: 'wood', inner: 'wood' } },
     { id: 'empfang_bild', type: 'bild', ...wall(empfangSize, 's', 2.9, 1.6), params: { w: 0.5, h: 0.4, motif: 'sonne' } },
     { id: 'empfang_garderobe', type: 'garderobe', x: 5.3, z: 5.55 },
     lightSwitch('empfang_schalter', empfangSize, 's', 5.0),
+    { id: 'empfang_abschied', type: 'leuchtkasten', ...wall(empfangSize, 's', 4.0, 2.42, 0), params: { text: tr('Auf Wiederhören!') } },
     raumschild('empfang_schild_warten', empfangSize, 'e', 1.3, tr('Wartezimmer')),
     raumschild('empfang_schild_foyer', empfangSize, 'w', 1.45, tr('Sendesaal')),
   ],
@@ -105,18 +112,21 @@ const empfang: RoomDef = {
     nachhall: {
       lightsOn: false,
       changeProps: {
-        empfang_logo: { params: { text: tr('STUDIO MORGEN') } },
+        empfang_theke: { params: { text: tr('STUDIO MORGEN') } },
+        empfang_abschied: { params: { text: tr('WIEDERHÖREN') } },
         empfang_spruch: { params: { text: tr('BITTE LÄCHELN.'), w: 2.0 } },
         empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } },
       },
-      addProps: [rohling('empfang_r_theke', 0.7, 2.4, 90)],
+      addProps: [rohling('empfang_r_theke', 0.62, 3.3, 90)],
     },
+    // Der falsche Morgen: alles hell und freundlich, nur die Sonne hängt verkehrt herum.
+    falsch: { changeProps: { empfang_sonne: { params: { mund: true, fest: true } } } },
     // Finale an der Tür: Das Haus hat sich versammelt.
     finale: {
       lightsOn: false,
-      changeProps: { empfang_logo: { params: { text: tr('MORGEN') } }, empfang_spruch: { params: { text: tr('Wer von euch ist 0417?'), w: 2.4 } }, empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } } },
+      changeProps: { empfang_theke: { params: { text: tr('MORGEN') } }, empfang_abschied: { params: { text: tr('HÖREN') } }, empfang_sonne: { params: { mund: true } }, empfang_spruch: { params: { text: tr('Wer von euch ist 0417?'), w: 2.4 } }, empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } } },
       addProps: [
-        rohling('empfang_r_theke', 0.7, 2.4, 90), rohling('empfang_r_1', 6.9, 4.6, 215), rohling('empfang_r_2', 7.3, 2.8, 250),
+        rohling('empfang_r_theke', 0.62, 3.3, 90), rohling('empfang_r_1', 6.9, 4.6, 215), rohling('empfang_r_2', 7.3, 2.8, 250),
         rohling('empfang_r_3', 6.5, 0.85, 300), rohling('empfang_r_4', 2.5, 5.2, 140, { scale: 0.92 }), rohling('empfang_r_5', 0.9, 0.7, 60),
       ],
     },
@@ -131,35 +141,51 @@ const portraits = (face: string): PropDef[] => Array.from({ length: 10 }, (_, i)
   ...wall(warteSize, 'n', 0.6 + (i % 5) * 0.95, i < 5 ? 2.05 : 1.4),
   params: { nr: 408 + i, face: i === 9 ? 'ohne' : face },
 }));
+/** Mitte des Raums: Säule, Sofa, Teppichringe und Lichtkranz stehen konzentrisch, in der Achse des Durchgangs vom Empfang. */
+const MITTE = { x: 2.75, z: 3.05 };
+const warteLicht = (wasser: number): LampDef[] => [
+  { x: MITTE.x, z: 1.15, fixture: 'none', intensity: 0.5 }, { x: MITTE.x, z: 4.95, fixture: 'none', intensity: 0.5 },
+  { ...MITTE, y: 1.7, kind: 'point', color: 'sky', range: 5, intensity: wasser, always: true, fixture: 'none' },
+];
 const wartezimmer: RoomDef = {
   id: 'wartezimmer', name: 'Wartezimmer', x: 8.2, z: 0, ...warteSize, surface: 'teppich',
-  floor: 'carpet', wall: { color: 'cream' }, walls: { n: { material: 'wallAccent' } },
+  // Blauer Teppich, orangefarbene Insel: Der Raum liegt „unter Wasser“, in der Mitte steht die Aquariumsäule (props/aquarium.ts)
+  floor: { color: 'petrol', pattern: 'carpet', patternColor: 'black', grime: 1 }, wall: { color: 'cream' }, walls: { n: { material: 'wallAccent' } },
   windows: [{ side: 'e', at: 1.7, width: 1.6 }, { side: 'e', at: 4.0, width: 1.6 }],
-  lamps: [{ x: 2.5, z: 2.8 }],
+  // Das Licht des Kranzes kommt aus zwei Lampen neben der Säule, das Wasser leuchtet selbst und geht nie aus
+  lamps: warteLicht(0.45),
   props: [
     ...portraits('lacht'),
-    { id: 'warte_titel', type: 'schild', ...wall(warteSize, 'n', 2.5, 2.52), params: { text: tr('Unsere Stimmen'), w: 1.3, aspect: 5.5 } },
-    { id: 'warte_sofa', type: 'sofa', x: 2.6, z: 5.45, rot: 180, params: { w: 2.0, color: 'orange' } },
-    { id: 'warte_sessel', type: 'sessel', x: 4.4, z: 3.0, rot: -90, params: { color: 'petrol' } },
-    { id: 'warte_tisch', type: 'couchtisch', x: 2.6, z: 3.6 },
-    { id: 'warte_teppich', type: 'teppich', x: 2.8, z: 3.5, params: { w: 3.2, d: 2.6, color: 'orange' } },
-    { id: 'aquarium', type: 'aquarium', x: 0.32, z: 0.9, rot: 90 },
-    { id: 'warte_radiotisch', type: 'tisch', x: 4.55, z: 0.55, params: { w: 0.6, d: 0.5, h: 0.6 } },
-    { id: 'radio', type: 'radio', x: 4.55, z: 0.55, y: 0.6, rot: -30 },
+    { id: 'warte_titel', type: 'schild', ...wall(warteSize, 'n', 2.5, 2.6), params: { text: tr('Unsere Stimmen'), w: 1.3, aspect: 5.5 } },
+    { id: 'warte_bilderleuchte', type: 'bilderleuchte', ...wall(warteSize, 'n', 2.5, 2.41, 0), params: { w: 4.6 } },
+    { id: 'warte_teppich', type: 'wandsonne', ...MITTE, params: { r: 2.05, ganz: true, liegend: true, farben: ['sun', 'orange', 'brown', 'orange', 'cream'] } },
+    { id: 'aquarium', type: 'aquarium', ...MITTE },
+    { id: 'warte_sofa', type: 'rundsofa', ...MITTE },
+    { id: 'warte_kranz', type: 'lichtkranz', ...MITTE, y: 2.8 },
+    // Die Wasserlinie läuft über West-, Süd- und Ostwand
+    { id: 'warte_welle_w', type: 'wellenband', x: 0, z: 6, y: 2.4, rot: 90, params: { w: 6 } },
+    { id: 'warte_welle_s', type: 'wellenband', x: 5, z: 6, y: 2.4, rot: 180, params: { w: 5 } },
+    { id: 'warte_welle_e', type: 'wellenband', x: 5, z: 0, y: 2.4, rot: -90, params: { w: 6 } },
+    { id: 'warte_sessel', type: 'sessel', x: 2.95, z: 5.45, rot: 180, params: { color: 'petrol' } },
+    { id: 'warte_tisch', type: 'couchtisch', x: 2.05, z: 5.45, params: { r: 0.34 } },
+    { id: 'warte_radiotisch', type: 'tisch', x: 0.42, z: 0.45, params: { w: 0.6, d: 0.5, h: 0.6 } },
+    { id: 'radio', type: 'radio', x: 0.42, z: 0.45, y: 0.6, rot: 40 },
     { id: 'warte_palme', type: 'pflanze', x: 4.25, z: 5.25, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'warte_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.0, pot: 'sun' } },
-    { id: 'warte_lampe', type: 'stehlampe', x: 1.1, z: 5.6, params: { color: 'orange' } },
-    { id: 'warte_heft', type: 'gegenstand', x: 2.5, z: 3.55, y: 0.45, rot: 20, params: { form: 'zeitschrift', bild: 'titel', titel: tr('Hör zu, bleib da'), name: tr('Broschüre'), tags: ['broschuere'] } },
+    { id: 'warte_lampe', type: 'stehlampe', x: 1.25, z: 5.65, params: { color: 'orange' } },
+    // Liegt auf dem Sofa, zum Eingang hin
+    { id: 'warte_heft', type: 'gegenstand', x: MITTE.x - 0.88, z: MITTE.z - 0.32, y: 0.465, rot: -70, params: { form: 'zeitschrift', bild: 'titel', titel: tr('Hör zu, bleib da'), name: tr('Broschüre'), tags: ['broschuere'] } },
     vu('warte_vu', warteSize, 'w', 4.9),
-    speaker('warte_lautsprecher', warteSize, 's', 4.5),
+    speaker('warte_lautsprecher', warteSize, 's', 4.5, 2.05),
   ],
   variants: {
     // Die Porträts haben keine Gesichter mehr. Das Schlafbild hängt der Horror-Thread über api.setTexture in portrait_0417.
     nachhall: {
-      lightsOn: false,
-      changeProps: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`portrait_${String(408 + i).padStart(4, '0')}`, { params: { face: 'leer' } }])),
+      lightsOn: false, lamps: warteLicht(0.14),
+      changeProps: { aquarium: { params: { starr: true } }, ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`portrait_${String(408 + i).padStart(4, '0')}`, { params: { face: 'leer' } }])) },
       removeProps: ['warte_heft'],
-      addProps: [rohling('warte_r_sofa', 2.2, 5.35, 180, { pose: 'sitzen', solid: false })],
+      // Sitzt hinter der Säule: Vom Empfang aus sieht man nur eine Schulter
+      addProps: [rohling('warte_r_sofa', MITTE.x + 0.55, MITTE.z + 0.68, 39, { pose: 'sitzen', solid: false })],
     },
   },
 };
@@ -324,7 +350,7 @@ const teekueche: RoomDef = {
     { id: 'tee_kanne', type: 'gegenstand', x: 0.45, z: 3.5, params: { form: 'giesskanne', tags: ['giesskanne'] } },
     { id: 'tee_pflanze', type: 'st_halten', x: 0.45, z: 2.6, params: { visual: 'topf', seconds: 3, needs: 'giesskanne', prompt: tr('Gießen') } },
     { id: 'tee_kalender', type: 'kalender', ...wall(teeSize, 's', 1.0, 1.6), params: { text: tr('November\n1987') } },
-    { id: 'tee_zettel', type: 'schild', x: 4.47, z: 0.6, y: 1.25, rot: -90, params: { text: tr('Liebe Gäste!\nDer Innenhof ist wegen\nAufnahmen geschlossen.'), w: 0.42, aspect: 1.5 } },
+    { id: 'tee_zettel', type: 'schild', x: 4.47, z: 0.6, y: 1.25, rot: -90, params: { text: tr('Liebe Gäste!\nDer Innenhof ist wegen\nAufnahmen geschlossen.'), w: 0.42, aspect: 1.5, art: 'zettel' } },
     { id: 'tee_uhr', type: 'uhr', ...wall(teeSize, 'n', 3.9, 2.0) },
     { id: 'tee_schrank', type: 'regal', x: 4.0, z: 0.22, params: { w: 0.8, h: 1.2, fill: 'leer' } },
     { id: 'diktat_1', type: 'gegenstand', x: 4.0, z: 0.25, y: 0.46, params: { form: 'band', name: tr('Diktatband 1'), tags: ['band', 'diktat', 'diktat_1'] } },
@@ -426,23 +452,33 @@ const lagerRohlinge: PropDef[] = [];
 for (let row = 0; row < 5; row++) for (let i = 0; i < 6; i++) {
   // Reihen mit Gassen. Eingang oben rechts (Nordosten), Ausgang unten links (Südwesten).
   const x = 1.3 + i * 1.3 + (row % 2) * 0.35, z = 1.2 + row * 1.25;
-  if (x > 7.3 && row === 0) continue; // Platz hinter der Eingangstür
+  if (x > 7.35) continue; // Gasse von der Eingangstür bis zur offenen Form 0417: Der erste Blick muss auf sie fallen
   if (x < 1.5 && row >= 3) continue; // Platz vor der Ausgangstür
   if (row === 4 && x > 5.5 && x < 7.2) continue; // Platz vor der Tür zum Lichtstudio (Rückweg Akt 4)
-  lagerRohlinge.push(rohling(`lager_r_${row}${i}`, x, z, [180, 165, 200, 0, 15, 190][(row * 3 + i) % 6], { scale: 0.92 + ((row * 7 + i * 3) % 5) * 0.035, ...(row === 3 && i === 1 ? { wer: 'margit' } : {}) })); // Nr. 0416 steht nahe der Ausgangstür
+  lagerRohlinge.push(rohling(`lager_r_${row}${i}`, x, z, [180, 165, 200, 0, 15, 190][(row * 3 + i) % 6], { scale: 0.92 + ((row * 7 + i * 3) % 5) * 0.035 }));
 }
+// Drei stehen noch in ihren Formen und treten heraus, sobald der Spieler blinzelt. Nr. 0416 (Margit) steht gleich an der Ausgangstür.
+lagerRohlinge.push(
+  rohling('lager_r_margit', 0.98, 6.98, 180, { scale: 0.95, wer: 'margit' }), rohling('lager_r_form1', 8.6, 2.5, -90, { scale: 0.95 }), rohling('lager_r_form2', 8.6, 4.5, -90, { scale: 0.96 }),
+);
+/** Gussform an der Wand, siehe props/lager.ts. */
+const form = (id: string, side: 's' | 'e', at: number, nr: string, params: Record<string, unknown> = {}): PropDef => ({ id, type: 'koerperform', ...wall(lagerSize, side, at, 0, 0), params: { nr, ...params } });
 const rohlingslager: RoomDef = {
   wainscot: false,
   id: 'rohlingslager', name: 'Rohlingslager', x: 6.0, z: -18.2, ...lagerSize, h: 3, surface: 'beton', tags: ['finster'], lightsOn: false,
   floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
-  lamps: [{ x: 2.2, z: 1.8, range: 5.5 }, { x: 6.8, z: 1.8, range: 5.5 }, { x: 2.2, z: 5.6, range: 5.5 }, { x: 6.8, z: 5.6, range: 5.5 }],
+  lamps: [{ x: 2.2, z: 1.8, range: 5.5 }, { x: 6.8, z: 1.8, range: 5.5 }, { x: 2.2, z: 5.6, range: 5.5 }, { x: 6.8, z: 5.6, range: 5.5 },
+    // Schein aus der offenen Form 0417, Stärke aus props/lager.ts (getLight)
+    { x: 7.9, z: 7.0, y: 1.2, kind: 'point', color: 'orange', range: 6, intensity: 0.6, fixture: 'none', always: true }],
   triggers: [{ id: 'lager_betreten', once: true }, { id: 'lager_mitte', x: 3, z: 2.5, w: 3, d: 2.4 }, { id: 'lager_ausgang', x: 0, z: 5.2, w: 1.6, d: 2.2 }],
   props: [
     ...lagerRohlinge,
     { id: 'sicherungen', type: 'st_schalter', ...wall(lagerSize, 's', 4.5, 1.4), params: { n: 4, initial: [true, true, true, true], labels: [tr('Gang'), tr('Studio'), tr('Kabine'), tr('Archiv')] } },
-    { id: 'lager_regal', type: 'regal', x: 8.0, z: 7.2, rot: 180, params: { w: 1.6, fill: 'akten' } },
-    { id: 'lager_kiste1', type: 'kiste', x: 8.4, z: 5.9 }, { id: 'lager_kiste2', type: 'kiste', x: 8.35, z: 5.9, y: 0.4, rot: 12, params: { w: 0.4, h: 0.3, d: 0.35 } },
-    aufnahme('lager_aufnahme', lagerSize, 'w', 3.2, 2.6), vu('lager_vu', lagerSize, 'w', 5.2), speaker('lager_lautsprecher', lagerSize, 'e', 3.7, 2.5),
+    form('lager_form_0417', 's', 7.9, '0417', { frei: true }),
+    form('lager_form_0416', 's', 0.98, '0416'), form('lager_form_0415', 's', 2.02, '0415', { zu: true }), form('lager_form_0414', 's', 3.06, '0414', { zu: true }),
+    form('lager_form_0388', 'e', 2.5, '0388'), form('lager_form_0389', 'e', 3.5, '0389', { zu: true }), form('lager_form_0390', 'e', 4.5, '0390'), form('lager_form_0391', 'e', 5.5, '0391', { zu: true }),
+    { id: 'lager_gesichter', type: 'gesichterwand', ...wall(lagerSize, 'w', 2.85, 0, 0), params: { cols: 14, rows: 4, y: 1.02, von: 331 } },
+    aufnahme('lager_aufnahme', lagerSize, 'n', 3.4, 2.4), vu('lager_vu', lagerSize, 'n', 5.0), speaker('lager_lautsprecher', lagerSize, 'e', 3.0, 2.55),
     lightSwitch('lager_schalter', lagerSize, 'n', 7.1),
     raumschild('lager_schild_keller', lagerSize, 'e', 1.6, tr('Heizung')),
   ],
@@ -471,7 +507,7 @@ const schneideraum: RoomDef = {
     { id: 'diktat_3', type: 'gegenstand', x: 3.6, z: 5.25, y: 0.46, params: { form: 'band', name: tr('Diktatband 3'), tags: ['band', 'diktat', 'diktat_3'] } },
     { id: 'schnitt_regal', type: 'regal', x: 1.6, z: 5.3, rot: 180, params: { w: 2.0, fill: 'baender' } },
     { id: 'schnitt_stuhl', type: 'stuhl', x: 1.5, z: 1.92, rot: -90, params: { color: 'orange' } },
-    { id: 'schnitt_liste', type: 'schild', ...wall(schnittSize, 'n', 3.9, 1.55), params: { text: tr('0417:\nLachen (0) · Schrei (0)\nName (0) · Atem (fehlt)'), w: 0.8, aspect: 1.8 } },
+    { id: 'schnitt_liste', type: 'schild', ...wall(schnittSize, 'n', 3.9, 1.55), params: { text: tr('0417:\nLachen (0) · Schrei (0)\nName (0) · Atem (fehlt)'), w: 0.8, aspect: 1.8, art: 'zettel' } },
     aufnahme('schnitt_aufnahme', schnittSize, 'n', 0.8), vu('schnitt_vu', schnittSize, 's', 3.6), speaker('schnitt_lautsprecher', schnittSize, 's', 4.5),
     lightSwitch('schnitt_schalter', schnittSize, 'e', 3.75),
     raumschild('schnitt_schild_maske', schnittSize, 'w', 3.55, tr('Maske')),
@@ -517,17 +553,26 @@ const treppenhaus: RoomDef = {
 
 const archivSize = { w: 14, d: 12 };
 const archivRegale: PropDef[] = [];
+/** Leer in Augenhöhe, zum Sessel hin: Regal 14 (das letzte), Platz 17. */
+const ARCHIV_FREI: [number, number] = [14, 17];
 for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) { // östlich davon stehen die Rollregale, davor ist Platz für Morgenroths Sessel
-  archivRegale.push({ id: `archiv_regal_${r}${i}`, type: 'regal', x: 1.4 + r * 2.3, z: 2.0 + i * 1.7, rot: 90, params: { w: 1.5, h: 2.3, fill: (r + i) % 3 === 0 ? 'akten' : 'baender' } });
+  archivRegale.push({ id: `archiv_regal_${r}${i}`, type: 'spulenregal', x: 1.4 + r * 2.3, z: 2.0 + i * 1.7, rot: 90, params: { stirn: i === 0 ? 1 : i === 4 ? -1 : 0, frei: r * 5 + i === ARCHIV_FREI[0] ? ARCHIV_FREI[1] : null } });
 }
 const archiv: RoomDef = {
   wainscot: false,
   id: 'archiv', name: tr('Archiv'), x: -15.8, z: -35.2, ...archivSize, y: UNTEN, h: 3.1, surface: 'beton', tags: ['nebel', 'finster'],
   floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.8 }, wall: { color: 'cream', grime: 2 },
-  lamps: [{ x: 12.7, z: 10.6, range: 5 }, { x: 9.25, z: 8.0, range: 5.5, color: 'cream', flicker: 0.12 }, { x: 3.5, z: 4.5, range: 4.5 }],
+  lamps: [{ x: 12.7, z: 10.6, range: 5 },
+    // Hoch im Schacht über dem Sessel: Die Speichen der großen Spule werfen von dort ihren Schatten
+    { x: 9.45, z: 8.1, y: 6.9, range: 15, color: 'cream', flicker: 0.12, intensity: 3, angle: 0.4, fixture: 'none' }, { x: 3.5, z: 4.5, range: 4.5 }],
+  deckenloch: { x: SCHACHT.x, z: SCHACHT.z, r: SCHACHT.r },
   triggers: [{ id: 'archiv_betreten', once: true }, { id: 'archiv_morgenroth', x: 8.2, z: 7.4, w: 3, d: 2.6 }, { id: 'archiv_vor_juna', x: 5, z: 0, w: 4, d: 1.6 }],
   props: [
     ...archivRegale,
+    // Der Raum ist eine Bandmaschine, Morgenroth ihr Tonkopf (props/bandwerk.ts)
+    { id: 'archiv_bandwerk', type: 'bandwerk', x: 0, z: 0, params: { regale: archivRegale.map((p) => [p.x, p.z]), frei: ARCHIV_FREI } },
+    { id: 'archiv_maschine', type: 'grossmaschine', ...wall(archivSize, 's', 9.3, 0, 0) },
+    { id: 'archiv_boden', type: 'bodenskala', x: SCHACHT.x, z: SCHACHT.z, params: { r: 2.45, zeiger: 169 } },
     // Fahrbare Regale vor Junas Zimmer (props/rollregale.ts, Szene in story/extras/rollregale.ts)
     { id: 'archiv_rollregale', type: 'rollregale', x: 0, z: 0 },
     { id: 'archiv_rad_1', type: 'regalrad', x: 7.38, z: 5.95, rot: -90, params: { text: tr('Gang\n0417') } },
@@ -535,19 +580,18 @@ const archiv: RoomDef = {
     // Dr. Morgenroth: sitzt seit Jahren hier, Augen zu, stumm (props/morgenroth.ts).
     { id: 'morgenroth_sessel', type: 'sessel', x: 9.6, z: 8.7, rot: 200, params: { color: 'wood' } },
     { id: 'morgenroth', type: 'morgenroth', x: 9.6, z: 8.7, rot: 200 },
-    { id: 'archiv_gespinst', type: 'gespinst', x: 9.6, z: 8.7, rot: 200, params: { h: 2.86, ziele: [[6.0, 5.4], [6.0, 7.1], [6.0, 8.8], [8.3, 6.0], [10.6, 6.0], [9.4, 6.0], [12.2, 6.0], [3.7, 7.1], [3.7, 5.4], [11.6, 11.55], [8.3, 11.7], [13.8, 8.6], [13.8, 5.4], [6.0, 3.7]] } },
+    { id: 'archiv_gespinst', type: 'gespinst', x: 9.6, z: 8.7, rot: 200, params: { ziele: [[6.0, 5.4], [6.0, 7.1], [6.0, 8.8], [8.3, 6.0], [10.6, 6.0], [3.7, 7.1], [12.2, 6.0], [3.7, 5.4], [3.7, 8.8], [1.4, 7.1], [1.4, 8.8], [6.0, 3.7]] } },
     { id: 'archiv_sessel_frei', type: 'sessel', x: 8.1, z: 9.0, rot: 165, params: { color: 'wood' } },
     // Auf der Rückenlehne, Vorderseite (z -0,19 im Sessel), Mitte 0,70 m
     { id: 'archiv_zettel_frei', type: 'schild', x: 8.05, z: 9.18, y: 0.7, rot: 165, params: { text: tr('Platz frei.'), w: 0.3, aspect: 2.6 } },
     { id: 'archiv_etikett', type: 'schild', x: 9.47, z: 8.33, y: 0.2, rot: 200, params: { text: tr('0001 Morgenroth, A.: 99 %'), w: 0.42, aspect: 5 } },
     { id: 'archiv_tischchen', type: 'couchtisch', x: 10.6, z: 8.2, params: { r: 0.3 } },
     { id: 'diktat_4', type: 'gegenstand', x: 10.6, z: 8.2, y: 0.45, params: { form: 'band', name: tr('Diktatband 4'), tags: ['band', 'diktat', 'diktat_4'] } },
-    { id: 'archiv_band', type: 'tonband', x: 11.6, z: 11.6, rot: 180, params: { prompt: tr('Band abspielen') } },
-    { id: 'archiv_spule', type: 'st_ablage', x: 10.75, z: 11.55, y: 0, rot: 180, params: { visual: 'fach', accepts: ['band'], label: 'einlegen', completeOnPlace: false } },
-    { id: 'archiv_kartei', type: 'kartei', x: 8.3, z: 11.65, rot: 180 },
-    { id: 'archiv_monitor', type: 'monitor', x: 9.5, z: 11.6, rot: 180, params: { stand: 0.8, text: '0417', on: false } },
+    { id: 'archiv_band', type: 'tonband', x: 13.7, z: 8.6, rot: -90, params: { prompt: tr('Band abspielen') } },
+    { id: 'archiv_kartei', type: 'kartei', x: 8.0, z: 11.5, rot: 180 },
+    { id: 'archiv_monitor', type: 'monitor', x: 9.3, z: 11.45, rot: 180, params: { stand: 0.8, text: '0417', on: false } },
     { id: 'diktat_5', type: 'gegenstand', x: 1.4, z: 0.6, params: { form: 'band', name: tr('Diktatband 5'), tags: ['band', 'diktat', 'diktat_5'] } },
-    { id: 'archiv_schild', type: 'schild', ...wall(archivSize, 's', 10.6, 2.4), params: { text: tr('ARCHIV · Andenken 0001 bis 0416'), w: 1.8, aspect: 6 } },
+    { id: 'archiv_schild', type: 'schild', ...wall(archivSize, 's', 9.3, 2.62, 0.17), params: { text: tr('ARCHIV · Andenken 0001 bis 0416'), w: 0.78, aspect: 6 } },
     aufnahme('archiv_aufnahme', archivSize, 's', 12.7, 2.65), vu('archiv_vu', archivSize, 'e', 10.4), speaker('archiv_lautsprecher', archivSize, 'e', 8.6, 2.5),
     { id: 'archiv_kiste', type: 'kiste', x: 13.3, z: 6.6 },
     { id: 'archiv_schuhe', type: 'schuhe', x: 11.9, z: 9.4, params: { pairs: 1, cols: 1 } },
@@ -617,7 +661,7 @@ export const studioMorgenrot: WorldDef = {
     ...dunkelSpawns,
     forecourt: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
     reception: { room: 'empfang', x: 4.0, z: 4.6, yaw: 0 },
-    waiting: { room: 'wartezimmer', x: 1.2, z: 3.0, yaw: -90 },
+    waiting: { room: 'wartezimmer', x: 0.75, z: 3.0, yaw: -90 },
     hall: { room: 'sonnengang', x: 1.5, z: 16.8, yaw: 0 },
     booth1: { room: 'stimmkabine_1', x: 3.2, z: 1.9, yaw: 90 },
     control: { room: 'regie', x: 4.0, z: 2.2, yaw: 90 },

@@ -265,7 +265,7 @@ export const extraPhases: PhaseDef[] = [
     await s.wait(2.6);
     ctx.services.get('ui').subtitle('', { duration: 0.1 });
     s.cue('sfx:power_down');
-    s.cue('lights.out:all'); s.cue('torch:off');
+    s.cue('lights.out:all'); s.cue('torch:off'); s.cue('prop.on:lager_form_0417', { on: false });
     shock(s, 'stromausfall', 1);
     s.sub('SUB_31');
     await s.wait(3);
@@ -304,7 +304,7 @@ export const extraPhases: PhaseDef[] = [
         const i = queue.shift()!;
         s.cue('sfx:power_up');
         if (i === 0) { s.cue('room.lights:sonnengang', { on: true }); await s.say('A3_STR_S1'); }
-        if (i === 1) { s.cue('room.lights:rohlingslager', { on: true }); shock(s, 'lager_licht', 0.7); await s.say('A3_STR_S2'); }
+        if (i === 1) { s.cue('room.lights:rohlingslager', { on: true }); s.cue('prop.on:lager_form_0417'); shock(s, 'lager_licht', 0.7); await s.say('A3_STR_S2'); }
         if (i === 2) await s.say('A3_STR_S3');
         if (i === 3) { s.cue('lamp.on:all'); await s.say('A3_STR_S4'); }
       }
