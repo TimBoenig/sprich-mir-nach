@@ -64,6 +64,17 @@ Maßstab ist das Gerät aus „Der Regler“. Alles Technische im Studio stammt 
 - **Dreiecke:** ein Gerät 2.000 bis 10.000, das Regiepult 27.000. Was kleiner als 2,5 cm ist, wirft bei Requisiten mit vielen Materialien keinen Schatten (`SHADOW_MIN` in `build/shapes.ts`).
 - Ansehen: `node tools/playtest/nah.mjs regie_pult=0.6,25,0.4 regie_vu` (Name in der Welt = Weite, Drehung, Höhe, Zielpunkt).
 
+## Gegenstände (22.12., nachts)
+
+Alles, was man in die Hand nimmt oder aus der Nähe ansieht, folgt dem Look der Geräte. Bedrucktes liegt in `src/world/props/druck.ts`, die Sachen selbst in `gegenstaende.ts` (Tasse, Bänder, Diktiergerät, Sofortbildkamera, Bücher, Schlüssel, Zahlenschloss), `papier.ts` (Blätter, Pinnwand, Fotos, Aushänge) und `tischkram.ts` (Koffer, Bandkartons, Radio, Küche, Schuhe, Spielzeug, Masken).
+
+- **Druck statt Farbfläche:** `druck(b, key, w, h, malen)` malt einmal je Schlüssel und teilt das Material. Zwanzig Blätter mit demselben Motiv sind ein Zeichenaufruf. Reihen von Schildchen auf einen Streifen malen, nicht einzeln (`schluesselbrett`).
+- **Papier** ist nie weiß (`PAPIER`), sonst brennt es im Taschenlicht aus. Die Palettenfarbe `paper` wird im Verfall schwarz und taugt nicht für Lesbares. Schilder zum Lesen: Grund `#a3956e`, Schrift fast schwarz.
+- **Pappe und Leder** über `einband(b, ton)`. `clay` und `cream` sind auf großen Flächen zu hell.
+- **Nicht spiegeln** mit negativem `scale`: `bake` dreht die Flächen nicht mit, das Teil wird schwarz. Rechts und links als eigene Form bauen (`schuhForm`).
+- **Taschenlampe in der Hand:** `src/world/game/handlampe.ts`. Reine Ansicht auf Kamera-Ebene 1, damit Fotos, Spiegel und Bildschirme sie nicht zeigen. Sie bekommt ihr Licht aus einer gemalten Matcap und verschwindet bei Filmsequenzen, am Bildschirm, im Sucher und solange man etwas trägt.
+- Ansehen, hell und dunkel, mit Dreieckszahl: `node tools/playtest/tisch.mjs spule 'gegenstand:{"form":"band"}' [--dunkel] [--wand]`.
+
 ## Figuren
 
 Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/figuren.md`, Bild `docs/art/figuren-fassung4.jpg`. Frühere Fassungen (Kapsel-Puppen, „Die Schlafenden“ im Kittel mit Gipsmaske) sind verworfen, die Gipsmasken hängen noch als Requisite im Maskenraum.

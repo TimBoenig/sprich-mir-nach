@@ -2,11 +2,9 @@ import * as THREE from 'three';
 import { cyl, part, put, rbox } from '../build/shapes';
 import { registerProp } from './registry';
 import { rod, useEvent } from './rooms2';
-import { tr } from '../../i18n/lang';
 
 /** Requisiten der Fassung 5: Lichtbildvortrag im Sendesaal, Hallraum neben dem Archiv. */
 
-const deg = THREE.MathUtils.degToRad;
 const clamp = THREE.MathUtils.clamp;
 
 registerProp('leinwand', (b) => {
@@ -43,11 +41,6 @@ registerProp('leinwand', (b) => {
   }) as never);
   b.anchor('screen', face);
   b.group.userData.dispose = () => { tex?.dispose(); picture.dispose(); face.geometry.dispose(); border.geometry.dispose(); lamp.remove?.(); };
-});
-
-registerProp('platzkarte', (b) => {
-  // Reservierungskarte auf einem Klappstuhl des Saals. Der Ursprung ist der Sitzplatz.
-  put(b.group, b.sign(b.p('text', '0417'), { width: 0.2, aspect: 2, bg: '#efe6cf', fg: '#3a2a20' }), 0, 0.78, -0.14, deg(-8));
 });
 
 registerProp('reflektor', (b) => {

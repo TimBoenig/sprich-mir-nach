@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 import { bake, ball, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import { istGruen } from '../build/gruen';
-import { bildFlaeche } from '../build/bilder';
-import type { CarryItem } from '../interact/types';
 import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, SwitchStation } from '../stations/kinds';
 import { band, blende, fassung, knopf, lack, rahmen, schrauben, skala, stahl } from './geraet';
 import { registerProp, type PropBuild } from './registry';
@@ -198,47 +196,3 @@ registerProp('st_tasten', (b) => {
   btns.forEach((g, i) => b.interact({ id: `${b.id}.${i}`, kind: 'station:tasten', object: g, enabled: true, range: 1.9, prompt: () => (st.usable ? tr('Drücken') : null), use: () => st.press(i) }));
 });
 
-registerProp('gegenstand', (b) => {
-  /** Tragbarer Gegenstand. form: 'tasse' | 'band' | 'schluessel' | 'karte' | 'giesskanne' | 'teebeutel'. params: tags[], name */
-  const form = b.p<string>('form', 'tasse');
-  const g = b.group;
-  if (form === 'tasse') {
-    put(g, cyl(0.045, 0.036, 0.085, b.m({ color: b.p('color', 'sun') }), 12), 0, 0.043, 0);
-    put(g, torus(0.028, 0.008, b.m({ color: b.p('color', 'sun') })), 0.052, 0.045, 0);
-    put(g, cyl(0.038, 0.038, 0.004, b.m({ color: 'wood' }), 12), 0, 0.08, 0);
-  } else if (form === 'band') {
-    put(g, cyl(0.09, 0.09, 0.022, b.m({ color: 'paper' }), 16), 0, 0.011, 0);
-    put(g, cyl(0.065, 0.065, 0.026, b.m({ color: 'wood' }), 14), 0, 0.013, 0);
-    put(g, cyl(0.02, 0.02, 0.03, b.m({ color: 'ink' }), 8), 0, 0.015, 0);
-  } else if (form === 'schluessel') {
-    put(g, torus(0.025, 0.007, b.m({ color: 'sun' })), 0, 0.01, 0, Math.PI / 2);
-    put(g, rbox(0.012, 0.01, 0.08, b.m({ color: 'sun' }), 0.003), 0, 0.01, 0.06);
-    put(g, rbox(0.03, 0.01, 0.012, b.m({ color: 'sun' }), 0.003), 0.012, 0.01, 0.09);
-  } else if (form === 'giesskanne') {
-    put(g, cyl(0.09, 0.1, 0.16, b.m({ color: 'sky' }), 12), 0, 0.08, 0);
-    put(g, cyl(0.015, 0.02, 0.2, b.m({ color: 'sky' }), 6), 0.15, 0.12, 0, 0, 0, deg(-55));
-    put(g, torus(0.06, 0.012, b.m({ color: 'sky' })), -0.1, 0.09, 0);
-  } else if (form === 'teebeutel') {
-    put(g, rbox(0.05, 0.012, 0.06, b.m({ color: 'cream' }), 0.004), 0, 0.006, 0);
-    put(g, rbox(0.025, 0.004, 0.025, b.m({ color: 'orange' }), 0), 0.05, 0.003, 0.04);
-  } else if (form === 'zeitschrift' || form === 'postkarte') {
-    // Liegt flach, Bild nach oben. params: bild, titel (nur Zeitschrift)
-    const heft = form === 'zeitschrift', w = heft ? 0.21 : 0.15, d = heft ? 0.28 : 0.1, titel = b.p('titel', '');
-    put(g, rbox(w, heft ? 0.008 : 0.003, d, b.m({ color: 'paper' }), 0), 0, heft ? 0.004 : 0.0015, 0);
-    put(g, bildFlaeche(w, d, b.p('bild', 'titel'), (c, W, H) => { c.fillStyle = '#7a2f14'; c.fillRect(0, 0, W, H); }, { px: 448, darueber: (c, W, H) => {
-      if (!titel) return;
-      c.fillStyle = '#f2e3bd'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${H * 0.085}px "Alfa Slab One", Georgia, serif`; c.fillText(titel, W / 2, H * 0.1, W * 0.88);
-    } }), 0, heft ? 0.009 : 0.004, 0, -Math.PI / 2);
-  } else {
-    put(g, rbox(0.09, 0.006, 0.055, b.m({ color: b.p('color', 'paper') }), 0.002), 0, 0.003, 0);
-    put(g, rbox(0.03, 0.002, 0.03, b.m({ color: 'sun' }), 0), -0.02, 0.007, 0);
-  }
-  const names: Record<string, string> = { tasse: tr('Tasse'), band: tr('Tonband'), schluessel: tr('Schlüssel'), karte: tr('Karte'), giesskanne: tr('Gießkanne'), teebeutel: tr('Teebeutel') };
-  const item: CarryItem = { id: b.id, tags: b.p<string[]>('tags', [form]), name: b.p('name', names[form] ?? tr('Gegenstand')), object: g };
-  b.inst.item = item;
-  b.interact({
-    id: b.id, kind: 'item', object: g, enabled: true, range: 2,
-    prompt: (c) => (c.held ? null : `${item.name} nehmen`),
-    use: (c) => { if (c.held) return; b.ctx.detach(b.id); b.ctx.takeItem(item); },
-  });
-});

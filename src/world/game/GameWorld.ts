@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GameContext } from '@core/context';
 import type { SpawnPoint, WorldApi } from '@core/types';
+import { createHandlampe } from './handlampe';
 import { World, type MutationWhen, type PropOverride } from '../World';
 import type { WorldStyle } from '../core/styleBridge';
 import type { Interactable, UseContext } from '../interact/types';
@@ -735,6 +736,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   /** Ab Akt 2 geht die Lampe überall, wo das Hauslicht aus ist, auch wenn gerade Tag ist (der falsche Morgen reißt). */
   const afterDark = (): boolean => phaseIndex >= phaseOrder.indexOf('act2.blind1') && !world.roomLightsOn(currentRoom);
   torch.setOn(false);
+  const handlampe = createHandlampe(camera, (torch as { light?: THREE.SpotLight }).light?.target ?? null);
+  const imSucher = (): boolean => !!document.getElementById('photo-finder')?.classList.contains('on');
   const setTorch = (on: boolean): void => { if (on === torchOn) return; torchOn = on; torch.setOn(on); ctx.bus.emit('world:flashlight', { on }); };
 
   // E am Bildschirm: Kamera fährt gerade davor (screenView.ts). Beginnt eine Situation, geht es zurück in den Raum.
@@ -800,6 +803,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     // Taschenlampe nur im Horror-Modus (ab Akt 2, Hauslicht aus). Im fröhlichen Anfang bleibt sie aus.
     if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night || afterDark()) setTorch(true); }
     if (world.held() && ctx.input.wasPressed('drop')) world.dropItem();
+    handlampe.update(dt, torchOn, !!core.view || !!world.held() || (torchOn && imSucher()));
 
     updateMirror(dt);
 
@@ -840,6 +844,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     stopFaceMonitors();
     sleepPhoto?.dispose();
     torch.remove();
+    handlampe.dispose();
     void ownTorch;
     closeScreenView(true);
     scene.remove(markers);

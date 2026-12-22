@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import { ball, capsule, cyl, disc, label, part, picture, put, rbox, torus } from '../build/shapes';
+import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import { istGruen } from '../build/gruen';
 import { bildnis, kratzer } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, type PropBuild } from './registry';
-import { talkIndicator } from './talk';
 import { tr } from '../../i18n/lang';
 
 /** Requisiten mit Bedeutung für die Geschichte (docs/story.md, Abschnitt 11). */
@@ -75,80 +74,6 @@ registerProp('aquarium', (b) => {
   b.anchor('fisch', fish);
   b.collide(0.9, 0.42, 1.3);
   useEvent(b, 'aquarium', b.p('prompt', tr('Fisch ansehen')));
-});
-
-registerProp('radio', (b) => {
-  put(b.group, rbox(0.4, 0.24, 0.14, b.m('wood'), 0.03), 0, 0.12, 0);
-  const grille = put(b.group, rbox(0.2, 0.16, 0.01, b.m({ color: 'cream' }), 0.005), -0.08, 0.12, 0.071);
-  put(b.group, rbox(0.12, 0.05, 0.01, b.m({ color: 'sun' }), 0.005), 0.11, 0.16, 0.071);
-  for (const x of [0.08, 0.14]) put(b.group, cyl(0.018, 0.018, 0.02, b.m({ color: 'ink' }), 8), x, 0.08, 0.075, Math.PI / 2);
-  put(b.group, cyl(0.004, 0.004, 0.3, b.m('metal'), 4), 0.16, 0.36, -0.04, 0, 0, deg(-15));
-  const sp = new THREE.Object3D(); put(b.group, sp, -0.08, 0.12, 0.08);
-  b.anchor('speaker', sp);
-  talkIndicator(b, { x: -0.08, y: 0.12, z: 0.072, radius: 0.085, cones: [grille], led: [0.19, 0.04, 0] });
-  useEvent(b, 'radio', b.p('prompt', 'Radio'));
-});
-
-registerProp('kalender', (b) => {
-  put(b.group, rbox(0.34, 0.46, 0.015, b.m({ color: 'paper' }), 0.006), 0, 0, 0.008);
-  put(b.group, rbox(0.34, 0.1, 0.018, b.m({ color: 'orange' }), 0.006), 0, 0.18, 0.009);
-  const t = put(b.group, b.sign(b.p('text', tr('November\n1979')), { width: 0.3, aspect: 1.2 }), 0, -0.05, 0.017);
-  b.api('setText', ((s: string) => t.userData.setText(s)) as never);
-});
-
-registerProp('aushang', (b) => {
-  /**
-   * Bedrucktes Blatt mit Bild: Zeitungsausschnitt, Akte, Kontaktbogen. params: text (erste Zeile ist die Überschrift), w, ratio (Höhe zu Breite),
-   * bild (Verweis aus build/bilder.ts), bildH (Anteil der Höhe), grau (Zeitungsdruck).
-   */
-  const w = b.p('w', 0.4), h = w * b.p('ratio', 1.3), [kopf, ...rest] = b.p('text', '').split('\n'), bh = b.p('bildH', 0.55), grau = b.p('grau', false);
-  put(b.group, rbox(w, h, 0.006, b.m({ color: 'paper' }), 0), 0, 0, 0.003);
-  const satz = (g: CanvasRenderingContext2D, W: number, H: number): void => {
-    g.fillStyle = grau ? '#8d8469' : '#a3946f'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#160d07'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const zeile = (t: string, y: number, size: number): void => { g.font = `700 ${size}px Georgia, serif`; g.fillText(t, W / 2, y, W * 0.9); };
-    zeile(kopf, H * 0.07, H * 0.058);
-    rest.forEach((t, i) => zeile(t, H * (0.17 + bh + i * 0.07), H * 0.052));
-    g.fillStyle = 'rgba(42,26,16,0.5)';
-    for (let y = 0.17 + bh + rest.length * 0.07; y < 0.95; y += 0.032) g.fillRect(W * 0.07, H * y, W * (0.6 + ((y * 977) % 1) * 0.26), Math.max(1, H * 0.007));
-  };
-  put(b.group, picture(w - 0.01, h - 0.01, satz, 512), 0, 0, 0.0075);
-  const foto = b.p('bild', '');
-  if (foto) put(b.group, bildFlaeche(w * 0.86, h * bh, foto, (g, W, H) => { g.fillStyle = '#6d6350'; g.fillRect(0, 0, W, H); }, { px: 512, darueber: grau ? zeitungsdruck : undefined }), 0, h * (0.5 - 0.125 - bh / 2), 0.009);
-});
-
-/** Macht aus dem Farbfoto einen Zeitungsdruck: grau und mit Punktraster. */
-function zeitungsdruck(g: CanvasRenderingContext2D, W: number, H: number): void {
-  g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'multiply'; g.fillStyle = '#b3a988'; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(30,22,14,0.22)';
-  for (let y = 0; y < H; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < W; x += 4) g.fillRect(x, y, 1.6, 1.6);
-}
-
-registerProp('textpult', (b) => {
-  // Notenständer mit dem Satz, der nachgesprochen wird. api.setText
-  put(b.group, cyl(0.15, 0.17, 0.03, b.m('metal'), 12), 0, 0.015, 0);
-  put(b.group, cyl(0.014, 0.014, 1.05, b.m('metal'), 6), 0, 0.54, 0);
-  const top = put(b.group, new THREE.Group(), 0, 1.12, 0, deg(-25));
-  put(top, rbox(0.46, 0.34, 0.02, b.m('wood'), 0.008));
-  put(top, rbox(0.46, 0.03, 0.05, b.m('wood'), 0.008), 0, -0.16, 0.025);
-  const t = put(top, b.sign(b.p('text', ''), { width: 0.4, aspect: 1.5 }), 0, 0.01, 0.012);
-  b.anchor('text', t);
-  b.api('setText', ((s: string) => t.userData.setText(s)) as never);
-  b.collide(0.3, 0.3, 1.3);
-});
-
-registerProp('schuhe', (b) => {
-  // Schuhe, paarweise, ordentlich. params: pairs, cols
-  const pairs = b.p('pairs', 6), cols = b.p('cols', 6);
-  const colors = ['ink', 'wood', 'cream', 'sky', 'orange', 'lilac'];
-  for (let i = 0; i < pairs; i++) {
-    const x = (i % cols) * 0.34, z = Math.floor(i / cols) * 0.42, m = b.m({ color: colors[(i * 5 + 2) % colors.length] }), sc = 0.8 + ((i * 7) % 5) * 0.06;
-    for (const s of [-1, 1]) {
-      const shoe = put(b.group, ball(0.05 * sc, m, 8), x + s * 0.07, 0.035, z); shoe.scale.set(0.9, 0.7, 2.3);
-      put(b.group, ball(0.045 * sc, m, 8), x + s * 0.07, 0.06, z - 0.06 * sc);
-    }
-  }
 });
 
 registerProp('bandschleifen', (b) => {

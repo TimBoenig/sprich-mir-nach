@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { bake, ball, capsule, cyl, disc, label, part, picture, put, rbox, torus } from '../build/shapes';
+import { bake, ball, capsule, cyl, label, part, put, rbox, torus } from '../build/shapes';
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, wechselBild, type PropBuild } from './registry';
 import { Figur } from '../style/figur';
-import { gipsmaske } from '../style/gestalten';
+import { schminkzeug } from './tischkram';
 import { tr } from '../../i18n/lang';
 
 /** Requisiten der Räume im Westflügel (Foyer, Sendesaal, Geräuschkammer, Maske) und im Untergeschoss (Heizung, Schlafsaal). */
@@ -231,19 +231,6 @@ registerProp('notausgang', (b) => {
   put(h, label(b.p('text', tr('AUSGANG')), { width: 0.46, aspect: 2.8, glow: true, bg: '#0d4a2c', fg: '#a8f5c4' }));
 });
 
-registerProp('stapel', (b) => {
-  // Gestapelte Bandkartons und Kisten. params: n, color
-  const n = b.p('n', 5), rnd = rng(b.id), cols = ['wood', 'cream', 'orange', 'clay', 'petrol'];
-  let y = 0;
-  for (let i = 0; i < n; i++) {
-    const h = 0.12 + rnd() * 0.16, w = 0.34 + rnd() * 0.16, d = 0.3 + rnd() * 0.1, g = put(b.group, new THREE.Group(), (rnd() - 0.5) * 0.06, y, (rnd() - 0.5) * 0.06, 0, (rnd() - 0.5) * 0.35, 0);
-    put(g, rbox(w, h, d, b.m({ color: cols[Math.floor(rnd() * cols.length)], grime: 1 }), 0.01), 0, h / 2, 0);
-    put(g, rbox(w * 0.4, h * 0.5, 0.004, b.m({ color: 'paper' }), 0), 0, h / 2, d / 2 + 0.002);
-    y += h;
-  }
-  b.collide(0.46, 0.42, y);
-});
-
 registerProp('kabel', (b) => {
   // Kabelschlangen am Boden. params: len, n
   const n = b.p('n', 2), len = b.p('len', 2), rnd = rng(b.id);
@@ -432,14 +419,6 @@ registerProp('holzlamellen', (b) => {
   for (let i = 0; i < n; i++) { const d = 0.05 + Math.floor(rnd() * 3) * 0.035; put(b.group, rbox(0.09, h, d, m, 0), -w / 2 + (i + 0.5) * (w / n), h / 2, 0.02 + d / 2); }
 });
 
-registerProp('heft', (b) => {
-  // Kleines Heft oder Blatt zum Lesen, liegt flach. params: text, w, aspect, color
-  const w = b.p('w', 0.22), a = b.p('aspect', 0.75);
-  put(b.group, rbox(w, 0.008, w / a, b.m({ color: b.p('color', 'paper') }), 0), 0, 0.004, 0);
-  put(b.group, b.sign(b.p('text', ''), { width: w * 0.94, aspect: a }), 0, 0.0095, 0, -Math.PI / 2);
-  useEvent(b, 'heft', b.p('prompt', tr('Lesen')));
-});
-
 // ---------------------------------------------------------------- Geräuschkammer
 
 registerProp('geraeuschtuer', (b) => {
@@ -524,38 +503,6 @@ registerProp('windmaschine', (b) => {
   b.collide(1.1, 0.7, 1.15);
 });
 
-registerProp('schluesselbrett', (b) => {
-  // Hakenbrett voller Schlüssel. api.jingle()
-  const rnd = rng(b.id), brass = b.m({ color: 'sun', roughness: 0.3, metalness: 0.7 } as never), iron = b.m('metal');
-  put(b.group, rbox(0.7, 0.42, 0.025, b.m('wood'), 0), 0, 0, 0.012);
-  const hang = put(b.group, part('schluessel'));
-  const list: THREE.Group[] = [];
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) {
-    put(b.group, cyl(0.005, 0.005, 0.03, iron, 5), -0.29 + i * 0.097, 0.14 - r * 0.18, 0.04, Math.PI / 2);
-    if (r === 1 && i === 4) continue; // einer fehlt
-    const k = put(hang, new THREE.Group(), -0.29 + i * 0.097, 0.135 - r * 0.18, 0.045); list.push(k);
-    const m = rnd() > 0.5 ? brass : iron;
-    put(k, torus(0.018, 0.004, m), 0, -0.02, 0); put(k, rbox(0.007, 0.07, 0.005, m, 0), 0, -0.072, 0); put(k, rbox(0.02, 0.016, 0.005, m, 0), 0.01, -0.1, 0);
-  }
-  list.forEach((k) => bake(k));
-  let amp = 0; b.onUpdate((dt, t) => { if (amp <= 0) return; amp = Math.max(0, amp - dt * 0.6); list.forEach((k, i) => { k.rotation.z = Math.sin(t * 14 + i * 2) * 0.5 * amp; }); });
-  b.api('jingle', (() => { amp = 1; }) as never); b.api('play', (() => { amp = 1; }) as never);
-  useEvent(b, 'geraeusch', b.p('prompt', tr('Mit den Schlüsseln klappern')), () => { amp = 1; });
-});
-
-registerProp('krimskrams', (b) => {
-  // Tisch voller Dinge, die nach etwas anderem klingen: Kokosnüsse, Hupe, Glocken, Regenrohr
-  const top = 0.8, wood = b.m('wood'), brass = b.m({ color: 'sun', roughness: 0.3, metalness: 0.7 } as never);
-  put(b.group, rbox(1.7, 0.05, 0.65, wood, 0), 0, top - 0.025, 0); for (const x of [-0.78, 0.78]) for (const z of [-0.26, 0.26]) put(b.group, rbox(0.06, top - 0.05, 0.06, wood, 0), x, (top - 0.05) / 2, z);
-  put(b.group, rbox(1.6, 0.03, 0.55, wood, 0), 0, 0.2, 0);
-  for (const s of [0, 1]) put(b.group, new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8, 0, PI2, 0, Math.PI / 2), b.m({ color: 'brown', roughness: 1, doubleSided: true } as never)), -0.6 + s * 0.17, top, 0.1).userData.ownGeometry = true;
-  for (let i = 0; i < 4; i++) { put(b.group, cyl(0.012 + i * 0.006, 0.03 + i * 0.012, 0.06 + i * 0.018, brass, 12), -0.2 + i * 0.13, top + 0.04 + i * 0.008, -0.12); }
-  rod(b.group, [0.3, top + 0.05, 0.15], [0.8, top + 0.05, 0.05], 0.045, b.m({ color: 'sky' }), 12);
-  put(b.group, cyl(0.09, 0.02, 0.2, brass, 14), 0.05, top + 0.05, 0.16, 0, 0, Math.PI / 2); put(b.group, ball(0.05, b.m({ color: 'coral' }), 10), -0.1, top + 0.05, 0.16);
-  for (let i = 0; i < 3; i++) put(b.group, rbox(0.3, 0.22, 0.3, b.m({ color: ['cream', 'orange', 'clay'][i], grime: 1.2 }), 0.01), -0.55 + i * 0.5, 0.33, 0, 0, i * 0.2, 0);
-  b.collide(1.7, 0.65, 0.95);
-});
-
 // ---------------------------------------------------------------- Maske
 
 registerProp('schminkplatz', (b) => {
@@ -573,9 +520,7 @@ registerProp('schminkplatz', (b) => {
   let text: THREE.Mesh | null = null;
   b.api('setText', ((t: string) => { if (!text) text = put(writing, b.sign(t, { width: 0.8, aspect: 2.4, bg: '#8fb0bb', fg: '#a02c1c', font: '"Segoe Script", "Comic Sans MS", cursive' })); text.visible = !!t; text.userData.setText(t); }) as never);
   if (b.p('text', '')) (b.inst.api.setText as unknown as (t: string) => void)(b.p('text', ''));
-  const rnd = rng(b.id), cols = ['coral', 'cream', 'lilac', 'petrol', 'sun', 'clay'];
-  for (let i = 0; i < 9; i++) { const x = -0.55 + rnd() * 1.1, z = 0.12 + rnd() * 0.2, h = 0.04 + rnd() * 0.1; put(b.group, cyl(0.016 + rnd() * 0.018, 0.02 + rnd() * 0.018, h, b.m({ color: cols[i % 6], roughness: 0.4 } as never), 10), x, 0.785 + h / 2, z); }
-  put(b.group, cyl(0.06, 0.06, 0.02, b.m({ color: 'clay' }), 14), 0.12, 0.795, 0.36); rod(b.group, [-0.2, 0.795, 0.4], [-0.02, 0.8, 0.34], 0.006, b.m('wood'), 5);
+  schminkzeug(b, b.group, 0.785);
   b.collide(1.3, 0.5, 1.9, { cz: 0.25 });
 });
 
@@ -586,48 +531,6 @@ registerProp('frisierstuhl', (b) => {
   for (const s of [-1, 1]) { put(b.group, rbox(0.08, 0.05, 0.4, red, 0), s * 0.31, 0.76, 0.02); rod(b.group, [s * 0.31, 0.5, 0.1], [s * 0.31, 0.74, 0.1], 0.015, metal, 6); put(b.group, rbox(0.1, 0.012, 0.03, b.m({ color: 'brown' }), 0), s * 0.31, 0.79, 0.12); }
   put(b.group, rbox(0.36, 0.03, 0.2, metal, 0), 0, 0.2, 0.48, deg(15)); rod(b.group, [0, 0.45, 0.2], [0, 0.22, 0.45], 0.02, metal, 6);
   b.collide(0.62, 0.7, 1.35);
-});
-
-let maskSource: { geo: THREE.BufferGeometry; closed: THREE.Material | THREE.Material[]; geoOpen: THREE.BufferGeometry; open: THREE.Material | THREE.Material[] } | null = null;
-let maskStyle: unknown = null;
-/** Form und Gips der Schlafenden-Maske, einmal je Stil gebaut. */
-function maskParts(b: PropBuild): NonNullable<typeof maskSource> {
-  if (!maskSource || maskStyle !== b.ctx.style) {
-    const c = gipsmaske(b.ctx.style.materials, false), o = gipsmaske(b.ctx.style.materials, true);
-    maskSource = { geo: c.geo, closed: c.mat, geoOpen: o.geo, open: o.mat };
-    maskStyle = b.ctx.style;
-  }
-  return maskSource;
-}
-
-registerProp('gipsmaske', (b) => {
-  /**
-   * Gipsabdruck eines Spenders an der Wand, mit Nummer. Schaut man weg oder blinzelt, sind die Augen einen Moment offen.
-   * params: nr (0 ohne Schild), scale. api: setOpen(true | false | null), setText
-   */
-  const s = b.p('scale', 1.95), nr = b.p('nr', 0), src = maskParts(b);
-  const g = put(b.group, part('maske'), 0, 0.02, 0.02); g.scale.setScalar(s);
-  const closed = put(g, new THREE.Mesh(src.geo, src.closed), 0, 0, -0.035), open = put(g, new THREE.Mesh(src.geoOpen, src.open), 0, 0, -0.035);
-  closed.castShadow = open.castShadow = true; open.visible = false;
-  put(b.group, rbox(0.42, 0.52, 0.02, b.m({ color: 'brown', roughness: 0.45 } as never), 0), 0, 0, 0.01); put(b.group, rbox(0.37, 0.47, 0.006, b.m({ color: 'coral', grime: 1.6, roughness: 1 } as never), 0), 0, 0, 0.022);
-  let plate: THREE.Mesh | null = null;
-  if (nr) plate = put(b.group, b.sign(String(nr).padStart(4, '0'), { width: 0.2, aspect: 3.2 }), 0, -0.225, 0.027);
-  b.api('setText', ((t: string) => plate?.userData.setText(t)) as never);
-  const rnd = rng(b.id + 'x'), wp = new THREE.Vector3(), cam = new THREE.Vector3(), dir = new THREE.Vector3();
-  let forced: boolean | null = null, hold = 0, away = 0;
-  b.onUpdate((dt) => {
-    const decay = (b.ctx.style as { decay?: number }).decay ?? 0;
-    b.ctx.camera.getWorldPosition(cam); b.ctx.camera.getWorldDirection(dir); g.getWorldPosition(wp);
-    const to = wp.sub(cam), dist = to.length(), seen = !b.ctx.eyesClosed && to.dot(dir) / Math.max(dist, 0.01) > 0.72;
-    if (decay > 0.3) { if (!seen) { away += dt; if (away > 1 + rnd()) hold = 0.12 + rnd() * 0.35; } else { away = 0; hold -= dt; } }
-    const o = forced ?? (decay > 0.3 && (!seen || hold > 0));
-    if (o !== open.visible) { open.visible = o; closed.visible = !o; }
-    // Dreht sich im Rücken des Spielers ein Stück zu ihm hin
-    if (!seen && decay > 0.3 && dist < 7) { b.group.updateWorldMatrix(true, false); const l = b.group.worldToLocal(cam.clone()); g.rotation.y = THREE.MathUtils.clamp(Math.atan2(l.x, l.z), -0.5, 0.5) * Math.min(1, (decay - 0.3) * 2); }
-  });
-  b.api('setOpen', ((v: boolean | null) => { forced = v; }) as never);
-  b.anchor('face', g);
-  useEvent(b, 'gipsmaske', b.p('prompt', null as string | null));
 });
 
 registerProp('perueckenkopf', (b) => {
@@ -683,21 +586,6 @@ registerProp('birne', (b) => {
   const g = put(b.group, part('pendel')), len = b.p('len', 0.7); rod(g, [0, 0, 0], [0, -len, 0], 0.005, b.m({ color: 'black' }), 4); put(g, cyl(0.02, 0.025, 0.06, b.m({ color: 'black' }), 8), 0, -len, 0);
   roomGlow(b, g, (m) => put(new THREE.Group(), ball(0.045, m, 10), 0, -len - 0.065, 0));
   b.onUpdate((_d, t) => { g.rotation.x = Math.sin(t * 1.3 + b.id.length) * 0.04; g.rotation.z = Math.cos(t * 1.05) * 0.03; });
-});
-
-registerProp('spule', (b) => {
-  // Einzelne Tonbandspule, angelehnt oder liegend. params: flat, text, size
-  const flat = b.p('flat', false), g = put(b.group, new THREE.Group(), 0, flat ? 0.012 : 0.13, 0, flat ? -Math.PI / 2 : deg(-16));
-  // Stumpfes Blech: Blankes Metall blendet im Taschenlicht
-  const blech = b.m({ color: 'clay', roughness: 0.75, grime: 1 } as never);
-  put(g, cyl(0.13, 0.13, 0.006, blech, 22), 0, 0, 0.012, Math.PI / 2); put(g, cyl(0.13, 0.13, 0.006, blech, 22), 0, 0, -0.012, Math.PI / 2); put(g, cyl(0.1, 0.1, 0.02, b.m({ color: 'brown', roughness: 0.3 } as never), 20), 0, 0, 0, Math.PI / 2); put(g, cyl(0.035, 0.035, 0.032, b.m({ color: 'paper' }), 12), 0, 0, 0, Math.PI / 2);
-  if (b.p('text', '')) {
-    // Dunkles Kärtchen vor der Spule: auf dem hellen Blech überstrahlt die Taschenlampe jede Schrift
-    put(g, rbox(0.25, 0.085, 0.006, b.m('wood'), 0), 0, -0.07, 0.03);
-    put(g, b.sign(b.p('text', ''), { width: 0.24, aspect: 3.2, fg: '#f1e6c8', bg: '#17120f' }), 0, -0.07, 0.035);
-  }
-  b.group.scale.setScalar(b.p('size', 1));
-  useEvent(b, 'spule', b.p('prompt', null as string | null));
 });
 
 // ---------------------------------------------------------------- Schlafsaal
