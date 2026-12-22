@@ -17,4 +17,9 @@ const how = await s.ctx.services.get('kino').play([
 - `scene`: eigene `THREE.Scene` mit eigenem Licht, läuft durch dasselbe Bandbild (ohne Dunst).
 - Stimmen liegen während der Fahrt über dem Bild und kommen aus keinem Lautsprecher (`voiceSource.ts`).
 - Überspringen: Leertaste, Enter, A am Gamepad. Anzeige und Wegweiser sind aus (`body.film-on`).
-- Tests: `tests/kino.test.ts`.
+- Tests: `tests/kino.test.ts`. Bilder: `npm run fahrt -- act1.start --at 1,5,20` (Sekunden der Folge, `--nr 2` für die zweite Folge im Abschnitt, `--lang en`).
+
+## Einleitung (`src/story/extras/einleitung.ts`)
+
+Neues Spiel: Film `vorspann` (13,4 s), dann `introShots` (neun Einstellungen, 53,6 s), Formular, dann `arrival` (Flug von der Straße in die Augen des Spielers). Drei Fragen, drei Karten: wo du bist, wer du bist, worum es geht; dazu, was du tust. Der Werbesprecher vom Band (Sprecher FILM, Zeilen A0_EIN_01 bis 09) sagt dasselbe freundlicher. Am Ende kippt es: leerer Rahmen 0417, dann die 416 im Lager.
+Die Musik `mus_einleitung` ist auf die Schnitte komponiert. Längen nur zusammen mit ihr ändern. Der erste Regen wartet, bis man selbst laufen kann.

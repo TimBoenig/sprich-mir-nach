@@ -14,7 +14,7 @@ function setup() {
   const camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 100);
   const world = new World({ scene, camera, def: studioMorgenrot });
   const bus = new EventBus();
-  const ctx = { bus } as unknown as GameContext;
+  const ctx = { bus, services: { tryGet: () => null } } as unknown as GameContext;
   const voices = attachVoiceSources(ctx, world, studioMorgenrot.connections, camera);
   const got: unknown[] = [];
   bus.on('voice:source', (v) => got.push(v));
