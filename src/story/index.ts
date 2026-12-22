@@ -14,6 +14,8 @@ import { Script, bumpGeneration } from './script';
 import { horror } from './horror';
 import { extraPhases } from './extras/scenes';
 import { darkroom } from './extras/darkroom';
+import { decoy } from './extras/decoy';
+import { memory } from './extras/memory';
 import { foley } from './extras/foley';
 import { installShadows } from './extras/shadows';
 import { mask } from './extras/mask';
@@ -51,7 +53,7 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
     installClues(ctx);
     installShadows(ctx);
 

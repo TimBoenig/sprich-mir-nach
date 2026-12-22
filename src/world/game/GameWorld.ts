@@ -288,9 +288,12 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
   // ---------------------------------------------------------------- Figuren (Rohlinge), die Story und Horror stellen
   const actors = new Set<string>();
+  const actorRooms = new Map<string, { room: string; params: Record<string, unknown> }>();
   const actor = (id: string, room: string, x: number, z: number, rot: number, params: Record<string, unknown> = {}): void => {
-    if (actors.has(id) || world.prop(id)) world.changeProp(id, { x, z, rot, hidden: false }, 'now');
-    else { world.spawnProp(room, { id, type: 'rohling', x, z, rot, params } as PropDef); }
+    const before = actorRooms.get(id);
+    if (before && before.room !== room) { params = { ...before.params, ...params }; world.removeProp(id); } // Requisiten hängen an ihrem Raum
+    if (world.hasProp(id)) world.changeProp(id, { x, z, rot, hidden: false }, 'now');
+    else { world.spawnProp(room, { id, type: 'rohling', x, z, rot, params } as PropDef); actorRooms.set(id, { room, params }); }
     actors.add(id);
   };
   const hideActor = (id: string, when: MutationWhen = 'now'): void => { if (actors.has(id)) world.changeProp(id, { hidden: true }, when); };

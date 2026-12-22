@@ -13,7 +13,7 @@ import { film } from '../extras/film';
 import { tr } from '../../i18n/lang';
 
 export const act4: PhaseDef[] = [
-  scene('act4.stairs', 'act4', { spawn: 'stairs', next: 'act4.archive', checkpoint: true, decay: 0.9 }, async (s) => {
+  scene('act4.stairs', 'act4', { spawn: 'stairs', next: 'act4.memory', checkpoint: true, decay: 0.9 }, async (s) => {
     await s.say('A4_TRE_01');
     await s.wait(3);
     await s.say('A4_TRE_02');

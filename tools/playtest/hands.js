@@ -22,7 +22,7 @@
   window.__botExtra = (g, goal, api) => {
     if (wiredG !== g) wire(g);
     const ph = g.director.current, now = api.now;
-    if (!/^act2\.(foley|darkroom)|^act3\.(calls|mask|slides|reverse|show|boiler|dorm)|^act4\.(morning|erase|place|door|echo)/.test(ph)) return false;
+    if (!/^act2\.(foley|darkroom)|^act3\.(calls|decoy|mask|slides|reverse|show|boiler|dorm)|^act4\.(memory|morning|erase|place|door|echo)/.test(ph)) return false;
     const only = (o) => { window.__bot.own = true; for (const c of HANDS) api.key(c, !!o[c]); };
     const press = (id) => { // hingehen, ansehen, E
       const it = g.interaction.get(`${ph}:${id}`); if (!it) return false;
@@ -82,6 +82,25 @@
       const w = api.walk(zone && window.__world.roomAt(g.player.position.x, g.player.position.z) !== zone[0] ? zone[1] : spot, 0.9 + (Math.floor((now - st.goalAt) / 15) % 4) * 0.4);
       if (w === 'walk' || w === 'door') { api.key('KeyR', false); return true; }
       api.key('KeyW', false); api.aim(g.services.get('world').getObject(spot), 0); api.key('KeyR', (now - st.goalAt) % 4 < 1); return true;
+    }
+    if (ph === 'act4.memory') { // Bei jedem zweiten Satz sprechen, sonst schweigen
+      if (goal?.kind !== 'do') { only({}); return false; }
+      if (st.asked.at !== st.goalAt) { st.asked.at = st.goalAt; st.asked.n = (st.asked.n || 0) + 1; }
+      only({ KeyV: st.asked.n % 2 && now - st.goalAt > 1 }); return true;
+    }
+    if (ph === 'act3.decoy') { // Band in die Kabine legen, durch die Regie hinaus, im Gang warten, zumachen
+      if (goal?.kind !== 'do' || goal.sense) return false;
+      const W = window.__world, room = (st.room = W.roomAt(g.player.position.x, g.player.position.z) || st.room), open = (id) => W.door(id).target !== 0;
+      const shut = (id) => { api.key('KeyW', false); api.aim(W.door(id).object, Math.floor(now * 5)); if (now - st.use > 1.2 && g.interaction.focusedId === `world:${id}`) { api.tap('KeyE'); st.use = now; } return true; };
+      const go = (id, reach) => { const w = api.walk(id, reach); if (w !== 'walk' && w !== 'door') api.key('KeyW', false); return w; };
+      if (goal.target) { if (go(goal.target, 0.8) === 'there' && now - st.use > 1) { api.tap('KeyQ'); st.use = now; } return true; }
+      if (room === 'stimmkabine_1') { go('zone.control', 1); return true; }
+      if (room === 'regie') { if (open('tuer_kabine_regie')) return shut('tuer_kabine_regie'); go('zone.hall.back', 1); return true; }
+      if (!/\d (von|of) \d/.test(goal.text)) { go('zone.hall.back', 1); return true; }
+      const c = W.door('tuer_kabine_1').center, p = g.player.position;
+      if (Math.hypot(c.x - p.x, c.z - p.z) < 1.6 && open('tuer_kabine_1')) return shut('tuer_kabine_1');
+      go('zone.hall.blind', 1); // führt an der Tür vorbei
+      return true;
     }
     if (ph === 'act2.foley') {
       const t = goal?.text || '', m = /(\d)\D+(\d)\D*$/.exec(t);

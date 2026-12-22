@@ -694,6 +694,27 @@ Neu in Fassung 2. Augen zu wird zum Laufen: Im Sonnengang stehen Rohlinge an bei
 | A3_ENT_07 | JUNA | Du hast auf niemanden gehört. Nicht mal auf dich. | summt. Bei Erfolg |
 | A3_ENT_08 | ANDENKEN | Du kannst die Augen jetzt aufmachen. | bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt |
 
+### A3.4a2 Köder (Regie, Stimmkabine 1, Fassung 5)
+
+Nach dem Lichtstudio. Der Lauscher ist blind und geht jedem Geräusch nach. Der Spieler lockt ihn mit seiner eigenen Stimme auf Band in die schalltote Kabine. Der aufgenommene Satz heißt Clip `KOEDER`, nur im Arbeitsspeicher.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A3_KOE_01 | JUNA | Halt. Im Gang geht jemand auf und ab. Morgenroth nannte ihn den Lauscher. Er hat keine Augen mehr gebraucht, also hat das Haus sie weggelassen. | summt |
+| A3_KOE_02 | JUNA | Mich hört er nicht, Lautsprecher kennt er. Dich hört er. In der Regie liegt ein Diktiergerät. Geh langsam. Rede nicht. | summt |
+| A3_KOE_03 | JUNA | Sprich etwas darauf. Einen Satz, irgendeinen. Je lauter du bist, desto weiter trägt das Band. | summt |
+| A3_KOE_03R | JUNA | Ich habe nichts gehört, und er auch nicht. Noch einmal. |  |
+| A3_KOE_04 | JUNA | Jetzt klingst du an zwei Orten. Stimmkabine 1 schluckt jeden Ton. Locke ihn hinein und mach beide Türen zu. Von außen, bitte. | summt |
+| A3_KOE_05 | JUNA | Er ist drin. Jetzt. Die Türen. | summt zwei Töne |
+| A3_KOE_06 | JUNA | Zu. Bleib kurz stehen und hör hin. Das ist dein Band. | summt |
+| A3_KOE_07 | JUNA | Das Band steht. Das war er. Einmal hören reicht ihm. … Komm weg vom Fenster. | summt |
+| A3_KOE_K1 | JUNA | Er hat dich angefasst, und jetzt weiß er, wie du klingst, wenn du erschrickst. Er geht wieder. Sei leiser. | summt zwei Töne |
+| A3_KOE_L1 | UI | Leise Aufnahme: Der Lauscher hört das Band fünf Meter weit. |  |
+| A3_KOE_L2 | UI | Normale Aufnahme: Der Lauscher hört das Band neun Meter weit. |  |
+| A3_KOE_L3 | UI | Laute Aufnahme: Der Lauscher hört das Band fünfzehn Meter weit. |  |
+| A3_KOE_L4 | UI | Hier kommt der Lauscher nicht hin. Leg das Band im Gang, in der Regie oder in der Kabine ab. |  |
+| A3_KOE_L5 | UI | Der Lauscher hat dich nicht berührt. Dein Andenken verliert 4 %. |  |
+
 ### A3.4b Stromausfall (R04, R11)
 
 Neu in Fassung 2. Der Strom fällt aus, und zum ersten Mal ist Juna weg: Ohne Strom läuft kein Band. Das Andenken braucht keinen Strom. Es steht neben dem Spieler und hilft ihm freundlich zum Sicherungskasten im Lager, weil es ihn noch braucht. Vier Schalter: Gang, Studio, Kabine, Archiv. „Kabine“ bringt Juna zurück.
@@ -855,6 +876,35 @@ Erst nachmachen, dann stillhalten, dann selbst führen, dann Augen zu.
 | A4_TRE_03 | JUNA | Zwölf. Das war die letzte. | summt zwei Töne. Die Treppe geht weiter |
 | A4_TRE_04 | FALSCHE_JUNA | Dreizehn. Vierzehn. Fünfzehn. | summt, aber der letzte Ton ist einen Halbton zu tief. Zum ersten Mal |
 | A4_TRE_05 | JUNA | Das war ich nicht. Hast du es gehört? Der letzte Ton. Es übt. | summt, richtig, betont den letzten Ton |
+
+### A4.1a Zeugenprobe (Archiv, Fassung 5)
+
+Sechs Sätze auf dem Monitor, höchstens drei über den eigenen Durchlauf. Wahr: etwas sagen. Falsch: schweigen. Der siebte Satz hat keine richtige Antwort.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A4_ZEU_01 | JUNA | Der Monitor ist an. Das macht das Haus kurz vor dem Ende: Es liest vor, was es von dir weiß, und prüft, wer sich besser erinnert. | summt |
+| A4_ZEU_02 | JUNA | Stimmt ein Satz, sag etwas. Irgendwas. Stimmt er nicht, sei still. Was du vergisst, gehört danach ihm. | summt |
+| A4_ZEU_03 | JUNA | Das war anders. Es hat sich gerade gemerkt, wie du es erzählst. | summt zwei Töne |
+| A4_ZEU_04 | JUNA | Alles gewusst. Davon kann es nichts behalten. Das war noch ganz deins. | summt |
+| A4_ZEU_05 | JUNA | Ein paar Sachen weiß es jetzt besser als du. Schreib auf, was dir noch einfällt. Und geh weiter. | summt |
+| A4_ZEU_P1 | SCHILD | Du hast im Keller deinen Namen verbrannt. | Flag `burned` |
+| A4_ZEU_P2 | SCHILD | In der Dunkelkammer hast du Margits Bild gerettet. | Flag `fixed` |
+| A4_ZEU_P3 | SCHILD | Du bist am Empfang ans Telefon gegangen. | Flag `phone_answered` |
+| A4_ZEU_P4 | SCHILD | Die letzte Zahl am Schloss war eine {n}. | Flag `dark_code` |
+| A4_ZEU_W1 | SCHILD | Margit hatte die Nummer 0416. | wahr |
+| A4_ZEU_W2 | SCHILD | Juna summt, bevor sie spricht. | wahr |
+| A4_ZEU_W3 | SCHILD | Dein Andenken hat die Nummer 0416. | falsch |
+| A4_ZEU_W4 | SCHILD | Den Lauscher hast du in Stimmkabine 1 eingesperrt. | wahr |
+| A4_ZEU_W5 | SCHILD | Juna ist vierzig Jahre alt geworden. | falsch |
+| A4_ZEU_W6 | SCHILD | Im Heizungskeller gab es drei Ventile. | wahr |
+| A4_ZEU_W7 | SCHILD | Der Lauscher hat dich an deinem Gesicht erkannt. | falsch |
+| A4_ZEU_W8 | SCHILD | Die Sicherungen waren in der Teeküche. | falsch |
+| A4_ZEU_L | SCHILD | Du bist das Original. | letzter Satz, ohne richtige Antwort |
+| A4_ZEU_L1 | SCHILD | Das haben beide gesagt. | wenn der Spieler gesprochen hat |
+| A4_ZEU_L2 | SCHILD | Du schweigst. Es nicht. | wenn der Spieler geschwiegen hat |
+| A4_ZEU_R | SCHILD | Stimmt überein. | richtig |
+| A4_ZEU_F | SCHILD | Weicht ab. Wird übernommen. | falsch |
 
 ### A4.2 Archiv (R16)
 
@@ -1411,6 +1461,19 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_BLG_1 | UI | Augen zu und durch den Gang gehen. Folge Junas Summen |  |
 | ZIEL_BLG_1H | UI | Mit offenen Augen steigt die Zahl. Augen zu, vorwärts gehen, auf das Summen zu. Juna sagt dir, wenn du abkommst. | Hinweis |
 | ZIEL_BLG_2 | UI | Geh ins Lichtstudio, die Tür ist links |  |
+| ZIEL_KOE_1 | UI | Hol leise das Diktiergerät aus der Regie |  |
+| ZIEL_KOE_1H | UI | Der Lauscher hört Rennen, Reden, Türen und den Auslöser der Kamera. Geduckt hört er dich kaum. |  |
+| ZIEL_KOE_2 | UI | Sprich einen Satz auf das Band |  |
+| ZIEL_KOE_3 | UI | Leg das Band in Stimmkabine 1 ab ({taste}) |  |
+| ZIEL_KOE_3H | UI | Nach dem Ablegen dauert es fünf Sekunden, bis es spricht. Du kannst es wieder aufheben. |  |
+| ZIEL_KOE_4 | UI | Lass eine Tür der Kabine offen und warte, bis der Lauscher hineingeht |  |
+| ZIEL_KOE_4H | UI | Kommt er nicht, ist er zu weit weg. Hol ihn mit einem Geräusch näher heran, oder ruf ihn. |  |
+| ZIEL_KOE_5 | UI | Schließ von außen beide Türen der Kabine ({n} von 2) |  |
+| ZIEL_KOE_5H | UI | Eine Tür führt in den Gang, die andere in die Regie. |  |
+| ZIEL_KOE_6 | UI | Geh in den Sonnengang |  |
+| ZIEL_ZEU_1 | UI | Geh zum Monitor bei der Kartei |  |
+| ZIEL_ZEU_2 | UI | Stimmt der Satz? Dann sag etwas. Stimmt er nicht, schweig |  |
+| ZIEL_ZEU_2H | UI | Es zählt nur, ob du etwas sagst, nicht was. Du hast sieben Sekunden. |  |
 | ZIEL_STR_1 | UI | Geh ins Lager zum Sicherungskasten an der hinteren Wand |  |
 | ZIEL_STR_1H | UI | Die Tür „Lager“ ist im Sonnengang, auf der Seite des Lichtstudios, weiter hinten. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen. | Hinweis |
 | ZIEL_STR_2 | UI | Schalte alle vier Sicherungen ein ({n} von 4) |  |
@@ -1561,6 +1624,9 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | SUB_78 | UI | [Jemand atmet in den Hörer] |  |
 | SUB_79 | UI | [Die Kamera knackt] |  |
 | SUB_80 | UI | [Der Auslöser, ganz nah] |  |
+| SUB_81 | UI | [Er bleibt stehen und horcht] |  |
+| SUB_82 | UI | [Dein Satz, ohne Band] |  |
+| SUB_83 | UI | [Deine Stimme antwortet, aber nicht aus deinem Mund] |  |
 
 ## Systemzeilen: Schummeln, Aufstehen, Umgebung
 
