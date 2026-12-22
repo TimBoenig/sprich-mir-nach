@@ -220,7 +220,7 @@ function seedFromCalibration(ctx: GameContext, sys: HorrorSystem) {
 function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuffer>) {
   ctx.bus.emit('horror:event', e);
   const audio = ctx.services.tryGet('audio') as (AudioApi & {
-    setTension?(v: number, r?: number): void; shock?(k: string, o?: { intensity?: number }): Promise<void>;
+    setTension?(v: number, r?: number): void; scare?(intensity: number): Promise<void>;
     silence?(s: number): Promise<void>; setEyesClosed?(c: boolean): void;
     engine?: { sfx?: { play(n: string, o?: { variant?: string; gain?: number }): number } } | null;
   }) | null;
@@ -229,7 +229,7 @@ function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuff
     case 'tension': audio?.setTension?.(e.value, 2); break;
     case 'shock':
       ctx.bus.emit('horror:scare', { id: e.id, intensity: e.intensity });
-      void audio?.shock?.(e.intensity > 0.9 ? 'scream' : e.intensity > 0.7 ? 'hit' : 'static', { intensity: e.intensity });
+      void audio?.scare?.(e.intensity);
       break;
     case 'silence': void audio?.silence?.(e.duration); break;
     case 'eyelid': audio?.setEyesClosed?.(e.amount > 0.4); break;

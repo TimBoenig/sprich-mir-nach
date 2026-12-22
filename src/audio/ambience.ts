@@ -1,5 +1,7 @@
 import type { AudioEngine } from './engine';
-import { chance, clamp, noiseBurst, noiseSource, pick, rand, smoothstep, tone } from './synth';
+import { LoopLayer } from './loops';
+import { DEFAULT_ROOM, type RoomSound, type Trait } from './rooms';
+import { type Vec3, chance, clamp, noiseBurst, noiseSource, pick, rand, smoothstep, tone } from './synth';
 
 export type Scene = 'outdoor' | 'interior' | 'corridor' | 'basement' | 'void';
 
@@ -21,10 +23,59 @@ const SCENES: Record<Scene, SceneCfg> = {
   void: { tone: 0.02, air: 0.0, hum: 0, wind: 0, room: 'void', rate: [2, 6] },
 };
 
+export type HouseEvent =
+  | 'bird' | 'creak' | 'drip' | 'knock' | 'upstairs' | 'chair' | 'far_slam' | 'drag' | 'groan' | 'pipe' | 'pipes'
+  | 'garble' | 'bed' | 'whisper' | 'scratch' | 'breath' | 'laugh' | 'flicker';
+
+/** Diese Geräusche kommen direkt an den Spieler heran. Beim Hinhören (LISTENING) sind sie gesperrt. */
+const CLOSE: ReadonlySet<HouseEvent> = new Set(['scratch', 'breath', 'whisper', 'laugh', 'knock', 'garble']);
+
+/** Was das Haus gerade von sich geben kann, mit Gewicht. `t` = Spannung 0..1. Reine Rechnung, siehe tests/audio.rooms.test.mjs. */
+export function houseEvents(traits: readonly Trait[], t: number, o: { birds: boolean; listening: boolean }): [HouseEvent, number][] {
+  const is = (x: Trait) => (traits.includes(x) ? 1 : 0);
+  const happy = 1 - smoothstep(0.12, 0.35, t);
+  const mid = smoothstep(0.15, 0.4, t);
+  const high = smoothstep(0.55, 0.9, t);
+  const inside = 1 - is('draussen');
+  const all: [HouseEvent, number][] = [
+    ['bird', o.birds ? happy * (is('draussen') * 4 + is('drinnen') * 1.5) : 0],
+    ['creak', inside * (0.2 + mid * (0.5 + is('holz') * 1.2))],
+    ['drip', mid * is('wasser') * 1.6 + happy * is('wasser') * 0.6],
+    ['knock', inside * mid * 0.6],
+    ['upstairs', mid * is('oben') * 1.3],
+    ['chair', inside * mid * is('oben') * 0.7],
+    ['far_slam', inside * mid * 0.7],
+    ['drag', inside * (mid * 0.3 + high * 0.6)],
+    ['groan', high * 0.6 + is('keller') * mid * 0.4],
+    ['pipe', mid * is('rohre') * 1.4],
+    ['pipes', high * is('rohre') * 0.3],
+    ['garble', is('technik') * (mid * 0.3 + high * 0.8)],
+    ['bed', is('betten') * 1.6],
+    ['whisper', inside * (mid * 0.3 + high * 0.8)],
+    ['scratch', inside * high * 1.1],
+    ['breath', high * 0.9],
+    ['laugh', high * 0.45],
+    ['flicker', inside * high * 0.6],
+  ];
+  return all.filter(([id, w]) => w > 0.001 && !(o.listening && CLOSE.has(id)));
+}
+
+/** Hebt alle Raumtöne auf den früheren Pegel der erzeugten Fassung (gemessen mit tools/sound/pegel.mjs). */
+const BED_LEVEL = 1.9;
+
 /** Raumklang, zufällige Ereignisse (Spannungs-abhängig) und Herzschlag. */
 export class Ambience {
   private ctx: AudioContext;
   private out: GainNode;
+  /** Hier läuft alles durch, was in den Atempausen des Hauses verstummt. */
+  private room: GainNode;
+  private space: RoomSound = DEFAULT_ROOM;
+  private beds = new Map<string, LoopLayer>();
+  private sources: LoopLayer[] = [];
+  private lastEvent: HouseEvent | null = null;
+  /** Sekunden bis zur nächsten Atempause bzw. Rest der laufenden. */
+  private hushIn = 70;
+  private hushLeft = 0;
   private toneG!: GainNode;
   private airG!: GainNode;
   private humG!: GainNode;
@@ -35,6 +86,7 @@ export class Ambience {
   private scene: Scene = 'interior';
   private eventTimer = 3;
   private attention = false;
+  private bedTimer = 1;
   private nextBeat = 0;
   private heartbeatOn = true;
   private birdsSilenced = false;
@@ -44,7 +96,8 @@ export class Ambience {
     this.ctx = engine.ctx;
     this.out = this.ctx.createGain();
     this.out.gain.value = 0;
-    this.out.connect(engine.buses.ambience.input);
+    this.room = this.ctx.createGain();
+    this.out.connect(this.room).connect(engine.buses.ambience.input);
     this.heartGain = this.ctx.createGain();
     this.heartGain.gain.value = 0;
     this.heartGain.connect(engine.buses.voice.input);
@@ -103,6 +156,7 @@ export class Ambience {
       this.src.push(o);
     }
     this.applyScene(2);
+    this.applyBeds(2);
     this.nextBeat = ctx.currentTime + 1;
   }
 
@@ -111,6 +165,9 @@ export class Ambience {
     this.running = false;
     this.out.gain.setTargetAtTime(0, this.ctx.currentTime, Math.max(0.01, fade / 3));
     const s = this.src.splice(0);
+    for (const b of this.beds.values()) b.close(fade);
+    this.beds.clear();
+    for (const l of this.sources.splice(0)) l.close(fade);
     window.setTimeout(() => s.forEach((n) => { try { n.stop(); } catch { /* egal */ } }), fade * 1000 + 300);
   }
 
@@ -120,14 +177,47 @@ export class Ambience {
     if (this.running) this.applyScene(rampSeconds);
   }
 
+  /** Der Spieler ist in einem anderen Raum: Raumton, Hall, Klangquellen. */
+  setSpace(space: RoomSound, sources: { loop: string; level: number; at: Vec3 }[] = [], ramp = 1.6): void {
+    this.space = space;
+    this.scene = space.traits.includes('draussen') ? 'outdoor' : space.traits.includes('keller') ? 'basement' : space.reverb === 'corridor' ? 'corridor' : 'interior';
+    this.engine.setRoom(space.reverb);
+    for (const l of this.sources.splice(0)) l.close(1);
+    for (const s of sources) {
+      const e = this.engine.createEmitter(s.at, { bus: 'ambience', refDistance: 0.9, rolloff: 1.6 });
+      const l = new LoopLayer(this.engine, s.loop, e.input);
+      l.set(s.level, 1);
+      this.sources.push(l);
+    }
+    if (!this.running) return;
+    this.applyScene(ramp);
+    this.applyBeds(ramp);
+  }
+
+  /** Hall und Raumton des aktuellen Raums wiederherstellen, z. B. nach dem sicheren Raum. */
+  restore(): void { this.engine.setRoom(this.space.reverb); }
+
+  private applyBeds(ramp: number): void {
+    const { bed, dark, level } = this.space;
+    const want = dark && this.engine.tension > 0.3 ? dark : bed;
+    if (!this.beds.has(want)) this.beds.set(want, new LoopLayer(this.engine, want, this.out));
+    for (const [name, l] of this.beds) l.set(name === want ? level * BED_LEVEL : 0, ramp);
+  }
+
+  /** Solange die Aufnahme läuft, tritt das erzeugte Rauschen zurück. */
+  private get synthShare(): number {
+    return [...this.beds.values()].some((b) => b.playing) ? 0.25 : 1;
+  }
+
   private applyScene(ramp: number) {
     const c = SCENES[this.scene];
+    const share = this.synthShare;
     const t = this.ctx.currentTime;
     const k = Math.max(0.01, ramp / 3);
-    this.toneG.gain.setTargetAtTime(c.tone, t, k);
-    this.airG.gain.setTargetAtTime(c.air, t, k);
-    this.humG.gain.setTargetAtTime(c.hum, t, k);
-    this.windG.gain.setTargetAtTime(c.wind, t, k);
+    this.toneG.gain.setTargetAtTime(c.tone * share, t, k);
+    this.airG.gain.setTargetAtTime(c.air * share, t, k);
+    this.humG.gain.setTargetAtTime(c.hum * share, t, k);
+    this.windG.gain.setTargetAtTime(c.wind * share, t, k);
   }
 
   /** Herzschlag ein/aus (z. B. aus während einer Dialogszene). */
@@ -140,15 +230,41 @@ export class Ambience {
     this.attention = on;
   }
 
+  /** Das Haus hält den Atem an: Raumton und Musik fallen für ein paar Sekunden weg. */
+  private hush(dt: number, t: number): void {
+    const free = !this.engine.listening && !this.space.dead && !this.engine.speaking;
+    if (this.hushLeft > 0) {
+      this.hushLeft -= dt;
+      if (this.hushLeft > 0) return;
+      this.room.gain.setTargetAtTime(1, this.ctx.currentTime, 0.9);
+      this.engine.music.setHush(false);
+      // Danach ist manchmal etwas näher als vorher.
+      if (free && chance(0.45)) this.perform(pick(['creak', 'breath', 'chair', 'knock'] as const));
+      return;
+    }
+    if (t < 0.42 || !free) return;
+    this.hushIn -= dt;
+    if (this.hushIn > 0) return;
+    this.hushIn = rand(75, 160) * (1.25 - t * 0.5);
+    this.hushLeft = rand(3, 6);
+    this.eventTimer = Math.max(this.eventTimer, this.hushLeft + 2);
+    this.room.gain.setTargetAtTime(0.03, this.ctx.currentTime, 0.35);
+    this.engine.music.setHush(true);
+  }
+
   update(dt: number): void {
     if (!this.running) return;
     const t = this.engine.tension;
+    this.bedTimer -= dt;
+    if (this.bedTimer <= 0) { this.bedTimer = 1; this.applyBeds(4); this.applyScene(2); }
+    for (const b of this.beds.values()) b.update(dt);
+    this.hush(dt, t);
     const cfg = SCENES[this.scene];
     // Neon/Brummen wird mit Spannung instabil
     const wob = 1 + (Math.sin(this.ctx.currentTime * 7.3) * 0.5 + Math.sin(this.ctx.currentTime * 2.1)) * 0.04 * t;
     this.humNodes.forEach((o, i) => o.frequency.setTargetAtTime([50, 100, 150][i] * wob, this.ctx.currentTime, 0.1));
     // Raumrauschen wird bei höchster Spannung fast hörbar "leer"
-    this.toneG.gain.setTargetAtTime(cfg.tone * (1 - smoothstep(0.85, 1, t) * 0.6), this.ctx.currentTime, 0.5);
+    this.toneG.gain.setTargetAtTime(cfg.tone * this.synthShare * (1 - smoothstep(0.85, 1, t) * 0.6), this.ctx.currentTime, 0.5);
 
     if (!this.birdsSilenced && this.scene === 'outdoor' && t > 0.3) {
       this.birdsSilenced = true;
@@ -156,8 +272,10 @@ export class Ambience {
     this.eventTimer -= dt;
     if (this.eventTimer <= 0) {
       const perMin = cfg.rate[0] + (cfg.rate[1] - cfg.rate[0]) * t;
-      this.eventTimer = rand(0.4, 1.6) * (60 / (perMin * (this.attention ? 1.8 : 1)));
-      this.randomEvent(t);
+      // Beim Hinhören seltener: Jedes falsche Geräusch kostet dort Aufmerksamkeit.
+      const pace = this.engine.listening ? 0.4 : this.attention ? 1.8 : 1;
+      this.eventTimer = rand(0.4, 1.6) * (60 / (perMin * pace));
+      if (!this.space.dead && this.hushLeft <= 0) this.randomEvent(t);
     }
     if (this.heartbeatOn) this.heartbeat(t);
   }
@@ -165,36 +283,43 @@ export class Ambience {
   // ----------------------------------------------------------------------
 
   private randomEvent(t: number): void {
-    const sfx = this.engine.sfx;
-    const e = this.engine;
-    const happy = 1 - smoothstep(0.12, 0.35, t);
-    const mid = smoothstep(0.15, 0.4, t);
-    const high = smoothstep(0.55, 0.9, t);
-    const table: [number, () => void][] = [];
-    const far = () => e.around(rand(-180, 180), rand(6, 16), rand(-0.5, 1));
-    const near = () => e.around(rand(-180, 180), rand(1.5, 4), rand(-0.6, 0.6));
-    if (this.scene === 'outdoor' || this.scene === 'interior') {
-      table.push([happy * (this.birdsSilenced ? 0 : 3), () => sfx.play('bird', { at: e.around(rand(-120, 120), rand(5, 14), rand(2, 6)) })]);
-    }
-    if (this.scene === 'interior') table.push([happy * 1.5, () => sfx.play('clock_tick', { at: e.around(rand(60, 120), 4, 0.5) })]);
-    table.push([0.3 + mid * 1.5, () => sfx.play('creak', { at: far() })]);
-    table.push([mid * 1.2, () => sfx.play('drip', { at: far() })]);
-    table.push([mid * 0.9, () => sfx.play('knock', { at: far(), count: 1 + Math.floor(rand(0, 3)) })]);
-    table.push([mid * 0.7, () => sfx.play('footstep', { at: e.around(rand(-180, 180), rand(8, 14), 3), surface: 'wood' })]);
-    table.push([mid * 0.6 + high * 1, () => sfx.play('whisper', { at: far(), gain: 0.4 })]);
-    table.push([high * 1.6, () => sfx.play('scratch', { at: near() })]);
-    table.push([high * 1.2, () => sfx.play('breath', { at: e.behind(rand(0.6, 1.5), rand(-0.6, 0.6)) })]);
-    table.push([high * 0.8, () => sfx.play('child_laugh', { at: far() })]);
-    table.push([high * 0.8, () => sfx.play('flicker')]);
-    const total = table.reduce((s, [w]) => s + w, 0);
-    if (total <= 0) return;
-    let r = Math.random() * total;
-    for (const [w, fn] of table) {
+    const birds = !this.birdsSilenced;
+    let table = houseEvents(this.space.traits, t, { birds, listening: this.engine.listening });
+    if (table.length > 1) table = table.filter(([id]) => id !== this.lastEvent);
+    let r = Math.random() * table.reduce((s, [, w]) => s + w, 0);
+    for (const [id, w] of table) {
       r -= w;
-      if (r <= 0) {
-        fn();
-        return;
-      }
+      if (r > 0) continue;
+      this.lastEvent = id;
+      this.perform(id);
+      return;
+    }
+  }
+
+  private perform(id: HouseEvent): void {
+    const e = this.engine;
+    const sfx = e.sfx;
+    const far = (h = rand(-0.5, 1)) => e.around(rand(-180, 180), rand(6, 14), h);
+    const near = () => e.around(rand(90, 270), rand(1.5, 4), rand(-0.6, 0.6));
+    switch (id) {
+      case 'bird': sfx.play('bird', { at: e.around(rand(-120, 120), rand(5, 14), rand(2, 6)) }); break;
+      case 'creak': sfx.play('creak', { at: far() }); break;
+      case 'drip': sfx.play('drip', { at: e.around(rand(-180, 180), rand(3, 8), 0) }); break;
+      case 'knock': sfx.play('knock', { at: far(), count: 1 + Math.floor(rand(0, 3)) }); break;
+      case 'upstairs': sfx.play('upstairs', { at: e.around(rand(-180, 180), rand(1, 5), 3.4), gain: 1.4 }); break;
+      case 'chair': sfx.play('chair', { at: far(chance(0.5) ? 3 : 0) }); break;
+      case 'far_slam': sfx.play('far_slam', { at: far(0), gain: 1.6 }); break;
+      case 'drag': sfx.play('drag', { at: far(chance(0.5) ? 3 : 0), gain: 1.4 }); break;
+      case 'groan': sfx.play('groan', { at: far(0) }); break;
+      case 'pipe': sfx.play('pipe_hit', { at: far(1.4) }); break;
+      case 'pipes': sfx.play('pipes_scream', { at: e.around(rand(-180, 180), 14, 1.4), gain: 0.5 }); break;
+      case 'garble': sfx.play('tape_garble', { at: far(0) }); break;
+      case 'bed': sfx.play('bed_creak', { at: e.around(rand(-180, 180), rand(3, 9), -0.6) }); break;
+      case 'whisper': sfx.play('whisper', { at: far(), gain: 0.6 }); break;
+      case 'scratch': sfx.play('scratch', { at: near() }); break;
+      case 'breath': sfx.play('breath', { at: e.behind(rand(0.6, 1.5), rand(-0.6, 0.6)) }); break;
+      case 'laugh': sfx.play('child_laugh', { at: far() }); break;
+      case 'flicker': sfx.play('flicker', { gain: 0.6 }); break;
     }
   }
 
