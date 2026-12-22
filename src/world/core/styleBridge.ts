@@ -27,7 +27,7 @@ export interface WorldStyle {
   };
 }
 
-export interface LampSpec { position: THREE.Vector3; kind?: 'ceiling' | 'point'; castShadow?: boolean; color?: string; range?: number; intensity?: number; immune?: boolean; flicker?: number }
+export interface LampSpec { position: THREE.Vector3; kind?: 'ceiling' | 'point'; castShadow?: boolean; color?: string; range?: number; intensity?: number; immune?: boolean; flicker?: number; angle?: number }
 
 /** Lampen-Rückgabe des Stils absichern. */
 export function asLampHandle(raw: unknown): LampHandle {

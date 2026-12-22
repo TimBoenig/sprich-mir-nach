@@ -160,6 +160,23 @@ Requisiten in `props/vortrag.ts` (`diaprojektor` und `hallanlage` in `props/gera
 Treppe hoch, Schleuse, Gang. Vier Rohlinge versperren den Gang nach Süden (Variante `rueckweg` des Sonnengangs). Durch die Lagertür ins Rohlingslager (Blinzel-Raum), Ausgang ist jetzt die Tür `tuer_lager_studio` ins Lichtstudio, von dort zurück in den Gang und nach Süden zur Tür `tuer_empfang`. Die war vorher ein offener Bogen; jetzt ist sie eine Tür, die beim Rückweg zu ist und vom Stimmschloss geöffnet wird (`horror:event door` `reception`).
 Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.exit` vor der neuen Tür, `zone.hall.end` am Südende des Gangs. `getObject` liefert immer die aktuelle Lage.
 
+## Archiv: der Raum als Bandmaschine (22.12.)
+
+Das ganze Archiv ist eine einzige Bandmaschine und Morgenroth ihr Tonkopf (`props/bandwerk.ts`). 416 offene Spulen hängen in den Regalen und drehen sich gemeinsam, ein Platz ist leer und rot umrandet (0417). Über dem Sessel geht ein runder Schacht voller Spulen nach oben, darin wickelt eine große Spule das Band auf, in dem er steckt. Die Lampe hängt über ihr, darum wandern ihre Speichen als Schatten durch den Raum.
+
+| Requisite | Zweck |
+|---|---|
+| `spulenregal` | offenes Gestell, `stirn` (Blech am Ende), `frei` (leerer Platz mit Ring) |
+| `bandwerk` | zeichnet alle Spulen (zwei `InstancedMesh`), Schacht, große Spule, Lämpchen |
+| `grossmaschine` | Südwand, zwei mannshohe Spulen vor Glut, Zeiger, in der Mitte der Monitor |
+| `bodenskala` | 417 Striche um den Sessel, der rote Zeiger steht auf dem freien Platz |
+
+- **Steuern:** `archiv_bandwerk` und `archiv_maschine` haben `lauf(Umdrehungen je Sekunde, Sekunden)` (negativ rückwärts, 0 steht) und `glut(0..1, Sekunden)`. Die Vater-Szene schaltet beide über `werk()` in `story/extras/vater.ts`. Spricht der Spieler, laufen sie schneller (`setLevel`).
+- **Maße** stehen in `SCHACHT` und `FACH`. Loch in der Decke: `RoomDef.deckenloch`. Enger Lichtkegel: `LampDef.angle`. Lampe 1 bleibt auf Stärke 3, sie leuchtet aus fast sieben Metern Höhe.
+- **Aufwand:** Jedes Dreieck einer Spule zählt gut 600-mal. Flansche sind darum von Hand gebaut, Kartons in den Rollregalen haben keine Rückwand.
+- Große Spulen nie mit drei breiten Fenstern: Das sieht aus wie ein Warnzeichen.
+- Prüfen: `tests/world.archiv.test.ts`.
+
 ## Rollregale und Haken (22.12.)
 
 `props/rollregale.ts`: `rollregale` (drei fahrbare Regale zwischen zwei festen, `roll(p)`: bei 1 ist der südliche Gang offen, bei 0 der nördliche, bewegliche Kollisionen, `gitter`) und `regalrad` (`drehen`). Maße in `ROLL`, Lage in `regalZ(k, p)`. `bahnhaken` (`props/architektur.ts`) ist der Haken mit Nummernschild an der Förderbahn. `rohling` kennt `zustand: 'heil' | 'leer'`, wenn ein Gast unabhängig vom Verfall aussehen soll.
