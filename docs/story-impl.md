@@ -101,6 +101,10 @@ Prüfen: `tests/story.v3.test.ts`.
 
 `extras/darkroom.ts` (`act2.darkroom`) und `extras/shadows.ts`, Kamera in `docs/photo.md`. `foley.ts` endet jetzt in der Geräuschkammer, der Weg nach vorn liegt hinter der Dunkelkammer. Flags: `dark_code`, `dark_found`, `fixed`, `shadows`, `photo_camera`. Konzept: `docs/story.md` Abschnitt 23.
 
+`extras/decoy.ts` (`act3.decoy`): `Listener` ist die Figur ohne Three.js (Hören über `REACH` und `BAND`, Wege über `WAYS`, abhängig von offenen Türen), die Szene stellt sie nur dar. Aufnahme im Clip `KOEDER`, Ablegen mit `drop` (Q). Beim Laden eines Spielstands startet ein Abschnitt zweimal kurz hintereinander: Der erste Lauf räumt erst auf, wenn der zweite schon steht. Wer Requisiten selbst stellt, darf sie nur im letzten Lauf entfernen (`runs`).
+
+`extras/memory.ts` (`act4.memory`): `pick` mischt feste und eigene Sätze (`personal` aus den Flags `burned`, `fixed`, `dark_code`), `speaks` wertet nur das Mikro aus, während keine Stimme aus dem Spiel läuft. `wrap` bricht für den Bildschirm um. Ergebnis im Flag `witness` (0 bis 6 richtige).
+
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.

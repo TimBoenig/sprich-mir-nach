@@ -104,7 +104,7 @@ export const act3: PhaseDef[] = [
   }),
 
   // A3.4 three false all-clears in the dark
-  scene('act3.light', 'act3', { spawn: 'light', next: 'act3.blackout', decay: 0.8 }, async (s) => {
+  scene('act3.light', 'act3', { spawn: 'light', next: 'act3.decoy', decay: 0.8 }, async (s) => {
     const { ctx } = s;
     await s.say('A3_ENT_01');
     ctx.player.movementLocked = true;

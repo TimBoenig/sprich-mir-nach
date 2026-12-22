@@ -646,9 +646,12 @@ export class World implements WorldContext {
 
   removeProp(id: string): void {
     for (const rt of this.rooms.values()) {
+      const extra = rt.extraProps.some((p) => p.id === id), inst = rt.props.get(id);
       rt.extraProps = rt.extraProps.filter((p) => p.id !== id);
-      const inst = rt.props.get(id);
-      if (inst) { rt.overrides.set(id, { ...rt.overrides.get(id), hidden: true }); this.teardownProp(rt, inst); }
+      // Zur Laufzeit hingestellt: ganz vergessen, sonst bliebe sie beim nächsten spawnProp unsichtbar
+      if (extra) rt.overrides.delete(id);
+      else if (inst) rt.overrides.set(id, { ...rt.overrides.get(id), hidden: true });
+      if (inst) this.teardownProp(rt, inst);
     }
   }
 

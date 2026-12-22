@@ -153,6 +153,7 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.hall.blindend': { room: 'sonnengang', rect: [0, 10, 3, 2.6] },
   'zone.blanks.fuse': { room: 'rohlingslager', rect: [3.2, 5.7, 2.6, 1.7] },
   'zone.archive.shelves': { room: 'archiv', rect: [0, 1.7, 14, 5.2] },
+  'zone.archive.screen': { room: 'archiv', rect: [8.7, 9.5, 1.7, 1.5] }, // vor dem Bildschirm, nicht dahinter
   // Westflügel und Untergeschoss
   'zone.foyer': { room: 'foyer' },
   'zone.dunkelkammer': { room: 'dunkelkammer' },
@@ -272,6 +273,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.show' },
   { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
   { phase: 'act3.light' },
+  { phase: 'act3.decoy', unlock: ['tuer_regie', 'tuer_kabine_1', 'tuer_kabine_regie'] },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
   { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },
   { phase: 'act3.dorm', unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'], connections: { tuer_hof_tee: true } },
@@ -281,6 +283,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'], variants: { abgleich_spiegel: 'leer' } },
   { phase: 'act3.meet', unlock: ['schleuse_aus'] },
   { phase: 'act4.stairs' },
+  { phase: 'act4.memory' },
   { phase: 'act4.archive' },
   { phase: 'act4.room' },
   { phase: 'act4.song' },
