@@ -719,6 +719,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     return { setOn(on: boolean) { l.intensity = on ? 9 : 0; }, remove() { camera.remove(l, l.target); } };
   })();
   let torchOn = false;
+  /** Ab Akt 2 geht die Lampe überall, wo das Hauslicht aus ist, auch wenn gerade Tag ist (der falsche Morgen reißt). */
+  const afterDark = (): boolean => phaseIndex >= phaseOrder.indexOf('act2.blind1') && !world.roomLightsOn(currentRoom);
   torch.setOn(false);
   const setTorch = (on: boolean): void => { if (on === torchOn) return; torchOn = on; torch.setOn(on); ctx.bus.emit('world:flashlight', { on }); };
 
@@ -783,7 +785,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     }
 
     // Taschenlampe nur im Horror-Modus (ab Akt 2, Hauslicht aus). Im fröhlichen Anfang bleibt sie aus.
-    if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night) setTorch(true); }
+    if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night || afterDark()) setTorch(true); }
     if (world.held() && ctx.input.wasPressed('drop')) world.dropItem();
 
     updateMirror(dt);

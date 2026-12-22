@@ -222,6 +222,8 @@ function seedFromCalibration(ctx: GameContext, sys: HorrorSystem) {
 
 /** Führt ein HorrorEvent im Spiel aus und legt es auf den Bus. */
 function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuffer>) {
+  // Der falsche Morgen liegt in Akt 4 und ist hell. Die Regie zöge ihn nach ein paar Sekunden ins Dunkle, und die Taschenlampe ist dort aus.
+  if (e.type === 'decay' && ctx.director?.current === 'act4.morning') return;
   ctx.bus.emit('horror:event', e);
   const audio = ctx.services.tryGet('audio') as (AudioApi & {
     setTension?(v: number, r?: number): void; scare?(intensity: number): Promise<void>;
