@@ -190,6 +190,8 @@ export const shadowOnly = new THREE.MeshBasicMaterial({ colorWrite: false, depth
 shadowOnly.name = 'nur-schatten';
 /** Ab so vielen Materialien lohnt sich ein eigener Schattenkörper. */
 const SHADOW_BODY_FROM = 4;
+/** Kleinere Teile (Radius in Metern: Schrauben, Knopfrippen, Teilstriche) fehlen im Schattenkörper, die Schattenkarte zeigt sie ohnehin nicht. */
+const SHADOW_MIN = 0.025;
 
 /**
  * Fasst alle unbeweglichen Meshes einer Requisite je Material zu einem Mesh zusammen (weniger Zeichenaufrufe).
@@ -226,7 +228,9 @@ export function bake(root: THREE.Object3D): void {
     root.add(mesh);
   }
   if (together) {
-    const body = new THREE.Mesh(merge(solid.flatMap((m) => byMat.get(m)!)), shadowOnly);
+    const all = solid.flatMap((m) => byMat.get(m)!);
+    const big = all.filter((p) => { if (!p.geo.boundingSphere) p.geo.computeBoundingSphere(); return p.geo.boundingSphere!.radius * p.matrix.getMaxScaleOnAxis() >= SHADOW_MIN; });
+    const body = new THREE.Mesh(merge(big.length ? big : all), shadowOnly);
     body.userData.ownGeometry = body.userData.baked = true;
     body.castShadow = true;
     root.add(body);

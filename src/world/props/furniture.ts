@@ -283,25 +283,6 @@ registerProp('garderobe', (b) => {
   b.collide(0.4, 0.4, 1.75);
 });
 
-registerProp('telefon', (b) => {
-  // Wählscheibentelefon. api.ring(true) lässt es wackeln; den Klingelton macht der Ton-Thread.
-  const body = put(b.group, part('body'), 0, 0, 0);
-  const col = b.m({ color: b.p('color', 'orange') });
-  put(body, rbox(0.22, 0.09, 0.2, col, 0.03), 0, 0.045, 0);
-  put(body, cyl(0.06, 0.06, 0.012, b.m({ color: 'paper' }), 14), 0, 0.095, 0.02);
-  const hs = put(body, part('hoerer'), 0, 0.13, -0.04);
-  put(hs, capsule(0.028, 0.2, col), 0, 0, 0, 0, 0, Math.PI / 2);
-  for (const s of [-1, 1]) put(hs, cyl(0.04, 0.035, 0.04, col, 10), s * 0.11, -0.025, 0);
-  let ringing = false;
-  b.onUpdate((_dt, t) => { body.rotation.z = ringing && t % 3 < 1.4 ? Math.sin(t * 60) * 0.035 : 0; });
-  b.api('ring', ((on: boolean) => { ringing = on; }) as never);
-  b.api('setHandset', ((on: boolean) => { hs.visible = on; }) as never);
-  // Hörer liegt neben dem Apparat (true) oder auf der Gabel (false).
-  b.api('layHandset', ((on: boolean) => { hs.visible = true; hs.position.set(on ? -0.27 : 0, on ? 0.03 : 0.13, on ? 0.03 : -0.04); hs.rotation.set(on ? Math.PI / 2 : 0, on ? 1.1 : 0, 0); }) as never);
-  b.anchor('speaker', hs);
-  simpleUse(b, 'telefon', b.p('prompt', tr('Abheben')));
-});
-
 registerProp('kiste', (b) => {
   const w = b.p('w', 0.5), h = b.p('h', 0.4), d = b.p('d', 0.4);
   put(b.group, rbox(w, h, d, b.m({ color: b.p('color', 'wood') }), 0.015), 0, h / 2, 0);

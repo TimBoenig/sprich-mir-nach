@@ -45,38 +45,6 @@ registerProp('leinwand', (b) => {
   b.group.userData.dispose = () => { tex?.dispose(); picture.dispose(); face.geometry.dispose(); border.geometry.dispose(); lamp.remove?.(); };
 });
 
-registerProp('diaprojektor', (b) => {
-  /** Diaprojektor mit Rundmagazin auf einem Rolltisch. Strahlt nach +Z. params: dist, w, h, rise (Strahl). api: setOn(an), click() */
-  const metal = b.m('metal'), body = b.m({ color: 'cream', roughness: 0.4 } as never), dark = b.m({ color: 'black' });
-  for (const x of [-0.22, 0.22]) for (const z of [-0.2, 0.2]) rod(b.group, [x, 0, z], [x, 1.12, z], 0.013, metal);
-  for (const y of [0.35, 1.12]) put(b.group, rbox(0.52, 0.025, 0.48, b.m('wood'), 0), 0, y, 0);
-  put(b.group, rbox(0.32, 0.15, 0.36, body, 0.015), 0, 1.21, 0);
-  put(b.group, cyl(0.04, 0.045, 0.14, dark, 14), 0, 1.22, 0.24, Math.PI / 2);
-  const tray = put(b.group, part('magazin'), 0, 1.33, -0.02);
-  put(tray, cyl(0.17, 0.17, 0.07, dark, 28));
-  for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; put(tray, rbox(0.012, 0.075, 0.05, body, 0), Math.sin(a) * 0.145, 0.01, Math.cos(a) * 0.145, 0, a); }
-  const glow = put(b.group, part('licht'));
-  put(glow, cyl(0.032, 0.032, 0.01, b.glow('cream', 4), 14), 0, 1.22, 0.315, Math.PI / 2);
-  // Strahl als vierseitige Pyramide
-  const d = b.p('dist', 7.4), w = b.p('w', 4.2) / 2, h = b.p('h', 2.8) / 2, y0 = 1.22, yc = y0 + b.p('rise', 1.1), z0 = 0.33;
-  const c = [[-w, yc - h, d], [w, yc - h, d], [w, yc + h, d], [-w, yc + h, d]], v: number[] = [];
-  for (let i = 0; i < 4; i++) v.push(0, y0, z0, ...c[i], ...c[(i + 1) % 4]);
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffe9c0, transparent: true, opacity: 0.018, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  const beam = put(glow, new THREE.Mesh(geo, beamMat)); beam.castShadow = false;
-  glow.visible = b.p('on', false);
-  let turn = 0;
-  b.onUpdate((dt, t) => {
-    const left = turn - tray.rotation.y;
-    if (left > 0.001) tray.rotation.y += Math.min(left, dt * 2.6);
-    beamMat.opacity = 0.017 + Math.sin(t * 31) * 0.002;
-  });
-  b.api('setOn', ((on: boolean) => { glow.visible = on; }) as never);
-  b.api('click', (() => { turn += Math.PI / 10; }) as never);
-  b.collide(0.55, 0.5, 1.4);
-  b.group.userData.dispose = () => { geo.dispose(); beamMat.dispose(); };
-});
-
 registerProp('platzkarte', (b) => {
   // Reservierungskarte auf einem Klappstuhl des Saals. Der Ursprung ist der Sitzplatz.
   put(b.group, b.sign(b.p('text', '0417'), { width: 0.2, aspect: 2, bg: '#efe6cf', fg: '#3a2a20' }), 0, 0.78, -0.14, deg(-8));
@@ -111,28 +79,6 @@ registerProp('filzvorhang', (b) => {
   const touch = put(b.group, part('anfassen'), -w * 0.02, h / 2, 0.24);
   touch.add(new THREE.Mesh(new THREE.BoxGeometry(w * 0.46, h, 0.12), new THREE.MeshBasicMaterial({ visible: false })));
   useEvent(b, 'filzvorhang', b.p('prompt', null as string | null));
-});
-
-registerProp('hallanlage', (b) => {
-  /** Lautsprecher auf einem Ständer mit Bandschleife und Schalter. api: run(an) */
-  const wood = b.m('wood'), dark = b.m({ color: 'black', roughness: 1 } as never), metal = b.m('metal');
-  put(b.group, rbox(0.7, 0.75, 0.5, metal, 0.015), 0, 0.375, 0);
-  put(b.group, rbox(0.62, 0.85, 0.44, wood, 0.02), 0, 1.18, 0);
-  put(b.group, cyl(0.22, 0.22, 0.02, dark, 22), 0, 1.08, 0.225, Math.PI / 2);
-  put(b.group, cyl(0.08, 0.08, 0.02, dark, 16), 0, 1.44, 0.225, Math.PI / 2);
-  const cone = put(b.group, part('membran'), 0, 1.08, 0.238);
-  put(cone, cyl(0.09, 0.17, 0.015, b.m({ color: 'brown', roughness: 1 } as never), 20), 0, 0, 0, Math.PI / 2);
-  const reel = put(b.group, part('schleife'), 0, 0.5, 0.262);
-  put(reel, cyl(0.13, 0.13, 0.014, b.m({ color: 'paper' }), 20), 0, 0, 0, Math.PI / 2);
-  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; put(reel, cyl(0.03, 0.03, 0.02, dark, 10), Math.cos(a) * 0.075, Math.sin(a) * 0.075, 0, Math.PI / 2); }
-  const lampOn = b.glow('coral', 3), lampOff = b.m({ color: 'brown' });
-  const light = put(b.group, part('lampe'), 0.27, 0.62, 0.258);
-  const bulb = put(light, cyl(0.018, 0.018, 0.012, lampOn, 10), 0, 0, 0, Math.PI / 2);
-  put(b.group, b.sign(tr('NICHT ABSCHALTEN'), { width: 0.4, aspect: 6, bg: '#efe6cf', fg: '#7a1f16' }), 0, 0.27, 0.256);
-  let on = true;
-  b.onUpdate((dt, t) => { if (!on) return; reel.rotation.z -= dt * 1.9; cone.position.z = 0.238 + Math.max(0, Math.sin(t * 0.9)) * Math.sin(t * 90) * 0.004; });
-  b.api('run', ((v: boolean) => { on = v; bulb.material = v ? lampOn : lampOff; }) as never);
-  b.collide(0.72, 0.52, 1.6);
 });
 
 registerProp('stimmlicht', (b) => {

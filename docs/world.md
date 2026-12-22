@@ -112,7 +112,7 @@ Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freis
 
 ## Sendesaal und Hallraum (Fassung 5)
 
-Requisiten in `props/vortrag.ts`: `leinwand`, `diaprojektor`, `platzkarte` (Sendesaal), `reflektor`, `filzvorhang`, `hallanlage`, `stimmlicht` (Hallraum, `levels/hallraum.ts`, Tür `tuer_hall` im Archiv, erst ab `act4.echo` offen). `stimmlicht` ist das einzige Licht im Hallraum, `set(x, z, stärke)`. Der Ursprung des `filzvorhang` ist sein Griff. Unterirdische Räume enden unter 0,3 m, sonst stehen draußen Bäume darin (`tests/surroundings.test.ts`).
+Requisiten in `props/vortrag.ts` (`diaprojektor` und `hallanlage` in `props/geraete.ts`): `leinwand`, `diaprojektor`, `platzkarte` (Sendesaal), `reflektor`, `filzvorhang`, `hallanlage`, `stimmlicht` (Hallraum, `levels/hallraum.ts`, Tür `tuer_hall` im Archiv, erst ab `act4.echo` offen). `stimmlicht` ist das einzige Licht im Hallraum, `set(x, z, stärke)`. Der Ursprung des `filzvorhang` ist sein Griff. Unterirdische Räume enden unter 0,3 m, sonst stehen draußen Bäume darin (`tests/surroundings.test.ts`).
 
 ## Rückweg in Akt 4
 

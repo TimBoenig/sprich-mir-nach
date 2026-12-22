@@ -51,6 +51,19 @@ Flächen werden mit dem Verfall nur etwas grauer und schmutziger. Dunkel wird es
 
 Der Wert soll langsam wandern (über Minuten) und nur bei Schocks springen. Vorschlag: Der Kern leitet ihn aus Akt und Vollständigkeit ab (Akt 1 bei 0 bis 0.2, Kipp-Moment Sprung auf 0.7, danach 0.6 bis 1) und gibt denselben Wert an `HudState.decay`.
 
+## Geräte (22.12.)
+
+Maßstab ist das Gerät aus „Der Regler“. Alles Technische im Studio stammt vom selben Hersteller und besteht aus denselben Teilen (`src/world/props/geraet.ts`), die Geräte selbst stehen in `geraete.ts`.
+
+- **Gehäuse:** petrol lackiertes Blech (`lack`), sichtbare Schrauben, Holzwangen wo es wohnlich sein soll. Creme überstrahlt im Taschenlicht, Petrol nicht.
+- **Was man abliest,** sitzt in einer schwarzen Blende mit Stahlring (`rahmen`, `ring`). Skalen und Zeiger sind gemalt und leuchten schwach von selbst (`skala`, `rundeSkala`, `maleZeiger`), auch im Dunkeln.
+- **Was man anfasst,** ist geriffelt und hat eine Kappe in Orange, Koralle oder Creme (`knopf`). Höchstens ein roter Knopf je Gerät. Stahl (`stahl`) nur schmal: Vorstehende Stahlteile werden im Taschenlicht weiß.
+- **Beschriftung:** Prägeband (`band`), leicht schief.
+- Materialien kennen nur die Namen der Palette, Hex-Farben fallen auf Creme zurück. Hex geht nur in Schildern und gemalten Bildern.
+- Bewegliche Teile in eine `part()`-Gruppe, darin selbst `bake()` aufrufen.
+- **Dreiecke:** ein Gerät 2.000 bis 10.000, das Regiepult 27.000. Was kleiner als 2,5 cm ist, wirft bei Requisiten mit vielen Materialien keinen Schatten (`SHADOW_MIN` in `build/shapes.ts`).
+- Ansehen: `node tools/playtest/nah.mjs regie_pult=0.6,25,0.4 regie_vu` (Name in der Welt = Weite, Drehung, Höhe, Zielpunkt).
+
 ## Figuren
 
 Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/figuren.md`, Bild `docs/art/figuren-fassung4.jpg`. Frühere Fassungen (Kapsel-Puppen, „Die Schlafenden“ im Kittel mit Gipsmaske) sind verworfen, die Gipsmasken hängen noch als Requisite im Maskenraum.
