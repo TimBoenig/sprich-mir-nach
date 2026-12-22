@@ -125,19 +125,6 @@ function zeitungsdruck(g: CanvasRenderingContext2D, W: number, H: number): void 
   for (let y = 0; y < H; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < W; x += 4) g.fillRect(x, y, 1.6, 1.6);
 }
 
-registerProp('textpult', (b) => {
-  // Notenständer mit dem Satz, der nachgesprochen wird. api.setText
-  put(b.group, cyl(0.15, 0.17, 0.03, b.m('metal'), 12), 0, 0.015, 0);
-  put(b.group, cyl(0.014, 0.014, 1.05, b.m('metal'), 6), 0, 0.54, 0);
-  const top = put(b.group, new THREE.Group(), 0, 1.12, 0, deg(-25));
-  put(top, rbox(0.46, 0.34, 0.02, b.m('wood'), 0.008));
-  put(top, rbox(0.46, 0.03, 0.05, b.m('wood'), 0.008), 0, -0.16, 0.025);
-  const t = put(top, b.sign(b.p('text', ''), { width: 0.4, aspect: 1.5 }), 0, 0.01, 0.012);
-  b.anchor('text', t);
-  b.api('setText', ((s: string) => t.userData.setText(s)) as never);
-  b.collide(0.3, 0.3, 1.3);
-});
-
 registerProp('schuhe', (b) => {
   // Schuhe, paarweise, ordentlich. params: pairs, cols
   const pairs = b.p('pairs', 6), cols = b.p('cols', 6);
@@ -160,15 +147,6 @@ registerProp('bandschleifen', (b) => {
     const loop = put(b.group, torus(0.35 + rnd() * 0.3, 0.012, m), (rnd() - 0.5) * w, -0.35 - rnd() * 0.35, (rnd() - 0.5) * d, 0, rnd() * Math.PI, 0);
     loop.scale.set(1, 1.5 + rnd(), 0.3);
   }
-});
-
-registerProp('bett', (b) => {
-  put(b.group, rbox(0.95, 0.28, 2.0, b.m('wood'), 0.03), 0, 0.2, 0);
-  put(b.group, rbox(0.9, 0.16, 1.9, b.m({ color: 'paper' }), 0.05), 0, 0.42, 0);
-  put(b.group, rbox(0.92, 0.1, 1.25, b.m({ color: b.p('color', 'lilac') }), 0.05), 0, 0.5, 0.32);
-  put(b.group, rbox(0.6, 0.12, 0.36, b.m({ color: 'cream' }), 0.05), 0, 0.55, -0.72);
-  put(b.group, rbox(0.95, 0.75, 0.06, b.m('wood'), 0.03), 0, 0.5, -1.0);
-  b.collide(0.95, 2.05, 0.6);
 });
 
 registerProp('kartei', (b) => {
