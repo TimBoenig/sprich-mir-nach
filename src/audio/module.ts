@@ -49,11 +49,10 @@ export default defineModule({
     });
     ctx.bus.on('sensor:restored', () => svc.play('gesture_ok'));
 
-    // Story-Cues und Summen
+    // Story-Cues. Das Summen spielt die Story selbst (src/story/hum.ts), hier käme es doppelt.
     ctx.bus.onAny((type, payload) => {
-      const p = payload as { id?: string; cue?: string; kind?: string; fake?: boolean };
+      const p = payload as { id?: string; cue?: string };
       if (type === ('story:cue' as never)) svc.cue(String(p.id ?? p.cue ?? ''));
-      else if (type === ('story:hum' as never)) svc.play(`hum.${p.fake && p.kind === 'full' ? 'wrong' : (p.kind ?? 'full')}`);
     });
 
     // Sprechstimmen: die Welt sagt, wo die Quelle ist; dort murmelt die Stimme des Sprechers.
@@ -69,6 +68,8 @@ export default defineModule({
       const spoken = speech.speak({
         id: v.line, speaker: v.speaker, text: v.text, seconds: v.seconds, lang: ctx.settings.language,
         at: v.at, volume: ctx.settings.masterVolume,
+        // Moderator im Sendesaal: Die Saalanlage trägt bis auf die Bühne.
+        carry: v.speaker === 'FILM' && v.kind === 'all' ? 3.2 : undefined,
       });
       if (spoken) { babble?.stop(); return; }
       const voice = BABBLE_BY_SPEAKER[v.speaker];

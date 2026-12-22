@@ -10,7 +10,7 @@ import type { PropInstance } from '../props/registry';
  * - Jeder Raum hat einen Lautsprecher. Fehlt im Level einer, hängt diese Datei zur Laufzeit einen
  *   an eine freie Wand (nicht über Türen). Das Level selbst bleibt unverändert.
  * - Bei jeder Story-Zeile ('story:line') leuchtet die Quelle: Juna aus dem nächsten Lautsprecher,
- *   Durchsagen und der Nachhall aus allen Lautsprechern des Raums, das Radio aus dem Radio,
+ *   Durchsagen, der Nachhall und der Moderator im Sendesaal aus allen Lautsprechern des Raums, das Radio aus dem Radio,
  *   Dr. Morgenroth aus seinem Sessel oder vom Band, das Andenken aus der Figur selbst.
  * - 'voice:source' sagt Ton und Untertiteln, wo die Quelle ist und in welcher Richtung vom Spieler.
  * Die falsche Juna sieht genau aus wie Juna (Story-Regel): gleiche Quelle, gleiche Farbe.
@@ -93,6 +93,8 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
     let kind: Kind = 'speaker';
 
     const figure = (FIGURES[e.speaker] ?? []).map((id) => world.prop(id)).find((p) => p && p.group.visible && p.roomId === room);
+    // Der Mann aus dem Film moderiert die Sendung im Saal: dort aus der Saalanlage, sonst aus dem Fernseher im Wartezimmer.
+    const onStage = e.speaker === 'FILM' && e.id.startsWith('A3_SHW');
     const isBand = e.speaker === 'MORGENROTH' && e.id.startsWith('BAND');
     const chair = e.speaker === 'MORGENROTH' && !isBand ? world.prop('morgenroth_sessel') : undefined;
     if (figure) {
@@ -104,7 +106,7 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
       if (e.speaker === 'RADIO') {
         const radio = world.prop('radio');
         here = radio ? [radio] : here; kind = 'radio';
-      } else if (e.speaker === 'FILM' && world.prop('warte_fernseher')) {
+      } else if (e.speaker === 'FILM' && !onStage && world.prop('warte_fernseher')) {
         here = [world.prop('warte_fernseher')!]; kind = 'radio';
       } else if (e.speaker === 'VORGAENGER') {
         // Margits Diktiergerät: das nächste im Raum
@@ -116,7 +118,7 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
         if (walls.length) here = walls;
       }
       if (!here.length) { const n = nearest(everySound()); here = n ? [n] : []; }
-      if (ALL.has(e.speaker) && here.length > 1) { props = here; kind = 'all'; }
+      if ((ALL.has(e.speaker) || onStage) && here.length > 1) { props = here; kind = 'all'; }
       else { const n = nearest(here); props = n ? [n] : []; }
       if (isBand) kind = 'tape';
       const n = nearest(props);
@@ -129,7 +131,19 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
     emit(active, false);
   };
 
+  /** Juna summt: Ihr Lautsprecher leuchtet mit, damit man das Summen auch sieht. Das falsche sieht genauso aus. */
+  const onHum = (e: { kind: string }): void => {
+    if (active) return;
+    const walls = soundProps(world.currentRoom).filter((p) => p.def.type === 'lautsprecher');
+    const n = nearest(walls);
+    if (!n) return;
+    n.api.setTalking?.(true as never, COLOR.JUNA as never);
+    const seconds = e.kind === 'two' || e.kind === 'broken' ? 1.1 : 2.8;
+    active = { line: '', speaker: 'JUNA', text: '', seconds, props: [n], at: null, kind: 'speaker', left: seconds, dir: null, tick: Infinity };
+  };
+
   const offs = [
+    ctx.bus.on('story:hum' as never, onHum as never),
     ctx.bus.on('story:line' as never, onLine as never),
     ctx.bus.on('phase:change', () => stop()),
     ctx.bus.on('player:respawn', () => stop()),

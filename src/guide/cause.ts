@@ -36,7 +36,7 @@ const BY_PHASE: Record<string, Texts> = {
   'act3.slides': { 'give.erased': () => tr('Keiner ist aus den Bildern entkommen') },
   'act3.show': { 'give.fakeJuna': () => tr('Falsch reagiert'), 'give.noise': () => tr('Du hast ohne Summen gesprochen'), 'give.erased': () => tr('Kein einziger Fehler') },
   'act3.decoy': { 'give.reached': () => tr('Der Lauscher hat dich erwischt'), 'give.erased': () => tr('Der Lauscher hat dich nie gefunden') },
-  'act3.boiler': { 'give.erased': () => tr('Eine deiner Aufnahmen ist verbrannt') },
+  'act3.boiler': { 'give.noise': () => tr('Das Ventil hat in der Stille gequietscht'), 'give.erased': () => tr('Eine deiner Aufnahmen ist verbrannt') },
   'act3.dorm': { 'give.noise': () => tr('Du hast nicht geflüstert'), 'give.looked': () => tr('Du hast geantwortet'), 'give.erased': () => tr('Du hast auf nichts geantwortet') },
   'act3.reverse': { 'give.looked': () => tr('Falsche Bewegung') },
   'act4.memory': { 'give.noise': () => tr('Falsche Antwort'), 'give.erased': () => tr('Du hast alles noch gewusst') },

@@ -154,6 +154,8 @@ export class Script {
 
   async hum(kind: HumKind, fake = false): Promise<void> {
     this.check();
+    // Der Nachhall trifft den letzten Ton nie: So klingt es, und so steht es im Untertitel.
+    if (fake && kind === 'full') kind = 'wrong';
     this.ctx.bus.emit('story:hum', { kind, fake });
     if (this.ctx.settings.subtitles) {
       const sub = kind === 'wrong' ? 'SUB_02' : kind === 'full' ? 'SUB_01' : 'SUB_03';

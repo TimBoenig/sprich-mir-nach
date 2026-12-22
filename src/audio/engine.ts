@@ -253,11 +253,24 @@ export class AudioEngine {
   setSpeaking(on: boolean): void {
     if (on === this.speaking) return;
     this.speaking = on;
+    this.makeRoom();
+  }
+
+  private humming: (() => void) | null = null;
+  /** Junas Summen: so lange treten Musik (16 dB) und Raumton (10 dB) noch weiter zurück als beim Sprechen. */
+  attend(seconds: number): void {
+    this.humming?.();
+    this.humming = this.clock.after(seconds * 1000, () => { this.humming = null; this.makeRoom(); });
+    this.makeRoom();
+  }
+
+  private makeRoom(): void {
     const t = this.ctx.currentTime;
-    for (const [b, low] of [['music', 0.45], ['ambience', 0.63]] as const) {
+    for (const [b, spoken, hummed] of [['music', 0.45, 0.16], ['ambience', 0.63, 0.32]] as const) {
       const p = this.speechDuck[b]!.gain;
+      const low = this.humming ? hummed : this.speaking ? spoken : 1;
       p.cancelScheduledValues(t);
-      p.setTargetAtTime(on ? low : 1, t, on ? 0.12 : 0.6);
+      p.setTargetAtTime(low, t, low < 1 ? 0.08 : 0.6);
     }
   }
 

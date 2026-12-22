@@ -153,7 +153,7 @@ export default defineModule({
       const dist = wp ? Math.hypot(wp.point.x - feet.x, wp.point.z - feet.z) : null;
       const stuckFor = g ? stuck.update(now, dist) : 0;
       const act = ACT_NUM[ctx.director.act] ?? 1;
-      const timing = { act, age: g ? now - g.at : 0, stuck: stuckFor, asked };
+      const timing = { act, age: g ? now - g.at : 0, stuck: stuckFor, asked, eyesClosed: ctx.sensors.camera.eyesClosed };
 
       // Kasten oben links (alle 0,1 s reicht)
       acc += dt;

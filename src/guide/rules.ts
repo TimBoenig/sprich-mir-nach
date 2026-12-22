@@ -81,6 +81,14 @@ const RULES = {
     yes: tr('Erst Summen, dann ein Befehl: sofort machen und kurz halten.'),
     no: tr('Ein Befehl ohne Summen ist eine Falle: gar nichts tun.'),
   }),
+  gaze: () => ({
+    yes: tr('Bei Licht einfach weitergehen. Geht es aus: Augen zu, bis der Gong kommt.'),
+    no: tr('Nur der Gong zählt, keine Stimme. Öffnest du früher, sieht es dich.'),
+  }),
+  valves: () => ({
+    yes: tr('Dröhnt der Kessel, ist es taub: Dreh jedes Ventil zweimal.'),
+    no: tr('Ist es still, quietscht das Ventil. Das kostet, und die Drehung zählt nicht.'),
+  }),
   decoy: () => ({
     yes: tr('Der Plan: Deine Stimme vom Band lockt ihn in Stimmkabine 1, du sperrst ihn dort ein.'),
     no: tr('Er ist blind, aber er hört Rennen, Reden und Türen. Geduckt hört er dich kaum.'),

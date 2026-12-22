@@ -8,7 +8,7 @@ import { act1 } from './phases/act1';
 import { act2 } from './phases/act2';
 import { act3 } from './phases/act3';
 import { act4 } from './phases/act4';
-import { endings, HALVES } from './phases/endings';
+import { endings, HALVES, backFromFull } from './phases/endings';
 import { createClipStore } from './clips';
 import { Script, bumpGeneration } from './script';
 import { horror } from './horror';
@@ -48,6 +48,17 @@ function say(ctx: GameContext, id: string): void {
   void new Script(ctx, cur).say(id, { wait: false }).catch(() => {});
 }
 
+/**
+ * Bricht ein Abschnitt mitten in einer Wartezeit ab (100 %, Scheitern, Sprung), kehrt sein `wait` nie zurück und auch
+ * sein `finally` läuft nicht mehr. Schwarze Blende, geschlossenes Lid und Spind würden sonst bis zum Neuladen bleiben.
+ */
+export function clearView(ctx: GameContext): void {
+  void ctx.services.tryGet('ui')?.fade?.(0, 0.4);
+  ctx.bus.emit('horror:event' as never, { type: 'eyelid', amount: 0 } as never);
+  ctx.player.noclip = false;
+  ctx.bus.emit('story:cue', { id: 'boiler:off' }); // gedämpfter Raumton im Heizungskeller
+}
+
 export default defineModule({
   id: 'story',
   priority: 60,
@@ -72,9 +83,12 @@ export default defineModule({
     ctx.bus.on('player:respawn', () => { bumpGeneration(); horror(ctx).abortAll(); ctx.player.movementLocked = false; ctx.completeness.frozen = false; });
     // Situations belong to their phase: leaving it (normally, by death or debug jump) ends them.
     ctx.bus.on('phase:change', () => { ctx.player.movementLocked = false; horror(ctx).abortAll(); ctx.flags.set(CAMERA_FREE, false); });
+    ctx.bus.on('phase:change', () => clearView(ctx));
 
     installClock(ctx);
     ctx.bus.on('phase:change', ({ to }) => {
+      // Wer das Spiel während Ende B schließt, käme mit 100 % zurück: kein Ende mehr, und jede Situation scheitert sofort.
+      if (inStory() && ctx.completeness.value >= 100) ctx.completeness.set(backFromFull(ctx, ctx.director.act).value);
       const floor = floorFor(to, ctx.settings.difficulty ?? 'donation');
       if (floor !== null) ctx.completeness.setFloor(floor);
       if (HALVES.some((h) => h.phase === to) && !ctx.flags.has(`completeness_at_${to}`)) ctx.flags.set(`completeness_at_${to}`, ctx.completeness.value);
