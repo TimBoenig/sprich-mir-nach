@@ -663,15 +663,16 @@ export default defineModule({
     };
     /** Besonders finstere Räume (Raum-Tag `finster`): Beim ersten Betreten kommt sicher etwas, das nur im Dunkeln geht. */
     const finster = new Set<string>();
-    let finsterRoom: string | null = null, finsterIn = 0, finsterTries = 0;
+    let finsterRoom: string | null = null, finsterIn = 0, finsterTries = 0, finsterRest = 0;
     const updateFinster = (dt: number, a: number): void => {
       const r = room();
+      finsterRest -= dt;
       if (a < 2 || !r?.def.tags?.includes('finster') || finster.has(r.id)) { finsterRoom = null; return; }
       if (finsterRoom !== r.id) { finsterRoom = r.id; finsterIn = rnd(5, 9); finsterTries = 0; }
-      if (!isDark() || !torchOn || planner.isQuiet || (finsterIn -= dt) > 0) return;
+      if (!isDark() || !torchOn || planner.isQuiet || finsterRest > 0 || (finsterIn -= dt) > 0) return;
       const pool = HAUNTS.filter((h) => h.dark && h.tier === 'apparition' && h.minAct <= a && (CAN[h.id]?.() ?? true)).sort(() => Math.random() - 0.5);
       const ok = pool.some((h) => fire(h.id));
-      if (ok) planner.noteApparition();
+      if (ok) { planner.noteApparition(); finsterRest = 80; } // mehrere finstere Räume hintereinander: nicht in jedem sofort
       if (ok || ++finsterTries >= 6) finster.add(r.id);
       else finsterIn = 3;
     };
@@ -738,10 +739,10 @@ export default defineModule({
       hideFigure('now');
       hidePale();
       audio()?.engine?.stalker.stop();
-      grace = 8;
+      grace = 5;
     };
     const situationStart = (): void => { mechanics++; if (figure) hideFigure('now'); hidePale(); wesen.stop(); besuch.stop(); sequence = null; blackout = 0; syncLeft = 0; audio()?.engine?.stalker.stop(); };
-    const situationEnd = (): void => { mechanics = Math.max(0, mechanics - 1); planner.noteShock(12); };
+    const situationEnd = (): void => { mechanics = Math.max(0, mechanics - 1); planner.noteShock(6); };
     const offs = [
       ctx.bus.on('horror:event' as never, ((e: { type: string; state?: string }) => {
         if (e.type !== 'mechanic') return;
@@ -762,7 +763,7 @@ export default defineModule({
     ];
     cleanup = () => { for (const off of offs) off(); closeup.dispose(); cctv.stop(); reset(); };
 
-    if (ctx.debug) (globalThis as Record<string, unknown>).__dread = { fire, planner, state: () => ({ can: (Object.keys(HAUNT) as HauntId[]).filter((h) => CAN[h]?.() ?? true), figure, wesen: wesen.active ?? besuch.active, where: wesen.where(), torchOn, dark: isDark(), busy: isBusy(), safe: isSafe(), stillFor, awayFor, creep, blackout }) };
+    if (ctx.debug) (globalThis as Record<string, unknown>).__dread = { fire, planner, state: () => ({ can: (Object.keys(HAUNT) as HauntId[]).filter((h) => CAN[h]?.() ?? true), figure, wesen: wesen.active ?? besuch.active, where: wesen.where() ?? besuch.where(), torchOn, dark: isDark(), busy: isBusy(), safe: isSafe(), stillFor, awayFor, creep, blackout }) };
 
     // ---------------------------------------------------------------- Bild für Bild
     frame = (dt) => {

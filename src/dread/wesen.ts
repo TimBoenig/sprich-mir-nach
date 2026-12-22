@@ -219,6 +219,7 @@ export function createWesen(env: WesenEnv) {
         if (d > 1.05 && t < 5 && world()?.currentRoom === id) {
           pos.x += ((player.position.x - pos.x) / d) * go; pos.z += ((player.position.z - pos.z) / d) * go;
           put(id, pos.x, pos.z, facing(pos.x, pos.z), 'packen', 'gehen');
+          look(85, -8);
           api()?.setFace?.('schrei');
           if (takt.n % 5 === 0) env.sound('barefoot_step', vec(pos.x, pos.z, 0.1), 1.3);
           return;

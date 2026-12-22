@@ -47,6 +47,31 @@ Merksatz zum blassen Andenken: Das dunkle muss man ansehen, das blasse darf man 
 - Der Taktgeber zieht Erscheinungen vor, die noch nicht dran waren.
 - Tests: `tests/dread.wesen.test.ts`. Konsole: `__dread.fire('follower')`, `__dread.state().where`.
 
+## Besuch, der auf den Spieler antwortet (`besuch.ts`, 22.12. abends)
+
+Tims Wunsch: gruseliger, von 6 auf 8 von 10. Diese Erscheinungen benutzen, was der Spieler schon kennt oder gerade tut. Requisiten `dread_besuch…`, werden danach ganz abgebaut.
+
+| Id | Was | Ab Akt |
+|---|---|---|
+| `gast` | **Der Gast:** Ein gewöhnlicher Mann im braunen Anzug steht hinten im Raum und winkt freundlich. Sieht man weg, ist er gegangen. Zählt als Kleinigkeit, kein Ton. | nur 1, einmal |
+| `gast_leer` | Derselbe Mann winkt wieder, jetzt leer. Erst aus sieben Metern, dann fünf, dann dreieinhalb. Ab dem zweiten Mal wird es kurz dunkel, und er winkt direkt vor einem. Höchstens viermal. | 2 |
+| `lockvogel` | **Der Lockvogel:** Vorn geht langsam eine Tür auf, dahinter ist niemand. Dann atmet es im Rücken. Wer sich umdreht, sieht ihm ins Gesicht. Wer nicht, hört nur die Tür zuschlagen. | 2 |
+| `nachsprecher` | **Der Nachsprecher** (`nachsprecher.ts`): spricht mit der eigenen Stimme des Spielers nach, was dieser sagt, und kommt mit jedem Satz näher. Er fängt einmal von selbst an. Wer 6,5 s schweigt, wird ihn los. Während er spricht, hört er nicht zu, sonst antwortete er ohne Kopfhörer sich selbst. | 3 |
+| `versammlung` | **Die Versammlung:** Die Lampe setzt aus. Danach stehen drei bis fünf Leute im Halbkreis im Licht. Sie setzt noch einmal aus, und alle sind auf zwei Meter heran. | 3, nur im Dunkeln |
+
+Dazu zwei Regelbrüche:
+
+- **Der Nachgänger rennt** (`breaksRule` in `wesen.ts`, einmal, Akt 4): Bis dahin hält Ansehen ihn an. Einmal lächelt er nur und rennt los. Kostet nichts.
+- **Gesicht am Bildschirm** (`away:face`, einmal je Akt ab 3): Wer länger als 1,3 s am echten Bildschirm vorbeisieht oder die Augen schließt, hat beim Zurücksehen jemanden direkt vor sich.
+
+Nichts davon kostet Prozente. Mit `softShocks` stehen alle weiter weg, die zweite Stufe der Versammlung, das Rennen und das Gesicht am Bildschirm entfallen.
+
+**Finstere Räume:** Hat ein Raum das Tag `finster`, kommt beim ersten Aufenthalt ab Akt 2 nach 5 bis 9 Sekunden im Dunkeln mit Lampe sicher eine Dunkel-Erscheinung (`updateFinster`), danach frühestens nach 80 Sekunden die nächste auf diesem Weg.
+
+**Ansehen:** `node tools/playtest/spuk.mjs lockvogel sonnengang --at 1.5,6,0 --times 2,4.3 --turn 4` macht Bilder einer einzelnen Erscheinung. Kopf der Datei erklärt die Zusätze. Der Testspieler nennt in seiner Ausgabe, welcher Spuk wie oft kam.
+
+Tests: `tests/dread.besuch.test.ts`.
+
 ## Szenen, die das Modul zeigt
 
 - **Nahbild** (`closeup.ts`): In Augen-zu-Phasen und bei der Inventur steht die Gestalt wirklich dort, wo die Schritte zu hören sind (`horror:event` `entity` mit `<id>_unseen`, Winkel und Abstand). Zuschauer sehen sie. Wer die Augen zu früh öffnet (`lunge`), hat sie für 0,9 s direkt vor sich.
@@ -55,10 +80,10 @@ Merksatz zum blassen Andenken: Das dunkle muss man ansehen, das blasse darf man 
 
 ## Takt (`planner.ts`, reine Logik)
 
-- Drei Stufen mit eigenen Uhren je Akt (Tabelle `PLAN`). Erscheinungen haben ein Budget: 7 / 12 / 11 in Akt 2 / 3 / 4.
-- Nie in einer Situation, nie wenn die Story den Spieler festhält, nie in sicheren Kabinen (Raum-Tag `sicher`), 8 Sekunden Schonfrist nach jedem Abschnittswechsel.
+- Drei Stufen mit eigenen Uhren je Akt (Tabelle `PLAN`). Erscheinungen haben ein Budget: 8 / 14 / 13 in Akt 2 / 3 / 4.
+- Nie in einer Situation, nie wenn die Story den Spieler festhält, nie in sicheren Kabinen (Raum-Tag `sicher`), 5 Sekunden Schonfrist nach jedem Abschnittswechsel.
 - Nach einer Erscheinung 30 Sekunden Ruhe, nach einem Schock der Regie (`horror:scare`) 25 Sekunden.
-- In Situationen und Gesprächen laufen die Uhren halb so schnell weiter, aber nur bis zwölf Sekunden vor die Auslösung. Vorher standen sie ganz, dadurch kam im Durchlauf des Testspielers nur etwa eine Erscheinung je zehn Minuten.
+- In Situationen und Gesprächen laufen die Uhren mit 85 % weiter, aber nur bis fünf Sekunden vor die Auslösung. Freie Zeit ist im Spiel knapp: Mit halbem Tempo und zwölf Sekunden kamen im Durchlauf nur 14 der 35 geplanten Erscheinungen.
 - Nie zweimal dasselbe hintereinander. Was im Raum nicht geht (keine Möbel, kein Platz für die Gestalt), wird nicht gewählt und nicht aufs Budget gezählt.
 - Akt 1 bleibt fröhlich: frühestens nach drei Minuten, höchstens drei Kleinigkeiten, kein Ton, keine Erscheinung.
 

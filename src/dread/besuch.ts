@@ -75,7 +75,7 @@ export function createBesuch(env: BesuchEnv) {
   // ---------------------------------------------------------------- Der Gast
   /** Akt 1: nichts daran ist unheimlich, außer dass er danach fort ist. */
   const gast = (): boolean => {
-    const p = env.findSpot(4.5);
+    const p = nearest(5.5);
     if (!p || !put(p, 'locker', ID, { wer: 'herr' })) return false;
     let age = 0, seen = 0, away = 0;
     run = {
@@ -83,7 +83,7 @@ export function createBesuch(env: BesuchEnv) {
       update(dt) {
         age += dt;
         if (sees(p)) {
-          if (seen < 0.4 && seen + dt >= 0.4) { api()?.setGeste?.('winken'); ctx.flags.set('gast_gesehen', true); }
+          if (seen < 0.4 && seen + dt >= 0.4) { api()?.setGeste?.('gruss'); ctx.flags.set('gast_gesehen', true); }
           seen += dt; away = 0;
         } else away += dt;
         // Niemand steht ihm je gegenüber: Das Licht zuckt, und der Platz ist leer.
@@ -108,7 +108,7 @@ export function createBesuch(env: BesuchEnv) {
         const before = seen;
         seen += dt;
         // Er wartet einen Moment, dann hebt er die Hand. Genau wie damals.
-        if (before < 0.6 && seen >= 0.6) { api()?.setGeste?.('winken'); api()?.setFace?.('offen'); }
+        if (before < 0.6 && seen >= 0.6) { api()?.setGeste?.('gruss'); api()?.setFace?.('offen'); }
         if (stage === 0 && seen > 2.6) {
           stage = 1; seen = 1;
           const f = { x: (at.x - player.position.x) / (dist(at) || 1), z: (at.z - player.position.z) / (dist(at) || 1) };
@@ -118,7 +118,7 @@ export function createBesuch(env: BesuchEnv) {
           if (times < 1 || env.soft() || dist(at) < 2.4 || !env.spotFree(near.x, near.z) || !clear(near)) { glitch(0.35, 0.12); end(); env.later(1.5, () => breathBehind(0.9)); return; }
           at = near;
           put(at, 'gerade');
-          api()?.setGeste?.('winken');
+          api()?.setGeste?.('gruss');
           env.later(0.35, () => env.shock(0.6));
         } else if (stage === 1 && seen > 2.1) { env.dark(0.4); glitch(0.5, 0.15); end(); }
       },
@@ -138,7 +138,7 @@ export function createBesuch(env: BesuchEnv) {
 
   // ---------------------------------------------------------------- Der Nachsprecher
   const nachsprecher = (): boolean => {
-    const p = env.findSpot(4.4);
+    const p = nearest(5.5);
     if (!p || !put(p, 'schief')) return false;
     const pos = { ...p }, rules = new Nachsprecher();
     let age = 0, seen = false, unseen = 0, mouth = false;
@@ -178,9 +178,16 @@ export function createBesuch(env: BesuchEnv) {
 
   // ---------------------------------------------------------------- Die Versammlung
   /** Freie Plätze im Bogen vor dem Spieler, die er auch wirklich sieht. */
-  const seats = (radius: number): Vec[] => bogen(player.position, player.yaw, radius, KREIS + 2).filter((q) => env.spotFree(q.x, q.z) && clear(q)).slice(0, KREIS);
+  const seats = (): Vec[] => {
+    for (const radius of env.soft() ? [5.5, 4.6] : [4.6, 5.4, 3.8, 3.2]) {
+      const list = bogen(player.position, player.yaw, radius, KREIS + 4, 13).filter((q) => env.spotFree(q.x, q.z) && clear(q))
+        .filter((q, i, all) => all.slice(0, i).every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.9)).slice(0, KREIS);
+      if (list.length >= 3) return list;
+    }
+    return [];
+  };
   const versammlung = (): boolean => {
-    if (!env.isDark() || !env.torchOn() || seats(env.soft() ? 5.5 : 4.6).length < 3) return false;
+    if (!env.isDark() || !env.torchOn() || seats().length < 3) return false;
     const poses = ['gerade', 'schief', 'haengend', 'gerade', 'blick'];
     let t = 0, step = 0, next = 0, list: Vec[] = [];
     const show = (i: number, pose: string): void => { put(list[i], pose, `${ID}_${i}`); api(`${ID}_${i}`)?.lookAt?.(player.position.x, player.position.z, 85, 0, i % 2 ? 14 : -10); };
@@ -194,7 +201,7 @@ export function createBesuch(env: BesuchEnv) {
         t += dt;
         if (step === 0 && t > 0.4) {
           // Einer je Bild und erst im Dunkeln, damit nichts ruckelt.
-          if (!list.length) list = seats(env.soft() ? 5.5 : 4.6);
+          if (!list.length) list = seats();
           if (next < list.length) { show(next, poses[next]); if (next % 2) env.sound('barefoot_step', vec(list[next], 0.1), 0.9); next++; }
           else if (!list.length) { end(); return; }
         }
@@ -253,10 +260,10 @@ export function createBesuch(env: BesuchEnv) {
 
   const START: Record<BesuchId, () => boolean> = { gast, gast_leer: gastLeer, nachsprecher, versammlung, lockvogel };
   const CAN: Record<BesuchId, () => boolean> = {
-    gast: () => big() && !ctx.flags.get('gast_gesehen'),
-    gast_leer: () => big() && Number(ctx.flags.get('gast_mal', 0)) < 4,
-    nachsprecher: big,
-    versammlung: () => env.isDark() && env.torchOn() && big() && seats(env.soft() ? 5.5 : 4.6).length >= 3,
+    gast: () => big() && !ctx.flags.get('gast_gesehen') && !!nearest(5.5),
+    gast_leer: () => big() && Number(ctx.flags.get('gast_mal', 0)) < 4 && !!nearest(5),
+    nachsprecher: () => big() && !!nearest(5.5),
+    versammlung: () => env.isDark() && env.torchOn() && big() && seats().length >= 3,
     lockvogel: () => env.doorsAhead().length > 0 && !!behind(),
   };
 
@@ -265,6 +272,7 @@ export function createBesuch(env: BesuchEnv) {
     can: (id: BesuchId): boolean => !run && CAN[id](),
     start: (id: BesuchId): boolean => !run && START[id](),
     stop(): void { if (run || placed.size) end(); },
+    where: (): { room: string | null; x: number; z: number } | null => { const p = run ? [...placed][0] && world()?.prop([...placed][0]) : null; return p ? { room, x: p.group.position.x, z: p.group.position.z } : null; },
     update(dt: number): void {
       // Aus dem Raum gegangen: Sie bleiben nicht zurück.
       if (run && room && here()?.id !== room) end();

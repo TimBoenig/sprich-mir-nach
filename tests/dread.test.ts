@@ -56,10 +56,10 @@ describe('dread planner', () => {
     // Danach kommt nicht alles auf einmal
     const p = new DreadPlanner(rng());
     run(900, { act: 3, busy: true }, p);
-    const after = run(10, { act: 3 }, p);
+    const after = run(4, { act: 3 }, p);
     expect(after.length).toBe(0);
     // Die Uhren sind aber vorgelaufen: Eine Erscheinung lässt nicht noch einmal die volle Zeit auf sich warten.
-    expect(run(40, { act: 3 }, p).some((g) => tierOf(g.id) === 'apparition')).toBe(true);
+    expect(run(20, { act: 3 }, p).some((g) => tierOf(g.id) === 'apparition')).toBe(true);
   });
 
   it('nach einem Schock der Regie kommt nichts obendrauf', () => {

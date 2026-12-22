@@ -31,6 +31,8 @@ export interface HauntDef {
   weight: number;
   /** Nur im Dunkeln (Hauslicht aus) bzw. nur bei Licht. */
   dark?: boolean;
+  /** Soll wiederkommen: gilt auch beim zweiten Mal noch als neu. */
+  again?: boolean;
 }
 
 export const HAUNTS: readonly HauntDef[] = [
@@ -58,8 +60,8 @@ export const HAUNTS: readonly HauntDef[] = [
   { id: 'skitter', tier: 'apparition', minAct: 3, weight: 4, dark: true },
   { id: 'ceiling', tier: 'apparition', minAct: 3, weight: 3 },
   // Der Gast winkt in Akt 1 freundlich, damit man ihn später wiedererkennt.
-  { id: 'gast', tier: 'small', minAct: 1, maxAct: 1, weight: 9 },
-  { id: 'gast_leer', tier: 'apparition', minAct: 2, weight: 5 },
+  { id: 'gast', tier: 'small', minAct: 1, maxAct: 1, weight: 40 },
+  { id: 'gast_leer', tier: 'apparition', minAct: 2, weight: 5, again: true },
   { id: 'lockvogel', tier: 'apparition', minAct: 2, weight: 4 },
   { id: 'nachsprecher', tier: 'apparition', minAct: 3, weight: 4 },
   { id: 'versammlung', tier: 'apparition', minAct: 3, weight: 5, dark: true },
@@ -82,13 +84,13 @@ export const PLAN: Record<number, ActPlan> = {
 /** Ruhe nach einer Erscheinung bzw. nach einem Schock der Regie, Sekunden. */
 export const QUIET_AFTER_APPARITION = 30;
 export const QUIET_AFTER_SHOCK = 25;
-const RETRY = 8;
+const RETRY = 4;
 /**
  * Der größte Teil des Spiels besteht aus Situationen und Gesprächen. Stünden die Uhren dort ganz, käme fast nie eine Erscheinung.
  * Sie laufen dann langsamer weiter, aber nur bis kurz vor die Auslösung: Danach bleiben immer ein paar ruhige Sekunden.
  */
-const BUSY_RATE = 0.5;
-const BUSY_FLOOR = 12;
+const BUSY_RATE = 0.85;
+const BUSY_FLOOR = 5;
 const TIERS: readonly Tier[] = ['apparition', 'sign', 'small'];
 
 export interface PlannerView {
@@ -157,7 +159,7 @@ export class DreadPlanner {
     this.setAct(view.act);
     const plan = PLAN[this.act];
     if (!plan) return null;
-    // In Situationen und sicheren Kabinen passiert nichts, die Uhren laufen nur halb so schnell vor. Die Ruhepause läuft weiter.
+    // In Situationen und sicheren Kabinen passiert nichts, die Uhren laufen nur langsamer vor. Die Ruhepause läuft weiter.
     this.quiet = Math.max(0, this.quiet - dt);
     if (view.busy || view.safe) {
       for (const t of TIERS) if (this.timers[t] > BUSY_FLOOR) this.timers[t] = Math.max(BUSY_FLOOR, this.timers[t] - dt * BUSY_RATE);
@@ -175,9 +177,9 @@ export class DreadPlanner {
       // Nichts Passendes (oder nur die Wiederholung): gleich noch einmal versuchen, dann darf auch dasselbe wieder.
       if (!pool.length) { this.timers[t] = RETRY; this.last[t] = undefined; continue; }
       // Hier ginge nur etwas, das er schon kennt: ein paar Mal abwarten, ob gleich etwas Neues möglich ist.
-      if (t === 'apparition' && pool.every((h) => this.used[h.id]) && this.patience < 4) { this.patience++; this.timers[t] = RETRY; continue; }
+      if (t === 'apparition' && pool.every((h) => this.used[h.id] && !h.again) && this.patience < 3) { this.patience++; this.timers[t] = RETRY; continue; }
       if (t === 'apparition') this.patience = 0;
-      const weight = (h: HauntDef): number => h.weight / (1 + (t === 'apparition' ? 2 * (this.used[h.id] ?? 0) : 0));
+      const weight = (h: HauntDef): number => h.weight / (1 + (t === 'apparition' && !h.again ? 2 * (this.used[h.id] ?? 0) : 0));
       let r = this.rng() * pool.reduce((s, h) => s + weight(h), 0);
       const pick = pool.find((h) => (r -= weight(h)) < 0) ?? pool[pool.length - 1];
       this.used[pick.id] = (this.used[pick.id] ?? 0) + 1;

@@ -40,7 +40,7 @@ export interface GestaltMotion {
   setPose(name: string | null, dauer?: number): void;
   /** Gangart, mit der die Figur einem Ortswechsel nachläuft. `null` wählt selbst: heil geht, leer schleppt sich. */
   setGang(art: Gangart | null): void;
-  /** Kleine Handlung anstoßen: 'uhr', 'kragen', 'winken', 'kinn'. */
+  /** Kleine Handlung anstoßen: 'uhr', 'kragen', 'winken', 'gruss', 'kinn'. */
   setGeste(name: string): void;
   /** Gesicht erzwingen: Augen zu, aufgerissene Augen mit Grinsen, aufgerissener Mund. `null` gibt es wieder frei. */
   setFace(face: GestaltFace | null): void;
@@ -89,6 +89,8 @@ const GESTEN: Record<string, Geste> = {
   uhr: { dauer: 3.4, kopf: [-0.3, 0.42], arme: { shoulderL: [-0.42, 0.75, -0.06], elbowL: 1.72 } },
   kragen: { dauer: 2.6, kopf: [0.12, -0.06], arme: { shoulderR: [-0.72, -0.62, 0.04], elbowR: 2.25 } },
   winken: { dauer: 2.3, arme: { shoulderR: [-0.5, 0.35, 0.5], elbowR: 2.15 }, schwung: 'winken' },
+  /** Mit hoch gehobenem Arm, auch durch den ganzen Raum zu erkennen (Der Gast, src/dread/besuch.ts). */
+  gruss: { dauer: 3, arme: { shoulderR: [-0.15, 0, 2.35], elbowR: 0.55 }, schwung: 'winken' },
   kinn: { dauer: 4.6, kopf: [0.25, 0.1], arme: { shoulderL: [-0.12, 0.85, -0.05], elbowL: 1.5, shoulderR: [-0.5, -0.5, 0.03], elbowR: 2.2 } },
 };
 
