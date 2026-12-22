@@ -52,8 +52,8 @@ const DEKO: Record<string, PropDef[]> = {
   ],
   treppenhaus: [p('treppe_rohre', 'rohre', { x: 0.2, z: 4.1, y: 5.35, rot: 90 }, { len: 8, n: 2 })],
   archiv: [
-    p('archiv_rohre_1', 'rohre', { x: 7, z: 11.4, y: 2.85 }, { len: 13.6, n: 3 }), p('archiv_rohre_2', 'rohre', { x: 0.25, z: 6, y: 2.85, rot: 90 }, { len: 11.6, n: 2, r: 0.07 }),
-    p('archiv_tropfen', 'tropfen', { x: 7.2, z: 10.5 }, { h: 3, r: 0.7 }), p('archiv_tropfen_2', 'tropfen', { x: 2.55, z: 5.4 }, { h: 3 }),
+    p('archiv_rohre_2', 'rohre', { x: 0.25, z: 6, y: 2.85, rot: 90 }, { len: 11.6, n: 2, r: 0.07 }),
+    p('archiv_tropfen_2', 'tropfen', { x: 2.55, z: 5.4 }, { h: 3 }),
     p('archiv_stapel_1', 'stapel', { x: 13.5, z: 7.6 }, { n: 6 }), p('archiv_stapel_2', 'stapel', { x: 0.5, z: 11.5 }, { n: 5 }),
   ],
   junas_zimmer: [p('juna_plakat', 'plakat', wall(S.juna, 'w', 2.55, 1.5, 0.005), { art: 'sonni', w: 0.42, frame: false })],

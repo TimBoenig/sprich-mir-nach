@@ -5,6 +5,7 @@ import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
 import { hallraum, hallVerbindungen } from './hallraum';
 import { mitEinrichtung } from './einrichtung';
 import { mitKleinigkeiten } from './kleinigkeiten';
+import { SCHACHT } from '../props/bandwerk';
 import { mitArchitektur, tiefenarchiv, tiefenVerbindungen } from './architektur';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
@@ -552,17 +553,26 @@ const treppenhaus: RoomDef = {
 
 const archivSize = { w: 14, d: 12 };
 const archivRegale: PropDef[] = [];
+/** Leer in Augenhöhe, zum Sessel hin: Regal 14 (das letzte), Platz 17. */
+const ARCHIV_FREI: [number, number] = [14, 17];
 for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) { // östlich davon stehen die Rollregale, davor ist Platz für Morgenroths Sessel
-  archivRegale.push({ id: `archiv_regal_${r}${i}`, type: 'regal', x: 1.4 + r * 2.3, z: 2.0 + i * 1.7, rot: 90, params: { w: 1.5, h: 2.3, fill: (r + i) % 3 === 0 ? 'akten' : 'baender' } });
+  archivRegale.push({ id: `archiv_regal_${r}${i}`, type: 'spulenregal', x: 1.4 + r * 2.3, z: 2.0 + i * 1.7, rot: 90, params: { stirn: i === 0 ? 1 : i === 4 ? -1 : 0, frei: r * 5 + i === ARCHIV_FREI[0] ? ARCHIV_FREI[1] : null } });
 }
 const archiv: RoomDef = {
   wainscot: false,
   id: 'archiv', name: tr('Archiv'), x: -15.8, z: -35.2, ...archivSize, y: UNTEN, h: 3.1, surface: 'beton', tags: ['nebel', 'finster'],
   floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.8 }, wall: { color: 'cream', grime: 2 },
-  lamps: [{ x: 12.7, z: 10.6, range: 5 }, { x: 9.25, z: 8.0, range: 5.5, color: 'cream', flicker: 0.12 }, { x: 3.5, z: 4.5, range: 4.5 }],
+  lamps: [{ x: 12.7, z: 10.6, range: 5 },
+    // Hoch im Schacht über dem Sessel: Die Speichen der großen Spule werfen von dort ihren Schatten
+    { x: 9.45, z: 8.1, y: 6.9, range: 15, color: 'cream', flicker: 0.12, intensity: 3, angle: 0.4, fixture: 'none' }, { x: 3.5, z: 4.5, range: 4.5 }],
+  deckenloch: { x: SCHACHT.x, z: SCHACHT.z, r: SCHACHT.r },
   triggers: [{ id: 'archiv_betreten', once: true }, { id: 'archiv_morgenroth', x: 8.2, z: 7.4, w: 3, d: 2.6 }, { id: 'archiv_vor_juna', x: 5, z: 0, w: 4, d: 1.6 }],
   props: [
     ...archivRegale,
+    // Der Raum ist eine Bandmaschine, Morgenroth ihr Tonkopf (props/bandwerk.ts)
+    { id: 'archiv_bandwerk', type: 'bandwerk', x: 0, z: 0, params: { regale: archivRegale.map((p) => [p.x, p.z]), frei: ARCHIV_FREI } },
+    { id: 'archiv_maschine', type: 'grossmaschine', ...wall(archivSize, 's', 9.3, 0, 0) },
+    { id: 'archiv_boden', type: 'bodenskala', x: SCHACHT.x, z: SCHACHT.z, params: { r: 2.45, zeiger: 169 } },
     // Fahrbare Regale vor Junas Zimmer (props/rollregale.ts, Szene in story/extras/rollregale.ts)
     { id: 'archiv_rollregale', type: 'rollregale', x: 0, z: 0 },
     { id: 'archiv_rad_1', type: 'regalrad', x: 7.38, z: 5.95, rot: -90, params: { text: tr('Gang\n0417') } },
@@ -570,19 +580,18 @@ const archiv: RoomDef = {
     // Dr. Morgenroth: sitzt seit Jahren hier, Augen zu, stumm (props/morgenroth.ts).
     { id: 'morgenroth_sessel', type: 'sessel', x: 9.6, z: 8.7, rot: 200, params: { color: 'wood' } },
     { id: 'morgenroth', type: 'morgenroth', x: 9.6, z: 8.7, rot: 200 },
-    { id: 'archiv_gespinst', type: 'gespinst', x: 9.6, z: 8.7, rot: 200, params: { h: 2.86, ziele: [[6.0, 5.4], [6.0, 7.1], [6.0, 8.8], [8.3, 6.0], [10.6, 6.0], [9.4, 6.0], [12.2, 6.0], [3.7, 7.1], [3.7, 5.4], [11.6, 11.55], [8.3, 11.7], [13.8, 8.6], [13.8, 5.4], [6.0, 3.7]] } },
+    { id: 'archiv_gespinst', type: 'gespinst', x: 9.6, z: 8.7, rot: 200, params: { ziele: [[6.0, 5.4], [6.0, 7.1], [6.0, 8.8], [8.3, 6.0], [10.6, 6.0], [3.7, 7.1], [12.2, 6.0], [3.7, 5.4], [3.7, 8.8], [1.4, 7.1], [1.4, 8.8], [6.0, 3.7]] } },
     { id: 'archiv_sessel_frei', type: 'sessel', x: 8.1, z: 9.0, rot: 165, params: { color: 'wood' } },
     // Auf der Rückenlehne, Vorderseite (z -0,19 im Sessel), Mitte 0,70 m
     { id: 'archiv_zettel_frei', type: 'schild', x: 8.05, z: 9.18, y: 0.7, rot: 165, params: { text: tr('Platz frei.'), w: 0.3, aspect: 2.6 } },
     { id: 'archiv_etikett', type: 'schild', x: 9.47, z: 8.33, y: 0.2, rot: 200, params: { text: tr('0001 Morgenroth, A.: 99 %'), w: 0.42, aspect: 5 } },
     { id: 'archiv_tischchen', type: 'couchtisch', x: 10.6, z: 8.2, params: { r: 0.3 } },
     { id: 'diktat_4', type: 'gegenstand', x: 10.6, z: 8.2, y: 0.45, params: { form: 'band', name: tr('Diktatband 4'), tags: ['band', 'diktat', 'diktat_4'] } },
-    { id: 'archiv_band', type: 'tonband', x: 11.6, z: 11.6, rot: 180, params: { prompt: tr('Band abspielen') } },
-    { id: 'archiv_spule', type: 'st_ablage', x: 10.75, z: 11.55, y: 0, rot: 180, params: { visual: 'fach', accepts: ['band'], label: 'einlegen', completeOnPlace: false } },
-    { id: 'archiv_kartei', type: 'kartei', x: 8.3, z: 11.65, rot: 180 },
-    { id: 'archiv_monitor', type: 'monitor', x: 9.5, z: 11.6, rot: 180, params: { stand: 0.8, text: '0417', on: false } },
+    { id: 'archiv_band', type: 'tonband', x: 13.7, z: 8.6, rot: -90, params: { prompt: tr('Band abspielen') } },
+    { id: 'archiv_kartei', type: 'kartei', x: 8.0, z: 11.5, rot: 180 },
+    { id: 'archiv_monitor', type: 'monitor', x: 9.3, z: 11.45, rot: 180, params: { stand: 0.8, text: '0417', on: false } },
     { id: 'diktat_5', type: 'gegenstand', x: 1.4, z: 0.6, params: { form: 'band', name: tr('Diktatband 5'), tags: ['band', 'diktat', 'diktat_5'] } },
-    { id: 'archiv_schild', type: 'schild', ...wall(archivSize, 's', 10.6, 2.4), params: { text: tr('ARCHIV · Andenken 0001 bis 0416'), w: 1.8, aspect: 6 } },
+    { id: 'archiv_schild', type: 'schild', ...wall(archivSize, 's', 9.3, 2.62, 0.17), params: { text: tr('ARCHIV · Andenken 0001 bis 0416'), w: 0.78, aspect: 6 } },
     aufnahme('archiv_aufnahme', archivSize, 's', 12.7, 2.65), vu('archiv_vu', archivSize, 'e', 10.4), speaker('archiv_lautsprecher', archivSize, 'e', 8.6, 2.5),
     { id: 'archiv_kiste', type: 'kiste', x: 13.3, z: 6.6 },
     { id: 'archiv_schuhe', type: 'schuhe', x: 11.9, z: 9.4, params: { pairs: 1, cols: 1 } },

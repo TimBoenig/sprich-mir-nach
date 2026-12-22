@@ -49,6 +49,16 @@ function boxGeo(minX: number, minY: number, minZ: number, maxX: number, maxY: nu
   return g;
 }
 
+/** Decke mit rundem Loch, 10 cm dick. */
+function lochDecke(minX: number, minZ: number, maxX: number, maxZ: number, y: number, x: number, z: number, r: number): THREE.BufferGeometry {
+  const s = new THREE.Shape([[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]].map(([a, b]) => new THREE.Vector2(a, b)));
+  s.holes.push(new THREE.Path().absarc(x, z, r, 0, Math.PI * 2, true));
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: false, curveSegments: 32 });
+  g.rotateX(Math.PI / 2); g.translate(0, y + 0.1, 0); // Form liegt in XY: y wird z, Dicke geht nach unten
+  g.setIndex([...Array(g.getAttribute('position').count).keys()]); // Fugen mit Kästen brauchen einen Index
+  return g;
+}
+
 function mergedMesh(geos: THREE.BufferGeometry[], mat: THREE.Material, name: string): THREE.Mesh | null {
   if (!geos.length) return null;
   const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
@@ -89,7 +99,7 @@ export function buildRoomShell(def: RoomDef, openings: Opening[], mat: MatFn): R
   const floor = mergedMesh(floorGeos, mat(def.floor ?? 'floor'), 'floor');
   if (floor) group.add(floor);
   if (!def.open) {
-    const ceil = mergedMesh([boxGeo(x0 - T, h, z0 - T, x1 + T, h + 0.1, z1 + T)], mat(def.ceiling ?? 'ceiling'), 'ceiling');
+    const ceil = mergedMesh([def.deckenloch ? lochDecke(x0 - T, z0 - T, x1 + T, z1 + T, h, x0 + def.deckenloch.x, z0 + def.deckenloch.z, def.deckenloch.r) : boxGeo(x0 - T, h, z0 - T, x1 + T, h + 0.1, z1 + T)], mat(def.ceiling ?? 'ceiling'), 'ceiling');
     if (ceil) { group.add(ceil); cast.push(ceil.geometry.clone()); }
   }
 

@@ -65,6 +65,8 @@ const rad = THREE.MathUtils.degToRad;
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
 /** Räume ohne Tageslicht. */
+/** Requisiten, die den Pegel des Spielers zeigen (api setLevel). */
+const HOERT = new Set(['vu', 'tiefenlichter', 'bandwerk', 'grossmaschine']);
 const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', 'abgleich_spiegel', 'hinterhaus', 'rohlingslager', 'schneideraum', 'schleuse', 'treppenhaus', 'archiv', 'junas_zimmer', 'kulisse_0417', 'sonnengang', 'lichtstudio',
   'foyer', 'geraeuschkammer', 'sendesaal', 'maske', 'kellertreppe', 'heizungskeller', 'schlafsaal', 'hoftreppe', 'dunkelkammer', 'hallraum']);
 
@@ -819,7 +821,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       vuTimer = 0.05;
       const level = noise >= 0 ? noise : Math.max(ctx.sensors.mic.level, ctx.sensors.mic.peak * 0.8);
       const rt = world.currentRoom ? world.room(world.currentRoom) : null;
-      if (rt) for (const p of rt.props.values()) if (p.def.type === 'vu' || p.def.type === 'tiefenlichter') (p.api as unknown as Api).setLevel?.(level);
+      if (rt) for (const p of rt.props.values()) if (HOERT.has(p.def.type)) (p.api as unknown as Api).setLevel?.(level);
     }
 
     if (faceFeeds.length) {

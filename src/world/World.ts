@@ -305,7 +305,7 @@ export class World implements WorldContext {
     for (const l of d.lamps ?? []) {
       const pos = new THREE.Vector3(d.x + l.x, by + (l.y ?? h - 0.08), d.z + l.z);
       const top = by + h;
-      const handle = this.addLamp({ position: pos, kind: l.kind ?? 'ceiling', color: l.color ?? 'cream', range: l.range ?? 9, intensity: l.intensity ?? 0.7, immune: !!l.always, flicker: l.flicker ?? 1 });
+      const handle = this.addLamp({ position: pos, kind: l.kind ?? 'ceiling', color: l.color ?? 'cream', range: l.range ?? 9, intensity: l.intensity ?? 0.7, immune: !!l.always, flicker: l.flicker ?? 1, angle: l.angle });
       let fixture: THREE.Object3D | undefined;
       if ((l.fixture ?? 'ceiling') === 'ceiling') {
         fixture = new THREE.Group();

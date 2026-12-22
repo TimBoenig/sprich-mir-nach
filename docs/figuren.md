@@ -23,7 +23,7 @@ Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den 
 
 Tims Urteil vom 22.12.: Der Vater im Keller sah aus wie jeder andere Geist. Seither hat er einen eigenen Körper (`wer: 'morgenroth'`, `public/figur/morgenroth.*`): alter Mann, weißes Haar und Bart bis auf die Brust, Strickjacke mit Mottenlöchern, wie er auf dem Titelbild der Zeitschrift aussah, nur Jahrzehnte später. Er wird nie `leer` und trägt kein Schild.
 
-- `src/world/props/morgenroth.ts`: Requisite `morgenroth` (api: `kopf`, `kopfhoerer`, `mitsprechen`, `hand`, `finger`, `traene`, `wach`) und `gespinst`, das Tonband um Mann und Sessel mit dem Stamm zur Decke.
+- `src/world/props/morgenroth.ts`: Requisite `morgenroth` (api: `kopf`, `kopfhoerer`, `mitsprechen`, `hand`, `finger`, `traene`, `wach`) und `gespinst`, das Tonband um Mann und Sessel mit dem Stamm in den Schacht (`world.md`, „Archiv“). Der ganze Raum läuft und steht mit der Szene (`werk()` in `vater.ts`).
 - Haltung `versunken`. Er kippt nie nach dem Spieler und schaut ihn nie an, bis er in Ende C die Augen öffnet.
 - In `vorlagen.py`: `bart`, `alt` (Falten, Flecken), `strick`, und bei der Frisur `frei` (hält Strähnen vom Gesicht weg).
 

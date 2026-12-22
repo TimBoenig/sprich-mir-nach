@@ -14,6 +14,7 @@ import './geraete';
 import './vortrag';
 import './spind';
 import './rollregale';
+import './bandwerk';
 import './architektur';
 import './morgenroth';
 import './nachhall';

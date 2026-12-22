@@ -61,7 +61,7 @@ const BAU: Record<string, Bau> = {
     p('treppe_lauf_w', 'handlauf', { x: 0, z: 1.4 }, { run: 5, rise: 3, oben: 1.2 }),
   ] },
   archiv: { patch: { ceiling: beton, wall: beton }, props: (r) => [
-    raster(r, [], [1.1, 3.3, 5.75, 7.6, 9.35], RIPPE),
+    raster(r, [], [1.1, 3.3, 5.75, 10.35], RIPPE),
     // Stirnseiten der Regalreihen: welche Andenken wo stehen
     ...['0001 – 0083', '0084 – 0166', '0167 – 0249', '0250 – 0332', '0333 – 0416'].map((text, k) => p(`archiv_reihe_${k + 1}`, 'schild', { x: 1.4 + k * 2.3, z: k < 3 ? 9.57 : 6.22, y: 1.95 }, { text, w: 0.36, aspect: 2.6 })),
     p('archiv_tiefe', 'tiefenlichter', { x: TIEFE.x - r.x, z: 0, y: TIEFE.y - (r.y ?? 0) }, { w: TIEFE.w, d: TIEFE.d, h: TIEFE.h }),
