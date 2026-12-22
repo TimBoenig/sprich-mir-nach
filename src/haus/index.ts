@@ -27,6 +27,8 @@ export default defineModule({
   init(ctx: GameContext) {
     const stage = (): WorldStage | null => ctx.services.tryGet('worldStage');
     const aktiv = new Map<StellenDef, Stelle>();
+    /** Schon vorbei. Eine Stelle über zwei Abschnitte beginnt im zweiten nicht noch einmal. */
+    const vorbei = new Set<StellenDef>();
     let lampe = false, umwelt: Umwelt | null = null;
     const machUmwelt = (): Umwelt | null => {
       const s = stage();
@@ -54,7 +56,10 @@ export default defineModule({
       for (const def of [...aktiv.keys()]) if (!phase || !def.phasen.includes(phase)) schuetzen(def, () => weg(def));
       const u = phase ? machUmwelt() : null;
       if (!u) return;
-      for (const def of STELLEN) if (def.phasen.includes(phase!) && !aktiv.has(def)) schuetzen(def, () => { aktiv.set(def, def.start(u)); ctx.bus.emit('haus:stelle', { id: def.id, an: true }); });
+      for (const def of STELLEN) {
+        if (def.phasen[0] === phase) vorbei.delete(def);
+        if (def.phasen.includes(phase!) && !aktiv.has(def) && !vorbei.has(def)) schuetzen(def, () => { aktiv.set(def, def.start(u)); ctx.bus.emit('haus:stelle', { id: def.id, an: true }); });
+      }
     };
     const offs = [
       ctx.bus.on('phase:change', ({ to }) => wechsel(to)),
@@ -66,7 +71,7 @@ export default defineModule({
       if (!u || !aktiv.size) return;
       const kamera = ctx.render.camera;
       kamera.getWorldPosition(u.auge); kamera.getWorldDirection(u.blick);
-      for (const [def, s] of [...aktiv]) schuetzen(def, () => { if (!s.update(dt)) weg(def); });
+      for (const [def, s] of [...aktiv]) schuetzen(def, () => { if (!s.update(dt)) { weg(def); vorbei.add(def); } });
     };
     ende = () => { wechsel(null); for (const off of offs) off(); };
     if (ctx.debug) (globalThis as Record<string, unknown>).__haus = { aktiv: () => [...aktiv.keys()].map((d) => d.id) };

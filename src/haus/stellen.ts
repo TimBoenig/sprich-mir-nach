@@ -272,9 +272,9 @@ function etwasInDerWand(u: Umwelt): Stelle {
       if (u.world.currentRoom !== 'sonnengang') return !steht;
       const lokal = u.auge.z - g.z, min = u.world.prop('gang_vu_2') ? 13.05 : 12.48, max = 13.2;
       if (!steht) {
-        if (lokal > 15 || Math.abs(lokal - 13) > 2.6) return true;
+        if (lokal > 15 || Math.abs(lokal - 13) > 4) return true;
         steht = true;
-        z = THREE.MathUtils.clamp(lokal + (lokal < 13 ? 1.1 : -1.1), min, max);
+        z = THREE.MathUtils.clamp(lokal + (lokal < 13 ? 1.6 : -1.6), min, max); // immer vor dem Spieler, sonst läuft er daran vorbei
         at.z = g.z + z;
         u.ton('creak', at, 1);
       }
@@ -285,13 +285,13 @@ function etwasInDerWand(u: Umwelt): Stelle {
       if (zurueck < 0) {
         // Es folgt dem Spieler an der Wand entlang
         z = naeher(z, THREE.MathUtils.clamp(lokal, min, max), dt * 0.3);
-        if (zeit > 1.3 && !atmet) { atmet = true; u.ton('breath', at, 1); }
-        if ((gesehen > 1 && d < 1.0) || gesehen > 5 || zeit > 14 || Math.abs(lokal - z) > 3) { zurueck = 0; u.ton('knock', at, 0.9); }
+        if (zeit > 0.7 && !atmet) { atmet = true; u.ton('breath', at, 1); }
+        if ((gesehen > 1 && d < 1.0) || gesehen > 5 || zeit > 14 || lokal - z > 2.2) { zurueck = 0; u.ton('knock', at, 0.9); }
       } else zurueck += dt;
       const f = api(u, id);
       for (let i = 0; i < 3; i++) {
-        const start = [0.9, 0.1, 0.45][i], atem = 0.9 + 0.1 * Math.sin(zeit * (i ? 2.3 : 1.7) + i);
-        druck[i] = zurueck < 0 ? naeher(druck[i], zeit > start ? 1 : 0, dt * 0.8) : naeher(druck[i], 0, dt * (i ? 3 : 4.5));
+        const start = [0.25, 0, 0.12][i], atem = 0.9 + 0.1 * Math.sin(zeit * (i ? 2.3 : 1.7) + i);
+        druck[i] = zurueck < 0 ? naeher(druck[i], zeit > start ? 1 : 0, dt * 1.9) : naeher(druck[i], 0, dt * (i ? 3 : 4.5));
         const wander = Math.sin(zeit * 0.9 + i * 2) * 0.012, k = druck[i];
         // Lokal +X läuft hier nach -Z
         f.setze?.(i, k * k * (3 - 2 * k) * atem, 13 - z + [0, -0.36, 0.36][i] + wander, [1.62, 1.42, 1.5][i] + wander * 0.6);
