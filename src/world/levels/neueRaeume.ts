@@ -96,7 +96,8 @@ const sendesaal: RoomDef = {
     { id: 'saal_vorhang_r', type: 'samtvorhang', x: 3.35, z: 7.75, rot: 90, params: { w: 1.3, h: 4.2, rail: false } },
     { id: 'saal_schabracke', type: 'schabracke', x: 3.5, z: 4.5, y: 4.45, rot: 90, params: { w: 8.9, n: 7 } },
     { id: 'saal_fluegel', type: 'fluegel', x: 1.55, z: 2.6 },
-    { id: 'saal_mikro', type: 'mikro', x: 2.75, z: 4.6, rot: 90 },
+    // Einsprechseite zur Bühne: Wer hier spricht, steht dahinter und schaut ins Publikum.
+    { id: 'saal_mikro', type: 'mikro', x: 3.1, z: 4.6, rot: -90 },
     { id: 'saal_tafel', type: 'anzeigetafel', ...wall(saalSize, 'e', 4.5, 3.35) },
     { id: 'saal_programm', type: 'heft', x: 3.1, z: 5.5, y: 0, rot: 70, params: { text: tr('PROGRAMM\nHeute:\n0417'), w: 0.24 } },
     ...REIHEN.flatMap((x, r) => [2.275, 6.725].map((z, k): PropDef => ({ id: `saal_reihe_${r}${k}`, type: 'stuhlreihe', x, z, rot: -90, params: { n: 4, pitch: 0.65, up: [(r * 3 + k) % 4] } }))),

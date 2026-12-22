@@ -57,6 +57,40 @@ describe('Wer spricht', () => {
     world.dispose();
   });
 
+  it('der Moderator spricht im Sendesaal aus der Saalanlage, nicht aus dem Fernseher im Wartezimmer', () => {
+    const { world, bus, got } = setup();
+    world.teleportTo('sendesaal', 2, 4.6, 90);
+    world.update(1 / 60, { forward: 0, right: 0, run: false, crouch: false, lookX: 0, lookY: 0, interact: false } as never);
+    bus.emit('story:line' as never, { id: 'A3_SHW_03', speaker: 'FILM', text: 'Unser Gast ist die Nummer vierhundertsiebzehn.', seconds: 4 } as never);
+    const v = got[0] as { kind: string; at: THREE.Vector3 };
+    expect(v.kind).toBe('all');
+    const saal = world.rooms.get('sendesaal')!.def;
+    expect(v.at.x).toBeGreaterThan(saal.x); expect(v.at.x).toBeLessThan(saal.x + saal.w);
+    expect(world.prop('saal_lautsprecher')!.api.isTalking?.()).toBe(true);
+    world.dispose();
+  });
+
+  it('beim Summen leuchtet Junas Lautsprecher', () => {
+    const { world, bus, voices } = setup();
+    world.teleportTo('empfang', 4, 4.6, 0);
+    world.update(1 / 60, { forward: 0, right: 0, run: false, crouch: false, lookX: 0, lookY: 0, interact: false } as never);
+    bus.emit('story:hum' as never, { kind: 'two', fake: false } as never);
+    const sp = world.prop('empfang_lautsprecher')!;
+    expect(sp.api.isTalking?.()).toBe(true);
+    voices.update(1.2);
+    expect(sp.api.isTalking?.()).toBe(false);
+    world.dispose();
+  });
+
+  it('das Mikrofon im Sendesaal zeigt mit der Einsprechseite zur Bühne', () => {
+    const { world } = setup();
+    const mic = world.prop('saal_mikro')!;
+    mic.group.updateWorldMatrix(true, true);
+    const base = mic.group.getWorldPosition(new THREE.Vector3()), head = mic.anchors.head.getWorldPosition(new THREE.Vector3());
+    expect(head.x).toBeLessThan(base.x - 0.3); // Bühne liegt im Westen, Publikum im Osten
+    world.dispose();
+  });
+
   it('zerlegt Text in Silben und Pausen', () => {
     const s = syllables('Guten Morgen, Nummer vierhundertsiebzehn. Bist du da?');
     expect(s.filter((x) => !x.pause).length).toBeGreaterThan(8);
