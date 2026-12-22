@@ -7,6 +7,15 @@ import * as THREE from 'three';
 import type { Input } from './input';
 import type { Settings } from './types';
 
+/** Übernimmt vorübergehend die Kamera (z. B. nah am Fernseher). Der Spieler steht so lange still. */
+export interface CameraView {
+  /** Jedes Bild, nachdem der Spieler seine eigene Kamera gesetzt hat. */
+  apply(camera: THREE.PerspectiveCamera, dt: number): void;
+  /** Hinweis neben der Interaktionstaste. */
+  prompt(): string | null;
+  close(): void;
+}
+
 export class PlayerController {
   readonly position = new THREE.Vector3();
   readonly velocity = new THREE.Vector3();
@@ -29,6 +38,7 @@ export class PlayerController {
   /** Extra roll applied to the camera (e.g. mirrors the player's real head tilt). */
   extraRoll = 0;
   noclip = false;
+  view: CameraView | null = null;
 
   private eye = this.standEye;
   private bobPhase = 0;
@@ -57,6 +67,7 @@ export class PlayerController {
 
   /** Smoothly turn the view to a world point. Resolves when done. */
   lookAt(point: THREE.Vector3, duration = 0.8): Promise<void> {
+    this.view?.close();
     const eyePos = this.eyePosition();
     const d = point.clone().sub(eyePos);
     const yaw = Math.atan2(-d.x, -d.z);
@@ -95,7 +106,7 @@ export class PlayerController {
       this.yaw = lt.fromYaw + (lt.yaw - lt.fromYaw) * e;
       this.pitch = lt.fromPitch + (lt.pitch - lt.fromPitch) * e;
       if (k >= 1) { this.lookTarget = null; lt.resolve(); }
-    } else if (!this.lookLocked && input.locked) {
+    } else if (!this.lookLocked && !this.view && input.locked) {
       const s = 0.0022 * settings.mouseSensitivity;
       this.yaw -= input.mouseDX * s;
       this.pitch -= input.mouseDY * s * (settings.invertY ? -1 : 1);
@@ -111,14 +122,14 @@ export class PlayerController {
 
     // move
     let fx = 0, fz = 0;
-    if (!this.movementLocked) {
+    if (!this.movementLocked && !this.view) {
       if (input.isDown('forward')) fz -= 1;
       if (input.isDown('back')) fz += 1;
       if (input.isDown('left')) fx -= 1;
       if (input.isDown('right')) fx += 1;
       if (input.enabled) { fx += input.padMove.x; fz += input.padMove.y; }
     }
-    this.isCrouching = !this.movementLocked && input.isDown('crouch');
+    this.isCrouching = !this.movementLocked && !this.view && input.isDown('crouch');
     const len = Math.hypot(fx, fz);
     this.isMoving = len > 0;
     this.isRunning = this.isMoving && !this.isCrouching && input.isDown('run') && this.runAllowed > 0 && fz < 0;
@@ -167,6 +178,7 @@ export class PlayerController {
     this.camera.position.set(this.position.x + sway * cos, this.position.y + this.eye + bob, this.position.z - sway * sin);
     this.camera.rotation.set(this.pitch + sy, this.yaw + sx, this.extraRoll);
     if (this.camera.fov !== settings.fov) { this.camera.fov = settings.fov; this.camera.updateProjectionMatrix(); }
+    this.view?.apply(this.camera, dt);
   }
 
   private resolveAxis(colliders: readonly THREE.Box3[], axis: 'x' | 'z'): void {

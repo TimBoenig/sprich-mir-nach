@@ -6,6 +6,7 @@ import { Samples } from './samples';
 import { Shocks } from './shocks';
 import { Stalker } from './stalker';
 import { VoiceEcho } from './voice';
+import { Clock } from './clock';
 
 export type BusName = 'music' | 'ambience' | 'sfx' | 'voice';
 export type RoomPreset = 'booth' | 'closet' | 'room' | 'tiled' | 'studio' | 'corridor' | 'concrete' | 'hall' | 'basement' | 'outside' | 'void';
@@ -51,6 +52,11 @@ export class AudioEngine {
   readonly reverbWet: GainNode;
   private convolver: ConvolverNode;
   private limiter: DynamicsCompressorNode;
+  /** Letzter Regler vor dem Ausgang: zu, solange das Pausenmenü offen ist. */
+  private gate: GainNode;
+  /** Wartezeiten, die in der Pause mit anhalten. */
+  readonly clock = new Clock();
+  held = false;
 
   /** Musik und Raumton treten zurück, solange jemand spricht. */
   private speechDuck: Record<BusName, GainNode | null> = { music: null, ambience: null, sfx: null, voice: null };
@@ -115,8 +121,9 @@ export class AudioEngine {
     this.limiter.attack.value = 0.001;
     this.limiter.release.value = 0.08;
 
+    this.gate = ctx.createGain();
     const sum = ctx.createGain();
-    sum.connect(this.muffleFilter).connect(this.duck).connect(comp).connect(this.limiter).connect(this.master).connect(ctx.destination);
+    sum.connect(this.muffleFilter).connect(this.duck).connect(comp).connect(this.limiter).connect(this.master).connect(this.gate).connect(ctx.destination);
 
     // Hall
     this.reverbIn = ctx.createGain();
@@ -198,6 +205,27 @@ export class AudioEngine {
     this.music.stop(fade);
     this.ambience.stop(fade);
     this.stalker.stop();
+  }
+
+  /**
+   * Pausenmenü: Der ganze Ton des Spiels friert ein (Musik, Stimmen, Geräusche) und läuft bei `false` genau dort
+   * weiter. Der Regler blendet kurz aus, damit nichts knackt.
+   */
+  hold(on: boolean): void {
+    if (on === this.held) return;
+    this.held = on;
+    const g = this.gate.gain;
+    if (on) {
+      this.clock.hold();
+      g.setTargetAtTime(0, this.ctx.currentTime, 0.012);
+      window.setTimeout(() => { if (this.held) void this.ctx.suspend().catch(() => {}); }, 60);
+    } else {
+      this.clock.release();
+      this.lastTick = performance.now();
+      void this.ctx.resume().catch(() => {});
+      g.cancelScheduledValues(this.ctx.currentTime);
+      g.setTargetAtTime(1, this.ctx.currentTime, 0.03);
+    }
   }
 
   /** Lautstärken der Busse (0..1) für Optionsmenü. */
@@ -347,12 +375,12 @@ export class AudioEngine {
     const t = this.ctx.currentTime;
     this.reverbWet.gain.cancelScheduledValues(t);
     this.reverbWet.gain.setTargetAtTime(0, t, 0.05);
-    window.setTimeout(() => {
+    this.clock.after(200, () => {
       if (this.room !== room) return; // schon wieder woanders
       this.convolver.buffer = this.impulse(room);
       this.buses.sfx.send.gain.setTargetAtTime(cfg.wet, this.ctx.currentTime, 0.1);
       this.reverbWet.gain.setTargetAtTime(1, this.ctx.currentTime, 0.3);
-    }, 200);
+    });
   }
 
   // ------------------------------------------------- Stille, Dämpfung, Augen
@@ -369,7 +397,7 @@ export class AudioEngine {
     this.duck.gain.setTargetAtTime(floor, t, out / 3);
     const back = t + seconds;
     this.duck.gain.setTargetAtTime(1, back, (opts.fadeIn ?? 1.2) / 3);
-    return new Promise((r) => window.setTimeout(r, seconds * 1000));
+    return new Promise((r) => this.clock.after(seconds * 1000, r));
   }
 
   /** 0 = klar, 1 = stark gedämpft (unter Wasser/Ohren zu). */
@@ -409,6 +437,7 @@ export class AudioEngine {
   // -------------------------------------------------------------- Hauptschleife
 
   private tick(): void {
+    if (this.held) return;
     const now = performance.now();
     const dt = Math.min(0.25, (now - this.lastTick) / 1000);
     this.lastTick = now;
@@ -454,10 +483,10 @@ export class Emitter {
 
   /** Nach `seconds` abbauen. */
   disposeAfter(seconds: number): void {
-    window.setTimeout(() => {
+    this.engine.clock.after(seconds * 1000 + 100, () => {
       this.input.disconnect();
       this.wall?.disconnect();
       this.panner.disconnect();
-    }, seconds * 1000 + 100);
+    });
   }
 }

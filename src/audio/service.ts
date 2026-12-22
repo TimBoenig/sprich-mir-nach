@@ -5,6 +5,7 @@ import type { Surface, SfxName } from './sfx';
 import type { ShockKind, ShockOpts } from './shocks';
 import type { VoiceMode } from './voice';
 import type { Speech } from './speech';
+import { PauseMusic } from './pauseMusic';
 
 const SCENES: readonly string[] = ['outdoor', 'interior', 'corridor', 'basement', 'void'];
 const STAGE_BY_ACT = { boot: 0, act1: 0, act2: 0.45, act3: 0.7, act4: 0.88, ending: 0.1 } as const;
@@ -38,6 +39,7 @@ export class AudioService implements AudioApi {
 
   /** Aus einer Nutzergeste aufrufen (Klick auf dem Titelbildschirm / Opt-in). */
   async resume(): Promise<void> {
+    if (this.held) return;
     if (this.engine) {
       if (this.engine.ctx.state !== 'running') await wake(this.engine.ctx);
       return;
@@ -57,7 +59,27 @@ export class AudioService implements AudioApi {
 
   onReady?: (e: AudioEngine) => void;
 
-  /** Spricht gerade eine Figur (echte Stimme)? Die Story wartet darauf. */
+  /** Steht der Ton des Spiels gerade (Pausenmenü)? */
+  held = false;
+  private pauseMusic: PauseMusic | null = null;
+  private pauseVolume = 1;
+
+  /** Pausenmenü: Ton des Spiels anhalten, dafür (mit `music`) die Wartemusik. */
+  hold(on: boolean, music = true): void {
+    this.held = on;
+    this.engine?.hold(on);
+    if (on && music && this.engine) {
+      this.pauseMusic ??= new PauseMusic(this.base);
+      this.pauseMusic.setVolume(this.pauseVolume);
+      this.pauseMusic.start();
+    } else this.pauseMusic?.stop();
+  }
+
+  setPauseVolume(v: number): void { this.pauseVolume = v; this.pauseMusic?.setVolume(v); }
+
+  dispose(): void { this.speech?.stop(); this.pauseMusic?.dispose(); this.engine?.dispose(); }
+
+  /** Spricht gerade eine Figur (Aufnahme)? Die Story wartet darauf. */
   voiceBusy(): boolean { return !!this.speech?.busy; }
   /** Wie lange die Stimme für diese Zeile etwa braucht, oder null ohne echte Stimme. */
   voiceEstimate(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null {
@@ -69,6 +91,7 @@ export class AudioService implements AudioApi {
   play(id: string, opts: SoundOptions = {}): SoundHandle | null {
     const e = this.engine;
     if (!e) return null;
+    if (this.held) return NOOP_HANDLE; // sonst käme alles auf einmal, wenn es weitergeht
     const p = opts.position;
     id = id.replace(/^sfx:/, '').replace('phone.ring', 'phone_ring');
     let variant: string | undefined;

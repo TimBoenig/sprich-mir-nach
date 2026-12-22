@@ -126,11 +126,11 @@ export class Script {
     // „Lesezeit“ (settings): extra time to finish reading before the story moves on.
     const slow = Math.max(0, (this.ctx.settings.subtitlePace ?? 1) - 1) * secs;
     this.ctx.bus.emit('story:line', { id, speaker: l.speaker, text, seconds: secs });
-    // Spricht die Figur mit echter Stimme (Aufnahme oder System-Stimme), richtet sich alles nach ihrer Länge.
+    // Spricht die Figur mit echter Stimme (Aufnahme), richtet sich alles nach ihrer Länge.
     const audio = this.ctx.services.get('audio');
     const voiced = audio.voiceBusy?.() === true;
     const voiceSecs = voiced ? audio.voiceEstimate?.({ id, text, speaker: l.speaker, lang: this.ctx.settings.language }) ?? secs : secs;
-    if (!voiced || this.ctx.settings.dialogSubtitles !== false) {
+    if (this.ctx.settings.dialogSubtitles !== false) {
       this.ctx.services.get('ui').subtitle(text, { speaker: o.label ?? SPEAKER_LABEL[l.speaker], duration: Math.max(secs, voiceSecs) + 0.8 });
     }
     if (o.wait !== false) {
@@ -187,7 +187,7 @@ export class Script {
     const h = clips.play(fallbackName, { effect });
     const secs = buf ? buf.duration : text ? speakSeconds({ text } as Line) : 1.5;
     this.ctx.bus.emit('story:line', { id: lineId ?? `clip:${name}`, speaker: 'DU_CLIP', text: text ?? '', seconds: secs });
-    if (this.ctx.settings.subtitles || !h) {
+    if (this.ctx.settings.subtitles || (!h && this.ctx.settings.dialogSubtitles !== false)) {
       const sub = line('SUB_09').text;
       this.ctx.services.get('ui').subtitle(text ? `${sub} ${text}` : sub, { duration: secs + 0.5 });
     }

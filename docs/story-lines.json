@@ -387,7 +387,7 @@
   {
    "id": "A1_WAR_12",
    "speaker": "JUNA",
-   "text": "Schon wieder! Das waren {n} Sekunden. Er hat übrigens keine Augenlider. Es ist ein bisschen gemein von mir.",
+   "text": "Schon wieder! Er hat übrigens keine Augenlider. Es ist ein bisschen gemein von mir. [{n} Sekunden]",
    "section": "A1.3 Wartezimmer (R03)",
    "direction": "summt. Zweiter Blinzler",
    "hum": true
@@ -395,7 +395,7 @@
   {
    "id": "A1_WAR_13",
    "speaker": "JUNA",
-   "text": "{n} Sekunden ohne Blinzeln. Das hat hier noch niemand geschafft. Merk dir, wie das geht.",
+   "text": "So lange ohne Blinzeln! Das hat hier noch niemand geschafft. Merk dir, wie das geht. [{n} Sekunden]",
    "section": "A1.3 Wartezimmer (R03)",
    "direction": "summt. Nur wenn länger als 20 Sekunden",
    "hum": true
@@ -2129,7 +2129,7 @@
   {
    "id": "A2_ZWI_07",
    "speaker": "HAUS",
-   "text": "Andenken null-vier-eins-sieben ist zu {prozent} Prozent vollständig. Der Abgleich ist nicht abgeschlossen. Die Tür bleibt geschlossen.",
+   "text": "Andenken null-vier-eins-sieben ist noch nicht vollständig. Der Abgleich ist nicht abgeschlossen. Die Tür bleibt geschlossen. [{prozent} %]",
    "section": "A2.7b Zwischenabgleich an der Tür (R02)"
   },
   {
