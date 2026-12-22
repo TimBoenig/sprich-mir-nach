@@ -79,7 +79,7 @@ h2.pause-title { font: 400 clamp(1.8em, 5vw, 3em)/1 'Alfa Slab One', Georgia, se
 .row input[type=checkbox]:checked { color: #120e0c; background: var(--osd-hot); border-color: var(--osd-hot); }
 .row input[type=checkbox]:checked::after { content: 'AN'; }
 :lang(en) .row input[type=checkbox]:checked::after { content: 'ON'; }
-.row select { font: inherit; color: var(--osd); background: #120e0c; border: 2px solid var(--osd); padding: .05em .4em; text-transform: uppercase; outline: none; cursor: pointer; }
+.row select { -webkit-appearance: none; appearance: none; border-radius: 0; font: inherit; color: var(--osd); background: #120e0c; border: 2px solid var(--osd); padding: .05em 1.5em .05em .4em; text-transform: uppercase; outline: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: .35em .35em; background-position: right .75em center, right .4em center; background-repeat: no-repeat; }
 .hint { font-size: .82em; color: var(--osd-dim); margin: -.1em 0 .45em; }
 ul.facts { padding-left: 1.2em; margin: .6em 0; line-height: 1.25; }
 .panel p { margin: .5em 0; }

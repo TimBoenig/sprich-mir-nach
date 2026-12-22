@@ -111,6 +111,15 @@ describe('MicAnalyzer', () => {
     expect(a.tick(3)!.sensor).toBe('lost');
   });
 
+  it('Standbild der Seite ist kein Mikrofonausfall, echter Ausfall danach schon', () => {
+    const s = new Synth(SR, 8), a = new MicAnalyzer();
+    run(a, 0, 1, () => s.room(N, -60));
+    a.tick(1);
+    expect(a.tick(3)!.sensor).toBe('ok');
+    expect(a.tick(3.4)!.sensor).toBe('ok');
+    expect(a.tick(3.6)!.sensor).toBe('lost');
+  });
+
   it('coveredSuspect, wenn Pegel klar unter Ruhepegel fällt', () => {
     const s = new Synth(SR, 9), a = new MicAnalyzer();
     run(a, 0, 2, () => s.room(N, -60));

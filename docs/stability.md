@@ -37,6 +37,10 @@ Die Zahl sichtbarer Lichter muss gleich bleiben, sonst übersetzt three.js alle 
 - **Shader** werden während der Ladeanzeige übersetzt (`Style.prepare`), höchstens 20 s lang. Kommt ein Material erst später dazu, kostet es beim ersten Blick wieder einen Ruckler: Materialarten möglichst schon beim Bau der Welt anlegen.
 - `vercel.json`: Stimmen, Filme und Modelle bleiben eine Stunde im Browser-Speicher.
 
+**Materialien, die erst später auftauchen** (Bildschirme, Schein um Lautsprecher, Flecken, Sonnenlicht), stehen als Muster in `laterMaterials()` in `src/world/style/index.ts` und werden beim Start mit übersetzt. Kommt eine neue Art Material dazu, die erst mitten im Spiel in die Szene gelangt, dort ein Muster ergänzen. Material, Form (Normalen, UV) und `receiveShadow` müssen übereinstimmen, sonst ist es ein anderer Shader.
+
+**Stand die Seite kurz**, meldet das Mikrofon keinen Ausfall mehr (`MicAnalyzer.tick`): Die Töne warten dann nur in der Schlange. Bleiben sie danach noch eine halbe Sekunde aus, gilt es als Ausfall.
+
 ## Zeichenaufrufe
 - `World.cullRooms()` blendet beim Zeichnen Räume aus, die durch keine Tür im Blickfeld liegen. `RoomRuntime.visible` (Licht, Veränderungen hinter dem Rücken) ändert sich dadurch nicht. Räume mit Requisiten außerhalb ihrer Wände bleiben stehen.
 - `bake()` gibt Requisiten aus vier oder mehr Materialien einen gemeinsamen Schattenkörper (unsichtbares Mesh `nur-schatten`).
