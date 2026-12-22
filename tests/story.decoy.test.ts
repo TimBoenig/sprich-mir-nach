@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { BAND, Listener, PATROL, REACH, route, TRAP, WAYS, type Room } from '../src/story/extras/decoy';
+import { BAND, Listener, NEARER, PATROL, REACH, route, TRAP, WAYS, type Room } from '../src/story/extras/decoy';
 import { personal, pick, ROUNDS, wrap } from '../src/story/extras/memory';
 import { phaseIndex } from '../src/story/extras/order';
 import { hasLine } from '../src/story/lines';
@@ -33,6 +33,14 @@ describe('Köder: der Lauscher', () => {
     expect(l.room).toBe(TRAP);
     for (let i = 0; i < 5; i++) { l.hear(TRAP, { x: 0.6, z: -6.9 }, BAND.speech); run(l, 6.5); }
     expect(l.room).toBe(TRAP);
+  });
+  it('kommt auch nach vielen Berührungen noch zum Band, selbst zu einem geflüsterten', () => {
+    const l = new Listener(all);
+    l.deaf = 0.4;
+    expect(l.hear(TRAP, { x: 0.6, z: -6.9 }, BAND.speech)).toBe(false);
+    expect(l.hear(TRAP, { x: 0.6, z: -6.9 }, BAND.speech, true)).toBe(true);
+    const far = Math.max(...PATROL.map((p) => Math.hypot(p.x - 0.6, p.z + 6.9)));
+    expect((far - BAND.whisper) / NEARER).toBeLessThan(10); // zehnmal abspielen sind gut eine Minute
   });
   it('hört durch geschlossene Kabinentüren nichts und kommt nicht heraus', () => {
     let shut = false;
