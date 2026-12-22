@@ -6615,7 +6615,7 @@
   {
    "id": "MAPPE_08",
    "speaker": "UI",
-   "text": "A / D: blättern · W / S: rollen · M: schließen",
+   "text": "A / D oder Klick: blättern · W / S: Kapitel · M: schließen",
    "section": "Mappe 0417: Notizen",
    "direction": "Fußzeile der Mappe"
   },
@@ -6695,6 +6695,27 @@
    "text": "Noch hat niemand etwas gesagt.",
    "section": "Mappe 0417: Notizen",
    "direction": "leerer Reiter"
+  },
+  {
+   "id": "MAPPE_20",
+   "speaker": "UI",
+   "text": "Überblick",
+   "section": "Mappe 0417: Notizen",
+   "direction": "erstes Kapitel"
+  },
+  {
+   "id": "MAPPE_21",
+   "speaker": "UI",
+   "text": "Neu eingetragen",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Überblick: die letzten Einträge"
+  },
+  {
+   "id": "MAPPE_22",
+   "speaker": "UI",
+   "text": "Sieh dir Blätter, Fotos und Diktiergeräte im Haus an. Was du findest, klebt hier.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "Fundstücke, solange keines da ist"
   },
   {
    "id": "RUECK_1",
