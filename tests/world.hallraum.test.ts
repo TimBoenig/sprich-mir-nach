@@ -18,10 +18,14 @@ describe('Hallraum', () => {
     expect(KREIS.x).toBeCloseTo(MITTE.x); expect(KREIS.z).toBeCloseTo(MITTE.z);
   });
 
-  it('in den drei Muscheln hängen 416 Münder, der Platz 0417 ist leer', () => {
-    const { w } = halle(); let n = 0;
-    w.prop('hall_kammer')!.group.traverse((o) => { if (o.name === 'muender') n += (o as THREE.InstancedMesh).count; });
-    expect(n).toBe(416);
+  it('in den drei Muscheln hängen gleich viele Münder, genau einer spricht länger nach', () => {
+    const { w } = halle(); let n = 0, lang = 0;
+    w.prop('hall_kammer')!.group.traverse((o) => {
+      if (o.name !== 'muender') return;
+      const m = o as THREE.InstancedMesh, gast = m.geometry.getAttribute('aGast'); n += m.count;
+      for (let i = 0; i < m.count; i++) if (gast.getY(i) > 1.5) lang++;
+    });
+    expect(n).toBeGreaterThan(300); expect(n % 3).toBe(0); expect(lang).toBe(1);
     w.dispose();
   });
 

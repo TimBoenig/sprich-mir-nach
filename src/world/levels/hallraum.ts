@@ -3,7 +3,7 @@ import { tr } from '../../i18n/lang';
 import { wall } from './bausteine';
 
 /**
- * Hallraum (Story, act4.echo) westlich vom Archiv: eine runde Gipskammer mit drei Schallmuscheln voller Mundabgüsse (props/schallkammer.ts, dort
+ * Hallraum (Story, act4.echo) westlich vom Archiv: eine runde Kammer aus Wachs mit drei Schallmuscheln voller Münder (props/schallkammer.ts, dort
  * stehen die Maße). Hier hat Morgenroth jedes Band hineingespielt und aufgenommen, was zurückkam. Kein Hauslicht: Hell macht es nur die Stimme
  * des Spielers (hall_licht und die Lichtwellen von hall_kammer). Zwischen Tür und Kammer liegt ein roher Vorraum mit den Resten der Mauer.
  */

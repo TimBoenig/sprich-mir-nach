@@ -6,10 +6,10 @@ import { rng, rod, useEvent } from './rooms2';
 import { tr } from '../../i18n/lang';
 
 /**
- * Der Hallraum (docs/world.md, „Hallraum“): eine runde Kammer aus Gips, in deren Wand der Schall stehen geblieben ist. Drei Schallmuscheln, in
- * jeder die Mundabgüsse aller Gäste, 416 zusammen, der Platz 0417 ist leer. Der Raum zeigt die Regel der Aufgabe selbst:
+ * Der Hallraum (docs/world.md, „Hallraum“): eine runde Kammer aus dunkelrotem Wachs. In Wachs schnitt man die ersten Tonaufnahmen,
+ * hier haben sich die Stimmen selbst eingeschnitten: Rillen in der Wand, drei Schallmuscheln voller Münder. Der Raum zeigt die Regel der Aufgabe selbst:
  *   Die Stimme des Spielers läuft als Lichtwelle über Boden und Wände. Trifft sie eine offene Muschel, gehen dort die Münder auf und werfen sie
- *   zurück, röter als vorher. Hinter einem zugezogenen Vorhang bleibt die Welle weg.
+ *   zurück, röter als vorher. Hinter einem zugezogenen Vorhang bleibt die Welle weg. Ein Mund auf Augenhöhe hört nicht mit den anderen auf (NACHKLANG).
  * Winkel zählen wie rot in den Requisiten: 0 Süden, 90 Osten, 180 Norden, 270 Westen. Alles in Raumkoordinaten um MITTE.
  */
 export const KAMMER = { x: 5.2, z: 5, r: 4.1, muschel: 1.5, y: 1.6, tief: 0.85, h: 3.25, offen: [30, 55], tor: 2.3 } as const;
@@ -19,6 +19,10 @@ export const MUSCHELN = [0, 270, 180] as const;
 export const TEMPO = 3.4;
 /** Vorhangschienen: Halbmesser, Bogen (rad), Höhe, so weit hängt das Bündel hinter dem Griff, Griff vor der Mitte der Muschel (Grad). */
 export const SCHIENE = { r: KAMMER.r - 0.27, weit: 0.98, h: 3.0, vor: 0.17, griff: 23 } as const;
+/** So lange spricht der eine Mund noch nach, wenn alle anderen schon schweigen (s). Dieselbe Zahl steht auf der Tafel am Eingang. */
+export const NACHKLANG = 11;
+/** Wachs und schwarzer Schellack: Farbe auf Weiß gelegt, die Palette kennt so dunkles Rot nicht. */
+const TON = { wand: 'vec3(0.62, 0.135, 0.105)', glatt: 'vec3(0.5, 0.11, 0.085)', mund: 'vec3(0.95, 0.36, 0.28)', boden: 'vec3(0.15, 0.115, 0.105)' } as const;
 const WELLEN = 10, deg = THREE.MathUtils.degToRad, PI = Math.PI;
 const wickel = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const am = (a: number, r: number, y = 0): THREE.Vector3 => new THREE.Vector3(KAMMER.x + Math.sin(a) * r, y, KAMMER.z + Math.cos(a) * r);
@@ -60,7 +64,7 @@ float hallMund(vec3 p, float zufall) {
 }`;
 
 /** Material aus der Fabrik des Stils, das zusätzlich die Lichtwellen trägt. `mund` lässt die Lippen aufgehen. */
-function gips(b: PropBuild, spec: Record<string, unknown>, u: Uniforms, art: 'wand' | 'boden' | 'mund' | 'glatt'): THREE.Material {
+function wachs(b: PropBuild, spec: Record<string, unknown>, u: Uniforms, art: 'wand' | 'boden' | 'mund' | 'glatt'): THREE.Material {
   const m = b.ctx.style.materials.make(spec as never) as THREE.MeshStandardMaterial, vorher = m.onBeforeCompile?.bind(m), schluessel = m.customProgramCacheKey?.bind(m);
   if (!vorher || !m.isMeshStandardMaterial) return m;
   const c = new THREE.Vector3(KAMMER.x, 0, KAMMER.z).add(b.group.position);
@@ -69,18 +73,19 @@ function gips(b: PropBuild, spec: Record<string, unknown>, u: Uniforms, art: 'wa
     Object.assign(s.uniforms, u);
     if (art === 'mund') {
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', `#include <common>\nattribute vec3 aAuf, aAufN; attribute float aTief; attribute vec3 aGast; uniform vec3 uHallZu; uniform float uHallT; varying float vTief;\n${WELLEN_GLSL}`)
+        .replace('#include <common>', `#include <common>\nattribute vec3 aAuf, aAufN; attribute float aTief; attribute vec3 aGast; uniform vec3 uHallZu; uniform float uHallT; uniform float uHallNach; varying float vTief;\n${WELLEN_GLSL}`)
         .replace('#include <beginnormal_vertex>', `
           vec3 hallOrt = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
           float hallZu = aGast.z < 0.5 ? uHallZu.x : aGast.z < 1.5 ? uHallZu.y : uHallZu.z;
-          float hallAuf = max(hallMund(hallOrt, aGast.x) * (0.55 + 0.45 * aGast.y), 0.1 * max(0.0, sin(uHallT * 5.3 + aGast.x * 60.0) * sin(uHallT * 0.9 + aGast.y * 50.0))) * (1.0 - hallZu);
+          float hallAuf = max(hallMund(hallOrt, aGast.x) * (0.55 + 0.45 * min(aGast.y, 1.0)), 0.1 * max(0.0, sin(uHallT * 5.3 + aGast.x * 60.0) * sin(uHallT * 0.9 + aGast.y * 50.0))) * (1.0 - hallZu);
+          if (aGast.y > 1.5) hallAuf = max(hallAuf, uHallNach * (0.5 + 0.35 * sin(uHallT * 8.7) + 0.15 * sin(uHallT * 21.0)) * (1.0 - hallZu));
           vTief = aTief;
           vec3 objectNormal = normalize(mix(normal, aAufN, hallAuf));`)
         .replace('#include <begin_vertex>', 'vec3 transformed = mix(position, aAuf, hallAuf);');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTief;')
         .replace('#include <normal_fragment_maps>', 'diffuseColor.rgb *= 1.0 - vTief;\n#include <normal_fragment_maps>');
     }
-    // Schall, der im Gips stehen geblieben ist: Rillen, die von jeder Muschel und von der Maschine ausgehen
+    // Schall, der im Wachs stehen geblieben ist: Rillen, die von jeder Muschel und von der Maschine ausgehen
     const muscheln = MUSCHELN.map((w) => { const p = am(deg(w), KAMMER.r, 0).add(b.group.position); return `distance(vSbWorldPos, vec3(${p.x.toFixed(3)}, ${(-3 + KAMMER.y).toFixed(2)}, ${p.z.toFixed(3)}))`; });
     const rillen = art === 'wand' ? `
       float hallH = 0.0;
@@ -90,16 +95,16 @@ function gips(b: PropBuild, spec: Record<string, unknown>, u: Uniforms, art: 'wa
       sbHeight += hallH * 0.012; diffuseColor.rgb *= 1.0 + 0.2 * hallH;` : '';
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${WELLEN_GLSL}`)
-      .replace('#include <normal_fragment_maps>', `${rillen}\n#include <normal_fragment_maps>`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * hallWellen(vSbWorldPos);');
+      .replace('#include <normal_fragment_maps>', `diffuseColor.rgb *= ${TON[art]};\n${rillen}\n#include <normal_fragment_maps>`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += (diffuseColor.rgb * 0.6 + 0.3) * hallWellen(vSbWorldPos);');
   };
   m.customProgramCacheKey = () => `${schluessel?.() ?? ''}:hall:${art}`;
   return m;
 }
 
-/** Mundabguss: rundes Stück Gesicht zwischen Nase und Kinn. Zwei Fassungen, zu und auf, dazwischen blendet der Shader. Radius 1, vorn +Z. */
+/** Mund: rundes Stück Gesicht zwischen Nase und Kinn. Zwei Fassungen, zu und auf, dazwischen blendet der Shader. Radius 1, vorn +Z. */
 export function mundForm(fein = true): THREE.BufferGeometry {
-  const N = fein ? 16 : 10, REIHEN = fein ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [0, 1, 2, 3, 5, 6, 7, 8], K = REIHEN.length; // 256 oder 140 Dreiecke, davon gibt es 416
+  const N = fein ? 16 : 10, REIHEN = fein ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [0, 1, 2, 3, 5, 6, 7, 8], K = REIHEN.length; // 256 oder 140 Dreiecke, davon gibt es über 400
   const bauen = (auf: number): { pos: number[]; tief: number[] } => {
     const pos: number[] = [], tief: number[] = [], a = 0.6 - 0.12 * auf, oben = 0.015 + 0.24 * auf, unten = 0.015 + 0.44 * auf;
     for (const k of REIHEN) for (let i = 0; i < N; i++) {
@@ -130,7 +135,7 @@ export function mundForm(fein = true): THREE.BufferGeometry {
   return zu;
 }
 
-/** Plätze in einer Muschel: [Abstand von der Mitte, Anzahl]. Zusammen 139. */
+/** Plätze in einer Muschel: [Abstand von der Mitte, Anzahl]. */
 const RINGE: [number, number][] = [[0.32, 14], [0.475, 18], [0.635, 23], [0.81, 26], [1.0, 28], [1.225, 30]];
 
 function netz(b: PropBuild, parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material): THREE.Mesh {
@@ -142,9 +147,9 @@ registerProp('schallkammer', (b) => {
    * Die ganze Kammer. Ursprung: Raumecke. api: stimme(x, z, stärke) je Schritt mit der Stimme des Spielers, welle(x, z, stärke, art) eine einzelne Welle
    * (art 0 Spieler, 1 Nachhall, 2 Juna), zu(nr 1 bis 3, an) Muschel verhängt, still() alle Wellen weg, wellen() Zahl der laufenden Wellen. Weltkoordinaten.
    */
-  const u: Uniforms = { uHallW: { value: Array.from({ length: WELLEN }, () => new THREE.Vector4()) }, uHallArt: { value: new Array(WELLEN).fill(0) }, uHallZu: { value: new THREE.Vector3() }, uHallT: { value: 0 } };
-  const eigene: THREE.Material[] = [], mat = (spec: Record<string, unknown>, art: Parameters<typeof gips>[3]): THREE.Material => { const m = gips(b, spec, u, art); eigene.push(m); return m; };
-  const wand = mat({ color: 'white', grime: 0.45, roughness: 0.92, doubleSided: true }, 'wand'), boden = mat({ color: 'clay', grime: 0.7, roughness: 0.55 }, 'boden'), glatt = mat({ color: 'white', grime: 0.35, roughness: 0.85, doubleSided: true }, 'glatt'), lippen = mat({ color: 'white', grime: 0.3, roughness: 0.75, patternInObjectSpace: true }, 'mund');
+  const u: Uniforms = { uHallW: { value: Array.from({ length: WELLEN }, () => new THREE.Vector4()) }, uHallArt: { value: new Array(WELLEN).fill(0) }, uHallZu: { value: new THREE.Vector3() }, uHallT: { value: 0 }, uHallNach: { value: 0 } };
+  const eigene: THREE.Material[] = [], mat = (spec: Record<string, unknown>, art: Parameters<typeof wachs>[3]): THREE.Material => { const m = wachs(b, spec, u, art); eigene.push(m); return m; };
+  const wand = mat({ color: 'white', grime: 0.45, roughness: 0.5, doubleSided: true }, 'wand'), boden = mat({ color: 'white', grime: 0.5, roughness: 0.42 }, 'boden'), glatt = mat({ color: 'white', grime: 0.35, roughness: 0.5, doubleSided: true }, 'glatt'), lippen = mat({ color: 'white', grime: 0.3, roughness: 0.42, patternInObjectSpace: true }, 'mund');
   const bau = put(b.group, part('kammer')), nacht = b.m({ color: 'black', grime: 0, roughness: 1 } as never), messing = b.m({ color: 'sun', roughness: 0.45, metalness: 0.6, grime: 1.2 } as never), ziegel = b.m({ color: 'clay', pattern: 'ziegel', patternColor: 'black', grime: 2 } as never);
   // Wand
   const NA = 216, NY = 26, pos: number[] = [], idx: number[] = [];
@@ -172,7 +177,7 @@ registerProp('schallkammer', (b) => {
     put(bau, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 20 }, (_, i) => am(von - 0.03 + (i / 19) * (SCHIENE.weit + 0.06), SCHIENE.r, y))), 40, 0.022, 8), messing)).userData.ownGeometry = false;
     for (const q of [0, 0.5, 1]) { const p = am(von + q * SCHIENE.weit, SCHIENE.r); rod(bau, [p.x, y, p.z], [p.x, 3.2, p.z], 0.012, messing, 6); }
   }
-  // Der Durchbruch: Wangen aus Gips, dahinter der rohe Vorraum
+  // Der Durchbruch: Wangen aus Wachs, dahinter der rohe Vorraum
   for (const g of KAMMER.offen) { const p = am(deg(g), KAMMER.r + 0.06, KAMMER.tor / 2); put(bau, rbox(0.12, KAMMER.tor, 0.3, glatt, 0), p.x, p.y, p.z, 0, deg(g), 0); }
   for (let k = 0; k < 6; k++) { const g = tor0 + ((k + 0.5) / 6) * (tor1 - tor0), p = am(deg(g), KAMMER.r + 0.06, KAMMER.tor); put(bau, rbox(0.33, 0.12, 0.3, glatt, 0), p.x, p.y, p.z, 0, deg(g), 0); }
   const s0 = am(deg(tor0), KAMMER.r + 0.1), s1 = am(deg(tor1), KAMMER.r + 0.1);
@@ -188,15 +193,8 @@ registerProp('schallkammer', (b) => {
       X.copy(platz(w, dx + 0.03, dy)).sub(platz(w, dx - 0.03, dy)).normalize(); Y.copy(platz(w, dx, dy + 0.03)).sub(platz(w, dx, dy - 0.03)).normalize(); Z.crossVectors(X, Y).normalize();
       if (Z.dot(am(0, 0, KAMMER.y).sub(p)) < 0) { X.negate(); Z.negate(); }
       Y.crossVectors(Z, X);
-      // 416 Gäste haben hier gesprochen. Ein Platz auf Augenhöhe wartet noch.
-      if (nr === 2 && d === 1.0 && i === 0) {
-        const leer = put(bau, new THREE.Group()); leer.matrixAutoUpdate = true; leer.position.copy(p); leer.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z));
-        put(leer, cyl(0.1, 0.1, 0.01, nacht, 24), 0, 0, 0.012, PI / 2); ring(leer, 0.105, 0.012, messing, 0, 0, 0.02);
-        put(leer, b.sign('0417', { width: 0.11, aspect: 2.4, bg: '#e6dcb4', fg: '#7a1f16' }), 0, 0, 0.03);
-        continue;
-      }
       o.position.copy(p); o.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z)); o.rotateZ((rnd() - 0.5) * 0.26); o.scale.setScalar(((PI * d) / n) * (0.93 + rnd() * 0.08)); o.scale.y *= 0.94 + rnd() * 0.1; o.updateMatrix();
-      listen[d < 0.9 ? 0 : 1].push({ m: o.matrix.clone(), g: [rnd(), rnd(), nr] });
+      listen[d < 0.9 ? 0 : 1].push({ m: o.matrix.clone(), g: [rnd(), nr === 2 && d === 1.0 && i === 0 ? 2 : rnd(), nr] });
     }
     listen.forEach((liste, i) => {
       const geo = formen[i].clone(); geo.setAttribute('aGast', new THREE.InstancedBufferAttribute(new Float32Array(liste.flatMap((e) => e.g)), 3));
@@ -217,7 +215,7 @@ registerProp('schallkammer', (b) => {
   // Wellen: laufen, treffen Muscheln, kommen zurück
   const wellen: Welle[] = [], zu = [false, false, false], zuJetzt = u.uHallZu.value as THREE.Vector3;
   const muschelAt = MUSCHELN.map((w) => am(deg(w), KAMMER.r + 0.3).add(b.group.position));
-  let seit = 9;
+  let seit = 9, sprach = 99;
   const los = (x: number, z: number, kraft: number, art: number, tiefe = 0, traf = 0): void => {
     if (kraft < 0.05) return;
     if (wellen.length >= WELLEN) { const schwach = wellen.reduce((m, w, i) => (w.kraft / (1 + w.alter) < wellen[m].kraft / (1 + wellen[m].alter) ? i : m), 0); wellen.splice(schwach, 1); }
@@ -225,6 +223,7 @@ registerProp('schallkammer', (b) => {
   };
   b.onUpdate((dt, t) => {
     seit += dt; (u.uHallT as { value: number }).value = t % 1000;
+    (u.uHallNach as { value: number }).value = 1 - THREE.MathUtils.smoothstep(sprach += dt, NACHKLANG - 2, NACHKLANG);
     for (let k = 0; k < 3; k++) zuJetzt.setComponent(k, zuJetzt.getComponent(k) + ((zu[k] ? 1 : 0) - zuJetzt.getComponent(k)) * Math.min(1, dt * 2));
     for (const w of [...wellen]) {
       w.alter += dt;
@@ -238,7 +237,7 @@ registerProp('schallkammer', (b) => {
     const v = u.uHallW.value as THREE.Vector4[], art = u.uHallArt.value as number[];
     for (let i = 0; i < WELLEN; i++) { const w = wellen[i]; if (w) { v[i].set(w.x, w.z, w.alter, w.kraft * (1 - THREE.MathUtils.smoothstep(w.alter, 2.2, 3.4))); art[i] = w.art; } else v[i].w = 0; }
   });
-  b.api('stimme', ((x: number, z: number, kraft: number) => { if (kraft > 0 && seit > 0.5) { seit = 0; los(x, z, Math.min(1.6, 0.35 + kraft * 0.6), 0); } }) as never);
+  b.api('stimme', ((x: number, z: number, kraft: number) => { if (kraft > 0 && seit > 0.5) { seit = sprach = 0; los(x, z, Math.min(1.6, 0.35 + kraft * 0.6), 0); } }) as never);
   b.api('welle', ((x: number, z: number, kraft = 1, art = 0) => los(x, z, kraft, art)) as never);
   b.api('zu', ((nr: number, on: boolean) => { zu[nr - 1] = on; }) as never);
   b.api('still', (() => { wellen.length = 0; }) as never);

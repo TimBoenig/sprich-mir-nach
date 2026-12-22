@@ -130,10 +130,12 @@ Requisiten in `props/vortrag.ts` (`diaprojektor` in `props/geraete.ts`): `leinwa
 
 ## Hallraum (Neubau 22.12.)
 
-`levels/hallraum.ts` und `props/schallkammer.ts`, Szene `story/extras/echo.ts`. Hinter `tuer_hall` (Archiv, erst ab `act4.echo` offen) liegt ein roher Vorraum mit den Resten der Mauer, dahinter eine runde Gipskammer. **Idee:** Der Schall ist in der Wand stehen geblieben. Drei Schallmuscheln tragen die Mundabgüsse aller 416 Gäste, der Platz 0417 in der dritten ist leer. Der Raum zeigt die Regel der Aufgabe selbst:
+`levels/hallraum.ts` und `props/schallkammer.ts`, Szene `story/extras/echo.ts`. Hinter `tuer_hall` (Archiv, erst ab `act4.echo` offen) liegt ein roher Vorraum mit den Resten der Mauer, dahinter eine runde Kammer aus dunkelrotem Wachs. **Idee:** In Wachs schnitt man die ersten Tonaufnahmen, hier haben sich die Stimmen selbst eingeschnitten. Rillen laufen durch die Wände, der Boden ist schwarz wie eine Schallplatte, drei Schallmuscheln sind voller Münder. Der Raum zeigt die Regel der Aufgabe selbst:
 
 - Jede Stimme des Spielers läuft als **Lichtwelle** über Boden, Wände und Decke. Trifft sie eine offene Muschel, gehen dort die Münder auf und werfen sie röter zurück. Hinter einem zugezogenen Vorhang kommt nichts mehr.
 - Weiß ist der Spieler, rot der Nachhall (die Welle beginnt dort, wo er steht), gold das Band mit Junas Stimme.
+- **Nachklang:** Ein einziger Mund auf Augenhöhe in der dritten Muschel spricht elf Sekunden weiter, wenn alle anderen schon schweigen (`NACHKLANG`, dieselbe Zahl steht auf der Tafel am Eingang).
+- Kein Gips, keine 416 und kein leerer Platz 0417: Das gehört dem Rohlingslager und dem Archiv.
 
 | Requisite | Was | api |
 |---|---|---|
@@ -144,7 +146,7 @@ Requisiten in `props/vortrag.ts` (`diaprojektor` in `props/geraete.ts`): `leinwa
 | `stimmlicht` (`hall_licht`, in `vortrag.ts`) | einzige Lampe im Raum, leuchtet von unten, damit die Lippen Schatten werfen | `set(x, z, stärke)` |
 
 - Maße in `KAMMER`, `MUSCHELN`, `SCHIENE`. `KREIS` in `echo.ts` ist dieselbe Mitte in Weltkoordinaten (`tests/world.hallraum.test.ts` vergleicht).
-- Die Wellen rechnet der Shader (`gips()`), höchstens zehn gleichzeitig, ohne eigene Lampe. Die Zahl der Lichter bleibt gleich.
+- Die Wellen rechnet der Shader (`wachs()`), höchstens zehn gleichzeitig, ohne eigene Lampe. Die Zahl der Lichter bleibt gleich.
 - Die Vorhangschienen gehören zur Kammer: Hingen sie am Vorhang, läge dessen Mitte für Blick und Testspieler unter der Decke.
 - Die Vorhänge lassen sich in beliebiger Reihenfolge zuziehen, der Wegweiser zeigt auf den nächsten offenen.
 - Unterirdische Räume enden unter 0,3 m, sonst stehen draußen Bäume darin (`tests/surroundings.test.ts`).
