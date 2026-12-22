@@ -398,7 +398,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     leer = zu;
     if (!sheet) (root.userData.schild as Mesh).visible = zu && !ohneSchild(wer);
     root.scale.setScalar(groesse * (leer ? GROESSER : 1));
-    figur.setze(formName(wer, leer));
+    figur.setze(formName(wer, leer), root.userData.schildLage as () => void);
     massL = beinMass(figur.ruhe, true); massR = beinMass(figur.ruhe, false);
     if (!fixedPose) pose = frei()[Math.floor(rnd() * frei().length)];
     if (!manualHead) { cur.roll = leer ? 0.4 * (rnd() - 0.5) : 0; cur.pitch = leer ? 0.12 : 0; }

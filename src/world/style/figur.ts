@@ -16,11 +16,24 @@ import {
 } from 'three';
 
 /**
- * Die menschlichen Figuren: Herr und Dame, je einmal heil (Gast von 1979) und einmal leer (Rohling), dazu die Figuren, die es nur einmal gibt: Dr. Morgenroth, Margit, die Kopie des Spielers und der Lauscher.
+ * Die menschlichen Figuren: zehn Gäste, je einmal heil (Gast von 1979) und einmal leer (Rohling), dazu die Figuren, die es nur einmal gibt: Dr. Morgenroth, Margit, die Kopie des Spielers und der Lauscher.
  * Form, Gewichte, Gesichtsformen und Oberfläche liegen fertig in `public/figur/` und kommen aus `tools/figur/` (docs/figuren.md).
  * Eine Figur ist ein einziges Netz mit Gelenken. Aus der Ferne wird ein grobes Netz über denselben Punkten gezeichnet.
  */
-export const FIGUREN = ['herr', 'dame', 'herr_leer', 'dame_leer', 'morgenroth', 'margit', 'margit_leer', 'kopie', 'lauscher'] as const;
+/** Die gewöhnlichen Gäste, abwechselnd Mann und Frau. Jeder hat ein eigenes Gesicht und eigene Kleidung (`tools/figur/vorlagen.py`). */
+export const GAESTE = ['herr', 'oma', 'student', 'sekretaerin', 'opa', 'maedel', 'vertreter', 'dame', 'lehrer', 'mutter'] as const;
+export type Gast = (typeof GAESTE)[number];
+/** Der wievielte Gast: wer nebeneinander steht, bekommt fortlaufende Nummern und damit verschiedene Leute. */
+export const gast = (i: number): Gast => GAESTE[((Math.floor(i) % GAESTE.length) + GAESTE.length) % GAESTE.length];
+/** Wer unter dieser ID steht. Dieselbe ID ist immer derselbe Gast, `gang_r_1` bis `gang_r_4` oder die Reihen `lager_r_11` bis `lager_r_34` sind lauter verschiedene. */
+export function gastFuer(id: string): Gast {
+  const [, name, nr] = /^(.*?)(\d*)$/.exec(id)!;
+  let h = 7;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 100003;
+  const n = Number(nr || 0);
+  return gast(h + (n % 10) + Math.floor(n / 10) * 3);
+}
+export const FIGUREN = [...GAESTE, ...GAESTE.map((g) => `${g}_leer` as const), 'morgenroth', 'margit', 'margit_leer', 'kopie', 'lauscher'] as const;
 export type FigurName = (typeof FIGUREN)[number];
 /** Wie fertig die Kopie des Spielers ist: aus Tonband gewickelt, halb Haut, ganz. Nur `kopie` hat mehrere Oberflächen. */
 export type Stufe = '' | '_halb' | '_band';
@@ -36,6 +49,10 @@ export interface FigurKopf {
   vertices: number; triangles: number; far: number;
   min: number[]; max: number[];
   joints: number[][];
+  /** Wo das Nummernschild hängt: Lage am Rumpfgelenk, dann Drehung um X und Y. */
+  schild?: number[];
+  /** Teile der Figur (Kopf, Haare, Kragen …): erster Punkt und Zahl der Punkte. */
+  parts: Record<string, [number, number]>;
   eye: number; top: number; face: number[];
   morphs: { name: string; count: number; scale: number }[];
   blocks: Record<string, number>;
@@ -111,7 +128,8 @@ export function leseFigur(buffer: ArrayBuffer): FigurForm {
 
 const formen = new Map<FigurName, FigurForm>();
 const bilder = new Map<string, Texture>();
-const wartend = new Set<() => void>();
+/** Wer auf seine Form wartet. Gibt `true` zurück, wenn sie da ist. */
+const wartend = new Set<() => boolean>();
 let geladen: Promise<void> | null = null;
 
 const base = (): string => import.meta.env?.BASE_URL ?? './';
@@ -121,6 +139,7 @@ async function holen(name: FigurName): Promise<void> {
       const r = await fetch(`${base()}figur/${name}.bin`);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       formen.set(name, leseFigur(await r.arrayBuffer()));
+      for (const f of [...wartend]) if (f()) wartend.delete(f);
       return;
     } catch (e) {
       if (versuch >= 2) { console.warn(`[figur] ${name} nicht geladen`, e); return; }
@@ -133,7 +152,7 @@ export function ladeFiguren(): Promise<void> {
   if (typeof document === 'undefined' || typeof Image === 'undefined') return Promise.resolve();
   // Auch die Bilder gleich holen, sonst wäre eine Figur beim Kippen einen Moment lang schwarz
   if (!geladen) { for (const n of FIGUREN) bild(n, ''); bild('kopie', '_halb'); bild('kopie', '_band'); }
-  return (geladen ??= Promise.all(FIGUREN.map(holen)).then(() => { for (const f of [...wartend]) f(); wartend.clear(); }));
+  return (geladen ??= Promise.all(FIGUREN.map(holen)).then(() => { wartend.clear(); }));
 }
 
 /** Oberfläche einer Figur. */
@@ -144,11 +163,34 @@ function bild(name: FigurName, stufe: Stufe): Texture {
   bilder.set(key, (t = new Texture()));
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 4;
-  if (typeof Image === 'undefined') return t; // Tests ohne Browser
-  const tex = t, img = new Image();
-  img.onload = () => { tex.image = img; tex.needsUpdate = true; };
-  img.src = `${base()}figur/${key}.webp`;
-  return tex;
+  t.userData.figur = true; // für warmup.ts
+  if (typeof Image !== 'undefined') void male(key, t); // Tests laufen ohne Browser
+  return t;
+}
+/** Bild neben dem Spiel auspacken: Zwanzig Gäste auf einmal hielten es sonst beim ersten Blick in einen vollen Raum an. */
+async function male(key: string, t: Texture): Promise<void> {
+  const url = `${base()}figur/${key}.webp`, breite = halb ? 512 : 1024;
+  let bild: ImageBitmap | HTMLImageElement;
+  try {
+    const b = await (await fetch(url)).blob();
+    bild = await createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(halb && { resizeWidth: breite, resizeQuality: 'high' as const }) });
+    t.flipY = false; // ist schon gedreht, Three.js kann das bei ImageBitmap nicht
+  } catch {
+    const img = new Image();
+    img.src = url;
+    try { await img.decode(); } catch (e) { console.warn(`[figur] Bild ${key} nicht geladen`, e); return; }
+    bild = img; t.flipY = true;
+  }
+  if (breite !== (halb ? 512 : 1024)) return; // Grafikstufe hat inzwischen gewechselt, das nächste Bild ist unterwegs
+  t.dispose(); // andere Größe braucht neuen Platz auf der Karte
+  t.image = bild; t.needsUpdate = true;
+}
+/** Auf der niedrigsten Grafikstufe halb so breite Bilder: ein Viertel des Speichers, bei 420 Zeilen nicht zu sehen. */
+let halb = false;
+export function setFigurDetail(niedrig: boolean): void {
+  if (halb === niedrig) return;
+  halb = niedrig;
+  if (typeof Image !== 'undefined') for (const [key, t] of bilder) void male(key, t);
 }
 /** Geladene Form, für Wesen, die sich nur einzelne Teile nehmen (src/world/props/nachhall.ts). */
 export const figurForm = (name: FigurName): FigurForm | undefined => formen.get(name);
@@ -224,7 +266,7 @@ export class Figur {
     if (!form) {
       if (typeof Image === 'undefined') return;
       void ladeFiguren();
-      wartend.add(() => { if (this.name === name && formen.has(name)) { this.setze(name); danach?.(); this.bereit?.(); } });
+      wartend.add(() => { if (this.name !== name) return true; if (!formen.has(name)) return false; this.setze(name); danach?.(); this.bereit?.(); return true; });
       return;
     }
     this.form = form;
@@ -248,7 +290,7 @@ export class Figur {
   setzeStufe(stufe: Stufe): void { if (stufe !== this.stufe) { this.stufe = stufe; this.netz(); } }
   /** Grobes Netz ab ein paar Metern, mit etwas Abstand zwischen Hin und Her. */
   entfernung(d: number): void {
-    const f = this.fern ? d > 4.6 : d > 5.2;
+    const f = this.fern ? d > 3.9 : d > 4.4;
     if (f !== this.fern) { this.fern = f; this.netz(); }
   }
   gesichtsform(name: (typeof GESICHTER)[number], wert: number): void { this.mesh.morphTargetInfluences![GESICHTER.indexOf(name)] = wert; }

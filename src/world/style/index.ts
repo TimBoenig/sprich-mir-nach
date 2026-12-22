@@ -4,7 +4,7 @@ import {
 } from 'three';
 import { decayParams, decayStage, type DecayParams } from './decay';
 import { Dust } from './dust';
-import { ladeFiguren } from './figur';
+import { ladeFiguren, setFigurDetail } from './figur';
 import { StyleLights, TORCH_CANDELA, type Quality } from './lights';
 import { StyleMaterials } from './materials';
 import { COLOR_NAMES, Palette, type ColorName } from './palette';
@@ -184,6 +184,7 @@ export class Style {
 
   private setDetail(quality: Quality): void {
     const q = QUALITY[quality];
+    setFigurDetail(quality === 'low');
     setTextureDetail(q.texture, Math.min(q.anisotropy, this.renderer.capabilities.getMaxAnisotropy()));
   }
 

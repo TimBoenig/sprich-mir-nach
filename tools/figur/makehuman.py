@@ -21,7 +21,7 @@ class MH:
                 a=l.split(); o[int(a[0])]=[float(x) for x in a[1:4]]
             s.cache[path]=o
         return s.cache[path]
-    def body(s,gender,age,muscle,weight,height=0,extra={}):
+    def body(s,gender,age,muscle,weight,height=0,extra={},herkunft=(.6,.15,.25)):
         """gender 0 weiblich..1 maennlich, age 0 jung..1 alt, muscle/weight -1..1, height -1..1"""
         v=s.V.copy()
         def ax(x): # -1..1 -> min/average/max
@@ -30,7 +30,7 @@ class MH:
             for an,aw in (('young',1-age),('old',age)):
                 if gw*aw<=0: continue
                 for r in ('caucasian','african','asian'):
-                    v+=s.t(f'macrodetails/{r}-{gn}-{an}')*gw*aw*{'caucasian':.6,'african':.15,'asian':.25}[r]
+                    v+=s.t(f'macrodetails/{r}-{gn}-{an}')*gw*aw*dict(zip(('caucasian','african','asian'),herkunft))[r]
                 for mn,mw in ax(muscle).items():
                     for wn,ww in ax(weight).items():
                         k=gw*aw*mw*ww

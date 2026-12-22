@@ -44,8 +44,8 @@ export class Verwischt {
 type Platz = readonly [x: number, z: number, params?: Record<string, unknown>];
 /** Aufstellung vor dem Hintergrund, Raumkoordinaten. Alle schauen in die Kamera im Westen. */
 const GRUPPE: readonly Platz[] = [
-  [6.2, 3.1, { wer: 'herr', pose: 'gerade' }], [6.15, 2.35, { wer: 'dame', pose: 'hoeflich' }], [6.15, 3.85, { wer: 'dame', pose: 'locker' }],
-  [5.75, 1.75, { wer: 'herr', pose: 'locker', scale: 0.94 }], [5.75, 4.45, { wer: 'herr', pose: 'hoeflich', scale: 0.9 }], [5.45, 3.85, { wer: 'dame', pose: 'gerade', scale: 0.66 }],
+  [6.2, 3.1, { wer: 'opa', pose: 'gerade' }], [6.15, 2.35, { wer: 'oma', pose: 'hoeflich' }], [6.15, 3.85, { wer: 'mutter', pose: 'locker' }],
+  [5.75, 1.75, { wer: 'student', pose: 'locker', scale: 0.94 }], [5.75, 4.45, { wer: 'vertreter', pose: 'hoeflich', scale: 0.95 }], [5.45, 3.85, { wer: 'maedel', pose: 'gerade', scale: 0.66 }],
 ];
 /** Dicht vor der Kamera, so nah, dass sie das Bild füllen. */
 const VOR_DER_LINSE: readonly (readonly [number, number])[] = [[4.05, 3.1], [4.2, 2.45], [4.2, 3.75], [4.6, 1.95], [4.65, 4.3], [4.45, 3.45]];
