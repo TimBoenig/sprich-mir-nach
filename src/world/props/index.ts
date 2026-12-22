@@ -9,6 +9,7 @@ import './kleinkram';
 import './dunkelkammer';
 import './koeder';
 import './stimmregler';
+import './geraete';
 import './vortrag';
 import './spind';
 import './rollregale';

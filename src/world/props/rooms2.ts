@@ -718,18 +718,6 @@ registerProp('ventil', (b) => {
   useEvent(b, 'ventil', b.p('prompt', null as string | null), () => { target -= Math.PI * 1.5; });
 });
 
-registerProp('druckanzeige', (b) => {
-  // Großes rundes Manometer mit Textfeld. api.setText, setLevel(0..1)
-  const brass = b.m({ color: 'sun', roughness: 0.3, metalness: 0.6 } as never);
-  put(b.group, cyl(0.26, 0.26, 0.07, brass, 24), 0, 0.14, 0.035, Math.PI / 2); put(b.group, cyl(0.225, 0.225, 0.074, b.m({ color: 'paper' }), 24), 0, 0.14, 0.037, Math.PI / 2);
-  for (let i = 0; i < 9; i++) { const a = deg(-120 + i * 30); put(b.group, rbox(0.01, 0.035, 0.003, b.m({ color: i > 6 ? 'coral' : 'black' }), 0), Math.sin(a) * 0.185, 0.14 + Math.cos(a) * 0.185, 0.076, 0, 0, -a); }
-  const n = put(b.group, part('zeiger'), 0, 0.14, 0.08); put(n, rbox(0.012, 0.17, 0.004, b.m({ color: 'coral' }), 0), 0, 0.06, 0);
-  const t = put(b.group, b.sign(b.p('text', ''), { width: 0.6, aspect: 2.8 }), 0, -0.24, 0.02); put(b.group, rbox(0.64, 0.26, 0.018, b.m('metal'), 0), 0, -0.24, 0.008);
-  bake(n);
-  let level = b.p('level', 0.35), shown = level; b.onUpdate((dt, time) => { shown += (level - shown) * Math.min(1, dt * 2); n.rotation.z = deg(120 - 240 * shown) + Math.sin(time * 23) * 0.015; });
-  b.api('setLevel', ((v: number) => { level = v; }) as never); b.api('setText', ((s: string) => t.userData.setText(s)) as never);
-});
-
 registerProp('tank', (b) => {
   const m = b.m({ color: b.p('color', 'petrol'), grime: 2, roughness: 0.6 } as never), h = b.p('h', 2.2), r = b.p('r', 0.5);
   put(b.group, cyl(r, r, h - 0.5, m, 18), 0, h / 2 + 0.1, 0); put(b.group, ball(r, m, 18), 0, h - 0.15, 0).scale.y = 0.4; put(b.group, ball(r, m, 18), 0, 0.35, 0).scale.y = 0.4;
