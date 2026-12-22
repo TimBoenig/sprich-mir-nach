@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { cyl, disc, label, part, put, rbox } from '../build/shapes';
+import { cyl, disc, part, put, rbox } from '../build/shapes';
 import { registerProp } from './registry';
-import { tr } from '../../i18n/lang';
 
 /** Möbel und Dekoration für Studio Morgenrot (Einrichtung um 1979). Lokale Achsen: +Z vorne, Ursprung am Boden. */
 
