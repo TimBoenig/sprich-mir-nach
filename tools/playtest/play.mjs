@@ -3,7 +3,7 @@
  * Automatischer Testspieler: spielt das gebaute Spiel in Teilstücken gleichzeitig durch und meldet Hänger und Fehler.
  *   npm run playtest                                  alles
  *   npm run playtest -- --from act3.calls --to act3.tv   nur ein Stück (--to = Abschnitt, bei dem Schluss ist)
- *   Weitere: --lang en, --mode lazy|blinky|turn|letter|pad (alles über ein nachgemachtes Gamepad), --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
+ *   Weitere: --lang en, --mode lazy|blinky|turn|letter|silent|pad (alles über ein nachgemachtes Gamepad), --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
  * Endet mit Code 1 bei Hängern, Abbrüchen oder Seitenfehlern. Protokolle: playtest-out/*.json
  */
 import { mkdirSync, writeFileSync } from 'node:fs';

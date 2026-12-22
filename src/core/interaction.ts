@@ -29,7 +29,8 @@ export class InteractionSystem {
 
   add(item: Interactable): () => void {
     this.items.set(item.id, item);
-    return () => this.remove(item.id);
+    // Startet ein Abschnitt neu, darf das Aufräumen des alten Durchgangs den neuen Eintrag nicht löschen.
+    return () => { if (this.items.get(item.id) === item) this.remove(item.id); };
   }
 
   remove(id: string): void {

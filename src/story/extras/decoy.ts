@@ -115,7 +115,7 @@ function putDevice(s: Script, room: string, x: number, z: number, y = 0): void {
 /** Beim Laden eines Spielstands startet der Abschnitt zweimal kurz hintereinander. Nur der letzte Lauf darf am Ende aufräumen, sonst fehlt das Diktiergerät. */
 let runs = 0;
 
-export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.blackout', checkpoint: true, decay: 0.81 }, async (s) => {
+export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.plan', checkpoint: true, decay: 0.81 }, async (s) => {
   const { ctx } = s;
   const stage = ctx.services.tryGet('worldStage') as Stage | undefined;
   const mic = ctx.sensors.mic, clips = ctx.services.get('clips'), ui = ctx.services.get('ui');

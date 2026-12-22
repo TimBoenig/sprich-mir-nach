@@ -57,6 +57,8 @@ export const WHERE: Record<string, string> = {
   'light.stool': tr('der Hocker vor der Kamera'),
   'kitchen.cup': tr('die Tasse auf der Arbeitsplatte'),
   'mirror.chair': tr('der Stuhl vor dem Spiegel'),
+  'control.plan': tr('das Blatt an der Wand über den Bandmaschinen'),
+  'kitchen.phone': tr('das Telefon auf der Arbeitsplatte'),
   'cutting.chair': tr('der Stuhl am Schneidetisch'),
   'foley.script': tr('das Blatt auf dem Notenständer'),
   'mask.book': tr('das Buch auf dem Schminktisch'),

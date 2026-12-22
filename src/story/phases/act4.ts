@@ -143,7 +143,7 @@ export const act4: PhaseDef[] = [
     await s.say('A4_UHR_04');
     const songFailed = ctx.flags.get('song_result') === 'failed';
     if (songFailed) await s.say('A4_RUE_08');
-    else await s.say('A4_RUE_07');
+    else { await s.say('A4_PLN_04'); await s.say('A4_RUE_07'); }
     const h = horror(ctx);
     await s.say('A4_RUE_03');
     await s.say('A4_RUE_04');
@@ -163,6 +163,11 @@ export const act4: PhaseDef[] = [
       doors: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'],
       goal: T('ZIEL_FLU_2'), target: 'zone.reception', hint: T('ZIEL_FLU_H'), lookLine: 'A3_FLU_01', call: 'A4_FLU_03',
     });
+    // Juna hat den Plan verlassen. Das Haus hält ihr Band an, und gleich darauf ist es ein schöner Morgen.
+    s.cue('sfx:gong');
+    await s.say('A4_PLN_05');
+    s.cue('sfx:power_down');
+    await s.wait(1);
     s.next();
   }),
 

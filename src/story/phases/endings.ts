@@ -59,6 +59,7 @@ export const endings: PhaseDef[] = [
     if (ctx.flags.get('margit_free')) { await s.wait(3); s.ui('EA_09'); }
     if (ctx.flags.has('echo_off')) { await s.wait(3); s.ui(ctx.flags.get('echo_off') ? 'EA_14' : 'EA_15'); }
     if (ctx.flags.get('fixed') === 'juna') { await s.wait(3); s.ui('EA_16'); }
+    if (ctx.flags.has('zuhause_gewarnt')) { await s.wait(3); s.ui(ctx.flags.get('zuhause_gewarnt') ? 'EA_17' : 'EA_18'); }
     await letterEpilogue(s);
     if (low) { await s.wait(3); s.ui('EA_06'); ctx.bus.emit('story:achievement', { id: 'ERF_17' }); }
     if (ctx.completeness.value <= ctx.completeness.floor) ctx.bus.emit('story:achievement', { id: 'ERF_22' });
@@ -82,6 +83,7 @@ export const endings: PhaseDef[] = [
     await film(s, 'klingel');
     s.ui('EB_09'); await s.wait(3);
     await playFor(s);
+    if (ctx.flags.has('zuhause_gewarnt')) { s.ui(ctx.flags.get('zuhause_gewarnt') ? 'EB_10' : 'EB_11'); await s.wait(4); }
     ctx.bus.emit('story:achievement', { id: 'ERF_18' });
     ctx.player.movementLocked = false;
     // Hard rule (§12): restart at the beginning of the current act, with the value from first entering it.
