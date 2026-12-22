@@ -104,7 +104,8 @@ def oberflaeche(fig, P, T, N, sp):
         C[m] = mix(C[m], (52, 40, 34) if leer else (206, 140, 116), tip * (0.75 if leer else 0.3) * ((q[:, 0] > 0) == (l == 'R')))
     m = who('kopf'); q = p[m]; c = haut(m); nn = n[m]
     k = fig.parts[names.index('kopf')]
-    off = sum(len(x['P']) for x in fig.parts[:names.index('kopf')])
+    vor = lambda name: sum(len(x['P']) for x in fig.parts[:names.index(name)])
+    off = vor('kopf')
     mh = np.concatenate([k['attr']['mhuv'], np.zeros((1, 2))]); tt = T[t[m]] - off; vt = (mh[tt] * b[m][:, :, None]).sum(1)
     d = fig.mh.d; lip = maske(d, 'lips', vt); lid = maske(d, 'eyelids', vt); ohr = maske(d, 'ears', vt)
     front = smooth(0, .5, nn[:, 2]); x, y = q[:, 0], q[:, 1]
@@ -143,6 +144,20 @@ def oberflaeche(fig, P, T, N, sp):
     c = mix(c, np.array(sp['haarfarbe']) * .8, (.8 if not leer else .35) * smooth(1.15, .75, np.abs(bx)) * smooth(.0052, .0022, np.abs(y - by)) * (.55 + .45 * hair) * front)
     # Haaransatz
     C[m] = c
+    if 'glatt' in names:
+        # Zugewachsene Haut: gespannt, dünn, am Rand Gips von der Maske. Nur ein halber Mund ist übrig
+        m = who('glatt'); q = p[m]; c = haut(m); x, y = q[:, 0], q[:, 1]; g = fig.parts[names.index('glatt')]; tt = T[t[m]] - vor('glatt')
+        rand, halb = ((g['attr'][a][tt] * b[m]).sum(1) for a in ('rand', 'halb')); G = lambda cx, cy, sx, sy: np.exp(-((np.abs(x) - cx) / sx) ** 2 - ((y - cy) / sy) ** 2)
+        c = mix(c, (76, 62, 60), .75 * G(ex, ey, .019, .012) + .35 * G(ex, ey - .012, .015, .012))
+        ad = np.abs(fbm(q, 24, 19, 3)); c = mix(c, (92, 74, 84), .6 * smooth(.045, .0, ad) * smooth(1., .5, rand))
+        if sp['zugewachsen'].get('mund'):
+            c = mix(c, (84, 58, 54), .4 * G(0, ey - .046, .012, .004))
+            r = np.hypot((x - .009) / .024, (y - my) / np.where(y > my, .0085, .0105)); c = mix(c, (128, 62, 56), .85 * smooth(1.05, .8, r) * halb)
+            c = mix(c, (18, 8, 8), .95 * smooth(.0022, .0010, np.abs(y - my - .0010 * np.sin(x * 160))) * smooth(.034, .029, x) * halb)
+            c = mix(c, (96, 78, 72), .5 * smooth(.0030, .0010, np.abs(y - my)) * smooth(-.030, -.020, x) * (1 - halb))
+            gips = smooth(.80, .93, rand + .10 * fbm(q, 40, 27)) * smooth(-.1, .25, fbm(q, 60, 28)); c = mix(c, (206, 200, 184), .85 * gips)
+            c = mix(c, (40, 28, 26), .75 * smooth(.02, .0, np.abs(rand - .97 + .02 * fbm(q, 90, 29))))
+        C[m] = c
 
     # ------------------------------------------------ Augen und Mund
     for s, L in ((1, 'R'), (-1, 'L')):
@@ -168,7 +183,14 @@ def oberflaeche(fig, P, T, N, sp):
     rock = sp['kleid'] == 'rock'
     m = who('rumpf', 'arm', 'saum'); c = stoff(m, sp['stoff'], 0 if rock else .12); q = p[m]; x, y, z = q.T; fr = n[m][:, 2] > -.1; fr = fr & (z > 0) & (np.abs(x) < .16) & ~np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')])
     ny = fig.J['neck'][1]; ln = lambda d, w: smooth(w, w * .4, np.abs(d))
-    if rock:
+    if sp['kleid'] == 'kapuze':
+        # Pullover: Bündchen, Bauchtasche, Kordeln
+        am = np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')]); d = np.array(sp['stoff']) * .42; hy = fig.J['handL'][1]; ty = fig.J['spine'][1] - .02
+        c = mix(c, d, .7 * am * ln(y - hy - .062, .003)); c = mix(c, d, .35 * am * smooth(hy + .062, hy + .060, y) * (np.sin(np.arctan2(z, np.abs(x) - .2) * 40) > .2))
+        ts = np.abs(x) - (.075 + .055 * smooth(ty + .02, ty - .07, y)); c = mix(c, d, .85 * fr * (ln(ts, .0035) * (np.abs(y - ty + .045) < .075) + ln(y - ty - .03, .0035) * (ts < 0)))
+        for sx, le in ((-1, .20), (1, .16)): kx = np.abs(x - sx * (.038 + .006 * np.sin(y * 30))); c = mix(c, d * .8, .6 * fr * smooth(.0075, .004, kx - .002) * (y < ny - .02) * (y > ny - le - .004)); c = mix(c, (206, 200, 186), fr * smooth(.0045, .003, kx) * (y < ny - .02) * (y > ny - le))
+        c = mix(c, d, .6 * ~am * (y < fig.saumlage[1] + .06) * (np.sin(np.arctan2(x, z) * 70) > .1)); c = mix(c, d, .8 * ~am * ln(y - fig.saumlage[1] - .06, .003))
+    elif rock:
         # Kragen, Knopfleiste, Gürtel, Schleife
         kr = fr & (y > ny - .075) & (np.abs(x) < .03 + (y - ny + .075) * .75) & (np.abs(x) > (y - ny + .062) * -1.0 + .0); c = mix(c, sp['hemd'], kr * 1.0)
         rk = smooth(.0, .008, y - (ny - .078)) * ln(np.abs(x) - (.03 + (y - ny + .075) * .75), .005) * fr; c = mix(c, (24, 40, 42), rk * .8)
@@ -199,15 +221,30 @@ def oberflaeche(fig, P, T, N, sp):
             c = mix(c, np.array(sp['stoff']) * .3, .9 * fr * ln(x + .006 + (tief - y) * .06, .003) * (y < tief)); c = mix(c, np.array(sp['stoff']) * .3, .8 * fr * ln(y - (ny - .115) - (np.abs(x) - .06) * .5, .0025) * (np.abs(x) > w + .015) * (np.abs(x) < lw))
             for i in range(2): r = np.hypot(x - .004, y - tief + .02 + i * .095); c = mix(c, (30, 18, 12), smooth(.0115, .008, r) * fr); c = mix(c, (120, 86, 50), smooth(.008, .006, r) * fr)
             for sx in (-1, 1): c = mix(c, np.array(sp['stoff']) * .35, .9 * (z > 0) * ln(y - (fig.saumlage[0] - .01) - .02 * (np.abs(x) - .1), .004) * (np.abs(np.abs(x) - .115) < .05)); c = mix(c, sp['hemd'], .9 * fr * (np.abs(x - .098) < .026) * (np.abs(y - (ny - .165) - .012 * np.sin(x * 120)) < .009))
-        c = mix(c, np.array(sp['hemd']), 1. * smooth(fig.J['handL'][1] + .026, fig.J['handL'][1] + .023, y) * np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')]))
+        if sp['kleid'] != 'kapuze': c = mix(c, np.array(sp['hemd']), 1. * smooth(fig.J['handL'][1] + .026, fig.J['handL'][1] + .023, y) * np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')]))
+    if 'rock' in sp:
+        # Strickjacke offen über der Bluse, dazu ein karierter Rock
+        am = np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')]); sa = np.isin(pt[m], [names.index('saum')]); a = np.arctan2(x, z); gy = fig.J['spine'][1] - .05
+        c = mix(stoff(m, sp['stoff']), np.array(sp['stoff']) * .55, .6 * smooth(.1, .8, np.cos(np.where(am, np.arctan2(z, np.abs(x) - .2) * .05, a * .14) * 1100)))
+        auf = .030 + .030 * smooth(ny - .02, ny - .30, y) + .008 * np.sin(y * 22); off_ = fr & (np.abs(x) < auf); c = mix(c, np.array(sp['hemd']) * (1 + .05 * noise(q, 40, 3))[:, None], off_ * 1.)
+        c = mix(c, np.array(sp['hemd']) * .5, off_ * .7 * ln(x, .0022)); c = mix(c, np.array(sp['hemd']) * .4, off_ * smooth(.0055, .004, np.hypot(x - .006, (y - ny + .06) % .05 - .025)))
+        c = mix(c, np.array(sp['stoff']) * 1.3, .8 * fr * (np.abs(np.abs(x) - auf - .009) < .009)); c = mix(c, np.array(sp['stoff']) * .25, .9 * fr * ln(np.abs(x) - auf, .003))
+        for sx in (-1, 1): c = mix(c, np.array(sp['hemd']) * 1.03, fr * (y > ny - .055) * (np.abs(x - sx * .030) < .024 * smooth(ny - .062, ny - .02, y))); c = mix(c, np.array(sp['hemd']) * .4, .7 * fr * ln(np.abs(x) - .008 - (ny - y) * .5, .002) * (y > ny - .055))
+        r = np.hypot(x, (y - ny + .012) / 1.25); c = mix(c, (150, 116, 58), smooth(.0125, .011, r) * fr); c = mix(c, (52, 74, 82), smooth(.0085, .007, r) * fr)
+        kr = np.array(sp['rock'], float); u = a * .17; muster = (.75 + .5 * (np.sin(u * 105) > .55) * 1.)[:, None] * (.8 + .4 * (np.sin(y * 105) > .55))[:, None]; rc = kr * muster * (1 + .10 * noise(q, 330, 5))[:, None]; rc = mix(rc, (176, 120, 58), .55 * np.maximum(np.sin(u * 105 + 1.2) > .985, np.sin(y * 105 + 1.2) > .985))
+        c = np.where((sa & (y < fig.saumlage[0] - .11))[:, None], rc * (1 - .35 * smooth(.2, .9, np.sin(a * 11 + 1.3 * np.sin(2 * a))))[:, None], c); c = mix(c, np.array(sp['stoff']) * .3, .9 * sa * ln(y - fig.saumlage[0] + .11, .006))
+        c = mix(c, sp['hemd'], .9 * am * smooth(fig.J['handL'][1] + .032, fig.J['handL'][1] + .029, y))
     C[m] = c
     m = who('bein'); C[m] = stoff(m, sp['hose'], 0) if not rock else haut(m) * .0 + np.array(sp['hose'], float) * (1 + .05 * noise(p[m], 300, 2))[:, None]
     if not rock: q = p[m]; C[m] = mix(C[m], np.array(sp['hose']) * 1.35, .5 * ln(np.abs(q[:, 0]) - fig.J['kneeR'][0], .004) * (n[m][:, 2] > .3))
     m = who('schuh'); C[m] = np.array(sp['schuh'], float) * (1 + .15 * fbm(p[m], 30, 4))[:, None]; C[m] = mix(C[m], (16, 11, 8), smooth(.02, .014, p[m][:, 1]))
 
     # ------------------------------------------------ Haar
-    m = who('haar', 'str', 'bart'); q = p[m]; a = np.arctan2(q[:, 0], q[:, 2] - fig.cz); s = np.sin(a * 60 + 6 * noise(q, 12, 4)) * .5 + np.sin(a * 151 + 4 * noise(q, 20, 5)) * .5 + noise(np.stack([a * 40, q[:, 1] * 2, a * 0], 1), 3, 6)
+    m = who('haar', 'str', 'bart'); q = p[m] if m.any() else np.zeros((0, 3)); a = np.arctan2(q[:, 0], q[:, 2] - fig.cz); s = np.sin(a * 60 + 6 * noise(q, 12, 4)) * .5 + np.sin(a * 151 + 4 * noise(q, 20, 5)) * .5 + noise(np.stack([a * 40, q[:, 1] * 2, a * 0], 1), 3, 6)
     C[m] = np.array(sp['haarfarbe'], float) * np.clip(1 + .3 * s, .3, 2)[:, None]
+
+    if sp['kleid'] == 'kapuze':
+        m = who('kapuze'); C[m] = stoff(m, sp['stoff'])
 
     # ------------------------------------------------ Verfall
     if leer:
@@ -216,11 +253,28 @@ def oberflaeche(fig, P, T, N, sp):
         C[st] = mix(C[st], (22, 17, 12), (.85 * smooth(.1, .75, dreck) + .5 * smooth(.6, .1, y))[st])
         lauf = np.clip(fbm(p * np.array([5, .5, 5]), 9, 31), 0, 1); C[st] = mix(C[st], (14, 9, 7), (.9 * smooth(.12, .4, lauf) * smooth(fig.J['neck'][1] - .4, fig.J['neck'][1], y))[st])
         m = who('hand'); C[m] = mix(C[m], (40, 32, 26), .5 * dreck[m])
-    dark = np.array([.42, .34, .30]) if not leer else np.array([.2, .17, .15]); k = np.clip((1 - ao) * (1.25 if not leer else 1.6), 0, 1)[:, None]; k[who('auge')] *= .35
+    dark = np.array([.42, .34, .30]) if not leer else np.array([.2, .17, .15]); k = np.clip((1 - ao) * (1.25 if not leer else 1.6), 0, 1)[:, None]; k[who('auge')] *= .35; k[who('glatt')] *= .3
     C *= 1 - k * (1 - dark)
     # Das Taschenlicht kommt von vorn und brennt helle Flächen aus, darum ist die leere Haut viel dunkler, als sie wirkt.
-    if leer: C[who('kopf', 'hand')] = 136 * (C[who('kopf', 'hand')] / 156) ** 1.9; C[who('auge')] *= .75; C[who('rumpf', 'arm', 'saum', 'bein', 'schuh')] *= .66; C[who('haar', 'str')] *= .4
+    if leer: C[who('kopf', 'hand', 'glatt')] = 136 * (C[who('kopf', 'hand', 'glatt')] / 156) ** 1.9; C[who('auge')] *= .75; C[who('rumpf', 'arm', 'saum', 'bein', 'schuh')] *= .66; C[who('haar', 'str')] *= .4
     else: C[:] = 255 * (C / 255) ** .86
-    out = np.zeros((S, S, 3)); out[:] = (60, 50, 42); out[ys, xs] = np.clip(C, 0, 255)
-    out[340:356, 740:760] = (14, 6, 5)  # Rachen und Ärmelinneres
-    return Image.fromarray(out.astype('uint8'))
+    def fertig(C):
+        out = np.zeros((S, S, 3)); out[:] = (60, 50, 42); out[ys, xs] = np.clip(C, 0, 255)
+        out[340:356, 740:760] = (14, 6, 5)  # Rachen und Ärmelinneres
+        return Image.fromarray(out.astype('uint8'))
+    if 'band' not in sp: return fertig(C)
+    # Die Kopie: Was der Spieler noch nicht gegeben hat, ist aus Tonband gewickelt. Je Stufe ein Bild
+    haut_ = who('kopf', 'hand', 'auge', 'rachen', 'helper'); kopf_ = who('kopf', 'auge', 'rachen', 'helper'); w = np.arctan2(p[:, 0], p[:, 2] - fig.cz)
+    arm_ = who('arm', 'hand'); lage = p[:, 1] + np.where(arm_, .10 * np.sin(np.arctan2(p[:, 2], np.abs(p[:, 0]) - .2)), .022 * np.sin(w + 1)) + .010 * fbm(p, 7, 51)
+    zwei = np.where(fbm(p, 5, 52) > .05, 1., -1.); lage = lage + zwei * p[:, 0] * .35
+    i = np.floor(lage / .0085); f = lage / .0085 - i; h = np.modf(np.abs(np.sin(i * 127.1 + zwei * 9)) * 43758.5)[0]
+    # Meist weißes Vorspannband, dazwischen braunes: Die Kopie bleibt „blass wie Papier“, wie Juna sagt
+    B_ = np.where((np.modf(h * 7.3)[0] < .68)[:, None], (138, 133, 121), (66, 46, 35)) * (.6 + .5 * h)[:, None]; B_ = mix(B_, (176, 150, 126), .5 * smooth(.16, .0, np.abs(f - .3 - .3 * h)) * smooth(-.35, .35, fbm(p, 16, 53))); B_ = mix(B_, (9, 6, 5), .9 * np.maximum(smooth(.14, .02, f), smooth(.88, .98, f)))
+    B_ *= (1 - .75 * np.clip((1 - ao) * 1.3, 0, 1))[:, None]
+    tief = np.exp(-((np.abs(p[:, 0]) - ex) / .019) ** 2 - ((p[:, 1] - ey) / .013) ** 2) * (p[:, 2] > fig.cz) * kopf_; B_ = mix(B_, (6, 4, 4), .85 * tief)
+    feld = fbm(p, 6, 54) + .10 * fbm(p, 40, 55) + (h - .5) * .16; bilder = {}
+    for stufe, kopfteil, handteil, stoffteil in sp['band']:
+        # Der Kopf wird von einer Seite her fertig, Hände und Kleidung fleckig
+        g = np.where(kopf_, p[:, 0] / .07 + .30 * feld + kopfteil, np.where(haut_, feld * 1.5 + handteil, feld * 1.5 + stoffteil)); k = smooth(-.012, .012, g)
+        c = C.copy(); c = mix(c, (40, 26, 22), .8 * smooth(.09, .0, np.abs(g)) * haut_ * (g < 0)); bilder[stufe] = fertig(c * (1 - k[:, None]) + B_ * k[:, None])
+    return bilder

@@ -1,6 +1,7 @@
 import { Euler, Quaternion, Vector3, type Group, type Mesh } from 'three';
-import { applyPose, HEILE_POSES, POSES, sheetGeometry, STANDING_POSES, type GestaltPose, type GestaltRig } from './gestalten';
-import { GESICHTER, type Figur, type FigurForm, type FigurName } from './figur';
+import { applyPose, festerZustand, formName, HEILE_POSES, ohneSchild, POSES, sheetGeometry, STANDING_POSES, type GestaltPose, type GestaltRig } from './gestalten';
+import { GESICHTER, type Figur, type FigurForm } from './figur';
+import type { Zubehoer } from './zubehoer';
 import { beinMass, beinSetzen, beinStellen, gang, gangbild, kriechen, standAus, zyklus, type BeinWinkel, type Fuss, type Gangart } from './gang';
 
 /**
@@ -40,12 +41,14 @@ export interface GestaltMotion {
   setPose(name: string | null, dauer?: number): void;
   /** Gangart, mit der die Figur einem Ortswechsel nachläuft. `null` wählt selbst: heil geht, leer schleppt sich. */
   setGang(art: Gangart | null): void;
-  /** Kleine Handlung anstoßen: 'uhr', 'kragen', 'winken', 'gruss', 'kinn'. */
+  /** Kleine Handlung anstoßen: 'uhr', 'kragen', 'winken', 'gruss', 'kinn', 'mahnen'. */
   setGeste(name: string): void;
   /** Gesicht erzwingen: Augen zu, aufgerissene Augen mit Grinsen, aufgerissener Mund. `null` gibt es wieder frei. */
   setFace(face: GestaltFace | null): void;
   /** Kopfüber unter der Decke hängen (Höhe in Metern über dem Boden) oder mit `null` wieder auf dem Boden stehen. */
   setHang(height: number | null): void;
+  /** Zustand festhalten, gleich und vor aller Augen (Margit bekommt ihr Gesicht zurück), oder mit `null` wieder dem Verfall überlassen. */
+  setZustand(z: 'heil' | 'leer' | null): void;
   readonly eyesOpen: boolean;
   /** Schon gekippt? */
   readonly leer: boolean;
@@ -91,6 +94,8 @@ const GESTEN: Record<string, Geste> = {
   winken: { dauer: 2.3, arme: { shoulderR: [-0.5, 0.35, 0.5], elbowR: 2.15 }, schwung: 'winken' },
   /** Mit hoch gehobenem Arm, auch durch den ganzen Raum zu erkennen (Der Gast, src/dread/besuch.ts). */
   gruss: { dauer: 3, arme: { shoulderR: [-0.15, 0, 2.35], elbowR: 0.55 }, schwung: 'winken' },
+  /** Erhobener Zeigefinger: Margit bringt eine Klasse zur Ruhe. */
+  mahnen: { dauer: 5.5, kopf: [0, 0.1], arme: { shoulderR: [-1.0, -0.15, 0.25], elbowR: 1.75, shoulderL: [0.1, 0.7, -0.35], elbowL: 1.5 } },
   kinn: { dauer: 4.6, kopf: [0.25, 0.1], arme: { shoulderL: [-0.12, 0.85, -0.05], elbowL: 1.5, shoulderR: [-0.5, -0.5, 0.03], elbowR: 2.2 } },
 };
 
@@ -117,7 +122,9 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
   // ---------------------------------------------------------------- Zustand
   let manualHead = false;
   let fixedPose: string | null = sit ? 'sitzen' : null;
-  let leer = figur.name.endsWith('_leer');
+  const zubehoer = root.userData.zubehoer as Zubehoer | undefined;
+  let zustand = festerZustand(wer) ?? null;
+  let leer = figur.name.endsWith('_leer') || zustand === 'leer';
   const groesse = root.scale.y / (leer ? GROESSER : 1);
   const frei = (): readonly string[] => (leer ? STANDING_POSES : HEILE_POSES);
   let pose = sit ? 'sitzen' : leer ? 'schief' : HEILE_POSES[Math.floor(rnd() * HEILE_POSES.length)];
@@ -389,9 +396,9 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
   /** Wechselt zwischen heilem Gast und leerer Hülle. */
   const kippe = (zu: boolean): void => {
     leer = zu;
-    if (!sheet) (root.userData.schild as Mesh).visible = zu;
+    if (!sheet) (root.userData.schild as Mesh).visible = zu && !ohneSchild(wer);
     root.scale.setScalar(groesse * (leer ? GROESSER : 1));
-    figur.setze((leer ? `${wer}_leer` : wer) as FigurName);
+    figur.setze(formName(wer, leer));
     massL = beinMass(figur.ruhe, true); massR = beinMass(figur.ruhe, false);
     if (!fixedPose) pose = frei()[Math.floor(rnd() * frei().length)];
     if (!manualHead) { cur.roll = leer ? 0.4 * (rnd() - 0.5) : 0; cur.pitch = leer ? 0.12 : 0; }
@@ -408,6 +415,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
 
   return {
     setFace(f) { face = f; },
+    setZustand(z) { zustand = z; if (z && leer !== (z === 'leer')) kippe(z === 'leer'); },
     setHang(h) { if (h === hang) return; hang = h; if (!sheet) nimm(pose, 0); },
     setGang(art) { gangWahl = art; },
     setGeste(name) { zeige(name); },
@@ -440,7 +448,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       if (time - zuletzt > 0.6) neu = true;
       zuletzt = time;
       // Wer kriecht, kauert, an der Decke hängt oder schreit, ist nie heil.
-      const soll = wer !== 'morgenroth' && (UNHEIMLICH.has(pose) || hang !== null || face === 'schrei' || (leer ? L > 0.3 : L > 0.4));
+      const soll = zustand ? zustand === 'leer' : (UNHEIMLICH.has(pose) || hang !== null || face === 'schrei' || (leer ? L > 0.3 : L > 0.4));
       if (soll !== leer) {
         kippIn += dt;
         if (neu || !seen || dist > 14 || kippIn > 9) { kippe(soll); kippIn = 0; if (seen && !neu) zucken(); }

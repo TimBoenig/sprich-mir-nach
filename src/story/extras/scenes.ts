@@ -14,7 +14,7 @@ import { horror } from '../horror';
 import { gazeWalk } from './blick';
 import { T } from './text';
 import { lager } from './marsch';
-import { around, aside, beside, freeSpot, sfx, shock } from './util';
+import { around, aside, beside, freeSpot, move, sfx, shock } from './util';
 import type { ClipId } from '../../tv/programme';
 import { forWhomOnTv } from './forWhom';
 
@@ -119,8 +119,9 @@ export const extraPhases: PhaseDef[] = [
     if (away.lengthSq() < 0.01) away.set(1, 0, 0);
     away.normalize();
     const m = freeSpot(s, away, 1.6);
-    const place = (): void => s.cue('actor.place:margit', { room: 'teekueche', wx: m.x, wz: m.z, face: true, params: { scale: 0.97 } });
+    const place = (): void => s.cue('actor.place:margit', { room: 'teekueche', wx: m.x, wz: m.z, face: true, params: { wer: 'margit' } });
     place();
+    move(s, 'margit', 'setZustand', 'leer');
     s.sub('SUB_41');
     await s.wait(1.8);
     s.cue('sfx:flicker'); s.cue('torch:on');

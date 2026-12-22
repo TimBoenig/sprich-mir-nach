@@ -16,12 +16,14 @@ import {
 } from 'three';
 
 /**
- * Die menschlichen Figuren: Herr und Dame, je einmal heil (Gast von 1979) und einmal leer (Rohling), dazu Dr. Morgenroth, den es nur einmal gibt.
+ * Die menschlichen Figuren: Herr und Dame, je einmal heil (Gast von 1979) und einmal leer (Rohling), dazu die Figuren, die es nur einmal gibt: Dr. Morgenroth, Margit, die Kopie des Spielers und der Lauscher.
  * Form, Gewichte, Gesichtsformen und Oberfläche liegen fertig in `public/figur/` und kommen aus `tools/figur/` (docs/figuren.md).
  * Eine Figur ist ein einziges Netz mit Gelenken. Aus der Ferne wird ein grobes Netz über denselben Punkten gezeichnet.
  */
-export const FIGUREN = ['herr', 'dame', 'herr_leer', 'dame_leer', 'morgenroth'] as const;
+export const FIGUREN = ['herr', 'dame', 'herr_leer', 'dame_leer', 'morgenroth', 'margit', 'margit_leer', 'kopie', 'lauscher'] as const;
 export type FigurName = (typeof FIGUREN)[number];
+/** Wie fertig die Kopie des Spielers ist: aus Tonband gewickelt, halb Haut, ganz. Nur `kopie` hat mehrere Oberflächen. */
+export type Stufe = '' | '_halb' | '_band';
 /** Gesichtsformen, in dieser Reihenfolge gespeichert. */
 export const GESICHTER = ['zu', 'offen', 'laecheln', 'schrei'] as const;
 
@@ -130,13 +132,13 @@ async function holen(name: FigurName): Promise<void> {
 export function ladeFiguren(): Promise<void> {
   if (typeof document === 'undefined' || typeof Image === 'undefined') return Promise.resolve();
   // Auch die Bilder gleich holen, sonst wäre eine Figur beim Kippen einen Moment lang schwarz
-  if (!geladen) for (const n of FIGUREN) bild(n, false);
+  if (!geladen) { for (const n of FIGUREN) bild(n, ''); bild('kopie', '_halb'); bild('kopie', '_band'); }
   return (geladen ??= Promise.all(FIGUREN.map(holen)).then(() => { for (const f of [...wartend]) f(); wartend.clear(); }));
 }
 
-/** Oberfläche einer Figur. `blass`: ausgeblichen und hell, für die Kopie des Spielers. */
-function bild(name: FigurName, blass: boolean): Texture {
-  const key = `${name}:${blass}`;
+/** Oberfläche einer Figur. */
+function bild(name: FigurName, stufe: Stufe): Texture {
+  const key = name + stufe;
   let t = bilder.get(key);
   if (t) return t;
   bilder.set(key, (t = new Texture()));
@@ -144,34 +146,27 @@ function bild(name: FigurName, blass: boolean): Texture {
   t.anisotropy = 4;
   if (typeof Image === 'undefined') return t; // Tests ohne Browser
   const tex = t, img = new Image();
-  img.onload = () => {
-    if (!blass) { tex.image = img; tex.needsUpdate = true; return; }
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-    const g = c.getContext('2d', { willReadFrequently: true });
-    if (!g) return;
-    g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
-    for (let i = 0; i < a.length; i += 4) {
-      const l = Math.pow((a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255, 0.62) * 205;
-      a[i] = l * 0.98 + a[i] * 0.06; a[i + 1] = l * 0.93; a[i + 2] = l * 0.8;
-    }
-    g.putImageData(d, 0, 0);
-    tex.image = c; tex.needsUpdate = true;
-  };
-  img.src = `${base()}figur/${name}.webp`;
+  img.onload = () => { tex.image = img; tex.needsUpdate = true; };
+  img.src = `${base()}figur/${key}.webp`;
   return tex;
 }
+/** Geladene Form, für Wesen, die sich nur einzelne Teile nehmen (src/world/props/nachhall.ts). */
+export const figurForm = (name: FigurName): FigurForm | undefined => formen.get(name);
 
 // ---------------------------------------------------------------- Figur
 
 export interface FigurMaterials { make(spec: never): Material }
 const matCache = new WeakMap<object, Map<string, Material>>();
-function material(materials: FigurMaterials, name: FigurName, blass: boolean, fern: boolean): Material {
+/** hell: heller als für die Taschenlampe gemalt, für Orte mit schwachem Licht. */
+export function figurMaterial(materials: FigurMaterials, name: FigurName, stufe: Stufe = '', hell = 1): Material {
   let m = matCache.get(materials);
   if (!m) matCache.set(materials, (m = new Map()));
-  const key = `${name}:${blass}:${fern}`;
+  const key = `${name}${stufe}:${hell}`;
   let mat = m.get(key);
-  if (!mat) m.set(key, (mat = materials.make({ color: 'white', map: bild(name, blass), roughness: 0.82, grime: name.endsWith('leer') ? 0.5 : 0.15 } as never)));
+  if (!mat) {
+    m.set(key, (mat = materials.make({ color: 'white', map: bild(name, stufe), roughness: stufe ? 0.55 : 0.82, grime: hell !== 1 ? 0.3 : name.endsWith('leer') || name === 'lauscher' ? 0.5 : 0.15 } as never)));
+    if (hell !== 1) (mat as unknown as { color: { multiplyScalar(k: number): void } }).color.multiplyScalar(hell);
+  }
   return mat;
 }
 
@@ -183,16 +178,17 @@ export class Figur {
   form: FigurForm | undefined;
   name: FigurName;
   private fern = false;
+  private stufe: Stufe = '';
   private readonly bones: Bone[];
 
-  constructor(private readonly materials: FigurMaterials, parent: Object3D, name: FigurName, private readonly blass = false) {
+  constructor(private readonly materials: FigurMaterials, parent: Object3D, name: FigurName) {
     this.name = name;
     this.bones = GELENKE.map((g) => { const b = new Bone(); b.name = g; return b; });
     this.gelenke = Object.fromEntries(GELENKE.map((g, i) => [g, this.bones[i]])) as Record<Gelenk, Bone>;
     ELTERN.forEach((e, i) => (e < 0 ? parent : this.bones[e]).add(this.bones[i]));
     this.gesicht = new Bone();
     this.gelenke.head.add(this.gesicht);
-    this.mesh = new SkinnedMesh(new BufferGeometry(), material(materials, name, blass, false));
+    this.mesh = new SkinnedMesh(new BufferGeometry(), figurMaterial(materials, name));
     this.mesh.name = 'figur';
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.visible = false;
@@ -247,8 +243,9 @@ export class Figur {
   private netz(): void {
     if (!this.form) return;
     this.mesh.geometry = this.fern ? this.form.fern : this.form.nah;
-    this.mesh.material = material(this.materials, this.name, this.blass, this.fern);
+    this.mesh.material = figurMaterial(this.materials, this.name, this.stufe);
   }
+  setzeStufe(stufe: Stufe): void { if (stufe !== this.stufe) { this.stufe = stufe; this.netz(); } }
   /** Grobes Netz ab ein paar Metern, mit etwas Abstand zwischen Hin und Her. */
   entfernung(d: number): void {
     const f = this.fern ? d > 4.6 : d > 5.2;

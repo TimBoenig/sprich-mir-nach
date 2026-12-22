@@ -51,6 +51,19 @@ Flächen werden mit dem Verfall nur etwas grauer und schmutziger. Dunkel wird es
 
 Der Wert soll langsam wandern (über Minuten) und nur bei Schocks springen. Vorschlag: Der Kern leitet ihn aus Akt und Vollständigkeit ab (Akt 1 bei 0 bis 0.2, Kipp-Moment Sprung auf 0.7, danach 0.6 bis 1) und gibt denselben Wert an `HudState.decay`.
 
+## Geräte (22.12.)
+
+Maßstab ist das Gerät aus „Der Regler“. Alles Technische im Studio stammt vom selben Hersteller und besteht aus denselben Teilen (`src/world/props/geraet.ts`), die Geräte selbst stehen in `geraete.ts`.
+
+- **Gehäuse:** petrol lackiertes Blech (`lack`), sichtbare Schrauben, Holzwangen wo es wohnlich sein soll. Creme überstrahlt im Taschenlicht, Petrol nicht.
+- **Was man abliest,** sitzt in einer schwarzen Blende mit Stahlring (`rahmen`, `ring`). Skalen und Zeiger sind gemalt und leuchten schwach von selbst (`skala`, `rundeSkala`, `maleZeiger`), auch im Dunkeln.
+- **Was man anfasst,** ist geriffelt und hat eine Kappe in Orange, Koralle oder Creme (`knopf`). Höchstens ein roter Knopf je Gerät. Stahl (`stahl`) nur schmal: Vorstehende Stahlteile werden im Taschenlicht weiß.
+- **Beschriftung:** Prägeband (`band`), leicht schief.
+- Materialien kennen nur die Namen der Palette, Hex-Farben fallen auf Creme zurück. Hex geht nur in Schildern und gemalten Bildern.
+- Bewegliche Teile in eine `part()`-Gruppe, darin selbst `bake()` aufrufen.
+- **Dreiecke:** ein Gerät 2.000 bis 10.000, das Regiepult 27.000. Was kleiner als 2,5 cm ist, wirft bei Requisiten mit vielen Materialien keinen Schatten (`SHADOW_MIN` in `build/shapes.ts`).
+- Ansehen: `node tools/playtest/nah.mjs regie_pult=0.6,25,0.4 regie_vu` (Name in der Welt = Weite, Drehung, Höhe, Zielpunkt).
+
 ## Figuren
 
 Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/figuren.md`, Bild `docs/art/figuren-fassung4.jpg`. Frühere Fassungen (Kapsel-Puppen, „Die Schlafenden“ im Kittel mit Gipsmaske) sind verworfen, die Gipsmasken hängen noch als Requisite im Maskenraum.
@@ -92,6 +105,19 @@ Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/fi
 - Nachts scheint schwaches Mondlicht durch die Fenster (`weather.moon`). Ohne Schatten (Stufe Niedrig) ist es drinnen nur ein Hauch, weil es sonst durch Wände ginge.
 - Tagsüber etwas mehr Streulicht und weniger Lampe (`decay.ts`: `hemi`, `lamp`), damit Böden nicht ausbrennen. In den späten Akten ist das Dunkel neben dem Taschenlicht nicht mehr ganz schwarz.
 - Mond und Blitz stehen still, ihr Schatten wird nur jedes sechste Bild gerechnet.
+
+### Lichter im Zaum (22.12., abends)
+
+Anlass: Manches spiegelte grell, die Taschenlampe machte aus jeder nahen Wand einen weißen Fleck.
+- **Taschenlicht aus der Nähe:** Es wird unter vier Metern kaum noch heller (`LIGHTS_PARS` in `style/materials.ts`, erkannt am Abfall von genau 1). Schilder, Tapete und Kacheln bleiben im Kegel lesbar. Der Rand des Kegels ist weicher (`torchCookie`).
+- **Weiche Schulter:** Alles über `SHOULDER` wird im Kamerabild gestaucht statt abgeschnitten (`TAPE_FRAG` in `style/post.ts`), die Filmkurve wirkt in den Lichtern nur schwach.
+- **Glanz:** Glanzpunkte sind begrenzt, die kleinste Rauheit ist 0,2 (`SPECULAR_MAIN`). Metall spiegelt Decke und Boden, sonst wäre es schwarz mit weißen Strichen. Gespiegelte Lampen auf Böden sind gedämpft.
+- **Leuchtschilder** (`label` mit `glow`) sind nicht mehr reinweiß.
+- **Band:** Nachbarzeilen wandern gemeinsam. Kanten wellen sich leicht, statt zu zerfransen.
+- **Grundlicht** (`hemi`) ist vor allem in der Mitte des Spiels niedriger, Ecken werden dunkler.
+- **Muster `estrich`:** gegossener Kellerboden mit Fugen, Rissen und Wasserrändern.
+- **Bäume der Umgebung:** `world/game/baeume.ts`, je Art eine nahe und eine ferne Krone als InstancedMesh, im November zum Teil gelb und rostig.
+- **Prüfen:** `node tools/playtest/rundgang.mjs --torch --near --lights off` macht Bilder aus allen Räumen und nennt den Anteil ausgebrannter Bildpunkte. Über 1 Prozent im Taschenlicht ist zu hell.
 
 ## Menüs und Oberfläche (für `src/ui`)
 

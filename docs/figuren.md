@@ -27,6 +27,22 @@ Tims Urteil vom 22.12.: Der Vater im Keller sah aus wie jeder andere Geist. Seit
 - Haltung `versunken`. Er kippt nie nach dem Spieler und schaut ihn nie an, bis er in Ende C die Augen öffnet.
 - In `vorlagen.py`: `bart`, `alt` (Falten, Flecken), `strick`, und bei der Frisur `frei` (hält Strähnen vom Gesicht weg).
 
+## Einmalige Figuren
+
+Tims Wunsch vom 22.12. nach der Vater-Szene: viel mehr davon, nichts, was sich wiederholt. Wichtige Figuren bekommen nie das Standardmodell. Neben Morgenroth haben vier einen eigenen Körper:
+
+| Figur | Aussehen | Was es erzählt | Im Code |
+|---|---|---|---|
+| **Margit** (0416) | leer: über Augen und Nase ist glatte Haut gewachsen, ein halber Mund ist übrig, am Rand Gips, die Brille hängt an der Kette. heil: Lehrerin um die 60 mit Dutt, Brille, Strickjacke, Karorock | Das Haus hat ihr Gesicht. Wer ihr Maske und Namen gibt, bekommt sie zurück | `wer: 'margit'`, api `maske(an)`, Geste `mahnen` |
+| **Die Kopie** (0417) | Kapuzenpullover wie jemand von heute, unter 30 % aus Vorspannband und Tonband gewickelt, unter 50 % halb fertig, darüber ganz. Ab 50 % trägt sie das Webcam-Bild des Spielers | Man sieht, wie viel man schon hergegeben hat | `wer: 'kopie'` oder `color: 'paper'`, `kopieStand.prozent` in `zubehoer.ts` |
+| **Der Lauscher** (`act3.decoy`) | glatte Haut statt Augen, vernähter Mund, vier Hörtrichter aus Messing | Er ist blind. Die Trichter klappen dorthin, wo es laut war, auf ihn selbst schaut er nie | `wer: 'lauscher'`, api `horche(x, z, sekunden)` |
+| **Der Nachhall** (`act4.echo`) | Stamm aus Tonband, 2,4 m, elf Gesichter und sechs Arme stecken darin. Er gleitet | Was von allen übrig ist. Auf jeden lauten Ton gehen die Münder nacheinander auf, wie ein Echo | Requisite `nachhall`, api `rufe(stärke)` |
+
+- Fester Zustand (`EIGEN` in `gestalten.ts`): Lauscher und Kopie sind immer `leer`, Morgenroth immer `heil`. Margit wechselt wie die Gäste, in ihren Szenen bestimmt `setZustand('heil' | 'leer' | null)`.
+- Juna sagt über die Kopie „blass wie Papier“, und im Spiel darf man genau sie nicht ansehen. Sie muss deshalb in jeder Stufe hell bleiben.
+- Das Webcam-Bild auf der Kopie läuft über `MirrorFace` wie im Spiegel: nur im Grafikspeicher, nie gespeichert, nicht im Streamer-Modus, ohne Kamera gemaltes Gesicht.
+- Bauen: `zugewachsen` (Haut über dem Gesicht), `dutt`, `kapuze`, `band` (Stufen, je ein Bild `_band`, `_halb`) in `vorlagen.py`. Zubehör wie Brille, lose Bänder und Trichter entsteht in `src/world/style/zubehoer.ts`.
+
 ## Bewegung
 
 Tims Wunsch vom 22.12.: bessere Animationen, auch bei den Horrorfiguren. Vorher sprangen sie zwischen starren Haltungen.

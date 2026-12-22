@@ -17,6 +17,7 @@ import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
 import { CLEAR, DAWN, QUIET, RainView, WeatherClock, weatherAt } from './weather';
 import { createSetpieces } from './setpieces';
+import { KOPIE_GANZ, kopieStand } from '../style/zubehoer';
 import { MirrorFace } from './mirrorFace';
 import { tr } from '../../i18n/lang';
 
@@ -353,7 +354,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const before = actorRooms.get(id);
     if (before && before.room !== room) { params = { ...before.params, ...params }; world.removeProp(id); } // Requisiten hängen an ihrem Raum
     if (world.hasProp(id)) world.changeProp(id, { x, z, rot, hidden: false }, 'now');
-    else { world.spawnProp(room, { id, type: 'rohling', x, z, rot, params } as PropDef); actorRooms.set(id, { room, params }); }
+    else { world.spawnProp(room, { id, type: String(params.type ?? 'rohling'), x, z, rot, params } as PropDef); actorRooms.set(id, { room, params }); }
     actors.add(id);
   };
   const hideActor = (id: string, when: MutationWhen = 'now'): void => { if (actors.has(id)) world.changeProp(id, { hidden: true }, when); };
@@ -417,6 +418,13 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     if (mirror.tilting) mirror.tiltAlone = Math.min(1, mirror.tiltAlone + dt * 0.35);
     // Spiegelbild: Der Rohling sitzt uns gegenüber, also dreht er sich zur selben Bildschirmseite wie wir.
     call('spiegelbild', 'setHead', clamp(deg(s.yaw), -60, 60), clamp(-deg(s.pitch), -35, 35), clamp(-deg(s.roll), -40, 40) + mirror.tiltAlone * 38);
+  };
+  // Ab 50 % trägt die Kopie auch außerhalb des Spiegels das Gesicht des Spielers (Story, Abschnitt 12)
+  const kopieGesicht = new MirrorFace(ctx, 0.5, true);
+  const updateKopie = (dt: number): void => {
+    kopieStand.prozent = ctx.completeness.value;
+    const id = kopieStand.prozent >= KOPIE_GANZ && !mirror.on ? ['andenken_tuer', 'andenken', 'platz_du', 'ende_glas', 'ende_ich'].find((x) => world.prop(x)?.group.visible) : undefined;
+    if (id) kopieGesicht.update(dt, world.prop(id)?.anchors.face); else kopieGesicht.detach();
   };
   const mirrorGuest = (action: string, side = 1): void => {
     if (action === 'hide') { hideActor('spiegel_gast', 'offscreen'); return; }
@@ -794,6 +802,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     if (world.held() && ctx.input.wasPressed('drop')) world.dropItem();
 
     updateMirror(dt);
+
+    updateKopie(dt);
 
     // Wohin die Taschenlampe trifft: Von dort kommt ihr Streulicht (lights.ts)
     if (torchOn && style?.lights?.setTorchHit && (torchTimer -= dt) <= 0) {

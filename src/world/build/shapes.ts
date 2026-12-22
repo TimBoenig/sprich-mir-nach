@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { lazyTexture } from './lazyTexture';
 
+/** Leuchtschilder: etwas unter Weiß, sonst blenden sie im dunklen Raum. */
+const GLOW_LABEL = 0xadadad;
+
 /** Formen-Helfer im Spielzeug-Look: abgerundete Kanten, wenige Polygone. Geometrien werden geteilt und nie freigegeben. */
 
 const geoCache = new Map<string, THREE.BufferGeometry>();
@@ -98,7 +101,7 @@ export function label(text: string, opts: LabelOptions = {}): THREE.Mesh {
   if (tex) tex.colorSpace = THREE.SRGBColorSpace;
   // Schilder nehmen das Raumlicht an (docs/art.md, Regel 4): Material des Stils mit der Schrift als Bild
   const styled = tex && !opts.material && !opts.glow && labelMaterial ? labelMaterial(tex) : null;
-  const mat = (opts.material ?? styled ?? new THREE.MeshBasicMaterial({ color: 0xffffff })) as THREE.MeshBasicMaterial;
+  const mat = (opts.material ?? styled ?? new THREE.MeshBasicMaterial({ color: GLOW_LABEL })) as THREE.MeshBasicMaterial;
   if (tex && !styled) { mat.map = tex; mat.needsUpdate = true; }
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'label';
@@ -190,6 +193,8 @@ export const shadowOnly = new THREE.MeshBasicMaterial({ colorWrite: false, depth
 shadowOnly.name = 'nur-schatten';
 /** Ab so vielen Materialien lohnt sich ein eigener Schattenkörper. */
 const SHADOW_BODY_FROM = 4;
+/** Kleinere Teile (Radius in Metern: Schrauben, Knopfrippen, Teilstriche) fehlen im Schattenkörper, die Schattenkarte zeigt sie ohnehin nicht. */
+const SHADOW_MIN = 0.025;
 
 /**
  * Fasst alle unbeweglichen Meshes einer Requisite je Material zu einem Mesh zusammen (weniger Zeichenaufrufe).
@@ -226,7 +231,9 @@ export function bake(root: THREE.Object3D): void {
     root.add(mesh);
   }
   if (together) {
-    const body = new THREE.Mesh(merge(solid.flatMap((m) => byMat.get(m)!)), shadowOnly);
+    const all = solid.flatMap((m) => byMat.get(m)!);
+    const big = all.filter((p) => { if (!p.geo.boundingSphere) p.geo.computeBoundingSphere(); return p.geo.boundingSphere!.radius * p.matrix.getMaxScaleOnAxis() >= SHADOW_MIN; });
+    const body = new THREE.Mesh(merge(big.length ? big : all), shadowOnly);
     body.userData.ownGeometry = body.userData.baked = true;
     body.castShadow = true;
     root.add(body);

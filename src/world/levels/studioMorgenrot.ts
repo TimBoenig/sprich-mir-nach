@@ -334,7 +334,7 @@ const teekueche: RoomDef = {
     nachhall: {
       lightsOn: false,
       changeProps: { tee_uhr: { params: { running: false, time: 3 * 60 + 7 } }, tee_stuhl_b: { x: 2.6, z: 1.75 } },
-      addProps: [rohling('tee_r_tisch', 2.6, 1.95, 0, { pose: 'sitzen', solid: false })],
+      addProps: [rohling('tee_r_tisch', 2.6, 1.95, 0, { wer: 'margit', pose: 'sitzen', solid: false })],
     },
   },
 };
@@ -435,7 +435,7 @@ const hinterSize = { w: 10, d: 2 };
 const hinterhaus: RoomDef = {
   wainscot: false,
   id: 'hinterhaus', name: tr('Hinterhaus'), x: 6.0, z: -20.4, ...hinterSize, h: 2.5, surface: 'beton', tags: ['finster'], lightsOn: false,
-  floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
+  floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
   lamps: [{ x: 1.5, z: 1, range: 5 }, { x: 5, z: 1, range: 5 }, { x: 8.5, z: 1, range: 5 }],
   triggers: [{ id: 'hinterhaus_anfang', x: 0, z: 0, w: 2.5, d: 2 }, { id: 'hinterhaus_mitte', x: 3.8, z: 0, w: 2.5, d: 2 }, { id: 'hinterhaus_ende', x: 7.5, z: 0, w: 2.5, d: 2 }],
   props: [
@@ -464,12 +464,12 @@ for (let row = 0; row < 5; row++) for (let i = 0; i < 6; i++) {
   if (x > 7.3 && row === 0) continue; // Platz hinter der Eingangstür
   if (x < 1.5 && row >= 3) continue; // Platz vor der Ausgangstür
   if (row === 4 && x > 5.5 && x < 7.2) continue; // Platz vor der Tür zum Lichtstudio (Rückweg Akt 4)
-  lagerRohlinge.push(rohling(`lager_r_${row}${i}`, x, z, [180, 165, 200, 0, 15, 190][(row * 3 + i) % 6], { scale: 0.92 + ((row * 7 + i * 3) % 5) * 0.035 }));
+  lagerRohlinge.push(rohling(`lager_r_${row}${i}`, x, z, [180, 165, 200, 0, 15, 190][(row * 3 + i) % 6], { scale: 0.92 + ((row * 7 + i * 3) % 5) * 0.035, ...(row === 3 && i === 1 ? { wer: 'margit' } : {}) })); // Nr. 0416 steht nahe der Ausgangstür
 }
 const rohlingslager: RoomDef = {
   wainscot: false,
   id: 'rohlingslager', name: 'Rohlingslager', x: 6.0, z: -18.2, ...lagerSize, h: 3, surface: 'beton', tags: ['finster'], lightsOn: false,
-  floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
+  floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
   lamps: [{ x: 2.2, z: 1.8, range: 5.5 }, { x: 6.8, z: 1.8, range: 5.5 }, { x: 2.2, z: 5.6, range: 5.5 }, { x: 6.8, z: 5.6, range: 5.5 }],
   triggers: [{ id: 'lager_betreten', once: true }, { id: 'lager_mitte', x: 3, z: 2.5, w: 3, d: 2.4 }, { id: 'lager_ausgang', x: 0, z: 5.2, w: 1.6, d: 2.2 }],
   props: [
@@ -538,7 +538,7 @@ const treppenhaus: RoomDef = {
   id: 'treppenhaus', name: 'Treppenhaus', x: -4.4, z: -23, w: 2.6, d: 8.2, y: UNTEN, h: 5.7, surface: 'beton', tags: ['finster'],
   // Juna zählt zwölf Stufen. Es sind siebzehn.
   stairs: { high: 's', rise: 3, steps: 17, topLanding: 1.8, bottomLanding: 1.4 },
-  floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.8 },
+  floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.6 }, wall: { color: 'cream', grime: 1.8 },
   lamps: [{ x: 1.3, z: 7.2, y: 5.3, range: 5 }, { x: 1.3, z: 0.8, y: 2.3, range: 4.5, fixture: 'none' }],
   triggers: [{ id: 'treppe_oben', x: 0, z: 6.4, w: 2.6, d: 1.8 }, { id: 'treppe_mitte', x: 0, z: 3.2, w: 2.6, d: 1.6 }, { id: 'treppe_unten', x: 0, z: 0, w: 2.6, d: 1.4 }],
   props: [
@@ -558,7 +558,7 @@ for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) { // östlich davon steh
 const archiv: RoomDef = {
   wainscot: false,
   id: 'archiv', name: tr('Archiv'), x: -15.8, z: -35.2, ...archivSize, y: UNTEN, h: 3.1, surface: 'beton', tags: ['nebel', 'finster'],
-  floor: { color: 'fog', grime: 1.8 }, wall: { color: 'cream', grime: 2 },
+  floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.8 }, wall: { color: 'cream', grime: 2 },
   lamps: [{ x: 12.7, z: 10.6, range: 5 }, { x: 9.25, z: 8.0, range: 5.5, color: 'cream', flicker: 0.12 }, { x: 3.5, z: 4.5, range: 4.5 }],
   triggers: [{ id: 'archiv_betreten', once: true }, { id: 'archiv_morgenroth', x: 8.2, z: 7.4, w: 3, d: 2.6 }, { id: 'archiv_vor_juna', x: 5, z: 0, w: 4, d: 1.6 }],
   props: [

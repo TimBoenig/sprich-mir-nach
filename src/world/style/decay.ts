@@ -63,7 +63,7 @@ const CURVES = {
 
   // Licht
   sun: [2.2, 2.0, 0.9, 0.1, 0.0],
-  hemi: [1.0, 0.94, 0.48, 0.15, 0.035],
+  hemi: [0.92, 0.82, 0.38, 0.13, 0.035],
   /** Hauslicht stirbt. Lampen mit `immune` und das Taschenlicht bleiben. */
   lamp: [0.72, 0.76, 0.7, 0.3, 0.0],
   lampFlicker: [0.0, 0.02, 0.25, 0.7, 1.0],

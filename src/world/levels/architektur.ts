@@ -80,7 +80,7 @@ const BAU: Record<string, Bau> = {
     p('keller_lauf_o', 'handlauf', { x: r.w, z: 6.8, rot: 180 }, { run: 5, rise: 3, oben: 1.2 }),
     p('keller_lauf_w', 'handlauf', { x: 0, z: 6.8, rot: 180 }, { run: 5, rise: 3, oben: 0, seite: -1, streifen: ['coral'] }),
   ] },
-  heizungskeller: { patch: { ceiling: beton, wall: ziegel, wainscot: 1.1, wainscotMaterial: oelfarbe('petrol') }, props: (r) => [raster(r, [3.9, 7.6], [2.9], { ...RIPPE, t: 0.32, h: 0.22 })] },
+  heizungskeller: { patch: { ceiling: beton, wall: ziegel, wainscot: 1.1, wainscotMaterial: oelfarbe('petrol') }, props: (r) => [raster(r, [2.1, 8.4], [2.9], { ...RIPPE, t: 0.26, h: 0.2 })] },
   schlafsaal: { patch: { ceiling: putz('white', 2), wainscot: 1.35, wainscotMaterial: { color: 'white', pattern: 'tiles', patternColor: 'petrol', roughness: 0.3, grime: 1.9 } as MaterialRef }, props: (r) => [
     raster(r, [], [3.4, 6.6], { ...RIPPE, color: 'white', pattern: undefined, h: 0.16 }),
     p('schlaf_fenster_1', 'scheinfenster', wall(r, 's', 1.45, 1.62, 0.012)), p('schlaf_fenster_2', 'scheinfenster', wall(r, 's', 4.75, 1.62, 0.012)),

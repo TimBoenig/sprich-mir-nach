@@ -18,39 +18,6 @@ function useEvent(b: PropBuild, kind: string, prompt: string | null): void {
   b.api('setPrompt', ((t: string | null) => { text = t; }) as never);
 }
 
-registerProp('vu', (b) => {
-  // Zeigerinstrument. Zeigt im Spiel den echten Mikro-Pegel (das Welt-Modul füttert alle sichtbaren). api.setLevel(0..1)
-  const s = b.p('size', 1);
-  put(b.group, rbox(0.3 * s, 0.2 * s, 0.05, b.m('wood'), 0.015), 0, 0, 0.025);
-  put(b.group, rbox(0.25 * s, 0.14 * s, 0.01, b.m({ color: 'paper' }), 0.006), 0, 0.01 * s, 0.052);
-  for (let i = 0; i < 7; i++) { const a = deg(-50 + i * (100 / 6)); put(b.group, rbox(0.006, 0.02 * s, 0.003, b.m({ color: i > 4 ? 'orange' : 'ink' }), 0), Math.sin(a) * 0.1 * s, -0.045 * s + Math.cos(a) * 0.1 * s, 0.058, 0, 0, -a); }
-  const needle = put(b.group, part('zeiger'), 0, -0.045 * s, 0.06);
-  put(needle, rbox(0.006, 0.1 * s, 0.003, b.m({ color: 'ink' }), 0), 0, 0.05 * s, 0);
-  let level = 0, shown = 0;
-  b.onUpdate((dt, t) => {
-    shown += (level - shown) * Math.min(1, dt * 14);
-    needle.rotation.z = deg(50 - 100 * Math.min(1, shown)) + Math.sin(t * 31 + b.group.position.x) * 0.012;
-  });
-  b.api('setLevel', ((v: number) => { level = v; }) as never);
-  b.inst.anchors.needle = needle;
-  b.group.userData.vu = true;
-});
-
-registerProp('aufnahme', (b) => {
-  // AUFNAHME-Lampe. Leuchtet sie, lauscht der Nachhall in diesem Raum. api.setOn(true) schaltet Schild und rotes Licht.
-  put(b.group, rbox(0.46, 0.16, 0.07, b.m('metal'), 0.02), 0, 0, 0.035);
-  const holder = put(b.group, part('schrift'), 0, 0, 0.072);
-  const txt = put(holder, label(tr('AUFNAHME'), { width: 0.4, aspect: 3.3, bg: '#3a2a26', fg: '#6b4a40' }));
-  let on = false;
-  const lamp = b.ctx.addLamp({ position: b.group.localToWorld(new THREE.Vector3(0, -0.1, 0.35)), color: 'coral', range: b.p('range', 4.5), intensity: 0.9, immune: true });
-  lamp.setOn?.(false);
-  b.group.userData.dispose = () => lamp.remove?.();
-  const set = (v: boolean) => { on = v; txt.userData.setColors(v ? '#ff8a7a' : '#3a2a26', v ? '#fffbf2' : '#6b4a40'); lamp.setOn?.(v); };
-  b.api('setOn', set as never);
-  b.api('isOn', (() => on) as never);
-  if (b.p('on', false)) set(true);
-});
-
 registerProp('portrait', (b) => {
   /**
    * Porträt der Wand „Unsere Stimmen“. params: nr (Nummer), face: 'lacht' | 'leer' | 'ohne' (kein Bild im Rahmen).
@@ -120,23 +87,6 @@ registerProp('radio', (b) => {
   b.anchor('speaker', sp);
   talkIndicator(b, { x: -0.08, y: 0.12, z: 0.072, radius: 0.085, cones: [grille], led: [0.19, 0.04, 0] });
   useEvent(b, 'radio', b.p('prompt', 'Radio'));
-});
-
-registerProp('drucker', (b) => {
-  // Schilddrucker am Empfang. api.print() lässt das Namensschild herausfahren (anchors.schild).
-  put(b.group, rbox(0.34, 0.16, 0.26, b.m({ color: 'cream' }), 0.03), 0, 0.08, 0);
-  put(b.group, rbox(0.2, 0.012, 0.02, b.m({ color: 'ink' }), 0), 0, 0.06, 0.131);
-  put(b.group, ball(0.014, b.m({ color: 'sun' }), 6), 0.12, 0.13, 0.12);
-  const card = put(b.group, part('schild'), 0, 0.06, 0.06);
-  put(card, rbox(0.16, 0.006, 0.11, b.m({ color: 'paper' }), 0.002));
-  const txt = put(card, b.sign('0417', { width: 0.12, aspect: 2.2 }), 0, 0.004, 0.02, -Math.PI / 2);
-  card.visible = false;
-  let out = 0, target = 0;
-  b.onUpdate((dt) => { out += (target - out) * Math.min(1, dt * 2.5); card.position.z = 0.06 + out * 0.14; card.position.x = out > 0.02 && out < 0.98 ? Math.sin(out * 80) * 0.002 : 0; });
-  b.api('print', ((text = '0417') => { txt.userData.setText(text); card.visible = true; out = 0; target = 1; }) as never);
-  b.api('takeCard', (() => { card.visible = false; target = 0; out = 0; }) as never);
-  b.anchor('schild', card);
-  useEvent(b, 'drucker', b.p('prompt', null as string | null));
 });
 
 registerProp('kalender', (b) => {
@@ -219,21 +169,6 @@ registerProp('bett', (b) => {
   put(b.group, rbox(0.6, 0.12, 0.36, b.m({ color: 'cream' }), 0.05), 0, 0.55, -0.72);
   put(b.group, rbox(0.95, 0.75, 0.06, b.m('wood'), 0.03), 0, 0.5, -1.0);
   b.collide(0.95, 2.05, 0.6);
-});
-
-registerProp('plattenspieler', (b) => {
-  put(b.group, rbox(0.42, 0.1, 0.34, b.m('wood'), 0.02), 0, 0.05, 0);
-  const plate = put(b.group, part('platte'), -0.04, 0.105, 0);
-  put(plate, cyl(0.14, 0.14, 0.008, b.m({ color: 'ink' }), 20));
-  put(plate, cyl(0.045, 0.045, 0.01, b.m({ color: 'orange' }), 12));
-  put(plate, rbox(0.02, 0.011, 0.01, b.m({ color: 'paper' }), 0), 0.03, 0, 0);
-  put(b.group, rbox(0.012, 0.012, 0.2, b.m('metal'), 0.004), 0.15, 0.13, 0.0, 0, deg(18));
-  let speed = 0, target = b.p('running', false) ? 1 : 0;
-  b.onUpdate((dt) => { speed += (target - speed) * Math.min(1, dt * 1.5); plate.rotation.y -= dt * 3.4 * speed; });
-  b.api('run', ((on: boolean) => { target = on ? 1 : 0; }) as never);
-  const sp = new THREE.Object3D(); put(b.group, sp, 0, 0.15, 0);
-  b.anchor('speaker', sp);
-  useEvent(b, 'plattenspieler', b.p('prompt', null as string | null));
 });
 
 registerProp('kartei', (b) => {

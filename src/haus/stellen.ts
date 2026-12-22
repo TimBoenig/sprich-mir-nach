@@ -325,7 +325,7 @@ function gangOhneEnde(u: Umwelt): Stelle {
     lang = true; gebaut = rt.group;
     for (const c of rt.group.children) {
       if (c.name === 'wall:n') c.visible = false;
-      if (c.name === 'wainscot' || c.name === 'trim') { const geo = (c as THREE.Mesh).geometry, index = ohneNordseite(geo, g.z); if (index) alt.push([geo, index]); }
+      if (c.name === 'wainscot' || c.name === 'trim' || c.name === 'messing') { const geo = (c as THREE.Mesh).geometry, index = ohneNordseite(geo, g.z); if (index) alt.push([geo, index]); }
     }
     stellAuf(u, 'sonnengang', { id, type: 'gangverlaengerung', x: 0, z: 0, params: { w: g.w, h: g.h ?? 2.8 } });
   };
