@@ -63,7 +63,7 @@ const KEEP = new Set([...Object.values(SEATS).map((s) => s.prop), 'spiegel_stuhl
 const FIGURE = 'dread_gestalt';
 const PALE = 'dread_blass';
 /** Blasses Andenken: ab wann ein Blick kostet, wie viel, wie schnell es kommt, wie lange man wegsehen muss. */
-const PALE_RULE = { free: 0.9, perSecond: 3, stepEvery: 0.75, step: 0.6, reach: 1.05, reached: 7, lose: 4 };
+const PALE_RULE = { free: 0.9, perSecond: 1.5, stepEvery: 0.75, step: 0.6, reach: 1.05, reached: 7, lose: 4 };
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
 

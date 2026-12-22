@@ -76,6 +76,18 @@ Flag `camera_free` (`extras/blindcam.ts`): Solange es gesetzt ist, zählt eine v
 
 Prüfen: `tests/story.v3.test.ts`.
 
+## Fassung 4
+
+| Datei | Inhalt |
+| --- | --- |
+| `extras/forWhom.ts` | Clip `FUER` (Akt 1), Fernseher, Kopfhörer, Einladung 0418, Brief am Ausgang, Nachspiel der Enden |
+| `extras/place.ts` | Abschnitt `act4.place` (Raum `kulisse_0417`, `src/world/levels/deinPlatz.ts`), läuft ohne Kamera mit der Maus |
+| `extras/folder.ts` | falsche Notizen `F1` bis `F3`, Prüfblatt über `mappe.audit()`, Regel zum blassen Andenken |
+| `extras/floor.ts` | Untergrenze der Vollständigkeit je Abschnitt (`completeness.setFloor`) |
+
+- Flags: `fuer_named`, `mappe_geprueft`, `kopfhoerer`, `letter_taken`. Tests: `tests/story.v4.test.ts`.
+- `scene()` erhöht beim Betreten die Generation: Wird derselbe Abschnitt neu gestartet, endet der alte Ablauf.
+
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.

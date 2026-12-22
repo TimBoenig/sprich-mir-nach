@@ -1,6 +1,6 @@
 # SPRICH MIR NACH — Skript: alle Texte und Dialoge
 
-Stand: Fassung 3.1 (neun neue Abschnitte, siehe `docs/story.md` Abschnitt 20). Davor Fassung 2.0 (alle Zeilen der Fassung 1.0 unverändert, neue Abschnitte tragen ein „b“ oder „0“ in der Nummer; Liste der neuen IDs in `docs/story-v2-ids.md`). Gehört zu `docs/story.md`. Abschnittsnummern entsprechen den Szenen dort.
+Stand: Fassung 4 (Für wen, Dein Platz, gefälschte Mappe, siehe `docs/story.md` Abschnitt 21). Davor Fassung 3.1 (neun neue Abschnitte, Abschnitt 20). Davor Fassung 2.0 (alle Zeilen der Fassung 1.0 unverändert, neue Abschnitte tragen ein „b“ oder „0“ in der Nummer; Liste der neuen IDs in `docs/story-v2-ids.md`). Gehört zu `docs/story.md`. Abschnittsnummern entsprechen den Szenen dort.
 
 ## Lesehilfe
 
