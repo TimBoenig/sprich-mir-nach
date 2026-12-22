@@ -3,7 +3,7 @@ import { bake, ball, capsule, cyl, label, part, put, rbox, torus } from '../buil
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, wechselBild, type PropBuild } from './registry';
 import { schmalGerahmt } from './rahmen';
-import { Figur } from '../style/figur';
+import { Figur, gastFuer } from '../style/figur';
 import { tr } from '../../i18n/lang';
 
 /** Requisiten der Räume im Westflügel (Foyer, Sendesaal, Geräuschkammer, Maske) und im Untergeschoss (Heizung, Schlafsaal). */
@@ -472,7 +472,7 @@ registerProp('schlaefer', (b) => {
   const m = put(blanket, new THREE.Mesh(g, wool)); m.userData.ownGeometry = true; m.castShadow = true; m.receiveShadow = true;
   // Auf dem Rücken: Kopf bei -Z, Gesicht nach oben, Beine unter der Decke
   const lie = put(b.group, part('oberkoerper'), 0, 0.565, 0.84, -Math.PI / 2);
-  const figur = new Figur(b.ctx.style.materials, lie, rnd() < 0.5 ? 'dame_leer' : 'herr_leer'), rig = figur.gelenke, head = rig.head;
+  const figur = new Figur(b.ctx.style.materials, lie, `${gastFuer(b.id)}_leer`), rig = figur.gelenke, head = rig.head;
   for (const s of ['L', 'R'] as const) { rig[`hip${s}`].rotation.x = 0.03; rig[`shoulder${s}`].rotation.x = 0.34; }
   let offen = false, time = 0;
   let roll = (rnd() - 0.5) * 0.5, target = roll, up = b.p<string>('pose', 'liegen') === 'sitzen' ? 1 : 0, wantUp = up, wait = 1, phase = rnd() * 6, manual = false, hold = 0;

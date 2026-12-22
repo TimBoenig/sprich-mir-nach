@@ -78,7 +78,7 @@ export async function marsch(s: Script): Promise<void> {
     await s.wait(0.6);
     for (const [i, r] of reihe.entries()) {
       const q = aufWeg(WEG, d + r.versatz);
-      b.put(r.id, RAUM, RX + q.x, RZ + q.z, q.rot, { pose: 'gerade', zustand: 'leer', wer: i % 3 === 1 ? 'dame' : 'herr', scale: 0.94 + (i % 4) * 0.03 });
+      b.put(r.id, RAUM, RX + q.x, RZ + q.z, q.rot, { pose: 'gerade', zustand: 'leer', scale: 0.94 + (i % 4) * 0.03 });
       b.call(r.id, 'setGang', 'gehen');
     }
     world.removeProp(HAKEN);

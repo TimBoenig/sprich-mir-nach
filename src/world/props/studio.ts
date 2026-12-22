@@ -4,6 +4,7 @@ import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { createGestalt, type GestaltVariant, type Wer } from '../style/gestalten';
 import type { Zubehoer } from '../style/zubehoer';
+import { gastFuer } from '../style/figur';
 import { createGestaltMotion, type GestaltFace } from '../style/gestaltMotion';
 import type { Gangart } from '../style/gang';
 import { tr } from '../../i18n/lang';
@@ -80,8 +81,8 @@ registerProp('rohling', (b) => {
   /**
    * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
    * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts.
-   * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame' | 'margit' | 'kopie' | 'lauscher' | 'morgenroth'), color (die Kopie des Spielers),
-   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (Id einer Figur, der sie gleicht), solid.
+   * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer (einer der Gäste aus `GAESTE` | 'margit' | 'kopie' | 'lauscher' | 'morgenroth'; ohne Angabe ein Gast nach der ID, siehe `gastFuer`), color (die Kopie des Spielers),
+   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (ID einer Figur, der sie gleicht), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
    * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen').
@@ -95,7 +96,7 @@ registerProp('rohling', (b) => {
   const name = b.p('wie', b.id); // `wie`: dieselbe Person wie eine andere Requisite
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) % 100003;
   // `color` heißt seit der ersten Fassung: Das ist die Kopie des Spielers
-  const wer = b.p<Wer | undefined>('wer', b.p('bare', false) || b.p<string | null>('color', null) ? 'kopie' : undefined);
+  const wer = b.p<Wer | undefined>('wer', b.p('bare', false) || b.p<string | null>('color', null) ? 'kopie' : gastFuer(name));
   const fig = createGestalt(b.ctx.style.materials, {
     variant: b.p<GestaltVariant>('variant', 'gast'), wer, sit, height: 1.8 * scale, seed: (hash % 1000) / 1000, number: wer === 'kopie' ? 417 : wer === 'margit' ? 416 : 100 + (hash % 880),
   });

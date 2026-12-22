@@ -1,10 +1,10 @@
 """Baut die Figuren (Gäste und Rohlinge) aus der gemeinfreien MakeHuman-Grundform.
 
     pip download anny==0.6.2 --no-deps && unzip anny-*.whl -d <ordner>     (Daten: CC0, siehe anny/data/mpfb2/LICENSE.md)
-    pip install numpy pillow trimesh embreex
+    pip install numpy scipy pillow trimesh embreex
     python tools/figur/bauen.py <ordner>/anny/data public/figur [name ...]
 
-Ergebnis je Figur: <name>.bin (Form, Gewichte, Gesichtsformen) und <name>.webp (Oberfläche, 1024 x 1024).
+Ergebnis je Figur: <name>.bin (Form, Gewichte, Gesichtsformen) und <name>.webp (Oberfläche, 1024 x 1280, bei Kleidern 1536).
 Beschrieben in docs/figuren.md. Laufzeit rund eine Minute je Figur.
 """
 import json, os, struct, sys
@@ -13,6 +13,7 @@ import trimesh
 from PIL import Image
 from makehuman import MH
 import malen
+from teile import Teile, beschneiden
 from vereinfachen import vereinfachen
 
 # In den Haltungen des Spiels liegt L bei -X, MakeHuman zählt von der Figur aus
@@ -26,7 +27,7 @@ S = 1024
 # Felder auf der Oberfläche: x, y, Breite, Höhe in Bildpunkten
 ISLAND = {
     'kopf': (12, 12, 600, 460), 'haar': (636, 12, 376, 250), 'auge': (636, 276, 90, 90), 'mund': (740, 276, 90, 90), 'schuh': (846, 276, 166, 90),
-    'hand': (636, 380, 376, 92), 'rumpf': (12, 486, 600, 380), 'arm': (636, 486, 180, 526), 'bein': (832, 486, 180, 526), 'saum': (12, 880, 600, 132),
+    'hand': (12, 1036, 500, 232), 'rumpf': (12, 486, 600, 380), 'arm': (636, 486, 180, 526), 'bein': (832, 486, 180, 526), 'saum': (12, 880, 600, 132),
 }
 
 
@@ -51,7 +52,12 @@ def rx(a):
     return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
 
 
-class Figur:
+def hoehe(sp):
+    """Bildhöhe: Kleider bekommen unten ein eigenes großes Feld für den Rock."""
+    return 1536 if 'tracht' in sp and sp['kleid'] == 'rock' else 1280
+
+
+class Figur(Teile):
     def __init__(self, mh, spec):
         self.mh = mh; self.spec = spec
         self.parts = []  # (Name, Punkte, Dreiecke, Gewichte, UV-Funktion, Formen)
@@ -64,7 +70,7 @@ class Figur:
 
     def form(self):
         mh, sp = self.mh, self.spec
-        v = mh.body(sp['gender'], sp['age'], sp['muscle'], sp['weight'], sp.get('height', 0), sp.get('extra', {}))
+        v = mh.body(sp['gender'], sp['age'], sp['muscle'], sp['weight'], sp.get('height', 0), sp.get('extra', {}), sp.get('herkunft', (.6, .15, .25)))
         W0 = json.load(open(mh.d + 'rigs/standard/weights.game_engine.json'))['weights']
         n = len(v)
         w = {}
@@ -121,6 +127,13 @@ class Figur:
             for t, x in mix.items(): d += mh.t(t) * x
             F[name] = d * k
         self.morph = F
+        # Fingerkuppen für gemalte Nägel: Spitze, Richtung, Richtung des Nagels
+        self.finger = {}
+        for l, L, s in SIDES:
+            for f in ('thumb', 'index', 'middle', 'ring', 'pinky'):
+                a, b = (self.P[w[f'{f}_0{i}_{l}'] > .6] for i in (2, 3)); a, b = a[:, :].mean(0), b
+                d = b.mean(0) - a; d /= np.linalg.norm(d); o = np.array([s * .35, 0, .94]) if f == 'thumb' else np.array([s, 0, 0.]); o = o - d * (o @ d); o /= np.linalg.norm(o)
+                self.finger[f + L] = (b[np.argmax(b @ d)], d, o, a)
 
     # ---------------------------------------------------------------- Teile
 
@@ -139,7 +152,7 @@ class Figur:
         key = np.concatenate([T.reshape(-1, 1), np.round(U.reshape(-1, 2) * 1e5)], 1).astype(np.int64)
         uq, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
         o = uq[:, 0]
-        x0, y0, w, h = ISLAND[island]
+        x0, y0, w, h = ((12, 1284, 1000, 240) if island == 'saum' and hoehe(self.spec) == 1536 else ISLAND[island]) if isinstance(island, str) else island
         uv2 = U.reshape(-1, 2)[first]
         self.parts.append(dict(name=name, island=island, P=P[o], T=inv.reshape(-1, 3), W=np.asarray(W)[o], uv=np.stack([x0 + uv2[:, 0] * w, y0 + uv2[:, 1] * h], 1),
                                src=o, morph={k: m[o] for k, m in morph.items()}, attr={k: np.asarray(a)[o] for k, a in attr.items()}))
@@ -206,16 +219,22 @@ class Figur:
             hw = mw(*names); wy = J['hand' + L][1]
             fs = [f for f in self.G['body'] if min(hw[f]) > 0.0 and max(P[f][:, 1]) < wy + 0.055]
             i, T = self.sub(fs); q = P[i].copy(); lo, hi = q.min(0), q.max(0)
+            if 'tracht' in sp: T = vereinfachen(q, T, int(len(T) * .58)); neu, T = np.unique(T, return_inverse=True); T = T.reshape(-1, 3); i, q = i[neu], q[neu]
             # Außen- und Innenseite nebeneinander, Finger nach rechts
             N = self.normals(q, T); out = N[:, 0] * s > 0
             fo = out[T].sum(1) >= 2
             for half in (0, 1):
                 sel = T[fo if half == 0 else ~fo]; a, t = np.unique(sel, return_inverse=True)
-                u = np.stack([(hi[1] - q[a, 1]) / (hi[1] - lo[1]) * 0.48 + 0.5 * half, (q[a, 2] - lo[2]) / (hi[2] - lo[2]) * 0.94 + 0.03], 1)
+                u = np.stack([(hi[1] - q[a, 1]) / (hi[1] - lo[1]) * 0.98 + 0.01, (q[a, 2] - lo[2]) / (hi[2] - lo[2]) * 0.47 + 0.015 + 0.5 * half], 1)
                 self.add(f'hand{L}{half}', 'hand', q[a], t.reshape(-1, 3), W[i][a], u)
         if 'zugewachsen' in sp: self.zugewachsen(**sp['zugewachsen'])
         self.kleidung(kleid)
-        if 'haar' in sp: self.haare(sp['haar'])
+        if 'tracht' in sp:
+            self.tuch_fertig(B)
+            for name, k in sp.get('fell', ()): self.fell(name, **k)
+            self.anziehen(sp)
+            if 'haar' in sp: self.frisur(sp['haar'])
+        elif 'haar' in sp: self.haare(sp['haar'])
         if 'dutt' in sp: self.dutt(**sp['dutt'])
         if 'kapuze' in sp: self.haare(sp['kapuze'], 'kapuze')
         if 'bart' in sp: self.bart(**sp['bart'])
@@ -231,12 +250,17 @@ class Figur:
         fs = []
         for f in ti:
             q = P[f]; a = max(max(A['L'][f]), max(A['R'][f]))
-            wr = J['handL'][1] + sp.get('aermel', 0.012)
-            if a > 0.5 and min(q[:, 1]) < wr: continue
-            if a <= 0.5 and (min(q[:, 1]) < hipy + 0.045 or max(q[:, 1]) > J['neck'][1] + sp.get('kragen', 0.03)): continue
+            wr = J['handL'][1] + sp.get('aermel', 0.012) + (.027 if 'tracht' in sp else 0)
+            o, u = (max, min) if 'tracht' in sp else (min, max)
+            if a > 0.5 and o(q[:, 1]) < wr: continue
+            if a <= 0.5 and (o(q[:, 1]) < hipy + 0.045 or u(q[:, 1]) > J['neck'][1] + sp.get('kragen', 0.03)): continue
             fs.append(f)
-        i, T = self.sub(fs); q = P[i]
-        aw = np.maximum(A['L'][i], A['R'][i])
+        self.wr = wr
+        i, T = self.sub(fs); q = P[i]; Wi = W[i]; Ai = {L: A[L][i] for L in 'LR'}
+        if 'tracht' in sp:
+            aw = np.maximum(Ai['L'], Ai['R']); s = np.where(aw > .5, q[:, 1] - wr, np.minimum(q[:, 1] - hipy - .045, J['neck'][1] + sp.get('kragen', .03) - q[:, 1]))
+            q, T, Wi, Ai['L'], Ai['R'] = beschneiden(q, T, s, Wi, Ai['L'], Ai['R'])
+        aw = np.maximum(Ai['L'], Ai['R'])
         n = self.normals(self.relax(q, T, 6), T)
         edges = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1)
         eu, ec = np.unique(edges, axis=0, return_counts=True); rim = eu[ec == 1]; pin = np.unique(rim)
@@ -255,30 +279,36 @@ class Figur:
         r[hals, 1] = J['neck'][1] + sp.get('kragen', 0.03) - 0.012 - 0.28 * (r[hals, 2] - r[hals, 2].mean())
         nah = np.min(np.linalg.norm(r[:, None] - r[hals][None], axis=2), 1) > 0.075; nah[hals] = True
         r = self.relax(r, T, 8, 0.5, nah); d = ((r - q) * n).sum(1); r += n * np.maximum(0, 0.008 - d)[:, None]
+        if 'tracht' in sp:
+            # Gerade Kanten: an Handgelenk und Hüfte darf der Rand nicht mit den Falten wandern
+            unten = pin[r[pin, 1] < J['neck'][1] - .15]; r[unten, 1] = np.where(aw[unten] > .5, wr, hipy + .045)
         top, bot = J['neck'][1] + 0.06, hipy - 0.02
         torso = aw[T].max(1) <= 0.5
         tq, tt = np.unique(T[torso], return_inverse=True); tt = tt.reshape(-1, 3)
-        Wt = W[i][tq].copy()
+        Wt = Wi[tq].copy()
+        if 'tracht' in sp:   # Das Oberteil folgt nur dem Becken, sonst reißt beim Gehen und Sitzen die Naht zum Schoß auf
+            for h in ('hipL', 'hipR', 'kneeL', 'kneeR'): Wt[:, B['pelvis']] += Wt[:, B[h]]; Wt[:, B[h]] = 0
         self.add('rumpf', 'rumpf', r[tq], tt, Wt, self.cyl(np.stack([r[tq, 0], r[tq, 1] - 0.5 * np.maximum(0, np.abs(r[tq, 0]) - 0.05), r[tq, 2]], 1), 0, 0.0, top, bot - 0.075, 0.15))
         for l, L, s in SIDES:
-            sel = T[(~torso) & (A[L][i][T].max(1) > 0.5)]; a, t = np.unique(sel, return_inverse=True); g = r[a]
+            sel = T[(~torso) & (Ai[L][T].max(1) > 0.5)]; a, t = np.unique(sel, return_inverse=True); g = r[a]
             c = (J['shoulder' + L] + J['elbow' + L] + J['hand' + L]) / 3
             yy = np.array([J['hand' + L][1], J['elbow' + L][1], J['shoulder' + L][1]])
             cx = np.interp(g[:, 1], yy, [J['hand' + L][0], J['elbow' + L][0], J['shoulder' + L][0]]); cz = np.interp(g[:, 1], yy, [J['hand' + L][2], J['elbow' + L][2], J['shoulder' + L][2]])
             m = g.copy(); m[:, 0] = (g[:, 0] - cx) * s; m[:, 2] = g[:, 2] - cz
-            self.add('arm' + L, 'arm', g, t.reshape(-1, 3), W[i][a], self.cyl(m, 0, 0, J['shoulderL'][1] + 0.08, wr - 0.03))
+            self.add('arm' + L, 'arm', g, t.reshape(-1, 3), Wi[a], self.cyl(m, 0, 0, J['shoulderL'][1] + 0.08, wr - 0.03))
             # Innenseite des Ärmels: dunkler Trichter, damit man nicht durchsieht
-            self.stulpe(r, rim, A[L][i] > 0.5, W[i], L)
+            self.stulpe(r, rim, Ai[L] > 0.5, Wi, L)
         # Schoß: Ringe unter dem Rumpf, Jacke oder Rock
         ring = [k for k in np.unique(rim) if aw[k] < 0.3 and r[k, 1] < hipy + 0.12]
         ring = np.array(ring); ang = np.arctan2(r[ring, 0], r[ring, 2]); order = np.argsort(ang)
         N = 44; th = (np.arange(N) / N * 2 - 1) * np.pi
         rad = np.hypot(r[ring, 0], r[ring, 2])[order]; ay = r[ring, 1][order]; an = ang[order]
         R0 = np.interp(th, an, rad, period=2 * np.pi); Y0 = np.interp(th, an, ay, period=2 * np.pi)
-        end = sp['saum']; rows = sp.get('reihen', 5)
+        end = sp['saum']; rows = sp.get('reihen', 9 if 'tracht' in sp and sp['kleid'] == 'rock' else 5)
         hull = trimesh.Trimesh(P, tri([f for f in ti if max(max(A['L'][f]), max(A['R'][f])) < 0.2]), process=False)
         # Der Rock beginnt ein Stück unter dem Oberteil, sonst klaffen an der Naht Löcher
-        V = [np.stack([np.sin(th) * (R0 - 0.012), Y0 + 0.035, np.cos(th) * (R0 - 0.012)], 1)]; prev = R0
+        ein, hoch = (.0015, .003) if 'tracht' in sp else (.012, .035)
+        V = [np.stack([np.sin(th) * (R0 - ein), Y0 + hoch, np.cos(th) * (R0 - ein)], 1)]; prev = R0
         flare = sp.get('schwung', 0.0)
         for k in range(rows + 1):
             t = k / rows; yk = Y0 * (1 - t) + end * t
@@ -304,27 +334,35 @@ class Figur:
                 c = (b + 1) % N; T2 += [[a * N + b, (a + 1) * N + b, a * N + c], [a * N + c, (a + 1) * N + b, (a + 1) * N + c]]
         dep = np.clip((Y0.mean() - Q[:, 1]) / 0.45, 0, 1); Wq = np.zeros((len(Q), len(BONES)))
         leg = np.clip(dep * sp.get('beinzug', 1.0), 0, 0.92); sx = smooth(-0.09, 0.09, Q[:, 0])
+        rock = 'tracht' in sp and kleid == 'rock'
+        if rock:
+            # Im Sitzen muss der Stoff vorn mit dem Schenkel nach oben klappen, sonst stößt das Bein hindurch. Hinten bleibt er am Gesäß
+            vorne = smooth(-.05, .05, Q[:, 2]); y = Q[:, 1] - hipy
+            leg = smooth(.045, -.05, y) * vorne + smooth(.02, -.22, y) * (1 - vorne); sx = smooth(-.05, .05, Q[:, 0])
         Wq[:, B['pelvis']] = 1 - leg; Wq[:, B['hipR']] = leg * sx; Wq[:, B['hipL']] = leg * (1 - sx)
-        kn = smooth(J['kneeL'][1] + 0.05, J['kneeL'][1] - 0.12, Q[:, 1]) * 0.8
+        kn = smooth(J['kneeL'][1] + 0.05, J['kneeL'][1] - 0.12, Q[:, 1]) * (.95 if rock else .8)
         for L in 'LR': Wq[:, B['knee' + L]] = Wq[:, B['hip' + L]] * kn; Wq[:, B['hip' + L]] *= 1 - kn
         uv = np.stack([np.tile(np.arange(N) / N, nr), np.repeat(np.clip((np.arange(nr) - 1) / rows, 0, 1.0), N)], 1)
         self.add('saum', 'saum', Q, T2, Wq, uv, None, innen=np.repeat([0.0] * (rows + 2) + [1, 1], N))
         self.saumlage = (Y0.mean(), end)
         # Beine: Hose oder Strümpfe
         for l, L, s in SIDES:
-            fs = [f for f in ti if min(self.w['thigh_' + l][f] + self.w['calf_' + l][f] + self.w['foot_' + l][f] + self.w['ball_' + l][f] + self.w['pelvis'][f]) > 0.5 and max(P[f][:, 1]) < hipy + 0.08 and min(P[f][:, 0] * s) > -0.012 and min(P[f][:, 1]) > (0.075 if kleid == 'rock' else 0.05)]
-            i, T = self.sub(fs); q = P[i]; n = self.normals(q, T)
+            fs = [f for f in ti if min(self.w['thigh_' + l][f] + self.w['calf_' + l][f] + self.w['foot_' + l][f] + self.w['ball_' + l][f] + self.w['pelvis'][f]) > 0.5 and max(P[f][:, 1]) < hipy + 0.08 and min(P[f][:, 0] * s) > -0.012 and min(P[f][:, 1]) > ((.02 if "tracht" in sp else 0.075) if kleid == 'rock' else 0.05 if 'tracht' not in sp else -1)]
+            i, T = self.sub(fs); q = P[i]; Wb = W[i]
+            if 'tracht' in sp and kleid != 'rock': q, T, Wb = beschneiden(q, T, q[:, 1] - .036, Wb)
+            n = self.normals(q, T)
             if kleid == 'rock': r = q + n * 0.0015
             else:
                 r = self.relax(q, T, 6)
                 kx, kz = J['knee' + L][0], J['knee' + L][2]
                 t = smooth(J['knee' + L][1] + 0.12, 0.05, q[:, 1])
-                r = r + n * (0.009 + 0.012 * smooth(0.5, 0.05, q[:, 1]))[:, None]
+                r = r + n * (0.009 + (0.012 + sp.get('schlag', 0.)) * smooth(0.5, 0.05, q[:, 1]))[:, None]
                 ax = np.interp(q[:, 1], [0.08, J['knee' + L][1], hipy], [0, 0, 0])
                 y = q[:, 1]
                 r += n * (0.0045 * np.sin(y * 70 + 2 * np.sin(np.arctan2(q[:, 2] - kz, q[:, 0] - kx))) * (np.exp(-((y - J['knee' + L][1]) / 0.08) ** 2) + 0.8 * np.exp(-((y - 0.1) / 0.07) ** 2)))[:, None]
+            if 'tracht' in sp and kleid != 'rock': r[q[:, 1] < .0385, 1] = .022
             m = r.copy(); m[:, 0] = (r[:, 0] - J['knee' + L][0]) * s; m[:, 2] -= J['knee' + L][2]
-            self.add('bein' + L, 'bein', r, T, W[i], self.cyl(m, 0, 0, hipy + 0.09, 0.04))
+            self.add('bein' + L, 'bein', r, T, Wb, self.cyl(m, 0, 0, hipy + 0.09, 0.04))
             # Schuhe aus der Fußhülle: Zehen verschmelzen, gerade Sohle, Absatz
             fs = [f for f in ti if min(self.w['calf_' + l][f] + self.w['foot_' + l][f] + self.w['ball_' + l][f]) > 0.6 and max(P[f][:, 1]) < (0.085 if kleid == 'rock' else 0.115)]
             i, T = self.sub(fs); q = self.relax(P[i], T, 5, 0.5); n = self.normals(q, T)
@@ -337,7 +375,7 @@ class Figur:
         e = [x for x in rim if sel[x[0]] and sel[x[1]] and r[x[0], 1] < self.J['elbow' + L][1]]
         if not e: return
         ids, inv = np.unique(np.array(e), return_inverse=True); inv = inv.reshape(-1, 2); q = r[ids]; c = q.mean(0)
-        inn = c + (q - c) * 0.72 + np.array([0, 0.03, 0]); n = len(ids); T = []
+        ax = self.J['elbow' + L] - self.J['hand' + L]; inn = c + (q - c) * .62 + ax / ax[1] * .018; n = len(ids); T = []
         for a, b in inv: T += [[a, b, a + n], [b, b + n, a + n]]
         self.zweiseitig('stulpe' + L, 'mund', np.concatenate([q, inn]), np.array(T), np.concatenate([W[ids], W[ids]]), np.full((2 * n, 2), [0.1, 0.8]))
 
@@ -546,7 +584,7 @@ class Figur:
 def schreiben(fig, out, name):
     P = np.concatenate([p['P'] for p in fig.parts]); n = 0; T = []
     for p in fig.parts: T.append(p['T'] + n); n += len(p['P'])
-    T = np.concatenate(T); W = np.concatenate([p['W'] for p in fig.parts]); UV = np.concatenate([p['uv'] for p in fig.parts]) / S
+    T = np.concatenate(T); W = np.concatenate([p['W'] for p in fig.parts]); UV = np.concatenate([p['uv'] for p in fig.parts]) / [S, hoehe(fig.spec)]
     UV = np.clip(np.stack([UV[:, 0], 1 - UV[:, 1]], 1), 0, 1)
     # Normalen über Nähte hinweg glätten: gleiche Punkte desselben Teils zusammen, sonst sieht man die Naht
     N = np.zeros_like(P); q = np.concatenate([np.full(len(p['P']), i) for i, p in enumerate(fig.parts)])
@@ -561,7 +599,7 @@ def schreiben(fig, out, name):
     o = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, o, 1); w4 /= w4.sum(1, keepdims=True)
     w4 = np.round(w4 * 255).astype(int); w4[:, 0] += 255 - w4.sum(1)
     lo, hi = P.min(0), P.max(0)
-    blocks = []; head = dict(vertices=len(P), triangles=len(T), min=lo.tolist(), max=hi.tolist(), bones=BONES, parent=PARENT, joints=[fig.J[b].tolist() for b in BONES], eye=float(fig.eye[0][1]), top=float(fig.top), face=[0, float(fig.eye[0][1]), float(fig.eye[0][2] + 0.02)], parts={}, morphs=[], blocks={})
+    blocks = []; head = dict(vertices=len(P), triangles=len(T), min=lo.tolist(), max=hi.tolist(), bones=BONES, parent=PARENT, joints=[fig.J[b].tolist() for b in BONES], eye=float(fig.eye[0][1]), top=float(fig.top), face=[0, float(fig.eye[0][1]), float(fig.eye[0][2] + 0.02)], parts={}, morphs=[], blocks={}, **({'schild': fig.schildlage()} if 'tracht' in fig.spec else {}))
     def blk(k, a):
         head['blocks'][k] = sum(len(b) for b in blocks); b = a.tobytes(); blocks.append(b + b'\0' * (-len(b) % 4))
     blk('position', np.round((P - lo) / (hi - lo) * 65535).astype('<u2')); blk('normal', np.round(N * 127).astype('i1')); blk('uv', np.round(UV * 65535).astype('<u2'))
@@ -569,8 +607,8 @@ def schreiben(fig, out, name):
     # Grobes Netz für die Ferne: dieselben Punkte, weniger Dreiecke
     G = []; n = 0
     for p in fig.parts:
-        k = {'glatt': .15, 'kapuze': .4, 'kopf': .13, 'rachen': 0, 'haar': .4, 'bart': .4, 'hand': .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'bein': .3, 'schuh': .12, 'str': .5}
-        f = next((x for a, x in k.items() if p['name'].startswith(a)), 1)
+        k = {'glatt': .15, 'kapuze': .4, 'kopf': .13, 'rachen': 0, 'haar_i': 0, 'haar_b': 0, 'haar': .28 if 'tracht' in fig.spec else .4, 'bart': .12 if 'tracht' in fig.spec else .4, 'hand': .11 if 'tracht' in fig.spec else .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'saum': .5 if 'tracht' in fig.spec else 1, 'bein': .25 if 'tracht' in fig.spec else .3, 'schuh': .12, 'str': .25 if 'tracht' in fig.spec else .5}
+        f = getattr(fig, 'fernteil', {}).get(p['name'][2:]) if p['name'].startswith('x_') else next((x for a, x in k.items() if p['name'].startswith(a)), 1)
         if f: G.append((vereinfachen(p['P'], p['T'], int(len(p['T']) * f)) if f < 1 else p['T']) + n)
         n += len(p['P'])
     G = np.concatenate(G); head['far'] = len(G); blk('far', G.astype('<u2'))

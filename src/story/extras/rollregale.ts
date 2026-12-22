@@ -104,7 +104,7 @@ export async function rollregale(s: Script): Promise<void> {
         sfx(s, 'valve', 'shelves.wheel', 1);
         rolle(1, 2.6, 0.9);
         await s.wait(1.1);
-        gaeste.forEach(([gx, gz, rot], i) => b.put(gast(i), RAUM, RX + gx, RZ + gz, rot, { pose: i === 1 ? 'schief' : 'gerade', zustand: 'leer', wer: i === 1 ? 'dame' : 'herr' }));
+        gaeste.forEach(([gx, gz, rot], i) => b.put(gast(i), RAUM, RX + gx, RZ + gz, rot, { pose: i === 1 ? 'schief' : 'gerade', zustand: 'leer' }));
         shock(s, 'regal_gaeste', 0.4);
         await s.wait(1.5);
         stopp();

@@ -6,7 +6,7 @@ const DEPTH = 2;
 
 /**
  * Malt und lädt die Bilder der Nachbarräume, ein Bild je Durchlauf, damit beim Öffnen einer Tür nicht alle auf einmal kommen.
- * Räume, die man nie betritt, kosten so weder Zeit noch Speicher.
+ * Dazu gehören auch die Leute, die dort stehen (style/figur.ts). Räume, die man nie betritt, kosten so weder Zeit noch Speicher.
  */
 export function createWarmup(world: World, renderer: THREE.WebGLRenderer): { update(): void; add(ids: readonly string[]): void } {
   const rooms: string[] = [], wanted: string[] = [], queue: THREE.Texture[] = [], done = new WeakSet<THREE.Texture>();
@@ -27,7 +27,7 @@ export function createWarmup(world: World, renderer: THREE.WebGLRenderer): { upd
     world.room(id)?.group.traverse((o) => {
       const m = (o as THREE.Mesh).material as (THREE.MeshStandardMaterial & Partial<THREE.ShaderMaterial>) | undefined;
       const t = m?.map ?? (m?.uniforms?.tMap?.value as THREE.Texture | undefined);
-      if (t && (t as THREE.CanvasTexture).isCanvasTexture && !done.has(t)) { done.add(t); queue.push(t); }
+      if (t && ((t as THREE.CanvasTexture).isCanvasTexture || (t.userData.figur && t.image)) && !done.has(t)) { done.add(t); queue.push(t); }
     });
   };
 

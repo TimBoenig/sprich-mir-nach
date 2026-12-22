@@ -17,11 +17,13 @@ function stueck(name: FigurName, gelenke: readonly Gelenk[]): THREE.BufferGeomet
   if (da) return da;
   const form = figurForm(name);
   if (!form) return null;
-  const g = form.nah, si = g.getAttribute('skinIndex'), uv = g.getAttribute('uv'), kopf = gelenke[0] === 'head', ix = g.getIndex()!, an = new Set(gelenke.map((x) => GELENKE.indexOf(x))), neu = new Map<number, number>(), idx: number[] = [];
+  const g = form.nah, si = g.getAttribute('skinIndex'), kopf = gelenke[0] === 'head', ix = g.getIndex()!, an = new Set(gelenke.map((x) => GELENKE.indexOf(x))), neu = new Map<number, number>(), idx: number[] = [];
+  // Ohne Haare: Die Gesichter drücken sich blank aus dem Band
+  const haut = new Set<number>();
+  for (const [teil, [von, n]] of Object.entries(form.kopf.parts)) if (/^(kopf|glatt|rachen|auge|helper)/.test(teil)) for (let i = 0; i < n; i++) haut.add(von + i);
   for (let i = 0; i < ix.count; i += 3) {
     const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)];
-    // Ohne Haare: Die Gesichter drücken sich blank aus dem Band
-    if (kopf && uv.getX(t[0]) > 0.61 && uv.getY(t[0]) > 0.735) continue;
+    if (kopf && !haut.has(t[0])) continue;
     if (t.every((k) => an.has(si.getX(k)))) for (const k of t) { let n = neu.get(k); if (n === undefined) neu.set(k, (n = neu.size)); idx.push(n); }
   }
   const alt = [...neu.keys()], j = form.kopf.joints[GELENKE.indexOf(gelenke[0])], out = new THREE.BufferGeometry();
