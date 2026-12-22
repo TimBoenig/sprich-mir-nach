@@ -47,6 +47,7 @@ Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, 
 | `actor.arms:<id>` | `{ l, r }` in Grad | hebt die Arme |
 | `room.lights:<raum>` | `{ on }` | Raumlicht |
 | `torch:on` / `torch:off` | | Taschenlicht |
+| `ambient:<0 bis 1>` | | Grundhelligkeit ohne Lampen dämpfen, gilt bis zum nächsten Abschnitt |
 | `prop.show:<id>`, `prop.on:<id>` | `{ on }` | Gegenstand zeigen, Gerät einschalten |
 | `prop.text:<id>`, `prop.image:<id>` | `{ text }`, `{ canvas }` | Bildschirm oder Schild beschriften |
 | `fuses.set` | `{ values: boolean[] }` | Sicherungskasten im Lager |

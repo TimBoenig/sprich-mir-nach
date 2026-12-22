@@ -124,7 +124,7 @@ async function itTurns(s: Script): Promise<void> {
   await s.wait(0.8);
 }
 
-export const place = scene('act4.place', 'act4', { spawn: 'juna', next: 'act4.return', checkpoint: true, decay: 0.92 }, async (s) => {
+export const place = scene('act4.place', 'act4', { spawn: 'juna', next: 'act4.echo', checkpoint: true, decay: 0.92 }, async (s) => {
   const { ctx } = s;
   const cctv = ctx.services.tryGet('cctv');
   await s.say('A4_PLA_01');

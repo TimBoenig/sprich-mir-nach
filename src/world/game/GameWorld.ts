@@ -57,7 +57,7 @@ const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
 /** Räume ohne Tageslicht. */
 const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', 'abgleich_spiegel', 'hinterhaus', 'rohlingslager', 'schneideraum', 'schleuse', 'treppenhaus', 'archiv', 'junas_zimmer', 'kulisse_0417', 'sonnengang', 'lichtstudio',
-  'foyer', 'geraeuschkammer', 'sendesaal', 'maske', 'kellertreppe', 'heizungskeller', 'schlafsaal', 'hoftreppe']);
+  'foyer', 'geraeuschkammer', 'sendesaal', 'maske', 'kellertreppe', 'heizungskeller', 'schlafsaal', 'hoftreppe', 'hallraum']);
 
 export interface GameWorld {
   world: World;
@@ -223,14 +223,18 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const setpieces = createSetpieces(world, camera);
   const outsideMode = (): void => outside.setMode(dawn ? 'dawn' : night ? 'night' : 'day');
   let guideRefresh: (() => void) | null = null;
+  /** Grundhelligkeit aus der Story (`ambient:<0 bis 1>`), gilt bis zum nächsten Abschnitt. */
+  let gloom = 1, currentRoom = '';
+  const setAmbient = (): void => { if (style?.lights?.ambientScale !== undefined) style.lights.ambientScale = (NO_SUN.has(currentRoom) ? 0.5 : 1) * gloom; };
   const onRoom = (room: string): void => {
+    currentRoom = room;
     guideRefresh?.();
     outside.setVisible(!NO_SUN.has(room));
     outsideMode();
     if (!style?.lights) return;
     const d = world.room(room)?.def;
     style.lights.sunScale = NO_SUN.has(room) || night ? 0 : 1;
-    if (style.lights.ambientScale !== undefined) style.lights.ambientScale = NO_SUN.has(room) ? 0.5 : 1;
+    setAmbient();
     style.lights.fogScale = d?.tags?.includes('nebel') ? 1.6 : d?.open ? 0.6 : 1;
   };
 
@@ -504,6 +508,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'actor.arms': { const a = (data ?? {}) as { l?: number; r?: number }; call(arg, 'setArms', a.l ?? 0, a.r ?? a.l ?? 0); break; }
       case 'room.lights': world.setRoomLights(arg, (data as { on?: boolean } | undefined)?.on !== false); break;
       case 'torch': setTorch(arg !== 'off'); break;
+      case 'ambient': gloom = Math.max(0, Math.min(1, Number(arg) || 0)); setAmbient(); break;
       case 'prop.show': if (propId(arg)) world.changeProp(propId(arg)!, { hidden: (data as { on?: boolean } | undefined)?.on === false }, 'now'); break;
       // Requisite führt ihre eigene Bewegung vor (Klopfen, Rütteln, Drehen)
       case 'prop.play': call(propId(arg) ?? arg, 'play'); break;
@@ -571,6 +576,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const initial = world.getState();
   let phaseIndex = -1;
   const applyPhase = (id: string): void => {
+    gloom = 1; setAmbient();
     const idx = PHASES.findIndex((p) => p.phase === id);
     if (idx < 0) return; // Enden und Unbekanntes: Welt bleibt, wie sie ist
     let from = phaseIndex + 1;
