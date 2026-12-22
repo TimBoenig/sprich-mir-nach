@@ -162,7 +162,7 @@ export default defineModule({
         ctx.input.enabled = false; // das Pausenmenü schaltet die Steuerung beim Schließen wieder ein
         if (video.paused && !video.ended) start();
         const { masterVolume, musicVolume } = ctx.settings;
-        video.volume = Math.min(1, Math.max(0, masterVolume * musicVolume * film.volume));
+        video.volume = Math.min(1, Math.max(0, masterVolume * musicVolume * film.volume * (film.cut ? Math.min(1, Math.max(0, (film.seconds - video.currentTime) / 1.5)) : 1)));
         ran += passed;
         waited = video.currentTime === last ? waited + passed : 0;
         last = video.currentTime;
