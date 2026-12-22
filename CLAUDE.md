@@ -22,6 +22,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
 | `npm run fahrt -- act1.start --at 1,5,20` | Bilder aus einer Kamerafahrt | 30 s |
 | `node tools/playtest/nah.mjs regie_pult regie_vu=0.8,14,0.1` | Gegenstände aus der Nähe (Weite, Drehung, Höhe) | 30 s |
+| `node tools/playtest/rundgang.mjs --phase act2.control --rooms regie,maske` | Bilder aus Räumen und wie viel davon ausbrennt (`--torch`, `--near`, `--lights off`) | 10 s je Raum |
 
 Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
 

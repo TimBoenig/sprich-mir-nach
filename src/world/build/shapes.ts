@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { lazyTexture } from './lazyTexture';
 
+/** Leuchtschilder: etwas unter Weiß, sonst blenden sie im dunklen Raum. */
+const GLOW_LABEL = 0xadadad;
+
 /** Formen-Helfer im Spielzeug-Look: abgerundete Kanten, wenige Polygone. Geometrien werden geteilt und nie freigegeben. */
 
 const geoCache = new Map<string, THREE.BufferGeometry>();
@@ -98,7 +101,7 @@ export function label(text: string, opts: LabelOptions = {}): THREE.Mesh {
   if (tex) tex.colorSpace = THREE.SRGBColorSpace;
   // Schilder nehmen das Raumlicht an (docs/art.md, Regel 4): Material des Stils mit der Schrift als Bild
   const styled = tex && !opts.material && !opts.glow && labelMaterial ? labelMaterial(tex) : null;
-  const mat = (opts.material ?? styled ?? new THREE.MeshBasicMaterial({ color: 0xffffff })) as THREE.MeshBasicMaterial;
+  const mat = (opts.material ?? styled ?? new THREE.MeshBasicMaterial({ color: GLOW_LABEL })) as THREE.MeshBasicMaterial;
   if (tex && !styled) { mat.map = tex; mat.needsUpdate = true; }
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'label';

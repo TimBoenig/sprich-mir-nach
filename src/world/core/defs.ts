@@ -25,6 +25,7 @@ export interface MatSpec {
   patternStrength?: number;
   patternInObjectSpace?: boolean;
   grime?: number;
+  roughness?: number;
   emissive?: string;
   emissiveIntensity?: number;
   opacity?: number;

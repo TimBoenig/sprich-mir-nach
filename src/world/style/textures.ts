@@ -16,7 +16,8 @@ export type PatternName =
   | 'rasen'
   | 'hecke'
   | 'ziegel'
-  | 'schalung';
+  | 'schalung'
+  | 'estrich';
 
 /** Sinnvolle Kachelgröße in Metern je Muster. */
 export const PATTERN_SCALE: Record<PatternName, number> = {
@@ -31,6 +32,7 @@ export const PATTERN_SCALE: Record<PatternName, number> = {
   dots: 0.3,
   ceiling: 0.6,
   rasen: 1.6,
+  estrich: 2.4,
   hecke: 0.9,
   ziegel: 1.0,
   schalung: 1.5,
@@ -306,6 +308,26 @@ const PAINT: Record<PatternName, (g: G, s: number, base: string, accent: string,
     }
     for (const [x, y] of [[0.25, 0.31], [0.75, 0.81]]) { g.fillStyle = 'rgba(0,0,0,0.6)'; g.beginPath(); g.arc(x * s, y * s, s * 0.011, 0, 7); g.fill(); }
     for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(0,0,0,${0.2 + r() * 0.3})`; g.beginPath(); g.arc(r() * s, r() * s, s * (0.0008 + r() * 0.0025), 0, 7); g.fill(); }
+  },
+  // Kellerboden: gegossener Estrich mit Dehnungsfugen, Rissen, Rändern von altem Wasser und blank getretenen Stellen
+  estrich(g, s, base, _a, r) {
+    fill(g, s, base);
+    const big = lattice(3, 3, r), mid = lattice(9, 9, r), fine = lattice(48, 48, r);
+    weather(g, s, r, 0.16, (u, v) => {
+      const b = big(u, v) * 0.6 + mid(u, v) * 0.4;
+      const edge = Math.exp(-(((b - 0.18) / 0.035) ** 2)); // Wasserrand
+      return 0.56 + b * 0.17 + fine(u, v) * 0.05 - edge * 0.13;
+    });
+    g.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      let x = (0.2 + r() * 0.6) * s, y = (0.2 + r() * 0.6) * s, a = r() * 6.283;
+      g.strokeStyle = `rgba(0,0,0,${0.35 + r() * 0.25})`; g.lineWidth = Math.max(1, s * (0.0012 + r() * 0.0016));
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 9; k++) { a += (r() - 0.5) * 1.3; x = Math.min(s * 0.97, Math.max(s * 0.03, x + Math.cos(a) * s * 0.035)); y = Math.min(s * 0.97, Math.max(s * 0.03, y + Math.sin(a) * s * 0.035)); g.lineTo(x, y); }
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, s, Math.max(1, s / 170)); g.fillRect(0, 0, Math.max(1, s / 170), s);
+    g.fillStyle = 'rgba(255,255,255,0.1)'; g.fillRect(0, s / 170, s, Math.max(1, s / 400)); g.fillRect(s / 170, 0, Math.max(1, s / 400), s);
   },
   // Rasen von oben: kurze Halme in alle Richtungen
   rasen(g, s, base, _a, r) {
