@@ -665,75 +665,6 @@ registerProp('kleiderstange', (b) => {
 
 // ---------------------------------------------------------------- Heizungskeller
 
-registerProp('ofen', (b) => {
-  /**
-   * Der Kessel: liegende Trommel mit Feuertür, Anzeigen und Rohren. Glut hinter den Schlitzen, atmet. Feuertür zeigt nach +Z.
-   * api: setGlow(0..1), openDoor(on)
-   */
-  const iron = b.m({ color: 'black', roughness: 0.55, grime: 1.8 } as never), rust = b.m({ color: 'brown', roughness: 0.8, grime: 1.8 } as never), brass = b.m({ color: 'sun', roughness: 0.3, metalness: 0.7 } as never);
-  put(b.group, rbox(1.9, 0.35, 2.3, b.m({ color: 'clay', pattern: 'tiles', patternColor: 'black', grime: 2 } as never), 0), 0, 0.17, -0.1);
-  put(b.group, cyl(0.86, 0.86, 2.1, iron, 26), 0, 1.15, -0.1, Math.PI / 2);
-  for (const z of [-1.0, -0.4, 0.3, 0.85]) put(b.group, torus(0.86, 0.035, rust), 0, 1.15, z);
-  put(b.group, cyl(0.8, 0.8, 0.08, rust, 26), 0, 1.15, 0.98, Math.PI / 2);
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * PI2; put(b.group, ball(0.03, iron, 6), Math.cos(a) * 0.74, 1.15 + Math.sin(a) * 0.74, 1.03); }
-  // Zwei Sichtlöcher über der Feuertür, darunter der Schlitz: Von weitem ist es ein Gesicht.
-  const fire = b.glow('orange', 3.2), hot = put(b.group, part('glut'), 0, 0, 0);
-  for (const s of [-1, 1]) { put(hot, cyl(0.075, 0.075, 0.02, fire, 14), s * 0.3, 1.5, 1.025, Math.PI / 2); put(b.group, torus(0.09, 0.022, brass), s * 0.3, 1.5, 1.035); }
-  put(hot, rbox(0.62, 0.36, 0.02, fire, 0), 0, 0.92, 1.025);
-  const door = put(b.group, part('feuertuer'), -0.38, 0.92, 1.06);
-  put(door, rbox(0.76, 0.06, 0.05, iron, 0), 0.38, 0.2, 0); put(door, rbox(0.76, 0.06, 0.05, iron, 0), 0.38, -0.2, 0);
-  for (let i = 0; i < 8; i++) put(door, rbox(0.055, 0.4, 0.04, iron, 0), 0.05 + i * 0.094, 0, 0);
-  put(door, ball(0.035, brass, 8), 0.74, 0, 0.05);
-  bake(door);
-  // Schornstein und Rohre
-  put(b.group, cyl(0.2, 0.2, 1.0, rust, 14), 0, 2.45, -0.7); put(b.group, cyl(0.24, 0.24, 0.06, iron, 14), 0, 2.05, -0.7);
-  for (const s of [-1, 1]) { rod(b.group, [s * 0.86, 1.3, 0.1], [s * 1.12, 1.3, 0.1], 0.05, rust); rod(b.group, [s * 1.12, 1.3, 0.1], [s * 1.12, 3.0, 0.1], 0.05, rust); put(b.group, ball(0.07, rust, 10), s * 1.12, 1.3, 0.1); }
-  let glow = b.p('glow', 1), want = glow, open = 0, wantOpen = 0;
-  const mats = { fire, dead: b.m({ color: 'black' }) };
-  b.onUpdate((dt, t) => {
-    glow += (want - glow) * Math.min(1, dt); open += (wantOpen - open) * Math.min(1, dt * 2); door.rotation.y = -open * 1.9;
-    const breath = 0.5 + 0.5 * Math.sin(t * 1.15); hot.children.forEach((c, i) => { (c as THREE.Mesh).material = glow > 0.05 ? mats.fire : mats.dead; if (i < 2) c.scale.y = 1; c.scale.x = (0.93 + 0.07 * breath) * (glow > 0.05 ? 1 : 0.9); });
-  });
-  b.api('setGlow', ((v: number) => { want = v; }) as never); b.api('openDoor', ((on: boolean) => { wantOpen = on ? 1 : 0; }) as never);
-  // Story: Spule verbrennen. Klappe auf, kurz danach wieder zu.
-  let shut = 0; b.onUpdate((dt) => { if (shut > 0 && (shut -= dt) <= 0) wantOpen = 0; });
-  b.api('setOn', ((on: boolean) => { wantOpen = on ? 1 : 0; shut = on ? 4 : 0; }) as never);
-  const sp = new THREE.Object3D(); put(b.group, sp, 0, 1.0, 1.1); b.anchor('speaker', sp); b.anchor('fire', sp);
-  b.collide(1.95, 2.4, 2.4, { cz: -0.08 });
-  useEvent(b, 'ofen', b.p('prompt', null as string | null));
-});
-
-registerProp('ventil', (b) => {
-  // Handrad am Standrohr. api.turn() dreht es, params: color
-  const pipe = b.m({ color: 'brown', roughness: 0.5, grime: 1.6 } as never), red = b.m({ color: b.p('color', 'coral'), roughness: 0.4, grime: 0.8 } as never);
-  put(b.group, cyl(0.06, 0.06, b.p('h', 3), pipe, 12), 0, b.p('h', 3) / 2, 0.1);
-  for (const y of [0.85, 1.4]) put(b.group, cyl(0.09, 0.09, 0.05, pipe, 12), 0, y, 0.1);
-  put(b.group, rbox(0.17, 0.2, 0.17, pipe, 0.02), 0, 1.15, 0.12); rod(b.group, [0, 1.15, 0.15], [0, 1.15, 0.3], 0.018, b.m('metal'), 8);
-  const wheel = put(b.group, part('rad'), 0, 1.15, 0.3);
-  put(wheel, torus(0.13, 0.017, red)); for (let i = 0; i < 3; i++) put(wheel, rbox(0.25, 0.02, 0.015, red, 0), 0, 0, 0, 0, 0, (i * Math.PI) / 3); put(wheel, cyl(0.03, 0.03, 0.03, red, 10), 0, 0, 0, Math.PI / 2);
-  bake(wheel);
-  let target = 0; b.onUpdate((dt) => { wheel.rotation.z += (target - wheel.rotation.z) * Math.min(1, dt * 2.5); });
-  b.api('turn', ((n = 1) => { target -= n * Math.PI * 1.5; }) as never); b.api('play', (() => { target -= Math.PI * 1.5; }) as never);
-  b.collide(0.22, 0.24, 2.2, { cz: 0.12 });
-  useEvent(b, 'ventil', b.p('prompt', null as string | null), () => { target -= Math.PI * 1.5; });
-});
-
-registerProp('tank', (b) => {
-  const m = b.m({ color: b.p('color', 'petrol'), grime: 2, roughness: 0.6 } as never), h = b.p('h', 2.2), r = b.p('r', 0.5);
-  put(b.group, cyl(r, r, h - 0.5, m, 18), 0, h / 2 + 0.1, 0); put(b.group, ball(r, m, 18), 0, h - 0.15, 0).scale.y = 0.4; put(b.group, ball(r, m, 18), 0, 0.35, 0).scale.y = 0.4;
-  for (const y of [0.7, h - 0.5]) put(b.group, cyl(r + 0.02, r + 0.02, 0.05, b.m({ color: 'brown' }), 18), 0, y, 0);
-  for (let i = 0; i < 3; i++) put(b.group, cyl(0.04, 0.05, 0.3, m, 8), Math.cos(i * 2.1) * r * 0.75, 0.13, Math.sin(i * 2.1) * r * 0.75);
-  rod(b.group, [0, h, 0], [0, h + 0.9, 0], 0.05, b.m({ color: 'brown' }));
-  b.collide(r * 1.8, r * 1.8, h);
-});
-
-registerProp('kohlen', (b) => {
-  const rnd = rng(b.id), c = b.m({ color: 'black', roughness: 0.5, grime: 0.4 } as never), n = b.p('n', 60), r = b.p('r', 0.8);
-  for (let i = 0; i < n; i++) { const a = rnd() * PI2, q = Math.sqrt(rnd()), s = 0.06 + rnd() * 0.07; put(b.group, ball(s, c, 4), Math.cos(a) * q * r, Math.max(0.03, (1 - q) * r * 0.55 + (rnd() - 0.5) * 0.05), Math.sin(a) * q * r * 0.8, rnd() * 3, rnd() * 3, 0); }
-  const sh = put(b.group, new THREE.Group(), r * 0.5, 0.3, r * 0.3, deg(-55), 0.6, 0); rod(sh, [0, 0, 0], [0, 1.1, 0], 0.016, b.m('wood')); put(sh, rbox(0.24, 0.3, 0.015, b.m('metal'), 0), 0, -0.12, 0);
-  b.collide(r * 1.5, r * 1.2, 0.5);
-});
-
 registerProp('tropfen', (b) => {
   // Tropfende Stelle: Pfütze am Boden, Tropfen fallen. Ursprung am Boden. params: h
   const h = b.p('h', 2.8), water = b.m({ color: 'black', roughness: 0.04, grime: 0, opacity: 0.5 } as never), form = rng(b.id + 'pfuetze');
@@ -754,12 +685,12 @@ registerProp('birne', (b) => {
   b.onUpdate((_d, t) => { g.rotation.x = Math.sin(t * 1.3 + b.id.length) * 0.04; g.rotation.z = Math.cos(t * 1.05) * 0.03; });
 });
 
-registerProp('pfeiler', (b) => { const h = b.p('h', 3), w = b.p('w', 0.45); put(b.group, rbox(w, h, w, b.m({ color: 'clay', grime: 2 }), 0.01), 0, h / 2, 0); put(b.group, rbox(w + 0.02, 0.9, w + 0.02, b.m({ color: 'petrol', grime: 1.8 }), 0), 0, 0.45, 0); b.collide(w, w, h); });
-
 registerProp('spule', (b) => {
   // Einzelne Tonbandspule, angelehnt oder liegend. params: flat, text, size
   const flat = b.p('flat', false), g = put(b.group, new THREE.Group(), 0, flat ? 0.012 : 0.13, 0, flat ? -Math.PI / 2 : deg(-16));
-  put(g, cyl(0.13, 0.13, 0.006, b.m('metal'), 22), 0, 0, 0.012, Math.PI / 2); put(g, cyl(0.13, 0.13, 0.006, b.m('metal'), 22), 0, 0, -0.012, Math.PI / 2); put(g, cyl(0.1, 0.1, 0.02, b.m({ color: 'brown', roughness: 0.3 } as never), 20), 0, 0, 0, Math.PI / 2); put(g, cyl(0.035, 0.035, 0.032, b.m({ color: 'paper' }), 12), 0, 0, 0, Math.PI / 2);
+  // Stumpfes Blech: Blankes Metall blendet im Taschenlicht
+  const blech = b.m({ color: 'clay', roughness: 0.75, grime: 1 } as never);
+  put(g, cyl(0.13, 0.13, 0.006, blech, 22), 0, 0, 0.012, Math.PI / 2); put(g, cyl(0.13, 0.13, 0.006, blech, 22), 0, 0, -0.012, Math.PI / 2); put(g, cyl(0.1, 0.1, 0.02, b.m({ color: 'brown', roughness: 0.3 } as never), 20), 0, 0, 0, Math.PI / 2); put(g, cyl(0.035, 0.035, 0.032, b.m({ color: 'paper' }), 12), 0, 0, 0, Math.PI / 2);
   if (b.p('text', '')) {
     // Dunkles Kärtchen vor der Spule: auf dem hellen Blech überstrahlt die Taschenlampe jede Schrift
     put(g, rbox(0.25, 0.085, 0.006, b.m('wood'), 0), 0, -0.07, 0.03);

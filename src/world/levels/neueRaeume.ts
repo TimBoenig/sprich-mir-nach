@@ -166,36 +166,44 @@ const kellertreppe: RoomDef = {
 };
 
 const heizungSize = { w: 10, d: 7 };
-const spule = (id: string, x: number, text: string): PropDef => ({ id, type: 'spule', x, z: 4.42, y: 0.74, rot: 180, params: { text, size: 1.35 } });
+const spule = (id: string, x: number, text: string): PropDef => ({ id, type: 'spule', x, z: 4.3, y: 0.74, rot: 180, params: { text, size: 1.35 } });
 const heizungskeller: RoomDef = {
   id: 'heizungskeller', name: 'Heizungskeller', x: 13.4, z: -9.8, ...heizungSize, y: UNTEN, h: 3, surface: 'beton', tags: ['finster'], wainscot: false, ...beton,
   lamps: [
     { x: 2.9, z: 2.2, y: 2.2, range: 6, fixture: 'none' }, { x: 8.0, z: 1.6, y: 2.2, range: 6, fixture: 'none' },
-    { x: 5.6, z: 3.7, y: 0.75, kind: 'point', color: 'orange', range: 6, intensity: 0.7, fixture: 'none', always: true, flicker: 2 },
+    { x: 5.7, z: 3.75, y: 1.0, kind: 'point', color: 'orange', range: 10, intensity: 0.7, fixture: 'none', always: true, flicker: 2 },
   ],
   triggers: [{ id: 'heizung_betreten', once: true }],
   props: [
-    { id: 'heizung_ofen', type: 'ofen', x: 5.6, z: 5.55, rot: 180 },
-    { id: 'heizung_ventil1', type: 'ventil', ...wall(heizungSize, 'w', 5.4, 0, 0) },
-    { id: 'heizung_ventil2', type: 'ventil', ...wall(heizungSize, 'n', 6.3, 0, 0), params: { color: 'sun' } },
-    { id: 'heizung_ventil3', type: 'ventil', ...wall(heizungSize, 'e', 4.4, 0, 0), params: { color: 'petrol' } },
-    { id: 'heizung_druck', type: 'druckanzeige', ...wall(heizungSize, 'w', 2.6, 1.5), params: { text: tr('DRUCK\nZU HOCH'), level: 0.85 } },
+    // Der Kessel ist Mund, Lunge und Auge des Raums, die Hörrohre sind seine Ohren (src/world/props/kessel.ts)
+    { id: 'heizung_ofen', type: 'ofen', x: 5.7, z: 4.75, rot: 180 },
+    { id: 'heizung_hoerrohre', type: 'hoerrohre', x: 0, z: 0, params: { rohre: [
+      [4.35, 0.45, tr('Empfang')], [5.25, 0.45, tr('Regie')], [7.35, 0.45, tr('Teeküche')], [9.55, 1.75, tr('Geräusche')], [9.55, 3.55, tr('Maske')],
+      [9.3, 5.35, tr('Sendesaal')], [0.45, 2.05, tr('Lichtstudio')], [0.45, 4.6, tr('Stimmkabine 1')], [2.95, 5.6, tr('Archiv')],
+    ] } },
+    { id: 'heizung_ventil1', type: 'ventil', ...wall(heizungSize, 'w', 5.4, 0, 0), params: { nr: 1 } },
+    { id: 'heizung_ventil2', type: 'ventil', ...wall(heizungSize, 'n', 6.3, 0, 0), params: { nr: 2 } },
+    { id: 'heizung_ventil3', type: 'ventil', ...wall(heizungSize, 'e', 4.4, 0, 0), params: { nr: 3 } },
+    // Jede Leitung führt sichtbar vom Ventil zum Kessel
+    { id: 'heizung_leitung', type: 'dampfleitung', x: 0, z: 0, params: { wege: [
+      [[0.16, 2.66, 5.4], [0.55, 2.66, 5.4], [0.55, 2.66, 4.63], [3.2, 2.66, 4.63]], [[6.3, 2.66, 0.16], [6.3, 2.66, 4.63]], [[9.84, 2.66, 4.4], [8.9, 2.66, 4.4], [8.9, 2.66, 4.63], [8.2, 2.66, 4.63]],
+    ] } },
+    { id: 'heizung_druck', type: 'druckanzeige', ...wall(heizungSize, 'w', 2.75, 1.55), params: { text: tr('DRUCK\nZU HOCH'), level: 0.85 } },
     // Versteck nach dem Verbrennen (src/story/extras/versteck.ts)
     { id: 'heizung_spind', type: 'spind', ...wall(heizungSize, 'w', 1.3, 0, 0.32) },
     { id: 'heizung_tisch', type: 'tisch', x: 0.55, z: 3.9, rot: 90, params: { w: 1.1, d: 0.6 } },
     { id: 'diktat_6', type: 'gegenstand', x: 0.55, z: 3.8, y: 0.74, params: { form: 'band', name: tr('Diktatband 6'), tags: ['band', 'diktat', 'diktat_6'] } },
     // Drei Spulen zur Auswahl, in Griffhöhe neben der Ofentür (src/story/extras/boiler.ts)
-    { id: 'heizung_spulentisch', type: 'tisch', x: 3.75, z: 4.42, params: { w: 1.4, d: 0.45 } },
-    spule('heizung_spule1', 4.2, '0402'), spule('heizung_spule2', 3.75, '0411'), spule('heizung_spule3', 3.3, '0416'),
-    { id: 'heizung_kohlen', type: 'kohlen', x: 8.2, z: 5.9 },
-    { id: 'heizung_tank', type: 'tank', x: 1.0, z: 6.3 }, { id: 'heizung_tank2', type: 'tank', x: 2.25, z: 6.35, params: { r: 0.42, h: 1.8, color: 'clay' } },
-    { id: 'heizung_pfeiler1', type: 'pfeiler', x: 3.9, z: 2.9 }, { id: 'heizung_pfeiler2', type: 'pfeiler', x: 7.6, z: 2.9 },
-    { id: 'heizung_rohre1', type: 'rohre', x: 5, z: 0.35, y: 2.75, params: { len: 9.8, n: 4 } },
-    { id: 'heizung_rohre2', type: 'rohre', x: 0.35, z: 3.5, y: 2.55, rot: 90, params: { len: 6.8, n: 3 } },
-    { id: 'heizung_rohre3', type: 'rohre', x: 5, z: 6.5, y: 2.6, params: { len: 9.8, n: 3, r: 0.07 } },
+    { id: 'heizung_spulentisch', type: 'tisch', x: 3.55, z: 4.3, params: { w: 1.4, d: 0.45 } },
+    spule('heizung_spule1', 4.0, '0402'), spule('heizung_spule2', 3.55, '0411'), spule('heizung_spule3', 3.1, '0416'),
+    { id: 'heizung_halde', type: 'bandhalde', x: 9.05, z: 6.0 },
+    { id: 'heizung_schrank', type: 'waermeschrank', x: 1.6, z: 6.45, rot: 180, params: { w: 2.6 } },
+    { id: 'heizung_blech', type: 'riffelblech', x: 5.7, z: 3.85, params: { w: 3.4, d: 1.6 } },
+    { id: 'heizung_stuetze', type: 'stahlstuetze', x: 8.4, z: 2.9 },
+    { id: 'heizung_rohre1', type: 'rohre', x: 5, z: 0.35, y: 2.75, params: { len: 9.8, n: 3 } },
+    { id: 'heizung_rohre2', type: 'rohre', x: 0.2, z: 3.5, y: 2.85, rot: 90, params: { len: 6.8, n: 2 } },
     { id: 'heizung_birne1', type: 'birne', x: 2.9, z: 2.2, y: 3 }, { id: 'heizung_birne2', type: 'birne', x: 8.0, z: 1.6, y: 3 },
-    { id: 'heizung_tropfen1', type: 'tropfen', x: 5.2, z: 1.7 }, { id: 'heizung_tropfen2', type: 'tropfen', x: 2.0, z: 4.9, params: { r: 0.6 } },
-    { id: 'heizung_stapel', type: 'stapel', x: 9.6, z: 6.6, params: { n: 6 } }, { id: 'heizung_stapel2', type: 'stapel', x: 9.05, z: 6.6, params: { n: 3 } },
+    { id: 'heizung_tropfen1', type: 'tropfen', x: 5.2, z: 1.7 }, { id: 'heizung_tropfen2', type: 'tropfen', x: 2.0, z: 5.0, params: { r: 0.5 } },
     { id: 'heizung_zettel', type: 'schild', ...wall(heizungSize, 'n', 4.4, 1.55), params: { text: tr('Verbrennen:\nalles unter 40 %'), w: 0.6, aspect: 2.2 } },
     raumschild('heizung_schild_schlaf', heizungSize, 'e', 1.5, tr('Schlafsaal')),
     aufnahme('heizung_aufnahme', heizungSize, 'e', 2.6, 2.3), speaker('heizung_lautsprecher', heizungSize, 'n', 1.7, 2.2), lightSwitch('heizung_schalter', heizungSize, 'n', 2.1),
