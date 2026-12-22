@@ -109,6 +109,10 @@ Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freis
 
 `src/world/levels/deinPlatz.ts`: ein nachgebautes Zimmer neben Junas Zimmer, Tür `tuer_platz` vom Archiv, verschlossen bis `act4.place`. Zonen `zone.place`, `zone.place.desk`. Objekte `place.desk`, `place.screen`, `place.monitor`, dazu `reception.printer`.
 
+## Sendesaal und Hallraum (Fassung 5)
+
+Requisiten in `props/vortrag.ts`: `leinwand`, `diaprojektor`, `platzkarte` (Sendesaal), `reflektor`, `filzvorhang`, `hallanlage`, `stimmlicht` (Hallraum, `levels/hallraum.ts`, Tür `tuer_hall` im Archiv, erst ab `act4.echo` offen). `stimmlicht` ist das einzige Licht im Hallraum, `set(x, z, stärke)`. Der Ursprung des `filzvorhang` ist sein Griff. Unterirdische Räume enden unter 0,3 m, sonst stehen draußen Bäume darin (`tests/surroundings.test.ts`).
+
 ## Rückweg in Akt 4
 
 Treppe hoch, Schleuse, Gang. Vier Rohlinge versperren den Gang nach Süden (Variante `rueckweg` des Sonnengangs). Durch die Lagertür ins Rohlingslager (Blinzel-Raum), Ausgang ist jetzt die Tür `tuer_lager_studio` ins Lichtstudio, von dort zurück in den Gang und nach Süden zur Tür `tuer_empfang`. Die war vorher ein offener Bogen; jetzt ist sie eine Tür, die beim Rückweg zu ist und vom Stimmschloss geöffnet wird (`horror:event door` `reception`).

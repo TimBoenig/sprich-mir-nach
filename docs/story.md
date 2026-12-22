@@ -538,7 +538,19 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 **Schwierigkeit.** Die Vollständigkeit hat eine Untergrenze, die mit dem Weg steigt: 10 % (Beginn Akt 2), 18 % (Akt 3), 30 % (Akt 4), 40 % (Tür), bei „Besuch“ die Hälfte, bei „Vollabgleich“ das 1,2-Fache. Löschen geht nie darunter. Gehör, Blick, Lächeln und Lidschlag werden von Akt zu Akt strenger (`src/horror/tuning.ts`), die Zeit an der Tür sinkt auf 45 s. „Besuch“ bleibt durchgehend mild.
 
-## 22. Fassung 5: Was nur auf dem Foto zu sehen ist
+## 22. Fassung 5: Lichtbildvortrag, Nachabgleich, Hallraum
+
+Drei Abschnitte, die Lücken schließen: Wer war Juna, bevor sie eine Regel im Radio wurde? Was wurde aus dem Spiegelbild nach Akt 1? Woraus ist der Nachhall gemacht?
+
+**`act3.slides`, Lichtbildvortrag (Sendesaal, vor der Sendung).** Morgenroths Diaprojektor schaltet weiter, sobald jemand blinzelt. Familiendias von 1966 bis 1979. Auf drei Bildern steht der Nachhall: Auf einem Foto kann er sich nicht verstecken. Nicht blinzeln, sonst ist das Bild leer und er sitzt im Saal. Mit jedem Lidschlag füllt sich das Publikum, das danach in `act3.show` sitzt. Zwei Bilder kann es nicht geben (Weihnachten 1979, Juna mit vierzig): Das Haus malt sich aus, was ihm fehlt. Das letzte Bild zeigt den Spieler von hinten, neben ihm sitzt jemand. Hier fällt zum ersten Mal „Bis gleich“ statt „Auf Wiedersehen“.
+
+**`act3.reverse`, Nachabgleich (Abgleichraum, vor der Schleuse).** Der Spiegel aus Akt 1, andersherum: Das Spiegelbild macht vor, der Spieler macht nach. Juna erklärt, was daran falsch ist. Stillhalten, selbst führen, dann Augen zu, denn das muss es dann auch. Es steht trotzdem auf. Danach bleibt der Spiegel leer.
+
+**`act4.echo`, Hallraum (hinter dem Archiv, nach dem Spielerplatz).** Kein Licht außer der eigenen Stimme: Flüstern macht für ein paar Schritte hell, Lautes zeigt alles und lockt etwas an, langes Dunkel auch. Drei Filzvorhänge schlucken den Hall. Übrig bleibt Junas letzter Satz am Telefon, „Bis gleich, Papa.“, seit 1979 in der Schleife. Daraus ist der Nachhall entstanden. Der Spieler darf abschalten (8 % weniger, Juna verliert den Satz) oder gehen und es laufen lassen. Beides ist richtig, Ende A erinnert daran (`EA_14`, `EA_15`).
+
+**Reihenfolge:** `act3.booth2` → **`act3.slides`** → `act3.show`, `act3.dontlook` → **`act3.reverse`** → `act3.smilegate`, `act4.place` → **`act4.echo`** → `act4.return`.
+
+## 23. Fassung 5, zweiter Teil: Was nur auf dem Foto zu sehen ist
 
 **`act2.darkroom` (Foyer, Dunkelkammer), zwischen `act2.foley` und `act2.phone`.** Margit hat eine Sofortbildkamera im Foyer gelassen. Das erste Bild zeigt eine Schrift, die im Raum nicht zu sehen ist. Ihr Zettel beschreibt vier Orte, dort steht je eine Zahl fürs Schloss der Dunkelkammer. Auf jedem Bild steht eine Gestalt, und auf jedem steht sie näher. Die Zahlen sind in jedem Durchlauf andere.
 

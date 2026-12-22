@@ -5,3 +5,4 @@ desktop/node_modules
 desktop/app
 desktop/release
 playtest-out
+__pycache__/

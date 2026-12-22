@@ -1,0 +1,90 @@
+import type { RoomPreset } from './engine';
+import type { Surface } from './sfx';
+
+/** Womit ein Raum von selbst Geräusche macht. Bestimmt, was der Zufall auswählen darf (ambience.ts). */
+export type Trait = 'draussen' | 'drinnen' | 'keller' | 'wasser' | 'rohre' | 'technik' | 'holz' | 'betten' | 'oben';
+
+/** Alles, was den Klang eines Raums ausmacht. Reine Daten, Namen wie in src/world/levels. */
+export interface RoomSound {
+  /** Raumton aus public/sound (bed_*), solange alles gut ist. */
+  bed: string;
+  /** Raumton, sobald es kippt. Ohne Angabe bleibt es bei `bed`. */
+  dark?: string;
+  /** Pegel des Raumtons. */
+  level: number;
+  reverb: RoomPreset;
+  traits: readonly Trait[];
+  /** Schallschluckender Raum: Außenwelt fast weg, keine Zufallsgeräusche. */
+  dead?: boolean;
+}
+
+const R = (bed: string, level: number, reverb: RoomPreset, traits: Trait[], o: Partial<RoomSound> = {}): RoomSound => ({ bed, level, reverb, traits, ...o });
+
+export const ROOM_SOUNDS: Record<string, RoomSound> = {
+  vorplatz: R('bed_morning', 0.5, 'outside', ['draussen'], { dark: 'bed_night' }),
+  innenhof: R('bed_morning', 0.45, 'outside', ['draussen'], { dark: 'bed_night' }),
+  empfang: R('bed_office', 0.4, 'room', ['drinnen', 'holz', 'oben']),
+  wartezimmer: R('bed_office', 0.4, 'room', ['drinnen', 'holz', 'oben']),
+  foyer: R('bed_office', 0.45, 'corridor', ['drinnen', 'holz', 'oben'], { dark: 'bed_corridor' }),
+  teekueche: R('bed_office', 0.3, 'tiled', ['drinnen', 'wasser', 'rohre']),
+  regie: R('bed_office', 0.45, 'closet', ['drinnen', 'technik']),
+  lichtstudio: R('bed_office', 0.45, 'studio', ['drinnen', 'technik', 'holz', 'oben'], { dark: 'bed_corridor' }),
+  geraeuschkammer: R('bed_office', 0.25, 'closet', ['holz', 'technik']),
+  dunkelkammer: R('bed_corridor', 0.3, 'tiled', ['wasser', 'rohre', 'oben']),
+  sendesaal: R('bed_hall', 0.6, 'studio', ['drinnen', 'holz', 'oben', 'technik']),
+  maske: R('bed_office', 0.35, 'room', ['drinnen', 'rohre']),
+  sonnengang: R('bed_corridor', 0.45, 'corridor', ['drinnen', 'holz', 'oben']),
+  schneideraum: R('bed_corridor', 0.4, 'room', ['drinnen', 'technik', 'oben']),
+  schleuse: R('bed_corridor', 0.35, 'closet', ['drinnen']),
+  abgleich: R('bed_corridor', 0.4, 'room', ['drinnen', 'technik']),
+  abgleich_spiegel: R('bed_corridor', 0.4, 'room', ['drinnen']),
+  hinterhaus: R('bed_cellar', 0.45, 'concrete', ['keller', 'wasser', 'oben']),
+  rohlingslager: R('bed_archive', 0.4, 'concrete', ['keller', 'oben']),
+  treppenhaus: R('bed_corridor', 0.5, 'concrete', ['keller', 'oben']),
+  hoftreppe: R('bed_cellar', 0.4, 'concrete', ['keller', 'wasser']),
+  kellertreppe: R('bed_boiler', 0.25, 'concrete', ['keller', 'rohre']),
+  heizungskeller: R('bed_boiler', 0.55, 'basement', ['keller', 'rohre', 'wasser']),
+  schlafsaal: R('bed_dorm', 0.6, 'studio', ['betten', 'rohre', 'oben']),
+  archiv: R('bed_archive', 0.6, 'basement', ['keller', 'technik']),
+  hallraum: R('bed_hall', 0.3, 'hall', ['keller']),
+  kulisse_0417: R('bed_hall', 0.35, 'studio', ['holz']),
+  junas_zimmer: R('bed_office', 0.18, 'closet', ['drinnen'], { dead: true }),
+  stimmkabine_1: R('bed_office', 0.08, 'booth', [], { dead: true }),
+  stimmkabine_2: R('bed_office', 0.08, 'booth', [], { dead: true }),
+};
+
+export const DEFAULT_ROOM: RoomSound = R('bed_office', 0.35, 'room', ['drinnen', 'holz']);
+
+/** Requisiten, die von selbst klingen: Typ aus src/world/props, Schleife, Pegel. */
+export const PROP_SOUNDS: Record<string, { loop: string; level: number; needsRunning?: boolean }> = {
+  uhr: { loop: 'src_clock', level: 0.5, needsRunning: true },
+  kuechenzeile: { loop: 'src_fridge', level: 0.4 },
+  ofen: { loop: 'bed_boiler', level: 0.5 },
+  bandschleifen: { loop: 'src_reels', level: 0.4 },
+};
+
+const SURFACES: Record<string, Surface> = { teppich: 'carpet', linoleum: 'tile', fliese: 'tile', holz: 'wood', beton: 'concrete', kies: 'gravel' };
+export function surfaceOf(name: string): Surface { return SURFACES[name] ?? 'wood'; }
+
+/** Türen, die schwer ins Schloss fallen (Schallschutz). */
+export const HEAVY_DOORS: ReadonlySet<string> = new Set(['tuer_kabine_1', 'tuer_kabine_regie', 'tuer_kabine_2', 'tuer_heizung', 'tuer_hall']);
+
+/**
+ * In diesen Situationen hört der Spieler auf Einzelheiten oder das Mikro misst ihn (auch über Lautsprecher):
+ * Musik zurück, keine Zufallsgeräusche in der Nähe, nichts wird von Wänden verschluckt.
+ */
+export const LISTENING: ReadonlySet<string> = new Set(['blind_phase', 'listen', 'voice_lock', 'inventory']);
+/** Hier darf die Musik treiben: Man sieht hin, das Mikro ist unwichtig. */
+export const DRIVING: ReadonlySet<string> = new Set(['dont_look', 'blink_room', 'exit_door']);
+
+export interface Passage { a: string; b: string; open: boolean }
+/**
+ * Wie stark schluckt das Haus ein Geräusch auf dem Weg zum Ohr? 0 frei, 1 dumpf.
+ * `at`/`here`: Räume von Quelle und Hörer (null: in der Wand oder außerhalb, also anderswo im Haus).
+ */
+export function occlusion(at: string | null, here: string | null, passages: readonly Passage[]): number {
+  if (!here || at === here) return 0;
+  if (!at) return 0.75;
+  const link = passages.find((p) => (p.a === at && p.b === here) || (p.b === at && p.a === here));
+  return link ? (link.open ? 0.35 : 0.8) : 0.9;
+}

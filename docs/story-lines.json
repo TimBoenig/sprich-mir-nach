@@ -2855,12 +2855,201 @@
    "hum": true
   },
   {
-   "id": "A3_SHW_01",
+   "id": "A3_DIA_01",
    "speaker": "JUNA",
-   "text": "Der Weg nach vorn ist zu. Dafür steht hinter der Maske eine Tür offen, die zur Bühne führt. Es will eine Vorstellung. Und du bist der Gast.",
-   "section": "A3.3c Sendesaal",
+   "text": "Der Weg nach vorn ist zu. Aber hinter der Maske steht eine Tür offen, sie führt auf die Bühne. Da läuft etwas. Und im Saal sitzt noch keiner.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
    "direction": "summt",
    "hum": true
+  },
+  {
+   "id": "A3_DIA_02",
+   "speaker": "MORGENROTH",
+   "text": "Meine Damen und Herren, das Lichtbild hat gegenüber dem Auge einen Vorzug: Es hat nicht geblinzelt. Es zeigt auch das, was Sie verpasst haben. Bitte nehmen Sie Platz.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Tonband zum Diavortrag, freundlich dozierend"
+  },
+  {
+   "id": "A3_DIA_03",
+   "speaker": "JUNA",
+   "text": "Das sind unsere Familiendias. Papa hat den Kasten umgebaut, er schaltet weiter, sobald jemand blinzelt. Also blinzle. Dann kommt das nächste Bild.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_04",
+   "speaker": "JUNA",
+   "text": "Unser Garten. Da war ich sechs. Ich wollte immer höher, und er hatte immer nur eine Hand frei. In der anderen war das Mikrofon.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt, lächelt",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_05",
+   "speaker": "JUNA",
+   "text": "Mein zehnter Geburtstag. … Warte. Im Fenster. Der stand damals nicht da.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_06",
+   "speaker": "JUNA",
+   "text": "Im Haus versteckt es sich vor dir. Auf einem Foto kann es das nicht. Sieh es an und blinzle nicht, bis das Bild von selbst wechselt. Sonst steigt es aus.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt, leise, schnell",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_X1",
+   "speaker": "JUNA",
+   "text": "Sieh hin: Das Fenster ist leer. … Dann ist es jetzt hier drin.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "flüstert, summt",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_X2",
+   "speaker": "JUNA",
+   "text": "Schon wieder einer weniger im Bild. Dreh dich nicht um.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "flüstert, summt",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_R1",
+   "speaker": "JUNA",
+   "text": "Es ist noch drin. Gut. Jetzt darfst du wieder.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_R2",
+   "speaker": "JUNA",
+   "text": "Gut. Das bleibt, wo es ist.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_07",
+   "speaker": "JUNA",
+   "text": "Das Meer. Da haben wir uns einmal verloren, einen ganzen Nachmittag. Seitdem sagen wir nicht mehr Auf Wiedersehen. Wir sagen Bis gleich. Dann muss man wiederkommen.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_08",
+   "speaker": "JUNA",
+   "text": "Das ist mein Auto. Er hat es aus dem Fenster aufgenommen, an dem Morgen. Danach ist der Film zu Ende. Das ist das letzte Bild, das es gibt.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt, ruhig",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_09",
+   "speaker": "JUNA",
+   "text": "Nein. … Weihnachten neunundsiebzig. Da war ich seit fünf Wochen tot. Für wen ist da gedeckt?",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt nur einen Ton",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_10",
+   "speaker": "JUNA",
+   "text": "Ich bin nie vierzig geworden. Das hat keiner fotografiert. Das Haus malt sich aus, was ihm fehlt, bis niemand mehr weiß, was echt war. Genau das macht es gerade mit dir.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt, sehr leise",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_11",
+   "speaker": "MORGENROTH",
+   "text": "Das nun folgende letzte Bild, meine Damen und Herren, habe ich nicht gemacht.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Tonband. Dieselbe freundliche Stimme"
+  },
+  {
+   "id": "A3_DIA_12",
+   "speaker": "JUNA",
+   "text": "Das ist dieser Saal. Von hinten. Das bist du. … Wer sitzt da neben dir?",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt, flüstert",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_13",
+   "speaker": "JUNA",
+   "text": "Steh auf, ganz langsam. Sie sind alle deinetwegen gekommen. Es will eine Vorstellung, und du bist der Gast.",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_DIA_K1",
+   "speaker": "SCHILD",
+   "text": "FAMILIE M. · 1966 bis 1979",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "erstes Dia, Titel"
+  },
+  {
+   "id": "A3_DIA_K2",
+   "speaker": "SCHILD",
+   "text": "Juna, 6. Garten, 1966",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Dia"
+  },
+  {
+   "id": "A3_DIA_K3",
+   "speaker": "SCHILD",
+   "text": "Juna wird 10. Küche, 1970",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Dia, Gestalt im Fenster"
+  },
+  {
+   "id": "A3_DIA_K4",
+   "speaker": "SCHILD",
+   "text": "Nordsee, 1969",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Dia"
+  },
+  {
+   "id": "A3_DIA_K5",
+   "speaker": "SCHILD",
+   "text": "Kinderfunk, 1972",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Dia, Gestalt hinter der Scheibe"
+  },
+  {
+   "id": "A3_DIA_K6",
+   "speaker": "SCHILD",
+   "text": "16. November 1979",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Dia"
+  },
+  {
+   "id": "A3_DIA_K7",
+   "speaker": "SCHILD",
+   "text": "Weihnachten 1979",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Dia, Gestalt in der Tür. Dieses Bild kann es nicht geben"
+  },
+  {
+   "id": "A3_DIA_K8",
+   "speaker": "SCHILD",
+   "text": "Juna, 40. Garten, 2000",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Dia. Dieses Bild kann es nicht geben"
+  },
+  {
+   "id": "A3_DIA_K9",
+   "speaker": "SCHILD",
+   "text": "0417. Letzte Reihe, heute",
+   "section": "A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)",
+   "direction": "Dia: der Saal von hinten"
   },
   {
    "id": "FUND_16_D",
@@ -3794,6 +3983,104 @@
    "hum": true
   },
   {
+   "id": "A3_UMK_01",
+   "speaker": "HAUS",
+   "text": "Eine Durchsage. Der Gast vierhundertsiebzehn wird zum Nachabgleich gebeten. Ihr Spiegelbild hat bereits Platz genommen.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "freundlich"
+  },
+  {
+   "id": "A3_UMK_02",
+   "speaker": "JUNA",
+   "text": "Der Stuhl hinter dem Glas war leer, seit das Licht ausging. Jetzt sitzt wieder jemand da. Solange der Abgleich offen ist, geht die Schleuse nicht auf. Setz dich noch einmal hin.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_UMK_03",
+   "speaker": "HAUS",
+   "text": "Vielen Dank. Ihr Spiegelbild macht es Ihnen vor. Bitte machen Sie es nach.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "freundlich"
+  },
+  {
+   "id": "A3_UMK_04",
+   "speaker": "HAUS",
+   "text": "Sehr ähnlich.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "zufrieden"
+  },
+  {
+   "id": "A3_UMK_05",
+   "speaker": "HAUS",
+   "text": "Das war nicht ähnlich. Bitte geben Sie sich Mühe.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "freundlich"
+  },
+  {
+   "id": "A3_UMK_06",
+   "speaker": "JUNA",
+   "text": "Merkst du, was hier passiert? Es bewegt sich, und du machst es nach. Dann bist du das Spiegelbild. Hör auf damit. Halt den Kopf still, egal, was es tut.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "summt, dringend",
+   "hum": true
+  },
+  {
+   "id": "A3_UMK_07",
+   "speaker": "JUNA",
+   "text": "Nicht folgen. Es übt an dir.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_UMK_08",
+   "speaker": "JUNA",
+   "text": "So. Und jetzt fängst du an. Beweg den Kopf, wie du willst. Es ist immer noch ein Spiegel. Es muss.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_UMK_09",
+   "speaker": "JUNA",
+   "text": "Es hinkt schon hinterher. Und jetzt mach die Augen zu. Dann muss es das auch, und wer die Augen zu hat, kann dich nicht mehr abschreiben.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_UMK_10",
+   "speaker": "JUNA",
+   "text": "Ich höre Schritte. Drüben. … Es hat die Augen zu und ist trotzdem aufgestanden. Mach sie auf.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "summt, flüstert. Augen des Spielers zu",
+   "hum": true
+  },
+  {
+   "id": "A3_UMK_11",
+   "speaker": "HAUS",
+   "text": "Der Nachabgleich ist abgeschlossen. Original und Kopie sind nicht mehr zu unterscheiden. Wir danken Ihnen beiden.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "freundlich"
+  },
+  {
+   "id": "A3_UMK_12",
+   "speaker": "JUNA",
+   "text": "Schau noch mal in den Spiegel, bevor du gehst. Da sitzt niemand. Auch du nicht. … Geh zur Schleuse. Schnell.",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_UMK_T",
+   "speaker": "UI",
+   "text": "(Komma und Punkt: neigen · H: nicken · K: wegdrehen)",
+   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
+   "direction": "nur ohne Kamera, hinter dem Ziel"
+  },
+  {
    "id": "A3_LAE_01",
    "speaker": "SCHILD",
    "text": "Bitte lächeln.",
@@ -4558,6 +4845,107 @@
    "text": "Geh zurück ins Archiv",
    "section": "A4.3b Kulisse 0417",
    "direction": "Ziel"
+  },
+  {
+   "id": "A4_HAL_01",
+   "speaker": "JUNA",
+   "text": "Da drüben, in der Wand neben den Regalen: Das ist der Hallraum. Papa hat ihn zugemauert, bevor er sich hingesetzt hat. Jetzt ist die Tür wieder da. Ich glaube, da drin hat alles angefangen.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_HAL_02",
+   "speaker": "MORGENROTH",
+   "text": "Hallraum, Notiz. Ich spiele jede Stimme hier hinein und nehme auf, was zurückkommt. Danach klingt sie wärmer. Seit März kommt mehr zurück, als ich hineinspiele.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "altes Diktat aus dem Lautsprecher"
+  },
+  {
+   "id": "A4_HAL_03",
+   "speaker": "JUNA",
+   "text": "Lampen gehen hier nicht, deine auch nicht. Der Raum behält nur Stimmen. Sag etwas, ganz leise, dann siehst du für einen Moment. Flüstern reicht.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "summt, weit weg",
+   "hum": true
+  },
+  {
+   "id": "A4_HAL_04",
+   "speaker": "JUNA",
+   "text": "Da hängen drei Filzvorhänge. Zieh sie zu, dann schluckt der Raum den Hall. Werd nicht laut, sonst antwortet es und kommt näher. Und bleib nicht lange im Dunkeln. Da kommt es auch.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "summt, flüstert",
+   "hum": true
+  },
+  {
+   "id": "A4_HAL_05",
+   "speaker": "NACHHALL",
+   "text": "noch / ein / mal",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "drei Stimmen, eine Silbe je Stimme, sehr hallig"
+  },
+  {
+   "id": "A4_HAL_06",
+   "speaker": "JUNA",
+   "text": "Hörst du, wie kurz es schon klingt? Einer fehlt noch.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "summt, flüstert",
+   "hum": true
+  },
+  {
+   "id": "A4_HAL_07",
+   "speaker": "JUNA",
+   "text": "Bis gleich, Papa.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "keine Regel, sondern das echte Band vom Morgen des 16. November 1979: fröhlich, in Eile, am Telefon. Kein Vorsummen",
+   "hum": false
+  },
+  {
+   "id": "A4_HAL_08",
+   "speaker": "JUNA",
+   "text": "Das bin ich. Nicht ich hier. Die andere, die echte. So hat sie an dem Morgen aufgelegt.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "summt, brüchig",
+   "hum": true
+  },
+  {
+   "id": "A4_HAL_09",
+   "speaker": "JUNA",
+   "text": "Er hat es hier hineingespielt und nie wieder abgestellt. Seit neunundsiebzig läuft es im Kreis, durch jede Stimme, die nach mir kam. Mehr ist der Nachhall nicht. Drei Wörter, die nicht aufhören durften.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_HAL_10",
+   "speaker": "JUNA",
+   "text": "Da vorn ist der Schalter. Wenn du ihn umlegst, wird es schwächer, und deine Kopie auch. Aber dann ist der Satz weg. Auch bei mir. Ich bitte dich um nichts.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_HAL_11",
+   "speaker": "JUNA",
+   "text": "Still ist es. … Ich wollte dir gerade etwas sagen. Etwas, das man sagt, wenn einer geht. Es fällt mir nicht mehr ein.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "summt. Der Spieler hat abgeschaltet",
+   "hum": true
+  },
+  {
+   "id": "A4_HAL_12",
+   "speaker": "JUNA",
+   "text": "Du hast es laufen lassen. Das war nicht klug. … Danke.",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "summt. Der Spieler ist gegangen, ohne abzuschalten",
+   "hum": true
+  },
+  {
+   "id": "A4_HAL_B",
+   "speaker": "UI",
+   "text": "Juna, Band von 1979",
+   "section": "A4.3c Hallraum (Fassung 5)",
+   "direction": "Name im Untertitel des Lautsprechers"
   },
   {
    "id": "A4_RUE_01",
@@ -5327,11 +5715,25 @@
    "direction": "nur ohne den Brief. Danach die Clips `FUER` und `S6`"
   },
   {
-   "id": "EA_14",
+   "id": "EA_16",
    "speaker": "UI",
    "text": "In deiner Jackentasche steckt ein Foto. Eine junge Frau lacht. Sie sieht aus, als würde sie gleich summen.",
    "section": "Ende A, Zusatz Fassung 2",
    "direction": "nur, wenn Junas Bild fixiert wurde"
+  },
+  {
+   "id": "EA_14",
+   "speaker": "UI",
+   "text": "Im Hallraum ist es still. Zum ersten Mal seit 1979.",
+   "section": "Ende A, Zusatz Fassung 5",
+   "direction": "nur wenn der Lautsprecher abgeschaltet wurde"
+  },
+  {
+   "id": "EA_15",
+   "speaker": "UI",
+   "text": "Unter dem Haus läuft ein Band. Jemand sagt: Bis gleich, Papa.",
+   "section": "Ende A, Zusatz Fassung 5",
+   "direction": "nur wenn der Lautsprecher weiterläuft"
   },
   {
    "id": "BAND_1",
@@ -6616,6 +7018,167 @@
    "text": "Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
    "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_DIA_1",
+   "speaker": "UI",
+   "text": "Geh durch die Maske in den Sendesaal",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_DIA_2",
+   "speaker": "UI",
+   "text": "Setz dich auf den Platz 0417 in der letzten Reihe",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_DIA_2P",
+   "speaker": "UI",
+   "text": "Hinsetzen",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_DIA_3",
+   "speaker": "UI",
+   "text": "Blinzle, um das nächste Dia zu sehen",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_DIA_4",
+   "speaker": "UI",
+   "text": "Nicht blinzeln, bis das Dia von selbst wechselt",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_UMK_1",
+   "speaker": "UI",
+   "text": "Setz dich im Abgleichraum vor den Spiegel",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_UMK_1P",
+   "speaker": "UI",
+   "text": "Hinsetzen",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_UMK_2",
+   "speaker": "UI",
+   "text": "Mach mit dem Kopf nach, was dein Spiegelbild tut",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_UMK_3",
+   "speaker": "UI",
+   "text": "Halt den Kopf still. Mach nichts nach",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_UMK_4",
+   "speaker": "UI",
+   "text": "Beweg den Kopf auf drei verschiedene Arten. Es muss dir folgen",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_UMK_5",
+   "speaker": "UI",
+   "text": "Mach die Augen zu",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_UMK_6",
+   "speaker": "UI",
+   "text": "Lass die Augen zu und hör hin",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_HAL_1",
+   "speaker": "UI",
+   "text": "Geh in den Hallraum neben dem Archiv",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_HAL_2",
+   "speaker": "UI",
+   "text": "Flüstere, um etwas zu sehen",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_HAL_3",
+   "speaker": "UI",
+   "text": "Zieh die Filzvorhänge zu ({n} von 3). Flüstern macht Licht",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_HAL_3P",
+   "speaker": "UI",
+   "text": "Zuziehen",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_HAL_3H",
+   "speaker": "UI",
+   "text": "Alle paar Sekunden flüstern. Laute Stimme und lange Dunkelheit locken es an.",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_HAL_4",
+   "speaker": "UI",
+   "text": "Geh zum Lautsprecher in der Mitte",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_HAL_5",
+   "speaker": "UI",
+   "text": "Schalte den Lautsprecher ab oder lass ihn laufen und geh ins Archiv",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_HAL_5P",
+   "speaker": "UI",
+   "text": "Abschalten",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "ZIEL_HAL_6",
+   "speaker": "UI",
+   "text": "Geh zurück ins Archiv",
+   "section": "Ziele Fassung 5"
+  },
+  {
+   "id": "NOTIZ_DIA",
+   "speaker": "UI",
+   "text": "Auf Fotos kann sich der Nachhall nicht verstecken. Und wo dem Haus etwas fehlt, malt es sich etwas aus, auch Bilder, die nie jemand gemacht hat.",
+   "section": "Notizen und Rückblick, Fassung 5",
+   "direction": "nach `A3_DIA_10`"
+  },
+  {
+   "id": "NOTIZ_UMKEHR",
+   "speaker": "UI",
+   "text": "Wer alles nachmacht, ist das Spiegelbild. Meine Kopie muss mir folgen, nicht ich ihr.",
+   "section": "Notizen und Rückblick, Fassung 5",
+   "direction": "nach `A3_UMK_06`"
+  },
+  {
+   "id": "NOTIZ_HALL",
+   "speaker": "UI",
+   "text": "Der Nachhall begann mit Junas letzten Worten am Telefon: „Bis gleich, Papa.“ Morgenroth hat sie seit 1979 nie abgestellt.",
+   "section": "Notizen und Rückblick, Fassung 5",
+   "direction": "nach `A4_HAL_09`"
+  },
+  {
+   "id": "RUECK_12",
+   "speaker": "UI",
+   "text": "Im Sendesaal habe ich Junas Familiendias gesehen, auch solche, die es nie gab. Vor dem Spiegel sollte ich meiner Kopie alles nachmachen. Ich habe es umgedreht. Seitdem sitzt im Spiegel niemand mehr.",
+   "section": "Notizen und Rückblick, Fassung 5",
+   "direction": "ab `act3.smilegate`"
+  },
+  {
+   "id": "RUECK_13",
+   "speaker": "UI",
+   "text": "Hinter dem Archiv liegt der Hallraum. Dort läuft seit 1979 Junas letzter Satz am Telefon im Kreis. Aus ihm ist der Nachhall entstanden.",
+   "section": "Notizen und Rückblick, Fassung 5",
+   "direction": "ab `act4.return`"
   },
   {
    "id": "ZIEL_FOL_1",

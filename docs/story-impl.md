@@ -47,6 +47,7 @@ Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, 
 | `actor.arms:<id>` | `{ l, r }` in Grad | hebt die Arme |
 | `room.lights:<raum>` | `{ on }` | Raumlicht |
 | `torch:on` / `torch:off` | | Taschenlicht |
+| `ambient:<0 bis 1>` | | Grundhelligkeit ohne Lampen dämpfen, gilt bis zum nächsten Abschnitt |
 | `prop.show:<id>`, `prop.on:<id>` | `{ on }` | Gegenstand zeigen, Gerät einschalten |
 | `prop.text:<id>`, `prop.image:<id>` | `{ text }`, `{ canvas }` | Bildschirm oder Schild beschriften |
 | `fuses.set` | `{ values: boolean[] }` | Sicherungskasten im Lager |
@@ -90,7 +91,15 @@ Prüfen: `tests/story.v3.test.ts`.
 
 ## Fassung 5
 
-`extras/darkroom.ts` (`act2.darkroom`) und `extras/shadows.ts`, Kamera in `docs/photo.md`. `foley.ts` endet jetzt in der Geräuschkammer, der Weg nach vorn liegt hinter der Dunkelkammer. Flags: `dark_code`, `dark_found`, `fixed`, `shadows`, `photo_camera`. Konzept: `docs/story.md` Abschnitt 22.
+| Abschnitt | Datei | Regeln |
+|---|---|---|
+| `act3.slides` | `extras/slides.ts` | Liste `SLIDES`: Bild (`public/dia/<name>.webp`, 840 × 560), Beschriftung, Zeile, Gestalt mit Haltezeit. Die Gestalt wird erst im Spiel hineingemalt. Dia wechselt bei `camera.blinkCount`, spätestens nach 12 s. Blinzeln bei Gestalt: +3 %. Gar nicht geblinzelt: 4 % weniger |
+| `act3.reverse` | `extras/reverse.ts` | `makePoses` (acht Haltungen), `PoseReader` erkennt Neigen, Nicken, Wegdrehen. Wer beim Stillhalten mitgeht: +3 % je Bewegung. Ohne Kamera: Komma, Punkt, H, K |
+| `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Flag `echo_off` (true, false) für Ende A |
+
+`saal.webp` ist eine Aufnahme aus dem Spiel. Ändert sich der Sendesaal sichtbar, muss sie neu gemacht werden. Tests: `tests/story.v5.test.ts`. Handgriffe des Testspielers: `tools/playtest/hands.js`.
+
+`extras/darkroom.ts` (`act2.darkroom`) und `extras/shadows.ts`, Kamera in `docs/photo.md`. `foley.ts` endet jetzt in der Geräuschkammer, der Weg nach vorn liegt hinter der Dunkelkammer. Flags: `dark_code`, `dark_found`, `fixed`, `shadows`, `photo_camera`. Konzept: `docs/story.md` Abschnitt 23.
 
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).

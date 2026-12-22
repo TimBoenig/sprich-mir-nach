@@ -108,6 +108,10 @@ const sendesaal: RoomDef = {
     { id: 'saal_kugeln_2', type: 'kugellampen', x: 7.6, z: 6.6, y: 4.8, params: { n: 7, r: 0.6, drop: 1.0 } },
     ...[2.4, 4.6, 6.8].map((z, i): PropDef => ({ id: `saal_scheinwerfer_${i + 1}`, type: 'scheinwerfer', x: 4.6, z, y: 4.8, rot: -90, params: { tilt: -28 } })),
     { id: 'saal_kegel', type: 'lichtschacht', x: 4.5, z: 4.6, y: 4.25, params: { h: 4.3, r0: 0.14, r1: 0.85, tiltZ: -24 } },
+    // Lichtbildvortrag (act3.slides): Leinwand hochgerollt, bis die Story sie herunterlässt
+    { id: 'saal_leinwand', type: 'leinwand', x: 3.75, z: 4.5, y: 4.05, rot: 90, params: { w: 4.2, h: 2.8 } },
+    { id: 'saal_projektor', type: 'diaprojektor', x: 10.7, z: 4.5, rot: -90, params: { dist: 6.9, w: 4.2, h: 2.8, rise: 1.31 } },
+    { id: 'saal_platz', type: 'platzkarte', x: REIHEN[3] - 0.06, z: SITZE[3], rot: -90 },
     { id: 'saal_pult', type: 'mischpult', x: 11.1, z: 3.0, rot: 90, params: { w: 1.4 } },
     { id: 'saal_notausgang', type: 'notausgang', ...wall(saalSize, 's', 10.2, 2.45, 0) },
     { id: 'saal_loescher', type: 'feuerloescher', ...wall(saalSize, 's', 11.4, 1.1) },

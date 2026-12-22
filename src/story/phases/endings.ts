@@ -45,7 +45,8 @@ export const endings: PhaseDef[] = [
     await s.wait(3);
     s.ui('EA_07');
     if (ctx.flags.get('margit_free')) { await s.wait(3); s.ui('EA_09'); }
-    if (ctx.flags.get('fixed') === 'juna') { await s.wait(3); s.ui('EA_14'); }
+    if (ctx.flags.has('echo_off')) { await s.wait(3); s.ui(ctx.flags.get('echo_off') ? 'EA_14' : 'EA_15'); }
+    if (ctx.flags.get('fixed') === 'juna') { await s.wait(3); s.ui('EA_16'); }
     await letterEpilogue(s);
     if (low) { await s.wait(3); s.ui('EA_06'); ctx.bus.emit('story:achievement', { id: 'ERF_17' }); }
     if (ctx.completeness.value <= ctx.completeness.floor) ctx.bus.emit('story:achievement', { id: 'ERF_22' });

@@ -77,6 +77,13 @@ export const OBJECTS: Record<string, string> = {
   'show.mic': 'prop:saal_mikro',
   'show.board': 'prop:saal_tafel',
   'show.program': 'prop:saal_programm',
+  // Fassung 5: Lichtbildvortrag und Hallraum
+  'slides.seat': 'prop:saal_platz',
+  'slides.screen': 'point:sendesaal,3.8,2.5,4.5',
+  'hall.curtain1': 'prop:hall_vorhang_1',
+  'hall.curtain2': 'prop:hall_vorhang_2',
+  'hall.curtain3': 'prop:hall_vorhang_3',
+  'hall.machine': 'prop:hall_anlage',
   'boiler.valve1': 'prop:heizung_ventil1',
   'boiler.valve2': 'prop:heizung_ventil2',
   'boiler.valve3': 'prop:heizung_ventil3',
@@ -140,6 +147,7 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.juna': { room: 'junas_zimmer' },
   'zone.place': { room: 'kulisse_0417', rect: [0, 0, 4.4, 5.0] },
   'zone.place.desk': { room: 'kulisse_0417', rect: [1.2, 1.9, 2.0, 1.1] },
+  'zone.hallraum': { room: 'hallraum' },
   // Fassung 2
   'zone.hall.blind': { room: 'sonnengang', rect: [0, 2.6, 3, 7.4] },
   'zone.hall.blindend': { room: 'sonnengang', rect: [0, 10, 3, 2.6] },
@@ -199,6 +207,8 @@ export const SEATS: Record<string, { prop: string; yaw: number; eye: number; bac
   'mirror.chair': { prop: 'abgleich_stuhl', yaw: 0, eye: 1.2 },
   'cutting.chair': { prop: 'schnitt_stuhl', yaw: 90, eye: 1.18 },
   'archive.seat': { prop: 'archiv_sessel_frei', yaw: 15, eye: 1.05 },
+  // Letzte Reihe im Sendesaal, Blick zur Leinwand
+  'slides.seat': { prop: 'saal_platz', yaw: 90, eye: 1.2 },
   // Blick nach Osten auf Bett 0417
   'dorm.chair': { prop: 'schlaf_stuhl', yaw: -90, eye: 1.18 },
 };
@@ -258,20 +268,24 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.fakejuna' },
   { phase: 'act3.booth2', unlock: ['tuer_kabine_2'] },
   // Der Weg nach vorn ist zu: durch die Maske auf die Bühne, dann durchs Foyer hinaus.
-  { phase: 'act3.show', unlock: ['tuer_lager', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
+  { phase: 'act3.slides', unlock: ['tuer_lager', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
+  { phase: 'act3.show' },
   { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
   { phase: 'act3.light' },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
   { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },
   { phase: 'act3.dorm', unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'], connections: { tuer_hof_tee: true } },
   { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
-  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'] },
+  // Der Rohling sitzt noch einmal im Spiegel, danach ist der Stuhl endgültig leer.
+  { phase: 'act3.reverse', unlock: ['tuer_abgleich'], variants: { abgleich_spiegel: null } },
+  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'], variants: { abgleich_spiegel: 'leer' } },
   { phase: 'act3.meet', unlock: ['schleuse_aus'] },
   { phase: 'act4.stairs' },
   { phase: 'act4.archive' },
   { phase: 'act4.room' },
   { phase: 'act4.song' },
   { phase: 'act4.place', unlock: ['tuer_platz'], lightsOn: ['kulisse_0417'] },
+  { phase: 'act4.echo', unlock: ['tuer_hall'] },
   {
     // Rückweg: Der Gang ist nach Süden versperrt. Durchs Lager (Ausgang jetzt die Tür ins Lichtstudio), dann den Gang hinunter zum Empfang.
     phase: 'act4.return', unlock: ['tuer_lager_studio', 'tuer_lager', 'schleuse_ein', 'schleuse_aus'], lock: ['tuer_empfang'], variants: { sonnengang: 'rueckweg' },

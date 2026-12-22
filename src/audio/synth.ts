@@ -1,4 +1,4 @@
-// Kleine Synthese-Helfer. Alles wird zur Laufzeit erzeugt, keine Audiodateien.
+// Kleine Synthese-Helfer für alles, was zur Laufzeit erzeugt wird. Aufnahmen: samples.ts.
 
 export interface Vec3 {
   x: number;

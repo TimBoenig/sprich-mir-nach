@@ -589,13 +589,45 @@ Neu in Fassung 4. Das Haus schreibt jetzt in die Mappe des Spielers. Drei Notize
 | A3_BLK_01 | JUNA | Und noch etwas. Dein Andenken läuft jetzt frei im Haus herum. Blass wie Papier. Die anderen musst du ansehen, damit sie stehen bleiben. Bei ihm ist es umgekehrt. | summt |
 | A3_BLK_02 | JUNA | Es lernt von deinem Blick. Wenn du es siehst, sieh weg und zähl bis vier. Dann verliert es dich. | summt |
 
+### A3.3a2 Sendesaal: Lichtbildvortrag (Fassung 5)
+
+Noch leer. Morgenroths Projektor schaltet bei jedem Lidschlag weiter. Auf drei Bildern steht der Nachhall: dann nicht blinzeln.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A3_DIA_01 | JUNA | Der Weg nach vorn ist zu. Aber hinter der Maske steht eine Tür offen, sie führt auf die Bühne. Da läuft etwas. Und im Saal sitzt noch keiner. | summt |
+| A3_DIA_02 | MORGENROTH | Meine Damen und Herren, das Lichtbild hat gegenüber dem Auge einen Vorzug: Es hat nicht geblinzelt. Es zeigt auch das, was Sie verpasst haben. Bitte nehmen Sie Platz. | Tonband zum Diavortrag, freundlich dozierend |
+| A3_DIA_03 | JUNA | Das sind unsere Familiendias. Papa hat den Kasten umgebaut, er schaltet weiter, sobald jemand blinzelt. Also blinzle. Dann kommt das nächste Bild. | summt |
+| A3_DIA_04 | JUNA | Unser Garten. Da war ich sechs. Ich wollte immer höher, und er hatte immer nur eine Hand frei. In der anderen war das Mikrofon. | summt, lächelt |
+| A3_DIA_05 | JUNA | Mein zehnter Geburtstag. … Warte. Im Fenster. Der stand damals nicht da. | summt |
+| A3_DIA_06 | JUNA | Im Haus versteckt es sich vor dir. Auf einem Foto kann es das nicht. Sieh es an und blinzle nicht, bis das Bild von selbst wechselt. Sonst steigt es aus. | summt, leise, schnell |
+| A3_DIA_X1 | JUNA | Sieh hin: Das Fenster ist leer. … Dann ist es jetzt hier drin. | flüstert, summt |
+| A3_DIA_X2 | JUNA | Schon wieder einer weniger im Bild. Dreh dich nicht um. | flüstert, summt |
+| A3_DIA_R1 | JUNA | Es ist noch drin. Gut. Jetzt darfst du wieder. | summt |
+| A3_DIA_R2 | JUNA | Gut. Das bleibt, wo es ist. | summt |
+| A3_DIA_07 | JUNA | Das Meer. Da haben wir uns einmal verloren, einen ganzen Nachmittag. Seitdem sagen wir nicht mehr Auf Wiedersehen. Wir sagen Bis gleich. Dann muss man wiederkommen. | summt |
+| A3_DIA_08 | JUNA | Das ist mein Auto. Er hat es aus dem Fenster aufgenommen, an dem Morgen. Danach ist der Film zu Ende. Das ist das letzte Bild, das es gibt. | summt, ruhig |
+| A3_DIA_09 | JUNA | Nein. … Weihnachten neunundsiebzig. Da war ich seit fünf Wochen tot. Für wen ist da gedeckt? | summt nur einen Ton |
+| A3_DIA_10 | JUNA | Ich bin nie vierzig geworden. Das hat keiner fotografiert. Das Haus malt sich aus, was ihm fehlt, bis niemand mehr weiß, was echt war. Genau das macht es gerade mit dir. | summt, sehr leise |
+| A3_DIA_11 | MORGENROTH | Das nun folgende letzte Bild, meine Damen und Herren, habe ich nicht gemacht. | Tonband. Dieselbe freundliche Stimme |
+| A3_DIA_12 | JUNA | Das ist dieser Saal. Von hinten. Das bist du. … Wer sitzt da neben dir? | summt, flüstert |
+| A3_DIA_13 | JUNA | Steh auf, ganz langsam. Sie sind alle deinetwegen gekommen. Es will eine Vorstellung, und du bist der Gast. | summt |
+| A3_DIA_K1 | SCHILD | FAMILIE M. · 1966 bis 1979 | erstes Dia, Titel |
+| A3_DIA_K2 | SCHILD | Juna, 6. Garten, 1966 | Dia |
+| A3_DIA_K3 | SCHILD | Juna wird 10. Küche, 1970 | Dia, Gestalt im Fenster |
+| A3_DIA_K4 | SCHILD | Nordsee, 1969 | Dia |
+| A3_DIA_K5 | SCHILD | Kinderfunk, 1972 | Dia, Gestalt hinter der Scheibe |
+| A3_DIA_K6 | SCHILD | 16. November 1979 | Dia |
+| A3_DIA_K7 | SCHILD | Weihnachten 1979 | Dia, Gestalt in der Tür. Dieses Bild kann es nicht geben |
+| A3_DIA_K8 | SCHILD | Juna, 40. Garten, 2000 | Dia. Dieses Bild kann es nicht geben |
+| A3_DIA_K9 | SCHILD | 0417. Letzte Reihe, heute | Dia: der Saal von hinten |
+
 ### A3.3c Sendesaal
 
 Neu in Fassung 3. „Sprich mir nach“ war in den Siebzigern eine Live-Sendung. Heute sitzen Rohlinge im Publikum. Regel: Nur gehorchen, wenn Juna vor dem Befehl summt. Kommt der Befehl ohne Summen, nichts tun. Die Sprecherin klingt in beiden Fällen gleich.
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| A3_SHW_01 | JUNA | Der Weg nach vorn ist zu. Dafür steht hinter der Maske eine Tür offen, die zur Bühne führt. Es will eine Vorstellung. Und du bist der Gast. | summt |
 | FUND_16_D | SCHILD | SPRICH MIR NACH. Die Mitmach-Sendung für die ganze Familie, jeden Samstag live aus dem Sendesaal. Fräulein Juna sagt, was zu tun ist. Aber Achtung, liebe Kinder: Es gilt nur, wenn sie vorher summt! Wer sich vertut, bleibt sitzen. | Heft auf dem ersten Stuhl |
 | A3_SHW_02 | FILM | Guten Abend, verehrtes Publikum! Sie kennen mich aus unserem Film. Heute Abend live aus dem Sendesaal: Sprich mir nach! | Jingle, zu langsam |
 | A3_SHW_03 | FILM | Unser Gast ist die Nummer vierhundertsiebzehn. Bitte treten Sie auf die Bühne, ans Mikrofon. Das Publikum ist sehr gespannt. Es hat den ganzen Tag gesessen. |  |
@@ -762,6 +794,26 @@ Neu in Fassung 3. Hier schlafen die Andenken, die von den Familien zurückgebrac
 | A3_SIE_09 | JUNA | Fliesen. Du bist auf den Fliesen. Nach rechts. | summt zwei Töne. Nur wenn der Spieler vom Teppich abkommt |
 | A3_SIE_10 | JUNA | Du bist vorbei. Du darfst wieder schauen. | summt. Am Ende des Gangs |
 
+### A3.5a Abgleichraum: Nachabgleich (Fassung 5)
+
+Erst nachmachen, dann stillhalten, dann selbst führen, dann Augen zu.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A3_UMK_01 | HAUS | Eine Durchsage. Der Gast vierhundertsiebzehn wird zum Nachabgleich gebeten. Ihr Spiegelbild hat bereits Platz genommen. | freundlich |
+| A3_UMK_02 | JUNA | Der Stuhl hinter dem Glas war leer, seit das Licht ausging. Jetzt sitzt wieder jemand da. Solange der Abgleich offen ist, geht die Schleuse nicht auf. Setz dich noch einmal hin. | summt |
+| A3_UMK_03 | HAUS | Vielen Dank. Ihr Spiegelbild macht es Ihnen vor. Bitte machen Sie es nach. | freundlich |
+| A3_UMK_04 | HAUS | Sehr ähnlich. | zufrieden |
+| A3_UMK_05 | HAUS | Das war nicht ähnlich. Bitte geben Sie sich Mühe. | freundlich |
+| A3_UMK_06 | JUNA | Merkst du, was hier passiert? Es bewegt sich, und du machst es nach. Dann bist du das Spiegelbild. Hör auf damit. Halt den Kopf still, egal, was es tut. | summt, dringend |
+| A3_UMK_07 | JUNA | Nicht folgen. Es übt an dir. | summt |
+| A3_UMK_08 | JUNA | So. Und jetzt fängst du an. Beweg den Kopf, wie du willst. Es ist immer noch ein Spiegel. Es muss. | summt |
+| A3_UMK_09 | JUNA | Es hinkt schon hinterher. Und jetzt mach die Augen zu. Dann muss es das auch, und wer die Augen zu hat, kann dich nicht mehr abschreiben. | summt |
+| A3_UMK_10 | JUNA | Ich höre Schritte. Drüben. … Es hat die Augen zu und ist trotzdem aufgestanden. Mach sie auf. | summt, flüstert. Augen des Spielers zu |
+| A3_UMK_11 | HAUS | Der Nachabgleich ist abgeschlossen. Original und Kopie sind nicht mehr zu unterscheiden. Wir danken Ihnen beiden. | freundlich |
+| A3_UMK_12 | JUNA | Schau noch mal in den Spiegel, bevor du gehst. Da sitzt niemand. Auch du nicht. … Geh zur Schleuse. Schnell. | summt |
+| A3_UMK_T | UI | (Komma und Punkt: neigen · H: nicken · K: wegdrehen) | nur ohne Kamera, hinter dem Ziel |
+
 ### A3.6 Lächel-Schleuse (R14)
 
 | ID | Sprecher | Text | Regie |
@@ -924,6 +976,26 @@ Neu in Fassung 4. Neben Junas nachgebautem Zimmer hat das Haus den Platz des Spi
 | A4_PLA_Z3 | UI | Sieh auf den Monitor. Dreh dich nicht um | Ziel |
 | A4_PLA_Z3H | UI | Bleib vor dem Schreibtisch stehen und lass den Monitor im Bild. Auch deinen echten Kopf nicht wegdrehen. | Hinweis |
 | A4_PLA_Z4 | UI | Geh zurück ins Archiv | Ziel |
+
+### A4.3c Hallraum (Fassung 5)
+
+Tür neben den Regalen des Archivs. Nur die Stimme des Spielers macht Licht. Am Ende eine Wahl ohne richtige Antwort.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A4_HAL_01 | JUNA | Da drüben, in der Wand neben den Regalen: Das ist der Hallraum. Papa hat ihn zugemauert, bevor er sich hingesetzt hat. Jetzt ist die Tür wieder da. Ich glaube, da drin hat alles angefangen. | summt |
+| A4_HAL_02 | MORGENROTH | Hallraum, Notiz. Ich spiele jede Stimme hier hinein und nehme auf, was zurückkommt. Danach klingt sie wärmer. Seit März kommt mehr zurück, als ich hineinspiele. | altes Diktat aus dem Lautsprecher |
+| A4_HAL_03 | JUNA | Lampen gehen hier nicht, deine auch nicht. Der Raum behält nur Stimmen. Sag etwas, ganz leise, dann siehst du für einen Moment. Flüstern reicht. | summt, weit weg |
+| A4_HAL_04 | JUNA | Da hängen drei Filzvorhänge. Zieh sie zu, dann schluckt der Raum den Hall. Werd nicht laut, sonst antwortet es und kommt näher. Und bleib nicht lange im Dunkeln. Da kommt es auch. | summt, flüstert |
+| A4_HAL_05 | NACHHALL | noch / ein / mal | drei Stimmen, eine Silbe je Stimme, sehr hallig |
+| A4_HAL_06 | JUNA | Hörst du, wie kurz es schon klingt? Einer fehlt noch. | summt, flüstert |
+| A4_HAL_07 | JUNA | Bis gleich, Papa. | keine Regel, sondern das echte Band vom Morgen des 16. November 1979: fröhlich, in Eile, am Telefon. Kein Vorsummen |
+| A4_HAL_08 | JUNA | Das bin ich. Nicht ich hier. Die andere, die echte. So hat sie an dem Morgen aufgelegt. | summt, brüchig |
+| A4_HAL_09 | JUNA | Er hat es hier hineingespielt und nie wieder abgestellt. Seit neunundsiebzig läuft es im Kreis, durch jede Stimme, die nach mir kam. Mehr ist der Nachhall nicht. Drei Wörter, die nicht aufhören durften. | summt |
+| A4_HAL_10 | JUNA | Da vorn ist der Schalter. Wenn du ihn umlegst, wird es schwächer, und deine Kopie auch. Aber dann ist der Satz weg. Auch bei mir. Ich bitte dich um nichts. | summt |
+| A4_HAL_11 | JUNA | Still ist es. … Ich wollte dir gerade etwas sagen. Etwas, das man sagt, wenn einer geht. Es fällt mir nicht mehr ein. | summt. Der Spieler hat abgeschaltet |
+| A4_HAL_12 | JUNA | Du hast es laufen lassen. Das war nicht klug. … Danke. | summt. Der Spieler ist gegangen, ohne abzuschalten |
+| A4_HAL_B | UI | Juna, Band von 1979 | Name im Untertitel des Lautsprechers |
 
 ### A4.4 Der Rückweg
 
@@ -1099,7 +1171,14 @@ Neu in Fassung 3. Der Empfang ist voll. Margit steht dem Spieler im Weg. Er gibt
 | EA_07 | UI | Du bist das Original. Deine Kopie blieb bei {prozent} % stehen und im Haus. | nach `EA_05` |
 | EA_12 | UI | Die Einladung 0418 steckt in deiner Tasche. Sie ist noch warm. | nur mit dem Brief |
 | EA_13 | UI | Am nächsten Morgen fällt bei jemandem, den du gut kennst, ein Brief durch den Schlitz. Es liegt ein Band darin. Es klingt nach dir. | nur ohne den Brief. Danach die Clips `FUER` und `S6` |
-| EA_14 | UI | In deiner Jackentasche steckt ein Foto. Eine junge Frau lacht. Sie sieht aus, als würde sie gleich summen. | nur, wenn Junas Bild fixiert wurde |
+| EA_16 | UI | In deiner Jackentasche steckt ein Foto. Eine junge Frau lacht. Sie sieht aus, als würde sie gleich summen. | nur, wenn Junas Bild fixiert wurde |
+
+### Ende A, Zusatz Fassung 5
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| EA_14 | UI | Im Hallraum ist es still. Zum ersten Mal seit 1979. | nur wenn der Lautsprecher abgeschaltet wurde |
+| EA_15 | UI | Unter dem Haus läuft ein Band. Jemand sagt: Bis gleich, Papa. | nur wenn der Lautsprecher weiterläuft |
 
 ## Diktatbänder (Dr. Morgenroth)
 
@@ -1338,6 +1417,42 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_STR_3 | UI | Geh durch die Kellertür im Lager |  |
 | ZIEL_REG_1 | UI | Augen zu und zum richtigen Summen gehen |  |
 | ZIEL_REG_1H | UI | Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl. | Hinweis |
+
+### Ziele Fassung 5
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| ZIEL_DIA_1 | UI | Geh durch die Maske in den Sendesaal |  |
+| ZIEL_DIA_2 | UI | Setz dich auf den Platz 0417 in der letzten Reihe |  |
+| ZIEL_DIA_2P | UI | Hinsetzen |  |
+| ZIEL_DIA_3 | UI | Blinzle, um das nächste Dia zu sehen |  |
+| ZIEL_DIA_4 | UI | Nicht blinzeln, bis das Dia von selbst wechselt |  |
+| ZIEL_UMK_1 | UI | Setz dich im Abgleichraum vor den Spiegel |  |
+| ZIEL_UMK_1P | UI | Hinsetzen |  |
+| ZIEL_UMK_2 | UI | Mach mit dem Kopf nach, was dein Spiegelbild tut |  |
+| ZIEL_UMK_3 | UI | Halt den Kopf still. Mach nichts nach |  |
+| ZIEL_UMK_4 | UI | Beweg den Kopf auf drei verschiedene Arten. Es muss dir folgen |  |
+| ZIEL_UMK_5 | UI | Mach die Augen zu |  |
+| ZIEL_UMK_6 | UI | Lass die Augen zu und hör hin |  |
+| ZIEL_HAL_1 | UI | Geh in den Hallraum neben dem Archiv |  |
+| ZIEL_HAL_2 | UI | Flüstere, um etwas zu sehen |  |
+| ZIEL_HAL_3 | UI | Zieh die Filzvorhänge zu ({n} von 3). Flüstern macht Licht |  |
+| ZIEL_HAL_3P | UI | Zuziehen |  |
+| ZIEL_HAL_3H | UI | Alle paar Sekunden flüstern. Laute Stimme und lange Dunkelheit locken es an. |  |
+| ZIEL_HAL_4 | UI | Geh zum Lautsprecher in der Mitte |  |
+| ZIEL_HAL_5 | UI | Schalte den Lautsprecher ab oder lass ihn laufen und geh ins Archiv |  |
+| ZIEL_HAL_5P | UI | Abschalten |  |
+| ZIEL_HAL_6 | UI | Geh zurück ins Archiv |  |
+
+### Notizen und Rückblick, Fassung 5
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| NOTIZ_DIA | UI | Auf Fotos kann sich der Nachhall nicht verstecken. Und wo dem Haus etwas fehlt, malt es sich etwas aus, auch Bilder, die nie jemand gemacht hat. | nach `A3_DIA_10` |
+| NOTIZ_UMKEHR | UI | Wer alles nachmacht, ist das Spiegelbild. Meine Kopie muss mir folgen, nicht ich ihr. | nach `A3_UMK_06` |
+| NOTIZ_HALL | UI | Der Nachhall begann mit Junas letzten Worten am Telefon: „Bis gleich, Papa.“ Morgenroth hat sie seit 1979 nie abgestellt. | nach `A4_HAL_09` |
+| RUECK_12 | UI | Im Sendesaal habe ich Junas Familiendias gesehen, auch solche, die es nie gab. Vor dem Spiegel sollte ich meiner Kopie alles nachmachen. Ich habe es umgedreht. Seitdem sitzt im Spiegel niemand mehr. | ab `act3.smilegate` |
+| RUECK_13 | UI | Hinter dem Archiv liegt der Hallraum. Dort läuft seit 1979 Junas letzter Satz am Telefon im Kreis. Aus ihm ist der Nachhall entstanden. | ab `act4.return` |
 
 ### Ziele Fassung 3
 

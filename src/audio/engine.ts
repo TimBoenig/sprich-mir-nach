@@ -2,12 +2,13 @@ import { Vec3, clamp, lerp, makeImpulse } from './synth';
 import { Music } from './music';
 import { Ambience } from './ambience';
 import { Sfx } from './sfx';
+import { Samples } from './samples';
 import { Shocks } from './shocks';
 import { Stalker } from './stalker';
 import { VoiceEcho } from './voice';
 
 export type BusName = 'music' | 'ambience' | 'sfx' | 'voice';
-export type RoomPreset = 'closet' | 'room' | 'corridor' | 'hall' | 'basement' | 'void';
+export type RoomPreset = 'booth' | 'closet' | 'room' | 'tiled' | 'studio' | 'corridor' | 'concrete' | 'hall' | 'basement' | 'outside' | 'void';
 
 export interface Bus {
   input: GainNode;
@@ -16,9 +17,15 @@ export interface Bus {
 }
 
 const ROOMS: Record<RoomPreset, { seconds: number; damping: number; wet: number }> = {
+  /** Schalltot: man hört sich selbst. */
+  booth: { seconds: 0.12, damping: 0.9, wet: 0.04 },
   closet: { seconds: 0.35, damping: 0.8, wet: 0.12 },
   room: { seconds: 0.9, damping: 0.6, wet: 0.18 },
+  tiled: { seconds: 1.1, damping: 0.2, wet: 0.26 },
+  studio: { seconds: 1.5, damping: 0.75, wet: 0.24 },
   corridor: { seconds: 1.8, damping: 0.4, wet: 0.28 },
+  concrete: { seconds: 2.2, damping: 0.3, wet: 0.34 },
+  outside: { seconds: 0.7, damping: 0.85, wet: 0.05 },
   hall: { seconds: 3.4, damping: 0.35, wet: 0.35 },
   basement: { seconds: 2.4, damping: 0.55, wet: 0.32 },
   void: { seconds: 6, damping: 0.2, wet: 0.45 },
@@ -45,6 +52,11 @@ export class AudioEngine {
   private convolver: ConvolverNode;
   private limiter: DynamicsCompressorNode;
 
+  /** Musik und Raumton treten zurück, solange jemand spricht. */
+  private speechDuck: Record<BusName, GainNode | null> = { music: null, ambience: null, sfx: null, voice: null };
+  private impulses = new Map<RoomPreset, AudioBuffer>();
+
+  readonly samples: Samples;
   readonly music: Music;
   readonly ambience: Ambience;
   readonly sfx: Sfx;
@@ -65,17 +77,24 @@ export class AudioEngine {
   private tickTimer: number | undefined;
   private lastTick = 0;
   private tensionListeners = new Set<(t: number) => void>();
+  /** Vom Modul gesetzt: wie viel Wand zwischen Quelle und Ohr liegt (0..1). */
+  occlusion: ((at: Vec3) => number) | null = null;
+  /** Situation zum Hinhören (rooms.ts LISTENING): Musik zurück, nichts wird verschluckt, kein Zufall in der Nähe. */
+  listening = false;
+  /** Einstellung „sanftere Schrecken“. Gilt für jeden Schock, egal wer ihn auslöst. */
+  softShocks = false;
   /** Multiplikator für räumliche Quellen (Augen zu = schärferes Hören). */
   spatialBoost = 1;
 
-  static async create(opts: { context?: AudioContext } = {}): Promise<AudioEngine> {
+  static async create(opts: { context?: AudioContext; base?: string } = {}): Promise<AudioEngine> {
     const ctx = opts.context ?? new AudioContext({ latencyHint: 'interactive' });
     if (ctx.state !== 'running') await wake(ctx);
-    return new AudioEngine(ctx);
+    return new AudioEngine(ctx, opts.base);
   }
 
-  constructor(ctx: AudioContext) {
+  constructor(ctx: AudioContext, base = './') {
     this.ctx = ctx;
+    this.samples = new Samples(ctx, base);
     this.master = ctx.createGain();
     this.master.gain.value = 0.8;
     this.duck = ctx.createGain();
@@ -102,20 +121,22 @@ export class AudioEngine {
     // Hall
     this.reverbIn = ctx.createGain();
     this.convolver = ctx.createConvolver();
-    this.convolver.buffer = makeImpulse(ctx, ROOMS.room.seconds, ROOMS.room.damping);
+    this.convolver.buffer = this.impulse('room');
     this.reverbWet = ctx.createGain();
     this.reverbWet.gain.value = 1;
     this.reverbIn.connect(this.convolver).connect(this.reverbWet).connect(sum);
 
-    const mk = (sendLevel: number): Bus => {
+    const mk = (name: BusName, sendLevel: number): Bus => {
       const input = ctx.createGain();
       const send = ctx.createGain();
       send.gain.value = sendLevel;
-      input.connect(sum);
-      input.connect(send).connect(this.reverbIn);
+      let out = input;
+      if (name === 'music' || name === 'ambience') { out = this.speechDuck[name] = ctx.createGain(); input.connect(out); }
+      out.connect(sum);
+      out.connect(send).connect(this.reverbIn);
       return { input, send };
     };
-    this.buses = { music: mk(0.12), ambience: mk(0.2), sfx: mk(ROOMS.room.wet), voice: mk(0.3) };
+    this.buses = { music: mk('music', 0.12), ambience: mk('ambience', 0.2), sfx: mk('sfx', ROOMS.room.wet), voice: mk('voice', 0.3) };
 
     this.music = new Music(this);
     this.ambience = new Ambience(this);
@@ -168,6 +189,7 @@ export class AudioEngine {
 
   /** Startet Musik, Raumklang und Herzschlag-Logik. */
   start(): void {
+    void this.samples.start();
     this.music.start();
     this.ambience.start();
   }
@@ -198,12 +220,25 @@ export class AudioEngine {
     }
   }
 
-  /** Übernimmt Werte aus dem Einstellungsmenü (ui/settings.ts). Der Klang ist komplett generiert, also lizenzfrei. */
+  speaking = false;
+  /** Spricht jemand? Dann Musik um 7 dB und Raumton um 4 dB zurück, schnell hin, langsam wieder her. */
+  setSpeaking(on: boolean): void {
+    if (on === this.speaking) return;
+    this.speaking = on;
+    const t = this.ctx.currentTime;
+    for (const [b, low] of [['music', 0.45], ['ambience', 0.63]] as const) {
+      const p = this.speechDuck[b]!.gain;
+      p.cancelScheduledValues(t);
+      p.setTargetAtTime(on ? low : 1, t, on ? 0.12 : 0.6);
+    }
+  }
+
+  /** Übernimmt Werte aus dem Einstellungsmenü (ui/settings.ts). */
   applySettings(s: { masterVolume?: number; musicVolume?: number; sfxVolume?: number; voiceVolume?: number }): void {
     if (s.voiceVolume !== undefined) this.setVolume('voice', s.voiceVolume);
     if (s.masterVolume !== undefined) this.setVolume('master', s.masterVolume);
     if (s.musicVolume !== undefined) this.setVolume('music', s.musicVolume);
-    if (s.sfxVolume !== undefined) this.setVolume('sfx', s.sfxVolume);
+    if (s.sfxVolume !== undefined) { this.setVolume('sfx', s.sfxVolume); this.setVolume('ambience', s.sfxVolume); }
   }
 
   dispose(): void {
@@ -278,13 +313,32 @@ export class AudioEngine {
     p.maxDistance = opts.maxDistance ?? 60;
     const g = this.ctx.createGain();
     g.gain.value = this.spatialBoost;
-    g.connect(p).connect(this.buses[opts.bus ?? 'sfx'].input);
-    const e = new Emitter(this, p, g);
+    const bus = opts.bus ?? 'sfx';
+    let wall: BiquadFilterNode | undefined;
+    // Durch Wände und geschlossene Türen kommt nur das Dumpfe. Was direkt am Spieler ist, bleibt klar, Stimmen immer.
+    const near = Math.hypot(at.x - this.listenerPos.x, at.z - this.listenerPos.z) < 2.5;
+    const o = bus === 'voice' || near || this.eyesClosed || this.listening ? 0 : clamp(this.occlusion?.(at) ?? 0);
+    if (o > 0.02) {
+      wall = this.ctx.createBiquadFilter();
+      wall.type = 'lowpass';
+      wall.Q.value = 0.4;
+      wall.frequency.value = 9000 * Math.pow(420 / 9000, o);
+      g.gain.value *= 1 - 0.35 * o;
+      g.connect(wall).connect(p);
+    } else g.connect(p);
+    p.connect(this.buses[bus].input);
+    const e = new Emitter(this, p, g, wall);
     e.setPosition(at);
     return e;
   }
 
   // ----------------------------------------------------------------- Räume
+
+  private impulse(room: RoomPreset): AudioBuffer {
+    let b = this.impulses.get(room);
+    if (!b) this.impulses.set(room, (b = makeImpulse(this.ctx, ROOMS[room].seconds, ROOMS[room].damping)));
+    return b;
+  }
 
   setRoom(room: RoomPreset): void {
     if (room === this.room) return;
@@ -294,7 +348,8 @@ export class AudioEngine {
     this.reverbWet.gain.cancelScheduledValues(t);
     this.reverbWet.gain.setTargetAtTime(0, t, 0.05);
     window.setTimeout(() => {
-      this.convolver.buffer = makeImpulse(this.ctx, cfg.seconds, cfg.damping);
+      if (this.room !== room) return; // schon wieder woanders
+      this.convolver.buffer = this.impulse(room);
       this.buses.sfx.send.gain.setTargetAtTime(cfg.wet, this.ctx.currentTime, 0.1);
       this.reverbWet.gain.setTargetAtTime(1, this.ctx.currentTime, 0.3);
     }, 200);
@@ -383,6 +438,7 @@ export class Emitter {
     readonly panner: PannerNode,
     /** Hier einspeisen. */
     readonly input: GainNode,
+    private wall?: BiquadFilterNode,
   ) {}
 
   setPosition(p: Vec3, smooth = 0.03): void {
@@ -400,6 +456,7 @@ export class Emitter {
   disposeAfter(seconds: number): void {
     window.setTimeout(() => {
       this.input.disconnect();
+      this.wall?.disconnect();
       this.panner.disconnect();
     }, seconds * 1000 + 100);
   }
