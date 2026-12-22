@@ -131,29 +131,6 @@ registerProp('deckensegel', (b) => {
   for (const x of [-w * 0.42, w * 0.42]) for (const z of [-d * 0.4, d * 0.4]) rod(b.group, [x, 0, z], [x, -tief, z], 0.006, seil, 4);
 });
 
-registerProp('foerderbahn', (b) => {
-  /** Laufschiene unter der Lagerdecke mit Haken und Nummern, dazwischen vergessene Mäntel. Ursprung: Raumecke auf Deckenhöhe. params: punkte ([x, z][]), tief, maentel (jeder wievielte Haken), nr */
-  const pts = b.p<[number, number][]>('punkte', []), tief = b.p('tief', 0.32), jeder = b.p('maentel', 4), eisen = b.m({ color: 'black', roughness: 0.35, metalness: 0.6 } as never), blech = b.m({ color: 'sun', roughness: 0.5, grime: 1.6 } as never), rnd = rng(b.id);
-  const stoffe = ['cloth', 'brown', 'petrol', 'clay'].map((c) => b.m({ color: c, pattern: 'carpet', roughness: 1, grime: 1.6 } as never));
-  let k = 0;
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const [ax, az] = pts[i], [cx, cz] = pts[i + 1], len = Math.hypot(cx - ax, cz - az), rot = Math.atan2(cx - ax, cz - az);
-    put(b.group, rbox(0.045, 0.07, len + 0.045, eisen, 0), (ax + cx) / 2, -tief, (az + cz) / 2, 0, rot);
-    for (let u = 0.3; u < len - 0.1; u += 0.46) {
-      const x = ax + ((cx - ax) * u) / len, z = az + ((cz - az) * u) / len, g = put(b.group, new THREE.Group(), x, -tief, z, 0, rot + (rnd() - 0.5) * 0.7);
-      rod(g, [0, 0, 0], [0, -0.16, 0], 0.006, eisen, 4);
-      put(g, rbox(0.075, 0.05, 0.004, blech, 0), 0, -0.19, 0);
-      if (k++ % jeder === 1) {
-        // Mantel auf dem Bügel: hängt über Kopfhöhe, unten offen
-        const m = stoffe[Math.floor(rnd() * stoffe.length)], h = 0.42 + rnd() * 0.12;
-        const c = put(g, cyl(0.08, 0.2, h, m, 9), 0, -0.24 - h / 2, 0); c.scale.z = 0.45;
-        for (const s of [-1, 1]) put(g, cyl(0.045, 0.05, h * 0.85, m, 7), s * 0.17, -0.28 - h * 0.42, 0, 0, 0, s * 0.14);
-      }
-      if (u < 0.5) rod(b.group, [x, 0, z], [x, -tief, z], 0.012, eisen, 5);
-    }
-  }
-});
-
 registerProp('bahnhaken', (b) => {
   /** Einzelner Bügel an der Laufschiene mit leuchtendem Nummernschild auf Augenhöhe: ein freier Platz in der Reihe. Vorn ist +Z. params: text, h (Höhe der Schiene) */
   const h = b.p('h', 2.66), eisen = b.m({ color: 'black', roughness: 0.35, metalness: 0.6 } as never), halter = put(b.group, part('haken'));

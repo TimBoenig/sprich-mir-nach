@@ -7,6 +7,7 @@ import './story';
 import './rooms2';
 import './kessel';
 import './aquarium';
+import './lager';
 import './kleinkram';
 import './dunkelkammer';
 import './koeder';

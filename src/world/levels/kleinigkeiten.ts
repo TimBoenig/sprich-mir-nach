@@ -94,8 +94,8 @@ const PLAN: Record<string, Satz> = {
     i('koffer', at(9.68, 1.15, -88), { n: 3, tags: ['0388', '0402', '0408'] }), i('schleifspur', at(6.6, 1.0, 90), { len: 3.6 }), i('papiere', at(3.4, 0.9), { n: 7, spread: 0.5 }), HH.webe('n'), HH.webe('s'), HH.webe('e'),
   ] },
   rohlingslager: { immer: [
-    i('koffer', at(0.32, 0.45, 90), { n: 4, tags: ['0390', '0391', '0395', '0399'] }), i('koffer', at(0.32, 1.25, 84), { n: 3, tags: ['0404', '0405'] }), i('koffer', at(0.33, 2.05, 95), { n: 2, tags: ['0416', '0417'] }), RL.an('gekritzel', 'e', 3.0, 1.3, { w: 1.9, h: 1.4, zeilen: 12 }), RL.an('abdruecke', 'n', 6.2, 1.2, { w: 0.9 }),
-    i('deckenloch', at(4.9, 3.1, 0, 3)), i('deckenloch', at(2.3, 5.6, 90, 3)), i('hausschuhe', at(2.6, 6.9), { n: 5, color: 'petrol' }), i('papiere', at(7.2, 3.1), { n: 8, spread: 0.6 }), RL.an('fleck', 'w', 1.3, 2.3, { w: 1.6, h: 1.2 }), RL.webe('n', 0.8), RL.webe('e', 0.8), RL.webe('w', 0.8),
+    i('koffer', at(0.32, 0.45, 90), { n: 4, tags: ['0390', '0391', '0395', '0399'] }), i('koffer', at(0.32, 1.25, 84), { n: 3, tags: ['0404', '0405'] }), i('koffer', at(0.33, 2.05, 95), { n: 2, tags: ['0416', '0417'] }), RL.an('gekritzel', 'n', 2.4, 1.3, { w: 1.9, h: 1.4, zeilen: 12 }), RL.an('abdruecke', 'n', 6.2, 1.2, { w: 0.9 }),
+    i('deckenloch', at(4.9, 3.1, 0, 3)), i('deckenloch', at(2.3, 5.6, 90, 3)), i('papiere', at(7.2, 3.1), { n: 8, spread: 0.6 }), RL.webe('n', 0.8),
   ] },
   schneideraum: { immer: [
     i('steckfeld', at(4.15, 5.26, 180), { h: 1.75 }), i('filmgalgen', at(4.72, 1.35, -90)), i('bandsalat', at(1.7, 3.5), { r: 0.45, n: 9 }), i('bandsalat', at(3.1, 2.3), { r: 0.35 }), i('schreibtischlampe', at(3.22, 3.06, -120, 0.74)), i('papiere', at(2.35, 3.05, 10, 0.742), { n: 3, spread: 0.05 }),

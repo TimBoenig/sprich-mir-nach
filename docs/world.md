@@ -143,6 +143,16 @@ Alles in `props/empfang.ts`. Hinter dem runden Tresen geht eine Sonne auf, ihre 
 - Leuchten, Birnen und Schein sind keine echten Lampen. Der Raum hat drei: zwei an der Decke, eine vor der Sonne.
 - Die Farbe `tinte` ist das dunkle Petrol des Teppichs. Unter den Lampen wirken Böden viel heller als Wände.
 
+## Rohlingslager (Neubau 22.12.)
+
+Alles in `props/lager.ts`. Das Lager bewahrt Menschen als Hohlform auf, die Rohlinge stehen dazwischen.
+
+- `koerperform`: mannshohe Gussformen an Süd- und Ostwand. Geschlossene (`zu`) zeigen den Körper, der sich durch den Gips drückt. In drei offenen steht noch jemand (`lager_r_margit`, `lager_r_form1`, `lager_r_form2`): Sie treten heraus, sobald die übrigen Rohlinge rücken. Die eine freie Form (`frei`, `lager_form_0417`) leuchtet. Der Schein steht so hoch wie die Vollständigkeit (`setLevel`, aus `GameWorld.fillForm`), ihr Licht ist die `always`-Lampe des Raums (Stärke `getLight`, gelesen in `setpieces.ts`). Im Stromausfall ist sie aus, bis die Sicherung „Studio“ sitzt.
+- `gesichterwand`: 56 Gesichtsabgüsse, nach innen gewölbt. Hohle Gesichter liest das Auge als volle, dadurch scheinen sie dem Spieler nachzusehen. `setOut(0..1)` lässt einen Anteil wirklich heraustreten, aber nie, während jemand hinsieht. Im Blinzel-Raum folgt er dem Fortschritt der Rohlinge, sind die Rohlinge fort (`lager(s, false)`), sind alle Gesichter draußen.
+- `foerderbahn` (`bau_lager_bahn`): Haken und Gipshände an der Schiene. `ruck()` bei jedem Schritt der Rohlinge, `setRun(m/s)` im Marsch. Der Verlauf der Schiene gehört zu `WEG` in `story/extras/marsch.ts`.
+- Zwischen Eingangstür und Form 0417 bleibt eine Gasse frei: Der erste Blick fällt auf sie (`tests/world.lager.test.ts`).
+- Gipsgrau statt Weiß: Reines Weiß brennt im Taschenlicht aus.
+
 ## Dunkelkammer (Fassung 5)
 
 `levels/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. Möbel in `props/dunkelkammer.ts`. Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.

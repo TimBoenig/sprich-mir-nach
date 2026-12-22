@@ -487,23 +487,33 @@ const lagerRohlinge: PropDef[] = [];
 for (let row = 0; row < 5; row++) for (let i = 0; i < 6; i++) {
   // Reihen mit Gassen. Eingang oben rechts (Nordosten), Ausgang unten links (Südwesten).
   const x = 1.3 + i * 1.3 + (row % 2) * 0.35, z = 1.2 + row * 1.25;
-  if (x > 7.3 && row === 0) continue; // Platz hinter der Eingangstür
+  if (x > 7.35) continue; // Gasse von der Eingangstür bis zur offenen Form 0417: Der erste Blick muss auf sie fallen
   if (x < 1.5 && row >= 3) continue; // Platz vor der Ausgangstür
   if (row === 4 && x > 5.5 && x < 7.2) continue; // Platz vor der Tür zum Lichtstudio (Rückweg Akt 4)
-  lagerRohlinge.push(rohling(`lager_r_${row}${i}`, x, z, [180, 165, 200, 0, 15, 190][(row * 3 + i) % 6], { scale: 0.92 + ((row * 7 + i * 3) % 5) * 0.035, ...(row === 3 && i === 1 ? { wer: 'margit' } : {}) })); // Nr. 0416 steht nahe der Ausgangstür
+  lagerRohlinge.push(rohling(`lager_r_${row}${i}`, x, z, [180, 165, 200, 0, 15, 190][(row * 3 + i) % 6], { scale: 0.92 + ((row * 7 + i * 3) % 5) * 0.035 }));
 }
+// Drei stehen noch in ihren Formen und treten heraus, sobald der Spieler blinzelt. Nr. 0416 (Margit) steht gleich an der Ausgangstür.
+lagerRohlinge.push(
+  rohling('lager_r_margit', 0.98, 6.98, 180, { scale: 0.95, wer: 'margit' }), rohling('lager_r_form1', 8.6, 2.5, -90, { scale: 0.95 }), rohling('lager_r_form2', 8.6, 4.5, -90, { scale: 0.96 }),
+);
+/** Gussform an der Wand, siehe props/lager.ts. */
+const form = (id: string, side: 's' | 'e', at: number, nr: string, params: Record<string, unknown> = {}): PropDef => ({ id, type: 'koerperform', ...wall(lagerSize, side, at, 0, 0), params: { nr, ...params } });
 const rohlingslager: RoomDef = {
   wainscot: false,
   id: 'rohlingslager', name: 'Rohlingslager', x: 6.0, z: -18.2, ...lagerSize, h: 3, surface: 'beton', tags: ['finster'], lightsOn: false,
   floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
-  lamps: [{ x: 2.2, z: 1.8, range: 5.5 }, { x: 6.8, z: 1.8, range: 5.5 }, { x: 2.2, z: 5.6, range: 5.5 }, { x: 6.8, z: 5.6, range: 5.5 }],
+  lamps: [{ x: 2.2, z: 1.8, range: 5.5 }, { x: 6.8, z: 1.8, range: 5.5 }, { x: 2.2, z: 5.6, range: 5.5 }, { x: 6.8, z: 5.6, range: 5.5 },
+    // Schein aus der offenen Form 0417, Stärke aus props/lager.ts (getLight)
+    { x: 7.9, z: 7.0, y: 1.2, kind: 'point', color: 'orange', range: 6, intensity: 0.6, fixture: 'none', always: true }],
   triggers: [{ id: 'lager_betreten', once: true }, { id: 'lager_mitte', x: 3, z: 2.5, w: 3, d: 2.4 }, { id: 'lager_ausgang', x: 0, z: 5.2, w: 1.6, d: 2.2 }],
   props: [
     ...lagerRohlinge,
     { id: 'sicherungen', type: 'st_schalter', ...wall(lagerSize, 's', 4.5, 1.4), params: { n: 4, initial: [true, true, true, true], labels: [tr('Gang'), tr('Studio'), tr('Kabine'), tr('Archiv')] } },
-    { id: 'lager_regal', type: 'regal', x: 8.0, z: 7.2, rot: 180, params: { w: 1.6, fill: 'akten' } },
-    { id: 'lager_kiste1', type: 'kiste', x: 8.4, z: 5.9 }, { id: 'lager_kiste2', type: 'kiste', x: 8.35, z: 5.9, y: 0.4, rot: 12, params: { w: 0.4, h: 0.3, d: 0.35 } },
-    aufnahme('lager_aufnahme', lagerSize, 'w', 3.2, 2.6), vu('lager_vu', lagerSize, 'w', 5.2), speaker('lager_lautsprecher', lagerSize, 'e', 3.7, 2.5),
+    form('lager_form_0417', 's', 7.9, '0417', { frei: true }),
+    form('lager_form_0416', 's', 0.98, '0416'), form('lager_form_0415', 's', 2.02, '0415', { zu: true }), form('lager_form_0414', 's', 3.06, '0414', { zu: true }),
+    form('lager_form_0388', 'e', 2.5, '0388'), form('lager_form_0389', 'e', 3.5, '0389', { zu: true }), form('lager_form_0390', 'e', 4.5, '0390'), form('lager_form_0391', 'e', 5.5, '0391', { zu: true }),
+    { id: 'lager_gesichter', type: 'gesichterwand', ...wall(lagerSize, 'w', 2.85, 0, 0), params: { cols: 14, rows: 4, y: 1.02, von: 331 } },
+    aufnahme('lager_aufnahme', lagerSize, 'n', 3.4, 2.4), vu('lager_vu', lagerSize, 'n', 5.0), speaker('lager_lautsprecher', lagerSize, 'e', 3.0, 2.55),
     lightSwitch('lager_schalter', lagerSize, 'n', 7.1),
     raumschild('lager_schild_keller', lagerSize, 'e', 1.6, tr('Heizung')),
   ],
