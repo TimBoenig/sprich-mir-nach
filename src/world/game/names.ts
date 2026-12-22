@@ -270,7 +270,8 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.slides', unlock: ['tuer_lager', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
   { phase: 'act3.show' },
   { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
-  { phase: 'act3.light' },
+  // Der Blick (story/extras/blick.ts) lässt das Licht im Gang und später im Archiv an, danach ist es dort wieder dunkel.
+  { phase: 'act3.light', lightsOff: ['sonnengang'] },
   { phase: 'act3.decoy', unlock: ['tuer_regie', 'tuer_kabine_1', 'tuer_kabine_regie'] },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
   { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },
@@ -283,7 +284,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act4.stairs' },
   { phase: 'act4.memory' },
   { phase: 'act4.archive' },
-  { phase: 'act4.room' },
+  { phase: 'act4.room', lightsOff: ['archiv'] },
   { phase: 'act4.song' },
   { phase: 'act4.place', unlock: ['tuer_platz'], lightsOn: ['kulisse_0417'] },
   { phase: 'act4.echo', unlock: ['tuer_hall'] },

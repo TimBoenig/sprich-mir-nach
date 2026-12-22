@@ -169,3 +169,12 @@ Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `fals
 - Die Bedienung prüft keine Wände. Eigene Dinge der Welt sind deshalb nur im eigenen Raum benutzbar.
 - Helligkeit: Nah an den Leuchtstoffkästen überstrahlen Wände leicht. Raumlampen laufen mit Stärke 0,7.
 - Kollision und Bodenhöhe sind getestet, ein Durchlauf von Hand mit echter Maus steht aus.
+
+## Dunkle Stellen (22.12.)
+
+`game/finster.ts`: In elf Räumen sieht man nachts fast nur, was die Taschenlampe trifft (Hinterhaus, Rohlingslager, Geräuschkammer, Schneideraum, Maske, Kellertreppe, Heizungskeller, Schlafsaal, Hoftreppe, Treppenhaus, Archiv). Der Rest des Hauses wird in Stufen dunkler (`HOUSE`), am deutlichsten nach dem Stromausfall ab `act3.boiler`. Akt 1, der falsche Morgen und Räume mit Tag `sicher` bleiben, wie sie sind.
+
+- **Neuer finsterer Raum:** Eintrag in `FINSTER` und Tag `finster` im Level (`tests/world.finster.test.ts` vergleicht beides). Auf das Tag hört auch `src/dread`.
+- **Brennt das Raumlicht, ist es nicht finster.** Szenen, die Licht brauchen, schalten es über `room.lights:<raum>` ein. Der Blick (`story/extras/blick.ts`) lässt es an, deshalb löschen `act3.light` (Gang) und `act4.room` (Archiv) es wieder.
+- **Ohne Taschenlampe** gewöhnen sich die Augen in drei Sekunden ans Dunkel, dann ist das Restlicht wie früher da. Niemand steht vor einem schwarzen Bild.
+- **Wirkung:** `StyleLights.finster` und `adapted` in `style/lights.ts`: engerer Kegel, kürzere Reichweite, weniger Streulicht, kaum Grundhelligkeit. Die Zahl der Lichter bleibt gleich.

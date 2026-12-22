@@ -211,6 +211,7 @@ uniform float uHasShadow, uTime, uDensity;
 uniform vec2 uProj, uClip;
 uniform mat4 uCamWorld, uShadowMat;
 uniform vec3 uTorchPos, uTorchDir, uTorchColor;
+uniform vec2 uTorchCone;
 uniform sampler2DShadow tSunShadow;
 uniform mat4 uSunMat;
 uniform vec3 uSunDir, uSunColor;
@@ -243,7 +244,7 @@ void main() {
       float t = reach * k * k;
       vec3 w = ro + rd * t, l = w - uTorchPos;
       float d = length(l);
-      float cone = smoothstep(0.80, 0.985, dot(l / max(d, 0.001), uTorchDir));
+      float cone = smoothstep(uTorchCone.x, uTorchCone.y, dot(l / max(d, 0.001), uTorchDir));
       if (cone > 0.0) {
         float lit = 1.0;
         if (uHasShadow > 0.5) {
@@ -309,7 +310,7 @@ uniform float uContrast, uSplit, uHalation;
 uniform float uGain, uSaturation, uRedKeep, uWarm, uNight, uNoise, uBleed, uRinging, uLineJitter, uTape;
 uniform float uVignette, uBloom, uCreep;
 uniform vec3 uMood;
-uniform float uGlitch, uBreath, uEyelid, uFlash, uDarkness;
+uniform float uGlitch, uBreath, uEyelid, uFlash, uDarkness, uBrightness;
 uniform vec3 uFlashColor;
 varying vec2 vUv;
 
@@ -338,7 +339,7 @@ vec3 grab(vec2 uv) {
   // Teils je Farbkanal, mehr nach Helligkeit: So bleiben helle Farben farbig, statt nach Gelb zu kippen
   vec3 c = max(texture2D(tColor, uv).rgb * uGain * gExpo, 0.0);
   float m = max(c.r, max(c.g, c.b)) + 1e-4;
-  return pow(mix(aces(c), c / m * aces(vec3(m)).x, 0.68), vec3(1.0 / 2.2));
+  return pow(mix(aces(c), c / m * aces(vec3(m)).x, 0.68), vec3(1.0 / (2.2 * uBrightness))); // Helligkeit aus den Einstellungen: vor dem Rauschen, sonst wird es mit verstärkt
 }
 
 void main() {
@@ -467,6 +468,8 @@ export interface PostFx {
   darkness: number;
   /** Farbstimmung des Raums (mood.ts), 1 ist neutral. */
   mood: [number, number, number];
+  /** Einstellung des Spielers, 1 normal. */
+  brightness: number;
 }
 
 /** Licht, das im Dunst sichtbar wird. */
@@ -560,7 +563,7 @@ export class StylePost {
       uniforms: {
         tDepth: { value: null }, tShadow: { value: null }, uHasShadow: { value: 0 }, uTime: { value: 0 }, uDensity: { value: 0 },
         uProj: { value: new Vector2() }, uClip: { value: new Vector2() }, uCamWorld: { value: new Matrix4() }, uShadowMat: { value: new Matrix4() },
-        uTorchPos: { value: new Vector3() }, uTorchDir: { value: new Vector3() }, uTorchColor: { value: new Vector3() },
+        uTorchPos: { value: new Vector3() }, uTorchCone: { value: new Vector2(0.8, 0.985) }, uTorchDir: { value: new Vector3() }, uTorchColor: { value: new Vector3() },
         tSunShadow: { value: null }, uSunMat: { value: new Matrix4() }, uSunDir: { value: new Vector3() }, uSunColor: { value: new Vector3() },
         uGlow: { value: [0, 1, 2, 3].map(() => new Vector4()) }, uGlowColor: { value: [0, 1, 2, 3].map(() => new Vector3()) },
       },
@@ -611,7 +614,7 @@ export class StylePost {
         uEyelid: { value: 0 },
         uFlash: { value: 0 },
         uFlashColor: { value: new Color() },
-        uDarkness: { value: 0 },
+        uDarkness: { value: 0 }, uBrightness: { value: 1 },
       },
     });
     this.setQuality(quality);
@@ -726,6 +729,7 @@ export class StylePost {
     u.uFlash.value = fx.flash;
     u.uFlashColor.value.copy(fx.flashColor);
     u.uDarkness.value = fx.darkness;
+    u.uBrightness.value = fx.brightness;
   }
 
   /** Brauchen die Flächen einen Glanzwert im Alphakanal? */
@@ -847,6 +851,7 @@ export class StylePost {
       if (torch && torch.intensity > 0) {
         const c = torch.color, k = torch.intensity * 0.0022;
         u.uTorchColor.value.set(c.r * k, c.g * k, c.b * k);
+        u.uTorchCone.value.set(Math.cos(torch.angle * 0.975), Math.cos(torch.angle * 0.263));
         u.uTorchPos.value.setFromMatrixPosition(torch.matrixWorld);
         u.uTorchDir.value.setFromMatrixPosition(torch.target.matrixWorld).sub(u.uTorchPos.value).normalize();
         u.uShadowMat.value.copy(torch.shadow.matrix);

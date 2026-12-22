@@ -168,6 +168,8 @@ export interface Settings {
   keyBindings: Record<string, string>;
   padBindings: Record<string, string>;
   fov: number;
+  /** Bildhelligkeit für dunkle oder helle Bildschirme, 1 = normal (0.5..1.5). */
+  brightness: number;
   /** Browser: play in fullscreen (entered on start and on resume). The desktop app has its own window settings. */
   fullscreen: boolean;
   /** Internal resolution relative to the window (0.5..1). */
@@ -223,6 +225,7 @@ export const DEFAULT_SETTINGS: Settings = {
   keyBindings: {},
   padBindings: {},
   fov: 72,
+  brightness: 1,
   fullscreen: true,
   renderScale: 1,
   fpsLimit: 0,

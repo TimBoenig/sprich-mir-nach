@@ -11,6 +11,7 @@ import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
 import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
 import { surfaceColor, torchHit } from './torchHit';
+import { adaptEyes, finsterAt } from './finster';
 import { attachVoiceSources } from './voiceSource';
 import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
@@ -52,7 +53,7 @@ export type FullStyle = WorldStyle & {
   setDecay?(v: number, o?: { instant?: boolean; speed?: number }): void;
   setRoom?(room: string | null): void;
   setReduceFlashing?(on: boolean): void;
-  lights?: { weather?: { cloud: number; moon: number; flash: number; angle: number; wet: number; dip: number }; sunScale: number; fogScale: number; ambientScale?: number; setRoomTint?(floor: string, outdoors: boolean): void; setTorchHit?(at: { x: number; y: number; z: number } | null, surface?: string): void; createFlashlight?(camera: THREE.Camera): { setOn(on: boolean): void; remove(): void; setBattery?(v: number): void } };
+  lights?: { weather?: { cloud: number; moon: number; flash: number; angle: number; wet: number; dip: number }; sunScale: number; fogScale: number; ambientScale?: number; finster?: number; adapted?: number; setRoomTint?(floor: string, outdoors: boolean): void; setTorchHit?(at: { x: number; y: number; z: number } | null, surface?: string): void; createFlashlight?(camera: THREE.Camera): { setOn(on: boolean): void; remove(): void; setBattery?(v: number): void } };
   fx?: {
     glitch(s?: number, d?: number): void; flash(c?: string, d?: number, s?: number): void;
     setEyelid(a: number): void; setBreath(a: number): void; setDarkness(a: number): void;
@@ -273,6 +274,16 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   /** Grundhelligkeit aus der Story (`ambient:<0 bis 1>`), gilt bis zum nächsten Abschnitt. */
   let gloom = 1, currentRoom = '';
   const setAmbient = (): void => { if (style?.lights?.ambientScale !== undefined) style.lights.ambientScale = (NO_SUN.has(currentRoom) ? 0.5 : 1) * gloom; };
+  // Dunkle Stellen (finster.ts): gleitet beim Betreten eines Raums und wenn das Licht aus- oder angeht
+  let finster = 0;
+  const updateFinster = (dt: number): void => {
+    const l = style?.lights;
+    if (l?.finster === undefined) return;
+    const goal = finsterAt(world.room(currentRoom)?.def, phaseIndex, phaseOrder, night, world.roomLightsOn(currentRoom));
+    finster += (goal - finster) * (1 - Math.exp(-dt * 3));
+    l.finster = finster;
+    l.adapted = adaptEyes(l.adapted ?? 0, torchOn, dt);
+  };
   const onRoom = (room: string): void => {
     currentRoom = room;
     style?.setRoom?.(room);
@@ -757,6 +768,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     world.update(dt);
     setpieces.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     updateWeather(dt);
+    updateFinster(dt);
     outside.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, camera, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
 
     // Gedrückt halten (Wasserkocher, Gießen)
