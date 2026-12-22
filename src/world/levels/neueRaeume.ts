@@ -178,6 +178,8 @@ const heizungskeller: RoomDef = {
     { id: 'heizung_ventil2', type: 'ventil', ...wall(heizungSize, 'n', 6.3, 0, 0), params: { color: 'sun' } },
     { id: 'heizung_ventil3', type: 'ventil', ...wall(heizungSize, 'e', 4.4, 0, 0), params: { color: 'petrol' } },
     { id: 'heizung_druck', type: 'druckanzeige', ...wall(heizungSize, 'w', 2.6, 1.5), params: { text: tr('DRUCK\nZU HOCH'), level: 0.85 } },
+    // Versteck nach dem Verbrennen (src/story/extras/versteck.ts)
+    { id: 'heizung_spind', type: 'spind', ...wall(heizungSize, 'w', 1.3, 0, 0.32) },
     { id: 'heizung_tisch', type: 'tisch', x: 0.55, z: 3.9, rot: 90, params: { w: 1.1, d: 0.6 } },
     { id: 'diktat_6', type: 'gegenstand', x: 0.55, z: 3.8, y: 0.74, params: { form: 'band', name: tr('Diktatband 6'), tags: ['band', 'diktat', 'diktat_6'] } },
     spule('heizung_spule1', 3.7, 4.3, 160, '0402'), spule('heizung_spule2', 4.15, 5.3, 200, '0411', true), spule('heizung_spule3', 7.4, 4.35, 195, '0416'),

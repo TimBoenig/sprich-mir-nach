@@ -2,9 +2,9 @@
 (() => {
   let st = {}, wiredG = null;
   const wire = (g) => {
-    wiredG = g; st = { ch: null, demo: [], loud: false, line: null, use: 0 };
-    g.bus.on('phase:change', () => { st.demo = []; st.loud = false; st.asked = {}; });
-    g.bus.on('story:line', (e) => { if (/^(A|E)\d?_?/.test(e.id) && !e.id.startsWith('extra')) { st.line = e.id; if (e.id === 'A2_FOL_03' || e.id === 'A2_FOL_04') st.demo = []; } });
+    wiredG = g; st = { ch: null, loud: false, line: null, use: 0 };
+    g.bus.on('phase:change', () => { st.loud = false; st.asked = {}; });
+    g.bus.on('story:line', (e) => { if (/^(A|E)\d?_?/.test(e.id) && !e.id.startsWith('extra')) { st.line = e.id; } });
     g.bus.on('story:cue', (e) => {
       const on = e.id === 'prop.on:gang_aufnahme_3';
       if (e.id.startsWith('prop.change:gang') || e.id.startsWith('actor.place:morgen') || (on && e.data?.on)) st.ch = e.id;
@@ -16,7 +16,7 @@
     });
     g.bus.on('story:goal', (e) => { if (!e.clear) st.goalAt = g.time.now; });
     const a = g.services.tryGet('audio');
-    if (a) { const play = a.play.bind(a); a.play = (id, o) => { const m = { keys: 'foley.keys', foley_stairs: 'foley.stairs', foley_gravel: 'foley.gravel', foley_thunder: 'foley.thunder', door_slam: 'foley.door' }[id]; if (m && st.demoOpen) st.demo.push(m); if (id === 'hum.wrong' ) st.ch = 'hum.wrong'; return play(id, o); }; }
+    if (a) { const play = a.play.bind(a); a.play = (id, o) => { if (id === 'hum.wrong' ) st.ch = 'hum.wrong'; return play(id, o); }; }
   };
   const HANDS = ['KeyN', 'KeyC', 'KeyK', 'KeyV', 'KeyH', 'KeyB'];
   window.__botExtra = (g, goal, api) => {
@@ -118,10 +118,9 @@
     }
     if (ph === 'act2.foley') {
       const t = goal?.text || '', m = /(\d)\D+(\d)\D*$/.exec(t);
-      if (!goal) { st.demoOpen = st.line === 'A2_FOL_03' || st.line === 'A2_FOL_04'; return false; }
-      st.demoOpen = false; st.re = false;
+      if (!goal) return false;
       if (goal.kind === 'do' && !goal.sense) {
-        const n = m ? +m[1] : 0; const seq = m && +m[2] === 3 ? st.demo.slice(0, 3) : ['foley.keys', 'foley.stairs', 'foley.gravel', 'foley.thunder', 'foley.door'];
+        const n = m ? +m[1] : 0; const seq = ['foley.keys', 'foley.stairs', 'foley.gravel', 'foley.thunder', 'foley.door'];
         if (seq[n]) return press(seq[n]);
       }
       if (goal.target === 'foley.script') { const m2 = document.querySelector('#story-mappe.on'); if (m2) return false; const it = g.interaction.get('fund:14'); if (it) { const w = api.walk('foley.script', 1.2); if (w !== 'walk' && w !== 'door') { api.key('KeyW', false); api.aim(it.object, Math.floor(now * 5)); if (g.interaction.focusedId === it.id && now - st.use > 1.5) { api.tap('KeyE'); st.use = now; } } return true; } }

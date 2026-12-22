@@ -182,6 +182,8 @@ export class Script {
     this.check();
     const clips = this.ctx.services.get('clips');
     let fallbackName = name;
+    // Wer den siebten Satz verweigert hat, dem fehlt er überall: Das Haus nimmt den dritten.
+    if (name === 'S7' && this.ctx.flags.get('no_seventh')) { fallbackName = 'S3'; if (text) text = line('A2_TEL_10').text; }
     if (!clips.hasAudio(name) && name.startsWith('SCHREI_')) fallbackName = 'LAUT';
     const buf = clips.getAudio(fallbackName);
     const h = clips.play(fallbackName, { effect });

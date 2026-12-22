@@ -1,15 +1,15 @@
 /**
  * act3.boiler: Heizungskeller (docs/story.md, Abschnitt 20). Drei Ventile, nur im Dröhnen des Kessels drehen. Danach
- * verbrennt der Spieler eine seiner Aufnahmen; sie ist für den Rest des Spiels weg und fehlt der Kopie an der Tür.
+ * verbrennt der Spieler eine seiner Aufnahmen; sie ist für den Rest des Spiels weg und fehlt der Kopie an der Tür. Zum Schluss das Versteck im Spind.
  */
 import type { PhaseDef } from '@core';
 import { tr } from '../../i18n/lang';
 import { scene, type Script } from '../script';
-import { horror } from '../horror';
 import { T } from './text';
+import { hide } from './versteck';
 import { aside, move, sfx, shock, situation } from './util';
 
-const QUIET_S = 8, LOUD_S = 7, TURNS = 3;
+const QUIET_S = 8, LOUD_S = 7, TURNS = 2;
 /** Aufnahme je Spule; Flag `burned` nennt die verbrannte. */
 const REELS = [
   { obj: 'boiler.reel1', clip: 'NAME', label: 'A3_KEL_L1', tag: '0417 A' },
@@ -25,9 +25,9 @@ async function valves(s: Script): Promise<void> {
   const closed = (): number => turns.filter((t) => t >= TURNS).length;
   let loud = false, left = QUIET_S / 2, cycles = 0, block = 0, misses = 0;
   const gauge = (): void => {
-    const rest = 9 - turns.reduce((a, b) => a + b, 0);
+    const rest = 3 * TURNS - turns.reduce((a, b) => a + b, 0);
     s.cue('prop.text:boiler.gauge', { text: `${T('A3_KEL_T1', { n: rest })}\n${T(loud ? 'A3_KEL_T3' : 'A3_KEL_T2')}` });
-    move(s, 'boiler.gauge', 'setLevel', 0.12 + rest * 0.085);
+    move(s, 'boiler.gauge', 'setLevel', 0.12 + (rest / (3 * TURNS)) * 0.765);
     move(s, 'boiler.furnace', 'setGlow', loud ? 0.75 : 0.25);
   };
   gauge();
@@ -113,15 +113,9 @@ export const boiler: PhaseDef = scene('act3.boiler', 'act3', { spawn: 'heizungsk
   await s.wait(2);
   await s.say('A3_KEL_11');
   await s.say('A3_KEL_10');
-  s.cue('room.lights:heizungskeller', { on: false });
-  ctx.player.movementLocked = true;
-  try {
-    const r = await s.task(tr('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.'),
-      () => horror(ctx).blindPhase({ id: 'act3.boiler', duration: 26, fakes: ['whisper', 'playervoice'], lines: ['A3_KEL_12', 'A3_KEL_13'] }), { kind: 'do', sense: 'eyes' });
-    s.check();
-    if (r.ok) await s.say('A3_KEL_14');
-  } finally { ctx.player.movementLocked = false; }
-  s.cue('room.lights:heizungskeller', { on: true });
+  aside(s, 'A3_KEL_15');
+  if (!await hide(s)) return;
+  await s.say('A3_KEL_14');
   s.cue('door.unlock:tuer_schlafsaal');
   await s.reach('zone.schlafsaal', { fallbackWait: 1, goal: T('ZIEL_KEL_4') });
   s.next();

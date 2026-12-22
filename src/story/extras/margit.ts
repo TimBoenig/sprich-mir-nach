@@ -25,6 +25,8 @@ export const margit: PhaseDef = scene('act4.margit', 'act4', { spawn: 'hall', ne
   s.cue('actor.place:margit_tuer', { room: 'empfang', x: 4.1, z: 3.0, rot: 180, params: { scale: 0.97 } });
   await s.reach('zone.reception', { fallbackWait: 1, goal: tr('Geh zum Empfang. Dort ist die Tür nach draußen.') });
   shock(s, 'margit_steht', 0.4);
+  s.cue('sfx:gong');
+  await s.say('A4_UHR_05');
   await s.say('A4_MAR_01');
   await s.interact('margit_tuer', T('A4_MAR_02'), { fallbackWait: 1, goal: T('ZIEL_MAR_1') });
   sfx(s, 'pickup');

@@ -222,6 +222,15 @@ const sonnengang: RoomDef = {
         rohling('gang_r_3', 1.86, 8.5, 192), rohling('gang_r_4', 2.58, 8.7, 176, { scale: 1.03 }),
       ],
     },
+    // Akt 4, Flucht: Dieselbe Reihe steht jetzt vor dem Empfang. Frei ist nur die Tür zum Schneideraum.
+    flucht: {
+      lightsOn: false,
+      changeProps: { gang_wegweiser: { params: { text: tr('Bleib doch.') } } },
+      addProps: [
+        rohling('gang_r_1', 0.42, 13.05, 180), rohling('gang_r_2', 1.12, 13.25, 168, { scale: 0.95 }),
+        rohling('gang_r_3', 1.86, 13, 192), rohling('gang_r_4', 2.58, 13.2, 176, { scale: 1.03 }),
+      ],
+    },
   },
 };
 

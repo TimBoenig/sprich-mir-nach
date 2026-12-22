@@ -25,6 +25,7 @@
     let fv = []; g.bus.on('world:station', (e) => { if (e.value && e.value.values) B.fuse = [...e.value.values]; });
     { const c = g.director.current; B.w = [c, g.director.get(c).spawn, V().x, V().z]; const sp = g.services.get('world').getSpawn(g.director.get(c).spawn); g.player.teleport(sp.position, sp.yaw); g.director.goto(c); B.w.push(sp.position.x, sp.position.z, V().x, V().z); }
     g.bus.on('story:line', (e) => B.lines.push(e.id));
+    g.bus.on('story:cue', (e) => { if (e.id.startsWith('actor.place:flucht_')) B.chaseAt = g.time.now; });
     g.bus.on('game:stuck', (e) => B.log.push(`GAME:STUCK ${e.phase} ${e.error && e.error.stack}`));
     g.bus.on('completeness:change', (e) => { (B.gives ??= {})[e.kind] = (B.gives[e.kind] || 0) + (e.to - e.from); });
     g.bus.onAny && g.bus.onAny((t, p) => { if (t !== 'horror:event') return; const e = p && (p.event || p); if (!e) return; if (e.type === 'eye_sign') eyeOpen = e.open; if (e.type === 'lamp') lampOn = !!e.on; if (e.type === 'line' && e.id === 'smile.eyes') smileEyes = true; if (e.type === 'line' && e.id === 'smile.restart') smileEyes = false; });
@@ -96,6 +97,7 @@
     const now = g.time.now; let want = {}; B.own = false; const hands = window.__botExtra && window.__botExtra(g, goal, { walk, key, tap, aim, now, inPulse });
     if (!hands) act(want, now); if (B.lazy) want = {};
     if (!(hands && B.own)) for (const c of ['KeyC', 'KeyN', 'KeyK', 'KeyV', 'KeyB', 'KeyL', 'KeyX', 'Comma', 'Digit7', 'Digit8', 'Digit9', 'Digit0']) key(c, !!want[c]);
+    key('ShiftLeft', !!goal && goal.kind === 'go' && g.time.now - (B.chaseAt ?? -9) < 4 && !B.slow); // auf der Flucht rennen; __bot.slow: gehen
     if (!goal || goal.kind === 'do') { if (!want.walk && !hands) key('KeyW', false); }
     // stuck handling
     if (goal && now - goalAt > (goal.sense === 'silent' || /listen|smile|eyes/.test(goal.sense || '') ? 260 : 150)) {

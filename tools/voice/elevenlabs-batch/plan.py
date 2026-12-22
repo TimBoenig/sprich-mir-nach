@@ -6,6 +6,8 @@ def speakable(t):
     t=re.sub(r'\[[^\]]*\]',' ',t); t=re.sub(r'([.?!…])\s*/\s*',r'\1 ',t); t=re.sub(r'\s*/\s*',', ',t); t=re.sub(r'[*_~`]+','',t); return re.sub(r'\s+',' ',t).strip()
 def tag(sp,i):
     a=i[:2]
+    if i in ('A3_KEL_15','A3_SHW_13','A3_FLU_01','A4_FLU_02'): return '[panicked] [urgent] [out of breath]'
+    if i=='A1_STI_V1': return '[whispers] [urgent]'
     if sp=='JUNA': return {'A1':'[softly]','A2':'[softly] [nervous]','A3':'[nervous] [softly]','A4':'[trembling voice]'}.get(a,'[softly]')
     if sp=='FALSCHE_JUNA': return '[warmly] [softly]'
     if sp=='HAUS': return '[flatly]'

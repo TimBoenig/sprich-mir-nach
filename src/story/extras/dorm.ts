@@ -12,7 +12,7 @@ import { T } from './text';
 import { shock, sfx, situation } from './util';
 
 const SLEEPERS = 8;
-const DREAMS = ['A3_SCL_03', 'A3_SCL_04', 'A3_SCL_05', 'A3_SCL_06'];
+const DREAMS = ['A3_SCL_03', 'A3_SCL_04', 'A3_SCL_06'];
 const QUESTIONS = 5;
 
 /** „Schlaf gut“: true, wenn geflüstert wurde; false bei lauter Stimme oder wenn nichts kommt. */

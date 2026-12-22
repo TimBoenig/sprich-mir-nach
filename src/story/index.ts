@@ -31,6 +31,7 @@ import { calls } from './extras/calls';
 import { CAMERA_FREE } from './extras/blindcam';
 import { erase } from './extras/erase';
 import { floorFor } from './extras/floor';
+import { installClock } from './extras/uhr';
 import { installClues } from './extras/clues';
 
 export { line, fill } from './lines';
@@ -72,6 +73,7 @@ export default defineModule({
     // Situations belong to their phase: leaving it (normally, by death or debug jump) ends them.
     ctx.bus.on('phase:change', () => { ctx.player.movementLocked = false; horror(ctx).abortAll(); ctx.flags.set(CAMERA_FREE, false); });
 
+    installClock(ctx);
     ctx.bus.on('phase:change', ({ to }) => {
       const floor = floorFor(to, ctx.settings.difficulty ?? 'donation');
       if (floor !== null) ctx.completeness.setFloor(floor);

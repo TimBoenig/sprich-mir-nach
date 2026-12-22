@@ -82,6 +82,7 @@ describe('Haus und Musik', () => {
   });
   it('Situationen heißen wie in src/horror/mechanics', () => {
     const ids = readdirSync('src/horror/mechanics').map((f) => readFileSync(`src/horror/mechanics/${f}`, 'utf8').match(/readonly id = '([a-z_]+)'/)?.[1]);
+    ids.push('versteck', 'flucht'); // aus src/story/extras
     for (const id of [...LISTENING, ...DRIVING]) expect(ids).toContain(id);
   });
   it('jede Schreckstärke hat mindestens zwei Klänge zum Abwechseln', () => {

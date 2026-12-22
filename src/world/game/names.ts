@@ -89,6 +89,7 @@ export const OBJECTS: Record<string, string> = {
   'boiler.valve3': 'prop:heizung_ventil3',
   'boiler.gauge': 'prop:heizung_druck',
   'boiler.furnace': 'prop:heizung_ofen',
+  'boiler.locker': 'prop:heizung_spind',
   'boiler.tape6': 'prop:diktat_6',
   'boiler.reel1': 'prop:heizung_spule1',
   'boiler.reel2': 'prop:heizung_spule2',
@@ -299,7 +300,7 @@ export const PHASES: PhaseStep[] = [
   },
   // Im Lichtstudio stehen die drei Löschgeräte; hinaus geht es erst danach.
   { phase: 'act4.erase', lock: ['tuer_lichtstudio', 'tuer_lager_studio'] },
-  { phase: 'act4.corridor', unlock: ['tuer_lichtstudio'] },
+  { phase: 'act4.corridor', unlock: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_kabine_1'], variants: { sonnengang: 'flucht' } },
   {
     // Falscher Morgen: alles hell wie in Akt 1, jede Tür des Gangs zu.
     phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: null, sonnengang: null, wartezimmer: null },
