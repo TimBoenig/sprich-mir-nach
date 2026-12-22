@@ -27,8 +27,14 @@ export function openScreenView(screen: THREE.Object3D): void {
   const h = hooks;
   if (close || !h || typeof document === 'undefined') return;
   const mat = (screen as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
-  const src = mat?.map?.image as CanvasImageSource | undefined;
-  if (!src) return;
+  // Das Röhrenbild des Stils (makeScreen) hält seine Textur in einer Uniform. Immer neu lesen, denn das Bild kann
+  // wechseln (Fernsehsendung), während die Ansicht offen ist.
+  const image = (): CanvasImageSource | undefined => {
+    const slot = (mat as unknown as THREE.ShaderMaterial | undefined)?.uniforms?.tMap as { value: THREE.Texture | null } | undefined;
+    return ((slot ? slot.value : mat?.map)?.image ?? undefined) as CanvasImageSource | undefined;
+  };
+  const drawable = (i: unknown): boolean => i instanceof HTMLCanvasElement || i instanceof HTMLVideoElement || i instanceof HTMLImageElement;
+  if (!drawable(image())) return; // z. B. das Überwachungsbild: liegt nur auf der Grafikkarte
 
   const root = document.createElement('div');
   root.setAttribute('data-screen-view', '');
@@ -52,7 +58,8 @@ export function openScreenView(screen: THREE.Object3D): void {
   let ready = false;
   const armed = setTimeout(() => { ready = true; }, 350); // die Taste, mit der man öffnet, schließt nicht sofort
   const draw = (): void => {
-    if (!ctx2) return;
+    const src = image();
+    if (!ctx2 || !src || !drawable(src)) return;
     const w = (src as { width?: number }).width || 512, h = (src as { height?: number }).height || 512;
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w; canvas.height = h;
