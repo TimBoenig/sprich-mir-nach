@@ -59,6 +59,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (status) f.append(el('div', 'osd-c osd-tl', status));
     if (corner) f.append(el('div', 'osd-c osd-tr', corner));
     f.append(body, el('div', 'osd-c osd-bl', hints(body)));
+    // Vor allem für Mac-Tastaturen, wo F11 dem System gehört.
+    if (kind === 'list' && cb.onFullscreen) f.append(btn(t('set.window.full'), 'osd-c osd-full', () => cb.onFullscreen!()));
     return f;
   }
   /** „Zurück“: am Gamepad auch mit B. */

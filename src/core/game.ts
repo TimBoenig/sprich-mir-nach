@@ -9,6 +9,8 @@ import { Completeness } from './completeness';
 import { Director } from './director';
 import { EventBus } from './events';
 import { GamepadDriver } from './gamepad';
+import { BrowserShell, fullscreenPossible } from './browser';
+import { getDesktop } from '../platform/desktop';
 import { Input, loadKeyLayout } from './input';
 import { InteractionSystem } from './interaction';
 import { PlayerController } from './player';
@@ -132,6 +134,7 @@ export class Game {
     this.applyQuality();
     const gpu = render.gpuName();
     this.crash.info = () => `Grafik: ${gpu} · Stufe ${render.quality} · ${render.width}x${render.height} @${window.devicePixelRatio}\nBrowser: ${navigator.userAgent}`;
+    if (!getDesktop()) this.wireBrowser();
     this.wireFlow();
     this.wireRecovery();
     this.wireDevices();
@@ -364,8 +367,31 @@ export class Game {
     } else if (this.wasFree) {
       this.needLock = true;
       ctx.lockPointer();
+      if (!ctx.debug && ctx.director.act !== 'boot') this.shell?.enter();
     }
     this.wasFree = free;
+  }
+
+  private shell: BrowserShell | null = null;
+  /** Nur im Browser: Kürzel und Zoom sperren, Vollbild, Rückfrage beim Schließen. */
+  private wireBrowser(): void {
+    const { ctx } = this;
+    const inGame = (): boolean => ctx.director.act !== 'boot' && !this.crash.open;
+    // Im Debug-Modus stört beides nur (Testspieler, Bilder).
+    const shell = this.shell = new BrowserShell({
+      playing: () => !ctx.debug && inGame() && !this.pointerFree(),
+      running: () => !ctx.debug && this.running && inGame(),
+      wanted: () => ctx.settings.fullscreen,
+      setWanted: (fullscreen) => ctx.save.updateSettings({ fullscreen }),
+      onChange: (on, ours) => {
+        if (!inGame() || this.pointerFree()) return;
+        if (ours) ctx.lockPointer(); // geht beim Wechsel manchmal verloren
+        else if (!on) void this.openPause();
+      },
+    });
+    shell.attach();
+    if (fullscreenPossible()) ctx.services.provide('browser', shell);
+    ctx.bus.on('phase:change', ({ to }) => { if (to === 'boot.optin' && !ctx.debug) void shell.askForKeys(); });
   }
 
   /** Pointer-lock loss during gameplay -> pause menu. */
@@ -373,9 +399,18 @@ export class Game {
     const ctx = this.ctx;
     // Lehnt der Browser das Einfangen ab (z. B. kurz nach Esc), holt es die nächste Taste oder der nächste Klick nach.
     const retry = (e: Event): void => {
-      if (document.pointerLockElement === ctx.render.canvas) { this.needLock = false; return; }
-      if (!this.needLock || this.pointerFree()) return;
       const code = (e as KeyboardEvent).code;
+      if (document.pointerLockElement === ctx.render.canvas) {
+        this.needLock = false;
+        // Mit Tastatursperre gibt der Browser die Maus bei Esc nicht selbst frei: Pause öffnen, Vollbild bleibt.
+        if (code === 'Escape' && !this.pointerFree()) {
+          e.preventDefault();
+          e.stopImmediatePropagation(); // sonst schließt derselbe Tastendruck das Menü gleich wieder
+          void this.openPause();
+        }
+        return;
+      }
+      if (!this.needLock || this.pointerFree()) return;
       if (code === 'Escape' || ctx.input.getBinding('pause').includes(code)) { this.needLock = false; void this.openPause(); return; }
       ctx.lockPointer();
     };
@@ -386,7 +421,8 @@ export class Game {
       const locked = document.pointerLockElement === ctx.render.canvas;
       const ui = ctx.services.tryGet('ui');
       if (wasLocked && !locked && !ctx.time.paused && ctx.director.act !== 'boot' && ui && !ui.isMenuOpen()) {
-        void this.openPause();
+        if (this.shell?.switching) this.needLock = true; // nur der Wechsel ins Vollbild, die nächste Eingabe fängt sie wieder
+        else void this.openPause();
       }
       wasLocked = locked;
     });
@@ -401,7 +437,7 @@ export class Game {
     ctx.bus.on('settings:change', ({ settings }) => {
       this.applySettings();
       // Sprachwechsel: Welt, Schilder und Ziele entstehen in der Startsprache, daher sauber neu starten (Einstellungen sind schon gespeichert).
-      if (settings.language !== getLang() && typeof location !== 'undefined' && !ctx.debug) { location.reload(); return; }
+      if (settings.language !== getLang() && typeof location !== 'undefined' && !ctx.debug) { this.shell?.leave(); location.reload(); return; }
       ctx.sensors.devOverrides = ctx.debug || settings.debug;
       this.applyQuality();
     });
@@ -538,6 +574,7 @@ export class Game {
   stop(): void {
     this.running = false;
     for (const m of this.modules) m.dispose?.();
+    this.shell?.dispose();
     this.ctx.input.dispose();
     this.ctx.sensors.stopLive();
   }
