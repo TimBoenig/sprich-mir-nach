@@ -540,6 +540,9 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'juna.song': call('juna_plattenspieler', 'run', true); break;
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
       case 'dawn.outside': case 'ending.b': night = false; dawn = true; weather.set(DAWN, { instant: true, wet: 1 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
+      // Abspann in der Nacht, Ende C am hellen Tag.
+      case 'night.outside': night = true; dawn = false; weather.set(CLEAR, { instant: true, wet: 1 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
+      case 'day.outside': night = dawn = false; weather.set(CLEAR, { instant: true, wet: 0 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'player.sitDown': seat(arg); break;
       case 'player.standUp': standUp(); break;
       // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)

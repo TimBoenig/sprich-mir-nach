@@ -26,7 +26,7 @@ export default defineModule({
     const mod = Object.values(styles)[0];
     if (mod?.createStyle) {
       try {
-        style = mod.createStyle({ renderer: ctx.render.renderer, scene: ctx.render.scene, camera: ctx.render.camera, reduceFlashing: ctx.settings.reduceFlashes, controlFov: true, quality: ctx.render.quality });
+        style = mod.createStyle({ renderer: ctx.render.renderer, scene: ctx.render.scene, camera: ctx.render.camera, reduceFlashing: ctx.settings.reduceFlashes, controlFov: false /* gehört Spieler und Kamerafahrten, der Stil überschrieb den Zoom, solange der Verfall wanderte */, quality: ctx.render.quality });
         const s = style;
         ctx.bus.on('graphics:quality', ({ level }) => s.setQuality?.(level));
         ctx.render.prepare = async () => { await s.prepare?.(); };

@@ -50,7 +50,7 @@ function letter(ch: string): { tin: THREE.CanvasTexture; bulbs: THREE.CanvasText
   });
   const bulbs = draw((g) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#8a2a12'; g.fillText(ch, w / 2, base);
+    g.fillStyle = '#d2431a'; g.fillText(ch, w / 2, base);
     g.globalCompositeOperation = 'lighter';
     for (const [x, y] of spots) {
       const r = g.createRadialGradient(x, y, 0, x, y, 11);
@@ -65,7 +65,7 @@ function halo(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(255,130,50,.55)'); r.addColorStop(0.5, 'rgba(255,90,30,.16)'); r.addColorStop(1, 'rgba(255,70,20,0)');
+  r.addColorStop(0, 'rgba(255,130,50,.8)'); r.addColorStop(0.5, 'rgba(255,90,30,.28)'); r.addColorStop(1, 'rgba(255,70,20,0)');
   g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64);
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);

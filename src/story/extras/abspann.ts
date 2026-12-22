@@ -19,7 +19,10 @@ const AUTHOR = 'Tim Bönig';
 const CSS = `
 .abspann { position: fixed; inset: 0; pointer-events: none; color: #f6e8c6; text-align: center; font-family: 'VT323', 'Courier New', ui-monospace, monospace;
   text-shadow: 2px 0 rgba(255,60,50,.5), -2px 0 rgba(70,190,255,.4), 0 0 18px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.9); }
-.abspann > div { position: absolute; left: 8vw; right: 8vw; bottom: calc(max(0px, (100vh - 100vw / 2.353) / 2) + 6vh); opacity: 0; transition: opacity .7s linear; }
+.abspann::before, .abspann::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .7s linear; background: linear-gradient(to top, rgba(4,2,2,.94) 12%, rgba(4,2,2,.78) 30%, transparent 58%); }
+.abspann::after { background: radial-gradient(ellipse at center, rgba(4,2,2,.88), rgba(4,2,2,.6) 45%, transparent 75%); }
+.abspann.unten::before, .abspann.zentral::after { opacity: 1; }
+.abspann > div { z-index: 1; position: absolute; left: 8vw; right: 8vw; bottom: calc(max(0px, (100vh - 100vw / 2.353) / 2) + 6vh); opacity: 0; transition: opacity .7s linear; }
 .abspann > div.on { opacity: 1; }
 .abspann > div.hart { transition-duration: .06s; }
 .abspann > div.mitte { bottom: auto; top: 50%; transform: translateY(-50%); }
@@ -75,7 +78,13 @@ class Titles {
     const ui = document.getElementById('ui-root');
     if (ui?.parentElement) ui.before(this.root); else document.body.append(this.root);
   }
-  at(t: number): void { for (const i of this.items) i.el.classList.toggle('on', t >= i.from && t < i.to); }
+  at(t: number): void {
+    let on: HTMLElement | null = null;
+    for (const i of this.items) { const here = t >= i.from && t < i.to; i.el.classList.toggle('on', here); if (here) on = i.el; }
+    const middle = !!on?.classList.contains('mitte');
+    this.root.classList.toggle('zentral', middle);
+    this.root.classList.toggle('unten', !!on && !middle);
+  }
   remove(): void { this.root.remove(); this.style.remove(); }
 }
 
@@ -97,15 +106,15 @@ export function glow(word: number, words: number, t: number, bright: boolean, ca
 
 function shots(b: Buehne, sign: Sign, titles: Titles, bright: boolean, calm: boolean): Shot[] {
   const list: (Shot & { inside?: boolean })[] = [
-    { seconds: 8, path: [[10.5, 0.45, 23.4], [8.4, 0.75, 19.6]], look: [[6.4, 3.4, 5.3], [6.4, 3.5, 5.3]], fov: [44, 40], ease: 'out', room: 'vorplatz', fadeIn: { seconds: 1.5 }, onStart: () => { b.cue('dawn.outside'); b.roof(); } },
-    { seconds: 6, path: [[6.4, 1.1, 18.6], [6.4, 1.5, 17]], look: [[6.4, 2.7, 5.3], [6.4, 2.9, 5.3]], fov: 42, ease: 'linear', room: 'vorplatz' },
+    { seconds: 8, path: [[8.6, 1.1, 18.6], [6.9, 2.7, 15.6]], look: [[6.4, 4.0, 5.3], [6.4, 4.3, 5.3]], fov: [48, 42], ease: 'out', room: 'vorplatz', fadeIn: { seconds: 1.5 }, onStart: () => { b.cue('night.outside'); b.roof(); } },
+    { seconds: 6, path: [[6.4, 2.9, 15.4], [6.4, 3.1, 14.6]], look: [[6.4, 3.0, 5.3], [6.4, 3.2, 5.3]], fov: 46, ease: 'linear', room: 'vorplatz' },
     { seconds: 7, inside: true, path: [[4.3, 1.35, -1.4], [4.3, 1.35, -8.4]], look: [[4.3, 1.3, -14], [4.3, 1.3, -20]], fov: 48, ease: 'linear', room: 'sonnengang' },
-    { seconds: 6, inside: true, path: [[-12.4, 1.5, -6.2], [-12.4, 1.5, -3.4]], look: [[-6, 1.0, -5], [-6, 1.0, -4.4]], fov: 46, ease: 'linear', room: 'sendesaal' },
+    { seconds: 6, inside: true, path: [[-11.1, 1.45, -6], [-11.1, 1.45, -3.2]], look: [[-5, 0.9, -5], [-5, 0.9, -4.2]], fov: 50, ease: 'linear', room: 'sendesaal' },
     { seconds: 6, inside: true, path: [[-4.9, -1.2, -29.6], [-6.2, -1.45, -28.8]], look: [[-7.6, -2.1, -26.3], [-7.7, -2.0, -26.3]], fov: [42, 34], ease: 'linear', room: 'archiv' },
     { seconds: 7, inside: true, path: [[4.3, 1.35, -16.6], [4.3, 1.35, -9.8]], look: [[4.3, 1.3, -4], [4.3, 1.3, 2]], fov: 48, ease: 'linear', room: 'sonnengang' },
-    { seconds: 8, path: [[-3, 1.1, 21], [-1.4, 1.2, 21]], look: [[7.4, 7.5, 4], [8.4, 8.6, 4]], fov: 46, ease: 'linear', room: 'vorplatz' },
-    { seconds: 16, path: [[5.4, 1.4, 14.5], [4.2, 3, 19.5], [2, 7.4, 25.6]], look: [[6.4, 3.6, 5.3], [6.4, 3.2, 5.3]], fov: [46, 44], ease: 'inOut', room: 'vorplatz' },
-    { seconds: 8, path: [[2, 7.4, 25.6], [1.8, 7.7, 26]], look: [6.4, 3.2, 5.3], fov: [44, 43], ease: 'linear', room: 'vorplatz', fadeOut: { seconds: bright ? 2.5 : 0.3 } },
+    { seconds: 8, path: [[0.6, 1.1, 17.6], [1.8, 1.1, 17.8]], look: [[6.6, 5.4, 5], [7, 6.2, 5]], fov: 46, ease: 'linear', room: 'vorplatz' },
+    { seconds: 16, path: [[6.2, 2.4, 13.6], [4.6, 3.4, 19], [2, 7, 25.4]], look: [[6.4, 4.0, 5.3], [6.4, 3.4, 5.3]], fov: [50, 34], ease: 'inOut', room: 'vorplatz', onStart: () => { if (bright) b.cue('dawn.outside'); } },
+    { seconds: 8, path: [[2, 7, 25.4], [1.9, 7.1, 25.7]], look: [6.4, 3.4, 5.3], fov: [34, 31], ease: 'linear', room: 'vorplatz', fadeOut: { seconds: bright ? 2.5 : 0.3 } },
   ];
   let at = 0;
   const sfx = bright ? null : cues([[HITS.out, () => b.sfx('power_down', 0.5)]]);
@@ -135,6 +144,7 @@ export async function abspann(s: Script, id: EndingKey, bright: boolean): Promis
     b.variant('sonnengang', null);
     b.variant('sendesaal', bright ? 'leer' : null);
     for (const d of ['tuer_empfang', 'glastuer']) b.door(d, false);
+    b.cue('prop.show:morgenroth', { on: id !== 'c' }); // im guten Ende ist er nach Hause gegangen
     if (bright) return;
     for (let i = 0; i < 8; i++) b.put(`abspann_${i}`, 'sonnengang', i % 2 ? 5.35 : 3.25, -3.5 - i * 1.6, i % 2 ? -90 : 90, { wer: i % 3 ? 'herr' : 'dame' });
     b.put('abspann_du', 'archiv', -7.65, -26.28, 165, { pose: 'sitzen', wer: 'herr' });
@@ -143,5 +153,5 @@ export async function abspann(s: Script, id: EndingKey, bright: boolean): Promis
   try {
     dress();
     await drive(s, bright ? 'mus_abspann_hell' : 'mus_abspann', shots(b, sign, titles, bright, ctx.settings.reduceFlashes));
-  } finally { titles.remove(); sign.dispose(); b.strike(); }
+  } finally { titles.remove(); sign.dispose(); b.strike(); b.cue('prop.show:morgenroth', { on: true }); }
 }
