@@ -4,6 +4,7 @@ import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { createGestalt, type GestaltVariant } from '../style/gestalten';
 import { createGestaltMotion, type GestaltFace } from '../style/gestaltMotion';
+import type { Gangart } from '../style/gang';
 import { tr } from '../../i18n/lang';
 import { openScreenView } from './screenView';
 
@@ -146,18 +147,6 @@ registerProp('akustik', (b) => {
   }
 });
 
-/** Mikrofon am Stativ mit Poppschutz. */
-export function buildMic(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
-  put(parent, cyl(0.17, 0.19, 0.03, b.m('metal'), 14), 0, 0.015, 0);
-  put(parent, cyl(0.014, 0.014, 1.35, b.m('metal'), 6), 0, 0.69, 0);
-  put(parent, cyl(0.011, 0.011, 0.45, b.m('metal'), 6), 0, 1.4, 0.16, deg(62));
-  put(parent, capsule(0.04, 0.12, b.m({ color: 'cream' })), 0, 1.47, 0.36);
-  put(parent, torus(0.085, 0.008, b.m('metal')), 0, 1.48, 0.47);
-  put(parent, disc(0.08, b.m({ color: 'ink', opacity: 0.4 }), 14), 0, 1.48, 0.47);
-  const head = new THREE.Object3D(); put(parent, head, 0, 1.48, 0.4);
-  return head;
-}
-
 /** Fotokamera auf Dreibein. */
 export function buildCamera(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
   // Dreibein: Füße außen am Boden, Spitzen unter dem Gehäuse zusammen (vorher standen die Beine umgekehrt).
@@ -178,7 +167,6 @@ export function buildCamera(b: PropBuild, parent: THREE.Object3D): THREE.Object3
   return lens;
 }
 
-registerProp('mikro', (b) => { b.anchor('head', buildMic(b, b.group)); b.collide(0.3, 0.3, 1.5); });
 registerProp('kamera', (b) => { b.anchor('lens', buildCamera(b, b.group)); b.collide(0.5, 0.5, 1.5); });
 
 registerProp('softbox', (b) => {
@@ -207,11 +195,12 @@ registerProp('hintergrund', (b) => {
 registerProp('rohling', (b) => {
   /**
    * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
-   * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts (still, solange man hinsieht).
+   * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts.
    * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame'), color/bare (ausgeblichen), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
-   * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null), releaseHead(),
-   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null).
+   * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
+   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'kinn').
+   * Wird die Requisite um weniger als 1,7 m versetzt, läuft der Körper sichtbar nach.
    */
   const pose = b.p<string>('pose', 'stehen');
   const sit = pose === 'sitzen';
@@ -224,7 +213,7 @@ registerProp('rohling', (b) => {
   });
   fig.userData.keep = true; // nicht zu einem Stück verschmelzen, die Gelenke bewegen sich
   b.group.add(fig);
-  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit });
+  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit, id: b.id });
   if (!sit && pose !== 'stehen') motion.setPose(pose);
   const dir = new THREE.Vector3(), pos = new THREE.Vector3();
   const sense = { camPos: pos, camDir: dir, eyesClosed: false, liveliness: 0 };
@@ -243,7 +232,9 @@ registerProp('rohling', (b) => {
   b.api('setArms', ((leftDeg: number, rightDeg: number) => { motion.setArms(deg(leftDeg), deg(rightDeg)); }) as never);
   b.api('setFace', ((f: GestaltFace | null) => motion.setFace(f)) as never);
   b.api('setHang', ((h: number | null) => motion.setHang(h)) as never);
-  b.api('setPose', ((name: string | null) => motion.setPose(name)) as never);
+  b.api('setPose', ((name: string | null, seconds?: number) => motion.setPose(name, seconds)) as never);
+  b.api('setGang', ((art: Gangart | null) => motion.setGang(art)) as never);
+  b.api('setGeste', ((name: string) => motion.setGeste(name)) as never);
   /** Kopf dreht sich zu einem Weltpunkt (nur um die Hochachse, höchstens limit Grad). */
   b.api('lookAt', ((x: number, z: number, limit = 80, pitch = 0, roll = 0) => {
     const p = new THREE.Vector3(); b.group.getWorldPosition(p);

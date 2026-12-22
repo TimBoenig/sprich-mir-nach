@@ -84,6 +84,13 @@ Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/fi
 - **Gebrauchsspuren:** Feste Flächen haben hellere und dunklere Zonen, ungleichmäßigen Glanz und oben vergilbte Wände (`uSbWear`).
 - **Draußen:** Palettenfarben `gras` und `laub`, Muster `rasen` und `hecke`, Wolken im Shader (`CLOUD_GLSL` in `game/surroundings.ts`). Im Haus bleibt `mint` die Tupferfarbe.
 
+### Licht von draußen (22.12.)
+
+- **Wände und Decken werfen Schatten.** Jeder Raum hat einen unsichtbaren Schattenkörper (`shadow` in `build/roomShell.ts`). Vorher schien die Sonne durch das Dach und machte den ganzen Teppich im Empfang gleich hell. Jetzt kommen Sonne, Mond und Blitz nur durch Fenster und Glastür.
+- Nachts scheint schwaches Mondlicht durch die Fenster (`weather.moon`). Ohne Schatten (Stufe Niedrig) ist es drinnen nur ein Hauch, weil es sonst durch Wände ginge.
+- Tagsüber etwas mehr Streulicht und weniger Lampe (`decay.ts`: `hemi`, `lamp`), damit Böden nicht ausbrennen. In den späten Akten ist das Dunkel neben dem Taschenlicht nicht mehr ganz schwarz.
+- Mond und Blitz stehen still, ihr Schatten wird nur jedes sechste Bild gerechnet.
+
 ## Menüs und Oberfläche (für `src/ui`)
 
 - Das Bild trägt eine Videorekorder-Einblendung (`createTapeOsd`): „PLAY ▶“ oben links, Datum unten links, Bandzähler unten rechts, weiße Blockschrift mit leichtem Farbsaum. Sie kippt zu „REC ●“ und kaputtem Datum. Die Menüs dürfen sie übernehmen oder ersetzen.

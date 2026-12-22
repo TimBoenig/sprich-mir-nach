@@ -8,11 +8,23 @@
   window.requestAnimationFrame = (f) => { cbs.push(f); return ++id; };
   const ch = new MessageChannel();
   const B = window.__bot = { log: [], phases: [], stuck: [], assists: [], stop: false, frames: 0, cap: 60, hold: false, lines: [], lowSay: 0 };
-  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
+  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); if (B.pad) padFrame(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
   ch.port2.postMessage(0);
   let g, w, wired = false, goal = null, goalAt = 0, eyeOpen = false, smileEyes = false, path = null, pathAt = -9, held = new Set(), useT = 0, menuT = 0, lampOn = false, lastPos = [0, 0], still = 0, phaseAt = 0;
-  const key = (c, on) => { const i = g.input; if (on) { if (!i.down.has(c)) i.pressed.add(c); i.down.add(c); held.add(c); } else if (i.down.has(c)) { i.down.delete(c); held.delete(c); } };
-  const tap = (c) => { g.input.pressed.add(c); };
+  // --mode pad: dieselben Handgriffe über ein nachgemachtes Gamepad (nur das Mikrofon bleibt auf Tasten).
+  const PAD = { KeyE: [0], KeyF: [3], KeyM: [2], KeyR: [6], KeyQ: [13], KeyC: [5], KeyN: [4, 0], KeyJ: [4, 1], KeyG: [4, 2], KeyK: [4, 3], Comma: [4, 14], Period: [4, 15], KeyH: [4, 13], Digit7: [4, 6], Digit8: [4, 11], Digit9: [4, 7], Digit0: [4, 12], KeyW: [], KeyA: [], KeyS: [], KeyD: [] };
+  const padHeld = new Set(); let padTaps = new Set(), padLast = new Set();
+  const pad = { index: 0, id: 'Testspieler', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+  const realPads = navigator.getGamepads?.bind(navigator);
+  navigator.getGamepads = () => (B.pad ? [pad] : realPads?.() ?? []);
+  function padFrame() {
+    const taps = new Set([...padTaps].filter((c) => !padLast.has(c))), on = new Set([...padHeld, ...taps].flatMap((c) => PAD[c]));
+    pad.buttons.forEach((b, i) => { b.pressed = on.has(i); b.value = +b.pressed; if (b.pressed) (B.padUsed ??= {})[i] = 1; });
+    const h = (c) => +padHeld.has(c); pad.axes[0] = h('KeyD') - h('KeyA'); pad.axes[1] = h('KeyS') - h('KeyW');
+    padLast = taps; padTaps = new Set();
+  }
+  const key = (c, on) => { if (B.pad && PAD[c]) { on ? padHeld.add(c) : padHeld.delete(c); return; } const i = g.input; if (on) { if (!i.down.has(c)) i.pressed.add(c); i.down.add(c); held.add(c); } else if (i.down.has(c)) { i.down.delete(c); held.delete(c); } };
+  const tap = (c) => { if (B.pad && PAD[c]) { padTaps.add(c); return; } g.input.pressed.add(c); };
   function wire() {
     wired = true;
     Object.defineProperty(g.input, 'locked', { get: () => true, set() {} });
@@ -25,6 +37,7 @@
     let fv = []; g.bus.on('world:station', (e) => { if (e.value && e.value.values) B.fuse = [...e.value.values]; });
     { const c = g.director.current; B.w = [c, g.director.get(c).spawn, V().x, V().z]; const sp = g.services.get('world').getSpawn(g.director.get(c).spawn); g.player.teleport(sp.position, sp.yaw); g.director.goto(c); B.w.push(sp.position.x, sp.position.z, V().x, V().z); }
     g.bus.on('story:line', (e) => B.lines.push(e.id));
+    g.bus.on('story:cue', (e) => { if (e.id.startsWith('actor.place:flucht_')) B.chaseAt = g.time.now; });
     g.bus.on('game:stuck', (e) => B.log.push(`GAME:STUCK ${e.phase} ${e.error && e.error.stack}`));
     g.bus.on('completeness:change', (e) => { (B.gives ??= {})[e.kind] = (B.gives[e.kind] || 0) + (e.to - e.from); });
     g.bus.onAny && g.bus.onAny((t, p) => { if (t !== 'horror:event') return; const e = p && (p.event || p); if (!e) return; if (e.type === 'eye_sign') eyeOpen = e.open; if (e.type === 'lamp') lampOn = !!e.on; if (e.type === 'line' && e.id === 'smile.eyes') smileEyes = true; if (e.type === 'line' && e.id === 'smile.restart') smileEyes = false; });
@@ -96,6 +109,7 @@
     const now = g.time.now; let want = {}; B.own = false; const hands = window.__botExtra && window.__botExtra(g, goal, { walk, key, tap, aim, now, inPulse });
     if (!hands) act(want, now); if (B.lazy) want = {};
     if (!(hands && B.own)) for (const c of ['KeyC', 'KeyN', 'KeyK', 'KeyV', 'KeyB', 'KeyL', 'KeyX', 'Comma', 'Digit7', 'Digit8', 'Digit9', 'Digit0']) key(c, !!want[c]);
+    key('ShiftLeft', !!goal && goal.kind === 'go' && g.time.now - (B.chaseAt ?? -9) < 4 && !B.slow); // auf der Flucht rennen; __bot.slow: gehen
     if (!goal || goal.kind === 'do') { if (!want.walk && !hands) key('KeyW', false); }
     // stuck handling
     if (goal && now - goalAt > (goal.sense === 'silent' || /listen|smile|eyes/.test(goal.sense || '') ? 260 : 150)) {

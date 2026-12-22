@@ -4,6 +4,7 @@
  */
 import { codeLabel, rebind, buildBindings, PAD_REBINDABLE, REBINDABLE, type GameContext, type Settings as CoreSettings } from '@core';
 import { CAMERA_KEYS } from '@core/sensors';
+import { FACE_BUTTONS } from '@core/gamepad';
 import type { SettingsTab, Widgets } from './types';
 import { getDesktop, WINDOW_SIZES, type DisplaySettings } from '../platform/desktop';
 import { btn, el } from './dom';
@@ -50,7 +51,7 @@ export function controlsTab(ctx: GameContext): SettingsTab {
           listen(pad, (c) => {
             const keep = `bind:${action}:${pad ? 'pad' : 'key'}`;
             if (!c) { w.redraw(keep); return; }
-            const sensorKey = !pad && !ctx.settings.useCamera && CAMERA_KEYS.includes(c);
+            const sensorKey = !ctx.settings.useCamera && (pad ? FACE_BUTTONS : CAMERA_KEYS).includes(c);
             if (RESERVED.test(c) || sensorKey) {
               w.redraw(keep, t(sensorKey ? 'bind.sensorKey' : 'bind.reserved', { key: codeLabel(c) }));
               return;
@@ -65,6 +66,8 @@ export function controlsTab(ctx: GameContext): SettingsTab {
       };
       const table = el('div', 'bindings', el('span', 'bh', ''), el('span', 'bh', t('bind.key')), el('span', 'bh', t('bind.pad')));
       for (const a of REBINDABLE) table.append(el('span', 'bl', t(`act.${a}`)), cell(a, false), PAD_REBINDABLE.includes(a) ? cell(a, true) : el('span', 'fixed', t('bind.stick')));
+      // Am Gamepad belegbar, auf der Tastatur fest
+      for (const a of PAD_REBINDABLE.filter((x) => !REBINDABLE.includes(x))) table.append(el('span', 'bl', t(`act.${a}`)), el('span', 'fixed', a === 'replay' ? 'R' : codeLabel(now[a][0])), cell(a, true));
       return [
         msg, table,
         btn(t('bind.reset'), 'ghost', () => { set({ keyBindings: {}, padBindings: {} }); w.redraw(); }),
@@ -97,8 +100,8 @@ export function displayTab(ctx: GameContext): SettingsTab {
         }
         out.push(...w.check(t('set.vsync'), d.vsync, (v) => change({ vsync: v }, t('set.vsync')), d.vsync !== d.vsyncActive ? t('set.vsync.restart') : undefined));
         if (d.vsync !== d.vsyncActive) out.push(btn(t('set.restartNow'), 'ghost', () => desk.relaunch()));
-      } else if (typeof document !== 'undefined' && document.fullscreenEnabled) {
-        out.push(...w.check(t('set.window.full'), !!document.fullscreenElement, (v) => { void (v ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => {}); }));
+      } else if (ctx.services.tryGet('browser')) {
+        out.push(...w.check(t('set.window.full'), s.fullscreen, (v) => ctx.services.get('browser').set(v), t('set.window.full.hint')));
       }
       out.push(w.select(t('set.renderScale'), String(s.renderScale), [['1', '100 %'], ['0.85', '85 %'], ['0.7', '70 %'], ['0.5', '50 %']], (v) => set({ renderScale: Number(v) })));
       out.push(el('p', 'hint', t('set.renderScale.hint')));

@@ -61,7 +61,7 @@ const docBild = (id: string, nacht: boolean): string | undefined => { const b = 
 
 /** Nach welcher gesprochenen Zeile welche Notiz in die Mappe kommt. */
 export const NOTE_AFTER: Record<string, string> = {
-  A1_FILM_08: 'FILM', A2_BLI_02: 'KIPP', A2_BLI_03: 'AUGEN', A2_HIN_03: 'NACHHALL', A2_HIN_07: 'ZAHL', A2_HIN_09: 'SUMMEN',
+  A1_FILM_07: 'FILM', A2_BLI_02: 'KIPP', A2_BLI_03: 'AUGEN', A2_HIN_03: 'NACHHALL', A2_HIN_07: 'ZAHL', A2_HIN_09: 'SUMMEN',
   A2_ROH_05: 'BLINZELN', A2_SON_02: 'LAMPE', A2_KAB_05: 'JUNA', A2_KAB_06: 'KABINE', A2_KUE_08: 'ROHLING', A2_ZWI_07: 'ABGLEICH',
   A3_TV_08: 'PLAN', A3_LOC_06: 'STIMME', A3_FAL_09: 'NAME', A3_BLG_09: 'BLIND', A3_STR_08: 'STROM', A3_HIN_04: 'KOPIE',
   A4_TRE_05: 'FALSCH', A4_ARC_07: 'ARCHIV', A4_JUN_03: 'SAETZE', A4_JUN_06: 'TUER',

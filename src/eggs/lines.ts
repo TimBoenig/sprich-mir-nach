@@ -3,6 +3,7 @@
  * Eigene Tabelle wie src/extras/lines.ts, damit das Story-Skript und src/i18n/en.ts unberührt bleiben.
  * tests/eggs.test.ts prüft, dass jede Zeile beide Sprachen mit denselben Platzhaltern hat.
  */
+import { codeLabel } from '@core/input';
 import { getLang } from '../i18n/lang';
 
 const DE = {
@@ -208,8 +209,10 @@ export const EGG_LINES = { de: DE as Record<EggKey, string>, en: EN };
 export function et(key: EggKey, vars?: Record<string, string | number>, lang = getLang()): string {
   let s = (lang === 'en' ? EN : DE)[key] ?? DE[key];
   // Mit Gamepad (body.pad, gesetzt vom Kern) heißen die Knöpfe anders; core/gamepad.ts übersetzt sie in diese Tasten.
-  if ((key === 'pong.keys' || key === 'photo.close') && typeof document !== 'undefined' && document.body.classList.contains('pad')) {
-    s = s.replace('[1]', '[X]').replace('[2]', '[Y]').replace('[3]', '[RT]').replace('[E]', '[B]');
+  if ((key.startsWith('pong.') || key === 'photo.close') && typeof document !== 'undefined' && document.body.classList.contains('pad')) {
+    const b = (i: number): string => codeLabel(`Pad${i}`);
+    s = s.replace('[1]', `[${b(2)}]`).replace('[2]', `[${b(3)}]`).replace('[3]', `[${b(7)}]`).replace('[E]', `[${b(1)}]`)
+      .replace(/^(Leertaste|Space):/, `${b(0)}:`).replace(/\b(Maus|mouse|Mouse)( oder W\/S| or W\/S)?/g, 'Stick');
   }
   return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s;
 }

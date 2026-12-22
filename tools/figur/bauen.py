@@ -19,8 +19,8 @@ from vereinfachen import vereinfachen
 SIDES = (('l', 'R', 1), ('r', 'L', -1))
 SEITE = {l: L for l, L, _ in SIDES}
 BONES = ['pelvis', 'spine', 'neck', 'head', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'hipL', 'hipR', 'kneeL', 'kneeR',
-         'handL', 'handR', 'fingerL', 'fingerR', 'tipL', 'tipR']
-PARENT = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15]
+         'handL', 'handR', 'fingerL', 'fingerR', 'tipL', 'tipR', 'footL', 'footR']
+PARENT = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15, 10, 11]
 B = {n: i for i, n in enumerate(BONES)}
 S = 1024
 # Felder auf der Oberfläche: x, y, Breite, Höhe in Bildpunkten
@@ -92,7 +92,7 @@ class Figur:
             rigid = [(f'upperarm_{l}', R1, sh, sh), (f'lowerarm_{l}', R2, el, el2), (f'thigh_{l}', R3, hi, hi2), (f'calf_{l}', R4, kn, kn2), (f'foot_{l}', R5, an, an2), (f'ball_{l}', R5, an, an2)]
             rigid += [(k, R2, ha, ha2) for k in w if k.endswith('_' + l) and k.split('_')[0] in ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky')]
             for k, R, a, b in rigid: T += w[k][:, None] * ((v - a) @ R.T + b - v)
-            J.update({'shoulder' + L: sh, 'elbow' + L: el2, 'hand' + L: ha2, 'finger' + L: f12, 'tip' + L: f22, 'hip' + L: hi2, 'knee' + L: kn2})
+            J.update({'shoulder' + L: sh, 'elbow' + L: el2, 'hand' + L: ha2, 'finger' + L: f12, 'tip' + L: f22, 'hip' + L: hi2, 'knee' + L: kn2, 'foot' + L: an2})
         J['pelvis'] = self.joint(v, 'pelvis'); J['spine'] = self.joint(v, 'spine-3'); J['neck'] = self.joint(v, 'neck'); J['head'] = self.joint(v, 'head')
         # Gewichte auf unsere Gelenke zusammenfassen
         W = np.zeros((n, len(BONES)))
@@ -100,7 +100,7 @@ class Figur:
             p = k.split('_'); side = SEITE.get(p[-1], '')
             to = {'pelvis': [('pelvis', 1)], 'spine': [('spine', 1)], 'clavicle': [('spine', 1)], 'neck': [('neck', 1)], 'head': [('head', 1)], 'Root': [('pelvis', 1)],
                   'upperarm': [('shoulder' + side, 1)], 'lowerarm': [('elbow' + side, 1)], 'hand': [('hand' + side, 1)], 'thumb': [('hand' + side, 1)],
-                  'thigh': [('hip' + side, 1)], 'calf': [('knee' + side, 1)], 'foot': [('knee' + side, 1)], 'ball': [('knee' + side, 1)]}.get(p[0])
+                  'thigh': [('hip' + side, 1)], 'calf': [('knee' + side, 1)], 'foot': [('foot' + side, 1)], 'ball': [('foot' + side, 1)]}.get(p[0])
             if k == 'spine_01': to = [('pelvis', 0.6), ('spine', 0.4)]
             if to is None: to = [(('finger' if p[1] == '01' else 'tip') + side, 1)]
             for b, x in to: W[:, B[b]] += a * x

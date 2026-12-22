@@ -79,7 +79,7 @@ export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', nex
           await s.say(joke);
           if (joke === 'A3_MAS_W3' && round === 0) sfx(s, 'knock', 'mask.0417');
           if (joke === 'A3_MAS_W4') sfx(s, 'child_laugh', 'mask.0388', 0.8);
-          await s.until(() => broke, 5.5);
+          await s.until(() => broke, 3.5);
           if (!broke) break;
           smiles++;
           ctx.completeness.give('give.smile', 3);

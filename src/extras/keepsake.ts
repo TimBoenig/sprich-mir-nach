@@ -52,7 +52,7 @@ export function vhsify(c: HTMLCanvasElement, seed = 1): void {
 
 const CAPTION: Record<ShotKind, ExtraKey> = { before: 'cap.before', shock: 'cap.shock', scream: 'cap.scream', blind: 'cap.blind', lockdown: 'cap.lockdown' };
 
-function stamp(lang: Lang, at: number): string {
+export function stamp(lang: Lang, at: number): string {
   const d = new Date(at);
   const t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
   return lang === 'de' ? `▶ ${t}` : `▶ ${t}`;
@@ -130,6 +130,7 @@ export function showAlbum(lang: Lang, shots: Shot[]): Promise<void> {
   return new Promise((resolve) => {
     const root = document.createElement('div');
     root.className = 'xa-album';
+    root.dataset.padScroll = '1';
     root.setAttribute('role', 'dialog');
     const h = document.createElement('h2'); h.textContent = tx(lang, 'album.title');
     const lead = document.createElement('p'); lead.className = 'xa-lead'; lead.textContent = tx(lang, 'album.lead');
@@ -161,7 +162,11 @@ export function showAlbum(lang: Lang, shots: Shot[]): Promise<void> {
       window.removeEventListener('keydown', onKey, true);
       setTimeout(() => { root.remove(); resolve(); }, 400);
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } };
+    const onKey = (e: KeyboardEvent) => { 
+      if (/^Arrow/.test(e.code)) { e.preventDefault(); e.stopPropagation(); (document.activeElement === next ? save : next).focus(); return; }
+      if (e.key === 'Enter' && document.activeElement === save) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) save.click(); return; }
+      if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); }
+    };
     next.addEventListener('click', close);
     window.addEventListener('keydown', onKey, true);
     row.append(save, next);

@@ -17,7 +17,7 @@ export type SfxName =
   | 'cam_on' | 'cam_blip' | 'scan' | 'rec_start' | 'sensor_fail' | 'lockdown'
   | 'gesture_ok' | 'gesture_fail' | 'eyes_close' | 'eyes_open'
   // Fassung 3: Hörspiel-Geräusche, Kessel, Schlafsaal
-  | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'boiler_roar' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
+  | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'thunder_near' | 'thunder_far' | 'boiler_roar' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
   // Horror-Texturen
   | 'barefoot_step' | 'tape_stop' | 'gong' | 'kettle' | 'camera_flash' | 'printer' | 'breath_headphones' | 'barefoot_circle' | 'glass_crack' | 'dial_tone' | 'tape_play' | 'phone_ring'
   | 'flicker' | 'power_down' | 'power_up' | 'glitch' | 'static_burst' | 'sub_boom'
@@ -36,6 +36,7 @@ const TAKES: Partial<Record<SfxName, Take>> = {
   door_locked: { s: 'door_locked', g: 0.6 }, door_creak: { s: 'door_creak', g: 0.35 }, door_heavy: { s: 'door_heavy', g: 1 },
   keys: { s: 'keys', g: 0.4 }, creak: { s: 'creak', g: 0.4, vary: 0.12 }, drip: { s: 'drip', g: 0.4, vary: 0.12 }, scratch: { s: 'scratch', g: 0.4 },
   foley_stairs: { s: 'foley_stairs', g: 1.2 }, foley_thunder: { s: 'foley_thunder', g: 1.6 }, boiler_roar: { s: 'boiler_roar', g: 1.6 },
+  thunder_near: { s: 'thunder_near', g: 2.4, vary: 0.08 }, thunder_far: { s: 'thunder_far', g: 1.6, vary: 0.1 },
   valve: { s: 'valve', g: 0.6 }, pipes_scream: { s: 'pipes_scream', g: 1.1 }, bed_creak: { s: 'bed_creak', g: 0.34 },
   gasp: { s: 'gasp', g: 0.45 }, breath: { s: 'breath', g: 0.36 }, whisper: { s: 'whisper', g: 0.42 }, child_laugh: { s: 'child_laugh', g: 0.4 },
   tape_stop: { s: 'tape_stop', g: 0.6 }, tape_play: { s: 'tape_play', g: 0.5 }, gong: { s: 'gong', g: 0.9, vary: 0 }, kettle: { s: 'kettle', g: 0.5, vary: 0 },
@@ -335,6 +336,15 @@ export class Sfx {
         for (let i = 0; i < 7; i++) noiseBurst(ctx, d, { kind: 'brown', t: t + i * rand(0.16, 0.26), dur: rand(0.4, 0.8), gain: 0.75 - i * 0.08, filter: 'lowpass', freq: rand(140, 420) });
         for (let i = 0; i < 9; i++) tone(ctx, d, { type: 'triangle', freq: rand(90, 210), t: t + i * 0.16, dur: 0.22, gain: 0.07, decay: true });
         return 2.4;
+      },
+      thunder_near: (d, t) => {
+        noiseBurst(ctx, d, { t, dur: 0.35, gain: 0.8, filter: 'highpass', freq: 700 });
+        for (let i = 0; i < 9; i++) noiseBurst(ctx, d, { kind: 'brown', t: t + 0.1 + i * rand(0.3, 0.5), dur: rand(0.9, 1.6), gain: 0.95 - i * 0.09, filter: 'lowpass', freq: rand(90, 320) });
+        return 6;
+      },
+      thunder_far: (d, t) => {
+        for (let i = 0; i < 8; i++) noiseBurst(ctx, d, { kind: 'brown', t: t + i * rand(0.45, 0.7), dur: rand(1.2, 2), gain: 0.4 - Math.abs(i - 2) * 0.05, filter: 'lowpass', freq: rand(70, 150) });
+        return 6.5;
       },
       // ---------- Heizungskeller
       boiler_roar: (d, t) => {

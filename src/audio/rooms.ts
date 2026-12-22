@@ -16,6 +16,8 @@ export interface RoomSound {
   traits: readonly Trait[];
   /** Schallschluckender Raum: Außenwelt fast weg, keine Zufallsgeräusche. */
   dead?: boolean;
+  /** Fenster nach draußen: Der Regen ist an der Scheibe zu hören. */
+  window?: boolean;
 }
 
 const R = (bed: string, level: number, reverb: RoomPreset, traits: Trait[], o: Partial<RoomSound> = {}): RoomSound => ({ bed, level, reverb, traits, ...o });
@@ -23,10 +25,10 @@ const R = (bed: string, level: number, reverb: RoomPreset, traits: Trait[], o: P
 export const ROOM_SOUNDS: Record<string, RoomSound> = {
   vorplatz: R('bed_morning', 0.5, 'outside', ['draussen'], { dark: 'bed_night' }),
   innenhof: R('bed_morning', 0.45, 'outside', ['draussen'], { dark: 'bed_night' }),
-  empfang: R('bed_office', 0.4, 'room', ['drinnen', 'holz', 'oben']),
-  wartezimmer: R('bed_office', 0.4, 'room', ['drinnen', 'holz', 'oben']),
+  empfang: R('bed_office', 0.4, 'room', ['drinnen', 'holz', 'oben'], { window: true }),
+  wartezimmer: R('bed_office', 0.4, 'room', ['drinnen', 'holz', 'oben'], { window: true }),
   foyer: R('bed_office', 0.45, 'corridor', ['drinnen', 'holz', 'oben'], { dark: 'bed_corridor' }),
-  teekueche: R('bed_office', 0.3, 'tiled', ['drinnen', 'wasser', 'rohre']),
+  teekueche: R('bed_office', 0.3, 'tiled', ['drinnen', 'wasser', 'rohre'], { window: true }),
   regie: R('bed_office', 0.45, 'closet', ['drinnen', 'technik']),
   lichtstudio: R('bed_office', 0.45, 'studio', ['drinnen', 'technik', 'holz', 'oben'], { dark: 'bed_corridor' }),
   geraeuschkammer: R('bed_office', 0.25, 'closet', ['holz', 'technik']),
@@ -73,9 +75,23 @@ export const HEAVY_DOORS: ReadonlySet<string> = new Set(['tuer_kabine_1', 'tuer_
  * In diesen Situationen hört der Spieler auf Einzelheiten oder das Mikro misst ihn (auch über Lautsprecher):
  * Musik zurück, keine Zufallsgeräusche in der Nähe, nichts wird von Wänden verschluckt.
  */
-export const LISTENING: ReadonlySet<string> = new Set(['blind_phase', 'listen', 'voice_lock', 'inventory']);
+export const LISTENING: ReadonlySet<string> = new Set(['blind_phase', 'listen', 'voice_lock', 'inventory', 'versteck']);
 /** Hier darf die Musik treiben: Man sieht hin, das Mikro ist unwichtig. */
-export const DRIVING: ReadonlySet<string> = new Set(['dont_look', 'blink_room', 'exit_door']);
+export const DRIVING: ReadonlySet<string> = new Set(['dont_look', 'blink_room', 'exit_door', 'flucht']);
+
+/** Wie der Regen im Raum ankommt: Pegel der Aufnahme von draußen (`open`) und der von drinnen (`inside`). rain 0 bis 1. */
+export function rainIn(space: RoomSound, rain: number, listening: boolean): { open: number; inside: number } {
+  if (space.dead || rain < 0.02) return { open: 0, inside: 0 };
+  // Beim Hinhören streuen die Lautsprecher ins Mikro: Der Regen tritt weit zurück
+  const k = (0.35 + 0.65 * rain) * (listening ? 0.25 : 1);
+  if (space.traits.includes('draussen')) return { open: 0.95 * k, inside: 0 };
+  return { open: 0, inside: (space.window ? 0.9 : space.traits.includes('keller') ? 0.12 : 0.4) * k };
+}
+/** Donner im Raum: Lautstärke, im Keller nur noch ein Grollen. */
+export function thunderIn(space: RoomSound, far: number): number {
+  const place = space.dead ? 0.15 : space.traits.includes('draussen') ? 1 : space.window ? 0.85 : space.traits.includes('keller') ? 0.35 : 0.6;
+  return place * (1 - 0.5 * far);
+}
 
 export interface Passage { a: string; b: string; open: boolean }
 /**

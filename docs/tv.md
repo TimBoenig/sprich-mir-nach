@@ -27,7 +27,7 @@ Erzeugt mit LTX 2 Fast, 6 Sekunden, ohne Ton.
 
 # Filmsequenzen (src/film, public/film)
 
-Fünf kurze Filme im Vollbild, nur dort, wo der Spieler etwas sieht, das er im Haus nicht sehen kann (Tims Wunsch, 22.12.2026).
+Neun kurze Filme und drei gemalte im Vollbild, nur dort, wo der Spieler etwas sieht, das er im Haus nicht sehen kann (Tims Wunsch, 22.12.2026).
 Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort muss alles live bleiben.
 
 | Film | Wo | Was |
@@ -37,6 +37,12 @@ Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort mus
 | `klingel` (7 s) | `ending.b`, vor `EB_09` | Die Kopie klingelt. Schwarz, bevor man ein Gesicht erkennt |
 | `brief` (6 s) | `ending.a` ohne `letter_taken`, vor `EA_13` | Der Umschlag fällt durch den Briefschlitz |
 | `heimweg` (6 s) | `ending.a` mit `letter_taken`, vor `EA_12` | dieselbe Straße, heller, bis ins Weiß |
+| `scheibe` (6 s) | `ending.a`, nach dem Abschied | Hinter der Glastür bleibt jemand stehen, die Hand an der Scheibe |
+| `fortgehen` (7 s) | `ending.b`, nach `EB_03` | Von innen: Die Kopie geht in den Sonnenaufgang, draußen läuft der Motor des Wagens |
+| `ankunft` (7 s) | `ending.c`, vor `EC_05` | Das „Gleich“ aus „Bis gleich“: Juna kommt zu Hause an |
+| `sessel` (7 s) | `ending.d`, vor `ED_04` | Hunderte sitzen mit Kopfhörern, vorn ist ein Platz frei |
+| `wand`, `wand_still` (31 s) | nach jedem Ende, vor dem Abspann | Finale, gemalt: siehe unten |
+| `nachspiel` (14 s) | nach jedem Abspann, vor dem Hauptmenü | gemalt: ein Monitor geht noch einmal an |
 
 - Story: `await film(s, '<id>')` (`src/story/extras/film.ts`). Liste, Längen, Vorladen: `src/film/list.ts`.
 - Überspringen: Leertaste, Enter, Klick, A am Gamepad. Das Pausenmenü hält den Film an.
@@ -44,5 +50,8 @@ Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort mus
 - Schrift steht nie im Video. Titel (deutsch und englisch), Korn, Bildzeilen und Rand legt `src/film/index.ts` darüber.
 - Je Film WebM (VP9, Opus) und MP4 (H.264, AAC), 960×408, mit Ton. Lautstärke folgt Gesamt- und Musikregler.
 - Prüfen: `?debug=1&mock=1&fresh=1&phase=act4.room`, Konsole `__game.services.get('film').play('klingel')`.
-- Musik (`vorspann`, `juna`) ist selbst gerechnet und auf die Schnitte komponiert: `python3 tools/sound/musik.py <Ordner>`, danach schneiden. ElevenLabs-Musik darf im jetzigen Tarif nicht in Spiele (`docs/audio.md`). Die übrigen drei Filme haben keine Musik, nur Geräusche und Originalton der Videos.
+- Musik (`vorspann`, `juna`, `wand`, `wand_still`, `nachspiel`, unter `ankunft`) ist selbst gerechnet und auf die Schnitte komponiert: `python3 tools/sound/musik.py <Ordner>`, danach schneiden. ElevenLabs-Musik darf im jetzigen Tarif nicht in Spiele (`docs/audio.md`). Die übrigen Filme haben keine Musik, nur Geräusche und Originalton der Videos.
+- **Gemalte Filme** (`paint` in `list.ts`, Bild in `src/film/wand.ts`): Der Spieler kommt selbst darin vor, deshalb zeichnet das Spiel das Bild auf eine Leinwand. Die Dateien enthalten nur den Ton, seine Uhr treibt das Bild. Zeitpunkte stehen in `CUT` und in `film_wand` (`tools/sound/musik.py`), beides zusammen ändern.
+- „Die Wand“: erst der eigene Monitor mit den heimlichen Standbildern (Dienst `andenken`, ohne Kamera ein Umriss) und den eigenen Sätzen, dann Rückfahrt auf 417 Monitore. Danach je Ende anders: A alle gehen aus und 0418 geht an (mit der Einladung in der Tasche nicht), B alle zeigen das Gesicht des Spielers, C alle werden Licht, D die Wand hört nicht auf. Gesichter der Gäste: `public/bilder/gaeste_wand.webp`, erfundene Personen.
+- Sprache und Clips zu einem Film an `film.clock` hängen, nicht an `s.wait`: Auf langsamen Rechnern läuft die Spieluhr nach.
 - Neu schneiden: `tools/tv/filme.sh <Ordner> [Film ...]`, Rohaufnahmen, Musik und Geräusche liegen im Projektordner unter `tv-roh/film/`.

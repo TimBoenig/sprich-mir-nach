@@ -12,7 +12,7 @@ const FIRST = ['steps_gravel', 'steps_carpet', 'door_open', 'door_close', 'switc
 const RATE = 32000;
 const PARALLEL = 4;
 /** So viele Schleifen (je 4 bis 16 MB entpackt) bleiben höchstens liegen, wenn sie niemand mehr spielt. */
-const KEEP_LOOPS = 5;
+const KEEP_LOOPS = 6;
 
 /** Zieht Varianten wie aus einem gemischten Stapel: nie zweimal dieselbe hintereinander. */
 export class Deck {

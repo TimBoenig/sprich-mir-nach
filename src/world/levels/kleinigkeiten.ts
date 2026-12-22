@@ -130,7 +130,7 @@ const PLAN: Record<string, Satz> = {
   ] },
   kellertreppe: { immer: [KT.an('abdruecke', 'e', 3.0, 4.2, { w: 1, n: 6, zieh: 0.9 }), KT.an('gekritzel', 'w', 5.6, 2.4, { w: 1.3, h: 1.2 }), KT.webe('n', 0.8), KT.webe('e', 0.8)] },
   heizungskeller: { immer: [
-    HK.an('werkzeugwand', 'n', 7.95, 1.5), i('schaufel', wall({ w: 10, d: 7 }, 's', 7.0, 0, 0.02)), i('matratze', at(9.45, 2.95)), i('bauklotz', at(8.7, 2.2, -100), { text: tr('NICHT'), texte: [tr('HIER'), tr('BLEIB')] }), HK.an('kinderbild', 'e', 3.35, 0.85, { w: 1.0, viele: true }), HK.an('gekritzel', 'w', 1.3, 1.4, { w: 1.6, h: 1.4 }),
+    HK.an('werkzeugwand', 'n', 7.95, 1.5), i('schaufel', wall({ w: 10, d: 7 }, 's', 7.0, 0, 0.02)), i('matratze', at(9.45, 2.95)), i('bauklotz', at(8.7, 2.2, -100), { text: tr('NICHT'), texte: [tr('HIER'), tr('BLEIB')] }), HK.an('kinderbild', 'e', 3.35, 0.85, { w: 1.0, viele: true }), HK.an('gekritzel', 'e', 5.75, 1.4, { w: 1.5, h: 1.3 }),
     i('papiere', at(1.6, 3.2), { n: 7, spread: 0.6 }), HK.an('fleck', 'n', 4.3, 2.2, { w: 1.4 }), i('schleifspur', at(5.0, 3.6, 70), { len: 4 }), HK.webe('n', 0.9), HK.webe('e', 0.9), HK.webe('w', 0.9),
   ] },
   schlafsaal: { immer: [

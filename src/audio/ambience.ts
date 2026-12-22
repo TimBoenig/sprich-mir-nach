@@ -1,6 +1,6 @@
 import type { AudioEngine } from './engine';
 import { LoopLayer } from './loops';
-import { DEFAULT_ROOM, type RoomSound, type Trait } from './rooms';
+import { DEFAULT_ROOM, rainIn, type RoomSound, type Trait } from './rooms';
 import { type Vec3, chance, clamp, noiseBurst, noiseSource, pick, rand, smoothstep, tone } from './synth';
 
 export type Scene = 'outdoor' | 'interior' | 'corridor' | 'basement' | 'void';
@@ -72,6 +72,8 @@ export class Ambience {
   private space: RoomSound = DEFAULT_ROOM;
   private beds = new Map<string, LoopLayer>();
   private sources: LoopLayer[] = [];
+  /** Regen 0 bis 1 (Welt, `weather:state`). */
+  private rain = 0;
   private lastEvent: HouseEvent | null = null;
   /** Sekunden bis zur nächsten Atempause bzw. Rest der laufenden. */
   private hushIn = 70;
@@ -194,6 +196,8 @@ export class Ambience {
     this.applyBeds(ramp);
   }
 
+  setRain(rain: number): void { this.rain = clamp(rain); }
+
   /** Hall und Raumton des aktuellen Raums wiederherstellen, z. B. nach dem sicheren Raum. */
   restore(): void { this.engine.setRoom(this.space.reverb); }
 
@@ -201,12 +205,17 @@ export class Ambience {
     const { bed, dark, level } = this.space;
     const want = dark && this.engine.tension > 0.3 ? dark : bed;
     if (!this.beds.has(want)) this.beds.set(want, new LoopLayer(this.engine, want, this.out));
-    for (const [name, l] of this.beds) l.set(name === want ? level * BED_LEVEL : 0, ramp);
+    // Im Regen singt kein Vogel mehr: Der Morgenton draußen tritt zurück
+    const dry = this.space.traits.includes('draussen') ? 1 - 0.75 * this.rain : 1;
+    const wet = rainIn(this.space, this.rain, this.engine.listening);
+    const goal: Record<string, number> = { bed_rain: wet.open, bed_rain_in: wet.inside };
+    for (const name of Object.keys(goal)) if (goal[name] > 0 && !this.beds.has(name)) this.beds.set(name, new LoopLayer(this.engine, name, this.out));
+    for (const [name, l] of this.beds) l.set((name === want ? level * dry : goal[name] ?? 0) * BED_LEVEL, ramp);
   }
 
   /** Solange die Aufnahme läuft, tritt das erzeugte Rauschen zurück. */
   private get synthShare(): number {
-    return [...this.beds.values()].some((b) => b.playing) ? 0.25 : 1;
+    return [...this.beds.values()].some((b) => b.playing && !b.name.startsWith('bed_rain')) ? 0.25 : 1;
   }
 
   private applyScene(ramp: number) {
@@ -283,7 +292,7 @@ export class Ambience {
   // ----------------------------------------------------------------------
 
   private randomEvent(t: number): void {
-    const birds = !this.birdsSilenced;
+    const birds = !this.birdsSilenced && this.rain < 0.15;
     let table = houseEvents(this.space.traits, t, { birds, listening: this.engine.listening });
     if (table.length > 1) table = table.filter(([id]) => id !== this.lastEvent);
     let r = Math.random() * table.reduce((s, [, w]) => s + w, 0);

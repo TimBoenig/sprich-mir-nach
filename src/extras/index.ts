@@ -15,7 +15,7 @@ import { getLang } from '../i18n/lang';
 import { defineModule, type GameContext } from '@core';
 import { clock, duration, timeKey, tx, type ExtraKey, type Lang } from './lines';
 import { MetaStore, type EndingId } from './meta';
-import { Keepsake, grabFrom, showAlbum } from './keepsake';
+import { Keepsake, caption, grabFrom, showAlbum, stamp } from './keepsake';
 import { TitleOverlay } from './title';
 import { injectCss } from './styles';
 import { StatsTracker, emptyStats, sanitizeStats, type RunStats } from './stats';
@@ -31,6 +31,8 @@ declare module '@core/events' {
 }
 declare module '@core/types' {
   interface Services {
+    /** Heimlich aufgenommene Standbilder dieses Durchlaufs, mit Beschriftung. Nur im Arbeitsspeicher. */
+    andenken: { shots(max: number): { canvas: HTMLCanvasElement; label: string }[] };
     /** Live per-run numbers measured by camera/mic (copy). */
     playerStats: { snapshot(): RunStats };
   }
@@ -54,6 +56,7 @@ export default defineModule({
     const lang = (): Lang => getLang();
     const meta = new MetaStore(storage());
     const keepsake = new Keepsake(() => grabFrom(ctx.sensors.cameraSource?.getVideo?.()));
+    ctx.services.provide('andenken', { shots: (max) => keepsake.album(max).map((s, i, all) => ({ canvas: s.canvas, label: `${stamp(lang(), s.at)}  ${caption(lang(), s, i === all.length - 1)}` })) });
     const title = new TitleOverlay(meta, lang);
     const realNow = () => Date.now();
     /** Last play time from an earlier session, read before this session overwrites it. */

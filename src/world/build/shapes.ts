@@ -186,7 +186,7 @@ function merge(parts: readonly { geo: THREE.BufferGeometry; matrix: THREE.Matrix
 }
 
 /** Im Bild unsichtbar, wirft nur Schatten. */
-const shadowOnly = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+export const shadowOnly = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 shadowOnly.name = 'nur-schatten';
 /** Ab so vielen Materialien lohnt sich ein eigener Schattenkörper. */
 const SHADOW_BODY_FROM = 4;

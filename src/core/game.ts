@@ -8,7 +8,9 @@ import { getLang, tr } from '../i18n/lang';
 import { Completeness } from './completeness';
 import { Director } from './director';
 import { EventBus } from './events';
-import { GamepadDriver } from './gamepad';
+import { FACE_BUTTONS, GamepadDriver } from './gamepad';
+import { BrowserShell, fullscreenPossible } from './browser';
+import { getDesktop } from '../platform/desktop';
 import { Input, loadKeyLayout } from './input';
 import { InteractionSystem } from './interaction';
 import { PlayerController } from './player';
@@ -132,6 +134,7 @@ export class Game {
     this.applyQuality();
     const gpu = render.gpuName();
     this.crash.info = () => `Grafik: ${gpu} · Stufe ${render.quality} · ${render.width}x${render.height} @${window.devicePixelRatio}\nBrowser: ${navigator.userAgent}`;
+    if (!getDesktop()) this.wireBrowser();
     this.wireFlow();
     this.wireRecovery();
     this.wireDevices();
@@ -203,6 +206,7 @@ export class Game {
 
     const menu = this.pointerFree();
     ctx.input.padEngaged = !menu;
+    this.pad.faceKeys = !ctx.sensors.cameraLive;
     this.guard('gamepad', () => this.pad.update(realDt, menu));
     this.guard('sensors', () => {
       ctx.sensors.update(realDt);
@@ -232,7 +236,8 @@ export class Game {
     if (!this.crash.open) this.syncPointer();
     // P öffnet die Pause auch bei gesperrter Maus (Esc gibt der Browser selbst frei).
     const pauseKeys = ctx.input.getBinding('pause').filter((c) => c !== 'Escape' && ctx.input.wasKeyPressed(c));
-    if (ctx.input.enabled && pauseKeys.length && !this.pointerFree()) {
+    const film = !!ctx.services.tryGet('film')?.playing; // Filme sperren die Steuerung, anhalten geht trotzdem
+    if ((ctx.input.enabled || film) && pauseKeys.length && !this.pointerFree()) {
       if (document.pointerLockElement) ctx.unlockPointer(); // öffnet die Pause über pointerlockchange
       else if (ctx.input.device === 'pad') void this.openPause();
     }
@@ -364,8 +369,31 @@ export class Game {
     } else if (this.wasFree) {
       this.needLock = true;
       ctx.lockPointer();
+      if (!ctx.debug && ctx.director.act !== 'boot') this.shell?.enter();
     }
     this.wasFree = free;
+  }
+
+  private shell: BrowserShell | null = null;
+  /** Nur im Browser: Kürzel und Zoom sperren, Vollbild, Rückfrage beim Schließen. */
+  private wireBrowser(): void {
+    const { ctx } = this;
+    const inGame = (): boolean => ctx.director.act !== 'boot' && !this.crash.open;
+    // Im Debug-Modus stört beides nur (Testspieler, Bilder).
+    const shell = this.shell = new BrowserShell({
+      playing: () => !ctx.debug && inGame() && !this.pointerFree(),
+      running: () => !ctx.debug && this.running && inGame(),
+      wanted: () => ctx.settings.fullscreen,
+      setWanted: (fullscreen) => ctx.save.updateSettings({ fullscreen }),
+      onChange: (on, ours) => {
+        if (!inGame() || this.pointerFree()) return;
+        if (ours) ctx.lockPointer(); // geht beim Wechsel manchmal verloren
+        else if (!on) void this.openPause();
+      },
+    });
+    shell.attach();
+    if (fullscreenPossible()) ctx.services.provide('browser', shell);
+    ctx.bus.on('phase:change', ({ to }) => { if (to === 'boot.optin' && !ctx.debug) void shell.askForKeys(); });
   }
 
   /** Pointer-lock loss during gameplay -> pause menu. */
@@ -373,9 +401,18 @@ export class Game {
     const ctx = this.ctx;
     // Lehnt der Browser das Einfangen ab (z. B. kurz nach Esc), holt es die nächste Taste oder der nächste Klick nach.
     const retry = (e: Event): void => {
-      if (document.pointerLockElement === ctx.render.canvas) { this.needLock = false; return; }
-      if (!this.needLock || this.pointerFree()) return;
       const code = (e as KeyboardEvent).code;
+      if (document.pointerLockElement === ctx.render.canvas) {
+        this.needLock = false;
+        // Mit Tastatursperre gibt der Browser die Maus bei Esc nicht selbst frei: Pause öffnen, Vollbild bleibt.
+        if (code === 'Escape' && !this.pointerFree()) {
+          e.preventDefault();
+          e.stopImmediatePropagation(); // sonst schließt derselbe Tastendruck das Menü gleich wieder
+          void this.openPause();
+        }
+        return;
+      }
+      if (!this.needLock || this.pointerFree()) return;
       if (code === 'Escape' || ctx.input.getBinding('pause').includes(code)) { this.needLock = false; void this.openPause(); return; }
       ctx.lockPointer();
     };
@@ -386,7 +423,8 @@ export class Game {
       const locked = document.pointerLockElement === ctx.render.canvas;
       const ui = ctx.services.tryGet('ui');
       if (wasLocked && !locked && !ctx.time.paused && ctx.director.act !== 'boot' && ui && !ui.isMenuOpen()) {
-        void this.openPause();
+        if (this.shell?.switching) this.needLock = true; // nur der Wechsel ins Vollbild, die nächste Eingabe fängt sie wieder
+        else void this.openPause();
       }
       wasLocked = locked;
     });
@@ -401,7 +439,7 @@ export class Game {
     ctx.bus.on('settings:change', ({ settings }) => {
       this.applySettings();
       // Sprachwechsel: Welt, Schilder und Ziele entstehen in der Startsprache, daher sauber neu starten (Einstellungen sind schon gespeichert).
-      if (settings.language !== getLang() && typeof location !== 'undefined' && !ctx.debug) { location.reload(); return; }
+      if (settings.language !== getLang() && typeof location !== 'undefined' && !ctx.debug) { this.shell?.leave(); location.reload(); return; }
       ctx.sensors.devOverrides = ctx.debug || settings.debug;
       this.applyQuality();
     });
@@ -413,7 +451,7 @@ export class Game {
     ctx.bus.on('sensor:camera', ({ live, reason }) => {
       this.applySettings();
       if (ctx.director.act === 'boot') return;
-      if (reason === 'failed') ctx.services.tryGet('ui')?.notice(tr('Kamera weg. Bis sie zurück ist, helfen die Tasten (F1 zeigt sie).'), 'warn');
+      if (reason === 'failed') ctx.services.tryGet('ui')?.notice(tr('Kamera weg. Bis sie zurück ist, helfen die Tasten ({key} zeigt sie).', { key: ctx.input.label('help') }), 'warn');
       else if (live) ctx.services.tryGet('ui')?.notice(tr('Kamera wieder da.'));
     });
     // Einstellungen: Kamera im laufenden Spiel an- oder abschalten.
@@ -458,7 +496,7 @@ export class Game {
     // Ohne Kamera stehen deren Ersatz-Tasten fest; eigene Tasten, die sie verdecken, ruhen so lange.
     const { sensors } = this.ctx;
     const taken = new Set<string>(sensors.mode === 'mock' ? Object.values(MOCK_KEYS) : sensors.cameraLive && s.useCamera ? [] : CAMERA_KEYS);
-    input.applyBindings(Object.fromEntries(Object.entries(s.keyBindings ?? {}).filter(([, c]) => !taken.has(c))), s.padBindings ?? {});
+    input.applyBindings(Object.fromEntries(Object.entries(s.keyBindings ?? {}).filter(([, c]) => !taken.has(c))), Object.fromEntries(Object.entries(s.padBindings ?? {}).filter(([, c]) => !taken.size || !FACE_BUTTONS.includes(c))));
     this.pad.vibration = s.padVibration;
     const scale = Math.min(1, Math.max(0.5, Number(s.renderScale) || 1));
     if (scale !== this.lastScale) { this.lastScale = scale; render.setRenderScale(scale); }
@@ -473,9 +511,10 @@ export class Game {
   private async runPause(): Promise<void> {
     const ctx = this.ctx;
     ctx.pause('menu');
+    const was = ctx.input.enabled;
     ctx.input.enabled = false;
     const res = await ctx.services.get('ui').openMenu('pause');
-    ctx.input.enabled = true;
+    ctx.input.enabled = was || res === 'quit';
     if (res === 'quit') {
       ctx.save.write();
       ctx.resume();
@@ -538,6 +577,7 @@ export class Game {
   stop(): void {
     this.running = false;
     for (const m of this.modules) m.dispose?.();
+    this.shell?.dispose();
     this.ctx.input.dispose();
     this.ctx.sensors.stopLive();
   }

@@ -1,5 +1,6 @@
 /**
- * Figuren mit eigenem Verhalten: Sie gehen, kriechen, hängen und sehen um die Ecke, immer in ruckenden Bildern wie auf dem Band.
+ * Figuren mit eigenem Verhalten: Sie gehen, kriechen, hängen und sehen um die Ecke.
+ * Hier wird nur der Ort versetzt, den Gang dazu macht der Körper selbst (src/world/style/gestaltMotion.ts).
  *
  *  - follower: der Nachgänger geht einem auf der eigenen Spur nach, solange man ihn nicht ansieht (nachgaenger.ts)
  *  - peek:     jemand sieht um den Türrahmen und zieht sich zurück, sobald man ihn bemerkt
@@ -47,7 +48,7 @@ export interface WesenEnv {
 
 interface Run { id: WesenId; update(dt: number): void; stop?(): void }
 
-/** Ein Bild je Schritt, auf Band sieht man keine weichen Bewegungen. */
+/** Fester Takt, in dem der Ort einer Figur weitergestellt wird. */
 class Takt {
   private t = 0;
   n = 0;
@@ -76,13 +77,14 @@ export function createWesen(env: WesenEnv) {
   const glitch = (s: number, d: number): void => env.stage()?.style?.fx?.glitch(env.soft() ? s * 0.4 : s, d);
 
   /** Aufstellen oder versetzen. Wechselt der Raum, wird die Figur dort neu gebaut. */
-  const put = (roomId: string, x: number, z: number, rot: number, pose: string): boolean => {
+  const put = (roomId: string, x: number, z: number, rot: number, pose: string, gang: 'gehen' | 'schleppen' | 'kriechen' = 'schleppen'): boolean => {
     const w = world(), r = w?.room(roomId);
     if (!w || !r || r.def.stairs) return false;
     const at = { x: x - r.def.x, z: z - r.def.z, rot };
     if (room === roomId && r.extraProps.some((p) => p.id === WESEN)) w.changeProp(WESEN, { ...at, hidden: false }, 'now');
     else { w.removeProp(WESEN); w.spawnProp(roomId, { id: WESEN, type: 'rohling', ...at, params: { solid: false } }); }
     room = roomId;
+    api()?.setGang?.(gang);
     api()?.setPose?.(pose);
     return true;
   };
@@ -161,7 +163,7 @@ export function createWesen(env: WesenEnv) {
         });
         const near = n.distance < 2.2;
         if (s === 'step') {
-          place(near ? 'packen' : n.steps % 2 ? 'schritt' : 'schritt2');
+          place(near ? 'packen' : 'schief');
           env.sound('barefoot_step', vec(n.pos.x, n.pos.z, 0.1), near ? 0.7 : 1.1);
           if (seen) glitch(0.2, 0.07);
         } else if (s === 'breath') { place('packen'); breathBehind(1.2); }
@@ -170,6 +172,9 @@ export function createWesen(env: WesenEnv) {
         else if (s === 'face') {
           // Umgedreht, und er steht da: ein Moment Gesicht, dann Schwarz. Kostet nichts.
           place('packen');
+          // Er stürzt noch ein Stück auf einen zu
+          const d = dist(n.pos.x, n.pos.z);
+          if (!env.soft() && room && d > 0.95) { const k = Math.min(0.5, d - 0.75) / d; put(room, n.pos.x + (player.position.x - n.pos.x) * k, n.pos.z + (player.position.z - n.pos.z) * k, facing(n.pos.x, n.pos.z), 'packen'); }
           api()?.setFace?.(env.soft() ? 'offen' : 'schrei');
           env.shock(0.8);
           run = { id: 'follower', update: after(env.soft() ? 0.8 : 0.42, () => { env.dark(0.3); glitch(0.6, 0.2); end(); }) };
@@ -214,20 +219,23 @@ export function createWesen(env: WesenEnv) {
     // Blick zurück in den Raum des Spielers, Oberkörper in die Öffnung geneigt
     const rot = deg(o.axisX ? Math.atan2(0, -o.beyond) : Math.atan2(-o.beyond, 0)), a = THREE.MathUtils.degToRad(rot);
     const lean = (o.axisX ? Math.cos(a) : -Math.sin(a)) * -o.s;
-    if (!put(o.other, o.at.x, o.at.z, rot, lean > 0 ? 'spaehen' : 'spaehen2')) return false;
+    const pose = lean > 0 ? 'spaehen' : 'spaehen2';
+    /** `d` Meter vom Rahmen weg, ganz verdeckt ab etwa 0,5. */
+    const stand = (d: number, p: string): boolean => put(o.other, o.at.x + (o.axisX ? o.s * d : 0), o.at.z + (o.axisX ? 0 : o.s * d), rot, p, 'gehen');
+    if (!stand(0, pose)) return false;
     o.door.open('script');
     const { head } = o;
     let age = 0, seen = 0, back = 0;
-    const pull = new Takt(0.07);
+    const pull = new Takt(0.05);
     run = {
       id: 'peek',
       update(dt) {
         age += dt;
         if (back) {
           if (!pull.tick(dt)) return;
-          const d = 0.24 * back;
-          put(o.other, o.at.x + (o.axisX ? o.s * d : 0), o.at.z + (o.axisX ? 0 : o.s * d), rot, back > 1 ? 'schief' : lean > 0 ? 'spaehen' : 'spaehen2');
-          if (++back > 4) { end(); steps(o.at, o.axisX ? { x: o.s, z: 0 } : { x: 0, z: o.s }, 6); }
+          // Erst der Kopf, dann der Körper
+          stand(0.16 * Math.max(0, back - 1), 'gerade');
+          if (++back > 8) { end(); steps(o.at, o.axisX ? { x: o.s, z: 0 } : { x: 0, z: o.s }, 6); }
           return;
         }
         look(60, 0, lean > 0 ? -18 : 18);
@@ -246,11 +254,12 @@ export function createWesen(env: WesenEnv) {
   // ---------------------------------------------------------------- Der Nachahmer
   const mimic = (): boolean => {
     const spot = env.findSpot(4.5), r = here();
-    if (!spot || !r || !put(r.id, spot.x, spot.z, facing(spot.x, spot.z), 'gerade')) return false;
+    if (!spot || !r || !put(r.id, spot.x, spot.z, facing(spot.x, spot.z), 'gerade', 'gehen')) return false;
     const pos = { ...spot };
     const past: { t: number; vx: number; vz: number; crouch: boolean; roll: number }[] = [];
     let t = 0, seen = 0, away = 0, still = 0, walked = 0, broken = 0;
-    const takt = new Takt(1 / 7);
+    const takt = new Takt(1 / 15);
+    let tritt = 0;
     // Der wirkliche Weg, nicht die Geschwindigkeit: Wer gegen die Wand läuft, bewegt sich nicht.
     let was: Vec = { x: player.position.x, z: player.position.z };
     let dx = 0, dz = 0;
@@ -288,12 +297,12 @@ export function createWesen(env: WesenEnv) {
         }
         if (!takt.tick(dt)) return;
         // An Möbeln und Wänden rutscht er entlang, statt stehen zu bleiben.
-        const way = [[dx, dz], [dx, 0], [0, dz]].find(([a, b]) => Math.hypot(a, b) > 0.03 && env.spotFree(pos.x + a, pos.z + b, r.id, 0.4));
+        const way = [[dx, dz], [dx, 0], [0, dz]].find(([a, b]) => Math.hypot(a, b) > 0.012 && env.spotFree(pos.x + a, pos.z + b, r.id, 0.4));
         [dx, dz] = way ?? [0, 0];
         const move = Math.hypot(dx, dz), go = move > 0;
-        if (go) { pos.x += dx; pos.z += dz; walked += move; if (takt.n % 3 === 0) env.sound('barefoot_step', vec(pos.x, pos.z, 0.1), 0.9); }
+        if (go) { pos.x += dx; pos.z += dz; walked += move; if ((tritt += move) > 0.6) { tritt = 0; env.sound('barefoot_step', vec(pos.x, pos.z, 0.1), 0.9); } }
         dx = dz = 0;
-        put(r.id, pos.x, pos.z, facing(pos.x, pos.z), m.crouch ? 'kauern' : go ? (Math.floor(takt.n / 3) % 2 ? 'schritt' : 'schritt2') : 'gerade');
+        put(r.id, pos.x, pos.z, facing(pos.x, pos.z), m.crouch ? 'kauern' : 'gerade', 'gehen');
         look(85, 0, -m.roll);
       },
     };
@@ -363,7 +372,7 @@ export function createWesen(env: WesenEnv) {
     const len = Math.hypot(l.to.x - l.from.x, l.to.z - l.from.z), dir = { x: (l.to.x - l.from.x) / len, z: (l.to.z - l.from.z) / len };
     const rot = deg(Math.atan2(dir.x, dir.z)), speed = l.charge ? 4.6 : 3.6;
     let t = 0, way = 0;
-    const takt = new Takt(1 / 11);
+    const takt = new Takt(1 / 22);
     // Das Licht setzt kurz aus, und dann ist es schon unterwegs.
     env.dark(0.28); env.sound('flicker', undefined, 0.7); env.duck(0.6, 2.5);
     run = {
@@ -379,10 +388,10 @@ export function createWesen(env: WesenEnv) {
           return;
         }
         if (!takt.tick(dt) && takt.n) return;
-        put(r.id, l.from.x + dir.x * way, l.from.z + dir.z * way, rot, takt.n % 4 < 2 ? 'kriechen' : 'kriechen2');
+        put(r.id, l.from.x + dir.x * way, l.from.z + dir.z * way, rot, 'kriechen', 'kriechen');
         if (l.charge) api()?.setFace?.('schrei');
-        look(80, 0, takt.n % 2 ? 12 : -12);
-        if (takt.n % 2) env.sound('barefoot_step', vec(l.from.x + dir.x * way, l.from.z + dir.z * way, 0.1), 1.2);
+        look(80, 0, 12 * Math.sin(t * 17));
+        if (takt.n % 4 === 1) env.sound('barefoot_step', vec(l.from.x + dir.x * way, l.from.z + dir.z * way, 0.1), 1.2);
       },
     };
     return true;
@@ -400,22 +409,22 @@ export function createWesen(env: WesenEnv) {
   };
   const ceiling = (): boolean => {
     const c = ceilingSpot(), r = here();
-    if (!c || !r || !put(r.id, c.x, c.z, facing(c.x, c.z), 'kriechen')) return false;
+    if (!c || !r || !put(r.id, c.x, c.z, facing(c.x, c.z), 'kriechen', 'kriechen')) return false;
     const h = (r.def.h ?? 2.8) - 0.02;
     api()?.setHang?.(h);
     let age = 0, seen = 0, creak = 0.8, flee = 0;
-    const takt = new Takt(0.09), pos = { ...c };
+    const takt = new Takt(0.045), pos = { ...c };
     run = {
       id: 'ceiling',
       update(dt) {
         age += dt;
         if (flee) {
           if (!takt.tick(dt)) return;
-          const d = dist(pos.x, pos.z) || 1, x = pos.x + ((pos.x - player.position.x) / d) * 0.34, z = pos.z + ((pos.z - player.position.z) / d) * 0.34;
-          if (++flee > 9 || !env.spotFree(x, z, r.id, 0.4)) { env.dark(0.3); end(); steps(pos, { x: 0, z: 0 }, 3); return; }
+          const d = dist(pos.x, pos.z) || 1, x = pos.x + ((pos.x - player.position.x) / d) * 0.17, z = pos.z + ((pos.z - player.position.z) / d) * 0.17;
+          if (++flee > 18 || !env.spotFree(x, z, r.id, 0.4)) { env.dark(0.3); end(); steps(pos, { x: 0, z: 0 }, 3); return; }
           pos.x = x; pos.z = z;
-          put(r.id, x, z, facing(x, z), flee % 2 ? 'kriechen' : 'kriechen2');
-          env.sound('barefoot_step', vec(x, z, h), 1.1);
+          put(r.id, x, z, facing(x, z), 'kriechen', 'kriechen');
+          if (flee % 2) env.sound('barefoot_step', vec(x, z, h), 1.1);
           return;
         }
         if ((creak -= dt) <= 0) { creak = 1.8 + Math.random() * 1.6; env.sound(age < 3 ? 'creak' : 'breath', vec(pos.x, pos.z, h - 0.4), 0.9); }

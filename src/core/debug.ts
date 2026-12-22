@@ -2,6 +2,8 @@
 import type { GameContext } from './context';
 import { tr } from '../i18n/lang';
 import { MOCK_KEYS } from './sensors';
+import { FACE_GRIP, PAD, faceLabel } from './gamepad';
+import { codeLabel } from './input';
 
 export class DebugOverlay {
   private el: HTMLDivElement;
@@ -80,6 +82,19 @@ export class MockKeyHelp {
       tr('H antippen nicken            C   auch: Hand vor der Kamera'),
       tr('7 8 9 0    Grimassen (zwinkern, Backen, Kussmund, Brauen)'),
     ].join('\n');
+    // Dasselbe am Gamepad: RB und der Gesichts-Griff LB.
+    this.cameraPad = () => {
+      const f = (k: string): string => faceLabel(k, 'pad');
+      const b = (code: string): string => codeLabel(`Pad${Object.keys(FACE_GRIP).find((i) => FACE_GRIP[Number(i)] === code)}`);
+      return [
+        tr('Ohne Kamera: diese Knöpfe ersetzen dein Gesicht   ({key} ein/aus)', { key: ctx.input.label('help') }),
+        tr('{key} halten: Augen zu, auch Hand vor der Kamera', { key: f(MOCK_KEYS.eyesClosed) }),
+        tr('{key} halten, dazu:', { key: codeLabel(`Pad${PAD.LB}`) }),
+        tr('{a} lächeln   {b} blinzeln   {c} Hand heben   {d} wegsehen', { a: b(MOCK_KEYS.smile), b: b(MOCK_KEYS.blink), c: b(MOCK_KEYS.handRaise), d: b(MOCK_KEYS.lookAway) }),
+        tr('{a} {b} Kopf neigen   {c} nicken', { a: b(MOCK_KEYS.tiltLeft), b: b(MOCK_KEYS.tiltRight), c: b(MOCK_KEYS.nod) }),
+        tr('{a} zwinkern   {b} Backen   {c} Kussmund   {d} Brauen', { a: b(MOCK_KEYS.grimace1), b: b(MOCK_KEYS.grimace2), c: b(MOCK_KEYS.grimace3), d: b(MOCK_KEYS.grimace4) }),
+      ].join('\n');
+    };
     // Mit Kamera ersetzt keine Taste etwas: F1 zeigt dann die normale Steuerung.
     this.play = () => {
       const k = (a: string): string => ctx.input.label(a);
@@ -89,15 +104,26 @@ export class MockKeyHelp {
     root.appendChild(this.el);
     ctx.bus.on('sensor:mode', ({ mode }) => { if (mode === 'mock') this.show(12); else this.set(false); });
     ctx.bus.on('sensor:camera', ({ live }) => { if (live) this.set(false); else if (ctx.director.act !== 'boot') this.show(12); });
+    ctx.bus.on('input:device', () => { if (this.visible) this.set(true); });
     ctx.bus.on('game:start', () => { if (!ctx.sensors.cameraLive) this.show(12); });
   }
   private all: string;
   private camera: string;
+  private cameraPad: () => string;
+  private grip = false;
   private play: () => string;
-  private set(v: boolean): void { if (v) this.el.textContent = this.ctx.sensors.mode === 'mock' ? this.all : this.ctx.sensors.cameraLive ? this.play() : this.camera; this.visible = v; this.el.style.display = v ? 'block' : 'none'; }
+  private text(): string {
+    const { sensors, input } = this.ctx;
+    if (sensors.cameraLive) return this.play();
+    return input.device === 'pad' ? this.cameraPad() : sensors.mode === 'mock' ? this.all : this.camera;
+  }
+  private set(v: boolean): void { if (v) this.el.textContent = this.text(); this.visible = v; this.el.style.display = v ? 'block' : 'none'; }
   private show(seconds: number): void { this.set(true); this.hideAt = this.ctx.time.realNow + seconds; }
   update(): void {
-    if (this.ctx.input.wasKeyPressed('F1')) { this.set(!this.visible); this.hideAt = 0; }
+    // Wer den Gesichts-Griff hält, sieht dabei, was die Knöpfe jetzt tun.
+    const grip = this.ctx.gamepad?.grip ?? false;
+    if (grip !== this.grip) { this.grip = grip; this.set(grip); this.hideAt = 0; }
+    if (this.ctx.input.wasKeyPressed('F1') || this.ctx.input.wasPressed('help')) { this.set(!this.visible); this.hideAt = 0; }
     if (this.visible && this.hideAt && this.ctx.time.realNow > this.hideAt) { this.set(false); this.hideAt = 0; }
   }
 }

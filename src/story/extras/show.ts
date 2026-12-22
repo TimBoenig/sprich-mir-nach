@@ -5,18 +5,19 @@
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { HeadGesture } from './gesture';
+import { flee } from './flucht';
 import { hallFigures } from './scenes';
 import { T } from './text';
-import { move, sfx, shock, shuffle, situation } from './util';
+import { aside, move, sfx, shock, shuffle, situation } from './util';
 
 export const SEATS = 14;
 /** Lächeln, Augen zu, wegsehen, Hallo sagen, nicken: Zeile A3_SHW_J<n> (echt) oder A3_SHW_F<n> (Falle). */
 const ACTIONS = 5;
 export interface Round { action: number; real: boolean }
 
-/** 14 Runden: die ersten zwei echt, die dritte eine Falle, danach gemischt; keine Aktion zweimal hintereinander. */
+/** 11 Runden: die ersten zwei echt, die dritte eine Falle, danach gemischt; keine Aktion zweimal hintereinander. */
 export function makeRounds(rnd: () => number = Math.random): Round[] {
-  const kinds = [true, true, false, ...shuffle([true, true, true, true, true, true, false, false, false, false, false], rnd)];
+  const kinds = [true, true, false, ...shuffle([true, true, true, true, false, false, false, false], rnd)];
   let last = -1;
   return kinds.map((real) => {
     let action = Math.floor(rnd() * ACTIONS);
@@ -94,7 +95,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
     };
     await situation(s, 'show', async () => {
       const g = s.goal(T('ZIEL_SHW_3'), { kind: 'do' });
-      for (let i = 0; i < 7; i++) await play(rounds[i], i, 4.5);
+      for (let i = 0; i < 6; i++) await play(rounds[i], i, 4.5);
       s.clearGoal(g);
 
       // Publikumsrunde: Er hat nicht gesummt. Wer trotzdem spricht, hört sich gleich aus vierzehn Mündern.
@@ -117,7 +118,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
       shock(s, 'saal_chor', 0.6);
       await s.say('A3_SHW_09');
       const g2 = s.goal(T('ZIEL_SHW_3'), { kind: 'do' });
-      for (let i = 7; i < rounds.length; i++) await play(rounds[i], i, i < 11 ? 3.2 : 2.6);
+      for (let i = 6; i < rounds.length; i++) await play(rounds[i], i, i < 9 ? 3.2 : 2.6);
       s.clearGoal(g2);
     });
     board('A3_SHW_T3');
@@ -140,8 +141,15 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
     s.cue('sfx:flicker'); s.cue('torch:on');
   } finally { ctx.player.movementLocked = false; }
   s.cue('door.unlock:tuer_empfang');
-  await s.say('A3_SHW_12');
   hallFigures(s, false);
-  await s.reach('zone.hall.end', { fallbackWait: 1, goal: T('ZIEL_SHW_5') });
+  // Sie sitzen nicht mehr. Das Publikum läuft dem Spieler nach, bis ans Ende des Sonnengangs.
+  aside(s, 'A3_SHW_13');
+  s.cue('door.lock:tuer_buehne'); // Der Weg durch die Maske ist zu, sonst wäre die Flucht nach zehn Schritten vorbei.
+  await flee(s, {
+    id: 'saal', start: { room: 'sendesaal', x: 0.7, z: 7.6 }, headStart: 2.4, crowd: 3,
+    rooms: ['sendesaal', 'foyer', 'empfang', 'sonnengang'], doors: ['tuer_saal', 'tuer_foyer', 'tuer_empfang'],
+    goal: T('ZIEL_FLU_1'), target: 'zone.hall.end', hint: T('ZIEL_FLU_H'), lookLine: 'A3_FLU_01',
+  });
+  s.cue('door.unlock:tuer_buehne');
   s.next();
 });

@@ -23,6 +23,10 @@ export interface Surroundings {
   setMode(mode: OutsideMode): void;
   /** Pro Bild. decay 0 bis 1. eyesClosed: Der Spieler hat die Augen zu (Gestalten dürfen umziehen). */
   update(dt: number, decay: number, camera: THREE.Camera, eyesClosed?: boolean): void;
+  /** Wetter pro Bild (weather.ts), alles 0 bis 1. angle: Himmelsrichtung des Blitzes, far: 0 nah, 1 fern. */
+  setWeather(w: { rain: number; cloud: number; wet: number; flash: number; angle: number; far: number }): void;
+  /** Farbe des Himmelslichts: So hell leuchten Regentropfen. */
+  readonly light: THREE.Color;
   /** Für Tests und die Bildraten-Prüfung. */
   stats(): { meshes: number; triangles: number; watchers: number; litWindows: number; lampsOn: number };
   dispose(): void;
@@ -366,6 +370,8 @@ const SKY = {
   day: { horizon: '#DCE6D8', mid: '#9CC7D8', zenith: '#6FA6C4', cloudTop: '#F4F0E4', cloudLow: '#C9D2CE' },
   sick: { horizon: '#B9BCA4', mid: '#98A596', zenith: '#7C8B86', cloudTop: '#B4B4A2', cloudLow: '#8E9486' },
   night: { horizon: '#2C3B4A', mid: '#121A24', zenith: '#05070B', cloudTop: '#222D38', cloudLow: '#0C1118' },
+  storm: { horizon: '#A3ADAC', mid: '#76848A', zenith: '#566268', cloudTop: '#87939A', cloudLow: '#4C565C' },
+  stormNight: { horizon: '#263340', mid: '#141C26', zenith: '#080B10', cloudTop: '#2A3643', cloudLow: '#0B0F15' },
   dawn: { horizon: '#E2543A', mid: '#8E3F3A', zenith: '#1E1A2A', cloudTop: '#3A2230', cloudLow: '#C0502F' },
 };
 type SkyKey = keyof typeof SKY.day;
@@ -373,7 +379,7 @@ type SkyKey = keyof typeof SKY.day;
 const CLOUD_GLSL = /* glsl */ `
 varying vec3 vSky;
 uniform vec3 uTop, uLow;
-uniform float uDrift, uCover;
+uniform float uDrift, uCover, uFlash, uBolt, uFlashAngle;
 float ch(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float cn(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -385,15 +391,30 @@ float cf(vec2 p) {
   for (int i = 0; i < 5; i++) { s += a * cn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= 0.5; }
   return s;
 }
+// Blitz: Der Himmel leuchtet um den Einschlag auf, bei nahen Schlägen steht ein gezackter Ast darin
+vec3 flashed(vec3 c, vec3 d) {
+  if (uFlash < 0.001) return c;
+  float a = atan(d.z, d.x) - uFlashAngle;
+  a -= 6.28318 * floor(a / 6.28318 + 0.5);
+  c += vec3(0.50, 0.62, 0.85) * uFlash * (0.05 + 0.34 * exp(-a * a * 2.2 - d.y * 1.2));
+  if (uBolt > 0.001) {
+    float y = d.y * 9.0, s = uFlashAngle * 31.0;
+    float x = a + (cn(vec2(y, s)) - 0.5) * 0.22 + (cn(vec2(y * 4.0, s + 9.0)) - 0.5) * 0.07;
+    float b = a + (cn(vec2(y, s)) - 0.5) * 0.22 + (0.42 - d.y) * 0.45 + (cn(vec2(y * 5.0, s + 3.0)) - 0.5) * 0.08;
+    float main = 0.0022 / (abs(x) + 0.0016), arm = 0.0011 / (abs(b) + 0.0016) * step(0.16, d.y) * smoothstep(0.42, 0.40, d.y);
+    c += vec3(0.85, 0.92, 1.0) * uBolt * 2.0 * (main + arm) * smoothstep(0.62, 0.5, d.y) * step(0.0, d.y);
+  }
+  return c;
+}
 vec3 cloudy(vec3 sky) {
   vec3 d = normalize(vSky);
-  if (d.y < 0.01) return sky;
+  if (d.y < 0.01) return flashed(sky, d);
   vec2 p = d.xz / (d.y + 0.16) * 1.25 + vec2(uDrift, uDrift * 0.4);
   float n = cf(p) + 0.12 * (cn(p * 0.5) - 0.5);
   float m = smoothstep(1.0 - uCover - 0.06, 1.0 - uCover + 0.17, n);
   // Unterseite dichter Wolken dunkler, Rand hell
   float thick = smoothstep(1.0 - uCover + 0.02, 1.0 - uCover + 0.3, cf(p + vec2(0.06, 0.1)));
-  return mix(sky, mix(uTop, uLow, thick), m * 0.92 * smoothstep(0.01, 0.16, d.y));
+  return flashed(mix(sky, mix(uTop, uLow, thick), m * 0.92 * smoothstep(0.01, 0.16, d.y)), d);
 }`;
 
 // ---------------------------------------------------------------- Zusammenbau
@@ -577,6 +598,37 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   }
 
   const farMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // Regen: Straße und Wege werden dunkel und spiegeln die Laternen, die Ferne verschwindet im Dunst
+  const wetness = {
+    uWet: { value: 0 }, uHaze: { value: 0 }, uHazeColor: { value: new THREE.Color() }, uSky: { value: new THREE.Color() },
+    uHeads: { value: LAMPS.map((l) => new THREE.Vector4(l.x, 6.8, l.z + l.dir * 2.25, 0)) },
+  };
+  farMat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, wetness);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFar, vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFar = position; vUp = normal;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vFar, vUp;
+        uniform float uWet, uHaze;
+        uniform vec3 uHazeColor, uSky;
+        uniform vec4 uHeads[${LAMPS.length}];`)
+      .replace('#include <opaque_fragment>', /* glsl */ `
+        vec3 ray = vFar - cameraPosition;
+        float ground = step(0.9, vUp.y) * step(vFar.y, 0.05) * uWet;
+        outgoingLight *= 1.0 - 0.35 * uWet * step(0.3, vUp.y) - 0.2 * ground;
+        if (ground > 0.01) {
+          vec3 r = normalize(vec3(ray.x, -ray.y, ray.z));
+          outgoingLight += uSky * ground * 0.5 * pow(1.0 - r.y, 4.0);
+          for (int i = 0; i < ${LAMPS.length}; i++) {
+            vec3 l = normalize(uHeads[i].xyz - vFar);
+            // Senkrecht verwischt: So stehen Lichter in nassem Asphalt
+            float side = abs(l.x * r.z - l.z * r.x) / max(0.05, length(l.xz) * length(r.xz)), up = l.y - r.y;
+            outgoingLight += vec3(1.0, 0.55, 0.22) * uHeads[i].w * ground * 0.55 * exp(-side * side * 260.0 - up * up * 7.0) * step(0.0, dot(l.xz, r.xz));
+          }
+        }
+        outgoingLight = mix(outgoingLight, uHazeColor, uHaze * (1.0 - exp(-max(0.0, length(ray) - 8.0) * 0.013)));
+        #include <opaque_fragment>`);
+  };
   const far = mesh('far', m.build(), farMat);
   far.frustumCulled = false;
 
@@ -641,7 +693,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   const skyCol = skyGeo.getAttribute('color') as THREE.BufferAttribute;
   const skyPos = skyGeo.getAttribute('position') as THREE.BufferAttribute;
   // Wolken entstehen im Shader aus Rauschen auf einer gedachten Ebene über der Straße und ziehen langsam
-  const clouds = { uTop: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uDrift: { value: 0 }, uCover: { value: 0.5 } };
+  const clouds = { uTop: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uDrift: { value: 0 }, uCover: { value: 0.5 }, uFlash: { value: 0 }, uBolt: { value: 0 }, uFlashAngle: { value: 0 } };
   const skyMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthWrite: false, depthTest: false });
   skyMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, clouds);
@@ -687,6 +739,8 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   // ---------------------------------------------------------------- Zustand
   let mode: OutsideMode = 'day';
   let decay = 0, time = 0, glowTimer = 0, skyKey = '';
+  let cloud = 0;
+  const light = new THREE.Color();
   let stage = 0;
   const lampLevel = LAMPS.map(() => 0);
   const ca = new THREE.Color(), cb = new THREE.Color(), cc = new THREE.Color();
@@ -695,18 +749,21 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   let litWindows = 0;
 
   const skyColor = (key: SkyKey, target: THREE.Color): THREE.Color => {
-    if (mode === 'night') return target.set(SKY.night[key]);
+    if (mode === 'night') return target.set(SKY.night[key]).lerp(cc.set(SKY.stormNight[key]), cloud);
     if (mode === 'dawn') return target.set(SKY.dawn[key]);
-    return target.set(SKY.day[key]).lerp(cc.set(SKY.sick[key]), Math.min(1, decay * 1.6));
+    return target.set(SKY.day[key]).lerp(cc.set(SKY.sick[key]), Math.min(1, decay * 1.6)).lerp(cc.set(SKY.storm[key]), cloud * 0.95);
   };
   const paintSky = (): void => {
-    const key = `${mode}|${mode === 'day' ? Math.round(decay * 40) : 0}`;
+    const key = `${mode}|${mode === 'day' ? Math.round(decay * 40) : 0}|${Math.round(cloud * 50)}`;
     if (key === skyKey) return;
     skyKey = key;
     const hor = skyColor('horizon', new THREE.Color()), mid = skyColor('mid', new THREE.Color()), zen = skyColor('zenith', new THREE.Color());
     skyColor('cloudTop', clouds.uTop.value); skyColor('cloudLow', clouds.uLow.value);
     // Mit dem Verfall zieht der Himmel zu
-    clouds.uCover.value = mode === 'day' ? 0.44 + 0.22 * Math.min(1, decay * 1.6) : 0.52;
+    clouds.uCover.value = THREE.MathUtils.lerp(mode === 'day' ? 0.44 + 0.22 * Math.min(1, decay * 1.6) : 0.52, 0.86, cloud);
+    light.copy(hor).multiplyScalar(mode === 'night' ? 2.4 : 0.9);
+    wetness.uHazeColor.value.copy(hor).multiplyScalar(mode === 'night' ? 0.8 : 0.92);
+    wetness.uSky.value.copy(hor);
     const moon = mode === 'night' ? ca.set('#B9BEAE') : mode === 'dawn' ? ca.set('#8E3F3A').lerp(hor, 0.3) : ca.copy(mid).lerp(cb.set('#ffffff'), 0.35);
     for (let i = 0; i < skyCol.count; i++) {
       const k = skyKind[i];
@@ -725,7 +782,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   const WARM = new THREE.Color('#F2B866'), COLD = new THREE.Color('#9FB4C8'), SODIUM = new THREE.Color('#F0A860'), RED = new THREE.Color('#E2543A'), GLASS = new THREE.Color('#34434B');
   const fill = (r: Range, c: THREE.Color, k = 1): void => { for (let i = r.start; i < r.start + r.count; i++) glassCol.setXYZ(i, c.r * k, c.g * k, c.b * k); };
   const paintGlow = (): void => {
-    const dayLight = mode === 'day' ? 1 - decay * 0.5 : mode === 'dawn' ? 0.12 : 0;
+    const dayLight = mode === 'day' ? (1 - decay * 0.5) * (1 - cloud * 0.4) : mode === 'dawn' ? 0.12 : 0;
     litWindows = 0;
     for (const g of glows) {
       if (g.kind === 'lamp') {
@@ -737,6 +794,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
           lv = n > 0.35 - (decay - 0.75) * 1.2 ? 0.12 : 1;
         } else if (lv && decay > l.dies - 0.06) lv = Math.sin(time * 40 + g.seed * 20) > 0 ? 1 : 0.3; // kurz vor dem Ausfall
         lampLevel[g.lamp!] = lv;
+        wetness.uHeads.value[g.lamp!].w = lv;
         if (lv > 0) fill(g.range, SODIUM, 1.6 * lv); else fill(g.range, ca.set('#C9C4B4'), dayLight * 0.9);
       } else if (g.kind === 'beacon') {
         const on = mode !== 'day' && (decay > 0.9 ? true : time % 2.4 < 1.2);
@@ -790,6 +848,15 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
 
   const api: Surroundings = {
     group,
+    light,
+    setWeather(w) {
+      cloud = w.cloud;
+      wetness.uWet.value = w.wet;
+      wetness.uHaze.value = w.rain * 0.85;
+      clouds.uFlash.value = w.flash;
+      clouds.uBolt.value = w.far < 0.6 ? w.flash : 0;
+      clouds.uFlashAngle.value = w.angle;
+    },
     setVisible(on) { group.visible = on; },
     setMode(next) {
       if (next === mode) return;

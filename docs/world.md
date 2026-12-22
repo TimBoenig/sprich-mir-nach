@@ -37,7 +37,7 @@ Startpunkte: `forecourt, reception, waiting, hall, booth1, control, light, kitch
 
 ## Ereignisse auf dem Bus
 
-Die Welt sendet: `world:room {room, from}`, `world:door {id, state, by}`, `world:trigger {id, room, inside}`, `world:light {room, on, by}`, `world:station {id, state, value}`, `world:item {id, action, target}`, `world:changed {id}`, `world:flashlight {on}`.
+Die Welt sendet: `world:room {room, from}`, `world:door {id, state, by}`, `world:trigger {id, room, inside}`, `world:light {room, on, by}`, `world:station {id, state, value}`, `world:item {id, action, target}`, `world:changed {id}`, `world:flashlight {on}`, `weather:state {rain}`, `weather:thunder {far, angle}`.
 
 Die Welt hört auf:
 - `phase:change`: stellt Türen, Licht und Raumvarianten für den Abschnitt her (Tabelle `PHASES`). Springt die Story zurück, wird die Welt auf Anfang gesetzt und bis dorthin neu aufgebaut. Ab `act2.blind1` ist Nacht, das Hauslicht aus und das Taschenlicht an.
@@ -146,6 +146,15 @@ Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Tests `
 - Nacht: Fenster der Nachbarn leuchten und gehen mit steigendem Verfall aus, bis nur das Giebelfenster gegenüber bleibt (ab 0,7 steht dort ein Umriss) und ein Fernseher flimmert. Die Laternen fallen der Reihe nach aus, die letzte gegenüber der Tür stottert. Das Mastlicht blinkt rot, ab 0,9 leuchtet es dauernd.
 - Gestalten (schwarze Umrisse, nehmen auch das Taschenlicht nicht an): ab Verfall 0,65 eine unter der Laterne gegenüber, ab 0,8 eine am Gartentor, ab 0,92 mehrere am Zaun und je eine vor den Seitenfenstern. Sie ziehen nur um, wenn weder der alte noch der neue Platz im Bild ist oder die Augen zu sind.
 - Morgenrot: roter Himmel, die Straße als dunkler Umriss davor, niemand mehr da.
+
+## Wetter (22.12., `game/weather.ts`)
+
+- **Ablauf als Daten:** `WEATHER` sagt je Abschnitt, wie stark es regnet (`rain`), wie dicht die Wolken sind (`cloud`) und wie sehr es gewittert (`storm`). Es gilt bis zum nächsten Eintrag und zieht in rund 20 Sekunden nach. Der Tag beginnt sonnig, nach 35 Sekunden kommen die ersten Tropfen. Nachts am Telefon und auf dem Weg durch den Innenhof steht das Gewitter über dem Haus. Der falsche Morgen (`act4.morning`) ist knochentrocken, am echten Ende hat es aufgehört.
+- **Regen:** Streifen in einem Kasten um die Kamera, Aufschläge am Boden, Tropfen und Rinnsale an allen Scheiben nach draußen (`outerPanes`). Drei Zeichenaufrufe, alles im Shader. Unter Dächern regnet es nicht: `roofMask` rechnet das aus den Räumen, neue Räume sind von selbst dabei. Die Maske reicht von x −20 bis 28 und z −44 bis 12.
+- **Nässe:** `uSbRain` in den Materialien des Stils macht Vorplatz und Innenhof dunkel und glänzend, mit Pfützen. Auf der Straße spiegeln sich die Laternen (`farMat` in `surroundings.ts`), die Ferne verschwindet im Dunst.
+- **Blitz:** höchstens drei Schläge, danach mindestens rund 10 Sekunden Ruhe. Er leuchtet über das Sonnenlicht (`StyleLights.weather`), wirft also echte Schatten durch die Fenster; die Zahl der Lichter bleibt gleich. Nahe Schläge zeigen einen Ast am Himmel und lassen das Hauslicht absacken. Mit „weniger Lichtblitze“ bleibt ein einziges langsames, schwaches Aufhellen.
+- **Donner:** kommt nach `delay` als `weather:thunder`. In den Situationen aus `QUIET` (Augen zu, Lauschen, Stimmschloss, Inventur) blitzt und donnert es nicht, weil dort das Mikro misst.
+- Im Debug-Modus: `__stage.weather.fire(0.1)` löst einen nahen Blitz aus.
 
 ## Stil „Band 1979“
 

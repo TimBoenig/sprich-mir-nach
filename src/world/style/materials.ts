@@ -96,6 +96,8 @@ export interface SharedMaterialUniforms {
   /** Streulicht der Taschenlampe: Fleck, den sie trifft, und was er zurück in den Raum wirft (lights.ts). */
   uSbBouncePos: IUniform<Vector3>;
   uSbBounceColor: IUniform<Color>;
+  /** Nässe unter freiem Himmel, 0 trocken bis 1. */
+  uSbRain: IUniform<number>;
 }
 
 interface Managed {
@@ -169,6 +171,7 @@ uniform float uSbGhostAmount;
 uniform float uSbRim;
 uniform float uSbBump;
 uniform float uSbWet;
+uniform float uSbRain;
 uniform float uSbGloss;
 uniform float uSbWear;
 uniform vec3 uSbBouncePos;
@@ -232,6 +235,13 @@ float sbWallness = 1.0 - abs(normalize(vSbWorldNormal).y);
     // Feuchte Stellen auf dem Boden: glänzen im Taschenlicht
     sbDamp = uSbWet * smoothstep(0.45, 0.62, blotch) * smoothstep(0.25, 0.7, sbG) * (1.0 - sbWallness);
     diffuseColor.rgb *= 1.0 - 0.45 * sbDamp;
+  }
+  // Regen: Vor dem Haus (z > 6,2) und im Innenhof wird der Boden dunkel, in den Senken stehen Pfützen
+  if (uSbRain > 0.001 && vSbWorldPos.y > -0.3 && (vSbWorldPos.z > 6.22 || (vSbWorldPos.x > 10.68 && vSbWorldPos.x < 13.05 && vSbWorldPos.z > -4.25 && vSbWorldPos.z < -0.15))) {
+    float up = smoothstep(0.7, 0.95, normalize(vSbWorldNormal).y);
+    float pool = smoothstep(0.5, 0.62, sbNoise3(vSbWorldPos * 0.95 + 41.0) * 0.8 + sbNoise3(vSbWorldPos * 3.1) * 0.2);
+    diffuseColor.rgb *= 1.0 - uSbRain * mix(0.22, 0.38, up);
+    sbDamp = max(sbDamp, uSbRain * up * mix(0.42, 1.0, pool) * max(uSbWet, 0.25));
   }
   // Rußschatten: als hätte hier lange jemand gestanden
   float sbGh = uSbGhosts * uSbGhostAmount;
@@ -320,6 +330,7 @@ export class StyleMaterials {
       uSbGloss: { value: 0 },
       uSbBouncePos: { value: new Vector3() },
       uSbBounceColor: { value: new Color(0, 0, 0) },
+      uSbRain: { value: 0 },
     };
   }
 
