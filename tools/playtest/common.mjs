@@ -43,4 +43,4 @@ export async function openPage(browser, viewport, lang, options) {
   return page;
 }
 
-export const gameUrl = (url, phase, debug = 1) => `${url}/?debug=${debug}&mock=1&fresh=1&phase=${phase}`;
+export const gameUrl = (url, phase, debug = 1, difficulty = 'donation') => `${url}/?debug=${debug}&mock=1&fresh=1&phase=${phase}&difficulty=${difficulty}`;

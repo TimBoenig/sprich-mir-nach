@@ -4,6 +4,7 @@
  * Spieler hinter sich zumacht, hält es ein paar Sekunden auf. Hinter dem Spieler geht das Licht aus.
  */
 import * as THREE from 'three';
+import { rulesFor } from '@core';
 import type { WorldStage } from '../../dread';
 import type { Script, StoryGoal } from '../script';
 import { aside, move, sfx, shock, situation } from './util';
@@ -24,7 +25,7 @@ export class Verfolger {
   private rest: number;
   /** Restzeit an der Tür. -1: keine im Weg, 0: gerade geöffnet, bis zum nächsten Punkt der Spur nicht noch einmal prüfen. */
   private doorFor = -1;
-  constructor(start: Vec, player: Vec, headStart: number, private doorSeconds = 2.2) {
+  constructor(start: Vec, player: Vec, headStart: number, private doorSeconds = 2.2, private pace = 1) {
     this.pos = { ...start };
     this.ahead = [{ ...player }];
     this.walked = [{ ...start }];
@@ -55,7 +56,7 @@ export class Verfolger {
       return this.doorFor > 0 ? 'wait' : 'open';
     }
     const gap = this.gap(o.player);
-    let left = ((gap > 6 ? PACE.far : gap > 3 ? PACE.middle : PACE.near) + (o.looking ? PACE.look : 0)) * dt;
+    let left = ((gap > 6 ? PACE.far : gap > 3 ? PACE.middle : PACE.near) + (o.looking ? PACE.look : 0)) * this.pace * dt;
     while (left > 0) {
       const next = this.ahead[0] ?? o.player, d = len(this.pos, next);
       if (this.doorFor < 0 && o.closed(this.pos, next)) { this.doorFor = this.doorSeconds; return 'door'; }
@@ -116,7 +117,7 @@ export async function flee(s: Script, o: Flucht): Promise<number> {
   const goal: Omit<StoryGoal, 'id' | 'text' | 'clear'> = { kind: 'go', target: o.target, hint: o.hint };
   if (!world || !from || !s.obj(o.target)) { await s.reach(o.target, { fallbackWait: 2, goal: o.goal }); return 0; }
   const names = Array.from({ length: o.crowd ?? 1 }, (_, i) => `flucht_${o.id}_${i}`);
-  const v = new Verfolger({ x: from.x + o.start.x, z: from.z + o.start.z }, player.position, o.headStart);
+  const v = new Verfolger({ x: from.x + o.start.x, z: from.z + o.start.z }, player.position, o.headStart, undefined, rulesFor(ctx.settings.difficulty).chase);
   const rooms = names.map(() => o.start.room);
   const f = new THREE.Vector3();
   let touches = 0, tick = 0, n = 0, here = world.roomAt(player.position.x, player.position.z), warned = false, call = 3, looked = 0;

@@ -5,6 +5,7 @@
  * Die Horror-Schicht spricht nur über diesen schmalen Port mit ihr. `LocalCompleteness`
  * ist dieselbe Logik ohne Kern, für Tests und das Horror-Labor.
  */
+import { rulesFor, type Difficulty } from '../core/difficulty';
 import type { GiveKind } from './types';
 
 export interface CompletenessPort {
@@ -13,7 +14,7 @@ export interface CompletenessPort {
   give(kind: string, amount: number): number;
   /** Andauernd `perSecond` Punkte, jedes Bild mit dt aufrufen. */
   giveRate(kind: string, perSecond: number, dt: number): void;
-  /** Band löschen. false, wenn nicht erlaubt (Schwierigkeit "Vollabgleich"). */
+  /** Band löschen (Kern skaliert nach Schwierigkeit). false, wenn nicht möglich. */
   erase(amount: number): boolean;
   protocol(): { tMs: number; kindKey: string; gave: number }[];
 }
@@ -40,9 +41,6 @@ export const ERASE_TAPE = 8;
 /** Kern-Schlüssel (i18n `give.*`). `voice` läuft unter `give.noise`, damit die UI keinen neuen Schlüssel braucht. */
 export const giveKey = (k: GiveKind) => (k === 'voice' ? 'give.noise' : 'give.' + k);
 
-export const DIFFICULTY_SCALE = { visit: 0.5, donation: 1, full: 1.5 } as const;
-export type Difficulty = keyof typeof DIFFICULTY_SCALE;
-
 export class LocalCompleteness implements CompletenessPort {
   value = 0;
   private log: { tMs: number; kindKey: string; gave: number }[] = [];
@@ -51,16 +49,15 @@ export class LocalCompleteness implements CompletenessPort {
   give(kind: string, amount: number): number {
     if (amount <= 0) return 0;
     const before = this.value;
-    this.value = Math.min(100, this.value + amount * DIFFICULTY_SCALE[this.difficulty]);
+    this.value = Math.min(100, this.value + amount * rulesFor(this.difficulty).gain);
     const gave = this.value - before;
     if (gave > 0) this.push(kind, gave);
     return gave;
   }
   giveRate(kind: string, perSecond: number, dt: number) { if (dt > 0) this.give(kind, perSecond * dt); }
   erase(amount: number): boolean {
-    if (this.difficulty === 'full') return false;
     const before = this.value;
-    this.value = Math.max(0, this.value - amount);
+    this.value = Math.max(0, this.value - amount * rulesFor(this.difficulty).erase);
     this.push('give.erased', this.value - before);
     return true;
   }

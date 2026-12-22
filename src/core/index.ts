@@ -14,4 +14,5 @@ export { Recorder, type RecorderSample } from './recorder';
 export { RenderHost, type RenderPipeline } from './render';
 export { FIRST_STORY_PHASE, runOptIn } from './boot';
 export type { GameContext, GameTime } from './context';
-export { Completeness, COMPLETENESS_THRESHOLDS, DIFFICULTY_FACTOR, type GiveKind, type ProtocolEntry } from './completeness';
+export { Completeness, COMPLETENESS_THRESHOLDS, type GiveKind, type ProtocolEntry } from './completeness';
+export { DIFFICULTIES, DIFFICULTY, RECOMMENDED, isDifficulty, rulesFor, type Difficulty, type DifficultyRules } from './difficulty';

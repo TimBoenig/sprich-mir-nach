@@ -72,6 +72,7 @@ describe('Menüs für Spielstände und Gerät', () => {
     expect(slots).toHaveLength(3);
     expect(slots[0].textContent).toContain('AKT 2 · 30 %');
     button('Hier beginnen', slots[1]).click();
+    document.querySelector<HTMLButtonElement>('.screen.on [data-first]')!.click(); // Schwierigkeit: Normal
     expect(await p).toBe('new');
     expect(save.slot).toBe(2);
     expect(save.slots()[0].used).toBe(true);

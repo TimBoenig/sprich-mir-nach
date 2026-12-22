@@ -17,7 +17,7 @@
  * Takt und Budget: planner.ts. Doku: docs/dread.md. Kein Text, also nichts zu übersetzen.
  */
 import * as THREE from 'three';
-import { defineModule, type GameContext } from '@core';
+import { defineModule, rulesFor, type GameContext } from '@core';
 import type { World } from '../world/World';
 import type { Door } from '../world/interact/Door';
 import { SEATS } from '../world/game/names';
@@ -283,7 +283,7 @@ export default defineModule({
       if (!p.seen) { p.seen = true; audio()?.duck?.(0.7, 3); sound('sub_boom', undefined, 0.35); }
       p.away = 0;
       p.looked += dt;
-      const free = soft() ? PALE_RULE.free * 1.8 : PALE_RULE.free;
+      const free = PALE_RULE.free * (soft() ? 1.8 : 1) * rulesFor(ctx.settings.difficulty).mercy;
       if (p.looked < free) return;
       ctx.completeness.giveRate('give.looked', PALE_RULE.perSecond, dt);
       if ((p.step -= dt) > 0) return;
@@ -706,6 +706,7 @@ export default defineModule({
         if (a >= 2) headsFollow();
         reactions(dt, a);
       }
+      planner.pace = rulesFor(ctx.settings.difficulty).hauntGap;
       const id = planner.update(dt, { act: a, busy, safe, dark }, (h) => CAN[h]?.() ?? true);
       if (id && !fire(id) && id === 'watcher') torchFail() && haunted('torch_fail');
 

@@ -4,6 +4,7 @@
  * Es kommt zweimal: beim zweiten Mal ohne Schritte.
  */
 import * as THREE from 'three';
+import { rulesFor } from '@core';
 import type { Script } from '../script';
 import { horror } from '../horror';
 import { T } from './text';
@@ -21,10 +22,12 @@ export const NOTICE = { eyes: 0.9, voice: 0.45 };
 export class Hiding {
   private eyes = 0;
   private voice = 0;
+  /** Faktor auf beide Fristen (Schwierigkeit). */
+  constructor(private mercy = 1) {}
   update(dt: number, o: { close: boolean; open: boolean; loud: boolean }): boolean {
     this.eyes = o.close && o.open ? this.eyes + dt : Math.max(0, this.eyes - dt * 0.5);
     this.voice = o.loud ? this.voice + dt : Math.max(0, this.voice - dt * 0.5);
-    return this.eyes >= NOTICE.eyes || this.voice >= NOTICE.voice;
+    return this.eyes >= NOTICE.eyes * this.mercy || this.voice >= NOTICE.voice * this.mercy;
   }
 }
 
@@ -38,7 +41,7 @@ export async function hide(s: Script): Promise<boolean> {
   const inside = box.getWorldPosition(new THREE.Vector3()), out = -Math.PI / 2; // Tür zeigt nach Osten
   const speaking = (): boolean => ctx.services.get('audio').voiceBusy?.() !== true && (mic.voiceClass === 'speech' || mic.voiceClass === 'shout');
   const open = (): boolean => !cam.eyesClosed && !(ctx.sensors.cameraLive && (cam.lookingAway || !cam.faceVisible));
-  const rule = new Hiding();
+  const rule = new Hiding(rulesFor(ctx.settings.difficulty).mercy);
   const at: Vec = { ...SPOTS.stairs };
   let close = false, found = false, steps = 0;
 

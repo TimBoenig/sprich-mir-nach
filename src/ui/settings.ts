@@ -1,3 +1,4 @@
+import { isDifficulty } from '@core/difficulty';
 import type { Settings, Consent } from './types';
 
 const KEY = 'schicht.settings.v1';
@@ -24,6 +25,7 @@ export function defaultSettings(): Settings {
     subtitlePace: 1,
     uiScale: 1,
     graphics: 'auto',
+    difficulty: 'donation',
     dreadScale: 1,
     dmcaSafeAudio: false,
     showStreamOverlay: false,
@@ -58,6 +60,7 @@ export function sanitize(raw: unknown): Settings {
     subtitlePace: clamp(r.subtitlePace, 1, 1.8, 1),
     uiScale: clamp(r.uiScale, 0.8, 1.4, 1),
     graphics: ['low', 'medium', 'high', 'ultra'].includes(r.graphics) ? r.graphics : 'auto',
+    difficulty: isDifficulty(r.difficulty) ? r.difficulty : d.difficulty,
     dreadScale: clamp(r.dreadScale, 0, 1, 1),
     dmcaSafeAudio: r.dmcaSafeAudio === true,
     showStreamOverlay: r.showStreamOverlay === true,

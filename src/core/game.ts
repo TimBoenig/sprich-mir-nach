@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { getLang, tr } from '../i18n/lang';
 import { Completeness } from './completeness';
+import { isDifficulty } from './difficulty';
 import { Director } from './director';
 import { EventBus } from './events';
 import { FACE_BUTTONS, GamepadDriver } from './gamepad';
@@ -70,6 +71,8 @@ export class Game {
     const save = new SaveManager(bus);
     const params = opts.params ?? new URLSearchParams();
     if (params.has('fresh')) { save.reset(true); }
+    const wanted = params.get('difficulty');
+    if (isDifficulty(wanted)) save.updateSettings({ difficulty: wanted });
     save.load();
     const sensors = new SensorHub(bus, input);
     const time: GameTime = { now: 0, dt: 0, realNow: 0, realDt: 0, scale: 1, paused: false, frame: 0 };

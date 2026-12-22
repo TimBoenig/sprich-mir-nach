@@ -212,9 +212,21 @@ Nach Ende B beginnt man am Anfang des laufenden Akts mit dem Wert, den man beim 
 
 ### Schwierigkeitsgrade
 
-- **Besuch:** halbe Zuwächse, großzügige Schwellen bei Lid und Pegel, Blinzler zählen erst ab dem zweiten.
-- **Spende:** wie oben.
-- **Vollabgleich:** anderthalbfache Zuwächse, kein Band löschen, Ende B wirft an den Anfang von Akt 2 zurück.
+Alle Werte stehen in `src/core/difficulty.ts`, die Strenge der Mechaniken je Akt in `src/horror/tuning.ts`. Im Spiel heißen die Grade „Leicht“, „Normal“ (empfohlen) und „Schwer“. Die Wahl kommt vor jedem neuen Spiel, gehört zur Kassette und lässt sich in den Einstellungen jederzeit ändern.
+
+| | Leicht („Besuch“) | Normal („Spende“) | Schwer („Vollabgleich“) |
+|---|---|---|---|
+| Zuwächse | × 0,5 | wie oben | × 1,5 |
+| Löschen und Belohnungen | wie normal | wie oben | × 0,5 |
+| Untergrenze der Vollständigkeit | × 0,5 | 10 bis 40 % | × 1,2 |
+| Schonfristen (Augen, Spind, blasses Andenken) | × 1,6 | | × 0,75 |
+| Tempo der Verfolger | × 0,85 | | × 1,1, Rennen reicht noch |
+| Pausen zwischen Erscheinungen | × 1,3 | | × 0,75 |
+| Wegweiser und Tipps | nach 60 % der Zeit | | wie normal |
+| Nach Ende B | zweite Hälfte des Akts, höchstens 50 % | ebenso, höchstens 75 % | Anfang des Akts, höchstens 65 % |
+| Lächeln und Wegsehen in der Kamera | großzügiger erkannt | | wie normal |
+
+„Schwer“ heißt weniger erlaubte Fehler, nie mehr Fehlalarme: Kamera und Mikro erkennen dort nicht strenger, und Atmen zählt nie. Die Story ist auf allen Graden dieselbe, deshalb löscht Juna auch auf „Schwer“ Bänder. Die Werte sind geschätzt und nicht mit Menschen getestet.
 
 ### Die sechs Situationen, aus denen alles gebaut ist
 
