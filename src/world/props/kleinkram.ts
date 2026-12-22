@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { bake, ball, capsule, cyl, part, put, rbox, torus } from '../build/shapes';
+import { bildnis, kratzer, landschaft } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
 import { lazyTexture } from '../build/lazyTexture';
 import { buildProp, decayOf, registerProp, watched, wechselBild, type PropBuild } from './registry';
+import { schmalGerahmt } from './rahmen';
 import { rng, rod } from './rooms2';
 import type { PropDef } from '../core/defs';
 import { tr } from '../../i18n/lang';
@@ -62,25 +64,25 @@ registerProp('schreibmaschine', (b) => {
   for (let i = 0; i < 5; i++) put(b.group, rbox(0.15, 0.004, 0.001, dark(b), 0), 0, 0.31 - i * 0.022, -0.134 + (0.31 - i * 0.022 - 0.26) * -0.2 + 0.012, deg(-12));
 });
 
-registerProp('schreibtischlampe', (b) => {
-  const c = b.m({ color: b.p('color', 'orange'), roughness: 0.35 } as never), m = b.m('metal');
-  put(b.group, cyl(0.08, 0.09, 0.025, c, 18), 0, 0.0125, 0);
-  rod(b.group, [0, 0.02, 0], [0, 0.26, -0.08], 0.008, m); rod(b.group, [0, 0.26, -0.08], [0, 0.42, 0.08], 0.008, m);
-  put(b.group, cyl(0.03, 0.085, 0.12, c, 18), 0, 0.4, 0.12, deg(-35)); put(b.group, ball(0.028, b.glow('cream', 1.4), 10), 0, 0.37, 0.135);
-});
+const GRUPPEN = ['technik', 'ausflug', 'chor', 'weihnacht'];
 
-registerProp('postfaecher', (b) => {
-  // Fächer für die Nummern, in einigen steckt noch Post. params: w, h
-  const w = b.p('w', 1.0), h = b.p('h', 0.7), d = 0.2, r = rng(b.id), wood = b.m('wood'), nx = Math.round(w / 0.125), ny = Math.round(h / 0.14);
-  put(b.group, rbox(w, h, 0.015, wood, 0), 0, 0, 0.008);
-  for (let i = 0; i <= nx; i++) put(b.group, rbox(0.012, h + 0.012, d, wood, 0), -w / 2 + (i * w) / nx, 0, d / 2);
-  for (let j = 0; j <= ny; j++) put(b.group, rbox(w, 0.012, d, wood, 0), 0, -h / 2 + (j * h) / ny, d / 2);
-  const cols = ['paper', 'cream', 'sky', 'coral', 'white'];
-  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-    const x = -w / 2 + ((i + 0.5) * w) / nx, y = -h / 2 + (j * h) / ny;
-    put(b.group, rbox(0.045, 0.014, 0.003, brass(b), 0), x, y + 0.006, d + 0.002);
-    for (let k = Math.floor(r() * 3.2); k > 0; k--) put(b.group, rbox(0.004, 0.08 + r() * 0.03, 0.15, b.m({ color: cols[Math.floor(r() * 5)] }), 0), x - 0.03 + k * 0.018, y + 0.055, d / 2 + 0.02, 0, 0, deg(-8 + r() * 5));
-  }
+registerProp('foto', (b) => {
+  /** Gerahmtes Foto. params: w, art ('gruppe' | 'bildnis' | 'landschaft'), mode ('heil' | 'leer' | 'zerkratzt'), nr, stand (steht auf einem Tisch), bild (Verweis aus build/bilder.ts, sonst aus art und nr) */
+  const w = b.p('w', 0.34), h = w * b.p('ratio', 0.75), art = b.p<string>('art', 'gruppe'), mode = b.p<'heil' | 'leer' | 'zerkratzt'>('mode', 'heil'), nr = b.p('nr', 7);
+  const g = put(b.group, new THREE.Group(), 0, b.p('stand', false) ? h / 2 + 0.02 : 0, 0, b.p('stand', false) ? deg(-12) : 0, 0, deg(b.p('schief', 0)));
+  put(g, rbox(w + 0.01, h + 0.01, 0.022, b.m(b.p('frame', 'wood')), 0), 0, 0, 0.011); schmalGerahmt(g, w, h, b.m(b.p('frame', 'wood')));
+  put(g, rbox(w + 0.02, h + 0.02, 0.003, paper(b), 0), 0, 0, 0.0235);
+  // Feld 8 des Gästebogens bleibt frei (Postbote mit Horn auf der Mütze)
+  const ref = b.p('bild', art === 'landschaft' ? 'landschaft' : art === 'bildnis' ? `${mode === 'leer' ? 'gaeste_leer' : 'gaeste'}:${nr % 8}` : GRUPPEN[nr % GRUPPEN.length]);
+  const flaeche = put(g, bildFlaeche(w - 0.02, h - 0.02, ref, (c, W, H) => {
+    if (art === 'landschaft') { landschaft(c, W, H, nr); return; }
+    if (art === 'bildnis') { bildnis(c, 0, 0, W, H, nr, mode); return; }
+    c.fillStyle = '#8b7a5c'; c.fillRect(0, 0, W, H);
+    const n = 5;
+    for (let row = 0; row < 2; row++) for (let i = 0; i < n + row; i++) bildnis(c, (W / (n + row)) * (i - 0.12), H * (row ? 0.34 : 0.05), (W / (n + row)) * 1.25, H * 0.72, nr * 13 + row * 7 + i, mode === 'leer' && (row * n + i) % 9 === nr % 9 ? 'heil' : mode, false);
+  }, { darueber: mode !== 'zerkratzt' ? undefined : art === 'bildnis' ? (c, W, H) => kratzer(c, W * 0.5, H * 0.4, W * 0.2, H * 0.22)
+    : (c, W, H) => { for (let i = 0; i < 6; i++) kratzer(c, W * (0.12 + i * 0.15), H * (i % 2 ? 0.28 : 0.55), W * 0.06, H * 0.12); } }), 0, 0, 0.0255);
+  wechselBild(b, flaeche, ref);
 });
 
 registerProp('stempeluhr', (b) => {
@@ -91,12 +93,6 @@ registerProp('stempeluhr', (b) => {
   for (let j = 0; j < 6; j++) for (let i = 0; i < 2; i++) if (r() > 0.25) put(b.group, rbox(0.11, 0.075, 0.003, b.m({ color: r() > 0.3 ? 'paper' : 'sun' }), 0), 0.315 + i * 0.13, 0.18 - j * 0.07, 0.053 + (5 - j) * 0.001, deg(-6));
 });
 
-registerProp('schirmstaender', (b) => {
-  const r = rng(b.id), cols = ['cloth', 'petrol', 'coral', 'brown'];
-  put(b.group, cyl(0.12, 0.1, 0.46, b.m({ color: 'brown', roughness: 0.4 } as never), 16), 0, 0.23, 0); put(b.group, cyl(0.105, 0.105, 0.01, dark(b), 14), 0, 0.458, 0);
-  for (let i = 0; i < 4; i++) { const a = r() * 6, g = put(b.group, new THREE.Group(), Math.cos(a) * 0.045, 0.1, Math.sin(a) * 0.045, Math.sin(a) * 0.13, 0, -Math.cos(a) * 0.13); put(g, cyl(0.03, 0.012, 0.6, b.m({ color: cols[i], roughness: 0.9 } as never), 9), 0, 0.38, 0); put(g, cyl(0.007, 0.007, 0.14, b.m('wood'), 6), 0, 0.74, 0); put(g, new THREE.Mesh(HOOK, b.m('wood')), 0.03, 0.81, 0); }
-});
-const HOOK = new THREE.TorusGeometry(0.03, 0.008, 6, 10, Math.PI);
 
 registerProp('mantelleiste', (b) => {
   // Hakenleiste mit Mänteln, Hüten, Taschen. params: w, n
@@ -264,26 +260,6 @@ registerProp('schaukelpferd', (b) => {
 
 // ---------------------------------------------------------------- Teeküche
 
-registerProp('kuehlschrank', (b) => {
-  const m = b.m({ color: b.p('color', 'mint'), roughness: 0.3 } as never), met = b.m('metal'), r = rng(b.id);
-  put(b.group, rbox(0.6, 1.5, 0.58, m, -0.05), 0, 0.79, 0); put(b.group, rbox(0.56, 0.05, 0.52, dark(b), 0), 0, 0.025, 0); put(b.group, rbox(0.595, 0.012, 0.02, dark(b), 0), 0, 1.16, 0.285);
-  for (const [y, l] of [[1.0, 0.24], [1.3, 0.14]]) { put(b.group, rbox(0.02, l, 0.02, met, 0), -0.24, y, 0.33); for (const s of [-1, 1]) put(b.group, rbox(0.018, 0.018, 0.04, met, 0), -0.24, y + s * (l / 2 - 0.01), 0.31); }
-  put(b.group, rbox(0.12, 0.03, 0.008, met, 0), 0.16, 1.42, 0.292);
-  const cols = ['coral', 'sun', 'sky', 'petrol'];
-  for (let i = 0; i < 6; i++) { const x = -0.12 + r() * 0.32, y = 0.65 + r() * 0.42, g = put(b.group, new THREE.Group(), x, y, 0.2915, 0, 0, (r() - 0.5) * 0.3); if (i < 4) put(g, rbox(0.1, 0.13, 0.001, b.m({ color: i % 2 ? 'paper' : 'white' }), 0), 0, -0.05, 0); put(g, cyl(0.012, 0.012, 0.008, b.m({ color: cols[i % 4], roughness: 0.3 } as never), 10), 0, 0, 0.004, Math.PI / 2); }
-  put(b.group, b.sign(b.p('text', tr('Milch ist für\ndie Gäste!')), { width: 0.16, aspect: 1.3 }), 0.14, 1.0, 0.2935, 0, 0, 0.06);
-  b.collide(0.62, 0.6, 1.55);
-});
-
-registerProp('haengelampe', (b) => {
-  // Tellerlampe über dem Tisch. Ursprung an der Decke. Pendelt, wenn das Haus verfällt. params: len, color
-  const len = b.p('len', 1.1), g = put(b.group, part('pendel')), c = b.m({ color: b.p('color', 'coral'), roughness: 0.3, doubleSided: true } as never);
-  rod(g, [0, 0, 0], [0, -len, 0], 0.006, dark(b)); put(g, cyl(0.04, 0.04, 0.03, dark(b), 12), 0, -0.015, 0);
-  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.24, 0.16, 28, 1, true), c); shade.userData.ownGeometry = true; shade.castShadow = true; put(g, shade, 0, -len - 0.05, 0); put(g, cyl(0.052, 0.052, 0.02, c, 16), 0, -len + 0.03, 0);
-  const bulb = put(g, ball(0.055, b.glow('cream', 2), 14), 0, -len - 0.07, 0), on = bulb.material, off = b.m({ color: 'cream', grime: 0.4 });
-  const seed = b.id.length;
-  b.onUpdate((_dt, t) => { const d = decayOf(b), a = d > 0.3 ? (d - 0.3) * 0.16 : 0; g.rotation.z = Math.sin(t * 1.7 + seed) * a; g.rotation.x = Math.cos(t * 1.55 + seed) * a * 0.5; bulb.material = b.ctx.roomLightsOn(b.roomId) ? on : off; });
-});
 
 // ---------------------------------------------------------------- Studio und Technik
 
@@ -318,18 +294,6 @@ registerProp('filmgalgen', (b) => {
   for (const s of [-1, 1]) rod(b.group, [s * 0.32, 0, 0], [s * 0.32, 1.75, 0], 0.011, m); rod(b.group, [-0.32, 1.75, 0], [0.32, 1.75, 0], 0.011, m);
   for (let i = 0; i < 11; i++) { const l = 0.75 + r() * 0.5, x = -0.27 + i * 0.054; put(b.group, rbox(0.03, l, 0.001, film, 0), x, 1.72 - l / 2, 0.012, 0, (r() - 0.5) * 0.9, 0); for (let k = 0; k < 3; k++) put(b.group, rbox(0.02, 0.026, 0.0016, b.m({ color: ['sky', 'sun', 'clay'][k] }), 0), x, 1.6 - k * 0.16 - r() * 0.05, 0.012, 0, 0, 0); }
   b.collide(0.66, 0.42, 1.1);
-});
-
-registerProp('karteischrank', (b) => {
-  // Karteikasten mit vielen Schubladen, eine davon offen. params: w, h
-  const w = b.p('w', 0.9), h = b.p('h', 1.3), d = 0.42, wood = b.m('wood'), r = rng(b.id), nx = Math.round(w / 0.18), ny = Math.round((h - 0.12) / 0.15);
-  put(b.group, rbox(w, h, d, wood), 0, h / 2, 0);
-  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-    const x = -w / 2 + ((i + 0.5) * w) / nx, y = 0.13 + j * 0.15, out = r() < 0.07 ? 0.16 + r() * 0.1 : r() < 0.2 ? 0.02 : 0;
-    put(b.group, rbox(w / nx - 0.014, 0.136, 0.018 + out, wood, 0), x, y, d / 2 + 0.006 + out / 2); put(b.group, rbox(0.075, 0.03, 0.004, paper(b), 0), x, y + 0.025, d / 2 + 0.017 + out); put(b.group, ball(0.01, brass(b), 8), x, y - 0.03, d / 2 + 0.024 + out);
-    if (out > 0.1) for (let k = 0; k < 9; k++) put(b.group, rbox(0.12, 0.09, 0.002, b.m({ color: k % 3 ? 'paper' : 'sun' }), 0), x, y + 0.055 + r() * 0.02, d / 2 + 0.02 + k * 0.016);
-  }
-  b.collide(w, d + 0.04, h);
 });
 
 registerProp('leiter', (b) => {

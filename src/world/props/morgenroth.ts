@@ -8,6 +8,7 @@ import { createGestalt } from '../style/gestalten';
 import type { Figur } from '../style/figur';
 import { createGestaltMotion } from '../style/gestaltMotion';
 import { Streifen } from '../build/streifen';
+import { SCHACHT } from './bandwerk';
 import { registerProp } from './registry';
 import { buildHeadphones } from './tontechnik';
 
@@ -118,10 +119,10 @@ registerProp('morgenroth', (b) => {
 
 registerProp('gespinst', (b) => {
   /**
-   * Tonband, das sich in Jahrzehnten um Mann und Sessel gelegt hat, als Stamm zur Decke steigt und dort zu jedem Regal läuft.
+   * Tonband, das sich in Jahrzehnten um Mann und Sessel gelegt hat, als Stamm in den Schacht steigt und von dort zu jedem Regal läuft.
    * params: h (Deckenhöhe), ziele (Raumkoordinaten [x, z], an denen es in den Regalen endet)
    */
-  const h = b.p('h', 2.8), ziele = b.p<[number, number][]>('ziele', []), rot = deg(b.inst.def.rot ?? 0);
+  const h = b.p('h', 3.1), ziele = b.p<[number, number][]>('ziele', []), rot = deg(b.inst.def.rot ?? 0);
   let s = 41;
   const rnd = (a = 0, c = 1): number => { s = (s * 16807) % 2147483647; return a + (s / 2147483647) * (c - a); };
   const P = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
@@ -143,21 +144,27 @@ registerProp('gespinst', (b) => {
     for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; pts.push(P(seite * 0.32 + Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.6 * 0.105, 0.56 + Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.7 * 0.19, z + schief * Math.sin(a))); }
     wahl().band(new THREE.CatmullRomCurve3(pts, true), 40, 0.0085, Math.PI / 2, 0);
   }
-  // Stamm: aus Lehne und Schultern nach oben, in sich verdreht, an der Decke auseinander
-  const co = Math.cos(rot), si = Math.sin(rot), ox = b.inst.def.x, oz = b.inst.def.z;
-  const N = 54;
-  for (let i = 0; i < N; i++) {
-    const a = rnd(0, Math.PI * 2), r0 = rnd(0.12, 0.3), dreh = rnd(1.2, 2.6);
-    const at = (y: number, r: number, w: number): THREE.Vector3 => P(Math.cos(a + w) * r, y, -0.33 + Math.sin(a + w) * r * 0.55);
-    const oben = h - rnd(0.02, 0.2), pts = [at(rnd(0.55, 0.9), r0 + 0.05, 0), at(1.12, r0 * 0.8, dreh * 0.25), at(1.6, 0.075 + r0 * 0.18, dreh * 0.55), at(2.15, 0.08 + r0 * 0.25, dreh * 0.85), at(oben - 0.12, 0.2 + r0 * 0.5, dreh)];
-    const ziel = ziele[i % Math.max(1, ziele.length)];
-    if (ziel) {
-      const dx = ziel[0] + rnd(-0.35, 0.35) - ox, dz = ziel[1] + rnd(-0.5, 0.5) - oz, lx = dx * co - dz * si, lz = dx * si + dz * co, von = pts[4], weit = Math.hypot(lx, lz), haengt = rnd(0.06, 0.12) * weit;
-      // Nie tiefer als über Kopfhöhe, sonst liefe man hindurch
-      for (const u of [0.25, 0.5, 0.75]) pts.push(P(von.x + (lx - von.x) * u, Math.max(2.12, oben - haengt * Math.sin(u * Math.PI)), von.z + (lz - von.z) * u));
-      pts.push(P(lx, 2.3, lz), P(lx + rnd(-0.1, 0.1), rnd(1.5, 1.95), lz + rnd(-0.1, 0.1)));
-    }
-    wahl().band(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 64, 0.0085, rnd(0, 3), rnd(-9, 9));
+  // Stamm: aus Lehne und Schultern in sich verdreht hinauf in den Schacht, wo die große Spule ihn aufwickelt (bandwerk.ts)
+  const co = Math.cos(rot), si = Math.sin(rot), ox = b.inst.def.x, oz = b.inst.def.z, { x: SX, z: SZ, r: SR, spuleY } = SCHACHT;
+  /** Raumkoordinate in die gedrehte Requisite. */
+  const L = (x: number, y: number, z: number): THREE.Vector3 => P((x - ox) * co - (z - oz) * si, y, (x - ox) * si + (z - oz) * co);
+  const nabe = L(SX, 0, SZ);
+  for (let i = 0; i < 50; i++) {
+    const a = rnd(0, Math.PI * 2), r0 = rnd(0.12, 0.3), dreh = rnd(1.6, 3.2);
+    const at = (y: number, r: number, w: number, zurNabe: number): THREE.Vector3 => P(Math.cos(a + w) * r + nabe.x * zurNabe, y, -0.33 * (1 - zurNabe) + nabe.z * zurNabe + Math.sin(a + w) * r * (0.55 + 0.45 * zurNabe));
+    wahl().band(new THREE.CatmullRomCurve3([
+      at(rnd(0.55, 0.9), r0 + 0.05, 0, 0), at(1.12, r0 * 0.8, dreh * 0.2, 0), at(1.6, 0.075 + r0 * 0.18, dreh * 0.4, 0.1), at(2.3, 0.05 + r0 * 0.2, dreh * 0.6, 0.45),
+      at(3.2, 0.06 + r0 * 0.25, dreh * 0.8, 0.85), at(spuleY - 0.3, 0.12 + r0 * 0.4, dreh * 0.95, 1), at(spuleY - 0.07, 0.3 + r0 * 0.25, dreh, 1), at(spuleY - 0.045, 0.36, dreh + 0.7, 1),
+    ], false, 'centripetal'), 38, 0.0085, rnd(0, 3), rnd(-9, 9));
+  }
+  // Aus jedem Regal kommt ein Band unter der Decke entlang, um die Rolle am Schachtrand und hinauf auf dieselbe Spule
+  if (ziele.length) for (let i = 0; i < 46; i++) {
+    const [zx, zz] = ziele[i % ziele.length], x = zx + rnd(-0.15, 0.15), z = zz + rnd(-0.6, 0.6), a = Math.atan2(z - SZ, x - SX) + rnd(-0.12, 0.12), rand = SR - 0.1, weit = Math.hypot(x - SX, z - SZ) - rand;
+    const rx = SX + Math.cos(a) * rand, rz = SZ + Math.sin(a) * rand, haengt = Math.min(0.62, rnd(0.05, 0.14) * weit), pts: THREE.Vector3[] = [L(x, rnd(1.6, 2.1), z), L(x, 2.42, z)];
+    // Nie tiefer als über Kopfhöhe, sonst liefe man hindurch
+    for (const u of [0.15, 0.5, 0.85]) pts.push(L(x + (rx - x) * u, Math.max(2.16, 2.55 + 0.42 * u - haengt * Math.sin(u * Math.PI)), z + (rz - z) * u));
+    pts.push(L(rx, h + 0.12, rz), L(SX + Math.cos(a + 0.25) * (rand - 0.12), h + 0.7, SZ + Math.sin(a + 0.25) * (rand - 0.12)), L(SX + Math.cos(a + 0.8) * 0.75, spuleY - 0.12, SZ + Math.sin(a + 0.8) * 0.75), L(SX + Math.cos(a + 1.5) * 0.37, spuleY - 0.03, SZ + Math.sin(a + 1.5) * 0.37));
+    wahl().band(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 38, 0.0085, rnd(0, 3), rnd(-7, 7));
   }
   // Was übrig ist, liegt um den Sessel
   for (let i = 0; i < 26; i++) {

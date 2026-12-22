@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
+import { cyl, disc, part, put, rbox, torus } from '../build/shapes';
 import { istGruen } from '../build/gruen';
 import { bildnis, kratzer } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, type PropBuild } from './registry';
+import { gerahmt } from './rahmen';
 import { tr } from '../../i18n/lang';
 
 /** Requisiten mit Bedeutung für die Geschichte (docs/story.md, Abschnitt 11). */
@@ -23,7 +24,7 @@ registerProp('portrait', (b) => {
    * anchors.bild ist die Bildfläche, api.setTexture hängt z. B. das Schlafbild hinein.
    */
   const w = 0.42, h = 0.52, face = b.p<string>('face', 'lacht');
-  put(b.group, rbox(w, h, 0.035, b.m('wood'), 0.012), 0, 0, 0.018);
+  put(b.group, rbox(w - 0.04, h - 0.04, 0.035, b.m('wood'), 0), 0, 0, 0.018); gerahmt(b, b.group, w + 0.03, h + 0.03);
   const pic = put(b.group, part('bild'), 0, 0.03, 0.037);
   const bgCols = ['sky', 'mint', 'lilac', 'sun'];
   const nr = b.p('nr', 1);
@@ -47,34 +48,6 @@ registerProp('portrait', (b) => {
   }) as never);
 });
 
-registerProp('aquarium', (b) => {
-  // Aquarium mit einem Fisch, der nie blinzelt. anchors.fisch, api.setFishVisible
-  put(b.group, rbox(0.9, 0.7, 0.42, b.m('wood'), 0.02), 0, 0.35, 0);
-  put(b.group, rbox(0.86, 0.04, 0.4, b.m({ color: 'sun' }), 0.01), 0, 0.72, 0);
-  put(b.group, rbox(0.8, 0.02, 0.34, b.m({ color: 'cream' }), 0.008), 0, 0.75, 0);
-  for (const [x, hgt] of [[-0.28, 0.18], [-0.22, 0.26], [0.3, 0.2]] as const) put(b.group, capsule(0.018, hgt, b.m({ color: 'mint' })), x, 0.76 + hgt / 2, -0.08);
-  put(b.group, ball(0.06, b.m({ color: 'lilac' }), 8), 0.18, 0.78, 0.05).scale.y = 0.6;
-  const tank = put(b.group, part('glas'), 0, 1.0, 0);
-  put(tank, rbox(0.84, 0.5, 0.38, b.m('glass'), 0.02));
-  put(b.group, rbox(0.86, 0.04, 0.4, b.m({ color: 'sun' }), 0.01), 0, 1.27, 0);
-  const fish = put(b.group, part('fisch'), 0, 1.0, 0);
-  put(fish, ball(0.06, b.m({ color: 'orange' }), 10)).scale.set(1.5, 1, 0.6);
-  put(fish, cyl(0.001, 0.05, 0.07, b.m({ color: 'orange' }), 4), -0.115, 0, 0, 0, 0, -Math.PI / 2).scale.z = 0.3;
-  for (const s of [-1, 1]) { put(fish, ball(0.016, b.m({ color: 'paper' }), 8), 0.05, 0.012, s * 0.03); put(fish, ball(0.008, b.m({ color: 'ink' }), 6), 0.058, 0.012, s * 0.04); }
-  let stare = false;
-  b.onUpdate((_dt, t) => {
-    if (stare) { fish.position.set(0, 1.0, 0.1); fish.rotation.y = -Math.PI / 2; return; }
-    const a = t * 0.5;
-    fish.position.set(Math.sin(a) * 0.28, 1.0 + Math.sin(t * 0.9) * 0.08, Math.cos(a * 2) * 0.06);
-    fish.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI;
-  });
-  // stare(true): Der Fisch bleibt stehen und sieht den Spieler an (Blinzel-Duell).
-  b.api('stare', ((on: boolean) => { stare = on; }) as never);
-  b.api('setFishVisible', ((on: boolean) => { fish.visible = on; }) as never);
-  b.anchor('fisch', fish);
-  b.collide(0.9, 0.42, 1.3);
-  useEvent(b, 'aquarium', b.p('prompt', tr('Fisch ansehen')));
-});
 
 registerProp('bandschleifen', (b) => {
   // Tonbandschleifen, die wie Girlanden von der Decke hängen. params: w, d, n
@@ -85,15 +58,6 @@ registerProp('bandschleifen', (b) => {
     const loop = put(b.group, torus(0.35 + rnd() * 0.3, 0.012, m), (rnd() - 0.5) * w, -0.35 - rnd() * 0.35, (rnd() - 0.5) * d, 0, rnd() * Math.PI, 0);
     loop.scale.set(1, 1.5 + rnd(), 0.3);
   }
-});
-
-registerProp('bett', (b) => {
-  put(b.group, rbox(0.95, 0.28, 2.0, b.m('wood'), 0.03), 0, 0.2, 0);
-  put(b.group, rbox(0.9, 0.16, 1.9, b.m({ color: 'paper' }), 0.05), 0, 0.42, 0);
-  put(b.group, rbox(0.92, 0.1, 1.25, b.m({ color: b.p('color', 'lilac') }), 0.05), 0, 0.5, 0.32);
-  put(b.group, rbox(0.6, 0.12, 0.36, b.m({ color: 'cream' }), 0.05), 0, 0.55, -0.72);
-  put(b.group, rbox(0.95, 0.75, 0.06, b.m('wood'), 0.03), 0, 0.5, -1.0);
-  b.collide(0.95, 2.05, 0.6);
 });
 
 registerProp('kartei', (b) => {
@@ -184,34 +148,6 @@ registerProp('auge', (b) => {
   b.api('setOpen', ((v: boolean) => { target = v ? 1 : 0; lamp.setOn?.(v); }) as never);
   b.api('setVisible', ((v: boolean) => { b.group.visible = v; if (!v) lamp.setOn?.(false); }) as never);
   if (b.p('hidden', false)) b.group.visible = false;
-});
-
-registerProp('raumschild', (b) => {
-  /**
-   * Fahnenschild über einer Tür: steht quer von der Wand ab, damit man es den Gang hinunter lesen kann.
-   * Beidseitig beschriftet. api.setOn(true) lässt es leuchten (Leitsystem: „Bitte eintreten“, Ziel der Geschichte).
-   * params: text, w (Länge von der Wand weg), aspect
-   */
-  const w = b.p('w', 0.66), aspect = b.p('aspect', 3.3), h = w / aspect, text = b.p('text', '');
-  const metal = b.m('metal');
-  put(b.group, rbox(0.03, 0.03, w + 0.1, metal, 0.01), 0, h / 2 + 0.03, 0.05 + w / 2);
-  put(b.group, rbox(0.05, 0.1, 0.02, metal, 0.01), 0, h / 2 + 0.01, 0.01);
-  put(b.group, rbox(0.024, h + 0.03, w + 0.03, b.m('wood'), 0.006), 0, 0, 0.05 + w / 2);
-  const glow: THREE.Object3D[] = [];
-  for (const s of [-1, 1]) {
-    put(b.group, b.sign(text, { width: w, aspect }), s * 0.0135, 0, 0.05 + w / 2, 0, s * Math.PI / 2);
-    const holder = put(b.group, part('leuchte'), s * 0.016, 0, 0.05 + w / 2, 0, s * Math.PI / 2);
-    put(holder, label('▸ ' + text, { width: w, aspect, glow: true, bg: '#b8f0cf', fg: '#143d2a' }));
-    holder.visible = false;
-    glow.push(holder);
-  }
-  let on = false;
-  const lamp = b.ctx.addLamp({ position: b.group.localToWorld(new THREE.Vector3(0, -0.25, 0.05 + w / 2)), color: 'mint', range: b.p('range', 3.2), intensity: 0.8, immune: true });
-  lamp.setOn?.(false);
-  b.group.userData.dispose = () => lamp.remove?.();
-  const set = (v: boolean) => { on = v; for (const g of glow) g.visible = v; lamp.setOn?.(v); };
-  b.api('setOn', set as never);
-  b.api('isOn', (() => on) as never);
 });
 
 registerProp('dachkante', (b) => {

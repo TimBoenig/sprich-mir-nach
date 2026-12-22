@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { ball, cyl, picture, put, rbox } from '../build/shapes';
-import { bildnis, kratzer, landschaft } from '../build/gemalt';
+import { bildnis } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
 import { blatt, blattGeo, druck, etikett, papierGrund, seite, sonne } from './druck';
 import { blende, rahmen, ring, schrauben, stahl } from './geraet';
-import { registerProp, wechselBild, type PropBuild } from './registry';
+import { registerProp, type PropBuild } from './registry';
 import { rng } from './rooms2';
 import { tr } from '../../i18n/lang';
 
@@ -58,37 +58,7 @@ registerProp('pinnwand', (b) => {
   if (text) { const g = put(b.group, new THREE.Group(), 0, 0, 0.0155 + n * 0.0007, 0, 0, deg(-3)); put(g, rbox(0.31, 0.207, 0.0012, b.m({ color: 'cream' }), 0), 0, 0, 0); put(g, b.sign(text, { width: 0.3, aspect: 1.5, bg: '#a3956e' }), 0, 0, 0.0012); for (const s of [-1, 1]) kopf(b, g, s * 0.14, 0.09, 0.001, 'coral'); }
 });
 
-const GRUPPEN = ['technik', 'ausflug', 'chor', 'weihnacht'];
 
-registerProp('foto', (b) => {
-  /** Gerahmtes Foto. params: w, art ('gruppe' | 'bildnis' | 'landschaft'), mode ('heil' | 'leer' | 'zerkratzt'), nr, stand (steht auf einem Tisch), bild (Verweis aus build/bilder.ts, sonst aus art und nr) */
-  const w = b.p('w', 0.34), h = w * b.p('ratio', 0.75), art = b.p<string>('art', 'gruppe'), mode = b.p<'heil' | 'leer' | 'zerkratzt'>('mode', 'heil'), nr = b.p('nr', 7), stand = b.p('stand', false);
-  const g = put(b.group, new THREE.Group(), 0, stand ? h / 2 + 0.02 : 0, 0, stand ? deg(-12) : 0, 0, deg(b.p('schief', 0))), holz = b.m(b.p('frame', 'wood'));
-  // Leiste mit Stufe und Goldkante, dahinter das Passepartout
-  const W0 = w + 0.07, H0 = h + 0.07; put(g, rbox(W0 - 0.01, H0 - 0.01, 0.006, holz, 0), 0, 0, 0.003); put(g, rahmen(W0, H0, W0 - 0.034, H0 - 0.034, 0.026, holz, 0.001, 0.002), 0, 0, 0); put(g, rahmen(W0 - 0.032, H0 - 0.032, W0 - 0.044, H0 - 0.044, 0.02, messing(b), 0.001, 0.001), 0, 0, 0);
-  put(g, rbox(W0 - 0.04, H0 - 0.04, 0.003, b.m({ color: 'cream', grime: 0.8 }), 0), 0, 0, 0.0085);
-  if (stand) put(g, rbox(0.03, h * 0.8, 0.004, holz, 0), 0, -0.02, -0.03, 0.4);
-  // Feld 8 des Gästebogens bleibt frei (Postbote mit Horn auf der Mütze)
-  const ref = b.p('bild', art === 'landschaft' ? 'landschaft' : art === 'bildnis' ? `${mode === 'leer' ? 'gaeste_leer' : 'gaeste'}:${nr % 8}` : GRUPPEN[nr % GRUPPEN.length]);
-  const flaeche = put(g, bildFlaeche(w - 0.02, h - 0.02, ref, (c, W, H) => {
-    if (art === 'landschaft') { landschaft(c, W, H, nr); return; }
-    if (art === 'bildnis') { bildnis(c, 0, 0, W, H, nr, mode); return; }
-    c.fillStyle = '#8b7a5c'; c.fillRect(0, 0, W, H);
-    const n = 5;
-    for (let row = 0; row < 2; row++) for (let i = 0; i < n + row; i++) bildnis(c, (W / (n + row)) * (i - 0.12), H * (row ? 0.34 : 0.05), (W / (n + row)) * 1.25, H * 0.72, nr * 13 + row * 7 + i, mode === 'leer' && (row * n + i) % 9 === nr % 9 ? 'heil' : mode, false);
-  }, { darueber: mode !== 'zerkratzt' ? undefined : art === 'bildnis' ? (c, W, H) => kratzer(c, W * 0.5, H * 0.4, W * 0.2, H * 0.22)
-    : (c, W, H) => { for (let i = 0; i < 6; i++) kratzer(c, W * (0.12 + i * 0.15), H * (i % 2 ? 0.28 : 0.55), W * 0.06, H * 0.12); } }), 0, 0, 0.0108);
-  if (mode === 'zerkratzt') sprung(b, g, w, h, 0.0135, nr);
-  wechselBild(b, flaeche, ref);
-});
-/** Gesprungenes Glas: Strahlen von einem Einschlag aus. */
-function sprung(b: B, g: THREE.Object3D, w: number, h: number, z: number, nr: number): void {
-  const m = b.m({ color: 'white', opacity: 0.5, roughness: 0.1, grime: 0 } as never), r = rng(`sprung${nr}`), x0 = (r() - 0.5) * w * 0.3, y0 = (r() - 0.2) * h * 0.4;
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * 6.28 + r() * 0.6; let x = x0, y = y0;
-    for (let k = 0; k < 3; k++) { const l = w * (0.06 + r() * 0.12), q = a + (r() - 0.5) * 0.7, nx = THREE.MathUtils.clamp(x + Math.cos(q) * l, -w / 2, w / 2), ny = THREE.MathUtils.clamp(y + Math.sin(q) * l, -h / 2, h / 2); put(g, rbox(Math.max(0.002, Math.hypot(nx - x, ny - y)), 0.0009 * (3 - k) * 0.6, 0.0004, m, 0), (x + nx) / 2, (y + ny) / 2, z, 0, 0, Math.atan2(ny - y, nx - x)); x = nx; y = ny; }
-  }
-}
 
 registerProp('goldplatte', (b) => {
   const w = 0.4, gold = messing(b), dark = blende(b);

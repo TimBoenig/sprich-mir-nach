@@ -66,7 +66,9 @@ export const MATERIAL_PRESETS = {
   lino: { color: 'cream', pattern: 'checker', patternColor: 'petrol', roughness: 0.32, grime: 1.2 },
   tiles: { color: 'white', pattern: 'tiles', patternColor: 'petrol', roughness: 0.25, grime: 1.5 },
   ceiling: { color: 'white', pattern: 'ceiling', patternColor: 'clay', grime: 0.8 },
-  wood: { color: 'wood', pattern: 'panel', patternColor: 'black', patternInObjectSpace: true, roughness: 0.55, grime: 0.7 },
+  /** Möbelholz: Nussbaumfurnier. `woodQuer` hat die Maserung waagerecht (Platten, Zargen, Schubladen). */
+  wood: { color: 'wood', pattern: 'furnier', patternInObjectSpace: true, roughness: 0.5, grime: 0.7, bump: 0.3 },
+  woodQuer: { color: 'wood', pattern: 'furnierquer', patternInObjectSpace: true, roughness: 0.45, grime: 0.7, bump: 0.3 },
   trim: { color: 'brown', roughness: 0.5, grime: 0.5 },
   metal: { color: 'sky', roughness: 0.3, metalness: 0.7, grime: 0.6 },
   plastic: { color: 'cream', roughness: 0.45, grime: 0.5 },

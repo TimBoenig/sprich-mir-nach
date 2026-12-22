@@ -24,7 +24,7 @@ export type SfxName =
   // Das Haus arbeitet: ferne Geräusche ohne sichtbare Ursache
   | 'far_slam' | 'upstairs' | 'drag' | 'chair' | 'groan' | 'pipe_hit' | 'tape_garble' | 'riser'
   // Handgriffe
-  | 'door_heavy' | 'door_lock' | 'item_pickup' | 'item_drop' | 'torch'
+  | 'door_heavy' | 'door_lock' | 'item_pickup' | 'item_drop' | 'torch' | 'page_turn' | 'book_open'
   // Schocks (shocks.ts legt Bass und Nachklang darunter)
   | 'shock_hit' | 'shock_scream' | 'shock_screech' | 'shock_static';
 
@@ -597,6 +597,20 @@ export class Sfx {
       door_lock: (d, t) => { click(d, t, 0.3, 1300); thump(d, t + 0.03, 130, 0.16, 0.06); click(d, t + 0.09, 0.2, 900); return 0.25; },
       item_pickup: (d, t) => { noiseBurst(ctx, d, { kind: 'pink', t, dur: 0.11, gain: 0.09, filter: 'bandpass', freq: 1900, q: 0.7, attack: 0.02 }); click(d, t + 0.05, 0.06, 1600); return 0.2; },
       item_drop: (d, t) => { thump(d, t, 170, 0.22, 0.07); click(d, t + 0.01, 0.12, 1100); return 0.2; },
+      // Blatt: anheben (dünn, steigend), durch die Luft (breit), auflegen (dumpf)
+      page_turn: (d, t) => {
+        noiseBurst(ctx, d, { kind: 'pink', t, dur: 0.2, gain: 0.07, filter: 'bandpass', freq: rand(1700, 2300), freqEnd: 4600, q: 0.8, attack: 0.05 });
+        noiseBurst(ctx, d, { kind: 'pink', t: t + 0.16, dur: 0.34, gain: 0.1, filter: 'bandpass', freq: rand(3000, 3800), freqEnd: 1200, q: 0.6, attack: 0.12 });
+        for (let i = 0; i < 4; i++) click(d, t + rand(0.03, 0.42), rand(0.015, 0.04), rand(2500, 5000));
+        noiseBurst(ctx, d, { kind: 'brown', t: t + 0.5, dur: 0.09, gain: 0.16, filter: 'lowpass', freq: 700 });
+        return 0.7;
+      },
+      book_open: (d, t) => {
+        thump(d, t, 150, 0.14, 0.08);
+        noiseBurst(ctx, d, { kind: 'pink', t: t + 0.08, dur: 0.42, gain: 0.08, filter: 'bandpass', freq: 900, freqEnd: 2600, q: 0.7, attack: 0.16 });
+        thump(d, t + 0.62, 105, 0.26, 0.12);
+        return 0.9;
+      },
       torch: (d, t) => { click(d, t, 0.2, 2600); return 0.1; },
       // Schocks bestehen ohne Aufnahme allein aus shocks.ts.
       shock_hit: () => 0, shock_scream: () => 0, shock_screech: () => 0, shock_static: () => 0,

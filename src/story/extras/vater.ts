@@ -17,7 +17,7 @@ import { drive } from './enden';
 import { T } from './text';
 import { move, sfx, shock, situation } from './util';
 
-const ER = 'morgenroth', RAUM = 'archiv', LAMPE = 1, HELL = 0.4;
+const ER = 'morgenroth', RAUM = 'archiv', LAMPE = 1, HELL = 3, WERK = ['archiv_bandwerk', 'archiv_maschine'], RUHE = { lauf: 0.07, glut: 0.35 };
 /** Junas Sätze von drei Bändern, dreimal derselbe Wortlaut. */
 const JEDES_BAND: [band: string, id: string][] = [['0414', 'A2_BLI_05'], ['0415', 'A2_BLI_05'], ['0416', 'A2_BLI_05']];
 /** Sessel in der Welt, Blickrichtung 200 Grad. Der Spieler steht nach der Fahrt vor ihm. */
@@ -29,6 +29,8 @@ export class Vater {
   constructor(private readonly s: Script) { this.b = new Buehne(s.ctx); }
 
   private ruf(fn: string, ...args: unknown[]): void { move(this.s, ER, fn, ...args); }
+  /** Der ganze Raum ist seine Bandmaschine (props/bandwerk.ts): Umdrehungen je Sekunde, Helligkeit, Sekunden bis dahin. */
+  private werk(lauf: number, glut: number, sek = 1.5): void { for (const id of WERK) { move(this.s, id, 'lauf', lauf, sek); move(this.s, id, 'glut', glut, sek); } }
   private anzeige(text: string): void { this.s.cue('prop.on:archiv_monitor', { on: true }); this.s.cue('prop.text:archiv_monitor', { text: `0001\n${text}` }); }
   private gesicht(): THREE.Vector3 { return new THREE.Vector3(...GESICHT); }
   private nah(m: number): boolean { const p = this.s.ctx.player.position; return Math.hypot(p.x - SESSEL[0], p.z - SESSEL[2]) < m; }
@@ -40,11 +42,13 @@ export class Vater {
     this.ruf('wach', false); this.ruf('kopf', 6, 8, 5);
     this.s.cue('prop.call:archiv_band', { fn: 'run', args: [true, 0.5] });
     this.anzeige(tr('99 %'));
+    this.werk(RUHE.lauf, RUHE.glut, 4);
   }
 
   /** Vor dem Regalgang geht seine Lampe wieder aus. */
   ende(): void {
-    this.b.lamp(RAUM, LAMPE, false, { level: 1, fade: 1.5 });
+    this.b.lamp(RAUM, LAMPE, false, { level: HELL, fade: 1.5 });
+    this.werk(0.025, 0.12, 3);
     this.s.cue('prop.call:archiv_band', { fn: 'run', args: [false] });
   }
 
@@ -109,7 +113,7 @@ export class Vater {
         this.ruf('mitsprechen', true);
         await s.wait(1.7);
         this.ruf('mitsprechen', false);
-      } finally { ctx.player.movementLocked = false; }
+      } finally { ctx.player.movementLocked = false; this.werk(RUHE.lauf, RUHE.glut, 3); }
       await s.sayAll('A4_KOP_02', 'A4_KOP_03');
       await this.lied();
     });
@@ -121,6 +125,7 @@ export class Vater {
     const { s } = this;
     await s.wait(0.6);
     sfx(s, 'creak', 'archive.chair', 1);
+    this.werk(0, 0.08, 1.4); // Mit dem Kopfhörer bleibt das ganze Archiv stehen
     this.ruf('kopfhoerer', false); this.ruf('kopf', -10, 12, -4, 2.2); this.ruf('hand', 'tasten');
     sfx(s, 'gasp', 'archive.chair', 0.9);
     shock(s, 'vater_hand', 0.25);
@@ -133,8 +138,8 @@ export class Vater {
     const { s } = this;
     sfx(s, 'tape_play', undefined, 0.7);
     await s.wait(0.5);
-    this.ruf('mitsprechen', true);
-    try { await s.say(id, { label: T('A4_KOP_B', { n }), hum: false, extraWait: 0 }); } finally { this.ruf('mitsprechen', false); }
+    this.ruf('mitsprechen', true); this.werk(0.45, 0.6, 0.7);
+    try { await s.say(id, { label: T('A4_KOP_B', { n }), hum: false, extraWait: 0 }); } finally { this.ruf('mitsprechen', false); this.werk(0, 0.12, 0.35); }
     sfx(s, 'tape_stop', undefined, 0.6);
     await s.wait(0.6);
   }
@@ -158,6 +163,7 @@ export class Vater {
     if (dabei) { player.movementLocked = true; void player.lookAt(this.gesicht(), 1.2); }
     try {
       bild.zeige({ seconds: 10, path: [[VOR.x, SESSEL[1] + AUGE, VOR.z], [-6.42, -1.72, -27.25]], look: [GESICHT, [-6.25, -1.76, -26.65]], fov: [44, 26], ease: 'linear' });
+      this.werk(-0.12, 0.75, 7); // Zum ersten Mal läuft es rückwärts
       this.ruf('kopf', -34, 14, 0, 0.75); this.ruf('traene');
       await s.hum('full'); // erst nur das Lied, ohne Worte
       bild.zeige({ seconds: 14, path: [[-6.6, -1.62, -27.65], [-6.5, -1.7, -27.45]], look: [-6.18, -1.99, -26.65], fov: [60, 54], ease: 'linear' });
@@ -166,9 +172,11 @@ export class Vater {
       // Fast. Ein Blick und ein Wort fehlen, und beides liegt ihm auf der Zunge.
       bild.zeige({ seconds: 9, path: [[-6.42, -1.82, -27.3], [-6.4, -1.81, -27.22]], look: [-6.25, -1.76, -26.65], fov: [30, 24], ease: 'linear' });
       this.ruf('mitsprechen', true);
+      this.werk(-1.1, 1, 2.6);
       sfx(s, 'riser', undefined, 0.35);
       for (const w of [tr('99,3 %'), tr('99,6 %'), tr('99,9 %')]) { this.anzeige(w); sfx(s, 'cam_blip', 'archiv_monitor', 1); await s.wait(0.9); }
       this.ruf('mitsprechen', false); this.ruf('hand', 'ruhe'); this.ruf('kopf', 14, 0, 4, 2.6);
+      this.werk(0, 0, 0.25);
       this.b.lamp(RAUM, LAMPE, false); sfx(s, 'flicker', 'archive.chair', 0.8);
       await s.wait(0.5);
       this.b.lamp(RAUM, LAMPE, true, { level: HELL });
@@ -178,8 +186,8 @@ export class Vater {
       bild.ende();
       // Der Spieler setzt ihm den Kopfhörer wieder auf
       this.ruf('kopfhoerer', true); sfx(s, 'tape_play', 'archive.chair', 0.5);
-      this.ruf('kopf', 6, 8, 5, 0.6);
+      this.ruf('kopf', 6, 8, 5, 0.6); this.werk(RUHE.lauf, RUHE.glut, 4);
       await s.wait(1.2);
-    } finally { bild.ende(); if (dabei) player.movementLocked = false; }
+    } finally { this.werk(RUHE.lauf, RUHE.glut, 4); bild.ende(); if (dabei) player.movementLocked = false; }
   }
 }

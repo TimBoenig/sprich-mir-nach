@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ball, capsule, cyl, part, put, rbox } from '../build/shapes';
 import { gipsmaske } from '../style/gestalten';
 import { bandEtikett, blatt, druck, einband, etikett, HAND, papierGrund, seite, sonne } from './druck';
-import { band, blende, gedreht, knopf, lack, rahmen, ring, schlauch, schrauben, skala, stahl, type P3 } from './geraet';
+import { band, blende, knopf, lack, rahmen, ring, schlauch, schrauben, skala, stahl } from './geraet';
 import { tasse } from './gegenstaende';
 import { registerProp, type PropBuild } from './registry';
 import { rng, rod, useEvent } from './rooms2';
@@ -259,15 +259,3 @@ registerProp('gipsmaske', (b) => {
   b.anchor('face', g);
   useEvent(b, 'gipsmaske', b.p('prompt', null as string | null));
 });
-
-/** Was auf dem Schminktisch steht: Tiegel, Puderdose, Lippenstifte, Pinsel im Glas, Bürste. `y` ist die Tischhöhe. */
-export function schminkzeug(b: B, g: THREE.Object3D, y: number): void {
-  const gold = messing(b), dark = blende(b), glas = b.m('glass'), t = (x: number, z: number, ry = 0): THREE.Group => put(g, new THREE.Group(), x, y, z, 0, ry);
-  for (const [x, z, c, k] of [[-0.52, 0.17, 'petrol', 1.1], [-0.44, 0.26, 'coral', 0.8], [0.5, 0.18, 'petrol', 1.15], [0.4, 0.3, 'coral', 0.85]] as const) { const q = t(x, z); q.scale.setScalar(k); topf(q, [[0, 0], [0.033, 0], [0.036, 0.004], [0.036, 0.03], [0.032, 0.034]], mat(b, c, 0.35), 0, 0, 0, 18); topf(q, [[0.037, 0.032], [0.038, 0.035], [0.038, 0.046], [0.034, 0.05], [0, 0.051]], gold, 0, 0, 0, 18); }
-  for (const [x, z, h] of [[-0.35, 0.16, 0.13], [-0.3, 0.2, 0.1]] as const) { const q = t(x, z); topf(q, [[0, 0], [0.024, 0], [0.026, 0.006], [0.026, h * 0.55], [0.009, h * 0.72], [0.009, h * 0.86]], glas, 0, 0, 0, 14); put(q, cyl(0.022, 0.022, h * 0.32, mat(b, 'coral', 0.35), 14), 0, h * 0.19, 0); topf(q, [[0.012, h * 0.84], [0.013, h], [0, h * 1.03]], dark, 0, 0, 0, 12); }
-  const p = t(0.12, 0.35); topf(p, [[0, 0], [0.052, 0], [0.055, 0.005], [0.055, 0.016], [0.05, 0.02], [0.05, 0.014], [0, 0.014]], gold, 0, 0, 0, 26); put(p, cyl(0.048, 0.048, 0.003, mat(b, 'wood'), 24), 0, 0.0155, 0); const q = put(p, new THREE.Group(), 0.03, 0.019, -0.01, 0.3); topf(q, [[0, 0], [0.032, 0.001], [0.036, 0.009], [0.028, 0.018], [0, 0.02]], mat(b, 'coral', 0.35), 0, 0, 0, 16);
-  for (let i = 0; i < 3; i++) { const l = t(0.24 + i * 0.035, 0.36 - i * 0.02); if (i === 2) { l.rotation.z = Math.PI / 2; l.position.y += 0.009; } put(l, cyl(0.009, 0.009, 0.036, dark, 12), 0, 0.018, 0); put(l, cyl(0.0075, 0.0075, 0.014, gold, 12), 0, 0.043, 0); put(l, cyl(0.0035, 0.006, 0.016, mat(b, 'coral', 0.35), 10), 0, 0.057, 0); }
-  const gl = t(-0.18, 0.2); topf(gl, [[0, 0], [0.03, 0], [0.033, 0.075]], glas, 0, 0, 0, 16); for (let i = 0; i < 5; i++) { const a = i * 1.3, s: P3 = [Math.cos(a) * 0.012, 0.004, Math.sin(a) * 0.012], e: P3 = [Math.cos(a) * 0.036, 0.14 + (i % 3) * 0.012, Math.sin(a) * 0.036]; rod(gl, s, e, 0.0028, mat(b, 'wood'), 6); const f = put(gl, cyl(0.011, 0.005, 0.03, mat(b, 'wood'), 10), e[0] * 1.08, e[1] + 0.012, e[2] * 1.08); f.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); }
-  const bu = t(-0.1, 0.38, 0.35); put(bu, rbox(0.1, 0.012, 0.042, mat(b, 'wood'), -0.005), -0.03, 0.022, 0); put(bu, rbox(0.1, 0.012, 0.018, mat(b, 'wood'), -0.005), 0.06, 0.022, 0); put(bu, rbox(0.088, 0.016, 0.034, dark, 0), -0.03, 0.009, 0);
-  const wa = t(0.34, 0.4); gedreht(wa, [[0.02, 0], [0.02, 0.05]], mat(b, 'coral', 0.35), 0, 0.02, -0.025, 14);
-}

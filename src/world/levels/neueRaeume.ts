@@ -204,7 +204,7 @@ const heizungskeller: RoomDef = {
     { id: 'heizung_rohre2', type: 'rohre', x: 0.2, z: 3.5, y: 2.85, rot: 90, params: { len: 6.8, n: 2 } },
     { id: 'heizung_birne1', type: 'birne', x: 2.9, z: 2.2, y: 3 }, { id: 'heizung_birne2', type: 'birne', x: 8.0, z: 1.6, y: 3 },
     { id: 'heizung_tropfen1', type: 'tropfen', x: 5.2, z: 1.7 }, { id: 'heizung_tropfen2', type: 'tropfen', x: 2.0, z: 5.0, params: { r: 0.5 } },
-    { id: 'heizung_zettel', type: 'schild', ...wall(heizungSize, 'n', 4.4, 1.55), params: { text: tr('Verbrennen:\nalles unter 40 %'), w: 0.6, aspect: 2.2 } },
+    { id: 'heizung_zettel', type: 'schild', ...wall(heizungSize, 'n', 4.4, 1.55), params: { text: tr('Verbrennen:\nalles unter 40 %'), w: 0.6, aspect: 2.2, art: 'zettel' } },
     raumschild('heizung_schild_schlaf', heizungSize, 'e', 1.5, tr('Schlafsaal')),
     aufnahme('heizung_aufnahme', heizungSize, 'e', 2.6, 2.3), speaker('heizung_lautsprecher', heizungSize, 'n', 1.7, 2.2), lightSwitch('heizung_schalter', heizungSize, 'n', 2.1),
   ],

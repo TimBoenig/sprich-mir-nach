@@ -84,7 +84,7 @@
     if (planKey !== name + reach) { path = null; pathAt = -9; planKey = name + reach; }
     if ((!path && now - pathAt > 3) || (path && now - still > 1.2 && now - pathAt > 1.2) || now - pathAt > 12) { path = plan(t, reach); pathAt = now; }
     // Zwischen Möbel gequetscht (wander): Das Raster ist gröber als die echte Kollision. Wie ein Mensch reihum in alle Richtungen gehen, bis Platz ist.
-    if (!path && B.planInfo?.startBlocked && now - pathAt < 2.8) { g.player.yaw = Math.floor(now * 0.7) * 2.4; key('KeyW', true); return 'frei'; }
+    if (!path && B.planInfo?.startBlocked && now - pathAt < 2.8) { g.player.yaw = Math.floor(pathAt / 3) * 2.4; key('KeyW', true); return 'frei'; }
     if (!path) { key('KeyW', false); if (B.holdNo && goal && now - goalAt > 8) B.hold = true; return 'nopath'; }
     while (path.length > 1 && Math.hypot(path[0][0] - p.x, path[0][1] - p.z) < 0.22) path.shift();
     const last = path[path.length - 1];
@@ -134,7 +134,7 @@
     if (!goal) return; const s = goal.sense, age = now - goalAt;
     if (eyeOpen) want.KeyK = 1;
     if (goal.kind === 'use') { const it = [...g.interaction.items.values()].find((i) => i.id === `${B.phase}:${goal.target}`) || itemAt(goal.target);
-      const st = walk(goal.target, 0.9 + (Math.floor(age / 12) % 4) * 0.3); B.last = 'use:' + st; if (st !== 'walk' && st !== 'door' && it) { key('KeyW', false); aim(it.object, Math.floor(now * 5)); if (g.interaction.focusedId === it.id) tap('KeyE'); } return; }
+      const st = walk(goal.target, 0.9 + (Math.floor(age / 12) % 4) * 0.3); B.last = 'use:' + st; if (!['walk', 'door', 'frei'].includes(st) && it) { key('KeyW', false); aim(it.object, Math.floor(now * 5)); if (g.interaction.focusedId === it.id) tap('KeyE'); } return; }
     if (goal.kind === 'go') { const st = walk(goal.target, 0.5 + (Math.floor(age / 10) % 4) * 0.5); B.last = 'go:' + st + (st === 'door' ? ':' + B.door + '/' + g.interaction.focusedId : st === 'nopath' ? ':' + window.__world.doors().filter((d) => d.locked).map((d) => d.id).join() : '') + (its0(goal.target));
       if (st === 'there' || st === 'nopath') { const its = [...g.interaction.items.values()].filter((i) => /sicherungen/.test(i.id) && /fuse/.test(goal.target)); if (its.length) { const off = its.filter((q, n) => !(B.fuse && B.fuse[n])); const it = (off.length ? off : its)[Math.floor(now / 9) % (off.length || its.length)]; aim(it.object, Math.floor(now * 5)); if (g.interaction.focusedId === it.id && now - useT > 2.4) { tap('KeyE'); useT = now; } } } return; }
     if (s === 'speak') { if (!lampOn && inPulse(1.6, 0.8)) want.KeyV = 1; }

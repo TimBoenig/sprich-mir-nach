@@ -40,6 +40,8 @@ export interface LampOptions {
   immune?: boolean;
   /** Schlagschatten. Teuer, höchstens zwei bis drei gleichzeitig sichtbare Lampen. */
   castShadow?: boolean;
+  /** Halber Öffnungswinkel im Bogenmaß, nur `ceiling`. Standard 1,25 (breite Deckenleuchte). */
+  angle?: number;
 }
 
 export interface Lamp {
@@ -95,7 +97,7 @@ class LampImpl implements Lamp {
   ) {
     this.base = opts.intensity;
     if (opts.kind === 'ceiling') {
-      const spot = new SpotLight(0xffffff, 0, opts.range, 1.25, 0.7, 1.4);
+      const spot = new SpotLight(0xffffff, 0, opts.range, opts.angle, opts.angle < 1 ? 0.35 : 0.7, 1.4);
       spot.position.copy(position);
       spot.target.position.set(position.x, position.y - 3, position.z);
       this.light = spot;
@@ -367,6 +369,7 @@ export class StyleLights {
         flicker: options.flicker ?? 1,
         immune: options.immune ?? false,
         castShadow: options.castShadow ?? false,
+        angle: options.angle ?? 1.25,
       },
       pos,
       this.shadows,
