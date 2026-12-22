@@ -489,7 +489,7 @@ export const EN: Record<string, string> = {
   // Kleinigkeiten in den Räumen
   // Aufschriften auf Gegenständen (world/props/druck.ts, tischkram.ts)
   SPRECHPROTOKOLL: 'VOICE RECORD', 'VOLLSTÄNDIG': 'COMPLETE', Regen: 'Rain', Schritte: 'Footsteps', 'Türen': 'Doors',
-  Mehl: 'Flour', Kaffee: 'Coffee', Tee: 'Tea', Salz: 'Salt', BROT: 'BREAD', 'Kümmel': 'Caraway', Salbei: 'Sage', Nelken: 'Cloves',
+  Mehl: 'Flour', Kaffee: 'Coffee', Tee: 'Tea', Salz: 'Salt', BROT: 'BREAD', Salbei: 'Sage',
   "Für 100 Stimmen": "For 100 voices",
   "Für 200 Stimmen": "For 200 voices",
   "Für 400 Stimmen": "For 400 voices",

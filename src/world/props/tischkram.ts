@@ -20,25 +20,25 @@ const topf = (p: THREE.Object3D, profil: [number, number][], m: THREE.Material, 
 
 registerProp('stapel', (b) => {
   // Bandkartons mit beschrifteten Rücken, dazwischen Archivkisten mit Griffloch. params: n
-  const n = b.p('n', 5), rnd = rng(b.id), cols: [string, string][] = [['petrol', '#28595d'], ['orange', '#a8551d'], ['brown', '#6d3a1a'], ['cream', '#a89a6d'], ['cloth', '#3a3632']], dark = blende(b);
+  const n = b.p('n', 5), rnd = rng(b.id), cols = ['petrol', 'orange', 'pappe'], dark = blende(b);
   let y = 0;
   for (let i = 0; i < n; i++) {
     const kiste = rnd() > 0.45, h = kiste ? 0.2 + rnd() * 0.05 : 0.13 + rnd() * 0.02, w = kiste ? 0.42 : 0.36, d = kiste ? 0.33 : 0.3, g = put(b.group, new THREE.Group(), (rnd() - 0.5) * 0.05, y, (rnd() - 0.5) * 0.05, 0, (rnd() - 0.5) * 0.3, 0);
     if (kiste) {
-      const m = einband(b, i % 2 ? '#6b4a2c' : '#8a6d45'); put(g, rbox(w - 0.014, h - 0.05, d - 0.014, m, 0), 0, (h - 0.05) / 2, 0); put(g, rbox(w, 0.055, d, m, 0), 0, h - 0.0275, 0);
-      put(g, rbox(0.085, 0.026, 0.002, dark, -0.001), 0, h - 0.085, d / 2 - 0.0065); etikett(g, 0.14, 0.0875, bandEtikett(b, `${100 + Math.floor(rnd() * 4) * 100} ff.`), -w * 0.26, h * 0.36, d / 2 - 0.0062, 0, 0, (rnd() - 0.5) * 0.06);
+      const m = einband(b, '#8a6d45'); put(g, rbox(w - 0.014, h - 0.05, d - 0.014, m, 0), 0, (h - 0.05) / 2, 0); put(g, rbox(w, 0.055, d, m, 0), 0, h - 0.0275, 0);
+      put(g, rbox(0.085, 0.026, 0.002, dark, -0.001), 0, h - 0.085, d / 2 - 0.0065); etikett(g, 0.14, 0.0875, bandEtikett(b, rnd() > 0.5 ? '200 ff.' : '300 ff.'), -w * 0.26, h * 0.36, d / 2 - 0.0062, 0, 0, (rnd() - 0.5) * 0.06);
       put(g, rbox(w + 0.001, 0.0008, 0.05, mat(b, 'sun', 0.35, { opacity: 0.55 }), 0), 0, h + 0.0004, 0); put(g, rbox(0.0008, 0.09, 0.05, mat(b, 'sun', 0.35, { opacity: 0.55 }), 0), w / 2 + 0.0006, h - 0.045, 0);
     } else {
       // Vier bis sechs flache Kartons übereinander, der Rücken schaut nach vorn
       const k = 4 + Math.floor(rnd() * 2), t = h / k;
-      for (let j = 0; j < k; j++) { const [c, f] = cols[Math.floor(rnd() * 5)], q = put(g, new THREE.Group(), (rnd() - 0.5) * 0.014, t * j, (rnd() - 0.5) * 0.012); put(q, rbox(0.29, t - 0.0016, 0.29, c === 'cream' ? einband(b, '#a08d62') : mat(b, c, 0.85, { grime: 1.3 }), 0), 0, t / 2, 0); etikett(q, 0.13, t * 0.72, ruecken(b, Math.floor(rnd() * 5), f), (rnd() - 0.5) * 0.02 - 0.05, t / 2, 0.1457); }
+      for (let j = 0; j < k; j++) { const c = cols[Math.floor(rnd() * 3)], q = put(g, new THREE.Group(), (rnd() - 0.5) * 0.014, t * j, (rnd() - 0.5) * 0.012); put(q, rbox(0.29, t - 0.0016, 0.29, c === 'pappe' ? einband(b, '#8a6d45') : mat(b, c, 0.85, { grime: 1.3 }), 0), 0, t / 2, 0); etikett(q, 0.13, t * 0.72, ruecken(b, Math.floor(rnd() * 2)), (rnd() - 0.5) * 0.02 - 0.05, t / 2, 0.1457); }
     }
     y += h;
   }
   b.collide(0.46, 0.42, y);
 });
-const RUECKEN = ['0388 · Wut', '0402 · Summen', '0409 · Schlaf', '0411 · Nein', '0416 · Ja'];
-const ruecken = (b: B, i: number, farbe: string): THREE.Material => druck(b, `ruecken${i}${farbe}`, 256, 40, (g, W, H, r) => { papierGrund(g, W, H, r); g.fillStyle = farbe; g.fillRect(0, 0, W * 0.09, H); g.fillStyle = '#22304a'; g.font = `${H * 0.68}px ${HAND}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(RUECKEN[i].slice(0, 4), W * 0.14, H * 0.54); g.fillStyle = '#2b211a'; for (let x = 0.42; x < 0.92; x += 0.07) if (r() > 0.2) g.fillRect(W * x, H * 0.5, W * 0.055, H * 0.09); });
+const RUECKEN = ['0402', '0411'];
+const ruecken = (b: B, i: number): THREE.Material => druck(b, `ruecken${i}`, 256, 40, (g, W, H, r) => { papierGrund(g, W, H, r); g.fillStyle = '#8f2f1c'; g.fillRect(0, 0, W * 0.09, H); g.fillStyle = '#22304a'; g.font = `${H * 0.68}px ${HAND}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(RUECKEN[i], W * 0.14, H * 0.54); g.fillStyle = '#2b211a'; for (let x = 0.42; x < 0.92; x += 0.07) if (r() > 0.2) g.fillRect(W * x, H * 0.5, W * 0.055, H * 0.09); });
 
 registerProp('koffer', (b) => {
   // Koffer der Gäste, jeder mit Nummer. params: n (gestapelt), tags
@@ -124,18 +124,19 @@ registerProp('kuechenkram', (b) => {
     } else if (p === 'dosen') {
       const namen = [tr('Mehl'), tr('Kaffee'), tr('Tee'), tr('Salz')], c = ['orange', 'petrol', 'sun', 'brown'], hex = ['#a8551d', '#28595d', '#a8812f', '#6d3a1a'];
       c.forEach((f, i) => { const h = 0.16 - i * 0.022, r = 0.046; topf(g, [[0, 0], [r, 0], [r, h - 0.012], [r + 0.002, h - 0.012], [r + 0.002, h], [r - 0.004, h + 0.006], [0, h + 0.007]], mat(b, f, 0.4), i * 0.104, 0, 0, 22); put(g, ball(0.009, met, 10), i * 0.104, h + 0.014, 0);
-        put(g, new THREE.Mesh(DOSE, druck(b, `dose${i}`, 512, 128, (q, W, H) => { q.fillStyle = hex[i]; q.fillRect(0, 0, W, H); q.fillStyle = '#c9b98d'; q.fillRect(0, H * 0.06, W, H * 0.04); q.fillRect(0, H * 0.9, W, H * 0.04); for (const u of [0, 0.5, 1]) { q.beginPath(); q.ellipse(W * u, H / 2, W * 0.13, H * 0.3, 0, 0, 7); q.fill(); } q.fillStyle = '#2b1a10'; q.font = `700 ${H * 0.28}px Georgia, serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; for (const u of [0, 0.5, 1]) q.fillText(namen[i], W * u, H / 2); }, { rauh: 0.4 })), i * 0.104, h * 0.45, 0).scale.y = h / 0.16; }); x += 0.5;
+        put(g, new THREE.Mesh(DOSE[i], druck(b, 'dosen', 512, 512, (q, W, HH) => { const H = HH / 4; namen.forEach((name, i) => { q.save(); q.translate(0, H * i); q.fillStyle = hex[i]; q.fillRect(0, 0, W, H); q.fillStyle = '#c9b98d'; q.fillRect(0, H * 0.06, W, H * 0.04); q.fillRect(0, H * 0.9, W, H * 0.04); for (const u of [0, 0.5, 1]) { q.beginPath(); q.ellipse(W * u, H / 2, W * 0.13, H * 0.3, 0, 0, 7); q.fill(); } q.fillStyle = '#2b1a10'; q.font = `700 ${H * 0.28}px Georgia, serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; for (const u of [0, 0.5, 1]) q.fillText(name, W * u, H / 2); q.restore(); }); }, { rauh: 0.4 })), i * 0.104, h * 0.45, 0).scale.y = h / 0.16; }); x += 0.5;
     } else if (p === 'brot') { const c = lack(b); put(g, capsule(0.09, 0.2, c), 0, 0.09, 0, 0, 0, Math.PI / 2); put(g, rbox(0.38, 0.09, 0.18, c, 0), 0, 0.045, 0); put(g, rbox(0.38, 0.006, 0.184, met, 0), 0, 0.09, 0); put(g, rbox(0.07, 0.014, 0.022, b.m('wood'), -0.004), 0, 0.105, 0.096); band(b, g, tr('BROT'), 0.09, 0, 0.05, 0.0905); x += 0.45; }
     else { ['sun', 'orange', 'petrol'].forEach((f, i) => { const t = put(g, new THREE.Group(), (i % 2) * 0.12, 0, i > 1 ? 0.11 : 0, 0, i * 1.9 + 0.4); tasse(b, t, f, i !== 1); }); const u = put(g, new THREE.Group(), 0.13, 0.006, 0.12); topf(u, [[0, 0.001], [0.03, 0], [0.066, 0.011], [0.0675, 0.0125], [0.03, 0.004], [0, 0.004]], mat(b, 'cream', 0.4), 0, -0.005, 0, 24); put(u, capsule(0.0028, 0.07, met), 0.02, 0.006, 0.01, Math.PI / 2, 0, 0.8); const l = put(u, ball(0.0095, met, 10), -0.012, 0.007, -0.016); l.scale.set(0.8, 0.35, 1.3); l.rotation.y = 0.8; x += 0.25; }
   }
 });
-const DOSE = new THREE.CylinderGeometry(0.0466, 0.0466, 0.11, 24, 1, true, Math.PI);
+/** Vier Dosenbilder liegen untereinander auf einer Textur. */
+const DOSE = [0, 1, 2, 3].map((i) => { const g = new THREE.CylinderGeometry(0.0466, 0.0466, 0.11, 24, 1, true, Math.PI), uv = g.getAttribute('uv'); for (let k = 0; k < uv.count; k++) uv.setY(k, (3 - i + uv.getY(k)) / 4); return g; });
 
 registerProp('gewuerzbord', (b) => {
-  const cols = ['coral', 'sun', 'mint', 'brown', 'orange'], w = 0.6, wood = b.m('wood');
+  const cols = ['coral', 'sun', 'brown', 'coral', 'sun'], w = 0.6, wood = b.m('wood');
   for (const y of [0, 0.17]) {
     put(b.group, rbox(w, 0.014, 0.09, wood, 0), 0, y, 0.045); rod(b.group, [-w / 2, y + 0.035, 0.083], [w / 2, y + 0.035, 0.083], 0.0035, messing(b), 6);
-    for (let i = 0; i < 7; i++) { const x = -w / 2 + 0.06 + i * 0.08; topf(b.group, [[0, 0.007], [0.025, 0.007], [0.027, 0.012], [0.027, 0.062], [0.02, 0.072], [0.019, 0.078]], b.m('glass'), x, y, 0.042, 12); put(b.group, cyl(0.0235, 0.0235, 0.032 + ((i * 7) % 3) * 0.009, mat(b, cols[(i + (y ? 2 : 0)) % 5], 1), 12), x, y + 0.026 + ((i * 7) % 3) * 0.0045, 0.042); topf(b.group, [[0.0225, 0.076], [0.0235, 0.08], [0.0225, 0.092], [0.008, 0.095], [0.0085, 0.102], [0, 0.104]], wood, x, y, 0.042, 12); etikett(b.group, 0.03, 0.019, bandEtikett(b, [tr('Kümmel'), tr('Salbei'), tr('Nelken')][(i + (y ? 1 : 0)) % 3]), x, y + 0.036, 0.0697); }
+    for (let i = 0; i < 7; i++) { const x = -w / 2 + 0.06 + i * 0.08; topf(b.group, [[0, 0.007], [0.025, 0.007], [0.027, 0.012], [0.027, 0.062], [0.02, 0.072], [0.019, 0.078]], b.m('glass'), x, y, 0.042, 12); put(b.group, cyl(0.0235, 0.0235, 0.032 + ((i * 7) % 3) * 0.009, mat(b, cols[(i + (y ? 2 : 0)) % 5], 1), 12), x, y + 0.026 + ((i * 7) % 3) * 0.0045, 0.042); topf(b.group, [[0.0225, 0.076], [0.0235, 0.08], [0.0225, 0.092], [0.008, 0.095], [0.0085, 0.102], [0, 0.104]], wood, x, y, 0.042, 12); etikett(b.group, 0.03, 0.019, bandEtikett(b, tr('Salbei')), x, y + 0.036, 0.0697); }
   }
   for (const s of [-1, 1]) put(b.group, rbox(0.015, 0.31, 0.094, wood, 0), s * w / 2, 0.135, 0.046);
 });
@@ -236,10 +237,10 @@ registerProp('gipsmaske', (b) => {
   for (let i = 0; i < 9; i++) for (const y of [-1, 1]) put(b.group, ball(0.0042, gold, 6), -0.168 + i * 0.042, y * 0.222, 0.0155); for (let i = 1; i < 11; i++) for (const x of [-1, 1]) put(b.group, ball(0.0042, gold, 6), x * 0.168, -0.222 + i * 0.0404, 0.0155);
   let plate: THREE.Mesh | null = null;
   if (nr) {
-    put(b.group, rbox(0.17, 0.056, 0.004, mat(b, 'wood'), 0), 0, -0.238, 0.054); put(b.group, rahmen(0.174, 0.06, 0.15, 0.042, 0.006, gold, 0.003, 0.004), 0, -0.238, 0.054); schrauben(b, b.group, 0.162, 0, 0.06, 0.003, 0, -0.238);
+    put(b.group, rbox(0.17, 0.056, 0.004, rand, 0), 0, -0.238, 0.054); put(b.group, rahmen(0.174, 0.06, 0.15, 0.042, 0.006, gold, 0.003, 0.004), 0, -0.238, 0.054); for (const x of [-0.081, 0.081]) put(b.group, ball(0.003, gold, 6), x, -0.238, 0.059);
     plate = put(b.group, b.sign(String(nr).padStart(4, '0'), { width: 0.15, aspect: 3.5, bg: '#a3956e', fg: '#24160e' }), 0, -0.238, 0.0565);
     // Anhänger an der Kordel, mit dem Datum des Abdrucks
-    const t = put(b.group, new THREE.Group(), 0.12, 0.2, 0.05, 0, 0, 0.1 + zufall() * 0.2); schlauch(t, [[0, 0.04, -0.005], [0.004, 0.02, 0.003], [0, -0.004, 0]], 0.0012, mat(b, 'coral', 1), 6); etikett(t, 0.036, 0.056, druck(b, 'abdruck', 96, 150, (c, W, H, r) => { papierGrund(c, W, H, r, '#a8946a'); c.fillStyle = '#17120f'; c.beginPath(); c.arc(W / 2, H * 0.09, W * 0.06, 0, 7); c.fill(); c.fillStyle = '#22304a'; c.font = `${H * 0.13}px ${HAND}`; c.textAlign = 'center'; c.fillText('Nov.', W / 2, H * 0.4); c.fillText('1979', W / 2, H * 0.58); c.strokeStyle = '#8f2f1c'; c.lineWidth = 4; c.beginPath(); c.moveTo(W * 0.2, H * 0.72); c.lineTo(W * 0.45, H * 0.86); c.lineTo(W * 0.82, H * 0.66); c.stroke(); }, { seiten2: true }), 0, -0.03, 0.001);
+    const t = put(b.group, new THREE.Group(), 0.12, 0.2, 0.05, 0, 0, 0.1 + zufall() * 0.2); schlauch(t, [[0, 0.04, -0.005], [0.004, 0.02, 0.003], [0, -0.004, 0]], 0.0012, gold, 6); etikett(t, 0.036, 0.056, druck(b, 'abdruck', 96, 150, (c, W, H, r) => { papierGrund(c, W, H, r, '#a8946a'); c.fillStyle = '#17120f'; c.beginPath(); c.arc(W / 2, H * 0.09, W * 0.06, 0, 7); c.fill(); c.fillStyle = '#22304a'; c.font = `${H * 0.13}px ${HAND}`; c.textAlign = 'center'; c.fillText('Nov.', W / 2, H * 0.4); c.fillText('1979', W / 2, H * 0.58); c.strokeStyle = '#8f2f1c'; c.lineWidth = 4; c.beginPath(); c.moveTo(W * 0.2, H * 0.72); c.lineTo(W * 0.45, H * 0.86); c.lineTo(W * 0.82, H * 0.66); c.stroke(); }, { seiten2: true }), 0, -0.03, 0.001);
   }
   b.api('setText', ((t: string) => plate?.userData.setText(t)) as never);
   const rnd = rng(b.id + 'x'), wp = new THREE.Vector3(), cam = new THREE.Vector3(), dir = new THREE.Vector3();
@@ -262,11 +263,11 @@ registerProp('gipsmaske', (b) => {
 /** Was auf dem Schminktisch steht: Tiegel, Puderdose, Lippenstifte, Pinsel im Glas, Bürste. `y` ist die Tischhöhe. */
 export function schminkzeug(b: B, g: THREE.Object3D, y: number): void {
   const gold = messing(b), dark = blende(b), glas = b.m('glass'), t = (x: number, z: number, ry = 0): THREE.Group => put(g, new THREE.Group(), x, y, z, 0, ry);
-  for (const [x, z, c, k] of [[-0.52, 0.17, 'petrol', 1.1], [-0.44, 0.26, 'coral', 0.8], [0.5, 0.18, 'orange', 1.15], [0.4, 0.3, 'cream', 0.85]] as const) { const q = t(x, z); q.scale.setScalar(k); topf(q, [[0, 0], [0.033, 0], [0.036, 0.004], [0.036, 0.03], [0.032, 0.034]], mat(b, c, 0.35), 0, 0, 0, 18); topf(q, [[0.037, 0.032], [0.038, 0.035], [0.038, 0.046], [0.034, 0.05], [0, 0.051]], gold, 0, 0, 0, 18); }
-  for (const [x, z, h] of [[-0.35, 0.16, 0.13], [-0.3, 0.2, 0.1]] as const) { const q = t(x, z); topf(q, [[0, 0], [0.024, 0], [0.026, 0.006], [0.026, h * 0.55], [0.009, h * 0.72], [0.009, h * 0.86]], glas, 0, 0, 0, 14); put(q, cyl(0.022, 0.022, h * 0.32, mat(b, 'orange', 0.2), 14), 0, h * 0.19, 0); topf(q, [[0.012, h * 0.84], [0.013, h], [0, h * 1.03]], dark, 0, 0, 0, 12); }
-  const p = t(0.12, 0.35); topf(p, [[0, 0], [0.052, 0], [0.055, 0.005], [0.055, 0.016], [0.05, 0.02], [0.05, 0.014], [0, 0.014]], gold, 0, 0, 0, 26); put(p, cyl(0.048, 0.048, 0.003, mat(b, 'clay', 1), 24), 0, 0.0155, 0); const q = put(p, new THREE.Group(), 0.03, 0.019, -0.01, 0.3); topf(q, [[0, 0], [0.032, 0.001], [0.036, 0.009], [0.028, 0.018], [0, 0.02]], mat(b, 'coral', 1, { pattern: 'carpet' }), 0, 0, 0, 16);
-  for (let i = 0; i < 3; i++) { const l = t(0.24 + i * 0.035, 0.36 - i * 0.02); if (i === 2) { l.rotation.z = Math.PI / 2; l.position.y += 0.009; } put(l, cyl(0.009, 0.009, 0.036, dark, 12), 0, 0.018, 0); put(l, cyl(0.0075, 0.0075, 0.014, gold, 12), 0, 0.043, 0); put(l, cyl(0.0035, 0.006, 0.016, mat(b, ['coral', 'brown', 'coral'][i], 0.4), 10), 0, 0.057, 0); }
-  const gl = t(-0.18, 0.2); topf(gl, [[0, 0], [0.03, 0], [0.033, 0.075]], glas, 0, 0, 0, 16); for (let i = 0; i < 5; i++) { const a = i * 1.3, s: P3 = [Math.cos(a) * 0.012, 0.004, Math.sin(a) * 0.012], e: P3 = [Math.cos(a) * 0.036, 0.14 + (i % 3) * 0.012, Math.sin(a) * 0.036]; rod(gl, s, e, 0.0028, mat(b, 'wood'), 6); const f = put(gl, cyl(0.011, 0.005, 0.03, mat(b, i % 2 ? 'brown' : 'clay', 1), 10), e[0] * 1.08, e[1] + 0.012, e[2] * 1.08); f.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); }
-  const bu = t(-0.1, 0.38, 0.35); put(bu, rbox(0.1, 0.012, 0.042, mat(b, 'wood', 0.4), -0.005), -0.03, 0.022, 0); put(bu, rbox(0.1, 0.012, 0.018, mat(b, 'wood', 0.4), -0.005), 0.06, 0.022, 0); put(bu, rbox(0.088, 0.016, 0.034, mat(b, 'cloth', 1, { pattern: 'carpet' }), 0), -0.03, 0.009, 0);
-  const wa = t(0.34, 0.4); gedreht(wa, [[0.02, 0], [0.02, 0.05]], mat(b, 'coral', 0.7), 0, 0.02, -0.025, 14);
+  for (const [x, z, c, k] of [[-0.52, 0.17, 'petrol', 1.1], [-0.44, 0.26, 'coral', 0.8], [0.5, 0.18, 'petrol', 1.15], [0.4, 0.3, 'coral', 0.85]] as const) { const q = t(x, z); q.scale.setScalar(k); topf(q, [[0, 0], [0.033, 0], [0.036, 0.004], [0.036, 0.03], [0.032, 0.034]], mat(b, c, 0.35), 0, 0, 0, 18); topf(q, [[0.037, 0.032], [0.038, 0.035], [0.038, 0.046], [0.034, 0.05], [0, 0.051]], gold, 0, 0, 0, 18); }
+  for (const [x, z, h] of [[-0.35, 0.16, 0.13], [-0.3, 0.2, 0.1]] as const) { const q = t(x, z); topf(q, [[0, 0], [0.024, 0], [0.026, 0.006], [0.026, h * 0.55], [0.009, h * 0.72], [0.009, h * 0.86]], glas, 0, 0, 0, 14); put(q, cyl(0.022, 0.022, h * 0.32, mat(b, 'coral', 0.35), 14), 0, h * 0.19, 0); topf(q, [[0.012, h * 0.84], [0.013, h], [0, h * 1.03]], dark, 0, 0, 0, 12); }
+  const p = t(0.12, 0.35); topf(p, [[0, 0], [0.052, 0], [0.055, 0.005], [0.055, 0.016], [0.05, 0.02], [0.05, 0.014], [0, 0.014]], gold, 0, 0, 0, 26); put(p, cyl(0.048, 0.048, 0.003, mat(b, 'wood'), 24), 0, 0.0155, 0); const q = put(p, new THREE.Group(), 0.03, 0.019, -0.01, 0.3); topf(q, [[0, 0], [0.032, 0.001], [0.036, 0.009], [0.028, 0.018], [0, 0.02]], mat(b, 'coral', 0.35), 0, 0, 0, 16);
+  for (let i = 0; i < 3; i++) { const l = t(0.24 + i * 0.035, 0.36 - i * 0.02); if (i === 2) { l.rotation.z = Math.PI / 2; l.position.y += 0.009; } put(l, cyl(0.009, 0.009, 0.036, dark, 12), 0, 0.018, 0); put(l, cyl(0.0075, 0.0075, 0.014, gold, 12), 0, 0.043, 0); put(l, cyl(0.0035, 0.006, 0.016, mat(b, 'coral', 0.35), 10), 0, 0.057, 0); }
+  const gl = t(-0.18, 0.2); topf(gl, [[0, 0], [0.03, 0], [0.033, 0.075]], glas, 0, 0, 0, 16); for (let i = 0; i < 5; i++) { const a = i * 1.3, s: P3 = [Math.cos(a) * 0.012, 0.004, Math.sin(a) * 0.012], e: P3 = [Math.cos(a) * 0.036, 0.14 + (i % 3) * 0.012, Math.sin(a) * 0.036]; rod(gl, s, e, 0.0028, mat(b, 'wood'), 6); const f = put(gl, cyl(0.011, 0.005, 0.03, mat(b, 'wood'), 10), e[0] * 1.08, e[1] + 0.012, e[2] * 1.08); f.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); }
+  const bu = t(-0.1, 0.38, 0.35); put(bu, rbox(0.1, 0.012, 0.042, mat(b, 'wood'), -0.005), -0.03, 0.022, 0); put(bu, rbox(0.1, 0.012, 0.018, mat(b, 'wood'), -0.005), 0.06, 0.022, 0); put(bu, rbox(0.088, 0.016, 0.034, dark, 0), -0.03, 0.009, 0);
+  const wa = t(0.34, 0.4); gedreht(wa, [[0.02, 0], [0.02, 0.05]], mat(b, 'coral', 0.35), 0, 0.02, -0.025, 14);
 }

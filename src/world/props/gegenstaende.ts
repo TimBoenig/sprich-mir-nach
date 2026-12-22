@@ -191,7 +191,7 @@ registerProp('gegenstand', (b) => {
 
 registerProp('schluesselbrett', (b) => {
   // Hakenbrett voller Schlüssel mit Anhängern. api.jingle()
-  const rnd = rng(b.id), brass = messing(b), iron = stahl(b), wood = b.m('wood'), cols = ['coral', 'petrol', 'sun', 'cream'];
+  const rnd = rng(b.id), brass = messing(b), iron = stahl(b), wood = b.m('wood');
   put(b.group, rbox(0.7, 0.42, 0.018, wood, 0), 0, 0, 0.009); put(b.group, rahmen(0.74, 0.46, 0.68, 0.4, 0.03, b.m({ color: 'brown', roughness: 0.5 } as never), 0.004, 0.012), 0, 0, 0); schrauben(b, b.group, 0.705, 0.425, 0.03, 0.006);
   put(b.group, rbox(0.66, 0.018, 0.004, blende(b), 0), 0, 0.168, 0.019); put(b.group, rbox(0.66, 0.018, 0.004, blende(b), 0), 0, -0.012, 0.019);
   // Alle Nummern einer Reihe stehen auf einem Streifen: ein Zeichenaufruf statt sieben
@@ -202,7 +202,7 @@ registerProp('schluesselbrett', (b) => {
     if (r === 1 && i === 4) continue; // einer fehlt
     const k = put(hang, new THREE.Group(), x, y - 0.005, 0.045); list.push(k); const m = rnd() > 0.5 ? brass : iron;
     ring(k, 0.0135, 0.0032, m, 0, -0.016, 0); put(k, cyl(0.0034, 0.0034, 0.07, m, 8), 0, -0.064, 0); put(k, cyl(0.0055, 0.0055, 0.005, m, 10), 0, -0.034, 0); put(k, rbox(0.017, 0.005, 0.004, m, 0), 0.0085, -0.09, 0); put(k, rbox(0.013, 0.005, 0.004, m, 0), 0.0065, -0.098, 0);
-    const an = put(k, new THREE.Group(), -0.004, -0.028, 0.007, 0, 0, 0.12 - rnd() * 0.24); put(an, rbox(0.018, 0.034, 0.003, mat(b, cols[Math.floor(rnd() * 4)], 0.5), -0.0014), 0, -0.024, 0);
+    const an = put(k, new THREE.Group(), -0.004, -0.028, 0.007, 0, 0, 0.12 - rnd() * 0.24); put(an, rbox(0.018, 0.034, 0.003, (r + i) % 4 ? m : mat(b, 'coral', 0.5), -0.0014), 0, -0.024, 0);
   }
   list.forEach((k) => bake(k));
   let amp = 0; b.onUpdate((dt, t) => { if (amp <= 0) return; amp = Math.max(0, amp - dt * 0.6); list.forEach((k, i) => { k.rotation.z = Math.sin(t * 14 + i * 2) * 0.5 * amp; }); });
