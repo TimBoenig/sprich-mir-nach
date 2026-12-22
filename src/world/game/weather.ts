@@ -37,7 +37,7 @@ export const CLEAR: Sky = { rain: 0, cloud: 0.25, storm: 0 };
 export const DAWN: Sky = { rain: 0, cloud: 0.3, storm: 0 };
 
 /** Situationen, in denen der Spieler hinhört oder das Mikro ihn misst: kein neuer Blitz, kein Donner. */
-export const QUIET: ReadonlySet<string> = new Set(['blind_phase', 'listen', 'voice_lock', 'inventory']);
+export const QUIET: ReadonlySet<string> = new Set(['blind_phase', 'listen', 'voice_lock', 'inventory', 'versteck']);
 
 /** Eintrag, der in diesem Abschnitt gilt. `order` ist die Reihenfolge der Abschnitte. */
 export function weatherAt(phase: string, order: readonly string[]): (Sky & { after?: number; phase: string }) | null {
