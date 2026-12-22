@@ -29,7 +29,7 @@ describe('Räume klingen', () => {
 
 describe('Aufnahmen', () => {
   it('Verzeichnis und Dateien passen zusammen', () => {
-    const names = [...Object.keys(manifest.shots), ...Object.keys(manifest.loops)].sort();
+    const names = [...Object.keys(manifest.shots), ...Object.keys(manifest.loops), ...Object.keys(manifest.scores)].sort();
     expect(readdirSync('public/sound').filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4)).sort()).toEqual(names);
   });
   it('alle benutzten Schleifen und Klänge sind da', () => {

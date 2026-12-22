@@ -50,6 +50,7 @@ export type FullStyle = WorldStyle & {
   update?(dt: number): void;
   render?(): void;
   setDecay?(v: number, o?: { instant?: boolean; speed?: number }): void;
+  setRoom?(room: string | null): void;
   setReduceFlashing?(on: boolean): void;
   lights?: { weather?: { cloud: number; moon: number; flash: number; angle: number; wet: number; dip: number }; sunScale: number; fogScale: number; ambientScale?: number; setRoomTint?(floor: string, outdoors: boolean): void; setTorchHit?(at: { x: number; y: number; z: number } | null, surface?: string): void; createFlashlight?(camera: THREE.Camera): { setOn(on: boolean): void; remove(): void; setBattery?(v: number): void } };
   fx?: {
@@ -274,6 +275,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const setAmbient = (): void => { if (style?.lights?.ambientScale !== undefined) style.lights.ambientScale = (NO_SUN.has(currentRoom) ? 0.5 : 1) * gloom; };
   const onRoom = (room: string): void => {
     currentRoom = room;
+    style?.setRoom?.(room);
     guideRefresh?.();
     outside.setVisible(!NO_SUN.has(room));
     outsideMode();

@@ -308,6 +308,7 @@ uniform float uTime, uUseBloom;
 uniform float uContrast, uSplit, uHalation;
 uniform float uGain, uSaturation, uRedKeep, uWarm, uNight, uNoise, uBleed, uRinging, uLineJitter, uTape;
 uniform float uVignette, uBloom, uCreep;
+uniform vec3 uMood;
 uniform float uGlitch, uBreath, uEyelid, uFlash, uDarkness;
 uniform vec3 uFlashColor;
 varying vec2 vUv;
@@ -401,6 +402,10 @@ void main() {
   vec3 night = col * vec3(0.82, 1.0, 0.9) + vec3(0.012, 0.03, 0.028);
   col = mix(col, night, uNight * (1.0 - redness * uRedKeep));
 
+  // Farbstimmung des Raums, bei gleicher Helligkeit. Aufnahme-Rot bleibt rot.
+  vec3 mood = col * uMood;
+  col = mix(mood * (luma(col) + 0.001) / (luma(mood) + 0.001), col, redness * uRedKeep);
+
   // Rauschen: grob in der Zeile, im Dunkeln stärker
   float n = hash12(vec2(floor(uv.x * HRES * 0.5) + t30 * 7.0, line + t30)) - 0.5;
   col += n * uNoise * (1.25 - y);
@@ -460,6 +465,8 @@ export interface PostFx {
   flash: number;
   flashColor: Color;
   darkness: number;
+  /** Farbstimmung des Raums (mood.ts), 1 ist neutral. */
+  mood: [number, number, number];
 }
 
 /** Licht, das im Dunst sichtbar wird. */
@@ -590,6 +597,7 @@ export class StylePost {
         uRedKeep: { value: 0 },
         uWarm: { value: 1 },
         uNight: { value: 0 },
+        uMood: { value: new Vector3(1, 1, 1) },
         uNoise: { value: 0 },
         uBleed: { value: 1.5 },
         uRinging: { value: 0.8 },
@@ -703,6 +711,7 @@ export class StylePost {
     u.uRedKeep.value = p.redKeep;
     u.uWarm.value = p.warm;
     u.uNight.value = p.night;
+    (u.uMood.value as Vector3).set(...fx.mood);
     u.uNoise.value = p.noise;
     u.uBleed.value = p.bleed;
     u.uRinging.value = p.ringing;

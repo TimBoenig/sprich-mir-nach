@@ -85,6 +85,7 @@ async function oneLook(s: Script, o: GazeOpts, n: number, look: GazeOpts['looks'
   ctx.player.movementLocked = true;
   s.cue('sfx:power_down');
   s.cue(`room.lights:${o.room}`, { on: false });
+  s.cue('listen.on');
   o.onLook?.(n);
   s.ui('A3_BLG_03');
   void s.say(CLOSE, { wait: false, hum: false }).catch(() => {});
@@ -118,6 +119,7 @@ async function oneLook(s: Script, o: GazeOpts, n: number, look: GazeOpts['looks'
   // Der Gong kommt ohne Richtung und laut: Er ist das einzige Zeichen, das zählt.
   sfx(s, 'gong', undefined, 1.6);
   o.onEnd?.(n);
+  s.cue('listen.off');
   s.cue(`room.lights:${o.room}`, { on: true });
   setBlack(false);
   void ui.fade?.(0, 0.4);

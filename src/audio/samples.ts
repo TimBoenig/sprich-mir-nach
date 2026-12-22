@@ -4,7 +4,7 @@
  */
 export interface Shot { buffer: AudioBuffer; offset: number; duration: number }
 export interface LoopClip { buffer: AudioBuffer; start: number; end: number }
-export interface SoundManifest { shots: Record<string, [number, number][]>; loops: Record<string, [number, number]> }
+export interface SoundManifest { shots: Record<string, [number, number][]>; loops: Record<string, [number, number]>; scores?: Record<string, number> }
 
 /** Zuerst, was man in den ersten Minuten hört oder was im Schreckmoment sofort da sein muss. */
 const FIRST = ['steps_gravel', 'steps_carpet', 'door_open', 'door_close', 'switch', 'door_locked', 'steps_tile', 'steps_wood', 'hit', 'scream', 'static_hit', 'door_slam', 'sub_boom', 'breath', 'creak', 'knock'];
@@ -13,6 +13,8 @@ const RATE = 32000;
 const PARALLEL = 4;
 /** So viele Schleifen (je 4 bis 16 MB entpackt) bleiben höchstens liegen, wenn sie niemand mehr spielt. */
 const KEEP_LOOPS = 6;
+/** Endszene und Abspann liegen zugleich bereit. */
+const KEEP_SCORES = 2;
 
 /** Zieht Varianten wie aus einem gemischten Stapel: nie zweimal dieselbe hintereinander. */
 export class Deck {
@@ -35,6 +37,7 @@ export class Samples {
   private manifest: SoundManifest = { shots: {}, loops: {} };
   private shots = new Map<string, AudioBuffer>();
   private loops = new Map<string, Promise<LoopClip | null>>();
+  private scores = new Map<string, Promise<AudioBuffer | null>>();
   private decks = new Map<string, Deck>();
   private index: Promise<void> | null = null;
   private ready: Promise<void> | null = null;
@@ -93,6 +96,19 @@ export class Samples {
     if (!deck) this.decks.set(name, (deck = new Deck(marks.length)));
     const [offset, duration] = marks[deck.next()];
     return { buffer, offset, duration };
+  }
+
+  /** Einmaliges Stück. Bleibt nach dem Laden liegen, bis das nächste geholt wird. */
+  async score(name: string): Promise<AudioBuffer | null> {
+    await this.loadIndex();
+    if (!this.enabled || !this.manifest.scores?.[name]) return null;
+    let p = this.scores.get(name);
+    if (!p) {
+      p = this.load(name).then((b) => { if (!b) this.scores.delete(name); return b; });
+      this.scores.set(name, p);
+      for (const old of this.scores.keys()) { if (this.scores.size <= KEEP_SCORES) break; this.scores.delete(old); }
+    }
+    return p;
   }
 
   /** Nahtlose Schleife. Wird erst geladen, wenn sie jemand braucht. */
