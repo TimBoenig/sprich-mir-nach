@@ -139,6 +139,7 @@ export async function abspann(s: Script, id: EndingKey, bright: boolean): Promis
   if (!s.ctx.services.tryGet('kino')) return;
   const { ctx } = s, b = new Buehne(ctx), sign = createSign(tr('SPRICH MIR NACH')), titles = new Titles(sheets(s, id));
   const dress = (): void => {
+    b.cue('prop.show:dachschrift', { on: false }); // Der Spielname ersetzt den Schriftzug des Studios (Map, PR 64)
     ctx.bus.emit('decay:set', { value: bright ? 0 : 0.4, instant: true });
     for (const r of ['sonnengang', 'sendesaal', 'archiv', 'empfang', 'wartezimmer']) b.light(r, true);
     b.variant('sonnengang', null);
@@ -153,5 +154,5 @@ export async function abspann(s: Script, id: EndingKey, bright: boolean): Promis
   try {
     dress();
     await drive(s, bright ? 'mus_abspann_hell' : 'mus_abspann', shots(b, sign, titles, bright, ctx.settings.reduceFlashes));
-  } finally { titles.remove(); sign.dispose(); b.strike(); b.cue('prop.show:morgenroth', { on: true }); }
+  } finally { titles.remove(); sign.dispose(); b.strike(); b.cue('prop.show:morgenroth', { on: true }); b.cue('prop.show:dachschrift', { on: true }); }
 }
