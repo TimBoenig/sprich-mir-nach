@@ -17,6 +17,23 @@ braucht nichts davon. Während eines Minispiels steht die Spielzeit (ctx.pause),
 | Überall | **Tipp-Codes** auf der Tastatur: 0417, JUNA, SONNI, HILFE/HELP, MORGENROT, SCHUPPE/SCALES, HALLO/HELLO. | – |
 | Akt 1 / ab Akt 3 | **Winken** in die Webcam (offene Hand, erhoben): Juna winkt zurück; später „Nicht winken. Sonst winken sie zurück.“ Je einmal. | Webcam |
 
+## Stille Verstecke (22.12., `secrets.ts`)
+
+Tims Wunsch: Easter Eggs auf der Map, „welche aber nicht so auffällig sind“. **Regel:** kein Knopf, kein Untertitel, kein Zähler, kein Ziel, keine Kollision. Gefunden wird durch Hinsehen, Stehenbleiben oder Lampe aus. Wer nichts merkt, verpasst nichts. **Achtung, Lösungen:**
+
+| Wo | Was | Wie man es findet |
+|---|---|---|
+| Vorplatz, Weg | **Hüpfkästchen** aus Kreide | nacheinander auf 0, 4, 1, 7 stehen bleiben (je 0,7 s, Drüberlaufen zählt nicht): ein Kind lacht leise, in den Feldern steht nur noch 0417 |
+| Empfang, Fußleiste neben der Palme | **Mausetür** mit Licht darunter | genau hinsehen: Das Licht geht aus. Nach vier Sekunden brennt darüber eine winzige AUFNAHME-Lampe |
+| Teeküche, Wand am Lichtschalter | **Messlatte** von Juna, 1966 bis 1987 | ab 1979 (Junas Todesjahr) wächst sie nicht mehr, gemessen wird trotzdem. Ab Akt 2 kommt „0417, heute“ dazu |
+| Sonnengang, Ostwand, z 3,7 (ab Akt 2) | **Auge in der Tapete** | geht im Rücken auf und bei Blick zu. Beim dritten Mal bleibt es offen |
+| Schlafsaal, Decke über Bett 0417 (ab Akt 3) | **Leuchtsterne** | nur ohne Taschenlampe. Wer hinsieht, dem gehen sie einzeln aus, bis zwei bleiben. Die blinzeln |
+| Hoftreppe und Treppenhaus, unten (ab Akt 3) | **Leuchtschrift** | nur ohne Taschenlampe |
+| Archiv, unter dem Fenster zum Tiefenarchiv (Akt 4) | **„T. B. war hier“** | in den Beton geritzt |
+| Sieben Räume (`SMALL_SPOTS`) | **Der Kleine**, ein Rohling von elf Zentimetern | ansehen, wegsehen, fort. Wer vier gesehen hat, findet ihn in Junas Zimmer auf dem Tisch, nicht mehr allein |
+
+Plätze stehen in `SECRET_SPOTS`, `SMALL_SPOTS` und `SMALL_HOME`. Der Test stellt den Kleinen auf jedes Möbel und meldet, wenn er in der Luft steht. Leuchten braucht eine ausgeschaltete Lampe und dunkles Raumlicht, sonst nichts; es ist keine Lichtquelle. Während einer Szene (`situation.on`) machen die Verstecke kein Geräusch. Gefundenes liegt in `save.data.modules.eggs.secrets`, das Ereignis heißt `egg:found { id: 'secret_…' }`.
+
 ## Technik
 
 - Eigene Requisiten (`egg_sonni`, `egg_telespiel`, `egg_fotoautomat`, `egg_kaugummi`) in `src/eggs/props.ts`, zur Laufzeit per

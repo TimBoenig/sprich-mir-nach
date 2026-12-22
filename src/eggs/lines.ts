@@ -106,6 +106,12 @@ const DE = {
   // Winken in die Webcam
   'wave.1': 'Ich seh dich winken! Hallo!',
   'wave.late': 'Nicht winken. Sonst winken sie zurück.',
+
+  // Stille Verstecke (secrets.ts)
+  'secret.today': '0417, heute',
+  'secret.tb': 'T. B. war hier',
+  'secret.glow.court': 'Ich seh dich\nauch so.',
+  'secret.glow.stairs': 'Zwölf Stufen.\nZähl nach.',
 } as const;
 
 export type EggKey = keyof typeof DE;
@@ -201,6 +207,11 @@ const EN: Record<EggKey, string> = {
 
   'wave.1': 'I can see you waving! Hello!',
   'wave.late': 'Don\'t wave. Or they will wave back.',
+
+  'secret.today': '0417, today',
+  'secret.tb': 'T. B. was here',
+  'secret.glow.court': 'I can see you\nwithout it.',
+  'secret.glow.stairs': 'Twelve steps.\nCount again.',
 };
 
 export const EGG_LINES = { de: DE as Record<EggKey, string>, en: EN };
