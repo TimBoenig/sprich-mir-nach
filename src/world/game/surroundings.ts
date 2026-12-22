@@ -89,6 +89,8 @@ export const LAMPS: LampSpec[] = [
 
 export type TreeKind = 'laub' | 'tanne' | 'birke' | 'pappel';
 export interface TreeSpec { x: number; z: number; kind: TreeKind; s: number }
+/** So weit reicht die Krone vom Stamm weg (mal s), passend zu buildTree. */
+export const CROWN: Record<TreeKind, number> = { laub: 2.8, tanne: 1.7, birke: 1.6, pappel: 1.6 };
 
 function mulberry(seed: number): () => number {
   let a = seed >>> 0;
@@ -101,9 +103,9 @@ const houseRect = (h: HouseSpec) => (Math.abs(h.face) === 90 ? { x0: h.x - h.d /
 export const TREES: TreeSpec[] = (() => {
   const out: TreeSpec[] = [
     // Vorgärten gegenüber
-    { x: -0.9, z: 26.4, kind: 'tanne', s: 1.5 }, { x: 9.4, z: 26.8, kind: 'tanne', s: 1.75 },
-    { x: -22.5, z: 25.2, kind: 'laub', s: 1.1 }, { x: -7.5, z: 25.4, kind: 'birke', s: 1.1 }, { x: 12.5, z: 25.2, kind: 'laub', s: 0.9 },
-    { x: 27.5, z: 25.3, kind: 'birke', s: 1.2 }, { x: 43, z: 25, kind: 'laub', s: 1.2 }, { x: -38.5, z: 25, kind: 'tanne', s: 1.2 },
+    { x: -3.3, z: 26.4, kind: 'tanne', s: 1.5 }, { x: 10.9, z: 25.6, kind: 'tanne', s: 1.35 },
+    { x: -22.9, z: 24.8, kind: 'laub', s: 1.1 }, { x: -7.5, z: 25.4, kind: 'birke', s: 1.1 }, { x: 16.4, z: 24.6, kind: 'laub', s: 0.9 },
+    { x: 27.5, z: 25.3, kind: 'birke', s: 1.2 }, { x: 43.6, z: 25, kind: 'laub', s: 1.2 }, { x: -38.5, z: 25, kind: 'tanne', s: 1.2 },
     // neben dem Studio
     { x: 19.4, z: 2.0, kind: 'birke', s: 1.25 }, { x: 19.4, z: 8.2, kind: 'laub', s: 1.0 }, { x: 22.4, z: -6.5, kind: 'tanne', s: 1.5 },
     { x: -15.2, z: 9.2, kind: 'laub', s: 1.15 }, { x: -18, z: -6, kind: 'tanne', s: 1.6 }, { x: -17.2, z: 1.5, kind: 'birke', s: 1.1 },

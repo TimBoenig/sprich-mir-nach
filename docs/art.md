@@ -70,6 +70,7 @@ Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/ar
 - **Staub** schwebt im Licht der Lampe und des Taschenlichts (`style/dust.ts`).
 - **Kanten:** `rbox` gibt allem über 9 cm eine schmale Fase. Rund wird es nur mit negativem Wert (Polster).
 - **Pflanzen** bestehen aus einzelnen Blättern, Bäume aus unregelmäßigen Ballen mit Blattbüscheln. Keine glatten Kugeln mehr.
+- **Zweige bleiben im Raum:** `imRaumHalten` (`src/world/build/gruen.ts`) drängt beim Aufstellen alles, was durch Wand oder Decke ginge, weich davor zusammen. Neues Grünzeug meldet sich in seiner Fabrik mit `istGruen(b.group, kern)` an. Palmen trotzdem mindestens 0,6 m von der Wand stellen, sonst sehen sie gequetscht aus. Steht ein hohes Möbel daneben, begrenzt `params.platz` (z. B. `{ w: 0.68 }`) die Reichweite. `tests/world.gruen.test.ts` prüft alle Räume, alle Zustände und die Bäume draußen (Kronenweite `CROWN`).
 - **Plakate und Bilder** malt `picture()` in `build/shapes.ts` zur Laufzeit. Fotos, Porträts und Plakatmotive kommen als Dateien aus `public/bilder/` (`docs/bilder.md`), das gemalte Bild ist der Ersatz, bis sie geladen sind.
 - **Lampen aus** immer über `intensity` oder `setOn`, nie über `visible` (sonst übersetzt die Grafikkarte neu und das Spiel hakt).
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, put, rbox } from '../build/shapes';
+import { istGruen } from '../build/gruen';
 import { bildnis, landschaft } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, wechselBild, type PropBuild } from './registry';
@@ -168,6 +169,7 @@ registerProp('pflanze', (b) => {
       for (let k = 0; k <= n; k++) { const t = 0.15 + (0.85 * k) / n; leaf(b, b.group, st + k, (0.2 + rnd() * 0.08) * s, 0.1 * s, 0.25 + rnd() * 0.35, x0 + (x1 - x0) * t, 0.3 * s + (top - 0.3 * s) * t, z0 + (z1 - z0) * t, k * 2.4 + st, k === n ? 1.2 : 0.55 - rnd() * 0.5); }
     }
   }
+  istGruen(b.group, 0.22 * s);
   b.collide(0.42 * s, 0.42 * s, 1.2 * s);
 });
 
