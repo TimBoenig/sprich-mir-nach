@@ -50,7 +50,7 @@ describe('dread planner', () => {
     }
   });
 
-  it('in Situationen und sicheren Kabinen stehen die Uhren', () => {
+  it('in Situationen und sicheren Kabinen passiert nichts, danach bleiben ruhige Sekunden', () => {
     expect(run(900, { act: 3, busy: true })).toEqual([]);
     expect(run(900, { act: 3, safe: true })).toEqual([]);
     // Danach kommt nicht alles auf einmal
@@ -58,6 +58,8 @@ describe('dread planner', () => {
     run(900, { act: 3, busy: true }, p);
     const after = run(10, { act: 3 }, p);
     expect(after.length).toBe(0);
+    // Die Uhren sind aber vorgelaufen: Eine Erscheinung lässt nicht noch einmal die volle Zeit auf sich warten.
+    expect(run(40, { act: 3 }, p).some((g) => tierOf(g.id) === 'apparition')).toBe(true);
   });
 
   it('nach einem Schock der Regie kommt nichts obendrauf', () => {
