@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { framed, makeCode, needle, offCentre } from '../src/photo/frame';
+import { aimAt, framed, makeCode, needle, offCentre, project, turnTo } from '../src/photo/frame';
 import { CLOSER, PLACES, Rocking } from '../src/story/extras/darkroom';
 import { SHADOWS } from '../src/story/extras/shadows';
 import { OBJECTS } from '../src/world/game/names';
@@ -18,6 +18,17 @@ describe('Sofortbildkamera', () => {
     expect(framed(eye, 0, 0, { x: 0, y: 1.6, z: -6 }, 4.5)).toBe(false); // zu weit
     expect(framed(eye, 0, 0, { x: 2, y: 1.6, z: -3 }, 4.5)).toBe(false); // neben dem Bild
     expect(offCentre(eye, 0, Math.atan2(-1, 2), { x: 0, y: 0.6, z: -2 })).toBeCloseTo(0, 5); // nach unten geneigt
+  });
+  it('Pfeile zeigen zum Motiv, auch hinter dem Spieler', () => {
+    expect(turnTo(eye, 0, 0, { x: 3, y: 1.6, z: -2 })).toBe('right');
+    expect(turnTo(eye, 0, 0, { x: -3, y: 1.6, z: -2 })).toBe('left');
+    expect(turnTo(eye, 0, 0, { x: 1, y: 1.6, z: 3 })).toBe('right');
+    expect(turnTo(eye, 0, 0, { x: 0, y: 4, z: -2 })).toBe('up');
+    expect(turnTo(eye, 0, 0, { x: 0, y: 0, z: -1 })).toBe('down');
+  });
+  it('das Foto rückt ein Motiv an die gewünschte Stelle im Bild', () => {
+    const at = { x: 1.2, y: 0.9, z: -2 }, a = aimAt(eye, at, -0.3, 0.2), p = project(eye, a.yaw, a.pitch, at)!;
+    expect(p.x).toBeCloseTo(-0.3, 1); expect(p.y).toBeCloseTo(0.2, 1);
   });
   it('die Nadel steigt beim Näherkommen und beim Hinzielen', () => {
     const far = needle(eye, 0, 0, { x: 0, y: 1.6, z: -4 }, 4.5), near = needle(eye, 0, 0, { x: 0, y: 1.6, z: -1.5 }, 4.5), away = needle(eye, 2, 0, { x: 0, y: 1.6, z: -1.5 }, 4.5);

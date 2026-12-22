@@ -1532,10 +1532,14 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_FOL_6 | UI | Bleib still. Du bist „weg“ |  |
 | ZIEL_FOL_7 | UI | Geh nach vorn zum Empfang |  |
 | ZIEL_DUN_1 | UI | Nimm die Kamera von der Bank im Foyer |  |
-| ZIEL_DUN_2 | UI | Fotografier das Zahlenschloss: {taste} halten, zielen, loslassen |  |
-| ZIEL_DUN_2H | UI | Solange du die Taste hältst, siehst du durch den Sucher. Rechts schlägt eine Nadel aus, wenn etwas Verborgenes in der Nähe ist. | Hinweis |
+| ZIEL_DUN_2 | UI | Fotografier das Zahlenschloss: {taste} hebt die Kamera, {foto} löst aus |  |
+| ZIEL_DUN_2H | UI | Tipp die Taste nur an, die Kamera bleibt oben. Pfeile im Sucher führen dich hin, bei grünem Rahmen löst du aus. | Hinweis |
 | ZIEL_DUN_3 | UI | Lies Margits Zettel neben der Tür |  |
-| ZIEL_DUN_4 | UI | Fotografier die vier Orte von Margits Zettel ({n} von 4) |  |
+| ZIEL_DUN_4 | UI | Fotografier die vier Orte von Margits Zettel ({n} von 4). Es fehlt: {offen} |  |
+| ZIEL_DUN_O1 | UI | die Tür, durch die niemand geht | Aufzählung in ZIEL_DUN_4 |
+| ZIEL_DUN_O2 | UI | der, der nie blinzelt | Aufzählung in ZIEL_DUN_4 |
+| ZIEL_DUN_O3 | UI | wo immer November ist | Aufzählung in ZIEL_DUN_4 |
+| ZIEL_DUN_O4 | UI | was noch nicht klingelt | Aufzählung in ZIEL_DUN_4 |
 | ZIEL_DUN_4H1 | UI | Die Tür, durch die nie jemand geht, steht in der Geräuschkammer. Den Zettel findest du in der Mappe. | Hinweis |
 | ZIEL_DUN_4H2 | UI | Herr Schuppe im Wartezimmer blinzelt nie. | Hinweis |
 | ZIEL_DUN_4H3 | UI | In der Teeküche hängt ein Kalender. | Hinweis |

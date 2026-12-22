@@ -62,7 +62,7 @@
       if (goal && goal.kind === 'go') return false;
       only(o); return true;
     }
-    if (ph === 'act2.darkroom') { // Fotos: hingehen, zielen, Taste halten und loslassen. Schloss: Pfeiltasten. Danach ein Bild wählen und wiegen.
+    if (ph === 'act2.darkroom') { // Fotos: hingehen, zielen, Kamera heben und auslösen. Schloss: Pfeiltasten. Danach ein Bild wählen und wiegen.
       const lock = document.querySelector('#photo-lock');
       if (lock) {
         if ((st.tick = (st.tick || 0) + 1) % 2) return true;
@@ -81,7 +81,9 @@
       const zone = { 'waiting.aquarium': ['wartezimmer', 'zone.waiting'], 'kitchen.calendar': ['teekueche', 'zone.kitchen'], 'reception.phone': ['empfang', 'zone.reception'] }[spot]; // erst in den Raum, sonst bleibt er hinter der Wand stehen
       const w = api.walk(zone && window.__world.roomAt(g.player.position.x, g.player.position.z) !== zone[0] ? zone[1] : spot, 0.9 + (Math.floor((now - st.goalAt) / 15) % 4) * 0.4);
       if (w === 'walk' || w === 'door') { api.key('KeyR', false); return true; }
-      api.key('KeyW', false); api.aim(g.services.get('world').getObject(spot), 0); api.key('KeyR', (now - st.goalAt) % 4 < 1); return true;
+      api.key('KeyW', false); api.aim(g.services.get('world').getObject(spot), 0); { // Kamera antippen, wenn sie unten ist, dann auslösen
+        const up = document.querySelector('#photo-finder.on'); if (now - st.use > (up ? 0.6 : 2.4)) { api.tap(up ? 'KeyE' : 'KeyR'); st.use = now; } }
+      return true;
     }
     if (ph === 'act4.memory') { // Bei jedem zweiten Satz sprechen, sonst schweigen
       if (goal?.kind !== 'do') { only({}); return false; }

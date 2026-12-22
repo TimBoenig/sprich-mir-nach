@@ -480,4 +480,13 @@ export const EN: Record<string, string> = {
   "Mitnehmen": "Pick up",
   // Zeugenprobe (act4.memory)
   "Zeugenprobe": "Witness test",
+  // Sofortbildkamera
+  "Jetzt auslösen": "Take it now",
+  "Näher heran": "Move closer",
+  "Etwas ist hier": "Something is here",
+  "Schon fotografiert": "Already photographed",
+  "Hier ist nichts": "Nothing here",
+  "Zu weit weg": "Too far away",
+  "Nichts Verborgenes": "Nothing hidden",
+  "{foto} auslösen · {taste} Kamera senken": "{foto} take photo \u00b7 {taste} lower camera",
 };

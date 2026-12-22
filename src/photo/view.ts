@@ -2,7 +2,7 @@
 const CSS = `
 #photo-finder{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity .12s;display:flex;align-items:center;justify-content:center}
 #photo-finder.on{opacity:1}
-#photo-finder .rahmen{position:relative;width:72vmin;height:72vmin;border-radius:3vmin;box-shadow:0 0 0 200vmax rgba(6,5,4,.86),inset 0 0 6vmin rgba(0,0,0,.6)}
+#photo-finder .rahmen{position:relative;width:72vmin;height:72vmin;border-radius:3vmin;box-shadow:0 0 0 200vmax rgba(6,5,4,.62),inset 0 0 6vmin rgba(0,0,0,.6)}
 #photo-finder i{position:absolute;width:7vmin;height:7vmin;border:solid rgba(255,244,214,.8);border-width:0}
 #photo-finder i:nth-child(1){left:5vmin;top:5vmin;border-left-width:3px;border-top-width:3px}
 #photo-finder i:nth-child(2){right:5vmin;top:5vmin;border-right-width:3px;border-top-width:3px}
@@ -10,13 +10,27 @@ const CSS = `
 #photo-finder i:nth-child(4){right:5vmin;bottom:5vmin;border-right-width:3px;border-bottom-width:3px}
 #photo-finder .skala{position:absolute;right:-5vmin;top:20%;height:60%;width:1.4vmin;border-radius:1vmin;background:linear-gradient(#e2543a,#e2b04a 35%,#3a6466)}
 #photo-finder .nadel{position:absolute;right:-7vmin;width:5vmin;height:3px;background:#fff4d6;bottom:20%;transition:bottom .12s linear}
-.photo-print{position:fixed;right:3vw;top:16vh;z-index:21;pointer-events:none;width:clamp(210px,31vmin,380px);padding:14px 14px 0;background:#efe6d2;box-shadow:0 12px 34px rgba(0,0,0,.65);transform:translateY(-70vh) rotate(6deg);transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .5s;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive}
-.photo-print.on{transform:rotate(3deg)}
-.photo-print.off{opacity:0;transform:translateX(30vw) rotate(12deg)}
+#photo-finder .rahmen::after{content:'';position:absolute;inset:0;border-radius:3vmin;border:4px solid transparent;transition:border-color .1s}
+#photo-finder.bereit .rahmen::after{border-color:#9be08a}
+#photo-finder .wort{position:absolute;left:50%;top:3vmin;transform:translateX(-50%);padding:.2em .8em;border-radius:.3em;background:rgba(12,10,8,.78);color:#fff4d6;font:max(18px,2.6vmin)/1.5 'Courier New',ui-monospace,monospace;white-space:nowrap}
+#photo-finder.bereit .wort{background:#9be08a;color:#12200d}
+#photo-finder .pfeil{position:absolute;color:#e2b04a;font-size:8vmin;line-height:1;text-shadow:0 0 1vmin #000}
+#photo-finder .pfeil.left{left:2vmin;top:46%} #photo-finder .pfeil.right{right:2vmin;top:46%}
+#photo-finder .pfeil.up{left:50%;top:11vmin;transform:translateX(-50%)} #photo-finder .pfeil.down{left:50%;bottom:11vmin;transform:translateX(-50%)}
+#photo-finder .tasten{position:absolute;left:50%;bottom:2.5vmin;transform:translateX(-50%);padding:.2em .8em;border-radius:.3em;background:rgba(12,10,8,.78);color:#fff4d6;font:max(16px,2.1vmin)/1.5 'Courier New',ui-monospace,monospace;white-space:nowrap}
+#photo-finder .streifen{position:absolute;left:calc(100% + 9vmin);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1.4vmin}
+#photo-finder .streifen div{position:relative;width:12vmin;height:12vmin;background:#efe6d2;padding:.7vmin;box-sizing:border-box;color:#33261b;font:bold 5vmin/10.6vmin 'Courier New',ui-monospace,monospace;text-align:center}
+#photo-finder .streifen div.leer{background:rgba(20,17,14,.75);color:rgba(255,244,214,.55);outline:2px dashed rgba(255,244,214,.4)}
+#photo-finder .streifen canvas{display:block;width:100%;height:100%}
+.photo-print{position:fixed;left:50%;top:45%;z-index:21;pointer-events:none;width:58vmin;padding:2.2vmin 2.2vmin 0;background:#efe6d2;box-shadow:0 12px 34px rgba(0,0,0,.65);transform:translate(-50%,-150vh) rotate(6deg);transition:transform .55s cubic-bezier(.2,.8,.3,1),opacity .5s;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive}
+.photo-print.on{transform:translate(-50%,-50%) rotate(-1.5deg)}
+.photo-print.on.klein{transform:translate(calc(50vw - 78%),-50%) scale(.52) rotate(3deg)}
+.photo-print.off{opacity:0}
 .photo-print canvas{display:block;width:100%;aspect-ratio:1;background:#1b2622}
-.photo-print .chemie{position:absolute;left:14px;right:14px;top:14px;aspect-ratio:1;background:#26332e;transition:opacity 2.4s ease-in}
+.photo-print .chemie{position:absolute;left:2.2vmin;right:2.2vmin;top:2.2vmin;aspect-ratio:1;background:#26332e;transition:opacity 1.3s ease-in .2s}
 .photo-print.on .chemie{opacity:0}
-.photo-print div.text{min-height:2.4em;line-height:2.4em;text-align:center;font-size:19px;color:#33261b}
+.photo-print div.text{min-height:2em;line-height:2em;text-align:center;font-size:max(20px,3.6vmin);color:#33261b}
+.photo-print.klein div.text{font-size:max(34px,4.4vmin)}
 #photo-lock{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;background:rgba(8,7,6,.9);color:#f3e6c4;font-family:'Courier New',ui-monospace,monospace}
 #photo-lock .bilder{display:flex;gap:2vmin}
 #photo-lock .bild{width:min(19vmin,21vw);padding:1vmin 1vmin 0;background:#efe6d2;color:#33261b;text-align:center;font-size:max(16px,2vmin);line-height:2em}
@@ -44,47 +58,79 @@ function styles(): void {
 }
 const el = (cls: string, text = '', tag = 'div'): HTMLElement => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
 
-/** Sucher. `set(null)` blendet ihn aus, sonst Ausschlag der Nadel 0 bis 1. */
-export function createFinder(): { set(level: number | null): void } {
-  let root: HTMLElement | null = null, pin: HTMLElement | null = null;
+export interface FinderState {
+  /** Ausschlag der Nadel, 0 bis 1. */
+  level: number;
+  /** Ein Motiv ist im Bild. */
+  ready: boolean;
+  /** Was gerade zu tun ist, und in welche Richtung. */
+  text: string;
+  turn: 'left' | 'right' | 'up' | 'down' | null;
+  /** Bilder einer Reihe, null = fehlt noch. */
+  slots: (HTMLCanvasElement | null)[];
+  keys: string;
+}
+const ARROWS = { left: '◀', right: '▶', up: '▲', down: '▼' };
+const copyOf = (c: HTMLCanvasElement): HTMLCanvasElement => { const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d')?.drawImage(c, 0, 0); return n; };
+
+/** Sucher. `set(null)` blendet ihn aus. */
+export function createFinder(): { set(s: FinderState | null): void } {
+  let ui: { root: HTMLElement; pin: HTMLElement; word: HTMLElement; arrow: HTMLElement; keys: HTMLElement; strip: HTMLElement } | null = null;
+  let shown: (HTMLCanvasElement | null)[] = [];
+  const build = () => {
+    styles();
+    const root = el(''), frame = el('rahmen'), pin = el('nadel'), word = el('wort'), arrow = el('pfeil'), keys = el('tasten'), strip = el('streifen');
+    root.id = 'photo-finder';
+    for (let i = 0; i < 4; i++) frame.append(el('', '', 'i'));
+    frame.append(el('skala'), pin, word, arrow, keys, strip);
+    root.append(frame);
+    document.body.append(root);
+    return { root, pin, word, arrow, keys, strip };
+  };
   return {
-    set(level) {
-      if (level === null) { root?.classList.remove('on'); return; }
-      if (!root) {
-        styles();
-        root = el(''); root.id = 'photo-finder';
-        const frame = el('rahmen');
-        for (let i = 0; i < 4; i++) frame.append(el('', '', 'i'));
-        pin = el('nadel');
-        frame.append(el('skala'), pin);
-        root.append(frame);
-        document.body.append(root);
+    set(s) {
+      if (!s) { ui?.root.classList.remove('on'); return; }
+      const u = (ui ??= build());
+      u.root.classList.add('on');
+      u.root.classList.toggle('bereit', s.ready);
+      u.pin.style.bottom = `${20 + s.level * 60}%`;
+      if (u.word.textContent !== s.text) u.word.textContent = s.text;
+      if (u.keys.textContent !== s.keys) u.keys.textContent = s.keys;
+      u.arrow.className = `pfeil ${s.turn ?? ''}`;
+      u.arrow.textContent = s.turn ? ARROWS[s.turn] : '';
+      if (s.slots.length !== shown.length || s.slots.some((c, i) => c !== shown[i])) {
+        shown = [...s.slots];
+        u.strip.replaceChildren(...shown.map((c, i) => { const d = el(c ? '' : 'leer', c ? '' : String(i + 1)); if (c) d.append(copyOf(c)); return d; }));
       }
-      root.classList.add('on');
-      pin!.style.bottom = `${20 + level * 60}%`;
     },
   };
 }
 
-let current: HTMLElement | null = null;
-/** Abzug zeigen; er entwickelt sich und verschwindet nach `seconds`. Ein neuer Abzug löst den alten ab. */
-export function showPrint(canvas: HTMLCanvasElement, caption: string, seconds: number): void {
+let current: HTMLElement | null = null, big = false, bigFor = 0, smallFor = 0;
+/** Liegt der Abzug gerade groß vor dem Spieler? */
+export const printIsBig = (): boolean => big;
+/** Abzug zeigen: erst `big` Sekunden groß in der Mitte (0 = gar nicht), dann `small` Sekunden klein am Rand. Ein neuer löst den alten ab. */
+export function showPrint(canvas: HTMLCanvasElement, caption: string, time: { big: number; small: number }): void {
   styles();
   dropPrint();
-  const root = el('photo-print');
-  const copy = document.createElement('canvas');
-  copy.width = canvas.width; copy.height = canvas.height;
-  copy.getContext('2d')?.drawImage(canvas, 0, 0);
-  root.append(copy, el('chemie'), el('text', caption));
+  const root = el(`photo-print${time.big ? '' : ' klein'}`);
+  root.append(copyOf(canvas), el('chemie'), el('text', caption));
   document.body.append(root);
-  current = root;
+  current = root; big = time.big > 0;
   void root.offsetWidth;
   root.classList.add('on');
-  setTimeout(() => { if (current === root) dropPrint(); }, seconds * 1000);
+  bigFor = time.big; smallFor = time.small;
 }
+/** Uhr des Abzugs in Spielzeit: In der Pause bleibt er liegen. */
+export function tickPrint(dt: number): void {
+  if (!current) return;
+  if (big) { if ((bigFor -= dt) <= 0) dockPrint(); } else if ((smallFor -= dt) <= 0) dropPrint();
+}
+/** Den großen Abzug zur Seite legen. */
+export function dockPrint(): void { big = false; current?.classList.add('klein'); }
 export function dropPrint(): void {
   const r = current;
-  current = null;
+  current = null; big = false;
   if (!r) return;
   r.classList.add('off');
   setTimeout(() => r.remove(), 600);
