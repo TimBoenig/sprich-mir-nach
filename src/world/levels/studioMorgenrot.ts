@@ -1,6 +1,7 @@
 import type { ConnectionDef, PropDef, RoomDef, WorldDef } from '../core/defs';
 import { withClues } from './storyClues';
 import { dunkelkammer, dunkelSpawns, dunkelVerbindungen } from './dunkelkammer';
+import { abgleich, spiegel } from './abgleich';
 import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
 import { hallraum, hallVerbindungen } from './hallraum';
 import { mitEinrichtung } from './einrichtung';
@@ -393,42 +394,6 @@ const lichtstudio: RoomDef = {
   },
 };
 
-// ---------------------------------------------------------------- R09 Abgleichraum mit Spiegel
-
-const abgleichSize = { w: 5, d: 5 };
-const abgleich: RoomDef = {
-  id: 'abgleich', name: 'Abgleichraum', x: 0.8, z: -23.4, ...abgleichSize, surface: 'teppich',
-  floor: { color: 'lilac', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.12 }, wall: { color: 'sky' },
-  lamps: [{ x: 2.5, z: 3.2, color: 'cream' }],
-  triggers: [{ id: 'abgleich_betreten', once: true }],
-  props: [
-    { id: 'abgleich_stuhl', type: 'st_platz', x: 2.5, z: 1.7, rot: 180, params: { visual: 'stuhl', prompt: tr('Hinsetzen'), seated: true, lookDist: 1.8, lookY: 1.15, lookLimit: 40, allowLeave: false } },
-    { id: 'abgleich_pflanze', type: 'pflanze', x: 0.5, z: 4.4, params: { pot: 'sun' } },
-    { id: 'abgleich_lampe', type: 'stehlampe', x: 4.5, z: 2.4 },
-    { id: 'abgleich_spruch', type: 'schild', ...wall(abgleichSize, 'w', 3.4, 1.7), params: { text: tr('Schau dich an.'), w: 1.0, aspect: 4 } },
-    aufnahme('abgleich_aufnahme', abgleichSize, 's', 1.2), vu('abgleich_vu', abgleichSize, 'w', 1.2), speaker('abgleich_lautsprecher', abgleichSize, 's', 4.4),
-  ],
-};
-
-// Der „Spiegel“ ist ein Fenster in einen gespiegelt gebauten zweiten Raum. Dort sitzt der Rohling.
-const spiegel: RoomDef = {
-  id: 'abgleich_spiegel', name: 'Spiegel', x: 0.8, z: -28.6, ...abgleichSize, surface: 'teppich', tags: ['spiegel'],
-  floor: { color: 'lilac', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.12 }, wall: { color: 'sky' },
-  lamps: [{ x: 2.5, z: 1.8, color: 'cream' }],
-  props: [
-    { id: 'spiegel_stuhl', type: 'stuhl', x: 2.5, z: 3.3, rot: 0, params: { color: 'orange' } },
-    { id: 'spiegelbild', type: 'rohling', x: 2.5, z: 3.36, rot: 0, params: { pose: 'sitzen', solid: false } },
-    { id: 'spiegel_pflanze', type: 'pflanze', x: 0.5, z: 0.6, params: { pot: 'sun' } },
-    { id: 'spiegel_lampe', type: 'stehlampe', x: 4.5, z: 2.6 },
-    { id: 'spiegel_spruch', type: 'schild', ...wall(abgleichSize, 'w', 1.6, 1.7), params: { text: '.na hcid uahcS', w: 1.0, aspect: 4 } },
-    { id: 'spiegel_lautsprecher', type: 'lautsprecher', ...wall(abgleichSize, 'n', 4.4, 2.2, 0.13), params: { size: 0.75 } },
-  ],
-  variants: {
-    // Nach dem Kipp-Moment: Der Stuhl im Spiegel ist leer.
-    leer: { lightsOn: false, removeProps: ['spiegelbild'], changeProps: { spiegel_stuhl: { rot: 35, x: 2.9 } } },
-  },
-};
-
 // ---------------------------------------------------------------- R10 Hinterhaus
 
 const hinterSize = { w: 10, d: 2 };
@@ -631,7 +596,7 @@ const connections: ConnectionDef[] = [
   { id: 'tuer_lager', a: 'sonnengang', b: 'rohlingslager', type: 'door', at: -12.0, door: { color: 'cream', label: tr('Lager'), locked: true, hinge: 'max' } },
   { id: 'schleuse_ein', a: 'sonnengang', b: 'schleuse', type: 'door', at: -16.0, door: { color: 'sun', label: tr('Zum Archiv'), heavy: true, porthole: true, locked: true } },
   { id: 'tuer_abgleich', a: 'sonnengang', b: 'abgleich', type: 'door', at: 4.3, door: { color: 'orange', label: tr('Abgleich'), locked: true } },
-  { id: 'spiegelglas', a: 'abgleich', b: 'abgleich_spiegel', type: 'window', at: 3.3, width: 4.2, height: 2.15, sill: 0.2 },
+  { id: 'spiegelglas', a: 'abgleich', b: 'abgleich_spiegel', type: 'window', at: 3.3, width: 4.2, height: 2.15, sill: 0.2, glass: false },
   { id: 'tuer_personal', a: 'abgleich', b: 'hinterhaus', type: 'door', at: -19.4, door: { color: 'cream', label: tr('Nur Personal'), locked: true } },
   { id: 'tuer_kabine_2', a: 'hinterhaus', b: 'stimmkabine_2', type: 'door', at: 10.75, door: { color: 'sky', label: tr('Stimmkabine 2'), heavy: true, porthole: true, locked: true } },
   // Rückweg in Akt 4: vom Lager ins Lichtstudio, dann zurück in den Gang Richtung Empfang
@@ -673,6 +638,3 @@ export const studioMorgenrot: WorldDef = {
     ...neueSpawns, ...platzSpawns,
   },
 };
-
-/** Spiegelebene des Abgleichraums (Welt-Z). Spiegelbild eines Punkts: z' = 2 * SPIEGEL_Z - z, x bleibt. */
-export const SPIEGEL_Z = -23.5;

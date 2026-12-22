@@ -80,11 +80,14 @@ function kopie(rig: GestaltRig, figur: Figur, mat: (s: Record<string, unknown>) 
     }
     const m = st.netz(band); m.castShadow = true; g.add(m); enden.push({ g, p: rnd(0, 6), ab });
   };
+  let ganz = false;
   haengen(rig.handL, 0, 0.01, 0, 7, 0.75, 0); haengen(rig.handR, 0, 0.01, 0, 4, 0.5, 1);
   haengen(rig.head, 0.02, -0.02, 0.05, 5, 0.42, 1); haengen(rig.spine, -0.07, 0.1, 0.13, 4, 0.5, 0); haengen(rig.pelvis, 0.1, 0.02, -0.12, 5, 0.85, 0);
   return {
+    // Im Spiegel sieht sie schon aus wie der Spieler, egal wie viel ihr noch fehlt
+    api: { setGanz: ((an: boolean) => { ganz = an; }) as never },
     update(_dt, time, leer) {
-      const stufe = leer ? kopieStufe(kopieStand.prozent) : '';
+      const stufe = leer && !ganz ? kopieStufe(kopieStand.prozent) : '';
       figur.setzeStufe(stufe);
       for (const e of enden) {
         e.g.visible = stufe === '_band' || (stufe === '_halb' && e.ab === 1);

@@ -116,6 +116,18 @@ Alles in `props/kessel.ts`. Der Kessel ist ein Tier und zeigt die Regel der Vent
 - Der Testspieler (`tools/playtest/hands.js`) erkennt das Dröhnen an `setGlow` 0,75. Wer den Wert ändert, ändert ihn dort mit.
 - Zwischen Kellertür und Kessel bleibt frei: Der erste Blick muss auf den Kessel fallen (`tests/world.kessel.test.ts`).
 
+## Abgleichraum (Neubau 22.12.)
+
+Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/sonnenspiegel.ts`, Bewegung in `game/spiegelreihe.ts`. Der Spiegel ist eine aufgehende Sonne aus Glühbirnen, ihre Strahlen laufen über Wand, Teppich und Decke. Hinter dem eigenen Bild hängt ein zweiter Spiegel, darin sitzt man noch einmal, und noch einmal: fünf Figuren in einer Reihe, die nach links wegbiegt.
+
+- **Aufbau:** Das Glas ist ein Fenster ohne Scheibe in den Raum `abgleich_spiegel`, der kürzer ist als der echte (3,7 m), damit die Reihe nah genug sitzt. Seine Nordwand ist ausgeblendet, `spiegelreihe` baut dort den zweiten Rahmen und die sieben Räume dahinter (Lage in `REIHE`), nur von innen sichtbar.
+- **Nachahmen:** Was `spiegelbild` mit dem Kopf tut, läuft als Welle nach hinten (0,32 s je Figur), egal ob die Kamera oder die Story es bewegt. Jede zweite Figur zeigt anfangs den Rücken.
+- **Kippen in Akt 1:** `mirror.copy:turnRound` dreht die Abgewandten von hinten nach vorn um, dabei sieht man, dass sie aus Tonband sind. `mirror.copy:fadeOut` löscht die Rahmen von hinten nach vorn, danach geht auch die große Sonne Birne für Birne unter.
+- **Fassungen:** `leer` (nach dem Kippen, einer sitzt noch in der Reihe), `verlassen` (nach dem Nachabgleich, `mirror.broken:verlassen`). In `act3.reverse` schauen alle zum Spieler (`PHASES[].reihe`), am Schluss stehen fünf dicht hinter dem Glas.
+- **Handspiegel** an den Wänden, für jeden Gast einer mit Nummer. Ab Verfall 0,45 stehen Gesichter darin, gewechselt wird nur ungesehen.
+- Birnen sind ein `InstancedMesh` ohne eigene Lampe. Das Licht der Reihe sind zwei Punktlampen (Nummer 2 und 3 des Spiegelraums).
+- Auf dem Stuhl zieht sich das Blickfeld langsam auf 80 % zusammen (`SEATS[].zoom`, `player.zoom`).
+
 ## Dunkelkammer (Fassung 5)
 
 `levels/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. Möbel in `props/dunkelkammer.ts`. Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.

@@ -322,8 +322,12 @@ export const act1: PhaseDef[] = [
     s.goal(stopped ? tr('Du lächelst nicht mehr. Dein Spiegelbild schon.') : tr('Sieh dein Spiegelbild an'), { kind: 'do' });
     await s.wait(2.5);
     s.cue('mirror.copy:tiltAlone');
+    // Alle dahinter, die den Rücken zeigten, drehen sich um
+    s.cue('mirror.copy:turnRound');
     await s.say('A1_ABG_08', { hum: false });
     s.clearGoal();
+    // Im Spiegel gehen die Lichter aus, von ganz hinten bis zu ihm
+    s.cue('mirror.copy:fadeOut');
     await s.hum('broken');
     s.sub('SUB_07');
     await s.say('A1_ABG_09', { hum: false });

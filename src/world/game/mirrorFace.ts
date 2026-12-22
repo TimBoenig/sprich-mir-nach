@@ -16,6 +16,8 @@ interface Frame { t: number; c: HTMLCanvasElement; smiling: boolean }
 
 export class MirrorFace {
   private mesh: THREE.Mesh | null = null;
+  /** Dasselbe Bild auf weiteren Gesichtern (die Reihe im Spiegel). */
+  private more = new Map<THREE.Object3D, THREE.Mesh>();
   private tex: THREE.CanvasTexture | null = null;
   private out: HTMLCanvasElement | null = null;
   private frames: Frame[] = [];
@@ -34,11 +36,13 @@ export class MirrorFace {
   }
 
   /** Call every frame while the mirror is on, with the copy's face anchor. */
-  update(dt: number, anchor: THREE.Object3D | undefined): void {
+  update(dt: number, anchor: THREE.Object3D | undefined, others: THREE.Object3D[] = []): void {
     const v = this.video();
     if (!anchor || !v) { this.detach(); return; }
     if (!this.mesh) this.attach(anchor);
     else if (this.mesh.parent !== anchor) anchor.add(this.mesh);
+    for (const [a, m] of this.more) if (!others.includes(a)) { m.removeFromParent(); this.more.delete(a); }
+    for (const a of others) if (!this.more.has(a)) { const m = this.mesh!.clone(); a.add(m); this.more.set(a, m); }
     this.acc += dt;
     if (this.acc >= 1 / FPS) { this.acc = 0; this.grab(v); }
     const now = this.ctx.time.now;
@@ -76,6 +80,8 @@ export class MirrorFace {
   }
 
   detach(): void {
+    for (const m of this.more.values()) m.removeFromParent();
+    this.more.clear();
     if (this.mesh) { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
     this.tex?.dispose();
     this.mesh = null; this.tex = null; this.out = null; this.frozen = null;

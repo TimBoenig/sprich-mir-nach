@@ -81,7 +81,7 @@ registerProp('rohling', (b) => {
    * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
    * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts.
    * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame' | 'margit' | 'kopie' | 'lauscher' | 'morgenroth'), color (die Kopie des Spielers),
-   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), solid.
+   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (Id einer Figur, der sie gleicht), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
    * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen').
@@ -92,7 +92,8 @@ registerProp('rohling', (b) => {
   const sit = pose === 'sitzen', zustand = b.p<string | null>('zustand', null);
   const scale = b.p('scale', 1);
   let hash = 7;
-  for (let i = 0; i < b.id.length; i++) hash = (hash * 31 + b.id.charCodeAt(i)) % 100003;
+  const name = b.p('wie', b.id); // `wie`: dieselbe Person wie eine andere Requisite
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) % 100003;
   // `color` heißt seit der ersten Fassung: Das ist die Kopie des Spielers
   const wer = b.p<Wer | undefined>('wer', b.p('bare', false) || b.p<string | null>('color', null) ? 'kopie' : undefined);
   const fig = createGestalt(b.ctx.style.materials, {

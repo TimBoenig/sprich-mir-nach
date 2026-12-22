@@ -5,7 +5,9 @@ import { World, type MutationWhen, type PropOverride } from '../World';
 import type { WorldStyle } from '../core/styleBridge';
 import type { Interactable, UseContext } from '../interact/types';
 import type { PropDef } from '../core/defs';
-import { SPIEGEL_Z, studioMorgenrot } from '../levels/studioMorgenrot';
+import { SPIEGEL_Z } from '../levels/abgleich';
+import { studioMorgenrot } from '../levels/studioMorgenrot';
+import { createSpiegelreihe } from './spiegelreihe';
 import '../props';
 import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
@@ -328,6 +330,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     core.teleport(new THREE.Vector3(pos.x, world.floorHeight(pos.x, pos.z), pos.z), rad(s.yaw));
     core.standEye = s.eye;
     core.crouchEye = s.eye;
+    core.zoom = s.zoom ?? 1;
   };
   /** step: einen Schritt vor den Stuhl treten. false, wenn der Spieler schon woanders hingesetzt wurde (Speicherpunkt). */
   const standUp = (step = true): void => {
@@ -335,6 +338,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const s = seated;
     seated = null;
     core.standEye = s.stand;
+    core.zoom = 1;
     core.crouchEye = s.crouch;
     if (!step) return;
     const p = core.position;
@@ -406,10 +410,15 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   // ---------------------------------------------------------------- Spiegel
   const mirror = { on: false, delay: 0.5, tiltAlone: 0, tilting: false, buf: [] as { t: number; yaw: number; pitch: number; roll: number }[] };
   const mirrorFace = new MirrorFace(ctx); // eigenes Webcam-Gesicht auf dem Spiegelbild (src/world/game/mirrorFace.ts)
+  const reihe = createSpiegelreihe(world); // die Reihe der Spiegelbilder hinter dem ersten
+  /** Sekunden, seit die Reihe ausgeht. Ist die Dunkelheit vorn, geht auch die Sonne unter, Birne für Birne. */
+  let untergang = -1;
   const updateMirror = (dt: number): void => {
+    if (untergang >= 0) { untergang += dt; call('abgleich_sonne', 'setRest', clamp(1 - (untergang - 2.4) / 1.8, 0.12, 1)); }
+    reihe.update(dt, ctx.time.now);
     if (!mirror.on || !world.prop('spiegelbild')) { mirrorFace.detach(); return; }
     mirrorFace.delay = mirror.delay;
-    mirrorFace.update(dt, world.prop('spiegelbild')?.anchors.face);
+    mirrorFace.update(dt, world.prop('spiegelbild')?.anchors.face, reihe.gesichter());
     const cam = ctx.sensors.camera;
     const now = ctx.time.now;
     mirror.buf.push({ t: now, yaw: cam.head.yaw, pitch: cam.head.pitch, roll: cam.head.roll });
@@ -417,7 +426,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const s = mirror.buf[0];
     if (mirror.tilting) mirror.tiltAlone = Math.min(1, mirror.tiltAlone + dt * 0.35);
     // Spiegelbild: Der Rohling sitzt uns gegenüber, also dreht er sich zur selben Bildschirmseite wie wir.
-    call('spiegelbild', 'setHead', clamp(deg(s.yaw), -60, 60), clamp(-deg(s.pitch), -35, 35), clamp(-deg(s.roll), -40, 40) + mirror.tiltAlone * 38);
+    const kopf = [clamp(deg(s.yaw), -60, 60), clamp(-deg(s.pitch), -35, 35), clamp(-deg(s.roll), -40, 40) + mirror.tiltAlone * 38] as const;
+    call('spiegelbild', 'setHead', ...kopf); reihe.kopf(...kopf);
   };
   // Ab 50 % trägt die Kopie auch außerhalb des Spiegels das Gesicht des Spielers (Story, Abschnitt 12)
   const kopieGesicht = new MirrorFace(ctx, 0.5, true);
@@ -533,9 +543,11 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
         if (arg === 'on') { mirror.on = true; mirror.delay = d.delay ?? 0.5; mirror.tiltAlone = 0; mirror.tilting = false; }
         else if (arg === 'delay') mirror.delay = d.delay ?? 1.4;
         else if (arg === 'tiltAlone') mirror.tilting = true;
+        else if (arg === 'turnRound') reihe.umdrehen();
+        else if (arg === 'fadeOut') { reihe.verloeschen(); untergang = 0; }
         else if (arg === 'keepSmiling') mirrorFace.freezeSmile();
         break;
-      case 'mirror.broken': mirror.on = false; world.setRoomVariant('abgleich_spiegel', 'leer', 'now'); style?.fx?.glitch(0.8, 0.35); break;
+      case 'mirror.broken': mirror.on = false; world.setRoomVariant('abgleich_spiegel', arg || 'leer', 'now'); style?.fx?.glitch(0.8, 0.35); break;
       case 'monitor.completeness': monitorsOn = true; showCompleteness(); break;
       case 'monitors.face': startFaceMonitors(); break;
       case 'monitor.blankOnYourSeat': stopFaceMonitors(); for (let i = 1; i <= 6; i++) call(`schnitt_monitor_${i}`, 'setText', i === 6 ? tr('DEIN PLATZ\nIST BESETZT') : '0417'); break;
@@ -593,7 +605,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'prop.change': if (propId(arg)) world.changeProp(propId(arg)!, (data ?? {}) as PropOverride, 'now'); break;
       case 'prop.reset': if (propId(arg)) world.resetProp(propId(arg)!); break;
       // Bewegung einer Requisite auslösen: data { fn, args }, fn = Name aus ihrer api (docs/world.md)
-      case 'prop.call': { const a = (data ?? {}) as { fn?: string; args?: unknown[] }; if (a.fn) call(propId(arg) ?? arg, a.fn, ...(a.args ?? [])); break; }
+      case 'prop.call': { const a = (data ?? {}) as { fn?: string; args?: unknown[] }; if (a.fn) call(propId(arg) ?? arg, a.fn, ...(a.args ?? [])); if (arg === 'spiegelbild' && a.fn === 'setHead') reihe.kopf(...(a.args as [number, number, number])); break; }
       case 'prop.text': call(propId(arg) ?? arg, 'setText', String((data as { text?: string } | undefined)?.text ?? '')); break;
       case 'prop.image': {
         // Bild (z. B. das Lächelfoto) auf einen Monitor legen. data: { canvas } oder nichts zum Entfernen
@@ -663,7 +675,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       for (const a of actors) hideActor(a);
       for (const [bid, h] of blankHome) world.changeProp(bid, { ...h }, 'now');
       stopFaceMonitors();
-      mirror.on = false; monitorsOn = false; copySteps = 0;
+      mirror.on = false; monitorsOn = false; copySteps = 0; reihe.zuruecksetzen(); untergang = -1; call('abgleich_sonne', 'setRest', 1);
       recordLamps('all', false);
       from = 0;
     }
@@ -676,6 +688,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       for (const d of s.lock ?? []) { world.door(d)?.close({ force: true }); world.door(d)?.lock(); }
       for (const d of s.unlock ?? []) world.door(d)?.unlock();
       for (const d of s.open ?? []) world.door(d)?.open('script');
+      if (s.reihe) { reihe.zuruecksetzen(); reihe.umdrehen(true); untergang = -1; call('abgleich_sonne', 'setRest', 1); }
       if (s.monitors) { monitorsOn = true; showCompleteness(); }
     }
     phaseIndex = idx;
