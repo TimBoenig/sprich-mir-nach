@@ -1,9 +1,10 @@
 import {
-  BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, NoToneMapping, PlaneGeometry, Sprite, SpriteMaterial, Texture, Vector2, Vector3,
+  Bone, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, NoToneMapping, PlaneGeometry, Skeleton, SkinnedMesh, Sprite, SpriteMaterial, Texture, Uint16BufferAttribute, Vector2, Vector3,
   type Material, type PerspectiveCamera, type Scene, type WebGLRenderTarget, type WebGLRenderer,
 } from 'three';
 import { decayParams, decayStage, type DecayParams } from './decay';
 import { Dust } from './dust';
+import { ladeFiguren } from './figur';
 import { StyleLights, TORCH_CANDELA, type Quality } from './lights';
 import { StyleMaterials } from './materials';
 import { COLOR_NAMES, Palette, type ColorName } from './palette';
@@ -245,13 +246,22 @@ export class Style {
    */
   async prepare(): Promise<void> {
     this.update(0); // legt fest, welche Lampen leuchten; davon hängen die Shader ab
+    // Ohne geladene Formen fehlt den Figuren die Mimik im Shader: Er würde beim ersten Blick auf eine Figur neu übersetzt.
+    await Promise.race([ladeFiguren(), new Promise((ok) => setTimeout(ok, 6000))]);
     const later = this.laterMaterials();
     this.scene.add(later);
     // Three.js liest die Szene schon beim Aufruf; gewartet wird nur auf das Ergebnis.
     const ready = this.post.prepare(this.scene, this.camera);
     this.scene.remove(later);
     await ready;
+    this.keepPrograms();
   }
+
+  /** Räume werden bei Abschnittswechseln neu gebaut. Three.js wirft dabei Shader weg, die kurz niemand nutzt, und übersetzt sie gleich wieder. */
+  private keepPrograms(): void {
+    for (const p of (this.renderer.info.programs ?? []) as { usedTimes: number }[]) if (!this.kept.has(p)) { this.kept.add(p); p.usedTimes++; }
+  }
+  private kept = new WeakSet<object>();
 
   /**
    * Muster der Materialien, die erst im Lauf des Spiels auftauchen: Bildschirm, Schein um sprechende Lautsprecher,
@@ -268,6 +278,19 @@ export class Style {
     add(new MeshBasicMaterial({ ...glow, side: DoubleSide }));
     add(new MeshBasicMaterial({ ...glow, side: DoubleSide, map }), bare);
     add(this.materials.make({ color: 'white', map, opacity: 0.98, grime: 0 })).receiveShadow = true;
+    { // Figuren aus der Ferne: Knochen, aber keine Mimik
+      const g = plane.clone(), n = g.getAttribute('position').count;
+      g.setAttribute('skinIndex', new Uint16BufferAttribute(new Uint16Array(n * 4), 4)).setAttribute('skinWeight', new Float32BufferAttribute(new Float32Array(n * 4), 4));
+      const far = new SkinnedMesh(g, this.materials.make({ color: 'white', map, roughness: 0.82, grime: 0.15 }));
+      far.receiveShadow = true;
+      far.bind(new Skeleton([new Bone()]));
+      group.add(far);
+    }
+    for (const fog of [true, false]) { // Lämpchen und Birnen, einzeln und als Feld
+      const m = new MeshBasicMaterial({ fog }), field = new InstancedMesh(plane, new MeshBasicMaterial({ fog }), 1);
+      field.setColorAt(0, new Color());
+      add(m); group.add(field);
+    }
     group.add(new Sprite(new SpriteMaterial({ ...glow, map })));
     return (this.later = group);
   }

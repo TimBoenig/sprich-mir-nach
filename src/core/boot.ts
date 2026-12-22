@@ -44,7 +44,9 @@ export function registerBootPhases(ctx: GameContext): void {
       c.input.enabled = false;
       c.unlockPointer();
       const res = await c.services.get('ui').openMenu('title', { hasSave: c.save.hasSave() && !!c.save.data.checkpoint });
-      pendingNewGame = res !== 'continue';
+      // Wird das Menü verdrängt, kommt keine Wahl zurück. Das darf nie als „Neues Spiel“ gelten: Es löscht den Spielstand.
+      if (res !== 'continue' && res !== 'new') return;
+      pendingNewGame = res === 'new';
       c.director.goto('boot.optin');
     },
   });

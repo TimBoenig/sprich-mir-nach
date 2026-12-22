@@ -746,6 +746,8 @@ export class StylePost {
     if (this.rtHazeA) quad(this.haze);
     if (this.rtReflectA) quad(this.reflect);
     if (this.rtMix) quad(this.mix);
+    quad(this.lag);
+    quad(this.meter);
     if (this.rtBloomA) quad(this.bright);
     if (this.rtBloomA || this.rtAoA) quad(this.blur);
     r.setRenderTarget(null);

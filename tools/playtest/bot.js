@@ -37,7 +37,7 @@
     g.bus.on('phase:change', (e) => { const p = B.phases.at(-1); if (p) p.dur = +(g.time.now - p.t).toFixed(0); B.phases.push({ id: e.to, t: +g.time.now.toFixed(0), c: Math.round(g.completeness.value) }); phaseAt = g.time.now; goal = null; path = null; eyeOpen = smileEyes = false; });
     g.bus.on('story:goal', (e) => { if (e.clear) { if (goal && goal.id === e.id) { goal = null; path = null; } return; } goal = e; goalAt = g.time.now; path = null; useT = 0; smileEyes = false; });
     let fv = []; g.bus.on('world:station', (e) => { if (e.value && e.value.values) B.fuse = [...e.value.values]; });
-    { const c = g.director.current; B.w = [c, g.director.get(c).spawn, V().x, V().z]; const sp = g.services.get('world').getSpawn(g.director.get(c).spawn); g.player.teleport(sp.position, sp.yaw); g.director.goto(c); B.w.push(sp.position.x, sp.position.z, V().x, V().z); }
+    if (!g.director.current.startsWith('boot')) { const c = g.director.current; B.w = [c, g.director.get(c).spawn, V().x, V().z]; const sp = g.services.get('world').getSpawn(g.director.get(c).spawn); g.player.teleport(sp.position, sp.yaw); g.director.goto(c); B.w.push(sp.position.x, sp.position.z, V().x, V().z); }
     g.bus.on('story:line', (e) => B.lines.push(e.id));
     g.bus.on('story:cue', (e) => { if (e.id.startsWith('actor.place:flucht_')) B.chaseAt = g.time.now; });
     g.bus.on('game:stuck', (e) => B.log.push(`GAME:STUCK ${e.phase} ${e.error && e.error.stack}`));

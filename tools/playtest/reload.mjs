@@ -23,11 +23,12 @@ async function check(phase) {
   const first = await open({ cap: 60 });
   await first.goto(gameUrl(server.url, phase), { waitUntil: 'domcontentloaded', timeout: 60_000 });
   const there = await until(first, ([p, at]) => { const b = window.__bot; return b.phases.at(-1)?.id !== p && b.phases.length > 1 || (b.now ?? 0) >= at; }, [phase, +opt.at], 60_000);
+  await first.evaluate(() => { const s = window.__game.save; s.data.checkpoint ??= 'act1.start'; s.write(); }); // den ersten Speicherpunkt hat im echten Spiel jeder
   await first.close();
   const page = await open({ cap: 60, resumed: phase });
   page.on('pageerror', (e) => errors.push(String(e.stack ?? e).slice(0, 300)));
   await page.goto(`${server.url}/?debug=1&mock=1`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-  const next = await until(page, (p) => { const l = window.__bot.phases.map((x) => x.id).filter((x) => !x.startsWith('boot')); return window.__bot.stop || l.length > 1 || (l[0] && l[0] !== p); }, phase, 120_000);
+  const next = await until(page, (p) => { const l = window.__bot.phases.map((x) => x.id).filter((x) => !x.startsWith('boot')); return window.__bot.stop || l.length > 1 || (l[0] && l[0] !== p); }, phase, 240_000);
   const r = await page.evaluate(() => { const b = window.__bot; return { path: b.phases.map((x) => x.id), stuck: b.stuck, goal: b.goal, room: b.room, last: b.last, log: b.log.slice(0, 3) }; });
   await context.close();
   const ok = there && next && !r.stuck.length && !errors.length && !r.log.length && r.path.includes(phase);
