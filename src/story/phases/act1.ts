@@ -5,6 +5,7 @@ import { line } from '../lines';
 import { welcomeFilm } from '../extras/scenes';
 import { MORGENLIED, TONE } from '../hum';
 import { tr } from '../../i18n/lang';
+import { askForWhom } from '../extras/forWhom';
 
 const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
 
@@ -142,6 +143,7 @@ export const act1: PhaseDef[] = [
       if (praise[i]) await s.say(praise[i], { hum: false });
     }
     await s.say('A1_STI_11');
+    await askForWhom(s);
     await s.say('A1_STI_12');
     await s.takeVoice('FLUESTERN', () => s.speech(0.4, 10, (c) => c === 'whisper' || c === 'speech' || c === 'breath', tr('Flüstere „Schlaf gut“ ins Mikrofon'), 'whisper'));
     await s.say('A1_STI_13');

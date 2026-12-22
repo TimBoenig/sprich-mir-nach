@@ -15,6 +15,7 @@ import { horror } from '../horror';
 import { blindWalk } from './blind';
 import { T } from './text';
 import { beside, freeSpot, shock } from './util';
+import { forWhomOnTv } from './forWhom';
 
 const mappe = (s: Script) => s.ctx.services.tryGet('mappe');
 const tv = (s: Script, id: string, vars: Record<string, string | number> = {}): void => s.cue('prop.text:warte_fernseher', { text: T(id, vars).toUpperCase() });
@@ -211,6 +212,7 @@ export const extraPhases: PhaseDef[] = [
     s.cue('prop.image:warte_fernseher');
     s.cue('sfx:static_burst');
     s.cue('prop.text:warte_fernseher', { text: T('A3_TV_07', { prozent: Math.round(ctx.completeness.value) }).replace(' · ', '\n') });
+    await forWhomOnTv(s);
     await s.say('A3_TV_08');
     // Fernseher aus. Als das Taschenlicht wiederkommt, sitzt jemand neben dem Spieler.
     s.cue('sfx:power_down');

@@ -28,6 +28,7 @@ export const GO_TO: Record<string, string> = {
   'zone.gate_out': tr('durch die Schleuse ins Treppenhaus'),
   'zone.archive': tr('ins Archiv'),
   'zone.juna': tr('in Junas Zimmer'),
+  'zone.place': tr('durch die neue Tür neben Junas Zimmer'),
   'zone.geraeuschkammer': tr('in die Geräuschkammer'),
   'zone.maske': tr('in den Maskenraum'),
   'zone.sendesaal': tr('in den Sendesaal'),

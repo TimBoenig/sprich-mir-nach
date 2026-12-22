@@ -90,6 +90,11 @@ export const OBJECTS: Record<string, string> = {
   'dorm.bed0417': 'prop:schlaf_bett_0417',
   'dorm.file': 'prop:schlaf_akte',
   'dorm.chair': 'prop:schlaf_stuhl',
+  // Fassung 4: Kulisse 0417 (src/world/levels/deinPlatz.ts), Einladung am Empfang
+  'place.desk': 'prop:platz_tisch',
+  'place.screen': 'prop:platz_bildschirm',
+  'place.monitor': 'prop:platz_monitor',
+  'reception.printer': 'prop:empfang_drucker',
 };
 
 /** Requisiten, deren eigene Bedienung im Spiel schweigt, weil die Story sie führt. */
@@ -124,6 +129,8 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.gate_out': { room: 'treppenhaus', rect: [0, 6.2, 2.6, 2.0] },
   'zone.archive': { room: 'archiv' },
   'zone.juna': { room: 'junas_zimmer' },
+  'zone.place': { room: 'kulisse_0417', rect: [0, 0, 4.4, 5.0] },
+  'zone.place.desk': { room: 'kulisse_0417', rect: [1.2, 1.9, 2.0, 1.1] },
   // Fassung 2
   'zone.hall.blind': { room: 'sonnengang', rect: [0, 2.6, 3, 7.4] },
   'zone.hall.blindend': { room: 'sonnengang', rect: [0, 10, 3, 2.6] },
@@ -252,6 +259,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act4.archive' },
   { phase: 'act4.room' },
   { phase: 'act4.song' },
+  { phase: 'act4.place', unlock: ['tuer_platz'], lightsOn: ['kulisse_0417'] },
   {
     // Rückweg: Der Gang ist nach Süden versperrt. Durchs Lager (Ausgang jetzt die Tür ins Lichtstudio), dann den Gang hinunter zum Empfang.
     phase: 'act4.return', unlock: ['tuer_lager_studio', 'tuer_lager', 'schleuse_ein', 'schleuse_aus'], lock: ['tuer_empfang'], variants: { sonnengang: 'rueckweg' },

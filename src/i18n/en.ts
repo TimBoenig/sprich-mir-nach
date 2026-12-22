@@ -421,4 +421,10 @@ export const EN: Record<string, string> = {
   "Anruf": "Caller",
   "Helga": "Helga",
   "H antippen nicken            C   auch: Hand vor der Kamera": "tap H    nod              C   also: hand over camera",
+  "Kulisse 0417": "Set 0417",
+  "Tisch: ungefähr": "Desk: roughly",
+  "Fenster: geschätzt": "Window: estimated",
+  "Bett: vermutet": "Bed: assumed",
+  "Tür: hinter dir": "Door: behind you",
+  "durch die neue Tür neben Junas Zimmer": "through the new door next to Juna's room",
 };

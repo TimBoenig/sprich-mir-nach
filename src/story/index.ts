@@ -23,6 +23,7 @@ import { margit } from './extras/margit';
 import { calls } from './extras/calls';
 import { CAMERA_FREE } from './extras/blindcam';
 import { erase } from './extras/erase';
+import { floorFor } from './extras/floor';
 import { installClues } from './extras/clues';
 
 export { line, fill } from './lines';
@@ -64,6 +65,8 @@ export default defineModule({
     ctx.bus.on('phase:change', () => { ctx.player.movementLocked = false; horror(ctx).abortAll(); ctx.flags.set(CAMERA_FREE, false); });
 
     ctx.bus.on('phase:change', ({ to }) => {
+      const floor = floorFor(to, ctx.settings.difficulty ?? 'donation');
+      if (floor !== null) ctx.completeness.setFloor(floor);
       if (HALVES.some((h) => h.phase === to) && !ctx.flags.has(`completeness_at_${to}`)) ctx.flags.set(`completeness_at_${to}`, ctx.completeness.value);
     });
     // Value at first entry of each act (restart point after ending B).

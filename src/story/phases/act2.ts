@@ -51,7 +51,6 @@ export const act2: PhaseDef[] = [
     ctx.player.movementLocked = false;
     if (r.ok) { await s.say('A2_BLI_05'); ctx.bus.emit('story:achievement', { id: 'ERF_06' }); }
     else await s.say('A2_BLI_06');
-    if (ctx.completeness.value < 10) ctx.completeness.set(10); // story §12: act 1 gave at least 10 %
     s.cue('mirror.broken');
     s.cue('monitor.completeness:on');
     s.sign('A2_BLI_07');

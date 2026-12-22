@@ -644,6 +644,44 @@
    "hum": true
   },
   {
+   "id": "A1_FUER_01",
+   "speaker": "JUNA",
+   "text": "Und für wen ist es? Ein Andenken ist immer für jemanden. Wer soll dich eines Tages hören? Sag mir nur den Namen.",
+   "section": "A1.4 Stimmkabine (R05, R06)",
+   "direction": "summt. Aufnahme `FUER`",
+   "hum": true
+  },
+  {
+   "id": "A1_FUER_02",
+   "speaker": "JUNA",
+   "text": "Den schreibe ich vorne auf die Schachtel. Da wird sich jemand freuen.",
+   "section": "A1.4 Stimmkabine (R05, R06)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A1_FUER_03",
+   "speaker": "JUNA",
+   "text": "Du musst es nicht sagen. Dann lasse ich das Feld frei. Freie Felder füllen sich hier meistens von allein.",
+   "section": "A1.4 Stimmkabine (R05, R06)",
+   "direction": "summt. Nichts gesagt",
+   "hum": true
+  },
+  {
+   "id": "A1_FUER_Z",
+   "speaker": "UI",
+   "text": "Sag den Namen des Menschen, für den dein Andenken ist",
+   "section": "A1.4 Stimmkabine (R05, R06)",
+   "direction": "Ziel"
+  },
+  {
+   "id": "A1_FUER_H",
+   "speaker": "UI",
+   "text": "Ein Name reicht. Er bleibt in diesem Spiel und ist weg, sobald du es schließt.",
+   "section": "A1.4 Stimmkabine (R05, R06)",
+   "direction": "Einblendung"
+  },
+  {
    "id": "A1_STI_12",
    "speaker": "JUNA",
    "text": "Jetzt ganz leise. Flüstern. So, dass nur das Mikrofon es hört: „Schlaf gut.\"",
@@ -2087,6 +2125,20 @@
    "direction": "das Band wird schneller, dann reißt es"
   },
   {
+   "id": "A3_TV_10",
+   "speaker": "ANDENKEN",
+   "text": "Ich weiß, für wen ich bin. Du hast es mir gesagt.",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "aus dem Fernseher, danach Clip `FUER`"
+  },
+  {
+   "id": "A3_TV_11",
+   "speaker": "ANDENKEN",
+   "text": "Auf meiner Schachtel steht noch kein Name. Dann suche ich mir jemanden aus.",
+   "section": "A3.0 Sendeschluss (R03)",
+   "direction": "aus dem Fernseher. Wenn das Feld frei blieb"
+  },
+  {
    "id": "A3_TV_07",
    "speaker": "SCHILD",
    "text": "ANDENKEN 0417: {prozent} % · SENDESCHLUSS",
@@ -2240,6 +2292,13 @@
    "section": "A3.2 Schneideraum (R13)",
    "direction": "[Stream]",
    "streamOnly": true
+  },
+  {
+   "id": "A3_SCH_15",
+   "speaker": "NACHHALL",
+   "text": "Für / wen / war / das / noch / mal? / Sag / den / Na-men. / Wir / schrei-ben / mit.",
+   "section": "A3.2 Schneideraum (R13)",
+   "direction": "fünf Sekunden Lauschen, danach Clip `FUER`, falls vorhanden"
   },
   {
    "id": "A3_SCH_13",
@@ -2496,6 +2555,68 @@
    "text": "Stimmkabine 2. Hier trägt kein Ton hinaus.",
    "section": "A3.3 Die falsche Juna",
    "direction": "Türschild, Speicherpunkt"
+  },
+  {
+   "id": "A3_MAP_01",
+   "speaker": "JUNA",
+   "text": "Warte. Deine Mappe. Da war jemand dran, während du beschäftigt warst. Drei Sätze darin sind nicht von dir.",
+   "section": "A3.3a Die Mappe (Stimmkabine 2)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_MAP_02",
+   "speaker": "JUNA",
+   "text": "Es schreibt jetzt schon wie du. Lies genau. Was du heute Nacht selbst erlebt hast, stimmt. Streich den Rest.",
+   "section": "A3.3a Die Mappe (Stimmkabine 2)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_MAP_03",
+   "speaker": "JUNA",
+   "text": "Gut. Das waren alle. Und wenn dir später wieder ein Satz darin fremd vorkommt, dann ist er fremd.",
+   "section": "A3.3a Die Mappe (Stimmkabine 2)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_MAP_04",
+   "speaker": "JUNA",
+   "text": "Der war von dir. Jetzt fehlt er dir, und es hat ihn.",
+   "section": "A3.3a Die Mappe (Stimmkabine 2)",
+   "direction": "summt. Mindestens eine echte Notiz gestrichen",
+   "hum": true
+  },
+  {
+   "id": "A3_MAP_T",
+   "speaker": "UI",
+   "text": "Drei Notizen sind nicht von dir",
+   "section": "A3.3a Die Mappe (Stimmkabine 2)",
+   "direction": "Überschrift"
+  },
+  {
+   "id": "A3_MAP_F",
+   "speaker": "UI",
+   "text": "W / S: wählen · E: streichen · Gestrichen: {n} von 3",
+   "section": "A3.3a Die Mappe (Stimmkabine 2)",
+   "direction": "Fußzeile"
+  },
+  {
+   "id": "A3_BLK_01",
+   "speaker": "JUNA",
+   "text": "Und noch etwas. Dein Andenken läuft jetzt frei im Haus herum. Blass wie Papier. Die anderen musst du ansehen, damit sie stehen bleiben. Bei ihm ist es umgekehrt.",
+   "section": "A3.3a Die Mappe (Stimmkabine 2)",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A3_BLK_02",
+   "speaker": "JUNA",
+   "text": "Es lernt von deinem Blick. Wenn du es siehst, sieh weg und zähl bis vier. Dann verliert es dich.",
+   "section": "A3.3a Die Mappe (Stimmkabine 2)",
+   "direction": "summt",
+   "hum": true
   },
   {
    "id": "A3_SHW_01",
@@ -3682,6 +3803,136 @@
    "direction": "Zettel auf dem zweiten Sessel"
   },
   {
+   "id": "A4_KOP_01",
+   "speaker": "JUNA",
+   "text": "Lass ihm bitte die Kopfhörer. Das sind wirklich nur alte Sendungen.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "summt. Zu schnell, zu freundlich",
+   "hum": true
+  },
+  {
+   "id": "A4_KOP_P",
+   "speaker": "UI",
+   "text": "Morgenroths Kopfhörer aufsetzen",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "Bedienhinweis"
+  },
+  {
+   "id": "A4_KOP_Z1",
+   "speaker": "UI",
+   "text": "Hör nach, was Dr. Morgenroth den ganzen Tag hört",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "Ziel"
+  },
+  {
+   "id": "A4_KOP_B",
+   "speaker": "UI",
+   "text": "Juna · Band {n}",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "Name im Untertitel"
+  },
+  {
+   "id": "A4_KOP_G1",
+   "speaker": "VORGAENGER",
+   "text": "Fräulein Juna? Sagen Sie doch einmal etwas anderes. Irgendetwas. … Bitte.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "Band 0416. Danach kommt von Juna derselbe Satz wie bei allen"
+  },
+  {
+   "id": "A4_KOP_02",
+   "speaker": "JUNA",
+   "text": "Jetzt weißt du es. Dasselbe Wort. Dieselbe Pause. Derselbe Atem.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_KOP_03",
+   "speaker": "JUNA",
+   "text": "Ich habe nur diese Sätze. Ich habe sie vierhundertsechzehn Menschen gesagt, und ich habe sie jedes Mal ernst gemeint. Keiner ist angekommen.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_KOP_04",
+   "speaker": "JUNA",
+   "text": "Nur das Summen ist nicht vom Band. Das war bei jedem von euch neu. Mehr kann ich nicht wirklich geben.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "summt das ganze Lied",
+   "hum": true
+  },
+  {
+   "id": "A4_KOP_Z2",
+   "speaker": "UI",
+   "text": "Lies die oberste Karte im Karteikasten",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "Ziel"
+  },
+  {
+   "id": "A4_EIN_0",
+   "speaker": "HAUS",
+   "text": "Einladung null vier eins acht. Probelauf.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "aus dem Lautsprecher im Archiv"
+  },
+  {
+   "id": "A4_EIN_1",
+   "speaker": "DU_CLIP",
+   "text": "Guten Morgen, ich bin's.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "Clip `S1`, danach Clip `FUER`",
+   "clip": "S1"
+  },
+  {
+   "id": "A4_EIN_2",
+   "speaker": "DU_CLIP",
+   "text": "Komm her.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "Clip `S6`",
+   "clip": "S6"
+  },
+  {
+   "id": "A4_EIN_3",
+   "speaker": "DU_CLIP",
+   "text": "Mach dir keine Sorgen.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "Clip `S2`",
+   "clip": "S2"
+  },
+  {
+   "id": "A4_EIN_4",
+   "speaker": "DU_CLIP",
+   "text": "Ich bin es wirklich.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "Clip `S7`",
+   "clip": "S7"
+  },
+  {
+   "id": "A4_KOP_05",
+   "speaker": "JUNA",
+   "text": "Den Namen hat es von mir. Ich habe ihn auf die Schachtel geschrieben. Ich habe dich gefragt, weil ich jeden frage.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "summt. Nur wenn der Spieler jemanden genannt hat",
+   "hum": true
+  },
+  {
+   "id": "A4_KOP_05B",
+   "speaker": "JUNA",
+   "text": "Du hast das Feld frei gelassen. Es hat trotzdem jemanden gefunden. In jeder Stimme ist jemand, zu dem sie spricht.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "summt. Nur wenn das Feld frei blieb",
+   "hum": true
+  },
+  {
+   "id": "A4_KOP_06",
+   "speaker": "JUNA",
+   "text": "Der Brief liegt vorn am Empfang im Drucker. Er geht raus, sobald die Tür aufgeht. Nimm ihn mit. Ich kann dich dann nicht mehr erinnern.",
+   "section": "A4.2a Morgenroths Kopfhörer",
+   "direction": "summt",
+   "hum": true
+  },
+  {
    "id": "A4_REG_01",
    "speaker": "JUNA",
    "text": "Mein Zimmer ist hinter den Regalen. Dazwischen stehen sie, in jedem Gang. Mit offenen Augen kommst du nicht durch.",
@@ -3692,7 +3943,7 @@
   {
    "id": "A4_REG_02",
    "speaker": "JUNA",
-   "text": "Du kennst das schon. Augen zu, und auf mein Summen zu. Nur summt es jetzt mit. Meins bleibt am Ende oben. Seins fällt.",
+   "text": "Du kennst das schon. Augen zu, und auf mein Summen zu. Nur summt es jetzt mit. Mein letzter Ton klingt sauber. Seiner rutscht zu tief und klingt schief.",
    "section": "A4.2b Die Regale (R16)",
    "direction": "summt",
    "hum": true
@@ -3768,7 +4019,7 @@
   {
    "id": "A4_JUN_05",
    "speaker": "JUNA",
-   "text": "Und es kann jetzt fast summen. Hör auf den letzten Ton. Meiner bleibt oben. Seiner fällt.",
+   "text": "Und es kann jetzt fast summen. Hör auf den letzten Ton. Meiner kommt sauber an. Seiner rutscht zu tief.",
    "section": "A4.3 Junas Zimmer (R17)",
    "direction": "summt, zeigt beide Fassungen",
    "hum": true
@@ -3933,6 +4184,129 @@
    "text": "(Stille. Nichts sagt dir, dass es vorbei ist.)",
    "section": "A4.3 Junas Zimmer (R17)",
    "direction": "Sekunde 60 bis 70. Kein Summen, kein „Jetzt\". Wer wartet, bis es zehn Sekunden still war, hat bestanden"
+  },
+  {
+   "id": "A4_PLA_01",
+   "speaker": "JUNA",
+   "text": "Neben meinem Zimmer ist eine Tür. Die war heute Morgen noch nicht da. Er hat mir mein Zimmer nachgebaut. Und jetzt hat das Haus dir deins gebaut.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_PLA_02",
+   "speaker": "JUNA",
+   "text": "Es lässt uns nicht zurück, bevor du es gesehen hast. Geh hinein. Ich komme da nicht mit.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A4_PLA_03",
+   "speaker": "ANDENKEN",
+   "text": "Komm rein. Ich hab das Licht angelassen. So sitzt du da, oder? Schon die ganze Zeit.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "freundlich, von vorn"
+  },
+  {
+   "id": "A4_PLA_04",
+   "speaker": "ANDENKEN",
+   "text": "Ich mache nach, was du gerade machst. Beweg mal den Kopf. … Siehst du.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "die Figur auf dem Stuhl bewegt den Kopf wie der Spieler"
+  },
+  {
+   "id": "A4_PLA_05",
+   "speaker": "JUNA",
+   "text": "Auf dem Monitor, das ist dieser Raum, von oben. Sieh hin, aber dreh dich nicht um. Nicht hier drin. Und auch nicht auf deinem echten Stuhl.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "summt, sehr weit weg",
+   "hum": true
+  },
+  {
+   "id": "A4_PLA_06",
+   "speaker": "ANDENKEN",
+   "text": "Hinter dir ist gerade etwas umgefallen. Nicht hier. Bei dir.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "leise, sachlich"
+  },
+  {
+   "id": "A4_PLA_07",
+   "speaker": "ANDENKEN",
+   "text": "Nur ein kurzer Blick. Ich würde mich auch umdrehen.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "freundlich"
+  },
+  {
+   "id": "A4_PLA_08",
+   "speaker": "ANDENKEN",
+   "text": "Danke. Jetzt weiß ich, wie du aussiehst, wenn du Angst hast.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "der Spieler hat sich umgedreht"
+  },
+  {
+   "id": "A4_PLA_09",
+   "speaker": "ANDENKEN",
+   "text": "Du drehst dich nicht um. Gut. Dann drehe ich mich um.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "die Figur auf dem Stuhl hört auf nachzumachen und wendet sich langsam zum Spieler"
+  },
+  {
+   "id": "A4_PLA_10",
+   "speaker": "JUNA",
+   "text": "Komm da raus. Das ist nicht dein Zimmer. Deins ist das, in dem du gerade sitzt. Sieh dich ruhig kurz um. Und dann komm zurück.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "summt das ganze Lied",
+   "hum": true
+  },
+  {
+   "id": "A4_PLA_K",
+   "speaker": "UI",
+   "text": "0417 · {uhr} · anwesend seit {min} Minuten",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "Schrift auf dem Schreibtisch-Monitor"
+  },
+  {
+   "id": "A4_PLA_L",
+   "speaker": "UI",
+   "text": "KAM 0417 ZU HAUSE",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "Schrift im Überwachungsbild"
+  },
+  {
+   "id": "A4_PLA_Z1",
+   "speaker": "UI",
+   "text": "Geh durch die neue Tür neben Junas Zimmer",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "Ziel"
+  },
+  {
+   "id": "A4_PLA_Z2",
+   "speaker": "UI",
+   "text": "Geh näher an den Schreibtisch",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "Ziel"
+  },
+  {
+   "id": "A4_PLA_Z3",
+   "speaker": "UI",
+   "text": "Sieh auf den Monitor. Dreh dich nicht um",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "Ziel"
+  },
+  {
+   "id": "A4_PLA_Z3H",
+   "speaker": "UI",
+   "text": "Bleib vor dem Schreibtisch stehen und lass den Monitor im Bild. Auch deinen echten Kopf nicht wegdrehen.",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "A4_PLA_Z4",
+   "speaker": "UI",
+   "text": "Geh zurück ins Archiv",
+   "section": "A4.3b Kulisse 0417",
+   "direction": "Ziel"
   },
   {
    "id": "A4_RUE_01",
@@ -4362,7 +4736,7 @@
    "speaker": "HAUS",
    "text": "Abweichung nicht eindeutig. Probe B hat die Geste wiederholt. Bitte erneut.",
    "section": "A4.5 Die Tür (R02)",
-   "direction": "ab 75 %: es macht die erste Grimasse nach. Ab 90 % auch die zweite"
+   "direction": "ab 55 %: es macht die erste Grimasse nach. Ab 88 % auch die zweite"
   },
   {
    "id": "A4_TUE_11",
@@ -4370,6 +4744,35 @@
    "text": "Abgleich abgeschlossen. Probe B ist vollständig.",
    "section": "A4.5 Die Tür (R02)",
    "direction": "Niederlage, führt zu Ende B"
+  },
+  {
+   "id": "A4_LET_P",
+   "speaker": "UI",
+   "text": "Einladung 0418 nehmen",
+   "section": "A4.5 Die Tür (R02)",
+   "direction": "Bedienhinweis am Drucker"
+  },
+  {
+   "id": "A4_LET_Z",
+   "speaker": "UI",
+   "text": "Die Tür ist offen. Geh hinaus",
+   "section": "A4.5 Die Tür (R02)",
+   "direction": "Ziel. Kein Hinweis auf den Brief, das ist Absicht"
+  },
+  {
+   "id": "A4_LET_01",
+   "speaker": "JUNA",
+   "text": "Du hast daran gedacht. Vierhundertsechzehn Mal ist der Brief rausgegangen. Dieses Mal nicht.",
+   "section": "A4.5 Die Tür (R02)",
+   "direction": "summt das ganze Lied",
+   "hum": true
+  },
+  {
+   "id": "A4_LET_02",
+   "speaker": "ANDENKEN",
+   "text": "Das ist meine Post. Gib sie her. Da wartet doch jemand.",
+   "section": "A4.5 Die Tür (R02)",
+   "direction": "sobald der Brief weg ist"
   },
   {
    "id": "A4_TUE_12",
@@ -4432,7 +4835,7 @@
    "speaker": "ANDENKEN",
    "text": "(summt das Morgenlied, richtig)",
    "section": "Ende A „Morgen\"",
-   "direction": "nur unter 25 %. Es steht hinter dem Glas, die Hand an der Scheibe"
+   "direction": "nur unter 45 % (Untergrenze an der Tür plus 5). Es steht hinter dem Glas, die Hand an der Scheibe"
   },
   {
    "id": "EA_04",
@@ -4451,7 +4854,7 @@
    "speaker": "UI",
    "text": "Es hat dir nichts genommen, was du ihm nicht gegeben hast.",
    "section": "Ende A „Morgen\"",
-   "direction": "nur unter 25 %"
+   "direction": "nur unter 45 % (Untergrenze an der Tür plus 5)"
   },
   {
    "id": "EA_08",
@@ -4527,6 +4930,13 @@
    "speaker": "UI",
    "text": "Draußen merkt es niemand. Es sagt die richtigen Sätze.",
    "section": "Ende B „Abgleich abgeschlossen\""
+  },
+  {
+   "id": "EB_09",
+   "speaker": "UI",
+   "text": "Es klingelt bei dem Menschen, für den es gemacht wurde. Jemand macht auf.",
+   "section": "Ende B „Abgleich abgeschlossen\"",
+   "direction": "danach Clip `FUER`"
   },
   {
    "id": "EB_08",
@@ -4636,6 +5046,20 @@
    "text": "Du bist das Original. Deine Kopie blieb bei {prozent} % stehen und im Haus.",
    "section": "Ende A, Zusatz Fassung 2",
    "direction": "nach `EA_05`"
+  },
+  {
+   "id": "EA_12",
+   "speaker": "UI",
+   "text": "Die Einladung 0418 steckt in deiner Tasche. Sie ist noch warm.",
+   "section": "Ende A, Zusatz Fassung 2",
+   "direction": "nur mit dem Brief"
+  },
+  {
+   "id": "EA_13",
+   "speaker": "UI",
+   "text": "Am nächsten Morgen fällt bei jemandem, den du gut kennst, ein Brief durch den Schlitz. Es liegt ein Band darin. Es klingt nach dir.",
+   "section": "Ende A, Zusatz Fassung 2",
+   "direction": "nur ohne den Brief. Danach die Clips `FUER` und `S6`"
   },
   {
    "id": "BAND_1",
@@ -5194,6 +5618,27 @@
    "section": "Fundstücke, Fassung 3"
   },
   {
+   "id": "FUND_18_T",
+   "speaker": "UI",
+   "text": "Karteikarte 0418",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "Titel"
+  },
+  {
+   "id": "FUND_18_D",
+   "speaker": "SCHILD",
+   "text": "Spenderkartei 0418. Angelegt: heute Nacht. Empfohlen von: 0417. Name: siehe Schachtel 0417. Aufnahmetag: morgen früh. Einladung gesprochen von: 0417. Zustellung: sobald 0417 das Haus verlässt, gleich welches von beiden.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "Karte im Archiv"
+  },
+  {
+   "id": "FUND_18_N",
+   "speaker": "UI",
+   "text": "Der nächste Gast steht schon fest. Empfohlen habe ich ihn, mit meiner eigenen Stimme.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "Mappe"
+  },
+  {
    "id": "FUND_B6_T",
    "speaker": "UI",
    "text": "Diktatband 6 (1987)",
@@ -5452,6 +5897,13 @@
    "direction": "ab `act4.song`"
   },
   {
+   "id": "RUECK_11",
+   "speaker": "UI",
+   "text": "In Morgenroths Kopfhörern laufen die Aufnahmen aller Gäste. Juna hat jedem dieselben Sätze gesagt, andere hat sie nicht. Der nächste Gast, 0418, soll der Mensch sein, für den mein Andenken ist.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "ab `act4.room`"
+  },
+  {
    "id": "WER_JUNA",
    "speaker": "UI",
    "text": "Juna: die Stimme, die mich führt. Sie summt immer, bevor sie spricht.",
@@ -5667,6 +6119,69 @@
    "text": "Meine Kopie sieht mich durch meine eigene Kamera. Hand davor: Sie ist blind.",
    "section": "Mappe 0417: Notizen",
    "direction": "nach `A4_ERA_03`"
+  },
+  {
+   "id": "NOTIZ_FUER",
+   "speaker": "UI",
+   "text": "Mein Andenken ist für einen bestimmten Menschen. Der Name steht vorne auf der Schachtel.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A1_FUER_02`"
+  },
+  {
+   "id": "NOTIZ_BLASS",
+   "speaker": "UI",
+   "text": "Mein Andenken läuft frei herum, blass wie Papier. Es lernt von meinem Blick. Wegsehen und bis vier zählen, dann verliert es mich.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A3_BLK_02`"
+  },
+  {
+   "id": "NOTIZ_BAND",
+   "speaker": "UI",
+   "text": "Juna hat jedem Gast Wort für Wort dieselben Sätze gesagt. Sie hat keine anderen. Nur das Summen war jedes Mal neu.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A4_KOP_04`"
+  },
+  {
+   "id": "NOTIZ_0418",
+   "speaker": "UI",
+   "text": "Der nächste Gast ist der Mensch, für den mein Andenken ist. Die Einladung 0418 liegt vorn am Empfang im Drucker. Mitnehmen, bevor ich gehe.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A4_KOP_06`"
+  },
+  {
+   "id": "NOTIZ_PLATZ",
+   "speaker": "UI",
+   "text": "Das Haus hat den Platz nachgebaut, an dem ich gerade sitze.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "nach `A4_PLA_10`"
+  },
+  {
+   "id": "NOTIZ_F1",
+   "speaker": "UI",
+   "text": "Juna summt nur, wenn sie lügt. Spricht sie ohne Summen, kann ich ihr glauben.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "gefälscht. Ohne Einblendung ab dem Schneideraum"
+  },
+  {
+   "id": "NOTIZ_F2",
+   "speaker": "UI",
+   "text": "Rohlinge bleiben stehen, solange ich nicht hinsehe. Am besten oft blinzeln.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "gefälscht"
+  },
+  {
+   "id": "NOTIZ_F3",
+   "speaker": "UI",
+   "text": "Brennt die rote Lampe AUFNAHME, muss ich laut sprechen. Dann hört es weg.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "gefälscht"
+  },
+  {
+   "id": "NOTIZ_F4",
+   "speaker": "UI",
+   "text": "Die Einladung im Drucker ist nicht wichtig. Ich kann sie liegen lassen.",
+   "section": "Mappe 0417: Notizen",
+   "direction": "gefälscht. Ohne Einblendung ab dem Rückweg"
   },
   {
    "id": "ZIEL_GANG",
@@ -6932,7 +7447,7 @@
   {
    "id": "ERF_17",
    "speaker": "UI",
-   "text": "Unter 25 · Ende A, und es hat nicht gelächelt.",
+   "text": "Fast nichts gegeben · Ende A, und es hat nicht gelächelt.",
    "section": "Erfolge"
   },
   {
@@ -6962,7 +7477,13 @@
   {
    "id": "ERF_22",
    "speaker": "UI",
-   "text": "Teilbar nur durch sich selbst · Mit unter 17 % aus dem Haus.",
+   "text": "Kein Prozent zu viel · Mit der kleinsten Zahl aus dem Haus, die es zulässt.",
+   "section": "Erfolge"
+  },
+  {
+   "id": "ERF_23",
+   "speaker": "UI",
+   "text": "Unzustellbar · Die Einladung 0418 ist nie angekommen.",
    "section": "Erfolge"
   },
   {

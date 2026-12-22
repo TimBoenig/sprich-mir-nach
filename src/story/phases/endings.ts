@@ -1,6 +1,8 @@
 /** Endings (story.md §14). After the lines: credits menu, then back to title. */
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
+import { lowAtDoor } from '../extras/floor';
+import { letterEpilogue, playFor } from '../extras/forWhom';
 import { tr } from '../../i18n/lang';
 
 /** Zweite Hälften der langen Akte: Wiedereinstieg nach Ende B, mit dem Wert vom ersten Betreten (story/index.ts). */
@@ -33,7 +35,7 @@ export const endings: PhaseDef[] = [
       if (ctx.flags.get('helga')) await s.say('EA_11', { label: tr('Helga') });
     }
     if (ctx.flags.get('taxi')) await s.say('EA_10', { label: 'Taxi Krüger' });
-    const low = ctx.completeness.value < 25;
+    const low = ctx.completeness.value < lowAtDoor(ctx.settings.difficulty);
     if (!ctx.flags.get('farewell_given')) await s.say('EA_02');
     if (low) await s.say('EA_03', { hum: 'full' });
     s.ui('EA_04');
@@ -42,8 +44,9 @@ export const endings: PhaseDef[] = [
     await s.wait(3);
     s.ui('EA_07');
     if (ctx.flags.get('margit_free')) { await s.wait(3); s.ui('EA_09'); }
+    await letterEpilogue(s);
     if (low) { await s.wait(3); s.ui('EA_06'); ctx.bus.emit('story:achievement', { id: 'ERF_17' }); }
-    if (ctx.completeness.value < 17) ctx.bus.emit('story:achievement', { id: 'ERF_22' });
+    if (ctx.completeness.value <= ctx.completeness.floor) ctx.bus.emit('story:achievement', { id: 'ERF_22' });
     await s.wait(4);
     await credits(s, 'a');
   }),
@@ -59,6 +62,8 @@ export const endings: PhaseDef[] = [
     s.ui('EB_05'); await s.wait(2);
     s.ui('EB_06'); await s.wait(2);
     s.ui('EB_07'); await s.wait(3);
+    s.ui('EB_09'); await s.wait(3);
+    await playFor(s);
     ctx.bus.emit('story:achievement', { id: 'ERF_18' });
     ctx.player.movementLocked = false;
     // Hard rule (§12): restart at the beginning of the current act, with the value from first entering it.

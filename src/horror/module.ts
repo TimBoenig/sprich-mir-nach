@@ -17,6 +17,7 @@ import type { Act } from './director';
 import { HorrorSystem } from './system';
 import type { HorrorEvent, SensorSnapshot } from './types';
 import type { CalibrationMode } from './calibration';
+import { tuningFor } from './tuning';
 
 declare module '@core/events' {
   interface GameEvents {
@@ -112,19 +113,20 @@ export default defineModule({
       });
     };
 
+    const tune = () => tuningFor(ctx.director.act, ctx.settings.difficulty);
     ctx.services.provide('horror', {
-      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [] })),
-      listen: o => situation(new Listen({ duration: o.until ? 0 : o.duration, provocations: o.provocations ?? ['question', 'bang'], lamps: o.lamps ?? ['record'] }), {
+      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [], quietMarginDb: tune().marginDb })),
+      listen: o => situation(new Listen({ duration: o.until ? 0 : o.duration, provocations: o.provocations ?? ['question', 'bang'], lamps: o.lamps ?? ['record'], marginDb: tune().marginDb }), {
         // `until` beendet früher; ohne `until` läuft die Dauer ab.
         goal: o.until ? (() => { const t0 = ctx.time.now; return () => o.until!() || ctx.time.now - t0 >= o.duration; })() : undefined,
       }),
-      blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false }), {
-        goal: o.goal, extra: o.listen ? [new Listen({ duration: 0, waves: [6, 4], provocations: ['bang'] })] : [],
+      blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false, blinkAllowance: tune().blinkAllowance }), {
+        goal: o.goal, extra: o.listen ? [new Listen({ duration: 0, waves: [6, 4], provocations: ['bang'], marginDb: tune().marginDb })] : [],
       }),
-      voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null })),
-      dontLook: o => situation(new DontLook(), { goal: o.goal }),
-      smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5 })),
-      exitDoor: () => situation(new ExitDoor()).then(r => (r.ok ? 'passed' : 'failed')),
+      voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null, marginDb: tune().marginDb })),
+      dontLook: o => situation(new DontLook({ graceS: tune().lookGraceS }), { goal: o.goal }),
+      smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5, graceS: tune().smileGraceS })),
+      exitDoor: () => situation(new ExitDoor({ timeoutS: tune().exitS })).then(r => (r.ok ? 'passed' : 'failed')),
       blankReached: () => sys.director.reached(),
       abortAll: () => sys.abortAll(),
       eraseTape: () => {
@@ -134,7 +136,7 @@ export default defineModule({
       safeRoom: inside => (inside ? sys.enterSafeRoom() : sys.leaveSafeRoom()),
       mirror: o => situation(new MirrorIntrusion({ figure: o?.figure ?? 'copy' })),
       inventory: async o => {
-        const m = new Inventory({ entityId: o.id, lines: o.lines, arriveAt: o.arriveAt, duration: o.duration });
+        const m = new Inventory({ entityId: o.id, lines: o.lines, arriveAt: o.arriveAt, duration: o.duration, quietMarginDb: tune().marginDb });
         return { ...(await situation(m)), moved: m.moved };
       },
       calibrate: (mode, clip, seconds) => sys.calibrate(mode, clip, seconds),

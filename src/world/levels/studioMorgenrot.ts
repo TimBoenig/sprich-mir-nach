@@ -1,5 +1,6 @@
 import type { ConnectionDef, PropDef, RoomDef, WorldDef } from '../core/defs';
 import { withClues } from './storyClues';
+import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
 import { mitEinrichtung } from './einrichtung';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
@@ -623,8 +624,8 @@ const connections: ConnectionDef[] = [
 
 export const studioMorgenrot: WorldDef = {
   id: 'studio-morgenrot',
-  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume].map(withClues).map(mitEinrichtung),
-  connections: [...connections, ...neueVerbindungen],
+  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417].map(withClues).map(mitEinrichtung),
+  connections: [...connections, ...neueVerbindungen, ...platzVerbindungen],
   spawn: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
   // Namen wie in docs/story.md, Abschnitt 18
   spawns: {
@@ -648,7 +649,7 @@ export const studioMorgenrot: WorldDef = {
     juna: { room: 'junas_zimmer', x: 2.2, z: 2.6, yaw: 0 },
     // Fassung 2: Blindgang beginnt am Nordende des Sonnengangs
     hall_north: { room: 'sonnengang', x: 1.5, z: 1.6, yaw: 180 },
-    ...neueSpawns,
+    ...neueSpawns, ...platzSpawns,
   },
 };
 
