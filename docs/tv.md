@@ -16,7 +16,7 @@ Auf den Röhrenfernsehern laufen kurze Videos statt nur Texttafeln (Tims Wunsch,
 - Die Texttafel liegt immer darunter. Lädt ein Video nicht, sieht man die Tafel wie früher; die Story wartet nie auf ein Video.
 - Schrift steht nicht im Video, sondern kommt als Bauchbinde dazu (deutsch und englisch).
 - Je Sendung WebM (VP9) und MP4 (H.264), stumm, 416×320. Geladen wird erst, wenn die Sendung läuft.
-- E am Fernseher (`screenView.ts`) zeigt die laufende Sendung im Vollbild.
+- E am Fernseher (`src/world/props/screenView.ts`): Die Kamera fährt gerade vor das Gerät (`player.view`), kein Vollbild. Das Spiel läuft weiter, sonst käme die nächste Szene erst nach dem Weggehen. Zurück mit E oder einer Lauftaste; von selbst, wenn eine Situation beginnt, die Story die Kamera braucht oder das Gerät ausgeht.
 - Prüfen: `?debug=1&mock=1&fresh=1&phase=act3.tv`, Konsole `__tv.play('warte_fernseher', 'unterwegs')`.
 
 ## Neu bauen

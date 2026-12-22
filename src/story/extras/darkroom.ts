@@ -79,7 +79,7 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
     let first = false;
     add({ id: 'dark.0', obj: 'dark.lock', y: 0.15, size: 0.75, text: T('A2_DUN_T0').replace(/\\n/g, '\n'), onPhoto: () => { first = true; } });
     await s.say('A2_DUN_03');
-    await s.task(T('ZIEL_DUN_2', { taste: ctx.input.label('photo') }), () => s.until(() => first), { kind: 'do', target: 'dark.lock', hint: T('ZIEL_DUN_2H') });
+    await s.task(T('ZIEL_DUN_2', { taste: ctx.input.label('photo'), foto: ctx.input.label('interact') }), () => s.until(() => first), { kind: 'do', target: 'dark.lock', hint: T('ZIEL_DUN_2H') });
     offs.pop()!();
     await s.wait(2.6); // das Bild entwickelt sich
     shock(s, 'foto_erstes', 0.35);
@@ -90,7 +90,7 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
     const code = makeCode(), found = new Set<string>(), figures: Motif[] = [];
     ctx.flags.set('dark_code', code); ctx.flags.set('dark_found', '');
     PLACES.forEach((p, i) => {
-      const m: Motif = { id: p.id, obj: p.obj, y: p.y, text: code[i], size: 0.62, caption: `${i + 1}.`, figure: { ...CLOSER[0] }, onPhoto: () => {
+      const m: Motif = { id: p.id, obj: p.obj, y: p.y, text: code[i], size: 0.62, caption: `${i + 1}.`, slot: i, figure: { ...CLOSER[0] }, onPhoto: () => {
         found.add(p.id);
         ctx.flags.set('dark_found', [...found].join(','));
       } };
@@ -125,7 +125,7 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
         for (const m of figures) m.figure = { ...CLOSER[n] };
         const next = PLACES.findIndex((p) => !found.has(p.id));
         if (next < 0) break;
-        await s.task(T('ZIEL_DUN_4', { n }), () => s.until(() => found.size > n || open), { kind: 'do', hint: T(`ZIEL_DUN_4H${next + 1}`) });
+        await s.task(T('ZIEL_DUN_4', { n, offen: PLACES.flatMap((p, i) => (found.has(p.id) ? [] : [T(`ZIEL_DUN_O${i + 1}`)])).join(', ') }), () => s.until(() => found.size > n || open), { kind: 'do', hint: T(`ZIEL_DUN_4H${next + 1}`) });
         if (open) break;
         await s.wait(2.6);
         if (n >= 2) shock(s, `foto_${n}`, 0.3 + n * 0.12);

@@ -1,0 +1,471 @@
+"""Baut die Figuren (Gäste und Rohlinge) aus der gemeinfreien MakeHuman-Grundform.
+
+    pip download anny==0.6.2 --no-deps && unzip anny-*.whl -d <ordner>     (Daten: CC0, siehe anny/data/mpfb2/LICENSE.md)
+    pip install numpy pillow trimesh embreex
+    python tools/figur/bauen.py <ordner>/anny/data public/figur [name ...]
+
+Ergebnis je Figur: <name>.bin (Form, Gewichte, Gesichtsformen) und <name>.webp (Oberfläche, 1024 x 1024).
+Beschrieben in docs/figuren.md. Laufzeit rund eine Minute je Figur.
+"""
+import json, os, struct, sys
+import numpy as np
+import trimesh
+from PIL import Image
+from makehuman import MH
+import malen
+from vereinfachen import vereinfachen
+
+# In den Haltungen des Spiels liegt L bei -X, MakeHuman zählt von der Figur aus
+SIDES = (('l', 'R', 1), ('r', 'L', -1))
+SEITE = {l: L for l, L, _ in SIDES}
+BONES = ['pelvis', 'spine', 'neck', 'head', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'hipL', 'hipR', 'kneeL', 'kneeR',
+         'handL', 'handR', 'fingerL', 'fingerR', 'tipL', 'tipR']
+PARENT = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15]
+B = {n: i for i, n in enumerate(BONES)}
+S = 1024
+# Felder auf der Oberfläche: x, y, Breite, Höhe in Bildpunkten
+ISLAND = {
+    'kopf': (12, 12, 600, 460), 'haar': (636, 12, 376, 250), 'auge': (636, 276, 90, 90), 'mund': (740, 276, 90, 90), 'schuh': (846, 276, 166, 90),
+    'hand': (636, 380, 376, 92), 'rumpf': (12, 486, 600, 380), 'arm': (636, 486, 180, 526), 'bein': (832, 486, 180, 526), 'saum': (12, 880, 600, 132),
+}
+
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def tri(faces):
+    return np.array([[f[0], f[i], f[i + 1]] for f in faces for i in range(1, len(f) - 1)], int)
+
+
+def rot_between(a, b):
+    a = a / np.linalg.norm(a); b = b / np.linalg.norm(b)
+    v = np.cross(a, b); c = a @ b
+    K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + K + K @ K / (1 + c)
+
+
+def rx(a):
+    c, s = np.cos(a), np.sin(a)
+    return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+
+
+class Figur:
+    def __init__(self, mh, spec):
+        self.mh = mh; self.spec = spec
+        self.parts = []  # (Name, Punkte, Dreiecke, Gewichte, UV-Funktion, Formen)
+        self.form()
+
+    def joint(self, v, n):
+        """Mitte eines Gelenkwürfels."""
+        i = sorted({k for f, g in zip(self.mh.F, self.mh.G) if g == 'joint-' + n for k in f})
+        return v[i].mean(0)
+
+    def form(self):
+        mh, sp = self.mh, self.spec
+        v = mh.body(sp['gender'], sp['age'], sp['muscle'], sp['weight'], sp.get('height', 0), sp.get('extra', {}))
+        W0 = json.load(open(mh.d + 'rigs/standard/weights.game_engine.json'))['weights']
+        n = len(v)
+        w = {}
+        for k, l in W0.items():
+            a = np.zeros(n)
+            if l: a[[int(i) for i, _ in l]] = [x for _, x in l]
+            w[k] = a
+        tot = sum(w.values()); tot[tot == 0] = 1
+        for k in w: w[k] /= tot
+        # Ruhehaltung: Arme hängen, Beine senkrecht, damit alle Gelenke ohne Grunddrehung auskommen
+        M = {}
+        J = {}
+        T = np.array(v)
+        for l, L, s in SIDES:
+            sh, el, ha = (self.joint(v, f'{l}-{x}') for x in ('shoulder', 'elbow', 'hand'))
+            hi, kn, an = (self.joint(v, f'{l}-{x}') for x in ('upper-leg', 'knee', 'ankle'))
+            f1 = np.mean([self.joint(v, f'{l}-finger-{i}-1') for i in (2, 3, 4, 5)], 0)
+            f2 = np.mean([self.joint(v, f'{l}-finger-{i}-2') for i in (2, 3, 4, 5)], 0)
+            R1 = rot_between(el - sh, np.array([s * 0.13, -1, -0.02])); R2 = rot_between(ha - el, np.array([s * 0.0, -1, 0.13]))
+            el2 = sh + R1 @ (el - sh); ha2 = el2 + R2 @ (ha - el)
+            f12 = ha2 + R2 @ (f1 - ha); f22 = f12 + R2 @ (f2 - f1)
+            R3 = rot_between(kn - hi, np.array([s * 0.0, -1, 0.0])); R4 = rot_between(an - kn, np.array([s * -0.01, -1, -0.03]))
+            hi2 = hi * np.array([0.93, 1, 1]); kn2 = hi2 + R3 @ (kn - hi); an2 = kn2 + R4 @ (an - kn)
+            c, q = np.cos(-s * 0.12), np.sin(-s * 0.12); R5 = np.array([[c, 0, q], [0, 1, 0], [-q, 0, c]])
+            rigid = [(f'upperarm_{l}', R1, sh, sh), (f'lowerarm_{l}', R2, el, el2), (f'thigh_{l}', R3, hi, hi2), (f'calf_{l}', R4, kn, kn2), (f'foot_{l}', R5, an, an2), (f'ball_{l}', R5, an, an2)]
+            rigid += [(k, R2, ha, ha2) for k in w if k.endswith('_' + l) and k.split('_')[0] in ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky')]
+            for k, R, a, b in rigid: T += w[k][:, None] * ((v - a) @ R.T + b - v)
+            J.update({'shoulder' + L: sh, 'elbow' + L: el2, 'hand' + L: ha2, 'finger' + L: f12, 'tip' + L: f22, 'hip' + L: hi2, 'knee' + L: kn2})
+        J['pelvis'] = self.joint(v, 'pelvis'); J['spine'] = self.joint(v, 'spine-3'); J['neck'] = self.joint(v, 'neck'); J['head'] = self.joint(v, 'head')
+        # Gewichte auf unsere Gelenke zusammenfassen
+        W = np.zeros((n, len(BONES)))
+        for k, a in w.items():
+            p = k.split('_'); side = SEITE.get(p[-1], '')
+            to = {'pelvis': [('pelvis', 1)], 'spine': [('spine', 1)], 'clavicle': [('spine', 1)], 'neck': [('neck', 1)], 'head': [('head', 1)], 'Root': [('pelvis', 1)],
+                  'upperarm': [('shoulder' + side, 1)], 'lowerarm': [('elbow' + side, 1)], 'hand': [('hand' + side, 1)], 'thumb': [('hand' + side, 1)],
+                  'thigh': [('hip' + side, 1)], 'calf': [('knee' + side, 1)], 'foot': [('knee' + side, 1)], 'ball': [('knee' + side, 1)]}.get(p[0])
+            if k == 'spine_01': to = [('pelvis', 0.6), ('spine', 0.4)]
+            if to is None: to = [(('finger' if p[1] == '01' else 'tip') + side, 1)]
+            for b, x in to: W[:, B[b]] += a * x
+        body = T[:13380]
+        # auf echte Größe bringen, Füße auf null
+        k = sp['size'] / (body[:, 1].max() - body[:, 1].min())
+        off = np.array([0, body[:, 1].min(), J['pelvis'][2]])
+        self.scale = k
+        self.P = (T - off) * k
+        self.J = {a: (b - off) * k for a, b in J.items()}
+        self.W = W
+        self.w = w
+        self.G = {g: [f for f, x in zip(mh.F, mh.G) if x == g] for g in ('body', 'helper-tights', 'helper-l-eye', 'helper-r-eye', 'helper-upper-teeth', 'helper-lower-teeth', 'helper-tongue')}
+        self.eye = [self.P[sorted({i for f in self.G[f'helper-{l}-eye'] for i in f})].mean(0) for l in 'lr']
+        F = {}
+        for name, mix in sp['faces'].items():
+            d = np.zeros_like(v)
+            for t, x in mix.items(): d += mh.t(t) * x
+            F[name] = d * k
+        self.morph = F
+
+    # ---------------------------------------------------------------- Teile
+
+    def sub(self, faces, P=None, W=None):
+        """Teilnetz: nur die benutzten Punkte."""
+        T = tri(faces); ids, inv = np.unique(T, return_inverse=True)
+        return ids, inv.reshape(-1, 3)
+
+    def add(self, name, island, P, T, W, uv, morph=None, **attr):
+        """uv: (u, v) je Punkt in 0..1 des Felds, u darf umlaufen (Naht wird aufgetrennt)."""
+        P = np.asarray(P, float); T = np.asarray(T, int); uv = np.asarray(uv, float)
+        morph = {k: (morph or {}).get(k, np.zeros_like(P)) for k in self.morph}
+        U = uv[T].copy()
+        wrap = U[:, :, 0].max(1) - U[:, :, 0].min(1) > 0.5
+        U[wrap, :, 0] += (U[wrap, :, 0] < 0.5)
+        key = np.concatenate([T.reshape(-1, 1), np.round(U.reshape(-1, 2) * 1e5)], 1).astype(np.int64)
+        uq, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        o = uq[:, 0]
+        x0, y0, w, h = ISLAND[island]
+        uv2 = U.reshape(-1, 2)[first]
+        self.parts.append(dict(name=name, island=island, P=P[o], T=inv.reshape(-1, 3), W=np.asarray(W)[o], uv=np.stack([x0 + uv2[:, 0] * w, y0 + uv2[:, 1] * h], 1),
+                               src=o, morph={k: m[o] for k, m in morph.items()}, attr={k: np.asarray(a)[o] for k, a in attr.items()}))
+
+    def cyl(self, P, cx, cz, y1, y0, warp=0.0):
+        """Zylinderfeld: vorn liegt bei u = 0.5, oben ist v = 0. warp > 0 gibt der Vorderseite mehr Platz."""
+        a = np.arctan2(P[:, 0] - cx, P[:, 2] - cz) / np.pi
+        a = np.sign(a) * (1 - (1 - np.abs(a)) ** (1 + warp)) if warp else a
+        return np.stack([a * 0.5 + 0.5, np.clip((y1 - P[:, 1]) / (y1 - y0), 0, 1)], 1)
+
+    def relax(self, P, T, it, k=0.5, pin=None):
+        E = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0)
+        P = P.copy(); n = np.zeros(len(P)); np.add.at(n, E.ravel(), 1)
+        for _ in range(it):
+            s = np.zeros_like(P); np.add.at(s, E[:, 0], P[E[:, 1]]); np.add.at(s, E[:, 1], P[E[:, 0]])
+            q = P + (s / n[:, None] - P) * k
+            if pin is not None: q[pin] = P[pin]
+            P = q
+        return P
+
+    def normals(self, P, T):
+        return trimesh.Trimesh(P, T, process=False).vertex_normals
+
+    def bauen(self):
+        P, W, J, sp = self.P, self.W, self.J, self.spec
+        kleid = sp['kleid']
+        mw = lambda *n: sum(self.w[x] for x in n)
+        # Haut: Kopf und Hals, Hände
+        kopfw = self.w['head'] + self.w['neck_01']
+        collar = J['neck'][1] + sp.get('ausschnitt', -0.01)
+        faces = [f for f in self.G['body'] if min(P[f][:, 1]) > collar - 0.05 and max(abs(P[f][:, 0])) < 0.13]
+        ids, T = self.sub(faces)
+        q = P[ids]
+        head = np.array(J['head'])
+        self.kopf = head
+        topy = P[:13380, 1].max(); self.top = topy
+        cz = P[:13380][P[:13380, 1] > J['head'][1] + 0.1][:, 2].mean(); self.cz = cz
+        uv = self.cyl(q, 0, cz, topy, collar - 0.06, 0.55)
+        vt = np.zeros((len(P), 2))
+        for f, ft in zip(self.mh.F, self.mh.FT):
+            for a, b in zip(f, ft): vt[a] = self.mh.VT[b]
+        # Rachen und Mundhöhle liegen auf dem Mundfeld
+        im = (vt[ids][:, 1] < 0.15) & (vt[ids][:, 0] > 0.75)
+        t_in = im[T].all(1)
+        mo = {k: m[ids] for k, m in self.morph.items()}
+        self.add('kopf', 'kopf', q, T[~t_in], W[ids], uv, mo, mhuv=vt[ids])
+        if t_in.any():
+            i2, T2 = np.unique(T[t_in], return_inverse=True)
+            self.add('rachen', 'mund', q[i2], T2.reshape(-1, 3), W[ids][i2], np.full((len(i2), 2), [0.1, 0.8]), {k: m[i2] for k, m in mo.items()})
+        # Augen
+        for l, L, s in SIDES:
+            i, T = self.sub(self.G[f'helper-{l}-eye']); c = P[i].mean(0); d = P[i] - c; r = np.linalg.norm(d, axis=1).max()
+            u = np.stack([0.5 + d[:, 0] / r * 0.48, 0.5 - d[:, 1] / r * 0.48], 1); u[d[:, 2] < 0] = [0.02, 0.02]
+            Wh = np.zeros((len(i), len(BONES))); Wh[:, B['head']] = 1
+            self.add('auge' + L, 'auge', P[i] + np.array([0, 0, sp.get('auge_vor', 0.0)]), T, Wh, u, {k: np.zeros((len(i), 3)) for k in self.morph})
+        for g, v0 in (('helper-upper-teeth', 0.02), ('helper-lower-teeth', 0.32)):
+            i, T = self.sub(self.G[g]); d = P[i]; lo, hi = d.min(0), d.max(0)
+            u = np.stack([(d[:, 0] - lo[0]) / (hi[0] - lo[0]), v0 + (hi[1] - d[:, 1]) / (hi[1] - lo[1]) * 0.26], 1); u[:, 0] = 0.02 + u[:, 0] * 0.4
+            Wh = np.zeros((len(i), len(BONES))); Wh[:, B['head']] = 1
+            self.add(g, 'mund', d, T, Wh, u, {k: m[i] for k, m in self.morph.items()})
+        # Hände
+        for l, L, s in SIDES:
+            names = [k for k in self.w if k.endswith('_' + l) and k.split('_')[0] in ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky')]
+            hw = mw(*names); wy = J['hand' + L][1]
+            fs = [f for f in self.G['body'] if min(hw[f]) > 0.0 and max(P[f][:, 1]) < wy + 0.055]
+            i, T = self.sub(fs); q = P[i].copy(); lo, hi = q.min(0), q.max(0)
+            # Außen- und Innenseite nebeneinander, Finger nach rechts
+            N = self.normals(q, T); out = N[:, 0] * s > 0
+            fo = out[T].sum(1) >= 2
+            for half in (0, 1):
+                sel = T[fo if half == 0 else ~fo]; a, t = np.unique(sel, return_inverse=True)
+                u = np.stack([(hi[1] - q[a, 1]) / (hi[1] - lo[1]) * 0.48 + 0.5 * half, (q[a, 2] - lo[2]) / (hi[2] - lo[2]) * 0.94 + 0.03], 1)
+                self.add(f'hand{L}{half}', 'hand', q[a], t.reshape(-1, 3), W[i][a], u)
+        self.kleidung(kleid)
+        self.haare(sp['haar'])
+
+    def kleidung(self, kleid):
+        P, W, J, sp = self.P, self.W, self.J, self.spec
+        ti = self.G['helper-tights']
+        armw = lambda l: self.w['upperarm_' + l] + self.w['lowerarm_' + l] + self.w['hand_' + l]
+        A = {L: armw(l) for l, L, s in SIDES}
+        hipy = J['hipL'][1]; crotch = hipy - 0.06
+        weit = sp.get('weit', 0.012)
+        # Oberteil: Rumpf bis zur Hüfte, dazu Ärmel, in einem Stück aus der Körperhülle
+        fs = []
+        for f in ti:
+            q = P[f]; a = max(max(A['L'][f]), max(A['R'][f]))
+            wr = J['handL'][1] + sp.get('aermel', 0.012)
+            if a > 0.5 and min(q[:, 1]) < wr: continue
+            if a <= 0.5 and (min(q[:, 1]) < hipy + 0.045 or max(q[:, 1]) > J['neck'][1] + sp.get('kragen', 0.03)): continue
+            fs.append(f)
+        i, T = self.sub(fs); q = P[i]
+        aw = np.maximum(A['L'][i], A['R'][i])
+        n = self.normals(self.relax(q, T, 6), T)
+        edges = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1)
+        eu, ec = np.unique(edges, axis=0, return_counts=True); rim = eu[ec == 1]; pin = np.unique(rim)
+        r = self.relax(q, T, sp.get('glatt', 9), 0.5, pin)
+        up = smooth(J['neck'][1] - 0.02, J['neck'][1] + 0.02, q[:, 1]) * (aw < 0.3)
+        ease = weit * (1 - 0.65 * up) + 0.004 * (aw > 0.5)
+        r = r + n * ease[:, None]
+        # Der Stoff darf nirgends im Körper liegen
+        hals = np.array([k for k in pin if aw[k] < 0.3 and q[k, 1] > J['neck'][1] - 0.08])
+        d = ((r - q) * n).sum(1); r += n * np.maximum(0, 0.005 - d)[:, None]
+        # Falten: Ärmel stauchen sich zum Ellbogen und Handgelenk, der Rumpf zieht von der Achsel
+        el = J['elbowL'][1]; y = r[:, 1]
+        ripple = (np.sin(y * 95 + np.sin(np.arctan2(r[:, 2], np.abs(r[:, 0]) - 0.2)) * 2.2) * (np.exp(-((y - el) / 0.07) ** 2) + 0.7 * np.exp(-((y - wr) / 0.06) ** 2))) * (aw > 0.5)
+        r += n * (ripple * sp.get('falten', 0.004))[:, None]
+        # gerader Halsausschnitt, hinten höher als vorn
+        r[hals, 1] = J['neck'][1] + sp.get('kragen', 0.03) - 0.012 - 0.28 * (r[hals, 2] - r[hals, 2].mean())
+        nah = np.min(np.linalg.norm(r[:, None] - r[hals][None], axis=2), 1) > 0.075; nah[hals] = True
+        r = self.relax(r, T, 8, 0.5, nah); d = ((r - q) * n).sum(1); r += n * np.maximum(0, 0.008 - d)[:, None]
+        top, bot = J['neck'][1] + 0.06, hipy - 0.02
+        torso = aw[T].max(1) <= 0.5
+        tq, tt = np.unique(T[torso], return_inverse=True); tt = tt.reshape(-1, 3)
+        Wt = W[i][tq].copy()
+        self.add('rumpf', 'rumpf', r[tq], tt, Wt, self.cyl(np.stack([r[tq, 0], r[tq, 1] - 0.5 * np.maximum(0, np.abs(r[tq, 0]) - 0.05), r[tq, 2]], 1), 0, 0.0, top, bot - 0.075, 0.15))
+        for l, L, s in SIDES:
+            sel = T[(~torso) & (A[L][i][T].max(1) > 0.5)]; a, t = np.unique(sel, return_inverse=True); g = r[a]
+            c = (J['shoulder' + L] + J['elbow' + L] + J['hand' + L]) / 3
+            yy = np.array([J['hand' + L][1], J['elbow' + L][1], J['shoulder' + L][1]])
+            cx = np.interp(g[:, 1], yy, [J['hand' + L][0], J['elbow' + L][0], J['shoulder' + L][0]]); cz = np.interp(g[:, 1], yy, [J['hand' + L][2], J['elbow' + L][2], J['shoulder' + L][2]])
+            m = g.copy(); m[:, 0] = (g[:, 0] - cx) * s; m[:, 2] = g[:, 2] - cz
+            self.add('arm' + L, 'arm', g, t.reshape(-1, 3), W[i][a], self.cyl(m, 0, 0, J['shoulderL'][1] + 0.08, wr - 0.03))
+            # Innenseite des Ärmels: dunkler Trichter, damit man nicht durchsieht
+            self.stulpe(r, rim, A[L][i] > 0.5, W[i], L)
+        # Schoß: Ringe unter dem Rumpf, Jacke oder Rock
+        ring = [k for k in np.unique(rim) if aw[k] < 0.3 and r[k, 1] < hipy + 0.12]
+        ring = np.array(ring); ang = np.arctan2(r[ring, 0], r[ring, 2]); order = np.argsort(ang)
+        N = 44; th = (np.arange(N) / N * 2 - 1) * np.pi
+        rad = np.hypot(r[ring, 0], r[ring, 2])[order]; ay = r[ring, 1][order]; an = ang[order]
+        R0 = np.interp(th, an, rad, period=2 * np.pi); Y0 = np.interp(th, an, ay, period=2 * np.pi)
+        end = sp['saum']; rows = sp.get('reihen', 5)
+        hull = trimesh.Trimesh(P, tri([f for f in ti if max(max(A['L'][f]), max(A['R'][f])) < 0.2]), process=False)
+        # Der Rock beginnt ein Stück unter dem Oberteil, sonst klaffen an der Naht Löcher
+        V = [np.stack([np.sin(th) * (R0 - 0.012), Y0 + 0.035, np.cos(th) * (R0 - 0.012)], 1)]; prev = R0
+        flare = sp.get('schwung', 0.0)
+        for k in range(rows + 1):
+            t = k / rows; yk = Y0 * (1 - t) + end * t
+            o = np.stack([np.zeros(N), yk, np.zeros(N)], 1); d = np.stack([np.sin(th), np.zeros(N), np.cos(th)], 1)
+            far = o + d * 0.6
+            loc, ri, _ = hull.ray.intersects_location(far, -d, multiple_hits=False)
+            hit = np.zeros(N); hit[ri] = np.hypot(loc[:, 0], loc[:, 2])
+            # konvexe Hülle: Stoff spannt sich über die Lücke zwischen den Beinen
+            pts = np.stack([np.sin(th) * hit, np.cos(th) * hit], 1); sup = np.array([(pts @ np.array([np.sin(x), np.cos(x)])).max() for x in th])
+            hullr = np.array([min(sup[j] / max(0.2, np.cos(th[j] - x)) for j in range(N) if np.cos(th[j] - x) > 0.2) for x in th])
+            rr = np.maximum(hullr + weit * 0.9, prev * (0.995 if not flare else 1.0)) if k else R0
+            rr = rr + flare * t + (t ** 1.2) * sp.get('wurf', 0.0) * np.sin(th * sp.get('wurfzahl', 9) + 1.3 * np.sin(th * 2 + 0.7))
+            prev = np.maximum(hullr + weit * 0.9, R0 * 0.98)
+            hem = (t == 1) * (sp.get('fetzen', 0) * (np.sin(th * 7 + 1) + 0.7 * np.sin(th * 17) + 0.6 * np.sin(th * 31 + 2)))
+            V.append(np.stack([np.sin(th) * rr, yk + hem, np.cos(th) * rr], 1))
+        # Innenseite, damit der Saum Stoffdicke hat
+        inn = V[-1] * np.array([0.93, 1, 0.93]); inn[:, 1] += 0.012; V.append(inn)
+        inn2 = inn * np.array([0.9, 1, 0.9]); inn2[:, 1] += 0.08; V.append(inn2)
+        V = np.array(V); nr = len(V)
+        Q = V.reshape(-1, 3); T2 = []
+        for a in range(nr - 1):
+            for b in range(N):
+                c = (b + 1) % N; T2 += [[a * N + b, (a + 1) * N + b, a * N + c], [a * N + c, (a + 1) * N + b, (a + 1) * N + c]]
+        dep = np.clip((Y0.mean() - Q[:, 1]) / 0.45, 0, 1); Wq = np.zeros((len(Q), len(BONES)))
+        leg = np.clip(dep * sp.get('beinzug', 1.0), 0, 0.92); sx = smooth(-0.09, 0.09, Q[:, 0])
+        Wq[:, B['pelvis']] = 1 - leg; Wq[:, B['hipR']] = leg * sx; Wq[:, B['hipL']] = leg * (1 - sx)
+        kn = smooth(J['kneeL'][1] + 0.05, J['kneeL'][1] - 0.12, Q[:, 1]) * 0.8
+        for L in 'LR': Wq[:, B['knee' + L]] = Wq[:, B['hip' + L]] * kn; Wq[:, B['hip' + L]] *= 1 - kn
+        uv = np.stack([np.tile(np.arange(N) / N, nr), np.repeat(np.clip((np.arange(nr) - 1) / rows, 0, 1.0), N)], 1)
+        self.add('saum', 'saum', Q, T2, Wq, uv, None, innen=np.repeat([0.0] * (rows + 2) + [1, 1], N))
+        self.saumlage = (Y0.mean(), end)
+        # Beine: Hose oder Strümpfe
+        for l, L, s in SIDES:
+            fs = [f for f in ti if min(self.w['thigh_' + l][f] + self.w['calf_' + l][f] + self.w['foot_' + l][f] + self.w['ball_' + l][f] + self.w['pelvis'][f]) > 0.5 and max(P[f][:, 1]) < hipy + 0.08 and min(P[f][:, 0] * s) > -0.012 and min(P[f][:, 1]) > (0.075 if kleid == 'rock' else 0.05)]
+            i, T = self.sub(fs); q = P[i]; n = self.normals(q, T)
+            if kleid == 'rock': r = q + n * 0.0015
+            else:
+                r = self.relax(q, T, 6)
+                kx, kz = J['knee' + L][0], J['knee' + L][2]
+                t = smooth(J['knee' + L][1] + 0.12, 0.05, q[:, 1])
+                r = r + n * (0.009 + 0.012 * smooth(0.5, 0.05, q[:, 1]))[:, None]
+                ax = np.interp(q[:, 1], [0.08, J['knee' + L][1], hipy], [0, 0, 0])
+                y = q[:, 1]
+                r += n * (0.0045 * np.sin(y * 70 + 2 * np.sin(np.arctan2(q[:, 2] - kz, q[:, 0] - kx))) * (np.exp(-((y - J['knee' + L][1]) / 0.08) ** 2) + 0.8 * np.exp(-((y - 0.1) / 0.07) ** 2)))[:, None]
+            m = r.copy(); m[:, 0] = (r[:, 0] - J['knee' + L][0]) * s; m[:, 2] -= J['knee' + L][2]
+            self.add('bein' + L, 'bein', r, T, W[i], self.cyl(m, 0, 0, hipy + 0.09, 0.04))
+            # Schuhe aus der Fußhülle: Zehen verschmelzen, gerade Sohle, Absatz
+            fs = [f for f in ti if min(self.w['calf_' + l][f] + self.w['foot_' + l][f] + self.w['ball_' + l][f]) > 0.6 and max(P[f][:, 1]) < (0.085 if kleid == 'rock' else 0.115)]
+            i, T = self.sub(fs); q = self.relax(P[i], T, 5, 0.5); n = self.normals(q, T)
+            r = q + n * 0.007; r[:, 1] = np.where(r[:, 1] < 0.018, 0.0, r[:, 1])
+            Wk = np.zeros((len(i), len(BONES))); Wk[:, B['knee' + L]] = 1
+            lo, hi = r.min(0), r.max(0)
+            self.add('schuh' + L, 'schuh', r, T, Wk, np.stack([(r[:, 2] - lo[2]) / (hi[2] - lo[2]) * 0.96 + 0.02, 0.96 - (r[:, 1] - lo[1]) / (hi[1] - lo[1]) * 0.92], 1))
+
+    def stulpe(self, r, rim, sel, W, L):
+        e = [x for x in rim if sel[x[0]] and sel[x[1]] and r[x[0], 1] < self.J['elbow' + L][1]]
+        if not e: return
+        ids, inv = np.unique(np.array(e), return_inverse=True); inv = inv.reshape(-1, 2); q = r[ids]; c = q.mean(0)
+        inn = c + (q - c) * 0.72 + np.array([0, 0.03, 0]); n = len(ids); T = []
+        for a, b in inv: T += [[a, b, a + n], [b, b + n, a + n]]
+        self.zweiseitig('stulpe' + L, 'mund', np.concatenate([q, inn]), np.array(T), np.concatenate([W[ids], W[ids]]), np.full((2 * n, 2), [0.1, 0.8]))
+
+    def zweiseitig(self, name, island, P, T, W, uv):
+        """Dünne Fläche mit eigener Rückseite. Gemeinsame Punkte hätten die Normale null und würden schwarz oder weiß ausbrennen."""
+        self.add(name + '_v', island, P, T, W, uv); self.add(name + '_h', island, P, T[:, ::-1], W, uv)
+
+    def haare(self, art):
+        """Frisur als Schale über dem Schädel. Der Rand folgt einer Haarlinie je Richtung."""
+        P, J = self.P, self.J
+        fs = [f for f in self.G['body'] if min(P[f][:, 1]) > J['neck'][1] and max(abs(P[f][:, 0])) < 0.2]
+        skull = trimesh.Trimesh(P, tri(fs), process=False)
+        ey = self.eye[0][1]; cz = self.cz; top = self.top
+        c = np.array([0, ey + 0.035, cz])
+        NA, NT = 56, 18
+        th = (np.arange(NA) / NA * 2 - 1) * np.pi; deg = np.degrees(np.abs(th))
+        L = np.interp(deg, *zip(*art['linie'])) + ey     # Höhe des Rands
+        dick = np.interp(deg, *zip(*art['dicke']))
+        rows = []
+        fall = art.get('fall', 0)
+        for k in range(NT + 1):
+            t = k / NT
+            # Polwinkel vom Scheitel, unten senkrecht
+            y = top + (L - top) * (1 - np.cos(t * np.pi / 2) if t < 1 else 1) ** 1.0
+            y = top + 0.0 + (L - top) * np.sin(t * np.pi / 2) ** 1.7
+            d = np.stack([np.sin(th), np.zeros(NA), np.cos(th)], 1)
+            o = np.stack([np.zeros(NA), np.minimum(y, top - 0.004), np.full(NA, cz)], 1) + d * 0.4
+            loc, ri, _ = skull.ray.intersects_location(o, -d, multiple_hits=False)
+            R = np.full(NA, 0.02); R[ri] = np.hypot(loc[:, 0], loc[:, 2] - cz)
+            rows.append((y, R))
+        Y = np.array([r[0] for r in rows]); R = np.array([r[1] for r in rows])
+        R[0] = 0
+        # Ohren glätten: Radius je Zeile über die Nachbarn mitteln, Haar fällt unter der breitesten Stelle senkrecht
+        for _ in range(3): R[1:] = np.minimum(R[1:], (np.roll(R[1:], 1, 1) + np.roll(R[1:], -1, 1)) / 2 + 0.002)
+        for k in range(1, NT + 1):
+            m = np.maximum(R[k], R[k - 1] * art.get('halt', 0.0)); R[k] = m
+        t = np.linspace(0, 1, NT + 1)[:, None]
+        rand = smooth(1.0, art.get('rand', 0.72), t)
+        kante = art.get('kante', 0.25)
+        strand = np.sin(th * 23 + 2 * np.sin(th * 5)) * 0.55 + np.sin(th * 41 + 1.7) * 0.45
+        D = dick[None] * (kante + (1 - kante) * rand) + strand[None] * art.get('straehne', 0.0018) * smooth(0.35, 0.7, t)
+        side = art.get('scheitel', 0)
+        if side:
+            x = np.sin(th)[None] * R; D -= 0.007 * np.exp(-((x - side) / 0.007) ** 2) * (np.cos(th)[None] > -0.2) * smooth(1.0, 0.8, t)
+        Rr = R + D; Rr[0] = 0
+        yy = Y + dick[None] * (1 - smooth(0, 0.55, t)) * 0.9
+        yy[-1] += strand * art.get('zacken', 0.0) + art.get('zacken', 0.0) * 0.8 * np.sin(th * 13)
+        Q = np.stack([np.sin(th)[None] * Rr, yy, np.cos(th)[None] * Rr + cz], 2)
+        inn = np.stack([np.sin(th) * (R[-1] - 0.004), yy[-1] + 0.012, np.cos(th) * (R[-1] - 0.004) + cz], 1)
+        Q = np.concatenate([Q, inn[None]]).reshape(-1, 3); nr = NT + 2; T = []
+        for a in range(nr - 1):
+            for b in range(NA):
+                d = (b + 1) % NA; f = [[a * NA + b, (a + 1) * NA + b, a * NA + d], [a * NA + d, (a + 1) * NA + b, (a + 1) * NA + d]]
+                T += f[1:] if a == 0 else f
+        Wq = np.zeros((len(Q), len(BONES))); low = smooth(J['neck'][1] + 0.09, J['neck'][1] - 0.02, Q[:, 1])
+        Wq[:, B['head']] = 1 - 0.7 * low; Wq[:, B['spine']] = 0.7 * low
+        uv = np.stack([np.tile(np.arange(NA) / NA, nr), np.repeat(np.minimum(np.arange(nr) / NT, 1), NA)], 1)
+        self.add('haar', 'haar', Q, T, Wq, uv)
+        rng = np.random.default_rng(5)
+        for s in range(art.get('straehnen', 0)):
+            # einzelne nasse Strähnen, die über die Frisur hinaus hängen, auch vor dem Gesicht
+            a = rng.uniform(-np.pi, np.pi) if s >= art.get('gesicht', 0) else rng.uniform(-1.0, 0.12)
+            front = abs(a) < 1.0; ln = rng.uniform(*art['laenge']); w0 = rng.uniform(0.0035, 0.008); n = 9; V = []; ph = rng.uniform(0, 6)
+            for k in range(n + 1):
+                t = k / n; y = top + 0.006 - 0.05 * t - (t ** 1.25) * ln
+                o = np.array([0, min(y, top - 0.004), cz]); d = np.array([np.sin(a), 0, np.cos(a)])
+                loc, _, _ = skull.ray.intersects_location([o + d * 0.4], [-d], multiple_hits=False)
+                rr = np.hypot(loc[0, 0], loc[0, 2] - cz) if len(loc) and y > ey - 0.1 else 0
+                last = max(rr + 0.012 * min(1, 4 * t), (V[-1][3] if V else 0.0) * (1.0 if y > ey - 0.13 or front else 0.985))
+                aa = a + 0.05 * np.sin(t * 6 + ph)
+                tw = aa + 0.5 * np.sin(t * 4 + ph); w = w0 * (1 - 0.75 * t ** 2)
+                p = np.array([np.sin(aa) * last, y, np.cos(aa) * last + cz]); sd = np.array([np.cos(tw), 0, -np.sin(tw)]) * w
+                V.append((p - sd, p + sd, 0, last))
+            Q = np.array([x for v in V for x in v[:2]]); T = []
+            for k in range(n): b = 2 * k; T += [[b, b + 2, b + 1], [b + 1, b + 2, b + 3]]
+            Wq = np.zeros((len(Q), len(BONES))); low = smooth(J['neck'][1] + 0.03, J['neck'][1] - 0.15, Q[:, 1]); Wq[:, B['head']] = 1 - 0.6 * low; Wq[:, B['spine']] = 0.6 * low
+            uu = rng.uniform(0.1, 0.9)
+            self.zweiseitig(f'str{s}', 'haar', Q, np.array(T), Wq, np.stack([np.tile([uu, uu + 0.03], n + 1), np.repeat(np.linspace(0, 1, n + 1), 2)], 1))
+
+
+def schreiben(fig, out, name):
+    P = np.concatenate([p['P'] for p in fig.parts]); n = 0; T = []
+    for p in fig.parts: T.append(p['T'] + n); n += len(p['P'])
+    T = np.concatenate(T); W = np.concatenate([p['W'] for p in fig.parts]); UV = np.concatenate([p['uv'] for p in fig.parts]) / S
+    UV = np.clip(np.stack([UV[:, 0], 1 - UV[:, 1]], 1), 0, 1)
+    # Normalen über Nähte hinweg glätten: gleiche Punkte desselben Teils zusammen, sonst sieht man die Naht
+    N = np.zeros_like(P); q = np.concatenate([np.full(len(p['P']), i) for i, p in enumerate(fig.parts)])
+    grp = {'handL1': 'handL0', 'handR1': 'handR0', 'armL': 'rumpf', 'armR': 'rumpf'}
+    ix = {p['name']: i for i, p in enumerate(fig.parts)}
+    q = np.array([ix[grp.get(p['name'], p['name'])] for p in fig.parts])[q]
+    fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    key = np.concatenate([q[:, None], np.round(P * 2e4)], 1).astype(np.int64)
+    _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); acc = np.zeros((inv.max() + 1, 3))
+    for k in range(3): np.add.at(acc, inv[T[:, k]], fn)
+    N = acc[inv]; N[np.linalg.norm(N, axis=1) < 1e-12] = (0, 0, 1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    o = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, o, 1); w4 /= w4.sum(1, keepdims=True)
+    w4 = np.round(w4 * 255).astype(int); w4[:, 0] += 255 - w4.sum(1)
+    lo, hi = P.min(0), P.max(0)
+    blocks = []; head = dict(vertices=len(P), triangles=len(T), min=lo.tolist(), max=hi.tolist(), bones=BONES, parent=PARENT, joints=[fig.J[b].tolist() for b in BONES], eye=float(fig.eye[0][1]), top=float(fig.top), face=[0, float(fig.eye[0][1]), float(fig.eye[0][2] + 0.02)], parts={}, morphs=[], blocks={})
+    def blk(k, a):
+        head['blocks'][k] = sum(len(b) for b in blocks); b = a.tobytes(); blocks.append(b + b'\0' * (-len(b) % 4))
+    blk('position', np.round((P - lo) / (hi - lo) * 65535).astype('<u2')); blk('normal', np.round(N * 127).astype('i1')); blk('uv', np.round(UV * 65535).astype('<u2'))
+    blk('skinIndex', o.astype('u1')); blk('skinWeight', w4.astype('u1')); blk('index', T.astype('<u2'))
+    # Grobes Netz für die Ferne: dieselben Punkte, weniger Dreiecke
+    G = []; n = 0
+    for p in fig.parts:
+        k = {'kopf': .13, 'rachen': 0, 'haar': .4, 'hand': .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'bein': .3, 'schuh': .12, 'str': .5}
+        f = next((x for a, x in k.items() if p['name'].startswith(a)), 1)
+        if f: G.append((vereinfachen(p['P'], p['T'], int(len(p['T']) * f)) if f < 1 else p['T']) + n)
+        n += len(p['P'])
+    G = np.concatenate(G); head['far'] = len(G); blk('far', G.astype('<u2'))
+    n = 0
+    for p in fig.parts: head['parts'][p['name']] = [n, len(p['P'])]; n += len(p['P'])
+    for m in fig.morph:
+        d = np.concatenate([p['morph'][m] for p in fig.parts]); used = np.where(np.abs(d).max(1) > 2e-5)[0]; k = float(np.abs(d).max())
+        head['morphs'].append(dict(name=m, count=len(used), scale=k)); blk(f'{m}:i', used.astype('<u2')); blk(f'{m}:d', np.round(d[used] / k * 32767).astype('<i2'))
+    h = json.dumps(head).encode(); h += b' ' * (-len(h) % 4)
+    open(f'{out}/{name}.bin', 'wb').write(struct.pack('<I', len(h)) + h + b''.join(blocks))
+    print(name, len(P), 'Punkte', len(T), 'Dreiecke, fern', len(G), os.path.getsize(f'{out}/{name}.bin') // 1024, 'KB')
+    return P, T, N
+
+
+def main():
+    from vorlagen import FIGUREN
+    src, out, *names = sys.argv[1:]
+    os.makedirs(out, exist_ok=True)
+    mh = MH(src)
+    for name in names or FIGUREN:
+        fig = Figur(mh, FIGUREN[name]); fig.bauen()
+        P, T, N = schreiben(fig, out, name)
+        im = malen.oberflaeche(fig, P, T, N, FIGUREN[name])
+        im.save(f'{out}/{name}.webp', quality=86, method=6)
+
+
+if __name__ == '__main__': main()

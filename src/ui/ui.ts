@@ -7,7 +7,7 @@ import { btn, el } from './dom';
 import { setLang, t, formatTime } from './i18n';
 import { applyStreamRules, loadSettings, saveSettings } from './settings';
 import { cardToBlob, drawFailCard } from './failcard';
-import { noticeSeconds, pageSeconds, paginate, readSeconds, PAGE_CHARS } from './captions';
+import { noticeSeconds, pageSeconds, paginate, readSeconds, pageChars } from './captions';
 
 export * from './types';
 export { t, setLang, formatTime } from './i18n';
@@ -119,7 +119,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     root.classList.toggle('stream', settings.streamSafe);
     root.classList.toggle('reduce-flashes', settings.reduceFlashes);
     root.classList.toggle('subtitles', settings.subtitles);
-    for (const z of ['m', 'l', 'xl']) root.classList.toggle(`sub-${z}`, settings.subtitleSize === z);
+    root.style.setProperty('--sub-scale', String(settings.subtitleScale));
     root.style.setProperty('--sub-bg', String(settings.streamSafe ? 1 : settings.subtitleBackdrop));
     overlay.classList.toggle('on', settings.showStreamOverlay && hudOn);
   }
@@ -206,11 +206,11 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   }
 
   // ---------- Einstellungen ----------
-  function slider(label: string, value: number, min: number, max: number, step: number, on: (v: number) => void, hint?: string): Node[] {
+  function slider(label: string, value: number, min: number, max: number, step: number, on: (v: number) => void, hint?: string, factor = false): Node[] {
     const input = el('input');
     input.type = 'range'; input.min = String(min); input.max = String(max); input.step = String(step); input.value = String(value);
     input.setAttribute('aria-label', label);
-    const pct = (v: number) => `${Math.round(((v - min) / (max - min)) * 100)}`.padStart(3, ' ');
+    const pct = (v: number) => `${Math.round((factor ? v : (v - min) / (max - min)) * 100)}`.padStart(3, ' ');
     const val = el('span', 'val', pct(value));
     input.addEventListener('input', () => { val.textContent = pct(Number(input.value)); on(Number(input.value)); });
     const out: Node[] = [el('div', 'row', el('label', '', label), input, val)];
@@ -233,7 +233,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     s.addEventListener('change', () => on(s.value));
     return el('div', 'row', el('label', '', label), s);
   }
-  /** Probezeile unter den Untertitel-Reglern: zeigt Größe und Hintergrund sofort. */
+  /** Probezeile direkt unter der Schriftgröße: zeigt Größe und Hintergrund sofort. */
   function captionPreview(): HTMLElement {
     const box = el('div', 'caption on spk spk-juna preview', el('div', 'cap-head', el('span', 'cap-name', 'Juna')), el('div', 'cap-text', t('set.subPreview')));
     return el('div', 'cap-stage', box);
@@ -276,12 +276,16 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       body.append(...slider(t('set.sfxVol'), settings.sfxVolume, 0, 1, 0.05, (v) => commit({ sfxVolume: v })));
       body.append(...check(t('set.voiceover'), settings.voiceover, (v) => commit({ voiceover: v }), t('set.voiceover.hint')));
     } else if (tab === 'subs') {
-      body.append(...check(t('set.dialogSubs'), settings.dialogSubtitles, (v) => commit({ dialogSubtitles: v })));
-      body.append(...check(t('set.subtitles'), settings.subtitles, (v) => commit({ subtitles: v })));
-      body.append(select$(t('set.subSize'), settings.subtitleSize, [['m', t('set.subSize.m')], ['l', t('set.subSize.l')], ['xl', t('set.subSize.xl')]], (v) => commit({ subtitleSize: v as Settings['subtitleSize'] })));
+      const any = settings.dialogSubtitles || settings.subtitles;
+      body.append(...check(t('set.subsOn'), any, (v) => { commit({ dialogSubtitles: v, subtitles: v }); again(t('set.subsOn')); }, t('set.subsOn.hint')));
+      if (any) {
+        body.append(...check(t('set.dialogSubs'), settings.dialogSubtitles, (v) => { commit({ dialogSubtitles: v }); again(t('set.dialogSubs')); }));
+        body.append(...check(t('set.subtitles'), settings.subtitles, (v) => { commit({ subtitles: v }); again(t('set.subtitles')); }));
+      }
+      body.append(...slider(t('set.subSize'), settings.subtitleScale, 0.5, 2, 0.1, (v) => commit({ subtitleScale: v }), undefined, true));
+      body.append(captionPreview());
       body.append(select$(t('set.subPace'), String(settings.subtitlePace), [['1', t('set.subPace.1')], ['1.35', t('set.subPace.2')], ['1.8', t('set.subPace.3')]], (v) => commit({ subtitlePace: Number(v) })), el('p', 'hint', t('set.subPace.hint')));
       body.append(...slider(t('set.subBg'), settings.subtitleBackdrop, 0.4, 1, 0.05, (v) => commit({ subtitleBackdrop: v })));
-      body.append(captionPreview());
     } else if (tab === 'sensors') {
       body.append(...check(t('set.useCamera'), settings.useCamera, (v) => { commit({ useCamera: v }); again(t('set.useCamera')); }, t(settings.useCamera ? 'set.useCamera.hint' : 'set.useCamera.off')));
       if (cb.sensorRows) body.append(...cb.sensorRows(widgets));
@@ -554,7 +558,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       if (!text) { caption.classList.remove('on'); capSrc.dataset.line = ''; return; }
       caption.className = `caption on ${who ? `spk spk-${who.cls}` : 'sound'}`;
       // Lange Zeilen in Häppchen von höchstens zwei Zeilen, im Tempo der Stimme.
-      const pages = paginate(text, PAGE_CHARS[settings.subtitleSize]);
+      const pages = paginate(text, pageChars(settings.subtitleScale));
       const total = Math.max(opts.duration ?? 4, readSeconds(text)) * (who ? settings.subtitlePace : 1);
       const spoken = opts.duration ?? total;
       const times = pageSeconds(pages, spoken, total);

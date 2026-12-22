@@ -68,7 +68,7 @@ export class Shocks {
     else this.play(kind, t, i, o.at);
 
     if (o.aftermath !== false && !soft && kind !== 'close_whisper') this.aftermath(t, i);
-    return new Promise((r) => window.setTimeout(r, (gap + 1.5) * 1000));
+    return new Promise((r) => this.engine.clock.after((gap + 1.5) * 1000, r));
   }
 
   private out(at?: Vec3): AudioNode {
@@ -161,6 +161,6 @@ export class Shocks {
     ring.connect(this.engine.buses.voice.input);
     tone(ctx, ring, { freq: 6800, t: t + 0.05, dur: 3.5 + 5 * i, gain: 1, attack: 0.1 });
     tone(ctx, ring, { freq: 7320, t: t + 0.05, dur: 3.5 + 5 * i, gain: 0.6, attack: 0.1 });
-    window.setTimeout(() => ring.disconnect(), (t - ctx.currentTime + 9) * 1000);
+    this.engine.clock.after((t - ctx.currentTime + 9) * 1000, () => ring.disconnect());
   }
 }

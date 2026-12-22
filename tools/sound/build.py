@@ -2,6 +2,7 @@
 """Baut public/sound/ aus den Rohaufnahmen (docs/audio.md, Abschnitt "Aufnahmen").
 
     python3 tools/sound/build.py <ordner-mit-rohaufnahmen>
+    python3 tools/sound/build.py --nur mus_pause      (nur dieses eigene Musikstück neu, ohne Rohaufnahmen)
 
 Rohaufnahmen heißen <klang>-<nummer>.mp3. Braucht ffmpeg, numpy und scipy.
 Ergebnis: je Klang eine Datei mit allen Varianten hintereinander, dazu manifest.json
@@ -136,6 +137,27 @@ def save(name, x, kbps):
                    input=x.astype(np.float32).tobytes(), check=True)
 
 
+def keep_loop(man, name, y, kbps):
+    # Schleifen nach mittlerem Pegel angleichen, Spitzen begrenzen
+    y = limit(y * 10 ** (-26 / 20) / np.sqrt(np.mean(y ** 2)))
+    pad = int(LOOP_PAD * SR)
+    save(name, np.concatenate([y[-pad:], y, y[:pad]]), kbps)
+    man['loops'][name] = [LOOP_PAD, round(len(y) / SR, 6)]
+    print(f'{name:16s} Schleife, {len(y) / SR:.1f} s')
+
+
+def write_manifest(man):
+    with open(os.path.join(OUT, 'manifest.json'), 'w') as fh:
+        json.dump(man, fh, separators=(',', ':'), sort_keys=True)
+
+
+def only(name):
+    with open(os.path.join(OUT, 'manifest.json')) as fh:
+        man = json.load(fh)
+    keep_loop(man, name, OWN[name](), 112)
+    write_manifest(man)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, '*.mp3')):
@@ -148,22 +170,14 @@ def main():
             groups.setdefault(re.sub(r'-\d+$', '', base), []).append(f)
     man = {'shots': {}, 'loops': {}}
 
-    def keep_loop(name, y, kbps):
-        # Schleifen nach mittlerem Pegel angleichen, Spitzen begrenzen
-        y = limit(y * 10 ** (-26 / 20) / np.sqrt(np.mean(y ** 2)))
-        pad = int(LOOP_PAD * SR)
-        save(name, np.concatenate([y[-pad:], y, y[:pad]]), kbps)
-        man['loops'][name] = [LOOP_PAD, round(len(y) / SR, 6)]
-        print(f'{name:16s} Schleife, {len(y) / SR:.1f} s')
-
     for name, make in OWN.items():
-        keep_loop(name, make(), 112)
+        keep_loop(man, name, make(), 112)
     for name, files in groups.items():
         if name in LOOPS or name in PHRASE_LOOPS:
             ch = 2 if name.startswith(STEREO) else 1
             x = highpass(load(files[0], ch), 28)
             y = loop(x, *LOOPS[name]) if name in LOOPS else measured_loop(x, *PHRASE_LOOPS[name])
-            keep_loop(name, y, 88 if ch == 2 else 56)
+            keep_loop(man, name, y, 88 if ch == 2 else 56)
             continue
         parts = []
         step = name.startswith('steps_')
@@ -190,10 +204,12 @@ def main():
         save(name, np.concatenate(out), 72)
         man['shots'][name] = marks
         print(f'{name:16s} {len(marks)} Varianten, {at:.1f} s')
-    with open(os.path.join(OUT, 'manifest.json'), 'w') as fh:
-        json.dump(man, fh, separators=(',', ':'), sort_keys=True)
+    write_manifest(man)
     size = sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, '*')))
     print(f'{len(man["shots"])} Klänge, {len(man["loops"])} Schleifen, {size / 1e6:.1f} MB')
 
 
-main()
+if len(sys.argv) > 2 and sys.argv[1] == '--nur':
+    only(sys.argv[2])
+else:
+    main()

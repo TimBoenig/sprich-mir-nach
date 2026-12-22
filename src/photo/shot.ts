@@ -9,23 +9,27 @@ import type { WorldStage } from '../dread';
 import { TORCH_CANDELA } from '../world/style/lights';
 import { FOV } from './frame';
 
-const SIZE = 384;
+const SIZE = 640, GRAIN = 384;
 const FLASH = 5;
 type Api = Record<string, ((...a: unknown[]) => unknown) | undefined>;
 type Lights = { lights?: { flashlights?: Set<{ light: THREE.SpotLight }> } };
 
 const FRAG = /* glsl */ `
 uniform sampler2D tScene;
-uniform float uSeed, uGain;
+uniform float uSeed;
 varying vec2 vUv;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + uSeed) * 43758.5453); }
 void main() {
-  vec3 s = texture2D(tScene, vUv).rgb * uGain;
+  // Belichtungsmesser: Aus der Nähe überstrahlt der Blitz sonst helles Papier, aus der Ferne bleibt alles schwarz.
+  float lum = 0.0;
+  for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++)
+    lum += log(0.02 + dot(min(textureLod(tScene, (vec2(float(x), float(y)) + 0.5) / 4.0, 6.0).rgb, vec3(8.0)), vec3(0.35, 0.5, 0.15)));
+  vec3 s = texture2D(tScene, vUv).rgb * clamp(0.34 / exp(lum / 16.0), 0.1, 3.0);
   s = pow(s / (s + 0.55), vec3(0.72));
   float l = dot(s, vec3(0.35, 0.5, 0.15));
   s = mix(vec3(l), s, 0.62);
   s = s * vec3(1.06, 0.98, 0.82) + vec3(0.05, 0.055, 0.045);
-  s += (h(floor(vUv * ${SIZE}.0)) - 0.5) * 0.06;
+  s += (h(floor(vUv * ${GRAIN}.0)) - 0.5) * 0.06;
   s *= mix(0.55, 1.0, smoothstep(0.78, 0.3, length(vUv - 0.5)));
   gl_FragColor = vec4(clamp(s, 0.0, 1.0), 1.0);
 }`;
@@ -34,12 +38,17 @@ void main() {
 export interface Extra { x: number; z: number; rot: number; arms?: number; you?: boolean; pose?: 'sitzen' }
 export interface ShotOptions { eye: THREE.Vector3; yaw: number; pitch: number; objects?: THREE.Object3D[]; figures?: Extra[] }
 
+/** Licht und Ziel an Weltpunkte setzen, egal woran sie hängen. */
+function aimLight(light: THREE.SpotLight, at: THREE.Vector3, to: THREE.Vector3): void {
+  for (const [o, p] of [[light, at], [light.target, to]] as const) { o.parent?.updateWorldMatrix(true, false); o.position.copy(o.parent ? o.parent.worldToLocal(p) : p); o.updateMatrixWorld(true); }
+}
+
 export function createShooter(ctx: GameContext, stage: () => WorldStage | null): { take(o: ShotOptions): HTMLCanvasElement } {
   let kit: { cam: THREE.PerspectiveCamera; raw: THREE.WebGLRenderTarget; out: THREE.WebGLRenderTarget; mat: THREE.ShaderMaterial; scene: THREE.Scene; ortho: THREE.OrthographicCamera; px: Uint8Array } | null = null;
   const build = () => {
-    const raw = new THREE.WebGLRenderTarget(SIZE, SIZE, { type: THREE.HalfFloatType });
+    const raw = new THREE.WebGLRenderTarget(SIZE, SIZE, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     const mat = new THREE.ShaderMaterial({
-      uniforms: { tScene: { value: raw.texture }, uSeed: { value: 0 }, uGain: { value: 1.6 } },
+      uniforms: { tScene: { value: raw.texture }, uSeed: { value: 0 } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: FRAG, depthTest: false, depthWrite: false, toneMapped: false,
     });
@@ -75,10 +84,13 @@ export function createShooter(ctx: GameContext, stage: () => WorldStage | null):
       const undo = (o.figures ?? []).map(figure);
       k.cam.position.copy(o.eye); k.cam.rotation.set(o.pitch, o.yaw, 0); k.cam.updateMatrixWorld(true);
       for (const obj of o.objects ?? []) { obj.visible = true; obj.updateMatrixWorld(true); }
-      const lamps = [...((stage()?.style as Lights | undefined)?.lights?.flashlights ?? [])].map((f) => ({ light: f.light, was: f.light.intensity }));
+      const lamps = [...((stage()?.style as Lights | undefined)?.lights?.flashlights ?? [])].map((f) => ({ light: f.light, was: f.light.intensity, angle: f.light.angle, soft: f.light.penumbra, shadow: f.light.shadow.intensity, at: f.light.position.clone(), to: f.light.target.position.clone() }));
       const target = r.getRenderTarget(), shadows = r.shadowMap.autoUpdate;
       try {
-        for (const l of lamps) l.light.intensity = TORCH_CANDELA * FLASH;
+        // Das Foto entsteht oft hinter dem Spieler: Blitz an die Kamera, breiter Kegel ohne Schatten, sonst ist die Gestalt halb schwarz
+        for (const { light } of lamps) { light.intensity = TORCH_CANDELA * FLASH; light.angle = 1.15; light.penumbra = 1; light.shadow.intensity = 0;
+          aimLight(light, k.cam.localToWorld(new THREE.Vector3(0.12, 0.1, 0)), k.cam.localToWorld(new THREE.Vector3(0, 0, -6)));
+        }
         r.shadowMap.autoUpdate = false;
         r.setRenderTarget(k.raw); r.render(ctx.render.scene, k.cam);
         k.mat.uniforms.uSeed.value = Math.random() * 100;
@@ -87,7 +99,7 @@ export function createShooter(ctx: GameContext, stage: () => WorldStage | null):
       } finally {
         r.setRenderTarget(target);
         r.shadowMap.autoUpdate = shadows;
-        for (const l of lamps) l.light.intensity = l.was;
+        for (const l of lamps) { l.light.intensity = l.was; l.light.angle = l.angle; l.light.penumbra = l.soft; l.light.shadow.intensity = l.shadow; l.light.position.copy(l.at); l.light.target.position.copy(l.to); l.light.updateMatrixWorld(true); l.light.target.updateMatrixWorld(true); }
         for (const obj of o.objects ?? []) obj.visible = false;
         for (const u of undo) u();
       }

@@ -126,11 +126,11 @@ export class Script {
     // „Lesezeit“ (settings): extra time to finish reading before the story moves on.
     const slow = Math.max(0, (this.ctx.settings.subtitlePace ?? 1) - 1) * secs;
     this.ctx.bus.emit('story:line', { id, speaker: l.speaker, text, seconds: secs });
-    // Spricht die Figur mit echter Stimme (Aufnahme oder System-Stimme), richtet sich alles nach ihrer Länge.
+    // Spricht die Figur mit echter Stimme (Aufnahme), richtet sich alles nach ihrer Länge.
     const audio = this.ctx.services.get('audio');
     const voiced = audio.voiceBusy?.() === true;
     const voiceSecs = voiced ? audio.voiceEstimate?.({ id, text, speaker: l.speaker, lang: this.ctx.settings.language }) ?? secs : secs;
-    if (!voiced || this.ctx.settings.dialogSubtitles !== false) {
+    if (this.ctx.settings.dialogSubtitles !== false) {
       this.ctx.services.get('ui').subtitle(text, { speaker: o.label ?? SPEAKER_LABEL[l.speaker], duration: Math.max(secs, voiceSecs) + 0.8 });
     }
     if (o.wait !== false) {
@@ -187,7 +187,7 @@ export class Script {
     const h = clips.play(fallbackName, { effect });
     const secs = buf ? buf.duration : text ? speakSeconds({ text } as Line) : 1.5;
     this.ctx.bus.emit('story:line', { id: lineId ?? `clip:${name}`, speaker: 'DU_CLIP', text: text ?? '', seconds: secs });
-    if (this.ctx.settings.subtitles || !h) {
+    if (this.ctx.settings.subtitles || (!h && this.ctx.settings.dialogSubtitles !== false)) {
       const sub = line('SUB_09').text;
       this.ctx.services.get('ui').subtitle(text ? `${sub} ${text}` : sub, { duration: secs + 0.5 });
     }
@@ -328,7 +328,7 @@ export class Script {
     const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense, skip: this.phaseId.startsWith('act1.') });
     const stop = this.every((dt) => {
       const m = this.ctx.sensors.mic;
-      const voiced = accept(m.voiceClass) || m.speaking || (this.ctx.time.now - t0 > 3 && this.softVoice());
+      const voiced = this.heardVoice(accept) || (this.ctx.time.now - t0 > 3 && this.softVoice());
       if (voiced) acc += dt;
       // Mit echtem Mikro zählt die wirkliche Pause: Der Satz ist gleich nach dem letzten Wort zu Ende.
       const pause = this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals()?.pauseFor : undefined;
@@ -346,7 +346,21 @@ export class Script {
   private softVoice(): boolean {
     if (this.ctx.sensors.mode !== 'live') return false;
     const s = this.ctx.services.tryGet('mic')?.signals();
-    return !!s && s.sensor === 'ok' && s.relDb > 5 && s.voicing >= 0.5;
+    return !!s && s.sensor === 'ok' && s.relDb > 5 && s.voicing >= 0.7 && !s.spike && humanPitch(s.f0);
+  }
+
+  /**
+   * Live-Mikro: Eine Stimme zählt nur, wenn sie länger als ein Klick anhält und eine menschliche Tonhöhe hat.
+   * Sonst nimmt das Studio Türen, Knacken, Lüfter oder ein Geräusch aus dem Lautsprecher als Satz des Spielers.
+   * Ohne echtes Mikro (Tastatur) bleibt es beim Schalter.
+   */
+  private heardVoice(accept: (c: string) => boolean): boolean {
+    const m = this.ctx.sensors.mic;
+    if (this.ctx.sensors.mode !== 'live') return accept(m.voiceClass) || m.speaking;
+    const s = this.ctx.services.tryGet('mic')?.signals();
+    // Flüstern hat oft keinen Grundton: Dann zählt nur die Dauer. Hat der Schall einen Ton, muss er menschlich sein.
+    if (!s || s.sensor !== 'ok' || s.spike || s.vocalFor < 0.25 || (s.f0 !== null && !humanPitch(s.f0))) return false;
+    return accept(m.voiceClass) || m.speaking;
   }
 
   /**
@@ -402,6 +416,11 @@ export class Script {
   }
 
   goto(id: string): void { if (this.alive) this.ctx.director.goto(id); }
+}
+
+/** Menschliche Stimme: Grundton zwischen 70 und 700 Hz (kein Ton, der Null ist, und keine Brummfrequenz darüber). */
+function humanPitch(f0: number | null | undefined): boolean {
+  return typeof f0 === 'number' && f0 >= 70 && f0 <= 700;
 }
 
 function defaultHum(l: Line): HumKind {

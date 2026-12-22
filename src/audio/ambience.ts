@@ -168,7 +168,7 @@ export class Ambience {
     for (const b of this.beds.values()) b.close(fade);
     this.beds.clear();
     for (const l of this.sources.splice(0)) l.close(fade);
-    window.setTimeout(() => s.forEach((n) => { try { n.stop(); } catch { /* egal */ } }), fade * 1000 + 300);
+    this.engine.clock.after(fade * 1000 + 300, () => s.forEach((n) => { try { n.stop(); } catch { /* egal */ } }));
   }
 
   setScene(scene: Scene, rampSeconds = 3): void {

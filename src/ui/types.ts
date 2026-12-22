@@ -26,8 +26,8 @@ export interface Settings {
   voiceover: boolean;
   /** Gesprochene Zeilen zusätzlich als Untertitel. */
   dialogSubtitles: boolean;
-  /** Schriftgröße der Untertitel. */
-  subtitleSize: 'm' | 'l' | 'xl';
+  /** Größe der Untertitel, 1 = normal (0.5..2). */
+  subtitleScale: number;
   /** Deckkraft des Untertitel-Hintergrunds (0.4..1). */
   subtitleBackdrop: number;
   /** Lesezeit-Faktor (1..1.8). */

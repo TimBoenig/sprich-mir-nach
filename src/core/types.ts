@@ -182,8 +182,8 @@ export interface Settings {
   voiceover: boolean;
   /** Gesprochene Zeilen zusätzlich als Untertitel zeigen. */
   dialogSubtitles: boolean;
-  /** Schriftgröße der Untertitel. */
-  subtitleSize: 'm' | 'l' | 'xl';
+  /** Größe der Untertitel, 1 = normal (0.5..2). */
+  subtitleScale: number;
   /** Deckkraft des Untertitel-Hintergrunds (0.4..1). */
   subtitleBackdrop: number;
   /** Lesezeit: 1 = normal, größer = Untertitel stehen länger und die Story wartet länger. */
@@ -230,7 +230,7 @@ export const DEFAULT_SETTINGS: Settings = {
   micId: '',
   subtitles: true,
   voiceover: true,
-  dialogSubtitles: true, subtitleSize: 'l', subtitleBackdrop: 0.88, subtitlePace: 1,
+  dialogSubtitles: true, subtitleScale: 1, subtitleBackdrop: 0.88, subtitlePace: 1,
   streamerMode: false,
   reduceFlashes: false,
   debug: false,

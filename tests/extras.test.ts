@@ -30,7 +30,7 @@ describe('Extras-Texte', () => {
     expect(timeKey(3)).toBe('time.night');
     expect(timeKey(7)).toBe('time.morning');
     expect(timeKey(15)).toBe('time.day');
-    expect(tx('de', 'away.1', { n: 14 })).toBe('Du warst 14 Sekunden weg. Ich hab gewartet.');
+    expect(tx('de', 'away.1', { n: 14 })).toBe('Du warst weg. Ich hab gewartet. [14 Sekunden]');
   });
 });
 
@@ -140,7 +140,7 @@ describe('Extras-Modul', () => {
     const { bus, subs } = ctxWith('act3');
     bus.emit('game:start', { newGame: false });
     vi.advanceTimersByTime(7000);
-    expect(subs[0]).toBe('Du bist einfach gegangen. Mitten im Satz. 3 Stunden war es hier dunkel.');
+    expect(subs[0]).toBe('Du bist einfach gegangen. Mitten im Satz. So lange war es hier dunkel. [3 Stunden]');
     expect(new MetaStore(localStorage).data.abandoned).toBeNull();
   });
 
@@ -220,7 +220,7 @@ describe('Woher weiß er das?', () => {
     expect(whenWas('en', new Date(2026, 11, 1, 22, 0), now)).toBe('20 days ago');
     const f = nextFact(base({ previousVisit: new Date(2026, 11, 20, 1, 5).getTime(), now }))!;
     expect(f.key).toBe('fact.lastvisit');
-    expect(tx('de', f.key, f.vars)).toBe('Du warst gestern hier. Um 1:05 Uhr. Ich weiß das noch.');
+    expect(tx('de', f.key, f.vars)).toBe('Du warst schon einmal hier. Ich weiß das noch. [gestern, 1:05 Uhr]');
   });
 });
 

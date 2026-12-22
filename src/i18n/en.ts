@@ -176,7 +176,7 @@ export const EN: Record<string, string> = {
   "Namensschild nehmen": "Take the name tag",
   "Nimm dein Namensschild": "Take your name tag",
   "Genauer ansehen": "Look closer",
-  "E oder Esc: zurück zum Raum": "E or Esc: back to the room",
+  "Zurück": "Back",
   "Schuhe ansehen": "Look at the shoes",
   "Geh weiter ins Rohlingslager": "Go on into the blank storeroom",
   "Spule ansehen": "Look at the reel",
@@ -285,7 +285,6 @@ export const EN: Record<string, string> = {
   "hinsehen und {key} drücken": "look at it and press {key}",
   "Gamepad getrennt.": "Gamepad disconnected.",
   "{key} zeigt den Weg": "{key} shows the way",
-  "B: zurück zum Raum": "B: back to the room",
   "Sprich nach: „{q}“": "Repeat: “{q}”",
   "Sprich Juna den Satz nach": "Repeat Juna's sentence",
   "Du hast {n}-mal {word}.": "You {word} {n} times.",
@@ -481,4 +480,13 @@ export const EN: Record<string, string> = {
   "Mitnehmen": "Pick up",
   // Zeugenprobe (act4.memory)
   "Zeugenprobe": "Witness test",
+  // Sofortbildkamera
+  "Jetzt auslösen": "Take it now",
+  "Näher heran": "Move closer",
+  "Etwas ist hier": "Something is here",
+  "Schon fotografiert": "Already photographed",
+  "Hier ist nichts": "Nothing here",
+  "Zu weit weg": "Too far away",
+  "Nichts Verborgenes": "Nothing hidden",
+  "{foto} auslösen · {taste} Kamera senken": "{foto} take photo \u00b7 {taste} lower camera",
 };
