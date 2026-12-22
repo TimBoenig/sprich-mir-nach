@@ -73,21 +73,25 @@ float viewZ(vec2 uv) {
   return 2.0 * uClip.x * uClip.y / (uClip.y + uClip.x - d * (uClip.y - uClip.x));
 }
 vec3 viewPos(vec2 uv, float z) { return vec3((uv * 2.0 - 1.0) * uProj * z, -z); }
+// Mitte des Tiefenpixels. In halber Auflösung liegt vUv genau auf der Grenze zweier Pixel: Ohne Einrasten nimmt der
+// Treiber mal den einen, mal den anderen, die Normale kippt und auf Decken und Böden stehen dunkle Streifen (Safari).
+vec2 snap(vec2 uv) { return (floor(uv / uTexel + 0.25) + 0.5) * uTexel; }
 void main() {
-  float z = viewZ(vUv);
+  vec2 c = snap(vUv);
+  float z = viewZ(c);
   if (z > 26.0) { gl_FragColor = vec4(1.0); return; }
-  vec3 p = viewPos(vUv, z);
+  vec3 p = viewPos(c, z);
   // Kleinere Differenz nehmen, damit Kanten keine falschen Normalen bekommen
   vec2 ex = vec2(uTexel.x, 0.0), ey = vec2(0.0, uTexel.y);
-  vec3 r = viewPos(vUv + ex, viewZ(vUv + ex)) - p, l = p - viewPos(vUv - ex, viewZ(vUv - ex));
-  vec3 u = viewPos(vUv + ey, viewZ(vUv + ey)) - p, b = p - viewPos(vUv - ey, viewZ(vUv - ey));
+  vec3 r = viewPos(c + ex, viewZ(c + ex)) - p, l = p - viewPos(c - ex, viewZ(c - ex));
+  vec3 u = viewPos(c + ey, viewZ(c + ey)) - p, b = p - viewPos(c - ey, viewZ(c - ey));
   vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(b.z) ? u : b));
   float a = 6.2832 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   float occ = 0.0;
   for (int i = 0; i < AO_STEPS; i++) {
     float k = (float(i) + 0.5) / float(AO_STEPS);
     float ang = a + float(i) * 2.4;
-    vec2 q = vUv + vec2(cos(ang), sin(ang)) * (k * uRadius / z) / uProj * 0.5;
+    vec2 q = snap(c + vec2(cos(ang), sin(ang)) * (k * uRadius / z) / uProj * 0.5);
     vec3 v = viewPos(q, viewZ(q)) - p;
     float d2 = dot(v, v);
     occ += max(0.0, dot(v, n) / sqrt(d2 + 1e-4) - 0.12) * smoothstep(uRadius * uRadius * 1.6, 0.0, d2);

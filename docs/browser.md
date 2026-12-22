@@ -16,6 +16,7 @@ Ablauf: Titel → Einwilligung (`optin`, nur beim ersten Mal) → **Tonprobe** (
 
 ## Browser-Fallen, die behoben sind
 - Safari vor 16.4 kennt kein Zurückschauen in Suchmustern (`(?<=…)`): Das ganze Spiel lud nicht. Nicht wieder einbauen, `splitAfter` benutzen.
+- Kontaktschatten (`style/post.ts`): Tiefenwerte immer über `snap()` aus der Pixelmitte lesen. Sonst entstehen in der Safari-Engine dunkle Streifen auf Decken und Böden.
 - Zwei Geräteanfragen zugleich: Erst Mikrofon, dann Kamera.
 - Firefox verbindet Mikrofone nur bei gleicher Abtastrate (Bluetooth-Headset): Der Ton nimmt dann die Rate des Mikrofons.
 - `AudioContext.resume()` kann ewig warten: `wake()` in `src/audio/engine.ts` bricht nach 1,5 s ab. Angehaltener Ton startet beim nächsten Klick oder Tastendruck wieder.
