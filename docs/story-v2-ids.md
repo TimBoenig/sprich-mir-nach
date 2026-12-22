@@ -11,7 +11,7 @@ Neu: 218 Zeilen. Geändert: `A1_EMP_02` (417 ist keine Primzahl).
 | `FILM` | Sprecher des Begrüßungsfilms, kommt aus dem Fernseher im Wartezimmer | Werbefilm | Werbesprecher der Siebziger, gut gelaunt, glatt (`tools/voice/voices.json`) |
 | `VORGAENGER` | Margit Sander, Nummer 0416, spricht in ihr eigenes Diktiergerät | Margit (0416) | Frau um die fünfzig, leise, nüchtern, von Notiz zu Notiz ängstlicher. `M416_6` klingt gelöst und falsch |
 
-`DU_CLIP`-Zeilen (`A3_TV_02`, `A3_TV_04`, `A3_BLG_07`) sind Aufnahmen des Spielers und werden nicht eingesprochen.
+`DU_CLIP`-Zeilen (`A3_TV_02`, `A3_TV_04`) sind Aufnahmen des Spielers und werden nicht eingesprochen.
 
 ## Zu sprechende Zeilen je Sprecher
 
@@ -36,7 +36,7 @@ Zusammen 82 gesprochene Zeilen. Der Rest sind Tafeln, Ziele, Notizen und Unterti
 | A2.6b Teeküche bei Nacht (R08) | `A2_KUE_01` bis `A2_KUE_09` (9) | 7 |
 | A2.7b Zwischenabgleich an der Tür (R02) | `A2_ZWI_01` bis `A2_ZWI_11` (11) | 10 |
 | A3.0 Sendeschluss (R03) | `A3_TV_01` bis `A3_TV_09` (9) | 6 |
-| A3.3b Blindgang (R04) | `A3_BLG_01` bis `A3_BLG_V` (14) | 12 |
+| A3.3b Der Blick im Sonnengang (R04) | `A3_BLG_01` bis `A3_BLG_10` (8) | 7 |
 | A3.4b Stromausfall (R04, R11) | `A3_STR_01` bis `A3_STR_09` (13) | 12 |
 | A4.2b Die Regale (R16) | `A4_REG_01` bis `A4_REG_07` (7) | 6 |
 | Ende A, Zusatz Fassung 2 | `EA_07` bis `EA_07` (1) | 0 |

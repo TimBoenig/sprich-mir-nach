@@ -19,6 +19,8 @@ export interface SpeakRequest {
   at: Vec3 | null;
   /** 0..1 */
   volume: number;
+  /** Bis zu diesem Abstand (Meter) bleibt die Stimme voll laut. Standard 1.6; größer für eine Saalanlage. */
+  carry?: number;
 }
 
 interface Profile {
@@ -146,7 +148,7 @@ export class Speech {
     const nodes: AudioNode[] = [src, hp, lp, out];
     let sink: AudioNode = e.buses.voice.input;
     let emitter: ReturnType<AudioEngine['createEmitter']> | null = null;
-    if (req.at) { emitter = e.createEmitter(req.at, { bus: 'voice', refDistance: 1.6, rolloff: 0.9 }); sink = emitter.input; }
+    if (req.at) { emitter = e.createEmitter(req.at, { bus: 'voice', refDistance: req.carry ?? 1.6, rolloff: 0.9 }); sink = emitter.input; }
     out.connect(sink);
     const stops: AudioBufferSourceNode[] = [src];
     if (prof.double > 0) {

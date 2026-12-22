@@ -1,5 +1,5 @@
 /** Endings (story.md §14). Jedes Ende: eigener Film, „Die Wand“ (finale), Abspann, Nachspiel (afterCredits), dann das Hauptmenü. */
-import type { PhaseDef } from '@core';
+import type { GameContext, PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { lowAtDoor } from '../extras/floor';
 import { letterEpilogue, playFor } from '../extras/forWhom';
@@ -11,6 +11,15 @@ import { tr } from '../../i18n/lang';
 
 /** Zweite Hälften der langen Akte: Wiedereinstieg nach Ende B, mit dem Wert vom ersten Betreten (story/index.ts). */
 export const HALVES = [{ act: 'act3', phase: 'act3.show' }, { act: 'act4', phase: 'act4.morning' }];
+
+/** Wohin die Vollständigkeit nach 100 % zurückgeht: Wert vom ersten Betreten des Akts oder seiner zweiten Hälfte. */
+export function backFromFull(ctx: GameContext, act: string): { half?: (typeof HALVES)[number]; value: number } {
+  const full = ctx.settings.difficulty === 'full';
+  // Akt 3 und 4 sind lang: Wer schon in der zweiten Hälfte war, beginnt dort wieder (außer bei „Vollabgleich“).
+  const half = full ? undefined : HALVES.find((h) => h.act === act && ctx.flags.has(`completeness_at_${h.phase}`));
+  const value = Number(ctx.flags.get(`completeness_at_${half ? half.phase : full ? 'act2' : act}`, 10));
+  return { half, value: Math.min(75, value) };
+}
 
 async function credits(s: Script, id: 'a' | 'b' | 'c' | 'd'): Promise<void> {
   const { ctx } = s;
@@ -79,10 +88,8 @@ export const endings: PhaseDef[] = [
     const act = String(ctx.flags.get('ending_b_act', 'act2'));
     const startOf: Record<string, string> = { act2: 'act2.blind1', act3: 'act3.lures', act4: 'act4.stairs' };
     const restart = ctx.settings.difficulty === 'full' ? 'act2.blind1' : startOf[act] ?? 'act2.blind1';
-    // Akt 3 und 4 sind lang: Wer schon in der zweiten Hälfte war, beginnt dort wieder (außer bei „Vollabgleich“).
-    const half = ctx.settings.difficulty === 'full' ? undefined : HALVES.find((h) => h.act === act && ctx.flags.has(`completeness_at_${h.phase}`));
-    const back = half ? Number(ctx.flags.get(`completeness_at_${half.phase}`)) : Number(ctx.flags.get(`completeness_at_${ctx.settings.difficulty === 'full' ? 'act2' : act}`, 10));
-    ctx.completeness.set(back);
+    const { half, value } = backFromFull(ctx, act);
+    ctx.completeness.set(value);
     ctx.flags.set('ending_b_at_door', false);
     ctx.save.data.checkpoint = half?.phase ?? restart;
     await finale(s, 'b');

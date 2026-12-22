@@ -70,7 +70,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
     {
       // Mit eigenen Augen: hinaus in den Morgen
       seconds: 7, path: [[4, 1.62, 3.4], [4, 1.6, 6.4], [4, 1.62, 10.6]], look: [[4, 1.5, 24], [4.4, 1.9, 34], [5.4, 3.4, 44]], fov: [58, 50], shake: 1.1, ease: 'linear', fadeIn: { seconds: 1.4 },
-      onStart: () => { s.cue('dawn.outside'); decay(s, 0); lights(true); b.door('glastuer', true); b.door('tuer_empfang', false); },
+      onStart: () => { s.cue('dawn.outside'); decay(s, 0); lights(true); b.roof(); b.door('glastuer', true); b.door('tuer_empfang', false); },
       onFrame: cues([[4.6, () => { b.door('glastuer', false); b.sfx('door_close', 0.8, [4, 1.2, 6]); }]]),
     },
     {
@@ -92,7 +92,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
     },
     {
       // Hoch über Zaun und Straße, und in jedem Fenster steht jemand
-      seconds: 16, path: [[4, 1.6, 11.5], [4.3, 2.1, 15], [5.6, 4.4, 21], [7, 8.6, 27.5]], look: [[4, 1.5, 6], [5.4, 1.6, 6], [6.4, 1.7, 5]], fov: [42, 46], ease: 'inOut', room: 'vorplatz',
+      seconds: 16, path: [[4, 1.6, 11.5], [4.1, 1.9, 14], [3.6, 3.2, 18.5], [2.4, 6.2, 24]], look: [[4, 1.5, 6], [5.6, 1.6, 6], [6.6, 2.0, 5]], fov: [40, 36], ease: 'inOut', room: 'vorplatz',
       fadeOut: soft ? { color: 'white', seconds: 3 } : undefined,
       onFrame: cues(soft ? [
         [6, () => b.light('wartezimmer', false)], [10, () => b.light('empfang', false)],
@@ -241,15 +241,15 @@ function endingC(s: Script, b: Buehne): Shot[] {
     },
     {
       // Hinaus, die Straße hinauf und hinunter
-      seconds: 14, path: [[4.6, 1.3, 13.4], [4.9, 1.9, 17], [6, 4.6, 23], [7.5, 9.5, 29]], look: [[4, 1.45, 6], [4.2, 1.5, 7], [5.4, 1.6, 8]], fov: [42, 48], room: 'vorplatz',
+      seconds: 14, path: [[4.6, 1.3, 13.4], [4.5, 1.9, 17], [3.4, 3.8, 21], [2.2, 6.6, 25]], look: [[4, 1.45, 6], [4.2, 1.5, 7], [5.4, 1.6, 8]], fov: [42, 48], room: 'vorplatz',
       onStart: () => {
-        s.cue('dawn.outside'); b.door('glastuer', true);
+        s.cue('dawn.outside'); b.door('glastuer', true); b.roof();
         for (let i = 0; i < 8; i++) { b.put(`ende_w${i}`, 'empfang', 4, 2.2, SOUTH, { wer: i % 2 ? 'herr' : 'dame' }); b.call(`ende_w${i}`, 'setGang', 'gehen'); }
       },
       onFrame: (t) => { for (let i = 0; i < 8; i++) b.walk(`ende_w${i}`, [[4 + (i % 2 ? 0.2 : -0.2), 2.2], ...homes[i % 4].slice(1)], t + 2.6 - i * 1.35, 1.2 + (i % 3) * 0.08); },
     },
     {
-      seconds: 6, path: [[7.5, 9.5, 29], [8.2, 12, 33]], look: [[5.4, 1.6, 8], [6, 9, 0]], fov: [48, 50], ease: 'in', room: 'vorplatz', fadeOut: { color: 'white', seconds: 5 },
+      seconds: 6, path: [[2.2, 6.6, 25], [1.8, 9, 26.5]], look: [[5.4, 1.6, 8], [6, 9, 0]], fov: [48, 50], ease: 'in', room: 'vorplatz', fadeOut: { color: 'white', seconds: 5 },
       onFrame: (t) => { for (let i = 0; i < 8; i++) b.walk(`ende_w${i}`, [[4 + (i % 2 ? 0.2 : -0.2), 2.2], ...homes[i % 4].slice(1)], t + 16.6 - i * 1.35, 1.2 + (i % 3) * 0.08); },
       onEnd: () => { b.strike(); b.cue('prop.show:morgenroth', { on: true }); },
     },

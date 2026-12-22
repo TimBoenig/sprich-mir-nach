@@ -2,7 +2,7 @@
  * Regie für Kamerafahrten (src/kino): Figuren stellen und laufen lassen, Türen, einzelne Lampen. Für Enden und Abspann.
  * Alles, was hier gestellt wurde, räumt `strike` wieder ab. Fehlt die Welt (Tests), passiert einfach nichts.
  */
-import { Vector3 } from 'three';
+import { BoxGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import type { GameContext } from '@core';
 import type { World } from '../../world';
 
@@ -12,6 +12,7 @@ type Params = Record<string, unknown>;
 export class Buehne {
   private readonly world: World | null;
   private readonly cast = new Set<string>();
+  private slab: Mesh | null = null;
   constructor(private readonly ctx: GameContext) {
     this.world = (ctx.services.tryGet('worldStage' as never) as { world?: World } | null)?.world ?? null;
   }
@@ -69,7 +70,23 @@ export class Buehne {
   }
   variant(room: string, name: string | null): void { this.world?.setRoomVariant(room, name, 'now'); }
 
-  strike(): void { for (const id of this.cast) this.hide(id); this.cast.clear(); }
+  /** Dunkles Flachdach: Im Spiel sieht niemand das Haus von oben, dort liegt nur die helle Rückseite der Decken. */
+  roof(): void {
+    if (this.slab || !this.world) return;
+    this.slab = new Mesh(new BoxGeometry(14.4, 0.06, 24), new MeshBasicMaterial({ color: 0x0d0908 }));
+    this.slab.position.set(6.3, 3.16, -6.6);
+    this.ctx.render.scene.add(this.slab);
+  }
+
+  strike(): void {
+    for (const id of this.cast) this.hide(id);
+    this.cast.clear();
+    if (!this.slab) return;
+    this.slab.removeFromParent();
+    this.slab.geometry.dispose();
+    (this.slab.material as MeshBasicMaterial).dispose();
+    this.slab = null;
+  }
 }
 
 /** Führt etwas genau einmal aus, sobald die Zeit `t` erreicht ist: für Einsätze innerhalb einer Einstellung. */

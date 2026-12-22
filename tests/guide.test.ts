@@ -4,7 +4,7 @@ import { agendaFor } from '../src/guide/agenda';
 import { goText } from '../src/guide/places';
 
 const go = { id: 1, kind: 'go' as const, target: 'zone.kitchen' };
-const t = (o: Partial<{ act: number; age: number; stuck: number; asked: boolean }>) => ({ act: 1, age: 5, stuck: 0, asked: false, ...o });
+const t = (o: Partial<{ act: number; age: number; stuck: number; asked: boolean; eyesClosed: boolean }>) => ({ act: 1, age: 5, stuck: 0, asked: false, eyesClosed: false, ...o });
 
 describe('guide', () => {
   it('shows the way at once in act 1, later only when stuck or asked', () => {
@@ -21,6 +21,12 @@ describe('guide', () => {
   it('never shows a marker for sensor goals', () => {
     expect(showWay({ id: 2, kind: 'do', target: 'zone.kitchen' }, t({ asked: true }))).toBe(false);
   });
+  it('Augen-zu-Aufgaben: Tipp sofort, aber nie bei geschlossenen Augen', () => {
+    const eyes = { id: 9, kind: 'do' as const, sense: 'eyes' as const, hint: 'X' };
+    expect(hintFor(eyes, t({}))).toBe('X');
+    expect(hintFor(eyes, t({ eyesClosed: true, stuck: 99 }))).toBeUndefined();
+  });
+
   it('gives a hint only after being stuck', () => {
     expect(hintFor(go, t({ stuck: 3 }))).toBeUndefined();
     expect(hintFor(go, t({ stuck: STUCK_HINT_S }))).toMatch(/Markierung/);
