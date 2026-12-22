@@ -58,6 +58,7 @@ Merksatz zum blassen Andenken: Das dunkle muss man ansehen, das blasse darf man 
 - Drei Stufen mit eigenen Uhren je Akt (Tabelle `PLAN`). Erscheinungen haben ein Budget: 7 / 12 / 11 in Akt 2 / 3 / 4.
 - Nie in einer Situation, nie wenn die Story den Spieler festhält, nie in sicheren Kabinen (Raum-Tag `sicher`), 8 Sekunden Schonfrist nach jedem Abschnittswechsel.
 - Nach einer Erscheinung 30 Sekunden Ruhe, nach einem Schock der Regie (`horror:scare`) 25 Sekunden.
+- In Situationen und Gesprächen laufen die Uhren halb so schnell weiter, aber nur bis zwölf Sekunden vor die Auslösung. Vorher standen sie ganz, dadurch kam im Durchlauf des Testspielers nur etwa eine Erscheinung je zehn Minuten.
 - Nie zweimal dasselbe hintereinander. Was im Raum nicht geht (keine Möbel, kein Platz für die Gestalt), wird nicht gewählt und nicht aufs Budget gezählt.
 - Akt 1 bleibt fröhlich: frühestens nach drei Minuten, höchstens drei Kleinigkeiten, kein Ton, keine Erscheinung.
 

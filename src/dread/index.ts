@@ -682,7 +682,7 @@ export default defineModule({
     ];
     cleanup = () => { for (const off of offs) off(); closeup.dispose(); cctv.stop(); reset(); };
 
-    if (ctx.debug) (globalThis as Record<string, unknown>).__dread = { fire, planner, state: () => ({ figure, wesen: wesen.active, where: wesen.where(), torchOn, dark: isDark(), busy: isBusy(), safe: isSafe(), stillFor, awayFor, creep, blackout }) };
+    if (ctx.debug) (globalThis as Record<string, unknown>).__dread = { fire, planner, state: () => ({ can: (Object.keys(HAUNT) as HauntId[]).filter((h) => CAN[h]?.() ?? true), figure, wesen: wesen.active, where: wesen.where(), torchOn, dark: isDark(), busy: isBusy(), safe: isSafe(), stillFor, awayFor, creep, blackout }) };
 
     // ---------------------------------------------------------------- Bild für Bild
     frame = (dt) => {

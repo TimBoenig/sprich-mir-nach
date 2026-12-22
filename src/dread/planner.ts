@@ -75,6 +75,12 @@ export const PLAN: Record<number, ActPlan> = {
 export const QUIET_AFTER_APPARITION = 30;
 export const QUIET_AFTER_SHOCK = 25;
 const RETRY = 8;
+/**
+ * Der größte Teil des Spiels besteht aus Situationen und Gesprächen. Stünden die Uhren dort ganz, käme fast nie eine Erscheinung.
+ * Sie laufen dann langsamer weiter, aber nur bis kurz vor die Auslösung: Danach bleiben immer ein paar ruhige Sekunden.
+ */
+const BUSY_RATE = 0.5;
+const BUSY_FLOOR = 12;
 const TIERS: readonly Tier[] = ['apparition', 'sign', 'small'];
 
 export interface PlannerView {
@@ -98,6 +104,7 @@ export class DreadPlanner {
   private quiet = 0;
   /** Wie oft etwas schon vorkam: Neues wird bevorzugt, damit man im ganzen Spiel möglichst alles einmal trifft. */
   private used: Partial<Record<HauntId, number>> = {};
+  private patience = 0;
 
   constructor(private rng: Rng = Math.random) {}
 
@@ -142,9 +149,12 @@ export class DreadPlanner {
     this.setAct(view.act);
     const plan = PLAN[this.act];
     if (!plan) return null;
-    // In Situationen und sicheren Kabinen stehen die Uhren. Die Ruhepause läuft weiter.
+    // In Situationen und sicheren Kabinen passiert nichts, die Uhren laufen nur halb so schnell vor. Die Ruhepause läuft weiter.
     this.quiet = Math.max(0, this.quiet - dt);
-    if (view.busy || view.safe) return null;
+    if (view.busy || view.safe) {
+      for (const t of TIERS) if (this.timers[t] > BUSY_FLOOR) this.timers[t] = Math.max(BUSY_FLOOR, this.timers[t] - dt * BUSY_RATE);
+      return null;
+    }
     for (const t of TIERS) this.timers[t] -= dt;
     if (this.quiet > 0) return null;
 
@@ -156,6 +166,9 @@ export class DreadPlanner {
         && (h.dark === undefined || h.dark === view.dark) && h.id !== this.last[t] && can(h.id));
       // Nichts Passendes (oder nur die Wiederholung): gleich noch einmal versuchen, dann darf auch dasselbe wieder.
       if (!pool.length) { this.timers[t] = RETRY; this.last[t] = undefined; continue; }
+      // Hier ginge nur etwas, das er schon kennt: ein paar Mal abwarten, ob gleich etwas Neues möglich ist.
+      if (t === 'apparition' && pool.every((h) => this.used[h.id]) && this.patience < 4) { this.patience++; this.timers[t] = RETRY; continue; }
+      if (t === 'apparition') this.patience = 0;
       const weight = (h: HauntDef): number => h.weight / (1 + (t === 'apparition' ? 2 * (this.used[h.id] ?? 0) : 0));
       let r = this.rng() * pool.reduce((s, h) => s + weight(h), 0);
       const pick = pool.find((h) => (r -= weight(h)) < 0) ?? pool[pool.length - 1];
