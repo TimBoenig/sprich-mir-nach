@@ -83,6 +83,8 @@
     const md = Math.hypot(p.x - lastPos[0], p.z - lastPos[1]); if (md > 0.25) { lastPos = [p.x, p.z]; still = now; }
     if (planKey !== name + reach) { path = null; pathAt = -9; planKey = name + reach; }
     if ((!path && now - pathAt > 3) || (path && now - still > 1.2 && now - pathAt > 1.2) || now - pathAt > 12) { path = plan(t, reach); pathAt = now; }
+    // Zwischen Möbel gequetscht (wander): Das Raster ist gröber als die echte Kollision. Wie ein Mensch reihum in alle Richtungen gehen, bis Platz ist.
+    if (!path && B.planInfo?.startBlocked && now - pathAt < 2.4) { g.player.yaw = Math.floor(now * 1.6) * 2.4; key('KeyW', true); return 'frei'; }
     if (!path) { key('KeyW', false); if (B.holdNo && goal && now - goalAt > 8) B.hold = true; return 'nopath'; }
     while (path.length > 1 && Math.hypot(path[0][0] - p.x, path[0][1] - p.z) < 0.22) path.shift();
     const last = path[path.length - 1];

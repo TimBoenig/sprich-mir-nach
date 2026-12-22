@@ -103,6 +103,7 @@
       return false;
     }
     if (B.wander) {
+      if (g.time.paused && !pausedN) return false; // ein Fundstück liegt offen: bot.js legt es weg
       if (g.time.paused && pausedN > 0) { if (--pausedN === 0) g.resume(); return true; }
       if (!goal || !story(cur) || goal.kind === 'do' || now - api.goalAt > 14 || g.services.get('ui').isMenuOpen()) { if (toy) { toy = null; api.key('KeyW', false); } return false; }
       if (now - pauseAt > 9) { pauseAt = now; g.pause('test'); pausedN = 12; return true; }
