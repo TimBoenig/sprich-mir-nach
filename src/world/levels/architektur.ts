@@ -37,9 +37,10 @@ const BAU: Record<string, Bau> = {
     p('dachschrift', 'dachschrift', { x: 5.0, z: 0.35, y: hoehe(r) + 0.46 }),
   ] },
   empfang: { patch: { ceiling: putz('cream') }, props: (r) => [
-    // Kassetten, in deren Mitte die Leuchtkästen sitzen; im Teppich geht die Sonne auf
-    raster(r, [1.55, 3.25, 4.95, 6.65], [0.75, 2.25, 3.75, 5.25]),
-    p('empfang_sonne', 'wandsonne', { x: 4.9, z: 4.1 }, { r: 1.25, liegend: true, strahlen: 9, farben: ['brown', 'sun', 'cream', 'coral'] }),
+    // Alles geht von der Sonne hinter dem Tresen aus (props/empfang.ts)
+    p('empfang_decke', 'strahlendecke', { x: 0, z: 0, y: hoehe(r) }, { w: r.w, d: r.d }),
+    p('empfang_teppich', 'strahlenteppich', { x: 0, z: 0 }, { w: r.w, d: r.d, ringe: [['cream', 2.0, 2.12], ['sun', 2.22, 2.5], ['orange', 2.62, 3.02], ['coral', 3.16, 3.4]], strahlen: [['brown', 3.7], ['orange', 3.95]] }),
+    p('empfang_bogen', 'bogenrahmen', wall(r, 'e', 3.0, 0, 0)),
   ] },
   sonnengang: { patch: { ceiling: putz('cream', 1.4) }, props: (r) => GANGBOEGEN.map((z, k) => p(`gang_bogen_${k + 1}`, 'rundbogen', { x: r.w / 2, z }, { w: r.w, h: hoehe(r) })) },
   teekueche: { patch: { wainscot: 1.2, wainscotMaterial: { color: 'white', pattern: 'tiles', patternColor: 'sun', roughness: 0.3, grime: 1.3 } as MaterialRef } },

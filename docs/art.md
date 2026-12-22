@@ -29,6 +29,7 @@ Warum dieser Stil: Er wirkt echt statt gezeichnet, ohne Fotorealismus zu brauche
 | `orange` | #C96F2A | Leitfarbe: Tapetenmuster, Teppich, Stühle |
 | `brown` | #8A4A22 | Leisten, dunkle Muster |
 | `petrol` | #2F6F74 | Türen, Linoleum, Akzente |
+| `tinte` | #163F47 | dunkler Teppich (Empfang) |
 | `mint`, `sky`, `sun`, `lilac` | #8FBF9A, #9CC7D8, #E2B04A, #A58FB0 | Tupfer, Pflanzen, Glas, Deko |
 | `gras`, `laub` | #7C8F45, #5C7A38 | Rasen, Hecken, Bäume und Zimmerpflanzen |
 | `wood` | #7A4A26 | Holz |

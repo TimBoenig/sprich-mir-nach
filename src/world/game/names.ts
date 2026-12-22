@@ -317,7 +317,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act4.corridor', unlock: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_kabine_1'], variants: { sonnengang: 'flucht' } },
   {
     // Falscher Morgen: alles hell wie in Akt 1, jede Tür des Gangs zu.
-    phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: null, sonnengang: null, wartezimmer: null },
+    phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: 'falsch', sonnengang: null, wartezimmer: null },
     lock: ['tuer_empfang', 'tuer_regie', 'tuer_tee', 'tuer_kabine_1', 'tuer_lichtstudio', 'tuer_schnitt', 'tuer_lager', 'schleuse_ein', 'tuer_abgleich'],
     zones: { 'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 2.4] } },
   },

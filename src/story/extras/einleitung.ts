@@ -22,6 +22,8 @@ const END: [number, number, number] = [7.1, 1.55, -12.1];
 const kino = (s: Script) => s.ctx.services.tryGet('kino');
 const voice = (s: Script, id: string): void => { void s.say(id, { wait: false, label: tr('Einladung auf Band') }).catch(() => { /* Abschnitt verlassen */ }); };
 
+const sonne = (s: Script, an: boolean): void => { for (const id of ['empfang_sonne', 'bau_empfang_decke']) s.cue(`prop.call:${id}`, { fn: 'setTalk', args: [an] }); };
+
 export function introShots(s: Script): Shot[] {
   const stage = s.ctx.services.tryGet('worldStage' as never) as Stage | null;
   const guests = () => [...(stage?.world?.room('rohlingslager')?.props ?? [])].filter(([id]) => id.startsWith('lager_r_')).map(([, p]) => p.api);
@@ -33,10 +35,11 @@ export function introShots(s: Script): Shot[] {
       onStart: () => { s.cue('door.open:forecourt'); voice(s, 'A0_EIN_02'); },
     },
     { // durch das Tor und die offene Glastür an den Empfang
-      seconds: 5.5, path: [[4, 1.7, 13], [4, 1.55, 7.2], [4.4, 1.5, 4.2]], look: [[4, 1.5, 0], [3.6, 1.45, 0], [1.6, 1.25, 2.6]], fov: [50, 45], ease: 'out', shake: 0.4,
+      seconds: 5.5, path: [[4, 1.7, 13], [4, 1.55, 7.2], [3.9, 1.5, 3.3]], look: [[4, 1.5, 0], [3.2, 1.5, 0.6], [0.5, 1.52, 2.45]], fov: [50, 45], ease: 'out', shake: 0.4,
       card: { kicker: tr('Wer du bist'), title: tr('Gast Nr. 0417'), at: 0.8 },
-      onStart: () => voice(s, 'A0_EIN_03'),
-      onEnd: () => { s.cue('door.lock:forecourt'); },
+      // Die Sonne hinter dem Tresen steigt mit der Stimme
+      onStart: () => { voice(s, 'A0_EIN_03'); sonne(s, true); },
+      onEnd: () => { s.cue('door.lock:forecourt'); sonne(s, false); },
     },
     { // die Musterfigur sieht zurück
       seconds: 6, path: [[8.4, 1.5, -6.4], [7.6, 1.6, -5.9]], look: [[6.9, 1.45, -5.1], [6.9, 1.62, -5.1]], fov: [45, 30],

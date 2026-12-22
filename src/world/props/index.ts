@@ -17,4 +17,5 @@ import './rollregale';
 import './architektur';
 import './morgenroth';
 import './nachhall';
+import './empfang';
 export { registerProp, propTypes, hasProp, type PropBuild, type PropFactory, type PropInstance } from './registry';

@@ -69,33 +69,39 @@ const vorplatz: RoomDef = {
 // ---------------------------------------------------------------- R02 Empfang
 
 const empfangSize = { w: 8, d: 6 };
+/** Auf dieser Höhe (z) sitzen Sonne und Tresen, von hier laufen alle Strahlen los. */
+export const EMPFANG_MITTE = 2.45;
+/** Platz auf dem runden Tresen: Winkel in Grad (positiv nach Süden), Abstand vom Mittelpunkt. */
+const tresen = (winkel: number, r = 1.4): { x: number; z: number; y: number; rot: number } => ({ x: 0.15 + Math.cos(winkel * Math.PI / 180) * r, z: EMPFANG_MITTE + Math.sin(winkel * Math.PI / 180) * r, y: 1.06, rot: 90 - winkel });
 const empfang: RoomDef = {
   id: 'empfang', name: tr('Empfang'), x: 0, z: 0, ...empfangSize, surface: 'teppich',
-  floor: 'carpet', wall: 'wall',
+  floor: { color: 'tinte', pattern: 'carpet', grime: 1.4, roughness: 1 }, wall: 'wall',
   windows: [{ side: 'w', at: 4.7, width: 1.6 }],
-  lamps: [{ x: 2.4, z: 3 }, { x: 5.8, z: 3 }],
+  // Leuchten in den Balken (strahlendecke), dazu der Schein der Sonne
+  lamps: [{ x: 2.6, z: EMPFANG_MITTE, fixture: 'none' }, { x: 5.9, z: EMPFANG_MITTE, fixture: 'none' }, { x: 0.75, z: EMPFANG_MITTE, y: 1.9, kind: 'point', color: 'sun', range: 5, intensity: 0.45, fixture: 'none' }],
   triggers: [{ id: 'empfang_theke', x: 2, z: 1.2, w: 1.8, d: 2.8 }, { id: 'empfang_ausgang', x: 2.8, z: 4.2, w: 2.4, d: 1.8 }],
   props: [
-    { id: 'empfang_theke', type: 'theke', x: 1.6, z: 2.4, rot: 90, params: { w: 2.6, color: 'petrol' } },
+    { id: 'empfang_theke', type: 'rundtresen', x: 0.15, z: EMPFANG_MITTE, rot: 90 },
+    { id: 'empfang_sonne', type: 'morgensonne', ...wall(empfangSize, 'w', EMPFANG_MITTE, 0, 0) },
     // Name ins Tischmikro sagen
-    { id: 'empfang_anmeldung', type: 'st_platz', x: 1.6, z: 1.85, y: 1.06, rot: 90, params: { visual: 'klingel', prompt: tr('Klingeln'), dist: 0.8, lookLimit: 70 } },
-    { id: 'empfang_telefon', type: 'telefon', x: 1.55, z: 3.3, y: 1.06, rot: 90, params: { color: 'orange' } },
-    { id: 'empfang_drucker', type: 'drucker', x: 1.6, z: 2.65, y: 1.06, rot: 90 },
-    { id: 'empfang_vu', type: 'vu', x: 1.45, z: 1.45, y: 1.17, rot: 90, params: { size: 0.8 } },
+    { id: 'empfang_anmeldung', type: 'st_platz', ...tresen(-22, 1.5), params: { visual: 'klingel', prompt: tr('Klingeln'), dist: 0.8, lookLimit: 70 } },
+    { id: 'empfang_telefon', type: 'telefon', ...tresen(34), params: { color: 'orange' } },
+    { id: 'empfang_drucker', type: 'drucker', ...tresen(8) },
+    { id: 'empfang_vu', type: 'vu', ...tresen(-39), y: 1.17, params: { size: 0.8 } },
     // Lächelfoto
     { id: 'empfang_foto', type: 'st_platz', x: 7.2, z: 1.1, rot: -90, params: { visual: 'kamera', prompt: tr('Vor die Kamera stellen'), dist: 1.6 } },
-    { id: 'empfang_logo', type: 'logo', ...wall(empfangSize, 'w', 2.4, 1.95, 0.03), params: { size: 0.85 } },
+    { id: 'empfang_fotomarke', type: 'fotomarke', x: 5.6, z: 1.1, rot: 90 },
     { id: 'empfang_uhr', type: 'uhr', ...wall(empfangSize, 'n', 1.4, 2.1) },
     { id: 'empfang_spruch', type: 'schild', ...wall(empfangSize, 'n', 6.9, 1.9), params: { text: tr('Bitte lächeln.'), w: 1.1, aspect: 4 } },
     aufnahme('empfang_aufnahme', empfangSize, 'n', 4.3, 2.58),
     speaker('empfang_lautsprecher', empfangSize, 'n', 2.6),
-    { id: 'empfang_palme', type: 'pflanze', x: 5.45, z: 0.75, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
+    { id: 'empfang_palme', type: 'pflanze', x: 7.15, z: 5.15, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'empfang_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.1, pot: 'sun' } },
-    { id: 'empfang_pflanze2', type: 'pflanze', x: 7.5, z: 5.5, params: { size: 0.9, pot: 'sun' } },
     { id: 'empfang_matte', type: 'teppich', x: 4, z: 5.3, params: { w: 1.6, d: 0.9, color: 'wood', inner: 'wood' } },
     { id: 'empfang_bild', type: 'bild', ...wall(empfangSize, 's', 2.9, 1.6), params: { w: 0.5, h: 0.4, motif: 'sonne' } },
     { id: 'empfang_garderobe', type: 'garderobe', x: 5.3, z: 5.55 },
     lightSwitch('empfang_schalter', empfangSize, 's', 5.0),
+    { id: 'empfang_abschied', type: 'leuchtkasten', ...wall(empfangSize, 's', 4.0, 2.42, 0), params: { text: tr('Auf Wiederhören!') } },
     raumschild('empfang_schild_warten', empfangSize, 'e', 1.3, tr('Wartezimmer')),
     raumschild('empfang_schild_foyer', empfangSize, 'w', 1.45, tr('Sendesaal')),
   ],
@@ -104,18 +110,21 @@ const empfang: RoomDef = {
     nachhall: {
       lightsOn: false,
       changeProps: {
-        empfang_logo: { params: { text: tr('STUDIO MORGEN') } },
+        empfang_theke: { params: { text: tr('STUDIO MORGEN') } },
+        empfang_abschied: { params: { text: tr('WIEDERHÖREN') } },
         empfang_spruch: { params: { text: tr('BITTE LÄCHELN.'), w: 2.0 } },
         empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } },
       },
-      addProps: [rohling('empfang_r_theke', 0.7, 2.4, 90)],
+      addProps: [rohling('empfang_r_theke', 0.62, 3.3, 90)],
     },
+    // Der falsche Morgen: alles hell und freundlich, nur die Sonne hängt verkehrt herum.
+    falsch: { changeProps: { empfang_sonne: { params: { mund: true, fest: true } } } },
     // Finale an der Tür: Das Haus hat sich versammelt.
     finale: {
       lightsOn: false,
-      changeProps: { empfang_logo: { params: { text: tr('MORGEN') } }, empfang_spruch: { params: { text: tr('Wer von euch ist 0417?'), w: 2.4 } }, empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } } },
+      changeProps: { empfang_theke: { params: { text: tr('MORGEN') } }, empfang_abschied: { params: { text: tr('HÖREN') } }, empfang_sonne: { params: { mund: true } }, empfang_spruch: { params: { text: tr('Wer von euch ist 0417?'), w: 2.4 } }, empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } } },
       addProps: [
-        rohling('empfang_r_theke', 0.7, 2.4, 90), rohling('empfang_r_1', 6.9, 4.6, 215), rohling('empfang_r_2', 7.3, 2.8, 250),
+        rohling('empfang_r_theke', 0.62, 3.3, 90), rohling('empfang_r_1', 6.9, 4.6, 215), rohling('empfang_r_2', 7.3, 2.8, 250),
         rohling('empfang_r_3', 6.5, 0.85, 300), rohling('empfang_r_4', 2.5, 5.2, 140, { scale: 0.92 }), rohling('empfang_r_5', 0.9, 0.7, 60),
       ],
     },
