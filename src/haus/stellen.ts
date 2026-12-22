@@ -228,7 +228,7 @@ function empfangKopfueber(u: Umwelt): Stelle {
       const o = p.group, alt = { y: o.position.y, z: o.rotation.z, s: o.scale.y }, an = p.colliders.map((c: Box) => c.enabled);
       o.position.y = h - o.position.y;
       // Balken, Teppiche und Sammlungen (Ursprung in der Raumecke) nur spiegeln, der Rest dreht sich ganz um: Schrift steht dann auf dem Kopf, nicht spiegelverkehrt
-      if (/^(deckenraster|wandsonne|teppich|sammlung)$/.test(p.def.type)) o.scale.y = -o.scale.y; else o.rotation.z += Math.PI;
+      if (/^(deckenraster|wandsonne|teppich|sammlung|strahlendecke|strahlenteppich)$/.test(p.def.type)) o.scale.y = -o.scale.y; else o.rotation.z += Math.PI;
       for (const c of p.colliders) c.enabled = false;
       tun.push(() => { o.position.y = alt.y; o.rotation.z = alt.z; o.scale.y = alt.s; p.colliders.forEach((c: Box, i) => { c.enabled = an[i]; }); });
     }
