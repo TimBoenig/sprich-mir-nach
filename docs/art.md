@@ -126,3 +126,6 @@ style.fx.setTape(0..1);         // dauerhafte Bandstörung
 style.fx.setDarkness(0..1);     // Licht aus
 style.setReduceFlashing(true);  // Stream-Modus, Lichtempfindlichkeit
 ```
+
+## Farbstimmung je Raum (22.12.)
+`src/world/style/mood.ts` legt einen Hauch Farbe über das ganze Bild: Keller und Heizung rostig, Archiv und Schneideraum sepia, Schlafsaal und Hof blau, Hinterhaus und Lager krankes Neon, Sendesaal und Maske rosa, Teeküche und Abgleich grünlich. Die Helligkeit bleibt gleich, Aufnahme-Rot bleibt rot, bei heiler Welt ist es kaum zu sehen. Neuer Raum: Eintrag in `ROOM_MOODS`, sonst neutral.
