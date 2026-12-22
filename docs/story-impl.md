@@ -89,6 +89,16 @@ Prüfen: `tests/story.v3.test.ts`.
 - Flags: `fuer_named`, `mappe_geprueft`, `kopfhoerer`, `letter_taken`. Tests: `tests/story.v4.test.ts`.
 - `scene()` erhöht beim Betreten die Generation: Wird derselbe Abschnitt neu gestartet, endet der alte Ablauf.
 
+## Fassung 5
+
+| Abschnitt | Datei | Regeln |
+|---|---|---|
+| `act3.slides` | `extras/slides.ts` | Liste `SLIDES`: Bild (`public/dia/<name>.webp`, 840 × 560), Beschriftung, Zeile, Gestalt mit Haltezeit. Die Gestalt wird erst im Spiel hineingemalt. Dia wechselt bei `camera.blinkCount`, spätestens nach 12 s. Blinzeln bei Gestalt: +3 %. Gar nicht geblinzelt: 4 % weniger |
+| `act3.reverse` | `extras/reverse.ts` | `makePoses` (acht Haltungen), `PoseReader` erkennt Neigen, Nicken, Wegdrehen. Wer beim Stillhalten mitgeht: +3 % je Bewegung. Ohne Kamera: Komma, Punkt, H, K |
+| `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Flag `echo_off` (true, false) für Ende A |
+
+`saal.webp` ist eine Aufnahme aus dem Spiel. Ändert sich der Sendesaal sichtbar, muss sie neu gemacht werden. Tests: `tests/story.v5.test.ts`. Handgriffe des Testspielers: `tools/playtest/hands.js`.
+
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.
