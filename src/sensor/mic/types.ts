@@ -17,6 +17,8 @@ export interface MicSignals {
   cls: VoiceClass;
   /** whisper/speech/shout aktiv (entprellt). */
   vocal: boolean;
+  /** In der letzten Sekunde war sicher eine Stimme mit Grundton zu hören, auch wenn sie für `vocal` zu leise ist. */
+  voiceSeen: boolean;
   /** Sekunden ohne Pegel über quietRel (Atmen erlaubt, Geräusche/Sprechen setzen zurück). */
   quietFor: number;
   /** Sekunden praktisch lautlos (relDb < silentRel, auch Atmen bricht es meist). */

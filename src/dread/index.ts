@@ -524,7 +524,7 @@ export default defineModule({
         t += dt;
         blackout = t < 0.5 ? t / 0.5 : 1;
         const m = ctx.sensors.mic;
-        if (caught < 0 && done > 1 && (m.speaking || m.screaming || m.peak > 0.45)) {
+        if (caught < 0 && done > 1 && (m.speaking || m.screaming || ctx.services.tryGet('mic')?.signals()?.spike)) {
           caught = t; end = t + 2.6;
           // Es hat dich gehört: Stille, dann ein Atem genau dort, wo die Schritte aufgehört haben.
           later(1, () => { sound('breath', at(angle, 0.4, 1.5), 1.4); });

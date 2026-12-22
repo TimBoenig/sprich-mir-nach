@@ -285,6 +285,8 @@ export interface AudioApi {
   readonly context: AudioContext | null;
   /** Spricht gerade eine Figur mit echter Stimme? */
   voiceBusy?(): boolean;
+  /** Pegel (dBFS), den das Spiel gerade ausgibt. */
+  outputDb?(): number;
   /** Etwa so lange (Sekunden) dauert die laufende Zeile in echter Stimme; null = keine echte Stimme. */
   voiceEstimate?(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null;
   /** Laufende Sprechstimme sofort beenden (Szene übersprungen). */

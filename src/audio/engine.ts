@@ -56,6 +56,8 @@ export class AudioEngine {
   private limiter: DynamicsCompressorNode;
   /** Letzter Regler vor dem Ausgang: zu, solange das Pausenmenü offen ist. */
   private gate: GainNode;
+  private meter: AnalyserNode;
+  private meterBuf: Float32Array<ArrayBuffer>;
   /** Wartezeiten, die in der Pause mit anhalten. */
   readonly clock = new Clock();
   held = false;
@@ -128,6 +130,10 @@ export class AudioEngine {
     this.gate = ctx.createGain();
     const sum = ctx.createGain();
     sum.connect(this.muffleFilter).connect(this.duck).connect(comp).connect(this.limiter).connect(this.master).connect(this.gate).connect(ctx.destination);
+    this.meter = ctx.createAnalyser();
+    this.meter.fftSize = 2048;
+    this.meterBuf = new Float32Array(this.meter.fftSize);
+    this.gate.connect(this.meter);
 
     // Hall
     this.reverbIn = ctx.createGain();
@@ -294,6 +300,15 @@ export class AudioEngine {
     if (s.masterVolume !== undefined) this.setVolume('master', s.masterVolume);
     if (s.musicVolume !== undefined) this.setVolume('music', s.musicVolume);
     if (s.sfxVolume !== undefined) { this.setVolume('sfx', s.sfxVolume); this.setVolume('ambience', s.sfxVolume); }
+  }
+
+  /** Pegel (dBFS), der gerade wirklich ausgegeben wird. Damit erkennt das Mikrofon den Ton des Spiels aus den Lautsprechern wieder. */
+  outputDb(): number {
+    if (this.ctx.state !== 'running') return -100;
+    this.meter.getFloatTimeDomainData(this.meterBuf);
+    let e = 0;
+    for (const v of this.meterBuf) e += v * v;
+    return Math.max(-100, 10 * Math.log10(e / this.meterBuf.length + 1e-12));
   }
 
   dispose(): void {

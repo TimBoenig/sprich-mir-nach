@@ -103,7 +103,7 @@ export const act4: PhaseDef[] = [
       const open = c.faceVisible && !c.eyesClosed;
       if (open && mercy > 0) { if (!slipped) { slipped = true; s.ui('A4_LIED_F'); } mercy -= dt; return; }
       if (!open && slipped) mercy = 0;
-      if (open || (!['silent', 'breath'].includes(m.voiceClass) && !m.humming)) failed = true;
+      if (open || (!['silent', 'breath', 'noise'].includes(m.voiceClass) && !m.humming)) failed = true;
     });
     const beats: [number, () => Promise<void> | void][] = [
       [0, () => { s.cue('juna.song:start'); void s.say('A4_LIED_01', { hum: false, wait: false }).catch(() => {}); }],
