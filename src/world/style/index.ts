@@ -92,6 +92,7 @@ export class Style {
     flash: 0,
     flashColor: new Color(),
     darkness: 0,
+    brightness: 1,
   };
   private flashEnv: Envelope | null = null;
   private lastFlashAt = -10;
@@ -155,6 +156,11 @@ export class Style {
   setBaseFov(fov: number): void {
     this.baseFov = fov;
     this.appliedDecay = -1;
+  }
+
+  /** Bildhelligkeit aus den Einstellungen, 1 normal. */
+  setBrightness(value: number): void {
+    this.state.brightness = Math.min(1.5, Math.max(0.5, value || 1));
   }
 
   setReduceFlashing(on: boolean): void {

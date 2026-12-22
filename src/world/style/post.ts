@@ -309,7 +309,7 @@ uniform float uTime, uUseBloom;
 uniform float uContrast, uSplit, uHalation;
 uniform float uGain, uSaturation, uRedKeep, uWarm, uNight, uNoise, uBleed, uRinging, uLineJitter, uTape;
 uniform float uVignette, uBloom, uCreep;
-uniform float uGlitch, uBreath, uEyelid, uFlash, uDarkness;
+uniform float uGlitch, uBreath, uEyelid, uFlash, uDarkness, uBrightness;
 uniform vec3 uFlashColor;
 varying vec2 vUv;
 
@@ -338,7 +338,7 @@ vec3 grab(vec2 uv) {
   // Teils je Farbkanal, mehr nach Helligkeit: So bleiben helle Farben farbig, statt nach Gelb zu kippen
   vec3 c = max(texture2D(tColor, uv).rgb * uGain * gExpo, 0.0);
   float m = max(c.r, max(c.g, c.b)) + 1e-4;
-  return pow(mix(aces(c), c / m * aces(vec3(m)).x, 0.68), vec3(1.0 / 2.2));
+  return pow(mix(aces(c), c / m * aces(vec3(m)).x, 0.68), vec3(1.0 / (2.2 * uBrightness))); // Helligkeit aus den Einstellungen: vor dem Rauschen, sonst wird es mit verstärkt
 }
 
 void main() {
@@ -461,6 +461,8 @@ export interface PostFx {
   flash: number;
   flashColor: Color;
   darkness: number;
+  /** Einstellung des Spielers, 1 normal. */
+  brightness: number;
 }
 
 /** Licht, das im Dunst sichtbar wird. */
@@ -604,7 +606,7 @@ export class StylePost {
         uEyelid: { value: 0 },
         uFlash: { value: 0 },
         uFlashColor: { value: new Color() },
-        uDarkness: { value: 0 },
+        uDarkness: { value: 0 }, uBrightness: { value: 1 },
       },
     });
     this.setQuality(quality);
@@ -718,6 +720,7 @@ export class StylePost {
     u.uFlash.value = fx.flash;
     u.uFlashColor.value.copy(fx.flashColor);
     u.uDarkness.value = fx.darkness;
+    u.uBrightness.value = fx.brightness;
   }
 
   /** Brauchen die Flächen einen Glanzwert im Alphakanal? */

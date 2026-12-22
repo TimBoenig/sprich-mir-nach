@@ -60,3 +60,4 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 - Untertitel: Rolle und „aus dem Lautsprecher“ stehen nur beim Sprecherwechsel (Klasse `again`), die Richtung immer. Hält das Spiel an, wartet die Zeile mit (`setPaused`). Hinter Unterseiten des Menüs sind Untertitel unsichtbar.
 - Der Kasten „Andenken 0417“ kommt erst, wenn die Zahl steigt oder Akt 2 beginnt. Beim ersten Zuwachs erklärt eine Einblendung sie einmal (Flag `ui_percent_told`).
 - Tasten im Text als `<kbd>`.
+- Einstellungen, Reiter „Bild“: „Helligkeit“ (`settings.brightness`, 0,5 bis 1,5) hebt oder senkt die Schatten in der Tonwertkurve, noch vor dem Bandrauschen (`uBrightness` in `src/world/style/post.ts`). Schwarz bleibt schwarz, Ausfälle und Lider wirken weiter.
