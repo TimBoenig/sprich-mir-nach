@@ -132,7 +132,7 @@ Konzept in `docs/story.md` Abschnitt 27. Tests: `tests/story.v8.test.ts`.
 
 - `extras/gruppenbild.ts` (`act3.light`): `Verwischt` zählt die Zeit, in der sich der Kopf bewegt (`OFFEN` Sekunden offen, ab `ANTEIL` davon ein Strich). Flag `gruppenbild`: `strich` oder `scharf`. Der Abzug kommt aus `photo.group()`.
 - `extras/rollregale.ts` (in `act4.archive`): `breite` und `fahrzeit` sind reine Rechnung, `FRIST` je Gang. `regaleZu` am Anfang des Abschnitts, `regaleAuf` im `finally`, sonst wäre der Rückweg versperrt. Nach dem zweiten Einklemmen blockiert das Rad, damit niemand hängen bleibt.
-- `extras/marsch.ts` (in `act4.return`): `aufWeg` legt die Reihe unter die Schiene `bau_lager_bahn`. Wird die Schiene verlegt, muss `WEG` mit, der Test meldet es. Ereignisse: `marsch:geh`, `marsch:halt`, `marsch:warten`. `lager(s, voll)` zeigt oder versteckt alle Rohlinge im Lager; wer das Lager danach wieder voll braucht, ruft es am Anfang seines Abschnitts auf.
+- `extras/marsch.ts` (in `act4.return`): `aufWeg` legt die Reihe unter die Schiene `bau_lager_bahn`. Wird die Schiene verlegt, muss `WEG` mit, der Test meldet es. Während des Marsches sind die Türen in `SEITEN` zu, damit niemand der Reihe davonläuft. Ereignisse: `marsch:geh`, `marsch:halt`, `marsch:warten`. `lager(s, voll)` zeigt oder versteckt alle Rohlinge im Lager; wer das Lager danach wieder voll braucht, ruft es am Anfang seines Abschnitts auf.
 - Testspieler: `__bot.still` hält beim Gruppenbild still, `__bot.stur` läuft bei Halt weiter.
 
 ## Rückblick und Einstiegshilfen

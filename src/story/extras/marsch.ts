@@ -12,7 +12,7 @@ import type { Script } from '../script';
 import { Buehne } from './buehne';
 import { sfx, shock, situation } from './util';
 
-const RAUM = 'rohlingslager', RX = 6, RZ = -18.2, HAKEN = 'marsch_haken';
+const RAUM = 'rohlingslager', RX = 6, RZ = -18.2, HAKEN = 'marsch_haken', SEITEN = ['tuer_lager', 'tuer_hinterhaus_lager'];
 type P2 = readonly [number, number];
 /** Weg in Raumkoordinaten: unter der Schiene (levels/architektur.ts, lager_bahn) bis durch die Tür ins Lichtstudio. */
 export const WEG: readonly P2[] = [[0.9, 1.15], [8.1, 1.15], [8.1, 2.95], [0.9, 2.95], [0.9, 4.65], [6.3, 4.65], [6.3, 9.2]];
@@ -87,6 +87,8 @@ export async function marsch(s: Script): Promise<void> {
     s.cue('torch:on');
     await situation(s, 'marsch', async () => {
       await s.reach(HAKEN, { radius: 0.85, fallbackWait: 1, rule: 'march', goal: tr('Stell dich in die Reihe, unter das Schild 0417') });
+      // Er steht im Raum: Ab jetzt geht es nur noch mit der Reihe hinaus, sonst wartet sie auf jemanden, der im Gang spazieren geht
+      for (const t of SEITEN) { s.cue(`door.close:${t}`); s.cue(`door.lock:${t}`); }
       await s.wait(3);
       await ziehen();
       // Ein Flackern, und hinter ihm geht niemand mehr
@@ -97,6 +99,7 @@ export async function marsch(s: Script): Promise<void> {
     });
   } finally {
     b.strike(); world.removeProp(HAKEN);
+    for (const t of SEITEN) s.cue(`door.unlock:${t}`);
     lampe(false);
     s.cue('torch:on');
   }
