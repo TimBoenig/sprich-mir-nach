@@ -506,7 +506,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   const MAST = { x: 9.2, z: 2.2, y0: 3.2, h: 13 };
   for (const a of [-1, 1]) for (const b of [-1, 1]) m.add(UNIT.box, '#8a877e', { x: MAST.x + a * 0.22, y: MAST.y0 + MAST.h / 2, z: MAST.z + b * 0.22, sx: 0.05, sy: MAST.h, sz: 0.05, rz: a * 0.022, rx: -b * 0.022 });
   for (let y = 1; y < MAST.h; y += 1.5) m.box(y % 3 < 1.5 ? '#B8482E' : '#D9D3C4', MAST.x, MAST.y0 + y, MAST.z, 0.62 - y * 0.024, 0.06, 0.62 - y * 0.024);
-  m.box('#6b6358', MAST.x, MAST.y0 - 0.4, MAST.z, 1.2, 0.5, 1.2);
+  m.box('#6b6358', MAST.x, MAST.y0 - 0.28, MAST.z, 1.2, 0.38, 1.2); // muss über der Zimmerdecke (2,8 m) beginnen
   glows.push({ range: glass.add(UNIT.blobLow, '#000000', { x: MAST.x, y: MAST.y0 + MAST.h + 0.15, z: MAST.z, sx: 0.36, sy: 0.36, sz: 0.36 }), kind: 'beacon', until: 2, seed: 0 });
   // Außenhaut des Studios, wo sie vom Empfang aus durch das Westfenster zu sehen ist (Räume dahinter werden sonst ausgeblendet)
   m.add(UNIT.quad, WALLS.cream, { x: -1.4, y: 1.65, z: -0.12, sx: 2.6, sy: 3.3 });

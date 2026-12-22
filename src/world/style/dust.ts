@@ -4,7 +4,7 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMateri
  * Staub in der Luft: schwebt in einem Würfel um die Kamera und leuchtet nur dort auf, wo Licht ist.
  * Im Hellen kaum zu sehen, im Taschenlicht deutlich. Ein Zeichenaufruf, keine Rechnung auf der CPU.
  */
-const COUNT = 420;
+const COUNT = 1200;
 const SIZE = 7;
 
 export class Dust {
@@ -69,7 +69,8 @@ export class Dust {
     this.points.visible = torch + room > 0.02;
   }
 
-  setVisible(on: boolean): void { this.points.removeFromParent(); if (on) this.scene.add(this.points); }
+  /** Zahl der Staubkörner, 0 blendet den Staub aus. */
+  setCount(n: number): void { this.points.geometry.setDrawRange(0, Math.min(COUNT, n)); this.points.removeFromParent(); if (n > 0) this.scene.add(this.points); }
 
   dispose(): void { this.points.removeFromParent(); this.points.geometry.dispose(); this.material.dispose(); }
 }

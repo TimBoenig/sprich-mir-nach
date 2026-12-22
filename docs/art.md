@@ -71,6 +71,12 @@ Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/ar
 - **Plakate und Bilder** malt `picture()` in `build/shapes.ts` zur Laufzeit, keine Bilddateien nötig.
 - **Lampen aus** immer über `intensity` oder `setOn`, nie über `visible` (sonst übersetzt die Grafikkarte neu und das Spiel hakt).
 
+### Ergänzung 22.12.
+- **Lichtkegel:** Das Taschenlicht und die vier hellsten Lampen leuchten sichtbar in der Luft, Figuren werfen Schatten hinein (`HAZE_FRAG` in `style/post.ts`, Stärke `haze` in `decay.ts`).
+- **Spiegelungen** nur auf glänzenden, nach oben zeigenden Flächen, aus dem Bild selbst (`REFLECT_FRAG`). Der Glanz steht im Alphakanal der Szene, deshalb nur während `StylePost.render`.
+- **Porträts und Landschaften** malt `build/gemalt.ts`: `bildnis(…, 'heil' | 'leer' | 'zerkratzt')` und `landschaft()`.
+- **Kein `ctx.filter`** auf 2D-Flächen, Safari kennt es nicht. Weiche Kanten aus Verläufen oder gestapelten Rechtecken.
+
 ## Menüs und Oberfläche (für `src/ui`)
 
 - Das Bild trägt eine Videorekorder-Einblendung (`createTapeOsd`): „PLAY ▶“ oben links, Datum unten links, Bandzähler unten rechts, weiße Blockschrift mit leichtem Farbsaum. Sie kippt zu „REC ●“ und kaputtem Datum. Die Menüs dürfen sie übernehmen oder ersetzen.

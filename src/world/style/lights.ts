@@ -1,4 +1,5 @@
 import {
+  CanvasTexture,
   Color,
   DirectionalLight,
   FogExp2,
@@ -14,8 +15,10 @@ import {
 } from 'three';
 import type { DecayParams } from './decay';
 import type { ColorName, Palette } from './palette';
+import { QUALITY, type Quality } from './quality';
 
-export type Quality = 'low' | 'medium' | 'high';
+export type { Quality } from './quality';
+
 
 export interface LampOptions {
   position: Vector3 | [number, number, number];
@@ -59,6 +62,7 @@ export interface Flashlight {
 
 const CEILING_CANDELA = 60;
 const POINT_CANDELA = 14;
+export const TORCH_CANDELA = 26;
 
 function fract(x: number): number {
   return x - Math.floor(x);
@@ -144,12 +148,31 @@ class LampImpl implements Lamp {
   }
 }
 
-/** So viele Lampen leuchten höchstens gleichzeitig (die nächsten). Jede kostet Rechenzeit in jedem Bildpunkt. */
-const MAX_LAMPS: Record<Quality, { spot: number; point: number }> = {
-  low: { spot: 5, point: 3 },
-  medium: { spot: 10, point: 6 },
-  high: { spot: 10, point: 6 },
-};
+/**
+ * Lichtbild einer echten Taschenlampe: heller Kern, Ringe vom Reflektor, weicher Rand mit schwachem Streulicht, ein Kratzer im Glas.
+ */
+function torchCookie(): CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const s = 512, c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  const img = g.createImageData(s, s), d = img.data;
+  const bump = (r: number, at: number, w: number): number => Math.exp(-(((r - at) / w) ** 2));
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const dx = (x / s - 0.5) * 2, dy = (y / s - 0.5) * 2, r = Math.hypot(dx * 1.02, dy), a = Math.atan2(dy, dx);
+    let v = 0.62 * Math.exp(-((r / 0.24) ** 2)) + 0.46 / (1 + Math.exp((r - 0.6) * 22)) + 0.12 * (1 - Math.min(1, r)) + 0.07 * bump(r, 0.56, 0.05) + 0.06 * bump(r, 0.34, 0.03) - 0.07 * bump(r, 0.44, 0.035);
+    v *= 1 + 0.035 * Math.sin(a * 3 + 1) + 0.025 * Math.sin(a * 7 + r * 9);
+    v *= 1 - 0.22 * bump(dx * 0.8 + dy * 0.6, 0.21, 0.012) * bump(dx * 0.6 - dy * 0.8, 0.1, 0.22);
+    v *= r > 0.98 ? 0 : Math.min(1, (0.98 - r) * 8);
+    const i = (y * s + x) * 4, o = Math.max(0, Math.min(255, v * 235));
+    d[i] = o; d[i + 1] = o; d[i + 2] = o * (r > 0.5 ? 0.92 : 1); d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new CanvasTexture(c);
+  t.name = 'style:torch';
+  return t;
+}
 const COLD = new Color(0.62, 0.82, 0.72);
 
 class FlashlightImpl implements Flashlight {
@@ -161,16 +184,18 @@ class FlashlightImpl implements Flashlight {
   constructor(
     private readonly owner: StyleLights,
     private readonly parent: Object3D,
-    shadows: boolean,
+    shadowSize: number,
   ) {
-    this.light = new SpotLight(0xe8f0e4, 26, 22, 0.55, 0.9, 1.3);
+    this.light = new SpotLight(0xe8f0e4, TORCH_CANDELA, 24, 0.66, 0.25, 1.0);
+    this.light.map = torchCookie();
     this.light.name = 'style:flashlight';
     // leicht versetzt wie eine Lampe neben dem Objektiv: gibt sichtbare Schatten
     this.light.position.set(0.25, -0.2, 0);
     this.light.target.position.set(0.05, -0.12, -6);
-    this.light.castShadow = shadows;
-    this.light.shadow.mapSize.set(1024, 1024);
+    this.light.castShadow = shadowSize > 0;
+    this.light.shadow.mapSize.set(shadowSize || 1024, shadowSize || 1024);
     this.light.shadow.bias = -0.002;
+    this.light.shadow.radius = 2;
     parent.add(this.light, this.light.target);
   }
 
@@ -184,6 +209,7 @@ class FlashlightImpl implements Flashlight {
 
   remove(): void {
     this.parent.remove(this.light, this.light.target);
+    this.light.map?.dispose();
     this.light.dispose();
     this.owner.flashlights.delete(this);
   }
@@ -195,11 +221,19 @@ class FlashlightImpl implements Flashlight {
       const r = fract(Math.sin(Math.floor((time + this.seed) * 14) * 12.9898) * 43758.5453);
       if (r < (weak - 0.3) * 0.5) f = 0.2;
     }
-    this.light.intensity = this.on ? 26 * (0.25 + 0.75 * this.battery) * f : 0;
+    this.light.intensity = this.on ? TORCH_CANDELA * (0.25 + 0.75 * this.battery) * f : 0;
     // Bleibt auch ausgeschaltet angemeldet: Ändert sich die Zahl der Lichter, übersetzt three.js alle Shader neu,
     // und das Spiel steht beim ersten Einschalten sekundenlang. Nur der Schatten wird dann nicht gerechnet.
     this.light.shadow.autoUpdate = this.on;
   }
+}
+
+function resizeShadow(light: SpotLight, size: number): void {
+  const sh = light.shadow;
+  if (!size || sh.mapSize.x === size) return;
+  sh.mapSize.set(size, size);
+  sh.map?.dispose();
+  sh.map = null;
 }
 
 /** Sonne, Himmelslicht, Nebel, alle Lampen und das Taschenlicht. Gehört dem Stil. */
@@ -213,7 +247,7 @@ export class StyleLights {
   private readonly tmp = new Vector3();
   private readonly background = new Color(0x000000);
   private shadows = false;
-  private limit = MAX_LAMPS.medium;
+  private spec = QUALITY.medium;
   /** 1 normal. Die Welt kann die Sonne drinnen dimmen oder ganz ausschalten. Standard 0: das Studio hat Kunstlicht. */
   sunScale = 0;
   /** 1 normal. Zusätzlicher Faktor auf die Nebeldichte, zum Beispiel für einzelne Räume. */
@@ -251,10 +285,10 @@ export class StyleLights {
 
   /** Schatten und Lampenzahl für eine Grafikstufe. */
   setQuality(quality: Quality): void {
-    this.shadows = quality !== 'low';
-    this.limit = MAX_LAMPS[quality];
+    this.spec = QUALITY[quality];
+    this.shadows = this.spec.shadow > 0;
     this.sun.castShadow = this.shadows;
-    const size = quality === 'high' ? 2048 : 1024;
+    const size = this.spec.shadow || 1024;
     if (this.sun.shadow.mapSize.x !== size) {
       this.sun.shadow.mapSize.set(size, size);
       this.sun.shadow.map?.dispose();
@@ -262,7 +296,7 @@ export class StyleLights {
     }
     for (const lamp of this.lamps) lamp.light.castShadow = this.shadows && lamp.opts.castShadow;
     this.shadowLamp = null;
-    for (const f of this.flashlights) f.light.castShadow = this.shadows;
+    for (const f of this.flashlights) { f.light.castShadow = this.shadows; resizeShadow(f.light, size); }
   }
 
   /** Richtung, aus der die Sonne kommt (wird normalisiert und auf Abstand gesetzt). */
@@ -307,7 +341,7 @@ export class StyleLights {
    * Es ist vom Verfall unabhängig und im Dunkeln die wichtigste Lichtquelle.
    */
   createFlashlight(camera: Object3D): Flashlight {
-    const f = new FlashlightImpl(this, camera, this.shadows);
+    const f = new FlashlightImpl(this, camera, this.spec.shadow);
     this.flashlights.add(f);
     return f;
   }
@@ -353,8 +387,14 @@ export class StyleLights {
     for (const l of pool) {
       const isSpot = !!(l.light as SpotLight).isSpotLight;
       const n = isSpot ? ++spots : ++points;
-      l.light.visible = n <= (isSpot ? this.limit.spot : this.limit.point);
+      l.light.visible = n <= (isSpot ? this.spec.spot : this.spec.point);
     }
+  }
+
+  /** Die Lampen, deren Schein im Dunst am stärksten zu sehen ist (für post.ts). */
+  glowing(cam: Vector3): Lamp[] {
+    const score = (l: LampImpl): number => l.light.intensity / (1 + l.light.position.distanceToSquared(cam));
+    return [...this.lamps].filter((l) => l.light.visible && l.light.intensity > 0.2).sort((a, b) => score(b) - score(a)).slice(0, 4);
   }
 
   private shadowLamp: LampImpl | null = null;
@@ -390,7 +430,7 @@ export class StyleLights {
     if (best !== cur || !best.light.castShadow) {
       for (const l of this.lamps) if (l !== best && (l.light as SpotLight).isSpotLight) l.light.castShadow = false;
       const sh = best.light.shadow as SpotLight['shadow'];
-      if (sh.mapSize.x !== 1024) sh.mapSize.set(1024, 1024);
+      resizeShadow(best.light as SpotLight, this.spec.shadow);
       sh.bias = -0.0015; sh.normalBias = 0.03; sh.radius = 3.5; sh.autoUpdate = false; sh.needsUpdate = true;
       sh.camera.near = 0.15;
       sh.intensity = 0;
@@ -399,7 +439,7 @@ export class StyleLights {
       return;
     }
     if (bd < 1e8 && best.light.shadow.intensity < strength) best.light.shadow.intensity = Math.min(strength, best.light.shadow.intensity + dt * 4);
-    if (lit(best) && ++this.shadowTick % 4 === 0) best.light.shadow.needsUpdate = true;
+    if (lit(best) && ++this.shadowTick % this.spec.shadowEvery === 0) best.light.shadow.needsUpdate = true;
   }
 
   dispose(): void {
