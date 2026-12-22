@@ -45,6 +45,7 @@ export const ROOM_SOUNDS: Record<string, RoomSound> = {
   heizungskeller: R('bed_boiler', 0.55, 'basement', ['keller', 'rohre', 'wasser']),
   schlafsaal: R('bed_dorm', 0.6, 'studio', ['betten', 'rohre', 'oben']),
   archiv: R('bed_archive', 0.6, 'basement', ['keller', 'technik']),
+  hallraum: R('bed_hall', 0.3, 'hall', ['keller']),
   kulisse_0417: R('bed_hall', 0.35, 'studio', ['holz']),
   junas_zimmer: R('bed_office', 0.18, 'closet', ['drinnen'], { dead: true }),
   stimmkabine_1: R('bed_office', 0.08, 'booth', [], { dead: true }),
@@ -65,7 +66,7 @@ const SURFACES: Record<string, Surface> = { teppich: 'carpet', linoleum: 'tile',
 export function surfaceOf(name: string): Surface { return SURFACES[name] ?? 'wood'; }
 
 /** Türen, die schwer ins Schloss fallen (Schallschutz). */
-export const HEAVY_DOORS: ReadonlySet<string> = new Set(['tuer_kabine_1', 'tuer_kabine_regie', 'tuer_kabine_2', 'tuer_heizung']);
+export const HEAVY_DOORS: ReadonlySet<string> = new Set(['tuer_kabine_1', 'tuer_kabine_regie', 'tuer_kabine_2', 'tuer_heizung', 'tuer_hall']);
 
 /**
  * In diesen Situationen hört der Spieler auf Einzelheiten oder das Mikro misst ihn (auch über Lautsprecher):
