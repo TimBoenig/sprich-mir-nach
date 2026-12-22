@@ -152,7 +152,7 @@ const maske: RoomDef = {
 // ---------------------------------------------------------------- Kellertreppe und Heizungskeller
 
 const UNTEN = -3;
-const beton = { floor: { color: 'fog', grime: 1.8 }, wall: { color: 'cream', grime: 2 } };
+const beton = { floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.8 }, wall: { color: 'cream', grime: 2 } };
 const kellertreppe: RoomDef = {
   id: 'kellertreppe', name: 'Kellertreppe', x: 15.2, z: -18.2, w: 2.2, d: 8.2, y: UNTEN, h: 5.7, surface: 'beton', tags: ['finster'], wainscot: false, ...beton,
   stairs: { high: 'n', rise: 3, steps: 17, topLanding: 1.8, bottomLanding: 1.4 },

@@ -220,7 +220,7 @@ registerProp('ofen', (b) => {
     saecke.forEach(({ haut, boden }, i) => { const l = 0.62 + 0.72 * THREE.MathUtils.clamp(i && heftig ? luft * 0.9 + 0.05 : luft, 0, 1), dick = 1.12 - l * 0.13; haut.scale.set(dick, l, dick); boden.position.y = 2.4 - l; });
     const flackern = 0.86 + 0.1 * Math.sin(t * 11.3) * Math.sin(t * 7.1) + 0.08 * Math.sin(t * 23.7);
     heat.value = THREE.MathUtils.clamp(glow * (heftig ? 0.8 + luft * 0.35 : 0.9) * flackern + open * 0.15, 0, 1.25);
-    licht = 0.12 + heat.value * (heftig ? 1.15 : 0.85) + open * 0.2;
+    licht = 0.12 + heat.value * (heftig ? 1.6 : 0.95) + open * 0.2;
     // Die Pupillen folgen dem Spieler. Im Dröhnen verschwinden sie im Feuer.
     b.group.worldToLocal(b.ctx.camera.getWorldPosition(auge));
     pupillen.forEach((p, i) => {
