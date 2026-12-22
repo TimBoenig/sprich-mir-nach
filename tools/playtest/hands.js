@@ -52,7 +52,7 @@
         const k = bad === undefined ? 'Enter' : at < bad ? 'ArrowRight' : at > bad ? 'ArrowLeft' : 'ArrowUp';
         for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: k, key: k })); return true;
       }
-      if (goal?.kind !== 'do') { api.key('KeyR', false); return false; }
+      if (goal?.kind !== 'do') { for (const c of ['KeyR', 'KeyA', 'KeyD']) api.key(c, false); return false; } // sonst läuft er nach dem Wiegen seitwärts weiter
       if (g.player.movementLocked) { only({}); const right = Math.floor(now / 0.8) % 2; api.key('KeyD', !!right); api.key('KeyA', !right); return true; }
       api.key('KeyA', false); api.key('KeyD', false);
       const pick = 'dark.photo_' + (window.__bot.fixed || 'margit');
