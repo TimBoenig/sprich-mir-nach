@@ -44,6 +44,7 @@ export const ROOM_SOUNDS: Record<string, RoomSound> = {
   kellertreppe: R('bed_boiler', 0.25, 'concrete', ['keller', 'rohre']),
   heizungskeller: R('bed_boiler', 0.55, 'basement', ['keller', 'rohre', 'wasser']),
   schlafsaal: R('bed_dorm', 0.6, 'studio', ['betten', 'rohre', 'oben']),
+  hallraum: R('bed_hall', 0.35, 'hall', ['keller', 'oben']),
   archiv: R('bed_archive', 0.6, 'basement', ['keller', 'technik']),
   kulisse_0417: R('bed_hall', 0.35, 'studio', ['holz']),
   junas_zimmer: R('bed_office', 0.18, 'closet', ['drinnen'], { dead: true }),
