@@ -174,7 +174,7 @@ function endingB(s: Script, b: Buehne): Shot[] {
       onStart: () => {
         decay(s, 0.55);
         for (const d of ['tuer_empfang', 'schleuse_ein', 'schleuse_aus', 'tuer_archiv']) b.door(d, true);
-        b.door('glastuer', false); b.sfx('door_slam', 1);
+        b.door('glastuer', false); b.sfx('door_slam', 1); b.doorLabel('glastuer', false);
         b.light('sonnengang', true); b.light('schleuse', true); b.light('treppenhaus', true); b.light('archiv', true);
         for (let i = 0; i < 6; i++) b.lamp('sonnengang', i, true);
       },
@@ -201,7 +201,7 @@ function endingB(s: Script, b: Buehne): Shot[] {
     },
     {
       seconds: 4, path: [0, 0, 1], look: [0, 0, 0], scene: new THREE.Scene(),
-      onEnd: () => { b.strike(); b.light('empfang', true); },
+      onEnd: () => { b.strike(); b.light('empfang', true); b.doorLabel('glastuer', true); },
     },
   ];
 }
