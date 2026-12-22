@@ -315,8 +315,7 @@ const de: Dict = {
   'room.mirror': 'Abgleich',
   'room.house': 'Das dunkle Haus',
   'room.archive': 'Archiv',
-  'dmg.flicker': 'BILD INSTABIL',
-  'dmg.up': 'ABGLEICH +{n} %'
+  'dmg.flicker': 'BILD INSTABIL'
 };
 
 const en: Dict = {
@@ -630,8 +629,7 @@ const en: Dict = {
   'room.mirror': 'Matching room',
   'room.house': 'The dark house',
   'room.archive': 'Archive',
-  'dmg.flicker': 'PICTURE UNSTABLE',
-  'dmg.up': 'MATCHING +{n}%'
+  'dmg.flicker': 'PICTURE UNSTABLE'
 };
 
 const dicts: Record<Lang, Dict> = { de: { ...de, ...statsDe }, en: { ...en, ...statsEn } };

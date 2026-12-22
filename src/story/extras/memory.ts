@@ -62,6 +62,7 @@ export const memory = scene('act4.memory', 'act4', { spawn: 'archive', next: 'ac
   const show = (text: string): void => { s.cue('prop.on:archiv_monitor', { on: true }); s.cue('prop.text:archiv_monitor', { text: wrap(text) }); };
   show('0417\n?');
   await s.reach('zone.archive.screen', { fallbackWait: 1, goal: T('ZIEL_ZEU_1') });
+  s.brief('witness');
   await s.say('A4_ZEU_01');
   await s.say('A4_ZEU_02');
 
@@ -84,7 +85,7 @@ export const memory = scene('act4.memory', 'act4', { spawn: 'archive', next: 'ac
   await situation(s, 'zeugenprobe', async () => {
     const list = pick((id) => ctx.flags.get(id));
     for (const [i, st] of list.entries()) {
-      const said = await s.task(T('ZIEL_ZEU_2'), () => ask(T(st.id, st.vars), `${i + 1}/${list.length}`, ANSWER_S), { kind: 'do', hint: T('ZIEL_ZEU_2H') });
+      const said = await s.task(T('ZIEL_ZEU_2'), () => ask(T(st.id, st.vars), `${i + 1}/${list.length}`, ANSWER_S), { kind: 'do', rule: 'witness', hint: T('ZIEL_ZEU_2H') });
       const right = said === st.truth;
       if (right) sfx(s, 'task_ok', 'archiv_monitor');
       else {

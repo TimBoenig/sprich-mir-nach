@@ -27,7 +27,7 @@ export const act3: PhaseDef[] = [
     }));
     void offers; void wrong;
     let humAgain = 0;
-    const follow = { goal: tr('Folge dem Summen, nicht deiner Stimme'), hiddenWay: true, hint: tr('Junas Summen kommt aus dem Schneideraum. Die Türen, hinter denen du dich selbst hörst, sind falsch.') };
+    const follow = { goal: tr('Folge dem Summen, nicht deiner Stimme'), hiddenWay: true, rule: 'lures' as const, hint: tr('Junas Summen kommt aus dem Schneideraum. Die Türen, hinter denen du dich selbst hörst, sind falsch.') };
     const ok = await s.reach('zone.cutting', { fallbackWait: 2, timeout: 120, ...follow });
     while (!ok && humAgain++ < 3) { s.cue('lure:right'); await s.say('A3_LOC_04'); if (await s.reach('zone.cutting', { timeout: 60, ...follow })) break; }
     s.next();
@@ -44,13 +44,14 @@ export const act3: PhaseDef[] = [
     await s.interact('cutting.chair', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich an den Schneidetisch') });
     ctx.player.movementLocked = true;
     try {
+      s.brief('interrogation');
       await s.say('A3_SCH_04');
       const provocations = ['A3_SCH_05', 'A3_SCH_06', 'A3_SCH_07', 'A3_SCH_08', 'clip:NAME', 'clip:NAME', 'A3_SCH_09',
         clips.screams() ? 'clip:SCHREI_1' : 'clip:LAUT'];
       if (ctx.flags.get('laugh_recorded')) provocations.push('A3_SCH_10', 'clip:LACHEN');
       provocations.push('A3_SCH_11', 'A3_SCH_12', 'A3_SCH_15');
       if (clips.hasAudio('FUER')) provocations.push('clip:FUER');
-      await s.task(tr('Bleib still, egal was du hörst'), () => horror(ctx).listen({ id: 'cutting', duration: 70, provocations }), { kind: 'do', sense: 'silent', hint: tr('Auch deine eigene Stimme ist nur eine Aufnahme. Nicht antworten.') });
+      await s.task(tr('Bleib still, egal was du hörst'), () => horror(ctx).listen({ id: 'cutting', duration: 70, provocations }), { kind: 'do', sense: 'silent', rule: 'interrogation', hint: tr('Auch deine eigene Stimme ist nur eine Aufnahme. Nicht antworten.') });
     } finally { ctx.player.movementLocked = false; }
     await s.say('A3_SCH_13');
     s.offer('cutting.tape3', tr('Diktatband 3 anhören'), () => void playTape(s, 3));
@@ -67,7 +68,7 @@ export const act3: PhaseDef[] = [
     const spoke = () => ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.speaking;
     const t0 = ctx.time.now;
     let said8 = false, said16 = false;
-    const gFake = s.goal(tr('Hör genau hin. Summt sie, bevor sie spricht?'), { kind: 'do', hint: tr('Die echte Juna summt immer, bevor sie spricht.') });
+    const gFake = s.goal(tr('Die Stimme will deinen Namen. Sag ihn, oder schweig'), { kind: 'do', rule: 'fakeJuna', hint: tr('Die echte Juna summt immer, bevor sie spricht.') });
     const obeyed = await s.until(() => {
       const t = ctx.time.now - t0;
       if (t > 8 && !said8) { said8 = true; void s.say('A3_FAL_04', { wait: false }).catch(() => {}); }
@@ -106,10 +107,11 @@ export const act3: PhaseDef[] = [
   // A3.4 three false all-clears in the dark
   scene('act3.light', 'act3', { spawn: 'light', next: 'act3.decoy', decay: 0.8 }, async (s) => {
     const { ctx } = s;
+    s.brief('blind');
     await s.say('A3_ENT_01');
     ctx.player.movementLocked = true;
     const r = await s.task(tr('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.'), () => horror(ctx).blindPhase({ id: 'act3.light', duration: 45, fakes: ['nohum', 'playervoice', 'whisper', 'longsilence'] }),
-      { kind: 'do', sense: 'eyes', hint: tr('Nicht jede Stimme ist Juna. Echt ist nur, was erst summt.') });
+      { kind: 'do', sense: 'eyes', rule: 'blind', hint: tr('Nicht jede Stimme ist Juna. Echt ist nur, was erst summt.') });
     ctx.player.movementLocked = false;
     if (r.ok) { await s.say('A3_ENT_07'); ctx.bus.emit('story:achievement', { id: 'ERF_11' }); }
     else await s.say('A3_ENT_08');
@@ -122,6 +124,7 @@ export const act3: PhaseDef[] = [
     const { ctx } = s;
     s.cue('sfx:gong');
     await s.say('A3_UHR_03');
+    s.brief('dontLook');
     await s.say('A3_SIE_01');
     await s.say('A3_SIE_02');
     s.ui('A3_SIE_03');
@@ -131,8 +134,8 @@ export const act3: PhaseDef[] = [
     let tilesWarned = false;
     const tiles = s.every(() => { if (!tilesWarned && s.near('zone.hall.tiles')) { tilesWarned = true; void s.say('A3_SIE_09').catch(() => {}); } });
     try {
-      await s.task(tr('Geh bis ans Ende des Sonnengangs'), () => horror(ctx).dontLook({ id: 'hall', goal: () => s.near('zone.hall.end') }),
-        { kind: 'go', target: 'zone.hall.end', hint: tr('Wenn das Auge offen ist: deinen echten Kopf von der Kamera wegdrehen und weitergehen.') });
+      await s.task(tr('Geh bis ans Ende des Sonnengangs. Sieh das offene Auge nicht an'), () => horror(ctx).dontLook({ id: 'hall', goal: () => s.near('zone.hall.end') }),
+        { kind: 'go', target: 'zone.hall.end', rule: 'dontLook', hint: tr('Wenn das Auge offen ist: deinen echten Kopf von der Kamera wegdrehen und weitergehen.') });
     } finally { tiles(); i = lines.length; }
     void loop;
     await s.say('A3_SIE_10');
@@ -145,12 +148,13 @@ export const act3: PhaseDef[] = [
     s.sign('A3_LAE_01'); s.sign('A3_LAE_02');
     await s.reach('zone.gate', { fallbackWait: 1, goal: tr('Geh in die Schleuse zum Archiv') });
     ctx.player.movementLocked = true;
+    s.brief('smile');
     await s.say('A3_LAE_03');
     await s.say('A3_LAE_04');
     const before = ctx.completeness.value;
     try {
       await s.task(tr('Lächle 30 Sekunden, egal was passiert. Die letzten 5 Sekunden mit Augen zu.'), () => horror(ctx).smileGate({ id: 'gate', duration: 30, eyesClosedLast: 5 }),
-        { kind: 'do', sense: 'smile', hint: tr('Der Monitor lügt. Die Anzeige rechts zeigt die Wahrheit: weiterlächeln.') });
+        { kind: 'do', sense: 'smile', rule: 'smile', hint: tr('Der Monitor lügt. Die Anzeige rechts zeigt die Wahrheit: weiterlächeln.') });
     } finally { ctx.player.movementLocked = false; }
     if (ctx.completeness.value === before) ctx.bus.emit('story:achievement', { id: 'ERF_12' });
     s.cue('door.open:gate');

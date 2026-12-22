@@ -75,12 +75,15 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
   const mirror = s.obj('mirror.glass');
   if (mirror) void ctx.player.lookAt(mirror.getWorldPosition(mirror.position.clone()), 1.2);
   try {
+    s.brief('mirrorCopy');
     await s.say('A3_UMK_03');
     await situation(s, 'nachabgleich', async () => {
       // 1. Es macht vor, der Spieler macht nach
       let wrong = 0;
-      const goal = s.goal(T('ZIEL_UMK_2') + keys, { kind: 'do', sense: 'head' });
-      for (const [i, pose] of makePoses().entries()) {
+      const goal = s.goal(T('ZIEL_UMK_2') + keys, { kind: 'do', sense: 'head', rule: 'mirrorCopy' });
+      const poses = makePoses();
+      for (const [i, pose] of poses.entries()) {
+        s.count(i + 1, poses.length);
         const stop = perform(s, pose);
         sfx(s, 'creak', 'mirror.glass', 0.5);
         const reader = new PoseReader();
@@ -97,6 +100,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
       s.clearGoal(goal);
 
       // 2. Nicht mehr mitmachen: Es versucht es weiter, der Spieler bleibt still
+      s.brief('mirrorStill');
       await s.say('A3_UMK_06');
       let broke = 0;
       await s.task(T('ZIEL_UMK_3'), async () => {
@@ -110,10 +114,11 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
           if (moved) { broke++; ctx.completeness.give('give.looked', 3); sfx(s, 'ui_error', undefined, 0.6); }
           await s.wait(0.8);
         }
-      }, { kind: 'do' });
+      }, { kind: 'do', rule: 'mirrorStill' });
       if (broke) await s.say('A3_UMK_07');
 
       // 3. Andersherum: Es muss dem Spieler folgen, mit Verspätung
+      s.brief('mirrorLead');
       await s.say('A3_UMK_08');
       s.cue('mirror.copy:on', { delay: 1.3 });
       const led = new Set<Pose>();
@@ -122,9 +127,9 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
         const p = seen() ? reader.update(cam.head, cam.lookingAway, dt) : null;
         if (!p) return;
         reader = new PoseReader();
-        if (!led.has(p)) { led.add(p); sfx(s, 'task_ok', undefined, 0.5); }
+        if (!led.has(p)) { led.add(p); s.count(led.size, 3); sfx(s, 'task_ok', undefined, 0.5); }
       });
-      await s.task(T('ZIEL_UMK_4') + keys, () => s.until(() => led.size >= 3, 30), { kind: 'do', sense: 'head' });
+      await s.task(T('ZIEL_UMK_4') + keys, () => s.until(() => led.size >= 3, 30), { kind: 'do', sense: 'head', rule: 'mirrorLead' });
       watch();
       await s.wait(1.5);
 

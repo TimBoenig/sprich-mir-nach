@@ -25,7 +25,7 @@ async function lullaby(s: Script): Promise<boolean> {
     else if (c === 'speech' || c === 'shout') loud += dt;
   });
   try {
-    await s.task(T('ZIEL_SCL_2'), () => s.until(() => soft >= 0.45 || loud >= 0.35, 11), { kind: 'do', sense: 'whisper' });
+    await s.task(T('ZIEL_SCL_2'), () => s.until(() => soft >= 0.45 || loud >= 0.35, 11), { kind: 'do', sense: 'whisper', rule: 'dorm' });
     return soft >= 0.45 && loud < 0.35;
   } finally { stop(); }
 }
@@ -53,9 +53,10 @@ async function wake(s: Script, dream: string, awake: Set<number>): Promise<void>
 
 export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', next: 'act3.dontlook', checkpoint: true, decay: 0.84 }, async (s) => {
   const { ctx } = s;
+  s.brief('dorm');
   await s.say('A3_SCL_01');
   await s.say('A3_SCL_02');
-  const g = s.goal(T('ZIEL_SCL_1'), { kind: 'go', target: 'dorm.bed0416' });
+  const g = s.goal(T('ZIEL_SCL_1'), { kind: 'go', target: 'dorm.bed0416', rule: 'dorm' });
   const awake = new Set<number>();
   await situation(s, 'schlafsaal', async () => {
     for (const dream of DREAMS) {
@@ -63,7 +64,7 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
       await s.until(() => ctx.player.position.distanceTo(from) > 1.5, 9);
       await s.wait(1.2);
       await wake(s, dream, awake);
-      s.goal(T('ZIEL_SCL_1'), { kind: 'go', target: 'dorm.bed0416' });
+      s.goal(T('ZIEL_SCL_1'), { kind: 'go', target: 'dorm.bed0416', rule: 'dorm' });
     }
   });
   s.clearGoal(g);
@@ -84,13 +85,14 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
     s.cue('actor.place:bett_0417', { room: 'schlafsaal', wx: bed.x, wz: bed.z, face: true, params: { color: 'paper', pose: 'sitzen' } });
     void ctx.player.lookAt(bed.setY(bed.y + 1.2), 1.2);
   }
+  s.brief('questions');
   await s.say('A3_SCL_10');
   try {
     let silent = 0;
     await situation(s, 'fragen', async () => {
       for (let q = 1; q <= QUESTIONS; q++) {
         await s.say(`A3_SCL_Q${q}`);
-        const a = await s.task(T('ZIEL_SCL_5'), () => nodOrShake(s, q === 4 ? 11 : 8), { kind: 'do', sense: 'head' });
+        const a = await s.task(T('ZIEL_SCL_5'), () => nodOrShake(s, q === 4 ? 11 : 8), { kind: 'do', sense: 'head', rule: 'questions' });
         ctx.flags.set(`dorm_q${q}`, a ?? 'none');
         if (a) {
           ctx.completeness.give('give.looked', 1);

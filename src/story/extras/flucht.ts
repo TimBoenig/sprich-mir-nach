@@ -113,7 +113,7 @@ export async function flee(s: Script, o: Flucht): Promise<number> {
   const { ctx } = s, player = ctx.player;
   const world = (ctx.services.tryGet('worldStage') as WorldStage | undefined)?.world;
   const from = world?.room(o.start.room)?.def;
-  const goal: Omit<StoryGoal, 'id' | 'text' | 'clear'> = { kind: 'go', target: o.target, hint: o.hint };
+  const goal: Omit<StoryGoal, 'id' | 'text' | 'clear'> = { kind: 'go', target: o.target, rule: 'flee', hint: o.hint };
   if (!world || !from || !s.obj(o.target)) { await s.reach(o.target, { fallbackWait: 2, goal: o.goal }); return 0; }
   const names = Array.from({ length: o.crowd ?? 1 }, (_, i) => `flucht_${o.id}_${i}`);
   const v = new Verfolger({ x: from.x + o.start.x, z: from.z + o.start.z }, player.position, o.headStart);

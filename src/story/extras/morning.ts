@@ -96,7 +96,7 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
     ctx.player.teleport(from.clone(), start.yaw);
   };
   /** Ein Durchgang. true = Spieler ging bis ans Ende, false = umgekehrt. */
-  const walk = async (goal: string): Promise<boolean> => {
+  const walk = async (goal: string, rule?: 'morning'): Promise<boolean> => {
     let hummed = false;
     const stop = s.every(() => {
       // Auf halber Strecke summt es aus dem Lautsprecher: richtig, falsch oder mit der Stimme des Spielers.
@@ -108,7 +108,7 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
       sfx(s, wrong ? 'hum.wrong' : 'hum.full', around(s, 0, 4, 2));
     });
     try {
-      await s.task(goal, () => s.until(() => s.near('zone.hall.end') || s.near('zone.hall.back')), { kind: 'go' });
+      await s.task(goal, () => s.until(() => s.near('zone.hall.end') || s.near('zone.hall.back')), { kind: 'go', rule });
       return s.near('zone.hall.end');
     } finally { stop(); }
   };
@@ -134,8 +134,8 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
       place(a);
       s.decay(Math.min(0.4, score * 0.06));
       await fade(0, 0.35);
-      if (told === 0) { told = 1; await s.say('A4_MOR_06'); }
-      const ahead = await walk(T('ZIEL_MOR_3', { n: score, max: NEEDED }));
+      if (told === 0) { told = 1; s.brief('morning'); await s.say('A4_MOR_06'); }
+      const ahead = await walk(T('ZIEL_MOR_3', { n: score, max: NEEDED }), 'morning');
       const right = ahead === (a === null);
       await fade(1, 0.35);
       if (a) { seen.add(a.id); firstDone = true; clean = 0; } else clean++;

@@ -26,7 +26,7 @@ async function repeat(s: Script, order: readonly Sound[], pressed: Sound[], goal
   let n = 0, misses = 0;
   while (n < order.length) {
     pressed.length = 0;
-    await s.task(goal(n), () => s.until(() => pressed.length > 0), { kind: 'do', hint });
+    await s.task(goal(n), () => s.until(() => pressed.length > 0), { kind: 'do', rule: 'foley', hint });
     const k = pressed.shift()!;
     if (k === order[n]) {
       n++;
@@ -66,7 +66,7 @@ export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next
   await s.say('A2_FOL_08');
   await s.task(T('ZIEL_FOL_5'), () => s.hold(() => !ctx.sensors.mic.silent, 0.5, 14), { kind: 'do', sense: 'speak' });
   await s.say('A2_FOL_09');
-  const r = await s.task(T('ZIEL_FOL_6'), () => horror(ctx).listen({ id: 'foley', duration: 22, provocations: ['A2_FOL_10', 'A2_FOL_11'], lamps: ['geraeuschkammer'] }), { kind: 'do', sense: 'silent' });
+  const r = await s.task(T('ZIEL_FOL_6'), () => horror(ctx).listen({ id: 'foley', duration: 22, provocations: ['A2_FOL_10', 'A2_FOL_11'], lamps: ['geraeuschkammer'] }), { kind: 'do', sense: 'silent', rule: 'foleyStill' });
   s.check();
   s.cue('lamp.off:geraeuschkammer');
   if (r.ok) ctx.completeness.erase(5);

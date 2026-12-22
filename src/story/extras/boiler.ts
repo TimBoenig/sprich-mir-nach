@@ -54,7 +54,7 @@ async function valves(s: Script): Promise<void> {
     s.sub(loud ? 'SUB_66' : 'SUB_67');
     gauge();
   });
-  let goal = s.goal(T('ZIEL_KEL_2', { n: 0 }), { kind: 'do', hint: T('ZIEL_KEL_2H', { taste: ctx.input.label('interact') }) });
+  let goal = s.goal(T('ZIEL_KEL_2', { n: 0 }), { kind: 'do', rule: 'valves', hint: T('ZIEL_KEL_2H', { taste: ctx.input.label('interact') }) });
   const offs = objs.map((name, i) => ctx.interaction.add({
     id: `act3.boiler:${name}`, object: s.obj(name)!, prompt: () => (loud ? tr('Ventil drehen ({n} von {max})', { n: turns[i], max: TURNS }) : tr('Ventil: warten, bis der Kessel dröhnt')), enabled: () => turns[i] < TURNS,
     onInteract: () => {
@@ -74,7 +74,7 @@ async function valves(s: Script): Promise<void> {
       if (turns[i] < TURNS) return;
       sfx(s, 'door_close', name, 0.6);
       s.clearGoal(goal);
-      if (closed() < 3) goal = s.goal(T('ZIEL_KEL_2', { n: closed() }), { kind: 'do', hint: T('ZIEL_KEL_2H', { taste: ctx.input.label('interact') }) });
+      if (closed() < 3) goal = s.goal(T('ZIEL_KEL_2', { n: closed() }), { kind: 'do', rule: 'valves', hint: T('ZIEL_KEL_2H', { taste: ctx.input.label('interact') }) });
       if (closed() === 1) aside(s, 'A3_KEL_06');
       if (closed() === 2) aside(s, 'A3_KEL_07');
     },
@@ -117,6 +117,7 @@ export const boiler: PhaseDef = scene('act3.boiler', 'act3', { spawn: 'heizungsk
   s.offer('boiler.tape6', tr('Diktatband 6 anhören'), () => { s.cue('sfx:tape_play'); void s.say('BAND_6').catch(() => {}); }, false);
   await s.say('A3_KEL_01');
   if (!ctx.flags.get('burned')) {
+    s.brief('valves');
     await s.say('A3_KEL_02');
     await s.say('A3_KEL_03');
     await situation(s, 'kessel', () => valves(s));

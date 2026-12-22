@@ -59,7 +59,7 @@ export async function gazeWalk(s: Script, o: GazeOpts): Promise<GazeResult> {
   const start = Math.max(1, dist());
   const eyes = new OpenEyes();
   let seen = 0, lied = false;
-  const walkGoal = (): number => s.goal(o.goal, { kind: 'go', target: o.target, hint: o.hint });
+  const walkGoal = (): number => s.goal(o.goal, { kind: 'go', target: o.target, rule: 'gaze', hint: o.hint });
 
   s.cue(`room.lights:${o.room}`, { on: true });
   let goal = walkGoal();

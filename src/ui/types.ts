@@ -73,6 +73,8 @@ export interface HudState {
   warningKey?: string;
   /** Was der Spieler jetzt tun soll (src/guide). Klartext, kein i18n-Schlüssel. */
   objective?: HudObjective | null;
+  /** Warum sich die Prozentzahl gerade geändert hat (src/guide/cause.ts). n = 0: nur Text. */
+  change?: { n: number; text: string } | null;
 }
 
 export interface HudObjective {
@@ -85,6 +87,16 @@ export interface HudObjective {
   key?: string;
   /** Tipp, wenn der Spieler feststeckt. */
   hint?: string;
+  /** Zähler innerhalb des Ziels („2 von 3“). */
+  count?: string;
+  /** Lampe oder Auge ist gerade umgeschlagen, und das heißt für den Spieler dies. */
+  sign?: string;
+  /** Regelkarte der Situation (src/guide/rules.ts). Im Kasten nur bei `ruleOn`, in der Pause immer. */
+  rule?: { yes: string; no: string };
+  ruleOn?: boolean;
+  /** Wozu dieser Abschnitt (src/guide/why.ts). Im Kasten nur bei `whyOn`, in der Pause immer. */
+  why?: string;
+  whyOn?: boolean;
   /** Gerade ist nichts zu tun („Hör zu“): ruhig anzeigen, ohne Blinken. */
   quiet?: boolean;
 }
