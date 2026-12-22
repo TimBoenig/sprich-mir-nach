@@ -1,4 +1,5 @@
 /** Akt 2: Nachhall (story.md §13, A2.1–A2.7). decay 0.55 → 0.7. The player learns the rules. */
+import { lager } from '../extras/marsch';
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { horror } from '../horror';
@@ -69,6 +70,7 @@ export const act2: PhaseDef[] = [
 
   scene('act2.blanks', 'act2', { spawn: 'blanks', next: 'act2.listen1', checkpoint: true, decay: 0.62 }, async (s) => {
     const { ctx } = s;
+    lager(s, true); // nach einem neuen Spiel ohne Neuladen
     s.sign('A2_ROH_01'); s.sign('A2_ROH_08'); s.sign('A2_ROH_09');
     s.ui('SYS_BLINK_01');
     s.brief('blanks');

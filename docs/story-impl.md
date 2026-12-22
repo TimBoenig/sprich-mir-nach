@@ -32,7 +32,7 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 
 | Datei | Inhalt |
 |---|---|
-| `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `shelves`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
+| `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
 | `extras/blick.ts` | `gazeWalk`: Weg mit offenen Augen, dazwischen Licht aus, Augen zu bis zum Gong, falsche Stimmen. Nichts hängt an Richtung oder Tonhöhe, weil das mit Lautsprechern nicht zu hören ist (Tim, 22.12.2026) |
 | `extras/mappe.ts` | Mappe 0417 (Taste M): Notizen und Fundstücke, Dienst `mappe` |
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
@@ -133,6 +133,15 @@ Prüfen: `tests/story.v3.test.ts`.
 - `extras/wort.ts` (`act3.cutting`): `WordCounter` zählt je Mikro-Tonstück (`mic.live.sys.onSignals`), weil die normale Stimmerkennung ein einzelnes „ich“ nicht belegt. Nur für diese Szene. Der Mikro-Helfer (`sensor/coach`) bleibt dabei weg. Flag `wort` (`said`, `none`), Clip `ICH` bleibt im Arbeitsspeicher für `act4.echo`.
 - `extras/fokus.ts`: Kamera vor einen Gegenstand fahren und zurück. Requisite `stimmregler`: `setFader`, `setText`, `run`, `pulse`.
 - Testspieler: `__bot.fader` sagt, wie lange er den Schieber zieht. Tests: `tests/story.v8.test.ts`.
+
+## Fassung 8
+
+Konzept in `docs/story.md` Abschnitt 27. Tests: `tests/story.v8.test.ts`.
+
+- `extras/gruppenbild.ts` (`act3.light`): `Verwischt` zählt die Zeit, in der sich der Kopf bewegt (`OFFEN` Sekunden offen, ab `ANTEIL` davon ein Strich). Flag `gruppenbild`: `strich` oder `scharf`. Der Abzug kommt aus `photo.group()`.
+- `extras/rollregale.ts` (in `act4.archive`): `breite` und `fahrzeit` sind reine Rechnung, `FRIST` je Gang. `regaleZu` am Anfang des Abschnitts, `regaleAuf` im `finally`, sonst wäre der Rückweg versperrt. Nach dem zweiten Einklemmen blockiert das Rad, damit niemand hängen bleibt.
+- `extras/marsch.ts` (in `act4.return`): `aufWeg` legt die Reihe unter die Schiene `bau_lager_bahn`. Wird die Schiene verlegt, muss `WEG` mit, der Test meldet es. Während des Marsches sind die Türen in `SEITEN` zu, damit niemand der Reihe davonläuft. Ereignisse: `marsch:geh`, `marsch:halt`, `marsch:warten`. `lager(s, voll)` zeigt oder versteckt alle Rohlinge im Lager; wer das Lager danach wieder voll braucht, ruft es am Anfang seines Abschnitts auf.
+- Testspieler: `__bot.still` hält beim Gruppenbild still, `__bot.stur` läuft bei Halt weiter.
 
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).

@@ -154,6 +154,17 @@ registerProp('foerderbahn', (b) => {
   }
 });
 
+registerProp('bahnhaken', (b) => {
+  /** Einzelner Bügel an der Laufschiene mit leuchtendem Nummernschild auf Augenhöhe: ein freier Platz in der Reihe. Vorn ist +Z. params: text, h (Höhe der Schiene) */
+  const h = b.p('h', 2.66), eisen = b.m({ color: 'black', roughness: 0.35, metalness: 0.6 } as never), halter = put(b.group, part('haken'));
+  rod(halter, [0, h, 0], [0, 2.32, 0], 0.012, eisen, 6);
+  for (const s of [-1, 1]) rod(halter, [0, 2.32, 0], [s * 0.21, 2.18, 0], 0.012, eisen, 6);
+  rod(halter, [-0.21, 2.18, 0], [0.21, 2.18, 0], 0.012, eisen, 6);
+  for (const s of [-1, 1]) rod(halter, [s * 0.15, 2.18, 0], [s * 0.15, 2.05, 0], 0.005, eisen, 4);
+  put(halter, rbox(0.42, 0.2, 0.012, eisen, 0.004), 0, 1.95, 0);
+  for (const s of [0, 1]) put(halter, b.screen(b.p('text', ''), { width: 0.4, aspect: 2.2 }), 0, 1.95, s ? -0.008 : 0.008, 0, s * PI);
+});
+
 registerProp('geraeteschrank', (b) => {
   /** Technikschrank bis über Kopfhöhe: Einschübe, Zeiger, Lämpchen, die laufen, solange das Haus Strom hat. params: w, h */
   const w = b.p('w', 0.6), h = b.p('h', 2.0), d = 0.42, rnd = rng(b.id), blech = b.m({ color: 'petrol', roughness: 0.4, grime: 1 } as never), hell = b.m({ color: 'clay', roughness: 0.5, grime: 1 } as never), dunkel = b.m({ color: 'black', roughness: 0.4 } as never);

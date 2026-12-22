@@ -11,6 +11,7 @@ import './koeder';
 import './stimmregler';
 import './vortrag';
 import './spind';
+import './rollregale';
 import './architektur';
 import './morgenroth';
 export { registerProp, propTypes, hasProp, type PropBuild, type PropFactory, type PropInstance } from './registry';

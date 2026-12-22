@@ -5,8 +5,9 @@ import { scene } from '../script';
 import { horror } from '../horror';
 import { playTape } from './act1';
 import { safeRoom } from './act2';
-import { shelves } from '../extras/scenes';
+import { regaleAuf, regaleZu, rollregale } from '../extras/rollregale';
 import { inventory } from '../extras/night';
+import { lager, marsch } from '../extras/marsch';
 import { invitation, theLetter } from '../extras/forWhom';
 import { Vater } from '../extras/vater';
 import { place } from '../extras/place';
@@ -34,6 +35,7 @@ export const act4: PhaseDef[] = [
   scene('act4.archive', 'act4', { spawn: 'archive', next: 'act4.room', decay: 0.93 }, async (s) => {
     const { ctx } = s;
     s.sign('A4_ARC_01'); s.sign('A4_ARC_06'); s.sign('A4_ARC_11');
+    regaleZu(s);
     const vater = new Vater(s);
     vater.anfang();
     let da = false; // vor dem Sessel schweigen die Bänder
@@ -48,7 +50,7 @@ export const act4: PhaseDef[] = [
     await invitation(s);
     vater.ende();
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
-    await shelves(s);
+    try { await rollregale(s); } finally { regaleAuf(s); }
     s.next();
   }),
 
@@ -152,13 +154,11 @@ export const act4: PhaseDef[] = [
     // Immer: Ohne diesen Satz käme die Durchsage A4_PLN_05 („weicht vom Plan ab“) aus dem Nichts.
     await s.say('A4_PLN_04');
     if (!songFailed) await s.say('A4_RUE_07');
-    const h = horror(ctx);
+    lager(s, true);
     await s.say('A4_RUE_03');
     await s.say('A4_RUE_04');
     await inventory(s);
-    await s.task(T('ZIEL_RUE_1'), () => h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true }),
-      { kind: 'go', target: 'zone.blanks.exit', rule: 'blanksBack', hint: tr('Diesmal hilft Summen nicht, und es hört zu. Nicht blinzeln, leise bleiben.') });
-    s.check();
+    await marsch(s);
     // act4.erase schließt die Tür hinter dem Spieler ab. Bis dahin muss er hindurch sein, sonst sitzt er im Lager fest.
     await s.reach('zone.light.inside', { fallbackWait: 1, goal: T('ZIEL_RUE_2') });
     s.next();
