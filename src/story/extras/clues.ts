@@ -42,7 +42,7 @@ export const CLUES: Clue[] = [
   // Fassung 3
   { id: '14', obj: 'foley.script', kind: 'doc', from: 'act2.foley' },
   { id: '15', obj: 'mask.book', kind: 'doc', from: 'act3.mask' },
-  { id: '16', obj: 'show.program', kind: 'doc', from: 'act3.show' },
+  { id: '16', obj: 'show.program', kind: 'doc', from: 'act3.slides' },
   { id: '17', obj: 'dorm.file', kind: 'doc', from: 'act3.dorm' },
   { id: 'M1', obj: 'fund.m1', kind: 'tape', from: 'act2.blind1', hideProp: 'fund_m1', scripted: true },
   { id: 'M2', obj: 'fund.m2', kind: 'tape', line: 'M416_2', from: 'act2.phone', hideProp: 'fund_m2' },
@@ -68,6 +68,8 @@ export const NOTE_AFTER: Record<string, string> = {
   A2_FOL_12: 'TAUB', A3_ANR_02: 'ANRUF', A3_ANR_H1B: 'HELGA', A4_ERA_03: 'HAND', A3_MAS_06: 'MASKE', A3_SCL_08: 'SCHILDCHEN', A3_SCL_13: 'DAVOR', A4_MOR_15: 'MENSCH', A4_MAR_07: 'ZURUECK',
   // Fassung 4
   A1_FUER_02: 'FUER', A3_BLK_02: 'BLASS', A4_KOP_04: 'BAND', A4_KOP_06: '0418', A4_PLA_10: 'PLATZ',
+  // Fassung 5
+  A3_DIA_10: 'DIA', A3_UMK_06: 'UMKEHR', A4_HAL_09: 'HALL',
 };
 
 declare module '@core/types' {

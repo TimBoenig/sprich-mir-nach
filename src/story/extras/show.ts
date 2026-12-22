@@ -40,12 +40,12 @@ async function did(s: Script, action: number, seconds: number): Promise<boolean>
   try { return await s.until(() => nodded || (action !== 4 && held >= need), seconds); } finally { stop(); }
 }
 
-export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'booth2', next: 'act3.blindwalk', checkpoint: true, decay: 0.79 }, async (s) => {
+export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', next: 'act3.blindwalk', checkpoint: true, decay: 0.79 }, async (s) => {
   const { ctx } = s;
   const cam = ctx.sensors.camera;
   const board = (id: string, vars: Record<string, string | number> = {}): void => s.cue('prop.text:show.board', { text: T(id, vars).replace(' · ', '\n') });
-  await s.say('A3_SHW_01');
   await s.reach('zone.sendesaal', { fallbackWait: 1, goal: T('ZIEL_SHW_1') });
+  for (let i = 0; i < SEATS; i++) s.cue(`prop.show:saal_r_${i}`, { on: true });
   s.cue('room.lights:sendesaal', { on: true });
   s.cue('prop.on:saal_kegel', { on: true });
   move(s, 'show.board', 'setChase', true);
