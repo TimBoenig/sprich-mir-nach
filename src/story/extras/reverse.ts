@@ -8,6 +8,7 @@
 import { faceLabel } from '@core/gamepad';
 import { MOCK_KEYS } from '@core/sensors';
 import { scene, type Script } from '../script';
+import { REIHE_FIGUREN } from '../../world/levels/abgleich';
 import { HeadGesture } from './gesture';
 import { T } from './text';
 import { move, sfx, shock, shuffle, situation } from './util';
@@ -17,6 +18,8 @@ export type Pose = 'left' | 'right' | 'turn' | 'nod';
 const SHOWN = 5;
 export const POSES: Pose[] = ['left', 'right', 'turn', 'nod'];
 const COPY = 'spiegelbild';
+/** Wer am Ende hinter ihm am Glas steht: Id, Versatz zur Seite und nach hinten. */
+const DICHT = [['spiegel_nah_2', -0.72, 0.35], ['spiegel_nah_3', 0.68, 0.45], ['spiegel_nah_4', -1.3, 0.95], ['spiegel_nah_5', 1.25, 1.05]] as const;
 const deg = (rad: number): number => (rad * 180) / Math.PI;
 
 /** Acht Haltungen, jede zweimal, nie dieselbe zweimal hintereinander. */
@@ -145,6 +148,9 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
       // Es ist aufgestanden und steht jetzt direkt hinter dem Glas
       s.cue('actor.place:spiegel_nah', { room: 'abgleich_spiegel', wx: p.x, wz: -23.95, rot: 0, params: { color: 'paper' } });
       s.cue('actor.arms:spiegel_nah', { l: 70 });
+      // … und mit ihm die ganze Reihe
+      for (let i = 1; i <= REIHE_FIGUREN; i++) s.cue(`prop.show:${COPY}_${i}`, { on: false });
+      for (const [id, dx, dz] of DICHT) s.cue(`actor.place:${id}`, { room: 'abgleich_spiegel', wx: p.x + dx, wz: -23.95 - dz, face: true, params: { color: 'paper' } });
       for (const t of [0.6, 0.6, 0.6]) { sfx(s, 'barefoot_step', 'mirror.glass', 1); await s.wait(t); }
       await s.task(T('ZIEL_UMK_6'), () => s.hold(() => cam.eyesClosed, 2.5, 8), { kind: 'do', sense: 'eyes' });
       await s.say('A3_UMK_10');
@@ -155,7 +161,8 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
       s.cue('sfx:power_down');
       s.cue('room.lights:abgleich_spiegel', { on: false });
       s.cue('actor.hide:spiegel_nah');
-      s.cue('mirror.broken');
+      for (const [id] of DICHT) s.cue(`actor.hide:${id}`);
+      s.cue('mirror.broken:verlassen');
       await s.wait(1.2);
     });
     await s.say('A3_UMK_11');

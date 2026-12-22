@@ -48,9 +48,8 @@ const BAU: Record<string, Bau> = {
     raster(r, [0.9, 3.2, 6.1], [0.95, 2.0, 4.2, 5.25], { t: 0.05, h: 0.05, tief: 0.16, color: 'black' }),
     p('studio_sonne', 'wandsonne', wall(r, 's', 3.9, 0.1, 0.002), { r: 1.9, strahlen: 0, farben: ['brown', 'coral', 'orange', 'sun', 'cream'] }),
   ] },
-  abgleich: { patch: { ceiling: putz('cream') }, props: (r) => [raster(r, [0.9, 1.7, 3.3, 4.1], [1.0, 2.4, 4.2], { t: 0.07 }), p('abgleich_ringe', 'wandsonne', { x: 2.5, z: 1.7 }, { r: 1.25, ganz: true, liegend: true, farben: ['petrol', 'sky', 'petrol', 'cream'] })] },
-  // Spiegelbild des Abgleichraums: z' = 5 - z
-  abgleich_spiegel: { patch: { ceiling: putz('cream') }, props: (r) => [raster(r, [0.9, 1.7, 3.3, 4.1], [0.8, 2.6, 4.0], { t: 0.07 }), p('spiegel_ringe', 'wandsonne', { x: 2.5, z: 3.3 }, { r: 1.25, ganz: true, liegend: true, farben: ['petrol', 'sky', 'petrol', 'cream'] })] },
+  // Der Spiegel bringt Wand, Boden und Decke selbst mit (levels/abgleich.ts)
+  abgleich: { patch: { ceiling: putz('black', 0.5) } }, abgleich_spiegel: { patch: { ceiling: putz('black', 0.5) } },
   hinterhaus: { patch: { ceiling: beton, wall: ziegel, wainscot: 1.05, wainscotMaterial: oelfarbe('mint') }, props: (r) => [raster(r, [3.3, 6.7], [], { ...RIPPE, h: 0.14 })] },
   rohlingslager: { patch: { ceiling: beton, wall: ziegel, wainscot: 1.05, wainscotMaterial: oelfarbe('petrol') }, props: (r) => [
     raster(r, [3.6, 5.7], [], { ...RIPPE, h: 0.18 }),

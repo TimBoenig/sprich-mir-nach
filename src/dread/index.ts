@@ -147,7 +147,7 @@ export default defineModule({
     };
     const figuresHere = () => {
       const r = room(); if (!r) return [];
-      return [...r.props.values()].filter((p) => p.def.type === 'rohling' && p.id !== 'spiegelbild' && !own(p.id));
+      return [...r.props.values()].filter((p) => p.def.type === 'rohling' && !p.id.startsWith('spiegelbild') && !own(p.id));
     };
     const doorsNear = (min: number, max: number) => {
       const s = stage(); if (!s) return [];

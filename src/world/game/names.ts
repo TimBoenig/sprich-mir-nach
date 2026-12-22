@@ -214,9 +214,9 @@ export const RECORD_LAMPS: Record<string, string[]> = {
 };
 
 /** Stühle, auf die sich der Spieler setzt, sobald die Story sie benutzen lässt. yaw in Grad, 0 = Norden, 90 = Westen. */
-export const SEATS: Record<string, { prop: string; yaw: number; eye: number; back?: number }> = {
+export const SEATS: Record<string, { prop: string; yaw: number; eye: number; back?: number; /** Im Sitzen zieht sich das Blickfeld langsam auf diesen Anteil zusammen. */ zoom?: number }> = {
   'light.stool': { prop: 'studio_hocker', yaw: 90, eye: 1.2 },
-  'mirror.chair': { prop: 'abgleich_stuhl', yaw: 0, eye: 1.2 },
+  'mirror.chair': { prop: 'abgleich_stuhl', yaw: 0, eye: 1.2, zoom: 0.8 },
   'cutting.chair': { prop: 'schnitt_stuhl', yaw: 90, eye: 1.18 },
   'archive.seat': { prop: 'archiv_sessel_frei', yaw: 15, eye: 1.05 },
   // Letzte Reihe im Sendesaal, Blick zur Leinwand
@@ -231,6 +231,8 @@ export const SEATS: Record<string, { prop: string; yaw: number; eye: number; bac
  */
 export interface PhaseStep {
   phase: string;
+  /** Die Reihe im Spiegel zeigt dem Spieler das Gesicht, statt abwechselnd den Rücken (game/spiegelreihe.ts). */
+  reihe?: 'gesicht';
   unlock?: string[];
   open?: string[];
   lock?: string[];
@@ -294,8 +296,8 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.home' },
   { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
   // Der Rohling sitzt noch einmal im Spiegel, danach ist der Stuhl endgültig leer.
-  { phase: 'act3.reverse', unlock: ['tuer_abgleich'], variants: { abgleich_spiegel: null } },
-  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'], variants: { abgleich_spiegel: 'leer' } },
+  { phase: 'act3.reverse', unlock: ['tuer_abgleich'], variants: { abgleich_spiegel: null }, reihe: 'gesicht' },
+  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'], variants: { abgleich_spiegel: 'verlassen' } },
   { phase: 'act3.meet', unlock: ['schleuse_aus'] },
   { phase: 'act4.stairs' },
   { phase: 'act4.memory' },

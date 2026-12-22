@@ -7,6 +7,7 @@ import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, Sw
 import { band, blende, fassung, knopf, lack, rahmen, schrauben, skala, stahl } from './geraet';
 import { registerProp, type PropBuild } from './registry';
 import { leaf } from './gruenzeug';
+import { baueDrehsessel } from './schirmspiegel';
 import { buildCamera } from './studio';
 import { buildMic, MIC_LAMP } from './tontechnik';
 import { tr } from '../../i18n/lang';
@@ -30,7 +31,7 @@ registerProp('st_platz', (b) => {
    * dist: Abstand des Spielers vor dem Objekt, seated: Augenhöhe im Sitzen, lookLimit: Grad.
    */
   const visual = b.p<string>('visual', 'marke'), dist = b.p('dist', visual === 'kamera' ? 1.6 : 0.75);
-  if (visual === 'stuhl') b.collide(0.3, 0.3, 0.4);
+  if (visual === 'stuhl' || visual === 'drehsessel') b.collide(0.3, 0.3, 0.4);
   let lookY = 1.5, lamp: (s: string) => void = () => {};
   if (visual === 'mikro') { b.anchor('focus', buildMic(b, b.group)); lookY = 1.48; lamp = statusLamp(b, b.group, 0, MIC_LAMP.y, MIC_LAMP.z, MIC_LAMP.r); b.collide(0.3, 0.3, 1.5); }
   else if (visual === 'kamera') { b.anchor('focus', buildCamera(b, b.group)); lookY = 1.36; lamp = statusLamp(b, b.group, -0.1, 1.5, 0.06, 0.025); b.collide(0.5, 0.5, 1.5); }
@@ -45,6 +46,9 @@ registerProp('st_platz', (b) => {
     put(b.group, rbox(0.46, 0.06, 0.46, col, 0.025), 0, 0.46, 0);
     put(b.group, rbox(0.46, 0.45, 0.05, col, 0.025), 0, 0.8, -0.21, deg(-6));
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(b.group, cyl(0.02, 0.02, 0.44, b.m('metal'), 6), sx * 0.19, 0.22, sz * 0.19);
+    lookY = b.p('lookY', 1.2);
+  } else if (visual === 'drehsessel') {
+    baueDrehsessel(b, b.group);
     lookY = b.p('lookY', 1.2);
   } else if (visual === 'schloss') {
     // Stimmschloss an der Wand: Sprechgitter, Zeiger, Lampe. Öffnet nur auf die Stimme des Spielers (wertet der Kern aus).
@@ -66,7 +70,7 @@ registerProp('st_platz', (b) => {
   }
   // Standpunkt und Blickziel in Weltkoordinaten
   b.group.updateMatrixWorld(true);
-  const marke = visual === 'marke' || visual === 'stuhl';
+  const marke = visual === 'marke' || visual === 'stuhl' || visual === 'drehsessel';
   const stand = b.group.localToWorld(new THREE.Vector3(0, 0, marke ? 0 : dist));
   const look = b.group.localToWorld(new THREE.Vector3(0, lookY, marke ? b.p('lookDist', 2) : 0.3));
   const st = new SeatStation(b.id, b.ctx, { x: stand.x, z: stand.z, eyeHeight: b.p('seated', false) ? 1.2 : undefined, lookAt: { x: look.x, y: look.y, z: look.z }, lookLimit: b.p('lookLimit', 50) }, (status) => lamp(status), b.p('prompt', tr('Platz nehmen')));

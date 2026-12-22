@@ -149,6 +149,9 @@ export function label(text: string, opts: LabelOptions = {}): THREE.Mesh {
   return mesh;
 }
 
+/** Material im Raumlicht für ein selbst gemaltes Bild. */
+export const bildMaterial = (map: THREE.Texture | null): THREE.Material => (map && labelMaterial ? labelMaterial(map) : new THREE.MeshBasicMaterial(map ? { map } : { color: 0xcfc4a4 }));
+
 /** Gemaltes Bild (Plakat, Anschlag, Bildfläche) im Licht des Raums. Ohne DOM (Tests) eine leere Tafel. */
 export function picture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, px = 384): THREE.Mesh {
   const geo = cached(`pc|${r3(w)}|${r3(h)}`, () => new THREE.PlaneGeometry(w, h));

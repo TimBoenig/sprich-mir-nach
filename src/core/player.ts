@@ -24,6 +24,9 @@ export class PlayerController {
   radius = 0.28;
   height = 1.75;
   standEye = 1.62;
+  /** Anteil des eingestellten Blickfelds. Unter 1 zieht sich das Bild langsam zusammen (Sitzplätze). */
+  zoom = 1;
+  private zoomNow = 1;
   crouchEye = 1.0;
   walkSpeed = 1.9;
   runSpeed = 3.4;
@@ -178,7 +181,10 @@ export class PlayerController {
 
     this.camera.position.set(this.position.x + sway * cos, this.position.y + this.eye + bob, this.position.z - sway * sin);
     this.camera.rotation.set(this.pitch + sy, this.yaw + sx, this.extraRoll);
-    if (this.camera.fov !== settings.fov) { this.camera.fov = settings.fov; this.camera.updateProjectionMatrix(); }
+    const step = dt * 0.03;
+    this.zoomNow += THREE.MathUtils.clamp(this.zoom - this.zoomNow, -step * 8, step);
+    const fov = settings.fov * this.zoomNow;
+    if (this.camera.fov !== fov) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     this.view?.apply(this.camera, dt);
   }
 

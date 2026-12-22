@@ -8,6 +8,7 @@ import './rooms2';
 import './kessel';
 import './aquarium';
 import './lager';
+import './schirmspiegel';
 import './kleinkram';
 import './dunkelkammer';
 import './koeder';

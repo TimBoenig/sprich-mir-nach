@@ -153,6 +153,18 @@ Alles in `props/lager.ts`. Das Lager bewahrt Menschen als Hohlform auf, die Rohl
 - Zwischen Eingangstür und Form 0417 bleibt eine Gasse frei: Der erste Blick fällt auf sie (`tests/world.lager.test.ts`).
 - Gipsgrau statt Weiß: Reines Weiß brennt im Taschenlicht aus.
 
+## Abgleichraum (Neubau 22.12.)
+
+Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/schirmspiegel.ts`, Bewegung in `game/spiegelreihe.ts`. Der Spiegel hat die Form eines Bildschirms mit Leuchtröhren im Gehäuse, und der Raum sieht aus wie eine Kamera, die ihren eigenen Bildschirm filmt: Schirm im Schirm, jeder ein Stück weiter verdreht, auf Teppich, Decke und im Glas. Keine Sonne und keine Birnen, die gehören dem Empfang. Hinter dem eigenen Bild hängt ein zweiter Spiegel, darin sitzt man noch einmal, und noch einmal: fünf Figuren in einer Reihe, die nach links wegbiegt.
+
+- **Aufbau:** Das Glas ist ein Fenster ohne Scheibe in den Raum `abgleich_spiegel`, der kürzer ist als der echte (3,7 m), damit die Reihe nah genug sitzt. Seine Nordwand ist ausgeblendet, `spiegelreihe` baut dort den zweiten Rahmen und die sieben Räume dahinter (Lage in `REIHE`), nur von innen sichtbar. Jeder Rahmen hängt um `KIPPEN` schiefer als der davor.
+- **Nachahmen:** Was `spiegelbild` mit dem Kopf tut, läuft als Welle nach hinten (0,32 s je Figur), egal ob die Kamera oder die Story es bewegt. Jede zweite Figur zeigt anfangs den Rücken.
+- **Kippen in Akt 1:** `mirror.copy:turnRound` dreht die Abgewandten von hinten nach vorn um, dabei sieht man, dass sie aus Tonband sind. `mirror.copy:fadeOut` löscht die Rahmen von hinten nach vorn, danach geht auch der große Schirm Röhre für Röhre aus (`setRest`).
+- **Fassungen:** `leer` (nach dem Kippen, einer sitzt noch in der Reihe), `verlassen` (nach dem Nachabgleich, `mirror.broken:verlassen`). In `act3.reverse` schauen alle zum Spieler (`PHASES[].reihe`), am Schluss stehen fünf dicht hinter dem Glas.
+- **Handspiegel** in Schirmform an den Wänden, für jeden Gast einer mit Nummer. Ab Verfall 0,45 stehen Gesichter darin, gewechselt wird nur ungesehen.
+- Die Röhren eines Rahmens sind ein `InstancedMesh` ohne eigene Lampe. Das Licht der Reihe sind zwei Punktlampen (Nummer 2 und 3 des Spiegelraums).
+- Auf dem Stuhl zieht sich das Blickfeld langsam auf 80 % zusammen (`SEATS[].zoom`, `player.zoom`).
+
 ## Dunkelkammer (Fassung 5)
 
 `levels/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. Möbel in `props/dunkelkammer.ts`. Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.
