@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, picture, put, rbox, torus } from '../build/shapes';
-import { bildnis } from '../build/gemalt';
+import { bildnis, kratzer } from '../build/gemalt';
+import { bildFlaeche } from '../build/bilder';
 import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { tr } from '../../i18n/lang';
@@ -60,7 +61,12 @@ registerProp('portrait', (b) => {
   const bgCols = ['sky', 'mint', 'lilac', 'sun'];
   const nr = b.p('nr', 1);
   put(pic, rbox(w - 0.07, h - 0.14, 0.006, b.m({ color: face === 'ohne' ? 'paper' : bgCols[nr % 4] }), 0.003));
-  if (face !== 'ohne') put(pic, picture(w - 0.07, h - 0.14, (g, W, H) => bildnis(g, 0, 0, W, H, nr, face === 'lacht' ? 'heil' : nr % 4 === 0 ? 'zerkratzt' : 'leer'), 256), 0, 0, 0.0045);
+  if (face !== 'ohne') {
+    const zerkratzt = face !== 'lacht' && nr % 4 === 0;
+    put(pic, bildFlaeche(w - 0.07, h - 0.14, `${face === 'lacht' || zerkratzt ? 'stimmen' : 'stimmen_leer'}:${(((nr - 408) % 9) + 9) % 9}`,
+      (g, W, H) => bildnis(g, 0, 0, W, H, nr, face === 'lacht' ? 'heil' : zerkratzt ? 'zerkratzt' : 'leer'),
+      { px: 288, darueber: zerkratzt ? (g, W, H) => kratzer(g, W * 0.5, H * 0.42, W * 0.2, H * 0.24) : undefined }), 0, 0, 0.0045);
+  }
   const plate = put(b.group, b.sign(String(nr).padStart(4, '0'), { width: 0.2, aspect: 3.4 }), 0, -h / 2 + 0.05, 0.037);
   b.anchor('bild', pic);
   b.api('setNumber', ((t: string) => plate.userData.setText(t)) as never);
@@ -138,6 +144,35 @@ registerProp('kalender', (b) => {
   const t = put(b.group, b.sign(b.p('text', tr('November\n1979')), { width: 0.3, aspect: 1.2 }), 0, -0.05, 0.017);
   b.api('setText', ((s: string) => t.userData.setText(s)) as never);
 });
+
+registerProp('aushang', (b) => {
+  /**
+   * Bedrucktes Blatt mit Bild: Zeitungsausschnitt, Akte, Kontaktbogen. params: text (erste Zeile ist die Überschrift), w, ratio (Höhe zu Breite),
+   * bild (Verweis aus build/bilder.ts), bildH (Anteil der Höhe), grau (Zeitungsdruck).
+   */
+  const w = b.p('w', 0.4), h = w * b.p('ratio', 1.3), [kopf, ...rest] = b.p('text', '').split('\n'), bh = b.p('bildH', 0.55), grau = b.p('grau', false);
+  put(b.group, rbox(w, h, 0.006, b.m({ color: 'paper' }), 0), 0, 0, 0.003);
+  const satz = (g: CanvasRenderingContext2D, W: number, H: number): void => {
+    g.fillStyle = grau ? '#8d8469' : '#a3946f'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#160d07'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const zeile = (t: string, y: number, size: number): void => { g.font = `700 ${size}px Georgia, serif`; g.fillText(t, W / 2, y, W * 0.9); };
+    zeile(kopf, H * 0.07, H * 0.058);
+    rest.forEach((t, i) => zeile(t, H * (0.17 + bh + i * 0.07), H * 0.052));
+    g.fillStyle = 'rgba(42,26,16,0.5)';
+    for (let y = 0.17 + bh + rest.length * 0.07; y < 0.95; y += 0.032) g.fillRect(W * 0.07, H * y, W * (0.6 + ((y * 977) % 1) * 0.26), Math.max(1, H * 0.007));
+  };
+  put(b.group, picture(w - 0.01, h - 0.01, satz, 512), 0, 0, 0.0075);
+  const foto = b.p('bild', '');
+  if (foto) put(b.group, bildFlaeche(w * 0.86, h * bh, foto, (g, W, H) => { g.fillStyle = '#6d6350'; g.fillRect(0, 0, W, H); }, { px: 512, darueber: grau ? zeitungsdruck : undefined }), 0, h * (0.5 - 0.125 - bh / 2), 0.009);
+});
+
+/** Macht aus dem Farbfoto einen Zeitungsdruck: grau und mit Punktraster. */
+function zeitungsdruck(g: CanvasRenderingContext2D, W: number, H: number): void {
+  g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = '#b3a988'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(30,22,14,0.22)';
+  for (let y = 0; y < H; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < W; x += 4) g.fillRect(x, y, 1.6, 1.6);
+}
 
 registerProp('kopfhoerer', (b) => {
   // Hängt am Haken. Als Requisite, das Aufsetzen ist Teil der Mikrofon-Station.

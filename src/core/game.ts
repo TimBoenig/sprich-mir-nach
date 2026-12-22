@@ -26,6 +26,7 @@ import { DebugOverlay, KeyEyelids, MockKeyHelp } from './debug';
 import { runOptIn } from './boot';
 import { CrashGuard } from './crash';
 import { AutoQuality, guessLevel } from './quality';
+import { loadingDone, loadingProgress, nextPaint } from './loading';
 
 /** So lange (und mindestens so viele Bilder) darf ein Kernteil am Stück scheitern, bevor der Neustart kommt. */
 const FATAL_SECONDS = 2;
@@ -34,6 +35,8 @@ const FATAL_FRAMES = 8;
 const MIC_GONE_S = 4;
 /** So lange darf die Grafikkarte weg sein (Treiber-Neustart dauert meist ein, zwei Sekunden). */
 const CONTEXT_TIMEOUT_MS = 8000;
+/** So lange wartet der Start höchstens auf die Shader. Danach übersetzt die Grafikkarte den Rest beim ersten Bild. */
+const SHADER_WAIT_MS = 20000;
 
 export interface GameOptions {
   container: HTMLElement;
@@ -138,6 +141,8 @@ export class Game {
     const ctx = this.ctx;
     installStubs(ctx, this.opts.uiRoot);
     registerBootPhases(ctx);
+    loadingProgress(0.35);
+    await nextPaint();
     for (const m of this.modules) {
       try {
         await m.init(ctx);
@@ -146,6 +151,12 @@ export class Game {
         console.error(`[game] module "${m.id}" failed to init`, e);
       }
     }
+    loadingProgress(0.7);
+    await nextPaint();
+    try {
+      await Promise.race([ctx.render.prepare?.(), new Promise((r) => setTimeout(r, SHADER_WAIT_MS))]);
+    } catch (e) { console.warn('[game] Shader vorab übersetzen', e); }
+    loadingProgress(1);
     ctx.bus.emit('game:ready', {});
     this.running = true;
     this.last = performance.now();
@@ -165,6 +176,8 @@ export class Game {
       if (jump) console.warn(`[game] ?phase=${jump} unknown`);
       ctx.director.goto('boot.title');
     }
+    // Erst wegnehmen, wenn das erste Bild steht, sonst blitzt es schwarz.
+    void nextPaint().then(loadingDone);
   }
 
   private frame = (t: number): void => {

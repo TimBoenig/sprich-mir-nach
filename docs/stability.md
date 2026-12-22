@@ -29,3 +29,15 @@ Die Werte stehen in `src/world/style/quality.ts`. „Automatisch“ rät die Sta
 
 ## Regel für Lichter
 Die Zahl sichtbarer Lichter muss gleich bleiben, sonst übersetzt three.js alle Shader neu (Standbild). Lichter über `intensity = 0` ausschalten, nicht über `visible`.
+
+## Laden
+- `index.html` zeigt sofort die Ladeanzeige `#laden` (DE/EN, eigenes Skript, läuft auch in alten Browsern und meldet, wenn das Spiel nicht geladen werden kann). `src/core/loading.ts` setzt den Fortschritt und nimmt sie nach dem ersten Bild weg.
+- **Bilder nach Bedarf** (`src/world/build/lazyTexture.ts`): Schilder, Plakate, Flecken und Muster werden erst gemalt, wenn die Grafikkarte sie braucht, und danach aus dem Hauptspeicher geworfen. Die Malfunktion muss mehrfach laufen können und immer dasselbe ergeben (Zufall nur mit festem Startwert). Neue gemalte Bilder über `label`, `picture` oder `lazyTexture` anlegen, nicht mit einer eigenen Zeichenfläche.
+- **Vorausmalen** (`src/world/game/warmup.ts`): je Durchlauf ein Bild für Räume bis zwei Türen weiter.
+- **Shader** werden während der Ladeanzeige übersetzt (`Style.prepare`), höchstens 20 s lang. Kommt ein Material erst später dazu, kostet es beim ersten Blick wieder einen Ruckler: Materialarten möglichst schon beim Bau der Welt anlegen.
+- `vercel.json`: Stimmen, Filme und Modelle bleiben eine Stunde im Browser-Speicher.
+
+## Zeichenaufrufe
+- `World.cullRooms()` blendet beim Zeichnen Räume aus, die durch keine Tür im Blickfeld liegen. `RoomRuntime.visible` (Licht, Veränderungen hinter dem Rücken) ändert sich dadurch nicht. Räume mit Requisiten außerhalb ihrer Wände bleiben stehen.
+- `bake()` gibt Requisiten aus vier oder mehr Materialien einen gemeinsamen Schattenkörper (unsichtbares Mesh `nur-schatten`).
+- Teuer bleiben die Figuren: rund 19 Meshes je Figur, im Schatten noch einmal so viele.

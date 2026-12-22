@@ -718,6 +718,24 @@ export class StylePost {
   /** Brauchen die Flächen einen Glanzwert im Alphakanal? */
   get reflects(): boolean { return !!this.rtReflectA; }
 
+  /** Shader der Szene und aller benutzten Bildstufen vorab übersetzen. Wartet, bis die Grafikkarte fertig ist. */
+  async prepare(scene: Scene, camera: Camera): Promise<void> {
+    const r = this.renderer, jobs: Promise<unknown>[] = [];
+    // Das Ziel bestimmt Farbraum und Tonwerte und damit den Shader.
+    r.setRenderTarget(this.rtScene);
+    jobs.push(r.compileAsync(scene, camera));
+    const quad = (m: ShaderMaterial): void => { this.quad.material = m; jobs.push(r.compileAsync(this.quadScene, this.quadCamera)); };
+    if (this.rtAoA) quad(this.ao);
+    if (this.rtHazeA) quad(this.haze);
+    if (this.rtReflectA) quad(this.reflect);
+    if (this.rtMix) quad(this.mix);
+    if (this.rtBloomA) quad(this.bright);
+    if (this.rtBloomA || this.rtAoA) quad(this.blur);
+    r.setRenderTarget(null);
+    quad(this.tape);
+    await Promise.all(jobs);
+  }
+
   render(scene: Scene, camera: Camera, target: WebGLRenderTarget | null = null, haze: HazeInput | null = null): void {
     const r = this.renderer;
     r.setRenderTarget(this.rtScene);

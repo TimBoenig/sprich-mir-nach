@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { ball, capsule, cyl, disc, label, part, picture, put, rbox } from '../build/shapes';
+import { ball, capsule, cyl, disc, label, part, put, rbox } from '../build/shapes';
 import { bildnis, landschaft } from '../build/gemalt';
-import { registerProp, type PropBuild } from './registry';
+import { bildFlaeche } from '../build/bilder';
+import { registerProp, wechselBild, type PropBuild } from './registry';
 import { tr } from '../../i18n/lang';
 
 /** Möbel und Dekoration für Studio Morgenrot (Einrichtung um 1979). Lokale Achsen: +Z vorne, Ursprung am Boden. */
@@ -220,10 +221,13 @@ registerProp('bild', (b) => {
   put(b.group, rbox(w, h, 0.035, b.m('wood'), 0.012), 0, 0, 0.018);
   put(b.group, rbox(w - 0.05, h - 0.05, 0.006, b.m({ color: 'paper' }), 0), 0, 0, 0.034);
   let nr = 0; for (const c of b.id) nr += c.charCodeAt(0);
-  const paint = (draw: (g: CanvasRenderingContext2D, W: number, H: number) => void) => put(b.group, picture(w - 0.09, h - 0.09, draw), 0, 0, 0.0385);
-  if (motif === 'sonne') paint((g, W, H) => landschaft(g, W, H, nr));
+  const paint = (vorgabe: string, ersatz: (g: CanvasRenderingContext2D, W: number, H: number) => void): void => {
+    const ref = b.p('bild', vorgabe);
+    wechselBild(b, put(b.group, bildFlaeche(w - 0.09, h - 0.09, ref, ersatz), 0, 0, 0.0385), ref);
+  };
+  if (motif === 'sonne') paint('landschaft', (g, W, H) => landschaft(g, W, H, nr));
   // Porträt ohne Gesicht: am Anfang harmlos, später nicht mehr.
-  else if (motif === 'portrait') paint((g, W, H) => bildnis(g, 0, 0, W, H, nr, 'leer'));
+  else if (motif === 'portrait') paint(`gaeste_leer:${nr % 8}`, (g, W, H) => bildnis(g, 0, 0, W, H, nr, 'leer'));
   else {
     put(b.group, disc(h * 0.18, b.m({ color: 'orange' })), -w * 0.15, 0.02, 0.045);
     put(b.group, rbox(w * 0.3, h * 0.3, 0.004, b.m({ color: 'sun' }), 0.001), w * 0.14, -0.03, 0.044, 0, 0, deg(20));

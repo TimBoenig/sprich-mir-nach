@@ -151,7 +151,13 @@ export const act1: PhaseDef[] = [
     await s.say('A1_STI_13');
     await s.say('A1_STI_14');
     await s.takeVoice('LAUT', async () => {
-      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7 || s.skipped(), 10), { kind: 'do', sense: 'shout', skip: true });
+      // Mikrofone mit Pegelautomatik machen Rufe leiser: Nach 4 s reicht hörbar lauter als die eigene Sprechstimme.
+      const t0 = ctx.time.now;
+      const louder = () => {
+        const an = ctx.services.tryGet('mic')?.live.sys.analyzer;
+        return ctx.sensors.mode === 'live' && ctx.time.now - t0 > 4 && ctx.sensors.mic.speaking && !!an && an.voiceLevel !== null && ctx.sensors.mic.db > an.voiceLevel + 5;
+      };
+      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7 || louder() || s.skipped(), 10), { kind: 'do', sense: 'shout', skip: true });
       await s.wait(0.6);
       return ok;
     });
@@ -236,9 +242,9 @@ export const act1: PhaseDef[] = [
       await s.say('A1_LIC_05');
       await s.wait(2.5);
       await s.say('A1_LIC_06');
-      await s.task(tr('Dreh deinen echten Kopf nach links'), () => s.until(() => cam.head.yaw > 0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
+      await s.task(tr('Dreh deinen echten Kopf nach links'), () => s.until(() => cam.head.yaw < -0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
       await s.say('A1_LIC_07');
-      await s.task(tr('Und jetzt nach rechts'), () => s.until(() => cam.head.yaw < -0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
+      await s.task(tr('Und jetzt nach rechts'), () => s.until(() => cam.head.yaw > 0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
       await s.say('A1_LIC_08');
       await s.say('A1_LIC_09');
       await s.say('A1_LIC_10');
