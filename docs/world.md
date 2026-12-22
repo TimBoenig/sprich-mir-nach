@@ -163,16 +163,28 @@ Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.e
 
 ## Draußen
 
-Der Vorplatz reicht über die ganze Front (Empfang und Wartezimmer), mit Hecken an den Seiten und einer Dachkante. Die Fassade ist verputzt (vorher Tapete). Die Südfenster von Empfang und Wartezimmer sind Verbindungen zum Vorplatz, man sieht also wirklich hinaus und hinein.
+Der Vorplatz reicht über die ganze Front (Empfang und Wartezimmer), mit Hecken an den Seiten und einer Dachkante. Die Fassade ist weiß überstrichener Ziegel mit Klinkersockel, umlaufenden Farbstreifen, Markisen, Sprechstelle und Kugelleuchten (`props/fassade.ts`, aufgestellt in `levels/kleinigkeiten.ts`, dort alles eine `sammlung`). Die Südfenster von Empfang und Wartezimmer sind Verbindungen zum Vorplatz, man sieht also wirklich hinaus und hinein. Die Markisen stehen höchstens 36 cm vor, damit die Enden von oben in die Fenster schauen können.
 
-Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Tests `tests/surroundings.test.ts`): Jägerzaun mit offenem Tor, Briefkasten, Gehweg, Fahrbahn, Nachbarhäuser auf beiden Seiten, Tannen und Birken, Peitschenlaternen, Bushaltestelle, Litfaßsäule, Telefonzelle, parkende Autos, der Studiobus auf dem Parkplatz links, Wäscheleine im Garten rechts, Sendemast auf dem Dach, in der Ferne Kirchturm, Wohnblock, Strommasten und Wald. Der Himmel ist eine Kuppel mit Wolken und zieht mit der Kamera mit.
+Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Bauteile in `draussen/`, Tests `tests/surroundings.test.ts`):
+
+| Datei in `src/world/draussen/` | Inhalt |
+|---|---|
+| `plan.ts` | Lageplan als Daten: `HOUSES`, `TREES`, `LAMPS`, `AUTOS`, `STREET`, Baukörper des Studios (`STUDIO`), `SONNE`, `WATCHER_STAGES`. Neues steht außerhalb von `HOUSE_KEEPOUT` |
+| `mesher.ts` | Sammelt alles in einem Mesh, Farbe und Oberfläche (`ART`) je Eckpunkt. `profil` zieht einen Seitenriss auf |
+| `material.ts` | Ein Material für alles: Pfannen, Klinker, Putz, Asphalt, Hecke, Holz, Kies und Autolack werden im Shader gerechnet. Dazu Nässe, Dunst, Laternenlicht auf Flächen und die Fensterscheiben mit Gardinen |
+| `haeuser.ts`, `autos.ts`, `strasse.ts` | Nachbarhäuser, vier Autotypen, Fahrbahn, Laternen, Haltestelle, Telefonzelle, Litfaßsäule, Gärten, Ferne |
+| `studio.ts` | Das eigene Haus von außen: Außenwände, Kiesdächer, Lichtkuppeln, Lüftung, Sirene, Foyer, Sendemast. Neue Räume über der Erde brauchen dort einen Baukörper in `STUDIO` |
+| `tafeln.ts` | Alles Bedruckte auf einem Bild. Jedes Plakat gibt es heil und verfallen |
+| `schatten.ts`, `himmel.ts` | Gemalte Schatten auf dem Boden; Wolken, Sonne, Mond, Sterne, Lichtkegel |
 
 - Reine Kulisse ohne Kollision: Der Spieler kommt nicht über den Vorplatz hinaus (die versteckte Südwand hält ihn).
-- Aufwand: 6 bis 7 Zeichenaufrufe, rund 15 000 Dreiecke. Fast alles ist ein Mesh mit Farben pro Eckpunkt (`MeshLambertMaterial`), nur Zaun, Gehweg und Wiese nutzen Stil-Materialien. Keine echten Lichtquellen: Laternenlicht ist eine additive Fläche, Fenster leuchten über Eckpunktfarben. Sichtbar nur in Räumen mit Tageslicht (nicht in `NO_SUN`).
-- Lageplan als Daten oben in der Datei (`HOUSES`, `TREES`, `LAMPS`, `STREET`, `WATCHER_STAGES`). Neues steht außerhalb von `HOUSE_KEEPOUT`.
+- Aufwand: 14 bis 15 Zeichenaufrufe, rund 160 000 Dreiecke, davon 65 000 in Baumkronen. Keine echten Lichtquellen: Laternenlicht ist gerechnet, Fenster leuchten über Eckpunktfarben. Sichtbar nur in Räumen mit Tageslicht (nicht in `NO_SUN`).
+- Das echte Schattenbild reicht nur 14 m um die Kamera. Weiter draußen liegen die Schatten als Bild auf dem Boden: Rot ist der Schlagschatten der Sonne, Grün der weiche Schatten unter allem, was steht.
+- Steht eine Filmkamera vor dem Haus, zeichnet `World.cullRooms` innen nur, was man durch Tür und Fenster sehen kann, und lässt dort weit entfernte Kleinigkeiten weg.
+- Ansehen: `node tools/playtest/draussen.mjs --view haus,strasse,luft --mode tag` (auch `nacht`, `morgen`, `--decay`, `--cam "x,y,z>x,y,z@fov"`, `--stat`).
 - Drei Zustände, gesetzt von `GameWorld.ts`: `day`, `night` (ab `act2.blind1`), `dawn` (Signal `dawn.outside` und `ending.b:outside`).
 - Tag: Mit dem Verfall wird der Himmel fahl.
-- Nacht: Fenster der Nachbarn leuchten und gehen mit steigendem Verfall aus, bis nur das Giebelfenster gegenüber bleibt (ab 0,7 steht dort ein Umriss) und ein Fernseher flimmert. Die Laternen fallen der Reihe nach aus, die letzte gegenüber der Tür stottert. Das Mastlicht blinkt rot, ab 0,9 leuchtet es dauernd.
+- Nacht: Fenster der Nachbarn leuchten und gehen mit steigendem Verfall aus, bis nur das Giebelfenster gegenüber bleibt (ab 0,7 steht dort ein Umriss) und ein Fernseher flimmert. Die Laternen fallen der Reihe nach aus, die letzte gegenüber der Tür stottert. Das Mastlicht blinkt rot, ab 0,9 leuchtet es dauernd. Ab 0,5 kippen die Plakate eines nach dem anderen, nie im Blick: Aus dem Tanztee wird „SIE TANZEN NOCH“.
 - Gestalten (schwarze Umrisse, nehmen auch das Taschenlicht nicht an): ab Verfall 0,65 eine unter der Laterne gegenüber, ab 0,8 eine am Gartentor, ab 0,92 mehrere am Zaun und je eine vor den Seitenfenstern. Sie ziehen nur um, wenn weder der alte noch der neue Platz im Bild ist oder die Augen zu sind.
 - Morgenrot: roter Himmel, die Straße als dunkler Umriss davor, niemand mehr da.
 
@@ -180,7 +192,7 @@ Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Tests `
 
 - **Ablauf als Daten:** `WEATHER` sagt je Abschnitt, wie stark es regnet (`rain`), wie dicht die Wolken sind (`cloud`) und wie sehr es gewittert (`storm`). Es gilt bis zum nächsten Eintrag und zieht in rund 20 Sekunden nach. Der Tag beginnt sonnig, nach 35 Sekunden kommen die ersten Tropfen. Nachts am Telefon und auf dem Weg durch den Innenhof steht das Gewitter über dem Haus. Der falsche Morgen (`act4.morning`) ist knochentrocken, am echten Ende hat es aufgehört.
 - **Regen:** Streifen in einem Kasten um die Kamera, Aufschläge am Boden, Tropfen und Rinnsale an allen Scheiben nach draußen (`outerPanes`). Drei Zeichenaufrufe, alles im Shader. Unter Dächern regnet es nicht: `roofMask` rechnet das aus den Räumen, neue Räume sind von selbst dabei. Die Maske reicht von x −20 bis 28 und z −44 bis 12.
-- **Nässe:** `uSbRain` in den Materialien des Stils macht Vorplatz und Innenhof dunkel und glänzend, mit Pfützen. Auf der Straße spiegeln sich die Laternen (`farMat` in `surroundings.ts`), die Ferne verschwindet im Dunst.
+- **Nässe:** `uSbRain` in den Materialien des Stils macht Vorplatz und Innenhof dunkel und glänzend, mit Pfützen. Auf der Straße spiegeln sich die Laternen (`draussen/material.ts`), die Ferne verschwindet im Dunst.
 - **Blitz:** höchstens drei Schläge, danach mindestens rund 10 Sekunden Ruhe. Er leuchtet über das Sonnenlicht (`StyleLights.weather`), wirft also echte Schatten durch die Fenster; die Zahl der Lichter bleibt gleich. Nahe Schläge zeigen einen Ast am Himmel und lassen das Hauslicht absacken. Mit „weniger Lichtblitze“ bleibt ein einziges langsames, schwaches Aufhellen.
 - **Donner:** kommt nach `delay` als `weather:thunder`. In den Situationen aus `QUIET` (Augen zu, Lauschen, Stimmschloss, Inventur) blitzt und donnert es nicht, weil dort das Mikro misst.
 - Im Debug-Modus: `__stage.weather.fire(0.1)` löst einen nahen Blitz aus.

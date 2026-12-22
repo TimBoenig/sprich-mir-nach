@@ -15,6 +15,7 @@ import './vortrag';
 import './spind';
 import './rollregale';
 import './architektur';
+import './fassade';
 import './morgenroth';
 import './nachhall';
 export { registerProp, propTypes, hasProp, type PropBuild, type PropFactory, type PropInstance } from './registry';

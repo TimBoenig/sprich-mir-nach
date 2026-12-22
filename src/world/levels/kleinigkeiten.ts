@@ -26,6 +26,10 @@ const HH = room(10, 2, 2.5), RL = room(9, 7.4, 3), S = room(5, 5.5), SL = room(4
 
 const PLAN: Record<string, Satz> = {
   vorplatz: { immer: [
+    // Fassade: Klinkersockel mit Farbstreifen, Markisen, Eingang (props/fassade.ts)
+    V.an('fassadenband', 'n', 2.12, 0, { w: 4.24 }), V.an('fassadenband', 'n', 9.98, 0, { w: 8.44 }),
+    V.an('markise', 'n', 2.5, 0, { w: 1.95 }), V.an('markise', 'n', 7.5, 0, { w: 1.95 }), V.an('markise', 'n', 11.8, 0, { w: 2.15 }),
+    V.an('kugelleuchte', 'n', 3.72, 0), V.an('kugelleuchte', 'n', 6.42, 0), V.an('sprechstelle', 'n', 4.08, 0), V.an('hausnummer', 'n', 6.0, 2.0), V.an('regenrohr', 'n', 0.32, 0), V.an('regenrohr', 'n', 13.0, 0),
     i('fahrrad', at(12.0, 0.08)), V.an('blumenkasten', 'n', 7.5, 0.72, { w: 1.7 }), V.an('blumenkasten', 'n', 2.5, 0.72, { w: 1.7 }),
     i('gartenzwerg', at(3.45, 0.45, 25)), i('milchflaschen', at(5.95, 0.3)), i('gartenbank', at(8.95, 4.55, 180), { w: 1.2 }),
     i('laub', at(2.2, 3.4), { w: 3.2, d: 2.4, n: 90 }), i('laub', at(8.2, 3.6), { w: 3.4, d: 2.4, n: 90 }), i('laub', at(12.6, 3.6), { w: 2.4, d: 2.2, n: 50 }), i('laub', at(5.0, 0.5), { w: 1.6, d: 0.5, n: 14 }),

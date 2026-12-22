@@ -769,13 +769,13 @@ export class World implements WorldContext {
     for (const c of this.conns.values()) if (c.door && c.enabled) c.door.object.visible = seen.has(c.def.a) || seen.has(c.def.b);
   }
 
-  /** Öffnung einer Verbindung als Quader in der Welt. Die Höhe ist großzügig, damit Treppen und Podeste sicher drin sind. */
-  private openingBox(c: ConnRuntime): THREE.Box3 | null {
+  /** Öffnung einer Verbindung als Quader in der Welt. Die Höhe ist großzügig, damit Treppen und Podeste sicher drin sind. `genau`: wirkliche Höhe, wo es keine Treppen gibt. */
+  private openingBox(c: ConnRuntime, genau = false): THREE.Box3 | null {
     const a = this.rooms.get(c.def.a)?.def, b = this.rooms.get(c.def.b)?.def, e = a && b ? sharedEdge(a, b) : null;
     if (!a || !b || !e) return null;
-    const at = c.def.at ?? (e.from + e.to) / 2, half = connectionDims(c.def).width / 2 + 0.05;
-    const top = Math.max(...[a, b].map((r) => (r.y ?? 0) + (r.h ?? DEFAULT_ROOM_H) + Math.max(0, r.stairs?.rise ?? 0)));
-    const low = Math.min(...[a, b].map((r) => (r.y ?? 0) + Math.min(0, r.stairs?.rise ?? 0)));
+    const at = c.def.at ?? (e.from + e.to) / 2, dims = connectionDims(c.def), half = dims.width / 2 + 0.05;
+    const top = genau && !a.stairs && !b.stairs ? Math.max(a.y ?? 0, b.y ?? 0) + dims.sill + dims.height : Math.max(...[a, b].map((r) => (r.y ?? 0) + (r.h ?? DEFAULT_ROOM_H) + Math.max(0, r.stairs?.rise ?? 0)));
+    const low = genau && !a.stairs && !b.stairs ? Math.min(a.y ?? 0, b.y ?? 0) + dims.sill : Math.min(...[a, b].map((r) => (r.y ?? 0) + Math.min(0, r.stairs?.rise ?? 0)));
     const box = this.opening.makeEmpty();
     if (e.axis === 'z') { box.min.set(e.plane - WALL_T, low, at - half); box.max.set(e.plane + WALL_T, top, at + half); }
     else { box.min.set(at - half, low, e.plane - WALL_T); box.max.set(at + half, top, e.plane + WALL_T); }
@@ -793,10 +793,13 @@ export class World implements WorldContext {
   /**
    * Blendet für ein einziges Bild alle Räume aus, die durch keine Türöffnung im Blickfeld liegen. `visible` der Räume (Licht,
    * Veränderungen hinter dem Rücken) bleibt unberührt. Der Aufrufer zeichnet und ruft danach die Rückgabe auf.
+   * Steht eine Filmkamera vor dem Haus, zählt der Raum im Freien, aus dem sie schaut: Von dort sieht man nur durch Tür und Fenster hinein.
    */
   cullRooms(): () => void {
     const cur = this.current, cam = this.camera.getWorldPosition(this.camPos);
-    if (!cur || !pointInRect(cam.x, cam.z, cur.def, 0)) return () => {};
+    if (!cur) return () => {};
+    const draussen = !pointInRect(cam.x, cam.z, cur.def, 0);
+    if (draussen && !(cur.def.open && this.roomAt(cam.x, cam.z) === null)) return () => {};
     this.camera.updateMatrixWorld();
     this.projView.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
     const shown = new Set([cur.id]);
@@ -806,16 +809,30 @@ export class World implements WorldContext {
         if (!c.enabled || (c.def.a !== id && c.def.b !== id)) continue;
         const next = c.def.a === id ? c.def.b : c.def.a;
         if (path.includes(next) || !this.rooms.get(next)?.visible) continue;
-        const box = this.openingBox(c), rect = box && throughOpening(box, this.projView, clip);
+        const box = this.openingBox(c, draussen), rect = box && throughOpening(box, this.projView, clip);
         if (box && !rect) continue;
         shown.add(next);
         visit(next, rect ?? clip, [...path, next]);
       }
     };
+    if (draussen) for (const rt of this.rooms.values()) if (rt.def.open) shown.add(rt.id);
     visit(cur.id, FULL_SCREEN, [cur.id]);
     const hidden: THREE.Object3D[] = [];
     for (const rt of this.rooms.values()) if (rt.group.visible && !shown.has(rt.id) && !this.hasStrays(rt)) { rt.group.visible = false; hidden.push(rt.group); }
+    // Türen zwischen zwei ausgeblendeten Räumen
+    for (const c of this.conns.values()) if (c.door?.object.visible && [c.def.a, c.def.b].every((id) => !this.rooms.get(id)?.group.visible)) { c.door.object.visible = false; hidden.push(c.door.object); }
+    // Von der Straße aus sind kleine Dinge hinter den Scheiben nur ein paar Bildpunkte groß
+    if (draussen) for (const rt of this.rooms.values()) if (rt.group.visible && !rt.def.open) for (const p of rt.props.values()) {
+      if (p.group.visible && this.radius(p.group) < 0.014 * p.group.position.distanceTo(cam)) { p.group.visible = false; hidden.push(p.group); }
+    }
     return () => { for (const g of hidden) g.visible = true; };
+  }
+  private readonly radien = new WeakMap<THREE.Object3D, number>();
+  /** Halbe Raumdiagonale einer Requisite, einmal vermessen. */
+  private radius(o: THREE.Object3D): number {
+    let r = this.radien.get(o);
+    if (r === undefined) { const b = new THREE.Box3().setFromObject(o); this.radien.set(o, (r = b.isEmpty() ? Infinity : b.getSize(new THREE.Vector3()).length() / 2)); }
+    return r;
   }
   private readonly camPos = new THREE.Vector3();
 

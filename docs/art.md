@@ -64,6 +64,15 @@ Maßstab ist das Gerät aus „Der Regler“. Alles Technische im Studio stammt 
 - **Dreiecke:** ein Gerät 2.000 bis 10.000, das Regiepult 27.000. Was kleiner als 2,5 cm ist, wirft bei Requisiten mit vielen Materialien keinen Schatten (`SHADOW_MIN` in `build/shapes.ts`).
 - Ansehen: `node tools/playtest/nah.mjs regie_pult=0.6,25,0.4 regie_vu` (Name in der Welt = Weite, Drehung, Höhe, Zielpunkt).
 
+## Draußen (22.12.)
+
+Die Straße ist dieselbe Kassette wie das Haus: warmes, leicht milchiges Tageslicht, nachts Natriumlicht gegen Blau, im Morgenrot dunkle Umrisse.
+
+- **Formen eckig, Oberflächen genau:** Häuser und Autos haben wenige Flächen. Reich werden sie durch Muster in echter Größe (Pfanne 23 cm, Klinker 25 cm) und Kleinteile, an denen man 1979 erkennt.
+- **Muster blenden mit der Entfernung aus** (`FERN` in `draussen/material.ts`), sonst flimmern sie auf dem Band.
+- **Alles steht auf einem Schatten.** Wer etwas dazustellt, trägt es in `draussen/schatten.ts` ein.
+- **Drei Farben des Studios** (Braun, Koralle, Sonnengelb) laufen als Streifen um die Fassade und kehren an Bus, Saalwand und Plakaten wieder.
+
 ## Figuren
 
 Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/figuren.md`, Bild `docs/art/figuren-fassung4.jpg`. Frühere Fassungen (Kapsel-Puppen, „Die Schlafenden“ im Kittel mit Gipsmaske) sind verworfen, die Gipsmasken hängen noch als Requisite im Maskenraum.

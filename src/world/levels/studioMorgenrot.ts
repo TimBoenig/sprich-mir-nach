@@ -44,10 +44,10 @@ const vorplatz: RoomDef = {
   wainscot: false,
   id: 'vorplatz', name: 'Vorplatz', x: -1.0, z: 6.2, ...vorplatzSize, open: true, surface: 'kies',
   floor: { color: 'gras', pattern: 'rasen', grime: 1.3 },
-  wall: { color: 'cream', pattern: 'none', grime: 1.3 }, walls: { s: { hidden: true }, e: { material: hecke }, w: { material: hecke } },
+  wall: { color: 'cream', pattern: 'none', grime: 1.3 }, walls: { n: { material: { color: 'white', pattern: 'ziegel', patternColor: 'clay', patternStrength: 0.6, grime: 0.8 } }, s: { hidden: true }, e: { material: hecke }, w: { material: hecke } },
   triggers: [{ id: 'vorplatz_tuer', x: 3.8, z: 0, w: 2.4, d: 1.6 }],
   props: [
-    { id: 'vorplatz_weg', type: 'teppich', x: 5.0, z: 2.5, params: { w: 1.6, d: 4.9, color: 'cream', inner: 'cream' } },
+    { id: 'vorplatz_weg', type: 'plattenweg', x: 5.0, z: 2.5, params: { w: 1.6, d: 4.9 } },
     { id: 'vorplatz_busch_l', type: 'pflanze', x: 2.2, z: 0.6, params: { size: 1.3, pot: 'wood' } },
     { id: 'vorplatz_busch_r', type: 'pflanze', x: 7.95, z: 0.6, params: { size: 1.3, pot: 'wood' } },
     { id: 'vorplatz_baum', type: 'baum', x: 2.4, z: 3.2 },
@@ -58,8 +58,8 @@ const vorplatz: RoomDef = {
     { id: 'vorplatz_busch_4', type: 'pflanze', x: 10.2, z: 4.4, params: { size: 1.2, pot: 'wood' } },
     { id: 'vorplatz_busch_5', type: 'pflanze', x: 13.6, z: 0.6, params: { size: 1.1, pot: 'wood' } },
     { id: 'vorplatz_dach', type: 'dachkante', ...wall(vorplatzSize, 'n', 7.1, 2.8, 0), params: { w: 14.6 } },
-    // Über dem linken Fenster (Oberkante 2,2 m), unter der Dachkante
-    { id: 'vorplatz_logo', type: 'logo', ...wall(vorplatzSize, 'n', 2.5, 2.45, 0.03), params: { size: 0.5 } },
+    // Vor der Markise des linken Fensters, unter der Dachkante
+    { id: 'vorplatz_logo', type: 'logo', ...wall(vorplatzSize, 'n', 2.5, 2.5, 0.38), params: { size: 0.42 } },
     // Zwischen Glastür und rechtem Fenster steht massive Wand (Fenster 6.6 bis 8.4, Tür 4.35 bis 5.65).
     { id: 'vorplatz_schild', type: 'schild', ...wall(vorplatzSize, 'n', 6.125, 1.5), params: { text: tr('Stimmen, die bleiben.\nHerzlich willkommen\nzum Aufnahmetag!'), w: 0.9, aspect: 1.9 } },
     { id: 'vorplatz_hinweis', type: 'schild', ...wall(vorplatzSize, 'n', 4.0, 1.35), params: { text: tr('Bitte treten Sie vor die Tür\nund schauen Sie freundlich.'), w: 0.62, aspect: 2.6 } },
