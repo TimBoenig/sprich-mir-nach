@@ -292,7 +292,7 @@ export function createMappe(ctx: GameContext): Mappe {
       if (!hasDom) return Promise.resolve();
       return new Promise<void>((resolve) => {
         docDone = resolve;
-        show(`<div class="blatt"><div class="kopf"><h2>${esc(title)}</h2></div><div class="inhalt dok">${esc(text).replace(/\. (?=\d\. )/g, '.\n')}</div><div class="fuss">${esc(footer('MAPPE_09'))}</div></div>`);
+        show(`<div class="blatt"><div class="kopf"><h2>${esc(title)}</h2></div><div class="inhalt dok">${esc(text).replace(/\\n/g, '\n').replace(/\. (?=\d\. )/g, '.\n')}</div><div class="fuss">${esc(footer('MAPPE_09'))}</div></div>`);
         const foto = bild ? bildElement(bild, 720) : null;
         if (foto) { foto.className = 'foto'; root?.querySelector('.dok')?.prepend(foto); }
       });

@@ -1815,7 +1815,7 @@ Technik und Aufbau: docs/story.md, Abschnitt 26.
 | FUND_20_N | UI | Der Aufnahmeplan hat eine zweite Seite, für die Nacht. Ich soll sie nicht sehen. | Mappe |
 | FUND_20_J1 | JUNA | Das ist nur die Reihenfolge. Seite zwei ist langweilig. | summt. Eine Spur zu schnell |
 | FUND_21_T | UI | Aufnahmeplan 0417, Seite 2: Nacht | Regie |
-| FUND_21_D | SCHILD | Sprecherin: Fräulein Juna.\nRohlingslager: Blick, ohne Blinzeln. ✓\nEmpfang: viermal „Wie bitte?“ ✓\nMaske: unterdrücktes Lachen. ✓\nSendesaal: Gehorsam. ✓\nSonnengang: Vertrauen, blind. ✓\nRegie: ein Satz, frei gesprochen. ✓\n\nEs fehlen noch:\nKeller: Angst, leise.\nSchlafsaal: Ja und Nein.\nSchleuse: falsches Lächeln.\nAusgang: Lächeln, Name, Summen.\n06:00 Zustellung.\n\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr. | Aushang, handschriftlich abgehakt |
+| FUND_21_D | SCHILD | Sprecherin: Fräulein Juna.\nRohlingslager: Blick, ohne Blinzeln. ✓\nEmpfang: viermal „Wie bitte?“ ✓\nMaske: unterdrücktes Lachen. ✓\nSendesaal: Gehorsam. ✓\nSonnengang: Augen zu, ohne nachzusehen. ✓\nRegie: ein Satz, frei gesprochen. ✓\n\nEs fehlen noch:\nKeller: Angst, leise.\nSchlafsaal: Ja und Nein.\nSchleuse: falsches Lächeln.\nAusgang: Lächeln, Name, Summen.\n06:00 Zustellung.\n\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr. | Aushang, handschriftlich abgehakt |
 | FUND_21_N | UI | Meine Flucht steht im Aufnahmeplan. Jede Station war eine Aufnahme, und Juna hat mich hindurchgeführt. | Mappe |
 | A3_PLN_T1 | SCHILD | AUFNAHMEPLAN\n0417\nSeite 2: NACHT | Blatt in der Regie |
 | A3_PLN_T2 | SCHILD | Gast liest\nden Plan. ✓ | das Blatt schreibt weiter |
@@ -1824,7 +1824,7 @@ Technik und Aufbau: docs/story.md, Abschnitt 26.
 | A3_PLN_T5 | SCHILD | Gast schüttelt\nden Kopf.\nWie die meisten. ✓ | nach dem Kopfschütteln |
 | A3_PLN_T6 | SCHILD | Gast schweigt.\nNicht vorgesehen. | ohne Antwort. Kein Haken |
 | A3_PLN_U1 | UI | Schweigen stand nicht im Plan. Dein Andenken verliert 4 %. | ohne Antwort |
-| A3_PLN_01 | JUNA | Lies das nicht. … Bitte. | summt nicht. Leise, erschrocken |
+| A3_PLN_01 | JUNA | Lies das nicht. … Bitte. | ohne Summen. Leise, erschrocken |
 | A3_PLN_02 | JUNA | Es ist wahr. Das Haus öffnet nur Türen, die im Plan stehen. Ich lese ihn vor, seit vierhundertsechzehn Gästen. Ich wollte es dir sagen. | summt zwei Töne. Beschämt |
 | A3_PLN_03 | JUNA | Glaubst du mir noch? | leise |
 | A4_PLN_04 | JUNA | Der Weg, der nicht im Plan steht: Hier ist er. Durchs Lager, ins Lichtstudio. Ab jetzt lese ich nichts mehr vor. | summt. Anfang von `act4.return` |

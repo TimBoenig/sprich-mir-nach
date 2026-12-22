@@ -34,7 +34,7 @@ export const CLUE_PROPS: Record<string, PropDef[]> = {
   stimmkabine_1: [{ id: 'fund_plan_1', type: 'schild', x: 3.996, z: 3.4, y: 1.5, rot: -90, params: { text: tr('Aufnahmeplan 0417\nSeite 1: Tag'), w: 0.44, aspect: 1.5 } }],
   teekueche: [
     band('fund_m1', 2.92, 2.9, 0.74, 15),
-    { id: 'tee_telefon', type: 'telefon', x: 1.25, z: 0.36, y: 0.9, params: { color: 'cream', prompt: null } },
+    { id: 'tee_telefon', type: 'telefon', x: 1.72, z: 0.36, y: 0.9, params: { color: 'coral', prompt: null } },
   ],
   lichtstudio: [
     { id: 'fund_kontaktbogen', type: 'aushang', x: 2.7, z: 0.004, y: 1.5, rot: 0, params: { text: tr('Schlafbilder\n0409 bis 0417'), w: 0.42, ratio: 1.45, bild: 'kontaktbogen', bildH: 0.74 } },

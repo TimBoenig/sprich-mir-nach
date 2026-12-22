@@ -9019,7 +9019,7 @@
   {
    "id": "FUND_21_D",
    "speaker": "SCHILD",
-   "text": "Sprecherin: Fräulein Juna.\\nRohlingslager: Blick, ohne Blinzeln. ✓\\nEmpfang: viermal „Wie bitte?“ ✓\\nMaske: unterdrücktes Lachen. ✓\\nSendesaal: Gehorsam. ✓\\nSonnengang: Vertrauen, blind. ✓\\nRegie: ein Satz, frei gesprochen. ✓\\n\\nEs fehlen noch:\\nKeller: Angst, leise.\\nSchlafsaal: Ja und Nein.\\nSchleuse: falsches Lächeln.\\nAusgang: Lächeln, Name, Summen.\\n06:00 Zustellung.\\n\\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr.",
+   "text": "Sprecherin: Fräulein Juna.\\nRohlingslager: Blick, ohne Blinzeln. ✓\\nEmpfang: viermal „Wie bitte?“ ✓\\nMaske: unterdrücktes Lachen. ✓\\nSendesaal: Gehorsam. ✓\\nSonnengang: Augen zu, ohne nachzusehen. ✓\\nRegie: ein Satz, frei gesprochen. ✓\\n\\nEs fehlen noch:\\nKeller: Angst, leise.\\nSchlafsaal: Ja und Nein.\\nSchleuse: falsches Lächeln.\\nAusgang: Lächeln, Name, Summen.\\n06:00 Zustellung.\\n\\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr.",
    "section": "Fassung 7: Der Plan und der Anruf zu Hause",
    "direction": "Aushang, handschriftlich abgehakt"
   },
@@ -9084,8 +9084,8 @@
    "speaker": "JUNA",
    "text": "Lies das nicht. … Bitte.",
    "section": "Fassung 7: Der Plan und der Anruf zu Hause",
-   "direction": "summt nicht. Leise, erschrocken",
-   "hum": true
+   "direction": "ohne Summen. Leise, erschrocken",
+   "hum": false
   },
   {
    "id": "A3_PLN_02",

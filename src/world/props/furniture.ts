@@ -296,6 +296,8 @@ registerProp('telefon', (b) => {
   b.onUpdate((_dt, t) => { body.rotation.z = ringing && t % 3 < 1.4 ? Math.sin(t * 60) * 0.035 : 0; });
   b.api('ring', ((on: boolean) => { ringing = on; }) as never);
   b.api('setHandset', ((on: boolean) => { hs.visible = on; }) as never);
+  // Hörer liegt neben dem Apparat (true) oder auf der Gabel (false).
+  b.api('layHandset', ((on: boolean) => { hs.visible = true; hs.position.set(on ? -0.27 : 0, on ? 0.03 : 0.13, on ? 0.03 : -0.04); hs.rotation.set(on ? Math.PI / 2 : 0, on ? 1.1 : 0, 0); }) as never);
   b.anchor('speaker', hs);
   simpleUse(b, 'telefon', b.p('prompt', tr('Abheben')));
 });

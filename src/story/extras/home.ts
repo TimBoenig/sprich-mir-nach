@@ -46,11 +46,13 @@ export const home: PhaseDef = scene('act3.home', 'act3', { spawn: 'kitchen', nex
     await s.wait(Math.max(2.6, text.split(' ').length * 0.33));
   };
   s.cue('door.unlock:tuer_tee');
-  s.cue('prop.call:tee_telefon', { fn: 'setHandset', args: [false] });
+  s.cue('prop.call:tee_telefon', { fn: 'layHandset', args: [true] });
   s.sub('SUB_85');
   sfx(s, 'whisper', PHONE, 1.2);
+  await s.wait(1);
   await s.interact(PHONE, T('ZIEL_HEI_1P'), { fallbackWait: 1, goal: T('ZIEL_HEI_1') });
   sfx(s, 'item_pickup', PHONE);
+  s.cue('prop.call:tee_telefon', { fn: 'setHandset', args: [false] });
   let heard = 0;
   ctx.player.movementLocked = true;
   try {
@@ -81,7 +83,7 @@ export const home: PhaseDef = scene('act3.home', 'act3', { spawn: 'kitchen', nex
     });
   } finally {
     ctx.player.movementLocked = false;
-    s.cue('prop.call:tee_telefon', { fn: 'setHandset', args: [true] });
+    s.cue('prop.call:tee_telefon', { fn: 'layHandset', args: [false] });
   }
   await s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_SCL_7') });
   s.next();
