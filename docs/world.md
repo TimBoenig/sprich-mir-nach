@@ -116,6 +116,21 @@ Alles in `props/kessel.ts`. Der Kessel ist ein Tier und zeigt die Regel der Vent
 - Der Testspieler (`tools/playtest/hands.js`) erkennt das Dröhnen an `setGlow` 0,75. Wer den Wert ändert, ändert ihn dort mit.
 - Zwischen Kellertür und Kessel bleibt frei: Der erste Blick muss auf den Kessel fallen (`tests/world.kessel.test.ts`).
 
+## Wartezimmer (Neubau 22.12.)
+
+Alles in `props/aquarium.ts`. In der Raummitte (`MITTE` im Level, Achse des Durchgangs vom Empfang) steht eine Aquariumsäule vom Boden bis zur Decke, darum konzentrisch Rundsofa (`rundsofa`), Teppichringe, Holzringe und Milchglaskranz (`lichtkranz`). Oben an den Wänden läuft eine Wasserlinie (`wellenband`, Breite in ganzen Metern, dann passt sie über die Ecken).
+
+| | Akt 1 | nach dem Kippen (Variante `nachhall`, `params.starr`) |
+|---|---|---|
+| Wasser | türkis, Lichtnetze auf Decke und Boden | trübgrün, leuchtet ohne Hauslicht weiter |
+| Schwarm (88 Fische) | zieht Kreise. Spricht jemand, malt er ein Lächeln | hängt reglos, alle Nasen zeigen auf den Spieler. Spricht jemand oder sieht er länger als etwa drei Sekunden hinein, wird daraus ein Auge. Es blinzelt eine halbe Sekunde nach dem Spieler |
+| Herr Schuppe | kommt an die Scheibe, wenn man davorsteht, und sieht einen an | schwimmt nicht mehr, hängt aber nach jedem Wegsehen auf der Seite des Spielers |
+
+- `aquarium` bekommt den Mikro-Pegel wie die Pegelanzeigen von `GameWorld.ts` (`setLevel`). Weitere api: `stare`, `setFishVisible`, `form()`, `offen()`.
+- Fische, Pflanzen, Sand und Wasser sind Shader ohne Lampe (`uLicht`, `uStarr`). Das Taschenlicht wirkt auf sie nicht.
+- Mund und Sonne gehören dem Empfang nebenan, hier bitte keine.
+- Um das Sofa muss man rundherum gehen können, der Durchgang bleibt zur Säule hin frei (`tests/world.wartezimmer.test.ts`).
+
 ## Dunkelkammer (Fassung 5)
 
 `levels/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. Möbel in `props/dunkelkammer.ts`. Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.

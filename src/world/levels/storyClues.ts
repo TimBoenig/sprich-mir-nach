@@ -18,7 +18,7 @@ export const CLUE_PROPS: Record<string, PropDef[]> = {
   ],
   wartezimmer: [
     // Begrüßungsfilm (Akt 1) und „Sendeschluss“ (Akt 3)
-    { id: 'warte_fernseher', type: 'monitor', x: 4.5, z: 1.9, rot: -90, params: { stand: 0.7, size: 1.5, text: 'STUDIO\nMORGENROT', on: false } },
+    { id: 'warte_fernseher', type: 'monitor', x: 4.42, z: 1.05, rot: -58, params: { stand: 0.7, size: 1.5, text: 'STUDIO\nMORGENROT', on: false } },
     { id: 'fund_foto_juna', type: 'bild', x: 0.02, z: 4.44, y: 1.62, rot: 90, params: { w: 0.44, h: 0.37, motif: 'sonne', bild: 'kinderfunk' } },
     { id: 'fund_foto_schild', type: 'schild', x: 0.02, z: 4.44, y: 1.36, rot: 90, params: { text: tr('Kinderfunk 1972'), w: 0.4, aspect: 5 } },
   ],
