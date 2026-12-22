@@ -1,5 +1,5 @@
-import { Vector3, type Group, type Mesh } from 'three';
-import { applyPose, groundGestalt, POSES, sheetGeometry, STANDING_POSES, type GestaltRig } from './gestalten';
+import { Quaternion, Vector3, type Group, type Mesh, type Object3D } from 'three';
+import { applyPose, groundGestalt, hangGestalt, POSES, sheetGeometry, STANDING_POSES, type GestaltRig } from './gestalten';
 
 /**
  * Wie sich die Figuren bewegen. Grundsatz: Man sieht sie nie gehen.
@@ -20,6 +20,8 @@ export interface GestaltSense {
   liveliness: number;
 }
 
+export type GestaltFace = 'zu' | 'offen' | 'schrei';
+
 export interface GestaltMotion {
   update(dt: number, time: number, sense: GestaltSense): void;
   /** Kopf von außen führen (Spiegelbild, Regie). Schaltet das eigene Nachdrehen ab, bis `releaseHead`. */
@@ -29,10 +31,15 @@ export interface GestaltMotion {
   setArms(left: number, right: number): void;
   /** Feste Haltung setzen oder mit `null` wieder frei wechseln lassen. */
   setPose(name: string | null): void;
+  /** Maske erzwingen: Augen zu, Augen offen, aufgerissener Mund. `null` gibt sie wieder frei. */
+  setFace(face: GestaltFace | null): void;
+  /** Kopfüber unter der Decke hängen (Höhe in Metern über dem Boden) oder mit `null` wieder auf dem Boden stehen. */
+  setHang(height: number | null): void;
   readonly eyesOpen: boolean;
 }
 
 const local = new Vector3();
+const qHead = new Quaternion(), qRoot = new Quaternion();
 const headPos = new Vector3();
 const toHead = new Vector3();
 const lastPos = new Vector3();
@@ -42,6 +49,8 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
   const rig = root.userData.rig as GestaltRig;
   const mask = root.userData.mask as Mesh | undefined;
   const maskOpen = root.userData.maskOpen as Mesh | undefined;
+  const maskScream = root.userData.maskScream as Object3D | undefined;
+  const hair = root.userData.hair as Object3D | undefined;
   const sheet = root.userData.sheet as Mesh | undefined;
   const ghosts = root.userData.ghosts as Mesh[] | undefined;
   const sit = options.sit ?? false;
@@ -52,6 +61,8 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
   let fixedPose: string | null = sit ? 'sitzen' : null;
   let pose = sit ? 'sitzen' : 'schief';
   let armL = 0, armR = 0;
+  let face: GestaltFace | null = null;
+  let hang: number | null = null;
   // Kopf: Ziel und aktueller Stand (Gier, Nicken, Rollen)
   const cur = { yaw: 0, pitch: 0.15, roll: 0.3 * (rnd() - 0.5) };
   const want = { yaw: 0, pitch: 0, roll: cur.roll };
@@ -66,7 +77,10 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     applyPose(rig, p);
     rig.shoulderL.rotation.x += -armL;
     rig.shoulderR.rotation.x += -armR;
-    if (!sheet) groundGestalt(root);
+    if (sheet) return;
+    if (hang !== null) hangGestalt(root, hang);
+    // Kauern und Kriechen: Der grobe Quader der Gelenke wäre zu groß, dann schwebt die Figur.
+    else groundGestalt(root, !!p.pelvis);
   };
   const applyHead = (jx = 0, jy = 0, jz = 0): void => {
     // Der Hals trägt einen Teil der Drehung, damit der Kopf weiter herumkommt, als ein Hals es sollte.
@@ -75,11 +89,28 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     const yaw = cur.yaw - spineYaw;
     rig.neck.rotation.set(neck[0], yaw * 0.4, neck[2] * 0.5);
     rig.head.rotation.set(cur.pitch + jx, yaw * 0.6 + jy, cur.roll + jz);
+    dropHair();
+  };
+  const showMask = (): void => {
+    if (!mask || !maskOpen) return;
+    mask.visible = face ? face === 'zu' : !eyesOpen;
+    maskOpen.visible = face ? face === 'offen' : eyesOpen;
+    if (maskScream) maskScream.visible = face === 'schrei';
+  };
+  /** Das Band am Kopf fällt nach unten, auch wenn die Figur kriecht oder hängt. */
+  const dropHair = (): void => {
+    if (!hair) return;
+    if (!POSES[pose]?.pelvis) { hair.quaternion.identity(); return; }
+    root.updateWorldMatrix(true, true);
+    rig.head.getWorldQuaternion(qHead).invert();
+    hair.quaternion.copy(qHead.multiply(root.getWorldQuaternion(qRoot)));
   };
   applyBody();
   applyHead();
 
   return {
+    setFace(f) { face = f; showMask(); },
+    setHang(h) { if (h === hang) return; hang = h; applyBody(); applyHead(); },
     get eyesOpen() { return eyesOpen; },
     setHead(yaw, pitch, roll) { manualHead = true; cur.yaw = yaw; cur.pitch = pitch; cur.roll = roll; applyHead(); },
     releaseHead() { manualHead = false; },
@@ -99,7 +130,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       if (sense.eyesClosed) openHold = 0.16 + rnd() * 0.22;
       else openHold -= dt;
       const open = L > 0.3 && (sense.eyesClosed || openHold > 0);
-      if (open !== eyesOpen && mask && maskOpen) { eyesOpen = open; mask.visible = !open; maskOpen.visible = open; }
+      if (open !== eyesOpen && mask && maskOpen) { eyesOpen = open; showMask(); }
 
       // Wohin der Kopf will: zum Spieler
       local.copy(sense.camPos);

@@ -34,7 +34,8 @@ export function attachCloseup(ctx: GameContext, stage: () => WorldStage | null):
     } else s.world.changeProp(ID, { x, z, rot, hidden: false }, 'now');
     const api = s.world.prop(ID)?.api as unknown as Api | undefined;
     api?.lookAt?.(p.x, p.z, 85);
-    api?.setArms?.(arms, arms);
+    api?.setPose?.(arms > 0 ? 'packen' : null);
+    api?.setFace?.(null);
   };
 
   const off = ctx.bus.on('horror:event' as never, ((e: EntityEvent) => {
@@ -45,6 +46,7 @@ export function attachCloseup(ctx: GameContext, stage: () => WorldStage | null):
       else { left = 0; place(e.angle ?? 150, e.distance ?? 4.5, (e.progress ?? 0) >= 1 ? 55 : 0); }
     } else if (e.action === 'lunge') {
       place(0, ctx.settings.softShocks ? 1.8 : 0.72, ctx.settings.softShocks ? 0 : 75);
+      if (!ctx.settings.softShocks) (stage()?.world.prop(ID)?.api as unknown as Api | undefined)?.setFace?.('schrei');
       left = LUNGE_S;
       const audio = ctx.services.tryGet('audio') as unknown as { shock?(k: string, o?: object): Promise<void> } | null;
       if (!ctx.settings.softShocks) void audio?.shock?.('hit', { intensity: 0.85, gap: 0 });
