@@ -660,7 +660,7 @@ export const studioMorgenrot: WorldDef = {
     stairs: { room: 'treppenhaus', x: 1.3, z: 7.0, yaw: 0 },
     archive: { room: 'archiv', x: 12.7, z: 11.0, yaw: 0 },
     juna: { room: 'junas_zimmer', x: 2.2, z: 2.6, yaw: 0 },
-    // Fassung 2: Blindgang beginnt am Nordende des Sonnengangs
+    // Fassung 2: Der Blick beginnt am Nordende des Sonnengangs
     hall_north: { room: 'sonnengang', x: 1.5, z: 1.6, yaw: 180 },
     ...neueSpawns, ...platzSpawns,
   },

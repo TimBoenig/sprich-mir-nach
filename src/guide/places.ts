@@ -61,7 +61,7 @@ export const WHERE: Record<string, string> = {
   'foley.script': tr('das Blatt auf dem Notenständer'),
   'mask.book': tr('das Buch auf dem Schminktisch'),
   'mask.0417': tr('die letzte Maske ganz rechts'),
-  'boiler.furnace': tr('am Ofen des Kessels'),
+  'boiler.reel2': tr('auf dem Tisch neben dem Ofen'),
   'dorm.bed0416': tr('auf dem Bett 0416'),
   'dorm.chair': tr('der Stuhl neben Bett 0417'),
   'margit_tuer': tr('Margit, mitten im Empfang'),

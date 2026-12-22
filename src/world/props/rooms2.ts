@@ -766,10 +766,15 @@ registerProp('birne', (b) => {
 registerProp('pfeiler', (b) => { const h = b.p('h', 3), w = b.p('w', 0.45); put(b.group, rbox(w, h, w, b.m({ color: 'clay', grime: 2 }), 0.01), 0, h / 2, 0); put(b.group, rbox(w + 0.02, 0.9, w + 0.02, b.m({ color: 'petrol', grime: 1.8 }), 0), 0, 0.45, 0); b.collide(w, w, h); });
 
 registerProp('spule', (b) => {
-  // Einzelne Tonbandspule, angelehnt oder liegend. params: flat, label
+  // Einzelne Tonbandspule, angelehnt oder liegend. params: flat, text, size
   const flat = b.p('flat', false), g = put(b.group, new THREE.Group(), 0, flat ? 0.012 : 0.13, 0, flat ? -Math.PI / 2 : deg(-16));
   put(g, cyl(0.13, 0.13, 0.006, b.m('metal'), 22), 0, 0, 0.012, Math.PI / 2); put(g, cyl(0.13, 0.13, 0.006, b.m('metal'), 22), 0, 0, -0.012, Math.PI / 2); put(g, cyl(0.1, 0.1, 0.02, b.m({ color: 'brown', roughness: 0.3 } as never), 20), 0, 0, 0, Math.PI / 2); put(g, cyl(0.035, 0.035, 0.032, b.m({ color: 'paper' }), 12), 0, 0, 0, Math.PI / 2);
-  if (b.p('text', '')) put(g, b.sign(b.p('text', ''), { width: 0.13, aspect: 2.4 }), 0, 0.066, 0.017);
+  if (b.p('text', '')) {
+    // Dunkles Kärtchen vor der Spule: auf dem hellen Blech überstrahlt die Taschenlampe jede Schrift
+    put(g, rbox(0.25, 0.085, 0.006, b.m('wood'), 0), 0, -0.07, 0.03);
+    put(g, b.sign(b.p('text', ''), { width: 0.24, aspect: 3.2, fg: '#f1e6c8', bg: '#17120f' }), 0, -0.07, 0.035);
+  }
+  b.group.scale.setScalar(b.p('size', 1));
   useEvent(b, 'spule', b.p('prompt', null as string | null));
 });
 

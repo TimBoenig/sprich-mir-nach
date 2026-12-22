@@ -122,7 +122,6 @@
   }
   const its0 = (t) => /fuse/.test(t) ? [...g.interaction.items.keys()].filter((i) => /sicher/.test(i)).join() + JSON.stringify(B.fuse) : '';
   const itemAt = (n) => { const o = g.services.get('world').getObject(n); return o && [...g.interaction.items.values()].find((i) => { if (i.id.startsWith('world:') && g.interaction.items.size && !/^act/.test(i.id) && i.prompt === null) return false; let q = i.object; while (q) { if (q === o) return true; q = q.parent; } return false; }); };
-  const BLIND = { 'act3.blindwalk': ['zone.hall.blindend', 'blind.hall.target'], 'act4.archive': ['shelves.target'] };
   function act(want, now) {
     if (B.blinky && now - (B.lb || 0) > 1.3) { B.lb = now; tap('KeyJ'); }
     if (!goal) return; const s = goal.sense, age = now - goalAt;
@@ -136,7 +135,7 @@
     else if (s === 'shout') { if (inPulse(1, 1.5)) want.KeyX = 1; }
     else if (s === 'hum') want.KeyL = 1;
     else if (s === 'smile') { want.KeyN = 1; if (smileEyes) want.KeyC = 1; }
-    else if (s === 'eyes') { want.KeyC = 1; const bl = BLIND[B.phase]; if (bl && !g.player.movementLocked) { want.walk = 1; let st = 'missing'; for (const n of bl) { st = walk(n, 0.6); if (st !== 'missing') break; } B.last = 'blind:' + st; } }
+    else if (s === 'eyes') { want.KeyC = 1; }
     else if (s === 'noBlink') { if (age > 6) tap('KeyJ'); }
     else if (s === 'head') { if (inPulse(1, 1)) want.Comma = 1; else want.KeyK = 1; }
     else if (s === 'grimace') { const k = ['Digit7', 'Digit8', 'Digit9', 'Digit0'][Math.floor(age / 2) % 4]; if (age % 2 < 1.4) want[k] = 1; }
