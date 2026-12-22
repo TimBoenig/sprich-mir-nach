@@ -1,0 +1,46 @@
+# Läuft bei jedem Pull Request und auf main: Typen, Tests, Skript-Abgleich, Bau und ein automatischer Durchlauf des ganzen Spiels.
+name: Prüfung
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    name: Tests und Bau
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+  testspieler:
+    name: Testspieler
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run playtest -- --minutes 10
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playtest
+          path: playtest-out
+          retention-days: 7

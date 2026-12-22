@@ -4,3 +4,4 @@ dist
 desktop/node_modules
 desktop/app
 desktop/release
+playtest-out
