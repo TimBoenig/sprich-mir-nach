@@ -115,7 +115,7 @@ registerProp('gesichterwand', (b) => {
   put(b.group, felder);
   const plaetze = Array.from({ length: n }, (_, k) => ({ at: new THREE.Vector3(-W / 2 + (k % cols + 0.5) * w, y0 + (Math.floor(k / cols) + 0.5) * h, tief), art: Math.floor(rnd() * 5.2) % 3, rang: rnd() }));
   const sets = MIENEN.map((art, a) => {
-    const ids = plaetze.flatMap((p, k) => (p.art === a ? [k] : [])), mk = (r: 1 | -1): THREE.InstancedMesh => { const m = put(felder, new THREE.InstancedMesh(kachel(art, r), mat, Math.max(1, ids.length))); m.receiveShadow = true; m.frustumCulled = false; m.userData.dispose = () => m.dispose(); return m; };
+    const ids = plaetze.flatMap((p, k) => (p.art === a ? [k] : [])), mk = (r: 1 | -1): THREE.InstancedMesh => { const m = put(felder, new THREE.InstancedMesh(kachel(art, r), mat, Math.max(1, ids.length))); m.receiveShadow = true; m.userData.dispose = () => m.dispose(); return m; };
     return { ids, hohl: mk(-1), voll: mk(1) };
   });
   let soll = 0, ist = -1;
@@ -125,6 +125,7 @@ registerProp('gesichterwand', (b) => {
       hohl.count = voll.count = 0;
       for (const k of ids) { const m = plaetze[k].rang < ist ? voll : hohl; mm.compose(plaetze[k].at, q, eins); m.setMatrixAt(m.count++, mm); }
       hohl.instanceMatrix.needsUpdate = voll.instanceMatrix.needsUpdate = true;
+      hohl.computeBoundingSphere(); voll.computeBoundingSphere(); // damit die Wand im Rücken des Spielers nicht mitgezeichnet wird
     }
   };
   stellen();
