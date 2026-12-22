@@ -1,33 +1,36 @@
-import type { ConnectionDef, RoomDef } from '../core/defs';
+import type { ConnectionDef, PropDef, RoomDef } from '../core/defs';
 import { tr } from '../../i18n/lang';
 import { wall } from './bausteine';
 
 /**
- * Hallraum (Story, act4.echo): schiefe, nackte Gipswände westlich vom Archiv. Hier hat Morgenroth jedes Band hineingespielt
- * und aufgenommen, was zurückkam. Kein Hauslicht: Hell macht es nur die Stimme des Spielers (Requisite hall_licht).
+ * Hallraum (Story, act4.echo) westlich vom Archiv: eine runde Kammer aus Wachs mit drei Schallmuscheln voller Münder (props/schallkammer.ts, dort
+ * stehen die Maße). Hier hat Morgenroth jedes Band hineingespielt und aufgenommen, was zurückkam. Kein Hauslicht: Hell macht es nur die Stimme
+ * des Spielers (hall_licht und die Lichtwellen von hall_kammer). Zwischen Tür und Kammer liegt ein roher Vorraum mit den Resten der Mauer.
  */
 const size = { w: 11, d: 10 };
+const MITTE = { x: 5.2, z: 5 };
+/** Auf den Kreis um die Mitte stellen, Blick zur Mitte. grad: 0 Süden, 90 Osten, 180 Norden, 270 Westen. */
+const kreis = (grad: number, r: number): Pick<PropDef, 'x' | 'z' | 'rot'> => ({ x: MITTE.x + Math.sin((grad * Math.PI) / 180) * r, z: MITTE.z + Math.cos((grad * Math.PI) / 180) * r, rot: grad + 180 });
+const PULT = 62; // Das Pult schaut zum Eingang
 
 export const hallraum: RoomDef = {
   id: 'hallraum', name: tr('Hallraum'), x: -27, z: -34, ...size, y: -3, h: 3.25, surface: 'beton', wainscot: false, lightsOn: false,
-  floor: { color: 'fog', grime: 1.4 }, wall: { color: 'white', grime: 1.1 },
+  floor: { color: 'fog', pattern: 'estrich', grime: 1.4 }, wall: { color: 'clay', pattern: 'schalung', patternColor: 'black', grime: 1.6 },
   lamps: [],
   triggers: [{ id: 'hallraum_betreten', once: true }],
   props: [
-    { id: 'hall_licht', type: 'stimmlicht', x: 9.6, z: 8.6 },
-    { id: 'hall_anlage', type: 'hallanlage', x: 4.4, z: 4.7, rot: 90 },
-    { id: 'hall_mikro', type: 'mikro', x: 7.0, z: 4.7, rot: -90 },
-    { id: 'hall_vorhang_1', type: 'filzvorhang', ...wall(size, 's', 5.78, 0, 0.05), params: { w: 4.2, h: 2.95 } },
-    { id: 'hall_vorhang_2', type: 'filzvorhang', ...wall(size, 'w', 5.58, 0, 0.05), params: { w: 4.2, h: 2.95 } },
-    { id: 'hall_vorhang_3', type: 'filzvorhang', ...wall(size, 'n', 5.62, 0, 0.05), params: { w: 4.2, h: 2.95 } },
-    { id: 'hall_reflektor_1', type: 'reflektor', x: 7.4, z: 7.0, rot: 30, params: { w: 1.7, h: 2.7 } },
-    { id: 'hall_reflektor_2', type: 'reflektor', x: 2.5, z: 7.1, rot: 140, params: { w: 1.7, h: 2.7 } },
-    { id: 'hall_reflektor_3', type: 'reflektor', x: 3.0, z: 2.1, rot: 60, params: { w: 1.7, h: 2.7 } },
-    { id: 'hall_reflektor_4', type: 'reflektor', x: 8.4, z: 2.6, rot: -50, params: { w: 1.7, h: 2.7 } },
-    { id: 'hall_reflektor_5', type: 'reflektor', x: 5.6, z: 5.6, y: 2.75, rot: 15, params: { w: 1.4, h: 1.0, hang: true } },
-    { id: 'hall_reflektor_6', type: 'reflektor', x: 3.4, z: 3.8, y: 2.8, rot: 200, params: { w: 1.4, h: 1.0, hang: true } },
-    { id: 'hall_kabel', type: 'kabel', x: 5.6, z: 4.8, rot: 0, params: { len: 2.2, n: 2 } },
-    { id: 'hall_tafel', type: 'schild', ...wall(size, 'e', 7.2, 1.7), params: { text: tr('HALLRAUM\nNachklang 11 Sekunden'), w: 0.9, aspect: 2.6 } },
+    // Von unten: So bekommen Lippen und Rillen Schatten
+    { id: 'hall_licht', type: 'stimmlicht', x: 9.6, z: 8.6, y: -0.95 },
+    { id: 'hall_kammer', type: 'schallkammer', x: 0, z: 0 },
+    { id: 'hall_anlage', type: 'hallanlage', ...MITTE, rot: PULT },
+    { id: 'hall_telefon', type: 'telefon', ...kreis(PULT, 0.5), y: 1.02, rot: PULT, params: { color: 'cream', neben: true, prompt: null } },
+    // Der Griff hängt neben der Muschel, zu der der Vorhang gehört (0, 270, 180 Grad)
+    { id: 'hall_vorhang_1', type: 'schallvorhang', ...kreis(-23, 3.83), params: { nr: 1 } },
+    { id: 'hall_vorhang_2', type: 'schallvorhang', ...kreis(247, 3.83), params: { nr: 2 } },
+    { id: 'hall_vorhang_3', type: 'schallvorhang', ...kreis(157, 3.83), params: { nr: 3 } },
+    { id: 'hall_mauer', type: 'mauerrest', ...wall(size, 'e', 9.0, 0, 0.0), params: { haufen: -1.0 } },
+    { id: 'hall_tafel', type: 'schild', x: 9.75, z: 7.44, y: 1.72, rot: 0, params: { text: tr('HALLRAUM\nNachklang 11 Sekunden'), w: 0.9, aspect: 2.6 } },
+    { id: 'hall_messung', type: 'schild', x: 9.75, z: 7.44, y: 1.28, rot: 0, params: { text: tr('März: 2 s\nJuni: 4 s\nSeptember: 7 s\nheute: 11 s'), w: 0.5, aspect: 1.5 } },
   ],
 };
 

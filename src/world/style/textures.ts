@@ -17,7 +17,13 @@ export type PatternName =
   | 'hecke'
   | 'ziegel'
   | 'schalung'
-  | 'estrich';
+  | 'estrich'
+  | 'furnier'
+  | 'furnierquer'
+  | 'cord'
+  | 'stoff'
+  | 'leder'
+  | 'geflecht';
 
 /** Sinnvolle Kachelgröße in Metern je Muster. */
 export const PATTERN_SCALE: Record<PatternName, number> = {
@@ -36,6 +42,12 @@ export const PATTERN_SCALE: Record<PatternName, number> = {
   hecke: 0.9,
   ziegel: 1.0,
   schalung: 1.5,
+  furnier: 1.1,
+  furnierquer: 1.1,
+  cord: 0.16,
+  stoff: 0.2,
+  leder: 0.5,
+  geflecht: 0.064,
 };
 
 type G = CanvasRenderingContext2D;
@@ -100,6 +112,18 @@ function woodGrain(r: () => number): (a: number, q: number) => number {
     const pore = Math.max(0, pores(a, q) - 0.45);
     return 1 + ring * 0.075 + fibre(a, q) * 0.12 + broad(a, q) * 0.12 - pore * 0.55;
   };
+}
+
+/** Nussbaumfurnier in einem Stück, ohne Fugen: gespiegelte Blätter mit Fladern in der Mitte. a läuft längs, q quer. */
+function furnier(g: G, s: number, base: string, r: () => number, quer: boolean): void {
+  fill(g, s, base);
+  const warp = lattice(2, 3, r), fibre = lattice(3, 128, r), pores = lattice(20, 256, r), broad = lattice(2, 4, r);
+  weather(g, s, r, 0.05, (u, v) => {
+    const a = quer ? u : v, q = quer ? v : u, m = Math.abs(((q * 2) % 1) - 0.5) * 2; // zwei gestürzte Blätter je Kachel
+    const flader = m * m * 5 + Math.cos(a * Math.PI * 2) * (1 - m) * 0.9 + warp(a, q) * 0.55;
+    const ring = Math.sin(flader * Math.PI * 2 + fibre(a, q) * 0.8), dunkel = Math.max(0, ring) ** 3;
+    return 1.06 - dunkel * 0.2 + fibre(a, q) * 0.09 + broad(a, q) * 0.1 - Math.max(0, pores(a, q) - 0.4) * 0.45;
+  });
 }
 
 const PAINT: Record<PatternName, (g: G, s: number, base: string, accent: string, r: () => number) => void> = {
@@ -329,6 +353,41 @@ const PAINT: Record<PatternName, (g: G, s: number, base: string, accent: string,
     g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, s, Math.max(1, s / 170)); g.fillRect(0, 0, Math.max(1, s / 170), s);
     g.fillStyle = 'rgba(255,255,255,0.1)'; g.fillRect(0, s / 170, s, Math.max(1, s / 400)); g.fillRect(s / 170, 0, Math.max(1, s / 400), s);
   },
+  furnier(g, s, base, _a, r) { furnier(g, s, base, r, false); },
+  furnierquer(g, s, base, _a, r) { furnier(g, s, base, r, true); },
+  // Breitcord: senkrechte Rippen, dazwischen tiefe Gassen, oben blank gesessen
+  cord(g, s, base, _a, r) {
+    fill(g, s, base);
+    const soft = lattice(4, 4, r), flor = lattice(64, 64, r), N = 16;
+    weather(g, s, r, 0.16, (u, v) => { const x = Math.abs(((u * N) % 1) - 0.5) * 2; return (0.52 + 0.56 * Math.sqrt(Math.max(0, 1 - x * x))) * (1 + soft(u, v) * 0.06 + flor(u, v) * 0.1); });
+  },
+  // Möbelstoff: grobe Leinwandbindung aus zwei Garnen, mit Noppen in der zweiten Farbe
+  stoff(g, s, base, accent, r) {
+    fill(g, s, base);
+    const N = 32, c = s / N;
+    g.fillStyle = accent; g.globalAlpha = 0.28;
+    for (let i = 0; i < 130; i++) g.fillRect(Math.floor(r() * N) * c, Math.floor(r() * N) * c, c * (r() > 0.6 ? 2 : 1), c);
+    g.globalAlpha = 1;
+    const garn = lattice(N, N, r);
+    weather(g, s, r, 0.14, (u, v) => { const x = (u * N) % 1 - 0.5, y = (v * N) % 1 - 0.5, oben = (Math.floor(u * N) + Math.floor(v * N)) % 2 ? x : y; return (0.62 + 0.48 * Math.cos(oben * Math.PI * 0.95)) * (1 + garn(u, v) * 0.16); });
+  },
+  // Kunstleder: feine Narbung und weiche Falten, in denen sich Dunkles sammelt
+  leder(g, s, base, _a, r) {
+    fill(g, s, base);
+    const n1 = lattice(40, 40, r), n2 = lattice(70, 70, r), f1 = lattice(5, 7, r), soft = lattice(3, 3, r);
+    weather(g, s, r, 0.04, (u, v) => 1 + soft(u, v) * 0.05 - lerpAbs(n1(u, v)) * 0.12 - lerpAbs(n2(u, v)) * 0.08 - Math.max(0, 1 - Math.abs(f1(u, v)) * 14) * 0.16);
+  },
+  // Wiener Geflecht: Rohr waagerecht, senkrecht und schräg, dazwischen achteckige Löcher
+  geflecht(g, s, base, accent, r) {
+    fill(g, s, shade(base, 0.6));
+    const n = 4, c = s / n;
+    const halm = (x0: number, y0: number, x1: number, y1: number, w: number, f: number): void => { g.strokeStyle = shade(base, f * 0.7); g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = shade(base, f); g.lineWidth = w * 0.6; g.stroke(); };
+    g.fillStyle = shade(accent, 0.6);
+    g.fillRect(0, 0, s, s);
+    for (let i = -n; i < n * 2; i++) { halm(i * c, 0, i * c + s, s, c * 0.13, 0.8); halm(i * c + s, 0, i * c, s, c * 0.13, 0.88); }
+    for (let i = 0; i <= n; i++) for (const o of [-0.13, 0.13]) { halm((i + o) * c, 0, (i + o) * c, s, c * 0.12, 0.95); halm(0, (i + o) * c, s, (i + o) * c, c * 0.12, 1.02); }
+    weather(g, s, r, 0.08);
+  },
   // Rasen von oben: kurze Halme in alle Richtungen
   rasen(g, s, base, _a, r) {
     g.lineCap = 'round'; g.lineWidth = Math.max(1, s / 230);
@@ -368,7 +427,7 @@ let detail = 512;
 let anisotropy = 4;
 
 /** Glatte Flächen brauchen keine großen Bilder. Davon gibt es für jede Farbe eines. */
-const sizeOf = (pattern: PatternName): number => Math.min(detail, pattern === 'none' || pattern === 'dots' ? 256 : pattern === 'stripes' ? 512 : 1024);
+const sizeOf = (pattern: PatternName): number => Math.min(detail, pattern === 'none' || pattern === 'dots' ? 256 : ['stripes', 'cord', 'stoff', 'leder', 'geflecht', 'furnier', 'furnierquer'].includes(pattern) ? 512 : 1024);
 
 /** Texturgröße und Schärfe im flachen Winkel für die Grafikstufe. Malt vorhandene Texturen neu, wenn sich etwas ändert. */
 export function setTextureDetail(size: number, aniso: number): void {

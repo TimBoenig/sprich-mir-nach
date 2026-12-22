@@ -11,6 +11,8 @@ export const PALETTE_KEYS = {
   orange: ['#C96F2A', '#AF6C38', '#8E6E52'],
   brown: ['#8A4A22', '#7A4C2E', '#6A5244'],
   petrol: ['#2F6F74', '#3A6466', '#4A5C5C'],
+  /** Teppich im Empfang: Unter den Lampen wirken Böden viel heller als Wände. Nachts holt er das Petrol zurück. */
+  tinte: ['#163F47', '#27525A', '#40565A'],
   mint: ['#8FBF9A', '#8DA892', '#8A968C'],
   /** Rasen und Laub im Freien. Im Haus bleibt `mint` die Tupferfarbe. */
   gras: ['#7C8F45', '#7A7F4E', '#6E6C54'],

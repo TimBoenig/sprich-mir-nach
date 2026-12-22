@@ -1371,7 +1371,7 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | MAPPE_05 | UI | Notiert: {text} | Einblendung bei neuer Notiz |
 | MAPPE_06 | UI | Fundstück {n} von {max}: {titel} | Einblendung bei neuem Fundstück |
 | MAPPE_07 | UI | M: Mappe öffnen | Hinweis nach der ersten Notiz |
-| MAPPE_08 | UI | A / D: blättern · W / S: rollen · M: schließen | Fußzeile der Mappe |
+| MAPPE_08 | UI | A / D oder Klick: blättern · W / S: Kapitel · M: schließen | Fußzeile der Mappe |
 | MAPPE_09 | UI | E: weiter | Fußzeile eines Fundstücks |
 | MAPPE_10 | UI | Ansehen | Bedienhinweis an Blättern und Fotos |
 | MAPPE_11 | UI | Anhören | Bedienhinweis an Diktiergeräten |
@@ -1383,6 +1383,9 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | MAPPE_17 | UI | R: Junas Melodie anhören | Fußzeile, sobald das Morgenlied gelernt ist |
 | MAPPE_18 | UI | Der Aufnahmetag hat gerade erst begonnen. | leerer Rückblick |
 | MAPPE_19 | UI | Noch hat niemand etwas gesagt. | leerer Reiter |
+| MAPPE_20 | UI | Überblick | erstes Kapitel |
+| MAPPE_21 | UI | Neu eingetragen | Überblick: die letzten Einträge |
+| MAPPE_22 | UI | Sieh dir Blätter, Fotos und Diktiergeräte im Haus an. Was du findest, klebt hier. | Fundstücke, solange keines da ist |
 | RUECK_1 | UI | Ich bin Gast Nummer 0417 im Studio Morgenrot. Hier baut man aus meiner Stimme und meinem Gesicht eine Kopie von mir, ein „Andenken“. Juna, die Stimme aus den Lautsprechern, führt mich durch den Tag. | ab `act1.booth` |
 | RUECK_2 | UI | Ich habe Sätze nachgesprochen, gesummt, gelächelt und mit geschlossenen Augen Modell gesessen. Alles davon ist jetzt auf Band. | ab `act1.tea` |
 | RUECK_3 | UI | Im Spiegel hat meine Kopie weitergelächelt, als ich schon aufgehört hatte. Dann ging das Licht aus, und Juna sagte: Augen zu. | ab `act2.backhouse` |

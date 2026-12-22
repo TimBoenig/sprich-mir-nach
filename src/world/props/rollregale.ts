@@ -20,10 +20,16 @@ export const regalZ = (k: number, p: number): number => {
   return ROLL.nord + ROLL.tiefe / 2 + k * schritt + (1 - p) * ROLL.frei;
 };
 
+const ETIKETT = new THREE.PlaneGeometry(0.036, 0.1), GRIFF = new THREE.CircleGeometry(0.012, 5), SPULE = [0.15, 0.115, 0.045].map((r) => new THREE.CircleGeometry(r, 14));
+/** Karton ohne Rückwand und Boden: Von den Kartons stehen hier Tausende, und beides sieht nie jemand. */
+const KARTON = (() => { const g = new THREE.BoxGeometry(1, 1, 1), i = Array.from(g.index!.array); g.setIndex([...i.slice(0, 18), ...i.slice(24, 30)]); return g; })();
+
 /** Doppelseitiges Blechregal mit Bandschachteln, Ursprung am Boden in der Mitte, längs X. */
 function regal(b: PropBuild, w: number, d: number, seed: number, rollen: boolean): THREE.Group {
   const g = part('regal'), blech = b.m({ color: 'petrol', roughness: 0.5, grime: 1.5 } as never), eisen = b.m({ color: 'black', roughness: 0.5, metalness: 0.4 } as never);
-  const farben = ['cream', 'clay', 'brown', 'fog', 'brown'].map((c) => b.m({ color: c, grime: 1.7 } as never));
+  const farben = ['cloth', 'petrol', 'brown', 'wood', 'cloth', 'clay'].map((c) => b.m({ color: c, grime: 1.7 } as never)), papier = b.m({ color: 'cream', grime: 1.6 } as never), loch = b.m({ color: 'black', grime: 0 } as never), braun = b.m({ color: 'brown', roughness: 0.35 } as never), hell = b.m({ color: 'clay', roughness: 0.55, metalness: 0.25, grime: 1.4 } as never);
+  /** Flache Auflage auf dem Rücken einer Schachtel, nur zwei Dreiecke. */
+  const auf = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, e: number): void => { const f = put(g, new THREE.Mesh(geo, m), x, y, z, 0, e > 0 ? 0 : Math.PI, 0); f.castShadow = false; };
   let s = seed;
   const rnd = (): number => { s = (s * 16807 + 11) % 2147483647; return (s % 1000) / 1000; };
   const y0 = rollen ? 0.12 : 0.03, h = ROLL.h;
@@ -36,8 +42,14 @@ function regal(b: PropBuild, w: number, d: number, seed: number, rollen: boolean
     put(g, rbox(w - 0.04, 0.025, d, eisen, 0), 0, y, 0);
     if (f === facher) continue;
     for (const e of [-1, 1]) for (let x = -w / 2 + 0.08; x < w / 2 - 0.2;) {
-      const bw = 0.09 + rnd() * 0.12, bh = 0.2 + rnd() * 0.12;
-      if (rnd() > 0.14) put(g, rbox(bw - 0.012, bh, d * 0.36, farben[Math.floor(rnd() * farben.length)], 0), x + bw / 2, y + 0.013 + bh / 2, e * d * (0.24 + rnd() * 0.05));
+      // Bandkartons mit Etikett und Griffloch, dazwischen Lücken und einzelne offene Spulen
+      const was = rnd(), bw = was > 0.9 ? 0.36 : 0.075 + rnd() * 0.08, bh = 0.3 + (Math.floor(rnd() * 3) - 1) * 0.022, cx = x + bw / 2, cz = e * d * (0.25 + rnd() * 0.03);
+      if (x + bw > w / 2 - 0.05) break;
+      if (was > 0.9) SPULE.forEach((geo, i) => auf(geo, i === 1 ? braun : hell, cx, y + 0.165, cz + e * (0.03 + i * 0.012), e)); else if (was > 0.07) {
+        const k = put(g, new THREE.Mesh(KARTON, farben[Math.floor(rnd() * farben.length)]), cx, y + 0.013 + bh / 2, cz, 0, e > 0 ? 0 : Math.PI, 0); k.scale.set(bw - 0.005, bh, d * 0.36); k.castShadow = false;
+        const vorn = cz + e * (d * 0.18 + 0.0015);
+        auf(ETIKETT, papier, cx, y + 0.02 + bh * 0.68, vorn, e); auf(GRIFF, loch, cx, y + 0.02 + bh * 0.2, vorn, e);
+      }
       x += bw;
     }
   }

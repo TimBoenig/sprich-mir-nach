@@ -27,7 +27,7 @@ export interface WorldStyle {
   };
 }
 
-export interface LampSpec { position: THREE.Vector3; kind?: 'ceiling' | 'point'; castShadow?: boolean; color?: string; range?: number; intensity?: number; immune?: boolean; flicker?: number }
+export interface LampSpec { position: THREE.Vector3; kind?: 'ceiling' | 'point'; castShadow?: boolean; color?: string; range?: number; intensity?: number; immune?: boolean; flicker?: number; angle?: number }
 
 /** Lampen-Rückgabe des Stils absichern. */
 export function asLampHandle(raw: unknown): LampHandle {
@@ -65,7 +65,7 @@ export class MaterialCache {
 }
 
 /** Farbnamen des Stils (docs/art.md). Ältere Namen werden auf die nächste Farbe gelegt. */
-const COLORS = new Set(['gras', 'laub', 'cream', 'orange', 'brown', 'petrol', 'mint', 'sky', 'sun', 'lilac', 'wood', 'coral', 'clay', 'cloth', 'white', 'black', 'paper', 'ink']);
+const COLORS = new Set(['tinte', 'gras', 'laub', 'cream', 'orange', 'brown', 'petrol', 'mint', 'sky', 'sun', 'lilac', 'wood', 'coral', 'clay', 'cloth', 'white', 'black', 'paper', 'ink']);
 const OLD_COLORS: Record<string, string> = { fog: 'clay' };
 function cleanSpec(ref: MatSpec): MatSpec {
   const out = { ...ref } as Record<string, unknown>;
@@ -83,7 +83,7 @@ const PALETTE: Record<string, number> = {
 };
 const TEMPLATES: Record<string, MatSpec> = {
   wall: { color: 'cream' }, wallAccent: { color: 'petrol' }, wainscot: { color: 'wood' }, trim: { color: 'brown' }, lino: { color: 'cream' }, cloth: { color: 'cloth' }, floor: { color: 'wood' }, carpet: { color: 'orange' }, tiles: { color: 'white' },
-  ceiling: { color: 'white' }, wood: { color: 'wood' }, metal: { color: 'sky' }, plastic: { color: 'cream' }, fabric: { color: 'lilac' },
+  ceiling: { color: 'white' }, wood: { color: 'wood' }, woodQuer: { color: 'wood' }, metal: { color: 'sky' }, plastic: { color: 'cream' }, fabric: { color: 'lilac' },
   plant: { color: 'mint' }, glass: { color: 'sky', opacity: 0.32 }, prop: { color: 'sun' }, danger: { color: 'coral' },
   glow: { color: 'sun', emissive: 'sun' }, rohling: { color: 'clay' },
 };

@@ -40,7 +40,7 @@ export const OBJECTS: Record<string, string> = {
   'archive.tape4': 'prop:diktat_4',
   'juna.record': 'prop:juna_plattenspieler',
   // Fassung 2 (docs/story.md, Abschnitt 19): Fundstücke, Fernseher, Ziele der Blindgänge
-  'waiting.tv': 'point:wartezimmer,4.5,1.2,1.9',
+  'waiting.tv': 'point:wartezimmer,4.42,1.2,1.05',
   'fund.einladung': 'prop:fund_einladung',
   'fund.zeitschrift': 'prop:warte_heft',
   'fund.foto': 'prop:fund_foto_juna',
@@ -317,7 +317,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act4.corridor', unlock: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_kabine_1'], variants: { sonnengang: 'flucht' } },
   {
     // Falscher Morgen: alles hell wie in Akt 1, jede Tür des Gangs zu.
-    phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: null, sonnengang: null, wartezimmer: null },
+    phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: 'falsch', sonnengang: null, wartezimmer: null },
     lock: ['tuer_empfang', 'tuer_regie', 'tuer_tee', 'tuer_kabine_1', 'tuer_lichtstudio', 'tuer_schnitt', 'tuer_lager', 'schleuse_ein', 'tuer_abgleich'],
     zones: { 'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 2.4] } },
   },

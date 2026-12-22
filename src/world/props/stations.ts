@@ -6,7 +6,7 @@ import type { CarryItem } from '../interact/types';
 import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, SwitchStation } from '../stations/kinds';
 import { band, blende, fassung, knopf, lack, rahmen, schrauben, skala, stahl } from './geraet';
 import { registerProp, type PropBuild } from './registry';
-import { leaf } from './furniture';
+import { leaf } from './gruenzeug';
 import { buildCamera } from './studio';
 import { buildMic, MIC_LAMP } from './tontechnik';
 import { tr } from '../../i18n/lang';

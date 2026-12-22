@@ -8,7 +8,8 @@ import {
 } from './core/defs';
 import { createFallbackStyle, MaterialCache, type LampHandle, type LampSpec, type WorldStyle } from './core/styleBridge';
 import { buildRoomShell, type Opening } from './build/roomShell';
-import { disposeTree, put, rbox } from './build/shapes';
+import { disposeTree } from './build/shapes';
+import { deckenleuchte } from './build/leuchten';
 import { buildProp, type PropInstance } from './props/registry';
 import { imRaumHalten } from './build/gruen';
 import { Door, type DoorState } from './interact/Door';
@@ -280,12 +281,13 @@ export class World implements WorldContext {
       out.push({
         side: e.sideA, u0: at - dims.width / 2, u1: at + dims.width / 2, y0: lift, y1: lift + dims.height,
         kind: c.def.type, glass: c.def.type === 'window' && c.def.glass !== false && c.def.a === rt.id, passable: c.def.type !== 'window',
+        ohneSchwelle: c.def.id === 'tuer_regie', aussen: c.def.type === 'window' && !!other.def.open,
       });
     }
     for (const w of d.windows ?? []) {
       const base = w.side === 'n' || w.side === 's' ? d.x : d.z;
       const sill = w.sill ?? 0.9, height = w.height ?? 1.3;
-      out.push({ side: w.side, u0: base + w.at - w.width / 2, u1: base + w.at + w.width / 2, y0: sill, y1: sill + height, kind: 'window', glass: true });
+      out.push({ side: w.side, u0: base + w.at - w.width / 2, u1: base + w.at + w.width / 2, y0: sill, y1: sill + height, kind: 'window', glass: true, aussen: true });
     }
     return out;
   }
@@ -305,15 +307,12 @@ export class World implements WorldContext {
     for (const l of d.lamps ?? []) {
       const pos = new THREE.Vector3(d.x + l.x, by + (l.y ?? h - 0.08), d.z + l.z);
       const top = by + h;
-      const handle = this.addLamp({ position: pos, kind: l.kind ?? 'ceiling', color: l.color ?? 'cream', range: l.range ?? 9, intensity: l.intensity ?? 0.7, immune: !!l.always, flicker: l.flicker ?? 1 });
+      const handle = this.addLamp({ position: pos, kind: l.kind ?? 'ceiling', color: l.color ?? 'cream', range: l.range ?? 9, intensity: l.intensity ?? 0.7, immune: !!l.always, flicker: l.flicker ?? 1, angle: l.angle });
       let fixture: THREE.Object3D | undefined;
       if ((l.fixture ?? 'ceiling') === 'ceiling') {
-        fixture = new THREE.Group();
-        // Leuchtstoffkasten flach unter der Decke: Blechrahmen und Leuchtfläche
-        put(fixture, rbox(1.26, 0.05, 0.36, this.mat('metal')), 0, top - 0.025 - pos.y, 0);
-        put(fixture, rbox(1.18, 0.02, 0.28, this.mat('glow')), 0, top - 0.058 - pos.y, 0).name = 'bulb';
+        fixture = deckenleuchte((ref) => this.mat(ref));
         fixture.position.copy(pos);
-        fixture.position.y -= by; // die Raumgruppe ist schon angehoben
+        fixture.position.y = top - by; // die Raumgruppe ist schon angehoben
         rt.group.add(fixture);
       }
       rt.lamps.push({ def: l, handle, fixture });
@@ -769,13 +768,13 @@ export class World implements WorldContext {
     for (const c of this.conns.values()) if (c.door && c.enabled) c.door.object.visible = seen.has(c.def.a) || seen.has(c.def.b);
   }
 
-  /** Öffnung einer Verbindung als Quader in der Welt. Die Höhe ist großzügig, damit Treppen und Podeste sicher drin sind. */
-  private openingBox(c: ConnRuntime): THREE.Box3 | null {
+  /** Öffnung einer Verbindung als Quader in der Welt. Die Höhe ist großzügig, damit Treppen und Podeste sicher drin sind. `genau`: wirkliche Höhe, wo es keine Treppen gibt. */
+  private openingBox(c: ConnRuntime, genau = false): THREE.Box3 | null {
     const a = this.rooms.get(c.def.a)?.def, b = this.rooms.get(c.def.b)?.def, e = a && b ? sharedEdge(a, b) : null;
     if (!a || !b || !e) return null;
-    const at = c.def.at ?? (e.from + e.to) / 2, half = connectionDims(c.def).width / 2 + 0.05;
-    const top = Math.max(...[a, b].map((r) => (r.y ?? 0) + (r.h ?? DEFAULT_ROOM_H) + Math.max(0, r.stairs?.rise ?? 0)));
-    const low = Math.min(...[a, b].map((r) => (r.y ?? 0) + Math.min(0, r.stairs?.rise ?? 0)));
+    const at = c.def.at ?? (e.from + e.to) / 2, dims = connectionDims(c.def), half = dims.width / 2 + 0.05;
+    const top = genau && !a.stairs && !b.stairs ? Math.max(a.y ?? 0, b.y ?? 0) + dims.sill + dims.height : Math.max(...[a, b].map((r) => (r.y ?? 0) + (r.h ?? DEFAULT_ROOM_H) + Math.max(0, r.stairs?.rise ?? 0)));
+    const low = genau && !a.stairs && !b.stairs ? Math.min(a.y ?? 0, b.y ?? 0) + dims.sill : Math.min(...[a, b].map((r) => (r.y ?? 0) + Math.min(0, r.stairs?.rise ?? 0)));
     const box = this.opening.makeEmpty();
     if (e.axis === 'z') { box.min.set(e.plane - WALL_T, low, at - half); box.max.set(e.plane + WALL_T, top, at + half); }
     else { box.min.set(at - half, low, e.plane - WALL_T); box.max.set(at + half, top, e.plane + WALL_T); }
@@ -793,10 +792,13 @@ export class World implements WorldContext {
   /**
    * Blendet für ein einziges Bild alle Räume aus, die durch keine Türöffnung im Blickfeld liegen. `visible` der Räume (Licht,
    * Veränderungen hinter dem Rücken) bleibt unberührt. Der Aufrufer zeichnet und ruft danach die Rückgabe auf.
+   * Steht eine Filmkamera vor dem Haus, zählt der Raum im Freien, aus dem sie schaut: Von dort sieht man nur durch Tür und Fenster hinein.
    */
   cullRooms(): () => void {
     const cur = this.current, cam = this.camera.getWorldPosition(this.camPos);
-    if (!cur || !pointInRect(cam.x, cam.z, cur.def, 0)) return () => {};
+    if (!cur) return () => {};
+    const draussen = !pointInRect(cam.x, cam.z, cur.def, 0);
+    if (draussen && !(cur.def.open && this.roomAt(cam.x, cam.z) === null)) return () => {};
     this.camera.updateMatrixWorld();
     this.projView.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
     const shown = new Set([cur.id]);
@@ -806,16 +808,30 @@ export class World implements WorldContext {
         if (!c.enabled || (c.def.a !== id && c.def.b !== id)) continue;
         const next = c.def.a === id ? c.def.b : c.def.a;
         if (path.includes(next) || !this.rooms.get(next)?.visible) continue;
-        const box = this.openingBox(c), rect = box && throughOpening(box, this.projView, clip);
+        const box = this.openingBox(c, draussen), rect = box && throughOpening(box, this.projView, clip);
         if (box && !rect) continue;
         shown.add(next);
         visit(next, rect ?? clip, [...path, next]);
       }
     };
+    if (draussen) for (const rt of this.rooms.values()) if (rt.def.open) shown.add(rt.id);
     visit(cur.id, FULL_SCREEN, [cur.id]);
     const hidden: THREE.Object3D[] = [];
     for (const rt of this.rooms.values()) if (rt.group.visible && !shown.has(rt.id) && !this.hasStrays(rt)) { rt.group.visible = false; hidden.push(rt.group); }
+    // Türen zwischen zwei ausgeblendeten Räumen
+    for (const c of this.conns.values()) if (c.door?.object.visible && [c.def.a, c.def.b].every((id) => !this.rooms.get(id)?.group.visible)) { c.door.object.visible = false; hidden.push(c.door.object); }
+    // Von der Straße aus sind kleine Dinge hinter den Scheiben nur ein paar Bildpunkte groß
+    if (draussen) for (const rt of this.rooms.values()) if (rt.group.visible && !rt.def.open) for (const p of rt.props.values()) {
+      if (p.group.visible && this.radius(p.group) < 0.014 * p.group.position.distanceTo(cam)) { p.group.visible = false; hidden.push(p.group); }
+    }
     return () => { for (const g of hidden) g.visible = true; };
+  }
+  private readonly radien = new WeakMap<THREE.Object3D, number>();
+  /** Halbe Raumdiagonale einer Requisite, einmal vermessen. */
+  private radius(o: THREE.Object3D): number {
+    let r = this.radien.get(o);
+    if (r === undefined) { const b = new THREE.Box3().setFromObject(o); this.radien.set(o, (r = b.isEmpty() ? Infinity : b.getSize(new THREE.Vector3()).length() / 2)); }
+    return r;
   }
   private readonly camPos = new THREE.Vector3();
 

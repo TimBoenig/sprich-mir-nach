@@ -28,7 +28,7 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 
 ## Menüs (Fassung 2, 21.12.2026: „Bildschirmanzeige“)
 - Alle Menüseiten sehen aus wie die Anzeige eines Videorekorders über der Spielwelt: `frame('list'|'panel', status, body)` in `ui.ts` setzt Status oben (▶ PLAY, ❚❚ PAUSE, ■ MENU, ■ STOP, ● REC ?), Tastenhinweise unten. Hauptmenü und Pause sind Listen links, alles andere Tafeln in der Mitte. Das Einverständnisformular der Story bleibt Papier (`.panel.form`).
-- Schriften lokal über `@fontsource`: VT323 (Anzeige), Alfa Slab One (Titel), Special Elite (Papier).
+- Schriften lokal über `@fontsource`: VT323 (Anzeige), Alfa Slab One (Titel), Special Elite (Papier), Kalam (Handschrift in der Mappe, `src/story/extras/buch.ts`).
 - Genau ein markierter Eintrag (`.sel`), Maus und Tastatur teilen ihn: Pfeile oder W/S wählen, Enter löst aus. Neue Menüs brauchen dafür nur `button`/`input`/`select` in einer `.screen`.
 - Einstellungen in Reitern (Allgemein, Ton, Kamera & Mikro, Grusel, Stream). `menuInfo` liefert Zusatzangaben (Spielstand, Erfolge-Zähler, Bandzeit), `onExit` zeigt „Beenden“ in der Desktop-App.
 - Solange ein Menü offen ist, trägt `.ui-root` und `body` die Klasse `menu-open`; HUD, Wegweiser und Tastenhilfe sind dann unsichtbar.

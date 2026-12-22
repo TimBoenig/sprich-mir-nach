@@ -189,8 +189,9 @@ registerProp('telefon', (b) => {
   b.api('setHandset', ((on: boolean) => { hs.visible = auf.visible = on; daneben.visible = false; }) as never);
   // Hörer liegt neben dem Apparat (true) oder auf der Gabel (false).
   b.api('layHandset', ((on: boolean) => { hs.visible = true; auf.visible = !on; daneben.visible = on; hs.position.set(on ? -0.27 : 0, on ? 0.03 : 0.13, on ? 0.03 : -0.066); hs.rotation.set(on ? Math.PI / 2 : 0, on ? 1.1 : 0, 0); }) as never);
+  if (b.p('neben', false)) (b.inst.api.layHandset as unknown as (on: boolean) => void)(true); // params.neben: Hörer liegt von Anfang an daneben
   b.anchor('speaker', hs);
-  let text: string | null = b.p('prompt', tr('Abheben'));
+  let text: string | null = b.p('prompt', tr('Abheben') as string | null);
   b.interact({ id: b.id, kind: 'telefon', object: b.group, enabled: true, prompt: () => text, use: () => {} });
   b.api('setPrompt', ((t: string | null) => { text = t; }) as never);
 });
@@ -340,30 +341,3 @@ registerProp('diaprojektor', (b) => {
   b.collide(0.55, 0.5, 1.4);
   b.group.userData.dispose = () => { geo.dispose(); beamMat.dispose(); };
 });
-
-registerProp('hallanlage', (b) => {
-  /** Lautsprecher auf einem Schaltkasten mit Bandschleife. api: run(an) */
-  const wood = b.m('wood'), dark = blende(b), steel = stahl(b), face = lack(b);
-  put(b.group, rbox(0.7, 0.75, 0.5, face, 0.015), 0, 0.375, 0); schrauben(b, b.group, 0.64, 0.69, 0.25, 0.009, 0, 0.375);
-  put(b.group, rbox(0.62, 0.85, 0.44, wood, 0.02), 0, 1.18, 0); put(b.group, rbox(0.56, 0.79, 0.008, dark, 0), 0, 1.18, 0.221);
-  for (const [y, r] of [[1.08, 0.215], [1.46, 0.075]]) { ring(b.group, r, r * 0.06, steel, 0, y, 0.228, 0, 0, 48); ring(b.group, r * 0.87, r * 0.08, dark, 0, y, 0.228, 0, 0, 40); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; put(b.group, cyl(0.006, 0.006, 0.004, dark, 8), Math.cos(a) * r, y + Math.sin(a) * r, 0.228 + r * 0.06, Math.PI / 2); } }
-  gedreht(b.group, [[0.01, 0.012], [0.03, 0.006], [0.066, 0.004]], steel, 0, 1.46, 0.224);
-  const cone = put(b.group, part('membran'), 0, 1.08, 0.238), pappe = b.m({ color: 'brown', roughness: 1 } as never);
-  gedreht(cone, [[0.055, -0.008], [0.12, -0.002], [0.185, 0.008]], pappe, 0, 0, 0, 36); for (const r of [0.09, 0.13, 0.16]) ring(cone, r, 0.002, dark, 0, 0, r * 0.06 - 0.004); put(cone, ball(0.057, dark, 20), 0, 0, -0.008).scale.z = 0.45; bake(cone);
-  // Schaltkasten: Bandschleife hinter Stahlrahmen, Zeiger, Lampe
-  put(b.group, rahmen(0.35, 0.35, 0.32, 0.32, 0.014, steel, 0.03, 0.03), -0.12, 0.49, 0.25); put(b.group, rbox(0.33, 0.33, 0.003, dark, 0), -0.12, 0.49, 0.2505);
-  const reel = put(b.group, part('schleife'), -0.12, 0.49, 0.255); spule(b, reel, 0.14, 0.5); bake(reel);
-  put(b.group, skala(0.15, 0.1, (g, w, h) => maleZeiger(g, w, h, 'dB'), 0.6, 160), 0.2, 0.55, 0.2525); put(b.group, rahmen(0.17, 0.12, 0.145, 0.095, 0.012, dark, 0.006, 0.008), 0.2, 0.55, 0.25);
-  const n = put(b.group, part('zeiger'), 0.2, 0.5, 0.256); put(n, rbox(0.002, 0.078, 0.001, dark, 0), 0, 0.039, 0);
-  for (let i = 0; i < 2; i++) knopf(b, b.group, 0.024, 0.16 + i * 0.085, 0.4, 0.25, { dreh: 0.8 - i * 1.7, kappe: i ? 'orange' : undefined });
-  const lampOn = b.glow('coral', 3), lampOff = b.m({ color: 'brown' }), bulb = put(fassung(b, b.group, 0.016, 0.2, 0.67, 0.25), ball(0.015, lampOn, 12));
-  put(b.group, b.sign(tr('NICHT ABSCHALTEN'), { width: 0.4, aspect: 6, bg: '#efe6cf', fg: '#7a1f16' }), 0, 0.2, 0.2515); put(b.group, rahmen(0.42, 0.085, 0.4, 0.066, 0.006, steel, 0.004), 0, 0.2, 0.25);
-  let on = true;
-  b.onUpdate((dt, t) => {
-    const p = on ? Math.max(0, Math.sin(t * 0.9)) : 0; n.rotation.z = deg(48 - 75 * p) + Math.sin(t * 23) * 0.03 * p;
-    if (!on) return; reel.rotation.z -= dt * 1.9; cone.position.z = 0.238 + p * Math.sin(t * 90) * 0.004;
-  });
-  b.api('run', ((v: boolean) => { on = v; bulb.material = v ? lampOn : lampOff; }) as never);
-  b.collide(0.72, 0.52, 1.6);
-});
-
