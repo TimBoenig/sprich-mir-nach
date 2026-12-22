@@ -519,6 +519,8 @@ export const EN: Record<string, string> = {
   "NICHT ABSCHALTEN": "DO NOT SWITCH OFF",
   "Hallraum": "Echo chamber",
   "HALLRAUM\nNachklang 11 Sekunden": "ECHO CHAMBER\nDecay time 11 seconds",
+  "März: 2 s\nJuni: 4 s\nSeptember: 7 s\nheute: 11 s": "March: 2 s\nJune: 4 s\nSeptember: 7 s\ntoday: 11 s",
+  "16. 11. 1979, 7 Uhr 52": "16 Nov 1979, 7:52 a.m.",
   "in den Hallraum neben dem Archiv": "into the echo chamber next to the archive",
   "der Platz mit der Karte 0417, letzte Reihe": "the seat with the card 0417, back row",
   "der rote Griff am Filzvorhang": "the red handle on the felt curtain",

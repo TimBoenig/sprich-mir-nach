@@ -161,9 +161,33 @@ Alles in `props/lager.ts`. Das Lager bewahrt Menschen als Hohlform auf, die Rohl
 
 `src/world/levels/deinPlatz.ts`: ein nachgebautes Zimmer neben Junas Zimmer, Tür `tuer_platz` vom Archiv, verschlossen bis `act4.place`. Zonen `zone.place`, `zone.place.desk`. Objekte `place.desk`, `place.screen`, `place.monitor`, dazu `reception.printer`.
 
-## Sendesaal und Hallraum (Fassung 5)
+## Sendesaal (Fassung 5)
 
-Requisiten in `props/vortrag.ts` (`diaprojektor` und `hallanlage` in `props/geraete.ts`): `leinwand`, `diaprojektor`, `platzkarte` (Sendesaal), `reflektor`, `filzvorhang`, `hallanlage`, `stimmlicht` (Hallraum, `levels/hallraum.ts`, Tür `tuer_hall` im Archiv, erst ab `act4.echo` offen). `stimmlicht` ist das einzige Licht im Hallraum, `set(x, z, stärke)`. Der Ursprung des `filzvorhang` ist sein Griff. Unterirdische Räume enden unter 0,3 m, sonst stehen draußen Bäume darin (`tests/surroundings.test.ts`).
+Requisiten in `props/vortrag.ts` (`diaprojektor` in `props/geraete.ts`): `leinwand`, `diaprojektor`, `platzkarte`.
+
+## Hallraum (Neubau 22.12.)
+
+`levels/hallraum.ts` und `props/schallkammer.ts`, Szene `story/extras/echo.ts`. Hinter `tuer_hall` (Archiv, erst ab `act4.echo` offen) liegt ein roher Vorraum mit den Resten der Mauer, dahinter eine runde Kammer aus dunkelrotem Wachs. **Idee:** In Wachs schnitt man die ersten Tonaufnahmen, hier haben sich die Stimmen selbst eingeschnitten. Rillen laufen durch die Wände, der Boden ist schwarz wie eine Schallplatte, drei Schallmuscheln sind voller Münder. Der Raum zeigt die Regel der Aufgabe selbst:
+
+- Jede Stimme des Spielers läuft als **Lichtwelle** über Boden, Wände und Decke. Trifft sie eine offene Muschel, gehen dort die Münder auf und werfen sie röter zurück. Hinter einem zugezogenen Vorhang kommt nichts mehr.
+- Weiß ist der Spieler, rot der Nachhall (die Welle beginnt dort, wo er steht), gold das Band mit Junas Stimme.
+- **Nachklang:** Ein einziger Mund auf Augenhöhe in der dritten Muschel spricht elf Sekunden weiter, wenn alle anderen schon schweigen (`NACHKLANG`, dieselbe Zahl steht auf der Tafel am Eingang).
+- Kein Gips, keine 416 und kein leerer Platz 0417: Das gehört dem Rohlingslager und dem Archiv.
+
+| Requisite | Was | api |
+|---|---|---|
+| `schallkammer` (`hall_kammer`) | Wand, Decke, Boden, Muscheln, Münder, Wellen, Kollision | `stimme(x, z, stärke)`, `welle(x, z, stärke, art)`, `zu(nr, an)`, `still()`, `wellen()` |
+| `schallvorhang` (`hall_vorhang_1` bis `3`) | Filz auf gebogener Schiene, Ursprung ist der rote Griff, Nummer in Leuchtfarbe | `close(zu)` |
+| `hallanlage` (`hall_anlage`) | drei Trichter, Pult mit Hebel, ein endloses Band an der Decke | `run(an)` (aus: Band sackt herunter), `spricht(sekunden)` |
+| `mauerrest` | Ziegelstümpfe und Haufen neben der Tür | |
+| `stimmlicht` (`hall_licht`, in `vortrag.ts`) | einzige Lampe im Raum, leuchtet von unten, damit die Lippen Schatten werfen | `set(x, z, stärke)` |
+
+- Maße in `KAMMER`, `MUSCHELN`, `SCHIENE`. `KREIS` in `echo.ts` ist dieselbe Mitte in Weltkoordinaten (`tests/world.hallraum.test.ts` vergleicht).
+- Die Wellen rechnet der Shader (`wachs()`), höchstens zehn gleichzeitig, ohne eigene Lampe. Die Zahl der Lichter bleibt gleich.
+- Die Vorhangschienen gehören zur Kammer: Hingen sie am Vorhang, läge dessen Mitte für Blick und Testspieler unter der Decke.
+- Die Vorhänge lassen sich in beliebiger Reihenfolge zuziehen, der Wegweiser zeigt auf den nächsten offenen.
+- Unterirdische Räume enden unter 0,3 m, sonst stehen draußen Bäume darin (`tests/surroundings.test.ts`).
+- Aufwand: höchstens rund 90.000 Dreiecke und 30 bis 40 Zeichenaufrufe mehr als vorher. Bildrate auf echter Grafikkarte nicht gemessen.
 
 ## Rückweg in Akt 4
 
