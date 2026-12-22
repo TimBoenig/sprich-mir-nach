@@ -19,6 +19,7 @@
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
 import { tr } from '../../i18n/lang';
+import { OpenEyes } from './openEyes';
 
 export type FakeStyle = 'no_hum' | 'own_voice' | 'whisper' | 'wrong_hum' | 'long_silence';
 
@@ -56,14 +57,13 @@ export class BlindPhase implements Mechanic {
   private passageLen = 0;
   private fakes: { at: number; style: FakeStyle; fired: boolean }[] = [];
   private fakeWindowUntil = -1;
-  private openSince = -1;
-  private openGiven = false;
+  private eyes = new OpenEyes();
+  private lateGiven = false;
   private loudSince = -1;
   private loudGiven = false;
   private unseen = false;
   private lockdown = false;
   private warned = false;
-  private graceUntil = -1;
   private nextProwl = PROWL_FROM;
   private hushUntil = -1;
   private lineAt: { at: number; id: string }[] = [];
@@ -99,7 +99,11 @@ export class BlindPhase implements Mechanic {
         ctx.emit({ type: 'line', id: 'blind.close2', text: tr('Bitte.'), speaker: 'juna' });
       }
       // Wer nicht schließt, sieht es kommen: gibt Augen-offen wie in der Phase selbst.
-      if (since > this.o.closeWithinS && !s.eyesClosed) return this.eyesOpen(s, ctx, false);
+      if (since > this.o.closeWithinS && !s.eyesClosed) {
+        const first = !this.lateGiven;
+        this.lateGiven = true;
+        return this.eyesOpen(s, ctx, false, first);
+      }
       return 'running';
     }
 
@@ -135,17 +139,21 @@ export class BlindPhase implements Mechanic {
   debug() { return { stage: this.stage, fooled: this.fooled, fakes: this.fakes }; }
 
   private checkEyes(s: Signals, ctx: MechanicContext): MechanicStatus {
-    if (!s.eyesClosed) { if (this.openSince < 0) this.openSince = s.t; }
-    else { this.openSince = -1; this.openGiven = false; }
-    if (this.openSince >= 0 && s.t - this.openSince > 0.25 && s.t >= this.graceUntil) return this.eyesOpen(s, ctx, s.t <= this.fakeWindowUntil);
-    return 'running';
+    const fooled = s.t <= this.fakeWindowUntil;
+    const v = this.eyes.update(s, fooled);
+    if (v === 'fine') return 'running';
+    if (v === 'warn') {
+      ctx.emit({ type: 'sound', cue: 'blank_turns_to_you', distance: 0.5 });
+      ctx.emit({ type: 'line', id: 'blind.keepClosed', text: tr('Nicht aufmachen.'), speaker: 'juna' });
+      return 'running';
+    }
+    return this.eyesOpen(s, ctx, fooled, v === 'give');
   }
 
-  private eyesOpen(s: Signals, ctx: MechanicContext, trustedFake: boolean): MechanicStatus {
-    if (!this.openGiven) {
-      this.openGiven = true;
+  private eyesOpen(s: Signals, ctx: MechanicContext, trustedFake: boolean, first: boolean): MechanicStatus {
+    if (first) {
       ctx.emit({ type: 'entity', id: this.o.entityId, action: 'lunge' });
-      ctx.emit({ type: 'line', id: 'blind.closeAgain', text: 'Zu!', speaker: 'juna' });
+      ctx.emit({ type: 'line', id: 'blind.keepClosed', text: tr('Nicht aufmachen.'), speaker: 'juna' });
       if (trustedFake) { this.fooled++; this.fakeWindowUntil = -1; }
       const end = trustedFake ? ctx.director.give('fakeJuna', 5) : ctx.director.give('eyesOpen');
       return end ? 'failed' : 'running';
@@ -196,7 +204,7 @@ export class BlindPhase implements Mechanic {
     this.stage = stage; this.stageT = t;
     if (stage === 'passage') ctx.emit({ type: 'sound', cue: 'passage_start' });
     if (stage === 'hum') ctx.emit({ type: 'sound', cue: 'juna_hum_true' });
-    if (stage === 'now') { ctx.emit({ type: 'line', id: 'blind.now', text: 'Jetzt.', speaker: 'juna' }); this.graceUntil = Infinity; }
+    if (stage === 'now') { ctx.emit({ type: 'line', id: 'blind.now', text: 'Jetzt.', speaker: 'juna' }); }
   }
 
   private pass(ctx: MechanicContext): MechanicStatus { this.cleanup(ctx); return 'passed'; }

@@ -46,7 +46,7 @@ describe('Horror-Modul am Kern', () => {
     const { api, cam, step, completeness } = fakeCtx();
     const p = api.blindPhase({ id: 'A2_1', duration: 10 });
     cam.eyesClosed = true; cam.eyeOpenness = 0; step(4);
-    cam.eyesClosed = false; cam.eyeOpenness = 1; step(1.3);
+    cam.eyesClosed = false; cam.eyeOpenness = 1; step(2.5 + 1.3); // Warnung, dann kostet es
     expect(completeness.value).toBeGreaterThan(5);
     expect(completeness.protocol().some(e => e.kindKey === 'give.eyesOpen')).toBe(true);
     cam.eyesClosed = true; cam.eyeOpenness = 0; step(12);

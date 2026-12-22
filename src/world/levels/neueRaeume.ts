@@ -96,7 +96,8 @@ const sendesaal: RoomDef = {
     { id: 'saal_vorhang_r', type: 'samtvorhang', x: 3.35, z: 7.75, rot: 90, params: { w: 1.3, h: 4.2, rail: false } },
     { id: 'saal_schabracke', type: 'schabracke', x: 3.5, z: 4.5, y: 4.45, rot: 90, params: { w: 8.9, n: 7 } },
     { id: 'saal_fluegel', type: 'fluegel', x: 1.55, z: 2.6 },
-    { id: 'saal_mikro', type: 'mikro', x: 2.75, z: 4.6, rot: 90 },
+    // Einsprechseite zur Bühne: Wer hier spricht, steht dahinter und schaut ins Publikum.
+    { id: 'saal_mikro', type: 'mikro', x: 3.1, z: 4.6, rot: -90 },
     { id: 'saal_tafel', type: 'anzeigetafel', ...wall(saalSize, 'e', 4.5, 3.35) },
     { id: 'saal_programm', type: 'heft', x: 3.1, z: 5.5, y: 0, rot: 70, params: { text: tr('PROGRAMM\nHeute:\n0417'), w: 0.24 } },
     ...REIHEN.flatMap((x, r) => [2.275, 6.725].map((z, k): PropDef => ({ id: `saal_reihe_${r}${k}`, type: 'stuhlreihe', x, z, rot: -90, params: { n: 4, pitch: 0.65, up: [(r * 3 + k) % 4] } }))),
@@ -164,7 +165,7 @@ const kellertreppe: RoomDef = {
 };
 
 const heizungSize = { w: 10, d: 7 };
-const spule = (id: string, x: number, z: number, rot: number, text: string, flat = false): PropDef => ({ id, type: 'spule', x, z, rot, params: { text, flat } });
+const spule = (id: string, x: number, text: string): PropDef => ({ id, type: 'spule', x, z: 4.42, y: 0.74, rot: 180, params: { text, size: 1.35 } });
 const heizungskeller: RoomDef = {
   id: 'heizungskeller', name: 'Heizungskeller', x: 13.4, z: -9.8, ...heizungSize, y: UNTEN, h: 3, surface: 'beton', wainscot: false, ...beton,
   lamps: [
@@ -182,7 +183,9 @@ const heizungskeller: RoomDef = {
     { id: 'heizung_spind', type: 'spind', ...wall(heizungSize, 'w', 1.3, 0, 0.32) },
     { id: 'heizung_tisch', type: 'tisch', x: 0.55, z: 3.9, rot: 90, params: { w: 1.1, d: 0.6 } },
     { id: 'diktat_6', type: 'gegenstand', x: 0.55, z: 3.8, y: 0.74, params: { form: 'band', name: tr('Diktatband 6'), tags: ['band', 'diktat', 'diktat_6'] } },
-    spule('heizung_spule1', 3.7, 4.3, 160, '0402'), spule('heizung_spule2', 4.15, 5.3, 200, '0411', true), spule('heizung_spule3', 7.4, 4.35, 195, '0416'),
+    // Drei Spulen zur Auswahl, in Griffhöhe neben der Ofentür (src/story/extras/boiler.ts)
+    { id: 'heizung_spulentisch', type: 'tisch', x: 3.75, z: 4.42, params: { w: 1.4, d: 0.45 } },
+    spule('heizung_spule1', 4.2, '0402'), spule('heizung_spule2', 3.75, '0411'), spule('heizung_spule3', 3.3, '0416'),
     { id: 'heizung_kohlen', type: 'kohlen', x: 8.2, z: 5.9 },
     { id: 'heizung_tank', type: 'tank', x: 1.0, z: 6.3 }, { id: 'heizung_tank2', type: 'tank', x: 2.25, z: 6.35, params: { r: 0.42, h: 1.8, color: 'clay' } },
     { id: 'heizung_pfeiler1', type: 'pfeiler', x: 3.9, z: 2.9 }, { id: 'heizung_pfeiler2', type: 'pfeiler', x: 7.6, z: 2.9 },

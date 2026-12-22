@@ -122,7 +122,10 @@ export class HorrorSystem {
     this.director.update(s);
     const full = this.senses.update(s, this.current);
     for (const r of [...this.running]) {
+      if (!this.running.includes(r)) continue; // in diesem Bild schon beendet: darf Lid und Anzeigen nicht wieder setzen
       const st = full ? 'failed' : r.m.update(s, this.ctx);
+      // Auch wer scheitert, bekommt das Bild zurück (Lid, Anzeigen). Beim Bestehen räumt die Situation selbst auf.
+      if (st === 'failed' && this.running.includes(r)) r.m.stop?.(this.ctx);
       if (st !== 'running') this.end(r, st);
     }
     this.strain.update(s.dt);

@@ -58,10 +58,7 @@ export const OBJECTS: Record<string, string> = {
   'kitchen.door': 'point:teekueche,0.3,1.2,2.0',
   'blanks.fuse': 'point:rohlingslager,4.5,1.4,7.0',
   'blind.hall.target': 'point:sonnengang,1.5,1.3,11.2',
-  'blind.hall.behind': 'point:sonnengang,1.5,1.3,0.6',
   'shelves.target': 'point:archiv,7.0,1.3,0.7',
-  'shelves.decoy1': 'point:archiv,2.5,1.3,1.4',
-  'shelves.decoy2': 'point:archiv,12.6,1.3,3.0',
   // Westflügel und Untergeschoss (src/world/levels/neueRaeume.ts)
   'foley.script': 'prop:geraeusch_skript',
   'foley.door': 'prop:geraeusch_tuer',

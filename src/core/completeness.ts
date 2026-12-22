@@ -59,7 +59,7 @@ export class Completeness {
     const applied = amount * DIFFICULTY_FACTOR[this.settings().difficulty ?? 'donation'];
     const from = this.value;
     const to = Math.min(100, from + applied);
-    if (to === from) return 0;
+    if (to === from) { if (to >= 100) this.checkThresholds(from, to); return 0; }
     this.flags.set('completeness', to);
     this.log(kind, to - from);
     this.bus.emit('completeness:change', { from, to, kind });
@@ -100,7 +100,8 @@ export class Completeness {
     for (const th of [COMPLETENESS_THRESHOLDS.face, COMPLETENESS_THRESHOLDS.freeSpeech, COMPLETENESS_THRESHOLDS.secondCopy]) {
       if (from < th && to >= th) this.bus.emit('completeness:threshold', { threshold: th });
     }
-    if (to >= 100 && !this.fullFired) {
+    // `from < 100`: Der Merker kann noch von einem früheren Spielstand stammen (Neues Spiel setzt nur die Zahl zurück).
+    if (to >= 100 && (from < 100 || !this.fullFired)) {
       this.fullFired = true;
       this.bus.emit('completeness:full', {});
     }
