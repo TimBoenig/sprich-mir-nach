@@ -180,7 +180,7 @@ export default defineModule({
     }
 
     // ------------------------------------------------------------ keepsake photos
-    const canSnap = () => ctx.sensors.mode === 'live' && !ctx.settings.streamerMode && !!ctx.sensors.cameraSource?.getVideo?.();
+    const canSnap = () => ctx.sensors.cameraLive && !ctx.settings.streamerMode && !!ctx.sensors.cameraSource?.getVideo?.();
     const snap = (kind: Parameters<Keepsake['take']>[0], score: number, afterMs: number, cond: () => boolean = () => true) => {
       if (!canSnap()) return;
       setTimeout(() => {
@@ -235,7 +235,7 @@ export default defineModule({
     function sayFact(): boolean {
       if (busy() || mechanics > 0) return false;
       const f = nextFact({
-        lang: lang(), act: ctx.director.act, live: ctx.sensors.mode === 'live', now: new Date(), device,
+        lang: lang(), act: ctx.director.act, live: ctx.sensors.cameraLive, now: new Date(), device,
         stats: tracker.s, previousVisit, said: (k) => !!ctx.flags.get(`x_${k}`),
       });
       if (!f) return false;
@@ -248,10 +248,12 @@ export default defineModule({
       touchAcc += dt;
       if (PLAY_ACTS.has(ctx.director.act)) {
         const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
+        // Ohne Kamera zählt nur die Stimme: Tastendrücke sind kein Lächeln.
+        const seen = ctx.sensors.cameraLive;
         tracker.frame({
           live: ctx.sensors.mode === 'live', act: ctx.director.act, dt,
-          eyesClosed: cam.eyesClosed, lookingAway: cam.lookingAway, smiling: cam.smiling, faceVisible: cam.faceVisible,
-          covered: cam.covered, faceCount: cam.faceCount, db: mic.db,
+          eyesClosed: seen && cam.eyesClosed, lookingAway: seen && cam.lookingAway, smiling: seen && cam.smiling, faceVisible: !seen || cam.faceVisible,
+          covered: seen && cam.covered, faceCount: seen ? cam.faceCount : 1, db: mic.db,
         });
       }
       if (DARK_ACTS.has(ctx.director.act)) {

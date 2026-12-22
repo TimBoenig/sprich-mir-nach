@@ -3,6 +3,7 @@
  * title / optin / pause / settings / death bereit (Verträge siehe docs/architecture.md).
  * Die eigentliche Oberfläche steckt in ./ui.ts und kennt den Kern nicht.
  */
+import { buildMicGate } from './mic-gate';
 import { defineModule, type GameContext, type RecorderSample, type Settings as CoreSettings, type UiApi, type MenuId } from '@core';
 import { createUi, type DamageKind, type HudState, type HudTask, type FailReport, type Settings, type Ui } from './ui';
 import type { HudObjective } from './types';
@@ -48,7 +49,7 @@ export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Setting
     musicVolume: c.musicVolume,
     voiceVolume: c.voiceVolume,
     sfxVolume: c.sfxVolume,
-    sensorMode: c.sensorMode === 'mock' ? 'simulated' : 'live',
+    useCamera: c.useCamera,
     streamSafe: c.streamerMode,
     reduceFlashes: c.reduceFlashes,
     graphics: c.graphics,
@@ -58,7 +59,7 @@ export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Setting
     subtitleSize: c.subtitleSize,
     subtitleBackdrop: c.subtitleBackdrop,
     subtitlePace: c.subtitlePace,
-    consent: { given: c.sensorConsent, camera: c.sensorConsent && c.sensorMode === 'live', mic: c.sensorConsent && c.sensorMode === 'live', at: null },
+    consent: { given: c.sensorConsent, camera: c.sensorConsent && c.useCamera, mic: c.sensorConsent, at: null },
   });
 }
 export function toCore(s: Settings): Partial<CoreSettings> {
@@ -68,7 +69,7 @@ export function toCore(s: Settings): Partial<CoreSettings> {
     musicVolume: s.musicVolume,
     voiceVolume: s.voiceVolume,
     sfxVolume: s.sfxVolume,
-    sensorMode: s.sensorMode === 'simulated' ? 'mock' : 'live',
+    useCamera: s.useCamera,
     streamerMode: s.streamSafe,
     reduceFlashes: s.reduceFlashes,
     graphics: s.graphics,
@@ -146,6 +147,7 @@ export default defineModule({
         remove: (slot) => ctx.save.deleteSlot(slot),
       },
       skipConsentGate: true,
+      playable: () => typeof matchMedia !== 'function' || matchMedia('(any-pointer: fine)').matches || !matchMedia('(any-pointer: coarse)').matches || ctx.input?.device === 'pad',
       handleEscape: false, // Esc/P gehören dem Kern
       onStart: () => settle('new', 'title'),
       onContinue: () => settle('continue', 'title'),
@@ -176,8 +178,9 @@ export default defineModule({
       },
       onConsent: (c) => {
         // Nur die Optin-Seite fragt; in den Einstellungen bedeutet given:false „widerrufen“.
-        if (c.given) settle(c.camera ? 'live' : 'mock', 'optin');
+        if (c.given) settle(c.camera ? 'live' : 'mic', 'optin');
       },
+      onConsentBack: () => settle('back', 'optin'),
     }, settings);
     // Der Kern-Klick (Pointer-Lock) darf nicht an der HUD-Wurzel hängen bleiben.
     (host.lastElementChild as HTMLElement | null)?.style.setProperty('pointer-events', 'none');
@@ -205,6 +208,9 @@ export default defineModule({
           switch (id) {
             case 'title': ui.setHasSave(!!d.hasSave); ui.showMainMenu(); break;
             case 'optin': ui.showConsent(); break;
+            case 'micgate':
+              ui.showCustom(buildMicGate(ctx, { lost: d.lost === true }, (v) => { ui.hideAll(); settle(v, 'micgate'); }));
+              break;
             case 'pause': ui.showPause(); break;
             case 'settings': ui.showSettings(true); break;
             case 'achievements': {
@@ -284,8 +290,7 @@ export default defineModule({
       if (acc < 0.1) return;
       acc = 0;
       const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
-      const mock = ctx.sensors.mode === 'mock';
-      const st = (kind: 'camera' | 'mic') => (mock ? 'sim' : ctx.sensors.isLost(kind) ? 'lost' : 'ok') as 'ok' | 'lost' | 'sim';
+      const st = (kind: 'camera' | 'mic') => ((kind === 'camera' ? !ctx.sensors.cameraLive : ctx.sensors.mode === 'mock') ? 'sim' : ctx.sensors.isLost(kind) ? 'lost' : 'ok') as 'ok' | 'lost' | 'sim';
       const act = ACT_NUM[ctx.director.act];
       hudData = {
         ...hudData,

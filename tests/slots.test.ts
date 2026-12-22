@@ -85,7 +85,7 @@ describe('Menüs für Spielstände und Gerät', () => {
     button('Wirklich?').click();
     expect(save.slots()[0].used).toBe(false);
   });
-  it('Taste im Menü neu belegen, belegte Sensor-Taste im Trockenlauf ablehnen', () => {
+  it('Taste im Menü neu belegen, ohne Kamera deren Ersatz-Taste ablehnen', () => {
     const { ui, save } = ctxWithUi();
     void ui.openMenu('settings');
     button('Steuerung').click();
@@ -94,7 +94,7 @@ describe('Menüs für Spielstände und Gerät', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyR' }));
     expect(save.settings.keyBindings).toEqual({ interact: 'KeyR' });
     expect(key().textContent).toBe('R');
-    save.updateSettings({ sensorMode: 'mock' });
+    save.updateSettings({ useCamera: false });
     key().click();
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyC' }));
     expect(save.settings.keyBindings).toEqual({ interact: 'KeyR' });

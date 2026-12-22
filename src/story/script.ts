@@ -309,7 +309,7 @@ export class Script {
   smiles(): boolean {
     const cam = this.ctx.sensors.camera;
     if (cam.smiling) return true;
-    if (this.goalAge < 7 || !cam.faceVisible || this.ctx.sensors.mode !== 'live') return false;
+    if (this.goalAge < 7 || !cam.faceVisible || !this.ctx.sensors.cameraLive) return false;
     const thr = this.ctx.services.tryGet('camera')?.signals.expression.smileThreshold;
     return typeof thr === 'number' && cam.smile > thr * 0.7;
   }

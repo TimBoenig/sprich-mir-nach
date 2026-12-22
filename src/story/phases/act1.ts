@@ -30,9 +30,9 @@ export const act1: PhaseDef[] = [
     await s.reach('zone.forecourt.door', { radius: 2.5, fallbackWait: 1.5 });
     if (!(await s.until(() => faceSeen(s), 8))) {
       s.ui('A1_ANK_03');
-      await s.task(tr('Schau in deine Webcam, damit die Tür dich erkennt'), () => s.until(() => faceSeen(s) || ctx.sensors.mode === 'mock', 30), { kind: 'do', sense: 'face' });
+      await s.task(tr('Schau in deine Webcam, damit die Tür dich erkennt'), () => s.until(() => faceSeen(s) || !ctx.sensors.cameraLive, 30), { kind: 'do', sense: 'face' });
     }
-    if (ctx.sensors.camera.brightness < 0.15 && ctx.sensors.mode === 'live') await s.say('A1_ANK_05');
+    if (ctx.sensors.camera.brightness < 0.15 && ctx.sensors.cameraLive) await s.say('A1_ANK_05');
     if (ctx.sensors.camera.faceCount >= 2) await s.say('A1_ANK_06');
     s.cue('door.open:forecourt');
     await s.say('A1_ANK_04');

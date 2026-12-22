@@ -28,6 +28,10 @@ export interface AnalyzerOptions {
 const VOCAL: VoiceClass[] = ['whisper', 'speech', 'shout'];
 const RANK: Record<VoiceClass, number> = { silent: 0, breath: 1, noise: 1, whisper: 2, speech: 3, shout: 4 };
 
+/** Ab so vielen Lücken gilt das Mikrofon als eines mit Rauschsperre; stumm ist es dann erst nach dieser Zeit. */
+const GATE_AFTER = 4;
+const GATE_MAX_S = 25;
+
 export class MicAnalyzer {
   profile: MicProfile;
   th: Thresholds;
@@ -63,6 +67,8 @@ export class MicAnalyzer {
     this.floorDb = this.floorTarget = this.refFloor = this.profile.floorDb;
   }
 
+  /** Lücken aus digitaler Stille, nach denen wieder etwas zu hören war. */
+  private gaps = 0;
   private sensitivityDb = 0;
   setSensitivity(db: number) { this.sensitivityDb = db; this.th = thresholdsFor(this.profile, db); }
   setProfile(p: MicProfile) { this.profile = p; this.th = thresholdsFor(p, this.sensitivityDb); this.floorDb = this.floorTarget = this.refFloor = p.floorDb; this.floorHist = []; }
@@ -97,7 +103,7 @@ export class MicAnalyzer {
     if (s.permission === 'denied') return 'denied';
     if (s.ended) return 'lost';
     if (s.trackMuted || s.trackEnabled === false) return 'muted';
-    if (this.mutedFor >= this.muteAfterS) return 'muted';
+    if (this.mutedFor >= (this.gaps >= GATE_AFTER ? GATE_MAX_S : this.muteAfterS)) return 'muted';
     return 'ok';
   }
 
@@ -122,6 +128,9 @@ export class MicAnalyzer {
     const th = this.th;
 
     // Mute: digitale Stille
+    // Manche Geräte und Treiber (Rauschsperre im Headset, Stimmisolation) liefern zwischen den Worten selbst digitale
+    // Stille. Wer nach solchen Lücken immer wieder zu hören ist, ist nicht stumm, sondern hat so ein Mikrofon.
+    if (st.rms >= 1e-5 && this.mutedFor >= 0.4 && !this.source.trackMuted && this.mutedFor < GATE_MAX_S) this.gaps++;
     this.mutedFor = st.rms < 1e-5 ? this.mutedFor + dt : 0;
     const sensor = this.sensorState();
     this.trackFloor(rawDb, dt, sensor === 'ok');

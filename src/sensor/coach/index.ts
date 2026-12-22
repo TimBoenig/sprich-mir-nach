@@ -18,6 +18,7 @@ import { defineModule, type GameContext } from '@core';
 import type { GoalSense, StoryGoal } from '../../story/script';
 import { cameraBlind } from '../../story/extras/blindcam';
 import { MORGENLIED } from '../mic/melody';
+import { CAMERA_SENSES } from '../../guide/places';
 
 declare module '@core/events' {
   interface GameEvents {
@@ -33,7 +34,7 @@ const TXT: Record<Lang, Record<string, string>> = {
   de: {
     smile: 'LÄCHELN', stopSmile: 'NEUTRAL', speak: 'SPRECHEN', whisper: 'FLÜSTERN', shout: 'RUFEN', hum: 'SUMMEN',
     silent: 'STILLE', eyes: 'AUGEN ZU', noBlink: 'NICHT BLINZELN', head: 'KOPF DREHEN', face: 'GESICHT', grimace: 'GRIMASSE', cover: 'HAND VOR DIE KAMERA',
-    ok: 'erkannt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Kamera aus: Taste im Trockenlauf',
+    ok: 'erkannt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Ohne Kamera: Die Taste steht beim Ziel (F1 zeigt alle)',
     smileMore: 'Breiter lächeln, ruhig mit Zähnen', smileOk: 'Lächeln erkannt', smileOff: 'Lächeln lockerlassen', neutralOk: 'Neutral',
     louder: 'Etwas lauter, normal sprechen', hear: 'Ich höre dich', muted: 'Mikro stumm oder aus?',
     whisperOk: 'Flüstern gehört', whisperTip: 'Leise ins Mikro flüstern',
@@ -47,7 +48,7 @@ const TXT: Record<Lang, Record<string, string>> = {
   en: {
     smile: 'SMILE', stopSmile: 'NEUTRAL', speak: 'SPEAK', whisper: 'WHISPER', shout: 'SHOUT', hum: 'HUM',
     silent: 'SILENCE', eyes: 'EYES CLOSED', noBlink: "DON'T BLINK", head: 'TURN HEAD', face: 'FACE', grimace: 'GRIMACE', cover: 'HAND OVER CAMERA',
-    ok: 'detected', noFace: 'Face not in view. Move closer or add light?', camOff: 'Camera off: use the dry-run key',
+    ok: 'detected', noFace: 'Face not in view. Move closer or add light?', camOff: 'No camera: the key is shown next to the goal (F1 lists all)',
     smileMore: 'Smile wider, teeth are fine', smileOk: 'Smile detected', smileOff: 'Let the smile go', neutralOk: 'Neutral',
     louder: 'A bit louder, normal voice', hear: 'I can hear you', muted: 'Mic muted or off?',
     whisperOk: 'Whisper heard', whisperTip: 'Whisper softly into the mic',
@@ -88,7 +89,6 @@ const KEYS: Record<Lang, { skip: string; replay: string }> = {
 const STUCK_S = 6;
 const SYLL: Record<Lang, string[]> = { de: ['Mor', 'gen', 'rot'], en: ['Mor', 'ning', 'red'] };
 
-const CAMERA_SENSES: GoalSense[] = ['smile', 'stopSmile', 'eyes', 'noBlink', 'head', 'face', 'grimace'];
 const MIC_SENSES: GoalSense[] = ['speak', 'whisper', 'shout', 'hum', 'silent'];
 
 const CSS = `
@@ -179,9 +179,11 @@ export default defineModule({
     let melody: { mode: 'demo' | 'you'; t0: number; toneS: number } | null = null;
     const lang = (): Lang => getLang();
     const T = (k: string) => TXT[lang()][k] ?? k;
+    /** Kamera-Aufgabe, die gerade eine Taste löst (steht neben dem Ziel). Dann helfen Gesichts-Tipps nicht. */
+    const byKey = (s: GoalSense) => CAMERA_SENSES.includes(s) && !ctx.sensors.cameraLive;
 
     const attachVideo = () => {
-      const want = !!sense && CAMERA_SENSES.includes(sense) && !ctx.settings.streamerMode && ctx.sensors.mode === 'live';
+      const want = !!sense && CAMERA_SENSES.includes(sense) && !ctx.settings.streamerMode && ctx.sensors.cameraLive;
       const v = want ? ctx.services.tryGet('camera')?.getVideo?.() ?? null : null;
       const stream = v ? (v.srcObject as MediaStream | null) : null;
       if (stream && video.srcObject !== stream) { video.srcObject = stream; void video.play().catch(() => {}); }
@@ -195,7 +197,7 @@ export default defineModule({
       box.classList.toggle('on', !!s || !!melody);
       if (s) title.textContent = T(s);
       struggle = 0;
-      const guide = s ? HOWTO[lang()][s] : undefined;
+      const guide = s && !byKey(s) ? HOWTO[lang()][s] : undefined;
       // Anleitung beim ersten Mal; das Spiegelzimmer zeigt sie noch einmal, dort zählt jeder Schritt.
       const first = !!s && (!taught.has(s) || ctx.director.current === 'act1.mirror');
       how.replaceChildren(...(guide && first ? guide.how.map((x) => { const li = document.createElement('li'); li.textContent = x; return li; }) : []));
@@ -243,7 +245,7 @@ export default defineModule({
         // Beim Summen zählt das Lied, nicht der einzelne Ton: Zeit läuft weiter, bis das Ziel weg ist.
         struggle = v.ok && sense !== 'hum' ? 0 : struggle + step;
         const stuck = struggle > (sense === 'hum' ? STUCK_S * 1.5 : STUCK_S);
-        setText(tip, stuck ? HOWTO[lang()][sense]?.stuck ?? '' : tip.textContent ?? '');
+        setText(tip, stuck ? (byKey(sense) ? T('camOff') : HOWTO[lang()][sense]?.stuck ?? '') : tip.textContent ?? '');
         const k = [melody?.mode === 'you' ? KEYS[lang()].replay : '', (stuck || keys.dataset.skip === String(goalId)) && skip ? KEYS[lang()].skip : ''].filter(Boolean).join('   ');
         if (stuck && skip) keys.dataset.skip = String(goalId);
         setText(keys, k);
@@ -295,9 +297,9 @@ interface Reading { ok: boolean; bar: number | null; mark: number | null; text: 
 function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => string): Reading {
   const cam = ctx.sensors.camera;
   const mic = ctx.sensors.mic;
-  const mock = ctx.sensors.mode === 'mock';
+  const mock = !ctx.sensors.cameraLive; // Tasten statt Kamera
   if (!sense) return { ok: false, bar: null, mark: null, text: '' };
-  if (CAMERA_SENSES.includes(sense) && !mock && !cam.faceVisible && sense !== 'eyes') return { ok: false, bar: null, mark: null, text: T('noFace') };
+  if (CAMERA_SENSES.includes(sense) && !mock && !cam.faceVisible && sense !== 'eyes' && sense !== 'cover') return { ok: false, bar: null, mark: null, text: T('noFace') };
   switch (sense) {
     case 'smile':
     case 'stopSmile': {

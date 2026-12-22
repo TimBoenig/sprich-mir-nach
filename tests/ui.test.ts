@@ -58,14 +58,16 @@ describe('createUi', () => {
     expect(log).toEqual([]);
     expect(document.body.textContent).toContain('nichts wird hochgeladen');
     expect(document.body.textContent).toContain('nur im Arbeitsspeicher');
-    click('Einverstanden, Sensoren nutzen');
+    click('Mit Kamera und Mikrofon spielen (empfohlen)');
     expect(log).toEqual(['consent:true', 'start']);
   });
-  it('Modus ohne Kamera und Mikro startet simuliert', () => {
+  it('die Kamera ist freiwillig, ohne Mikrofon gibt es keinen Knopf', () => {
     const { ui, log } = mk();
     click('Aufnahmetag beginnen');
-    click('Trockenlauf: ohne Kamera und Mikrofon');
-    expect(ui.getSettings().sensorMode).toBe('simulated');
+    expect(document.body.textContent).toContain('Ohne Mikrofon beginnt dieses Spiel nicht');
+    click('Nur mit Mikrofon spielen');
+    expect(ui.getSettings().useCamera).toBe(false);
+    expect(ui.getSettings().consent.mic).toBe(true);
     expect(log).toEqual(['consent:false', 'start']);
   });
   it('zeigt Scheitern, Ursache, Karte und gefährliche Texte nur als Text', () => {

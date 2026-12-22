@@ -122,6 +122,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     list.append(btn(t('menu.settings'), '', () => { settingsReturn = 'main'; ui.showSettings(); }));
     if (cb.onExit) list.append(btn(t('menu.exit'), '', () => cb.onExit!()));
     p.append(list);
+    if (cb.playable?.() === false) p.append(el('p', 'hint warn', t('menu.noKeyboard')));
     screens.main.replaceChildren(frame('list', '▶ PLAY', p));
   }
 
@@ -165,18 +166,18 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (settings.streamSafe) p.append(el('p', 'hint', t('consent.stream')));
     p.append(btn(t('consent.allow'), '', () => {
       const c: Consent = { given: true, camera: true, mic: true, at: Date.now() };
-      commit({ consent: c, sensorMode: 'live' });
+      commit({ consent: c, useCamera: true });
       cb.onConsent(c);
       cb.onStart();
     }));
-    p.append(btn(t('consent.sim'), 'ghost', () => {
-      const c: Consent = { given: true, camera: false, mic: false, at: Date.now() };
-      commit({ consent: c, sensorMode: 'simulated' });
+    p.append(btn(t('consent.micOnly'), 'ghost', () => {
+      const c: Consent = { given: true, camera: false, mic: true, at: Date.now() };
+      commit({ consent: c, useCamera: false });
       cb.onConsent(c);
       cb.onStart();
     }));
-    p.append(el('p', 'hint', t('consent.simHint')));
-    p.append(back(() => ui.showMainMenu()));
+    p.append(el('p', 'hint', t('consent.micOnlyHint')));
+    p.append(back(() => (cb.onConsentBack ? cb.onConsentBack() : ui.showMainMenu())));
     screens.consent.replaceChildren(frame('panel', '● REC ?', p));
   }
 
@@ -251,7 +252,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       body.append(...slider(t('set.subBg'), settings.subtitleBackdrop, 0.4, 1, 0.05, (v) => commit({ subtitleBackdrop: v })));
       body.append(captionPreview());
     } else if (tab === 'sensors') {
-      body.append(select$(t('set.sensorMode'), settings.sensorMode, [['live', t('set.sensor.live')], ['simulated', t('set.sensor.simulated')]], (v) => { commit({ sensorMode: v as Settings['sensorMode'] }); again(t('set.sensorMode')); }));
+      body.append(...check(t('set.useCamera'), settings.useCamera, (v) => { commit({ useCamera: v }); again(t('set.useCamera')); }, t(settings.useCamera ? 'set.useCamera.hint' : 'set.useCamera.off')));
       if (cb.sensorRows) body.append(...cb.sensorRows(widgets));
       body.append(...slider(t('set.micSens'), settings.micSensitivity, 0, 1, 0.05, (v) => commit({ micSensitivity: v })));
       if (settings.consent.given) {

@@ -4,8 +4,8 @@ import type { GameContext } from '@core';
 /** Solange dieses Flag gesetzt ist, wertet das Haus eine verdeckte Kamera nicht als Schummeln. */
 export const CAMERA_FREE = 'camera_free';
 
-/** Sieht die Kamera den Spieler nicht? Im Trockenlauf zählt auch die Taste für geschlossene Augen. */
+/** Sieht die Kamera den Spieler nicht? Ohne Kamera zählt auch die Taste für geschlossene Augen. */
 export function cameraBlind(ctx: GameContext): boolean {
-  const { camera: cam, mode } = ctx.sensors;
-  return cam.covered || !cam.faceVisible || (mode !== 'live' && cam.eyesClosed);
+  const { camera: cam, cameraLive } = ctx.sensors;
+  return cam.covered || !cam.faceVisible || (!cameraLive && cam.eyesClosed);
 }

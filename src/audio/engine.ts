@@ -28,6 +28,11 @@ const ROOMS: Record<RoomPreset, { seconds: number; damping: number; wet: number 
  * Zentrale Audio-Engine. Muss nach einer Nutzergeste erzeugt/fortgesetzt werden
  * (`await AudioEngine.create()`), danach lässt sich alles über `setTension` steuern.
  */
+/** resume() kann ohne Tonausgabe oder ohne Klick ewig warten (Firefox, Safari). Der Spielstart darf daran nie hängen. */
+export function wake(ctx: AudioContext): Promise<void> {
+  return Promise.race([ctx.resume().catch(() => {}), new Promise<void>((r) => setTimeout(r, 1500))]);
+}
+
 export class AudioEngine {
   readonly ctx: AudioContext;
   readonly buses: Record<BusName, Bus>;
@@ -65,7 +70,7 @@ export class AudioEngine {
 
   static async create(opts: { context?: AudioContext } = {}): Promise<AudioEngine> {
     const ctx = opts.context ?? new AudioContext({ latencyHint: 'interactive' });
-    if (ctx.state !== 'running') await ctx.resume();
+    if (ctx.state !== 'running') await wake(ctx);
     return new AudioEngine(ctx);
   }
 

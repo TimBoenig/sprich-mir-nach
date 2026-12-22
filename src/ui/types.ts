@@ -1,6 +1,5 @@
 // Gemeinsame Typen der UI-Schicht. Der Kern (src/core) spricht NUR über diese Typen mit der UI.
 export type Lang = 'de' | 'en';
-export type SensorMode = 'live' | 'simulated';
 export type SensorStatus = 'ok' | 'lost' | 'sim';
 
 export interface Consent {
@@ -17,7 +16,8 @@ export interface Settings {
   voiceVolume: number; // 0..1
   sfxVolume: number; // 0..1
   micSensitivity: number; // 0..1
-  sensorMode: SensorMode;
+  /** Kamera ist freiwillig; das Mikrofon ist immer an. */
+  useCamera: boolean;
   /** Stream-Modus: nichts Persönliches auf Bildschirm/Karte, Flash-Reduktion, Untertitel, kontrastreich. */
   streamSafe: boolean;
   reduceFlashes: boolean;
@@ -149,6 +149,10 @@ export interface UiCallbacks {
   onRestart(): void;
   onQuitToMenu(): void;
   onSettingsChange(s: Settings): void;
+  /** Zurück auf der Einwilligungsseite. */
+  onConsentBack?: () => void;
+  /** false: Gerät ohne Tastatur, Maus und Gamepad (Handy, Tablet). */
+  playable?: () => boolean;
   /** Wird nach der Einwilligung aufgerufen, damit der Sensor-Bereich getUserMedia startet. */
   onConsent(c: Consent): void;
   /** Spieler markiert einen Clip-Moment (F9). */

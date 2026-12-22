@@ -122,10 +122,18 @@ export interface CameraSource {
   calibrate?(seconds: number): Promise<Partial<CalibrationData>>;
 }
 
+/**
+ * insecure = no https, unsupported = browser without microphone access, denied = blocked by the player or the page,
+ * system = blocked by the operating system, missing = no device, busy = used by another program.
+ */
+export type MicFailure = 'insecure' | 'unsupported' | 'denied' | 'system' | 'missing' | 'busy' | 'error';
+
 /** Implemented by src/sensor/mic. */
 export interface MicSource {
   readonly kind: 'mic';
   readonly state: Readonly<MicState>;
+  /** Why the last start failed (or the running mic stopped). */
+  readonly failure?: MicFailure | null;
   start(): Promise<boolean>;
   stop(): void;
   update(realDt: number): void;
@@ -138,8 +146,12 @@ export interface MicSource {
 
 // ---------------------------------------------------------------- settings
 export interface Settings {
-  /** live = real camera/mic, mock = keyboard substitute (also the no-hardware fallback). */
+  /** Always 'live' for players: the microphone is mandatory. 'mock' only survives in old saves and asks again. */
   sensorMode: 'live' | 'mock';
+  /** Camera is optional (recommended). false = keys replace the camera, the microphone stays real. */
+  useCamera: boolean;
+  /** The player's voice was heard once in the sound check, so later starts only check quickly. */
+  micChecked: boolean;
   /** Player accepted the local-only sensor opt-in. */
   sensorConsent: boolean;
   masterVolume: number;
@@ -195,6 +207,8 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   sensorMode: 'live',
+  useCamera: true,
+  micChecked: false,
   sensorConsent: false,
   masterVolume: 0.9,
   musicVolume: 0.7,
@@ -278,7 +292,7 @@ export interface AudioApi {
   playBuffer?(buffer: AudioBuffer, opts?: SoundOptions & { effect?: string }): SoundHandle | null;
 }
 
-export type MenuId = 'title' | 'optin' | 'calibration' | 'pause' | 'settings' | 'death' | 'credits' | (string & {});
+export type MenuId = 'title' | 'optin' | 'micgate' | 'calibration' | 'pause' | 'settings' | 'death' | 'credits' | (string & {});
 
 /** Implemented by src/ui. */
 export interface UiApi {

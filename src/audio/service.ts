@@ -1,5 +1,5 @@
 import type { AudioApi, SoundHandle, SoundOptions } from '@core/types';
-import { AudioEngine } from './engine';
+import { AudioEngine, wake } from './engine';
 import type { Scene } from './ambience';
 import type { Surface, SfxName } from './sfx';
 import type { ShockKind, ShockOpts } from './shocks';
@@ -36,7 +36,7 @@ export class AudioService implements AudioApi {
   /** Aus einer Nutzergeste aufrufen (Klick auf dem Titelbildschirm / Opt-in). */
   async resume(): Promise<void> {
     if (this.engine) {
-      if (this.engine.ctx.state !== 'running') await this.engine.ctx.resume();
+      if (this.engine.ctx.state !== 'running') await wake(this.engine.ctx);
       return;
     }
     this.starting ??= (async () => {

@@ -10,8 +10,8 @@
  */
 import * as THREE from 'three';
 import { defineModule, type GameContext } from '@core';
-import type { StoryGoal } from '../story/script';
-import { DRY_KEY, WHERE, goText } from './places';
+import type { GoalSense, StoryGoal } from '../story/script';
+import { CAMERA_SENSES, DRY_KEY, WHERE, goText } from './places';
 import { hintFor, showWay, StuckMeter } from './logic';
 import { agendaFor } from './agenda';
 import { tr } from '../i18n/lang';
@@ -139,7 +139,7 @@ function fallbackPoint(ctx: GameContext, name: string): { point: THREE.Vector3; 
 }
 
 function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[1]) {
-  const mock = ctx.sensors.mode === 'mock';
+  const byKey = (s: GoalSense) => ctx.sensors.mode === 'mock' || (CAMERA_SENSES.includes(s) && !ctx.sensors.cameraLive);
   let text = g.text ?? '';
   let detail: string | undefined;
   if (g.kind === 'use') {
@@ -152,7 +152,7 @@ function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[
     id: g.id,
     text,
     detail,
-    key: mock && g.sense ? DRY_KEY[g.sense] : undefined,
+    key: g.sense && byKey(g.sense) ? DRY_KEY[g.sense] : undefined,
     hint: hintFor(g, t, ctx.input.label('interact')),
   };
 }

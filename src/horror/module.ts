@@ -166,6 +166,7 @@ export default defineModule({
 export function snapshot(ctx: GameContext): SensorSnapshot {
   const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
   const mock = ctx.sensors.mode === 'mock';
+  const noCam = !ctx.sensors.cameraLive; // Tasten statt Kamera
   const sig = ctx.services.tryGet('mic' as never) as { signals?: () => { relDb: number; spike: boolean } | null } | null;
   const ms = mock ? null : sig?.signals?.() ?? null;
   const on = (st: string) => st === 'live' || st === 'mock';
@@ -173,7 +174,7 @@ export function snapshot(ctx: GameContext): SensorSnapshot {
     t: ctx.time.now,
     simulated: mock,
     camera: {
-      available: on(cam.status) || mock,
+      available: on(cam.status) || noCam,
       covered: cam.covered || ctx.sensors.isLost('camera'),
       faceVisible: cam.faceVisible,
       faceCount: cam.faceCount ?? (cam.faceVisible ? 1 : 0),
@@ -187,7 +188,7 @@ export function snapshot(ctx: GameContext): SensorSnapshot {
       motion: cam.motion ?? 0,
       expression: cam.grimace ?? null,
       brightness: cam.brightness,
-      confidence: mock ? (cam.faceVisible ? 1 : 0) : cam.confidence,
+      confidence: noCam ? (cam.faceVisible ? 1 : 0) : cam.confidence,
     },
     mic: {
       available: on(mic.status) || mock,

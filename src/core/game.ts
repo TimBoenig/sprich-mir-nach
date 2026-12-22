@@ -16,13 +16,13 @@ import { Recorder } from './recorder';
 import { RenderHost } from './render';
 import { Flags, SaveManager } from './save';
 import { Scheduler } from './scheduler';
-import { MOCK_KEYS, SensorHub } from './sensors';
+import { CAMERA_KEYS, MOCK_KEYS, SensorHub } from './sensors';
 import { ServiceRegistry } from './services';
 import type { GameContext, GameTime } from './context';
 import type { GameModule } from './types';
 import { installStubs } from './stubs';
 import { registerBootPhases, FIRST_STORY_PHASE } from './boot';
-import { DebugOverlay, MockKeyHelp } from './debug';
+import { DebugOverlay, KeyEyelids, MockKeyHelp } from './debug';
 import { runOptIn } from './boot';
 import { CrashGuard } from './crash';
 import { AutoQuality } from './quality';
@@ -30,6 +30,8 @@ import { AutoQuality } from './quality';
 /** So lange (und mindestens so viele Bilder) darf ein Kernteil am Stück scheitern, bevor der Neustart kommt. */
 const FATAL_SECONDS = 2;
 const FATAL_FRAMES = 8;
+/** So lange darf das Mikrofon fehlen (es startet sich selbst neu), bevor das Spiel anhält. */
+const MIC_GONE_S = 4;
 /** So lange darf die Grafikkarte weg sein (Treiber-Neustart dauert meist ein, zwei Sekunden). */
 const CONTEXT_TIMEOUT_MS = 8000;
 
@@ -49,6 +51,7 @@ export class Game {
   private running = false;
   private debugOverlay: DebugOverlay | null = null;
   private keyHelp: MockKeyHelp | null = null;
+  private eyelids: KeyEyelids | null = null;
   private startPhaseOverride: string | null = null;
   private pad!: GamepadDriver;
   readonly crash = new CrashGuard();
@@ -110,7 +113,7 @@ export class Game {
     this.ctx = ctx;
     director.attach(ctx);
     sensors.devOverrides = ctx.debug;
-    if (params.get('mock') === '1') { sensors.setMode('mock'); }
+    if (params.get('mock') === '1') { sensors.devMock = true; sensors.setMode('mock'); }
     this.startPhaseOverride = params.get('phase');
     input.attach(window, render.canvas);
     this.pad = new GamepadDriver(input);
@@ -121,12 +124,14 @@ export class Game {
     (window as unknown as { __game?: GameContext }).__game = ctx;
     if (ctx.debug) this.debugOverlay = new DebugOverlay(ctx, opts.uiRoot);
     this.keyHelp = new MockKeyHelp(ctx, opts.uiRoot);
+    this.eyelids = new KeyEyelids(ctx, opts.container);
     this.auto = new AutoQuality(ctx.settings.graphicsAuto);
     this.applyQuality();
     const gpu = render.gpuName();
     this.crash.info = () => `Grafik: ${gpu} · Stufe ${render.quality} · ${render.width}x${render.height} @${window.devicePixelRatio}\nBrowser: ${navigator.userAgent}`;
     this.wireFlow();
     this.wireRecovery();
+    this.wireDevices();
   }
 
   async start(): Promise<void> {
@@ -141,15 +146,15 @@ export class Game {
         console.error(`[game] module "${m.id}" failed to init`, e);
       }
     }
-    if (ctx.sensors.mode === 'live' && ctx.settings.sensorMode === 'mock') ctx.sensors.setMode('mock');
     ctx.bus.emit('game:ready', {});
     this.running = true;
     this.last = performance.now();
     requestAnimationFrame(this.frame);
     const jump = this.startPhaseOverride;
     if (jump && ctx.director.has(jump)) {
-      // dev jump: skip menus, mock sensors unless live already chosen
-      if (!ctx.settings.sensorConsent) ctx.sensors.setMode('mock');
+      // dev jump: skip menus, no hardware
+      ctx.sensors.devMock = true;
+      ctx.sensors.setMode('mock');
       this.teleportToPhase(jump);
       ctx.bus.emit('game:start', { newGame: false });
       ctx.input.enabled = true;
@@ -189,6 +194,7 @@ export class Game {
     this.guard('sensors', () => {
       ctx.sensors.update(realDt);
       ctx.recorder.update(realDt, time.realNow, ctx.director.current, ctx.sensors);
+      this.watchMic(realDt);
     }, true);
 
     if (!time.paused) {
@@ -220,6 +226,7 @@ export class Game {
     if (ctx.debug && ctx.input.wasKeyPressed('F2')) ctx.director.advance();
     this.debugOverlay?.update();
     this.keyHelp?.update();
+    this.eyelids?.update();
     this.guard('render', () => ctx.render.render(dt), true);
     ctx.input.endFrame();
   };
@@ -312,7 +319,7 @@ export class Game {
     if (!cut || !this.resumePoint()) return false;
     ctx.input.enabled = false;
     this.crash.show(cut.reason, () => {
-      void runOptIn(ctx).then(() => this.startGame(false)).catch((e) => { console.error('[game] Weiterspielen', e); ctx.director.goto('boot.title'); });
+      void runOptIn(ctx).then((ok) => { if (ok) this.startGame(false); else ctx.director.goto('boot.title'); }).catch((e) => { console.error('[game] Weiterspielen', e); ctx.director.goto('boot.title'); });
     }, () => ctx.director.goto('boot.title'));
     return true;
   }
@@ -387,12 +394,57 @@ export class Game {
     });
   }
 
+  /** Mikrofon mitten im Spiel weg (abgezogen, Erlaubnis entzogen): anhalten, bis es wieder da ist. */
+  private wireDevices(): void {
+    const { ctx } = this;
+    ctx.bus.on('sensor:camera', ({ live, reason }) => {
+      this.applySettings();
+      if (ctx.director.act === 'boot') return;
+      if (reason === 'failed') ctx.services.tryGet('ui')?.notice(tr('Kamera weg. Bis sie zurück ist, helfen die Tasten (F1 zeigt sie).'), 'warn');
+      else if (live) ctx.services.tryGet('ui')?.notice(tr('Kamera wieder da.'));
+    });
+    // Einstellungen: Kamera im laufenden Spiel an- oder abschalten.
+    let useCamera = ctx.settings.useCamera;
+    ctx.bus.on('settings:change', ({ settings }) => {
+      if (settings.useCamera === useCamera) return;
+      useCamera = settings.useCamera;
+      if (ctx.sensors.mode !== 'live' || ctx.director.act === 'boot') return;
+      if (useCamera) void ctx.sensors.startCamera(); else ctx.sensors.dropCamera();
+    });
+  }
+
+  private micGone = 0;
+  private watchMic(dt: number): void {
+    const { ctx } = this;
+    const playing = ctx.sensors.mode === 'live' && !!ctx.sensors.micSource && ctx.input.enabled && !this.pointerFree();
+    const st = ctx.sensors.mic.status;
+    this.micGone = playing && (st === 'denied' || st === 'error' || st === 'off') ? this.micGone + dt : 0;
+    if (this.micGone > MIC_GONE_S) { this.micGone = 0; void this.waitForMic(); }
+  }
+
+  private async waitForMic(): Promise<void> {
+    if (this.pausing) return;
+    this.pausing = true;
+    const { ctx } = this;
+    try {
+      ctx.pause('mic');
+      ctx.input.enabled = false;
+      const res = await ctx.services.get('ui').openMenu('micgate', { lost: true });
+      ctx.sensors.resetLoss();
+      ctx.input.enabled = true;
+      if (res !== 'ok') ctx.save.write();
+      ctx.resume();
+      if (res === 'ok') ctx.lockPointer(); else ctx.director.goto('boot.title');
+    } finally { this.pausing = false; }
+  }
+
   private lastScale = 1;
   /** Tasten, Vibration und Auflösung aus den Einstellungen übernehmen. */
   private applySettings(): void {
     const { input, settings: s, render } = this.ctx;
-    // Im Trockenlauf stehen die Sensor-Tasten fest; eigene Tasten, die sie verdecken, ruhen so lange.
-    const taken = new Set<string>(s.sensorMode === 'mock' ? Object.values(MOCK_KEYS) : []);
+    // Ohne Kamera stehen deren Ersatz-Tasten fest; eigene Tasten, die sie verdecken, ruhen so lange.
+    const { sensors } = this.ctx;
+    const taken = new Set<string>(sensors.mode === 'mock' ? Object.values(MOCK_KEYS) : sensors.cameraLive && s.useCamera ? [] : CAMERA_KEYS);
     input.applyBindings(Object.fromEntries(Object.entries(s.keyBindings ?? {}).filter(([, c]) => !taken.has(c))), s.padBindings ?? {});
     this.pad.vibration = s.padVibration;
     const scale = Math.min(1, Math.max(0.5, Number(s.renderScale) || 1));

@@ -3,7 +3,7 @@
  * und die Geräteauswahl unter „Kamera & Mikro“. Spricht direkt mit dem Kern; ui.ts zeigt nur die Reiter an.
  */
 import { codeLabel, rebind, buildBindings, PAD_REBINDABLE, REBINDABLE, type GameContext, type Settings as CoreSettings } from '@core';
-import { MOCK_KEYS } from '@core/sensors';
+import { CAMERA_KEYS } from '@core/sensors';
 import type { SettingsTab, Widgets } from './types';
 import { getDesktop, WINDOW_SIZES, type DisplaySettings } from '../platform/desktop';
 import { btn, el } from './dom';
@@ -50,7 +50,7 @@ export function controlsTab(ctx: GameContext): SettingsTab {
           listen(pad, (c) => {
             const keep = `bind:${action}:${pad ? 'pad' : 'key'}`;
             if (!c) { w.redraw(keep); return; }
-            const sensorKey = !pad && ctx.settings.sensorMode === 'mock' && (Object.values(MOCK_KEYS) as string[]).includes(c);
+            const sensorKey = !pad && !ctx.settings.useCamera && CAMERA_KEYS.includes(c);
             if (RESERVED.test(c) || sensorKey) {
               w.redraw(keep, t(sensorKey ? 'bind.sensorKey' : 'bind.reserved', { key: codeLabel(c) }));
               return;
@@ -111,7 +111,6 @@ export function displayTab(ctx: GameContext): SettingsTab {
 
 /** Kamera- und Mikrofon-Auswahl samt Anzeige, ob beides ankommt. */
 export function deviceRows(ctx: GameContext, w: Widgets): Node[] {
-  if (ctx.settings.sensorMode === 'mock') return [];
   const box = el('div', 'devices');
   const status = el('p', 'hint devstate', '');
   void (async () => {
@@ -124,7 +123,7 @@ export function deviceRows(ctx: GameContext, w: Widgets): Node[] {
       return w.select(label, devs.some((d) => d.deviceId === chosen) ? chosen : '', [['', t('set.device.default')], ...devs.map((d, i): [string, string] => [d.deviceId, name(d, i)])], on);
     };
     box.append(
-      row('videoinput', t('set.camera'), ctx.settings.cameraId, (id) => ctx.save.updateSettings({ cameraId: id })),
+      ...(ctx.settings.useCamera ? [row('videoinput', t('set.camera'), ctx.settings.cameraId, (id) => ctx.save.updateSettings({ cameraId: id }))] : []),
       row('audioinput', t('set.mic'), ctx.settings.micId, (id) => ctx.save.updateSettings({ micId: id })),
     );
     if (!list.some((d) => d.deviceId)) box.append(el('p', 'hint', t('set.device.locked')));
@@ -135,7 +134,7 @@ export function deviceRows(ctx: GameContext, w: Widgets): Node[] {
     const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
     if (cam.status === 'off' && mic.status === 'off') { status.textContent = t('set.device.later'); return; }
     const bar = Math.round(Math.min(1, mic.level) * 12);
-    status.textContent = `${t('set.camera')}: ${t(cam.status !== 'live' ? 'dev.none' : cam.faceVisible ? 'dev.face' : 'dev.noface')}   ${t('set.mic')}: ${mic.status === 'live' ? '█'.repeat(bar).padEnd(12, '·') : t('dev.none')}`;
+    status.textContent = `${t('set.camera')}: ${t(!ctx.sensors.cameraLive ? 'dev.keys' : cam.status !== 'live' ? 'dev.none' : cam.faceVisible ? 'dev.face' : 'dev.noface')}   ${t('set.mic')}: ${mic.status === 'live' ? '█'.repeat(bar).padEnd(12, '·') : t('dev.none')}`;
   }, 150);
   return [box];
 }

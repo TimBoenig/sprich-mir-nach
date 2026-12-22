@@ -25,6 +25,10 @@ export default defineModule({
     svc.onReady = applySettings;
     ctx.bus.on('settings:change', applySettings);
 
+    // Safari hält den Ton nach Anruf, Kopfhörerwechsel oder Ruhezustand an ('interrupted'), Chrome ohne Klick ('suspended').
+    const revive = () => { const ac = svc.context; if (ac && ac.state !== 'running' && ac.state !== 'closed' && !document.hidden) void ac.resume().catch(() => {}); };
+    for (const type of ['pointerdown', 'keydown', 'visibilitychange']) document.addEventListener(type, revive, true);
+
     // Spannung folgt dem Akt, solange Story/Horror nichts anderes setzen.
     ctx.bus.on('act:change', ({ to }) => svc.setTension(AudioService.actTension(to), 8));
 

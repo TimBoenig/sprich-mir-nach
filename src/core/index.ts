@@ -5,7 +5,7 @@ export { Director, type PhaseDef } from './director';
 export { StateMachine, type StateDef } from './state-machine';
 export { Scheduler, type TimerHandle } from './scheduler';
 export { SaveManager, Flags, type SaveData, type SlotInfo } from './save';
-export { SensorHub, MockSensors, MOCK_KEYS, defaultCameraState, defaultMicState } from './sensors';
+export { SensorHub, MockSensors, MOCK_KEYS, CAMERA_KEYS, defaultCameraState, defaultMicState } from './sensors';
 export { Input, codeLabel, rebind, buildBindings, REBINDABLE, PAD_REBINDABLE, type ActionName } from './input';
 export { GamepadDriver } from './gamepad';
 export { PlayerController } from './player';

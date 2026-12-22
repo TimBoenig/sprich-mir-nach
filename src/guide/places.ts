@@ -63,7 +63,10 @@ export const WHERE: Record<string, string> = {
   'juna.record': tr('der Plattenspieler'),
 };
 
-/** Tastatur-Ersatz im Trockenlauf (src/core/sensors mock). */
+/** Aufgaben, die ohne Kamera eine Taste löst. */
+export const CAMERA_SENSES: GoalSense[] = ['smile', 'stopSmile', 'eyes', 'noBlink', 'head', 'face', 'grimace', 'cover'];
+
+/** Tastatur-Ersatz ohne Kamera oder im Trockenlauf (src/core/sensors mock). */
 export const DRY_KEY: Record<GoalSense, string> = {
   face: tr('automatisch'),
   speak: tr('V halten'),

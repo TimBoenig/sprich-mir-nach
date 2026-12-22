@@ -51,6 +51,14 @@ export const MOCK_KEYS = {
   toggleMode: 'F9',        // toggle: live <-> mock
 } as const;
 
+/** The part of MOCK_KEYS that replaces the camera. All a player without a camera needs. */
+export const CAMERA_KEYS: readonly string[] = [
+  MOCK_KEYS.eyesClosed, MOCK_KEYS.blink, MOCK_KEYS.smile, MOCK_KEYS.lookAway, MOCK_KEYS.handRaise, MOCK_KEYS.tiltLeft, MOCK_KEYS.tiltRight,
+  MOCK_KEYS.nod, MOCK_KEYS.grimace1, MOCK_KEYS.grimace2, MOCK_KEYS.grimace3, MOCK_KEYS.grimace4,
+];
+/** So lange darf die Kamera weg sein, bevor die Tasten übernehmen (Neustarts dauern ein paar Sekunden). */
+const CAMERA_GIVE_UP_S = 6;
+
 /** Keyboard substitute for both sensors. */
 export class MockSensors {
   readonly camera: CameraState = { ...defaultCameraState(), status: 'mock', faceVisible: true, confidence: 1 };
@@ -65,13 +73,16 @@ export class MockSensors {
 
   constructor(private input: Input) {}
 
-  /** Toggles are always read; holds only when `holds` is true. */
-  update(dt: number): void {
+  /** `toggles` = the anti-cheat test keys F6/F7/F8/F10. Off for players who simply have no camera. */
+  update(dt: number, toggles = true): void {
     const i = this.input;
     this.t += dt;
-    if (i.wasKeyPressed(MOCK_KEYS.coverCam)) this.covered = !this.covered;
-    if (i.wasKeyPressed(MOCK_KEYS.muteMic)) this.muted = !this.muted;
-    if (i.wasKeyPressed(MOCK_KEYS.noFace)) this.noFace = !this.noFace;
+    if (toggles) {
+      if (i.wasKeyPressed(MOCK_KEYS.coverCam)) this.covered = !this.covered;
+      if (i.wasKeyPressed(MOCK_KEYS.muteMic)) this.muted = !this.muted;
+      if (i.wasKeyPressed(MOCK_KEYS.noFace)) this.noFace = !this.noFace;
+      if (i.wasKeyPressed(MOCK_KEYS.secondFace)) this.secondFace = !this.secondFace;
+    }
 
     const c = this.camera;
     const closed = i.isKeyDown(MOCK_KEYS.eyesClosed);
@@ -88,7 +99,6 @@ export class MockSensors {
     c.brightness = this.covered ? 0.01 : 0.45;
     c.motion = c.handRaised || Math.abs(targetRoll) > 0 ? 0.3 : 0.02;
     c.confidence = c.faceVisible ? 1 : 0;
-    if (i.wasKeyPressed(MOCK_KEYS.secondFace)) this.secondFace = !this.secondFace;
     c.faceCount = c.faceVisible ? (this.secondFace ? 2 : 1) : 0;
     const away = i.isKeyDown(MOCK_KEYS.lookAway);
     c.lookingAway = c.faceVisible && away;
@@ -141,6 +151,13 @@ export class SensorHub {
     camera: { lostFor: 0, lost: false, reason: null },
     mic: { lostFor: 0, lost: false, reason: null },
   };
+  /** Developer/test run without any hardware (?mock=1, ?phase=…). The only way to play without a microphone. */
+  devMock = false;
+  /** Player wants the camera (settings.useCamera). */
+  private wantCamera = true;
+  /** Camera was wanted but is gone: the keys help out until it returns. */
+  private cameraFailed = false;
+  private cameraBad = 0;
   /** Pause loss detection (menus, cutscenes, calibration). */
   lossDetection = true;
 
@@ -153,6 +170,8 @@ export class SensorHub {
   get mic(): Readonly<MicState> { return this.micOut; }
   get cameraSource(): CameraSource | null { return this.camSrc; }
   get micSource(): MicSource | null { return this.micSrc; }
+  /** The camera values come from a real camera (false = keys replace it, also while the microphone is real). */
+  get cameraLive(): boolean { return this._mode === 'live' && this.wantCamera && !this.cameraFailed; }
   /** True if a real device is delivering data for this kind. */
   isLive(kind: SensorKind): boolean { return this._mode === 'live' && (kind === 'camera' ? this.camSrc?.state.status : this.micSrc?.state.status) === 'live'; }
 
@@ -168,11 +187,38 @@ export class SensorHub {
 
   /** Start real devices (call after the opt-in, from a user gesture). Returns which ones work. */
   async startLive(): Promise<{ camera: boolean; mic: boolean }> {
-    const [camera, mic] = await Promise.all([
-      this.startOne('camera', this.camSrc),
-      this.startOne('mic', this.micSrc),
-    ]);
+    // One after the other: Safari ends the first stream if both are requested at once, and Firefox hides the second prompt.
+    const mic = await this.startMic();
+    const camera = this.wantCamera && await this.startCamera();
     return { camera, mic };
+  }
+
+  startMic(): Promise<boolean> { return this.startOne('mic', this.micSrc); }
+
+  /** Starts the camera. If that fails the keys take over, the game goes on. */
+  async startCamera(): Promise<boolean> {
+    this.wantCamera = true;
+    const ok = await this.startOne('camera', this.camSrc);
+    if (this.wantCamera) this.setCameraFailed(!ok, ok ? 'back' : 'failed');
+    return ok;
+  }
+
+  /** Player's choice: play without a camera. */
+  dropCamera(): void {
+    const was = this.cameraLive;
+    this.wantCamera = false;
+    this.cameraFailed = false;
+    this.camSrc?.stop();
+    this.clearLoss('camera');
+    if (was) this.bus.emit('sensor:camera', { live: false, reason: 'choice' });
+  }
+
+  private setCameraFailed(failed: boolean, reason: 'failed' | 'back'): void {
+    this.cameraBad = 0;
+    if (failed === this.cameraFailed) return;
+    this.cameraFailed = failed;
+    this.clearLoss('camera');
+    this.bus.emit('sensor:camera', { live: !failed, reason });
   }
 
   stopLive(): void {
@@ -190,24 +236,38 @@ export class SensorHub {
   }
 
   resetLoss(): void {
-    for (const k of ['camera', 'mic'] as SensorKind[]) {
-      if (this.loss[k].lost) this.bus.emit('sensor:restored', { kind: k });
-      this.loss[k] = { lostFor: 0, lost: false, reason: null };
-    }
+    this.clearLoss('camera');
+    this.clearLoss('mic');
+  }
+
+  private clearLoss(k: SensorKind): void {
+    if (this.loss[k].lost) this.bus.emit('sensor:restored', { kind: k });
+    this.loss[k] = { lostFor: 0, lost: false, reason: null };
+  }
+
+  /** A camera that broke mid-game (unplugged, taken by another program) must not punish the player: it is optional. */
+  private watchCamera(dt: number): void {
+    const status = this.camSrc?.state.status;
+    if (this._mode !== 'live' || !this.wantCamera || !status) return;
+    if (this.cameraFailed) { if (status === 'live') this.setCameraFailed(false, 'back'); return; }
+    this.cameraBad = status === 'error' || status === 'denied' ? this.cameraBad + dt : 0;
+    if (this.cameraBad > CAMERA_GIVE_UP_S) this.setCameraFailed(true, 'failed');
   }
 
   /** Real-time update, runs while paused too. */
   update(realDt: number): void {
     if (this.input.wasKeyPressed(MOCK_KEYS.toggleMode) && this.devOverrides) this.setMode(this._mode === 'live' ? 'mock' : 'live');
-    this.mock.update(realDt);
+    this.mock.update(realDt, this._mode === 'mock' || this.devOverrides);
     this.camSrc?.update(realDt);
     this.micSrc?.update(realDt);
+    this.watchCamera(realDt);
 
     if (this._mode === 'mock') {
       copyCam(this.camOut, this.mock.camera);
       copyMic(this.micOut, this.mock.mic);
     } else {
-      if (this.camSrc) copyCam(this.camOut, this.camSrc.state); else this.camOut.status = 'off';
+      if (!this.cameraLive) copyCam(this.camOut, this.mock.camera);
+      else if (this.camSrc) copyCam(this.camOut, this.camSrc.state); else this.camOut.status = 'off';
       if (this.micSrc) copyMic(this.micOut, this.micSrc.state); else this.micOut.status = 'off';
       if (this.devOverrides) this.applyDevOverrides();
     }
@@ -262,7 +322,7 @@ export class SensorHub {
 
   private cameraLossReason(): SensorLossReason | null {
     const c = this.camOut;
-    if (this._mode === 'mock') return c.covered ? 'covered' : null;
+    if (!this.cameraLive) return c.covered ? 'covered' : null;
     if (!this.camSrc) return null; // no camera module: nothing to enforce
     if (c.status === 'denied') return 'denied';
     if (c.status === 'error') return 'error';

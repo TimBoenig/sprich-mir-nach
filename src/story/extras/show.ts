@@ -29,7 +29,7 @@ export function makeRounds(rnd: () => number = Math.random): Round[] {
 /** Hat der Spieler die Aktion innerhalb von `seconds` gemacht? */
 async function did(s: Script, action: number, seconds: number): Promise<boolean> {
   const cam = s.ctx.sensors.camera, mic = s.ctx.sensors.mic;
-  const head = new HeadGesture(s.ctx.sensors.mode === 'live' ? 3 : 2);
+  const head = new HeadGesture(s.ctx.sensors.cameraLive ? 3 : 2);
   let held = 0, nodded = false;
   // Beim Kommando schon Gelächeltes zählt nicht sofort: Die Aktion muss einen Moment gehalten werden.
   const need = [0.35, 0.5, 0.4, 0.3, 0][action];

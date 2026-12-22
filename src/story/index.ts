@@ -111,7 +111,7 @@ export default defineModule({
     const told = { camA1: false, micA1: false, cam3: false, mic3: false, cam5: false, mic5: false, camFirst: false, s5: false };
     ctx.bus.on('sensor:lost', ({ kind }) => {
       lost[kind] = ctx.time.now;
-      if (ctx.director.act === 'act1' && ctx.sensors.mode === 'live' && !realHorror()) { say(ctx, kind === 'camera' ? 'SYS_CAM_A1' : 'SYS_MIC_A1'); return; }
+      if (ctx.director.act === 'act1' && (kind === 'camera' ? ctx.sensors.cameraLive : ctx.sensors.mode === 'live') && !realHorror()) { say(ctx, kind === 'camera' ? 'SYS_CAM_A1' : 'SYS_MIC_A1'); return; }
     });
     ctx.bus.on('sensor:restored', ({ kind }) => {
       lost[kind] = -1;
@@ -143,7 +143,7 @@ export default defineModule({
           }
         }
         // left the frame (not covered): 5 s / 10 s, and back
-        if (ctx.sensors.mode === 'live' || ctx.sensors.mock.noFace) {
+        if (ctx.sensors.cameraLive || ctx.sensors.mock.noFace) {
           if (!cam.faceVisible && !cam.covered && !cam.eyesClosed) {
             if (noFaceSince < 0) noFaceSince = now;
             const t = now - noFaceSince;
@@ -165,7 +165,7 @@ export default defineModule({
           if (now - faces2Since > 20 && now - faces2Since - dt <= 20) say(ctx, 'SYS_ZWEI_02');
         } else faces2Since = -1;
         // very dark / brighter again (once each)
-        if (ctx.sensors.mode === 'live' && !cam.covered) {
+        if (ctx.sensors.cameraLive && !cam.covered) {
           if (!darkSaid && cam.brightness < 0.08 && cam.status === 'live') { darkSaid = true; say(ctx, 'SYS_HELL_01'); }
           else if (darkSaid && !brightSaid && cam.brightness > 0.25) { brightSaid = true; say(ctx, 'SYS_HELL_02'); }
         }

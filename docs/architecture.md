@@ -133,7 +133,7 @@ Spiel-Tasten: WASD/Pfeile, Shift rennen, Strg ducken, E/Linksklick interagieren,
   Die Welt baut ihre Szene in `ctx.render.scene`. Eigene Postprocessing-Kette: `ctx.render.setPipeline(dt => composer.render(dt))`.
 - `AudioApi` (Ton): `context`, `resume()`, `play(id, {volume, loop, rate, position, bus})`, `setAmbience`, `setMusic?`, `duck?`, `playBuffer?(buffer, {effect})` (Spielerstimme verfremdet abspielen).
 - `UiApi` (UI): `showPrompt`, `subtitle`, `notice`, `openMenu(id, data) → Promise<Ergebnis>`, `closeMenu`, `isMenuOpen`, `fade?`.
-  Menü-Verträge, die der Kern nutzt: `title` (data `{hasSave}`) → `'new'|'continue'`; `optin` → `'live'|'mock'`; `pause` → `'resume'|'quit'`; `death` (data `{cause, explanation, replay: RecorderSample[], deaths}`) → `'retry'|'quit'`.
+  Menü-Verträge, die der Kern nutzt: `title` (data `{hasSave}`) → `'new'|'continue'`; `optin` → `'live'|'mic'|'back'`; `micgate` (data `{lost}`) → `'ok'|'back'`; `pause` → `'resume'|'quit'`; `death` (data `{cause, explanation, replay: RecorderSample[], deaths}`) → `'retry'|'quit'`.
 - Neue Services per Declaration Merging:
 ```ts
 declare module '@core/types' { interface Services { horror: HorrorApi } }

@@ -8,6 +8,22 @@ export const PAGE_CHARS = { m: 110, l: 92, xl: 76 } as const;
 /** Angenehmes Lesetempo in Zeichen pro Sekunde. */
 const READ_CPS = 16;
 
+/**
+ * Teilt hinter jedem Treffer und lässt die Leerzeichen weg. Ersetzt /(?<=…)\s+/: Safari vor 16.4 kennt kein
+ * Zurückschauen in Suchmustern und verweigert dann das ganze Spiel (Syntaxfehler beim Laden).
+ */
+export function splitAfter(text: string, ends: RegExp): string[] {
+  const out: string[] = [];
+  let from = 0;
+  for (const m of text.matchAll(ends)) {
+    const to = m.index + m[0].length;
+    out.push(text.slice(from, to).trimEnd());
+    from = to;
+  }
+  out.push(text.slice(from));
+  return out;
+}
+
 /** Teilt an Satzenden, sonst an Kommas, sonst an Wortgrenzen. Kein Zeichen geht verloren. */
 export function paginate(text: string, max: number): string[] {
   const clean = text.trim();
@@ -15,7 +31,7 @@ export function paginate(text: string, max: number): string[] {
   const pages: string[] = [];
   let cur = '';
   const push = () => { if (cur) pages.push(cur); cur = ''; };
-  for (const sentence of clean.split(/(?<=[.!?…:]["“”’»]?)\s+/)) {
+  for (const sentence of splitAfter(clean, /[.!?…:]["“”’»]?\s+/g)) {
     if (cur && cur.length + 1 + sentence.length > max) push();
     if (sentence.length <= max) { cur = cur ? `${cur} ${sentence}` : sentence; continue; }
     for (const part of splitLong(sentence, max)) {

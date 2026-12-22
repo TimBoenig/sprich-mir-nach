@@ -85,6 +85,16 @@ ul.facts { padding-left: 1.2em; margin: .6em 0; line-height: 1.25; }
 .panel p { margin: .5em 0; }
 .safe { padding: .4em .7em; border-left: 6px solid var(--mint); background: rgba(143,227,192,.12); margin: .6em 0; }
 
+/* Tonprobe (mic-gate.ts) */
+.panel [hidden] { display: none !important; }
+.mic-status { font-size: 1.25em; color: var(--osd-hot); }
+.mic-status.good, .mic-cam .good { color: var(--mint); }
+.mic-status.bad { color: var(--osd-red); }
+.mic-help { font-size: 1em; color: var(--osd); }
+.mic-meter { height: 1.3em; margin: .5em 0 .8em; border: 2px solid var(--osd); background: repeating-linear-gradient(90deg, rgba(242,234,216,.16) 0 6px, transparent 6px 10px); }
+.mic-meter i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--osd-hot) 0 6px, transparent 6px 10px); transition: width .08s linear; }
+.hint.warn { color: var(--osd-red); font-size: 1em; }
+
 /* HUD */
 .hud { position: absolute; inset: 0; display: none; pointer-events: none; }
 .hud.on { display: block; }
