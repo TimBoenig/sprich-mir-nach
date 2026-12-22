@@ -403,7 +403,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
   // ---------------------------------------------------------------- Anzeigen
   const showCompleteness = (): void => {
-    const text = `ANDENKEN 0417\n${Math.round(ctx.completeness.value)} %`;
+    const text = `${tr('ANDENKEN 0417')}\n${Math.round(ctx.completeness.value)} %`;
     for (const id of ['hinterhaus_monitor_1', 'hinterhaus_monitor_2', 'hinterhaus_monitor_3', 'archiv_monitor']) { call(id, 'setOn', true); call(id, 'setText', text); }
     call('schleuse_monitor', 'setText', `0417\n${Math.round(ctx.completeness.value)} %`);
   };
