@@ -11,6 +11,8 @@ am Ende, deshalb darf die Schleife an beliebiger Stelle im Vorlauf beginnen.
 import glob, json, os, re, subprocess, sys
 import numpy as np
 from scipy.signal import butter, sosfilt
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from musik import OWN
 
 SR = 44100
 RAW = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/sound-roh'
@@ -24,9 +26,9 @@ LOOPS = {
     'bed_archive': (0, 25, 3), 'bed_boiler': (0, 20, 3), 'bed_cellar': (0.2, 25, 2), 'bed_corridor': (0, 25, 3),
     'bed_dorm': (0, 25, 2.5), 'bed_hall': (0, 20, 3), 'bed_morning': (0, 25, 3), 'bed_night': (0, 25, 3), 'bed_office': (0, 20, 3),
     'src_fridge': (0, 12, 2), 'src_reels': (0, 12, 1.5),
-    'lay_dread': (0, 30, 4), 'lay_terror': (0, 30, 4), 'mus_dread': (0, 66, 5), 'mus_chase': (27, 48, 2),
+    'lay_dread': (0, 30, 4), 'lay_terror': (0, 30, 4),
 }
-PHRASE_LOOPS = {'src_clock': (1, 9), 'mus_safe': (8, 48)}  # Periode wird gemessen: (ungefähre Periode, Länge)
+PHRASE_LOOPS = {'src_clock': (1, 9)}  # Periode wird gemessen: (ungefähre Periode, Länge)
 KEEP_HEAD = {'riser'}  # Anlauf gehört dazu
 STEREO = ('bed_', 'lay_', 'mus_')
 LEAD, GAP, LOOP_PAD = 0.05, 0.12, 0.25
@@ -141,20 +143,27 @@ def main():
     groups = {}
     for f in sorted(glob.glob(os.path.join(RAW, '*.mp3'))):
         base = os.path.basename(f)[:-4]
-        if base not in SKIP:
+        # Musik von ElevenLabs darf im jetzigen Tarif nicht in Spiele (docs/audio.md): nur eigene.
+        if base not in SKIP and not base.startswith('mus_'):
             groups.setdefault(re.sub(r'-\d+$', '', base), []).append(f)
     man = {'shots': {}, 'loops': {}}
+
+    def keep_loop(name, y, kbps):
+        # Schleifen nach mittlerem Pegel angleichen, Spitzen begrenzen
+        y = limit(y * 10 ** (-26 / 20) / np.sqrt(np.mean(y ** 2)))
+        pad = int(LOOP_PAD * SR)
+        save(name, np.concatenate([y[-pad:], y, y[:pad]]), kbps)
+        man['loops'][name] = [LOOP_PAD, round(len(y) / SR, 6)]
+        print(f'{name:16s} Schleife, {len(y) / SR:.1f} s')
+
+    for name, make in OWN.items():
+        keep_loop(name, make(), 112)
     for name, files in groups.items():
         if name in LOOPS or name in PHRASE_LOOPS:
             ch = 2 if name.startswith(STEREO) else 1
             x = highpass(load(files[0], ch), 28)
             y = loop(x, *LOOPS[name]) if name in LOOPS else measured_loop(x, *PHRASE_LOOPS[name])
-            # Schleifen nach mittlerem Pegel angleichen, Spitzen begrenzen
-            y = limit(y * 10 ** (-26 / 20) / np.sqrt(np.mean(y ** 2)))
-            n = len(y)
-            pad = int(LOOP_PAD * SR)
-            save(name, np.concatenate([y[-pad:], y, y[:pad]]), (112 if name.startswith('mus_') else 88) if ch == 2 else 56)
-            man['loops'][name] = [LOOP_PAD, round(n / SR, 6)]
+            keep_loop(name, y, 88 if ch == 2 else 56)
             continue
         parts = []
         step = name.startswith('steps_')

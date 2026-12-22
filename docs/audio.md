@@ -25,7 +25,9 @@ Neuer Raum: Eintrag in `ROOM_SOUNDS`, sonst schlägt `tests/audio.rooms.test.mjs
 - **Schrecken der Horror-Schicht:** `scare(intensity)` wechselt zwischen passenden Schlägen und lässt nur 0,09 s Stille davor, damit Ton und Bild zusammen treffen. „Sanftere Schrecken“ gilt für jeden Schock.
 
 ## Aufnahmen
-Rohmaterial: `/mnt/project-files/sound-roh/` (Projektordner, nicht im Repo), Dateien `<klang>-<nummer>.mp3`. `python3 tools/sound/build.py <ordner>` schneidet, gleicht an und schreibt `public/sound/` samt `manifest.json` neu. Aussortiert (fast stumm oder nur ein Pfeifton): `flicker`, `switch-2`, `sobbing`. Kosten: Geräusche rund 1,7 Credits je Sekunde, Musik 7,5.
+Rohmaterial: `/mnt/project-files/sound-roh/` (Projektordner, nicht im Repo), Dateien `<klang>-<nummer>.mp3`. `python3 tools/sound/build.py <ordner>` schneidet, gleicht an und schreibt `public/sound/` samt `manifest.json` neu. Aussortiert (fast stumm oder nur ein Pfeifton): `flicker`, `switch-2`, `sobbing`. **Musik:** `mus_*` ist selbst gerechnet (`tools/sound/musik.py`). ElevenLabs-Musik ist hier absichtlich nicht drin: Laut [Musikbedingungen](https://elevenlabs.io/eleven-music-v1-terms) (Stand 25.11.2025, gelesen 22.12.2026) erlaubt der Tarif Creator keine Nutzung in Spielen, Pro nennt „indie games“. Die gekauften Stücke liegen im Rohmaterial, `build.py` übergeht sie.
+
+Kosten: Geräusche rund 1,7 Credits je Sekunde, Musik 7,5.
 
 ## Einbindung
 `src/audio/index.ts` hat den `GameModule`-Default-Export (id `audio`, Priorität 30) und stellt `AudioService` (implementiert `AudioApi`) bereit. Holen: `ctx.services.get('audio') as AudioService`.
