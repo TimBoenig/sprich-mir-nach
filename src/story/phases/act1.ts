@@ -5,6 +5,8 @@ import { line } from '../lines';
 import { welcomeFilm } from '../extras/scenes';
 import { MORGENLIED, TONE } from '../hum';
 import { tr } from '../../i18n/lang';
+import { askForWhom } from '../extras/forWhom';
+import { film } from '../extras/film';
 
 const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
 
@@ -14,6 +16,7 @@ export const act1: PhaseDef[] = [
     const { ctx } = s;
     if (!ctx.flags.get('form_signed')) {
       ctx.input.enabled = false;
+      await film(s, 'vorspann');
       ctx.unlockPointer();
       const t0 = ctx.time.realNow;
       await ctx.services.get('ui').openMenu('consentForm', { lines: ['A0_FORM_01', 'A0_FORM_02', 'A0_FORM_03', 'A0_FORM_04', 'A0_FORM_05', 'A0_FORM_06', 'A0_FORM_07', 'A0_FORM_08', 'A0_FORM_09', 'A0_FORM_10'] });
@@ -30,9 +33,9 @@ export const act1: PhaseDef[] = [
     await s.reach('zone.forecourt.door', { radius: 2.5, fallbackWait: 1.5 });
     if (!(await s.until(() => faceSeen(s), 8))) {
       s.ui('A1_ANK_03');
-      await s.task(tr('Schau in deine Webcam, damit die Tür dich erkennt'), () => s.until(() => faceSeen(s) || ctx.sensors.mode === 'mock', 30), { kind: 'do', sense: 'face' });
+      await s.task(tr('Schau in deine Webcam, damit die Tür dich erkennt'), () => s.until(() => faceSeen(s) || !ctx.sensors.cameraLive, 30), { kind: 'do', sense: 'face' });
     }
-    if (ctx.sensors.camera.brightness < 0.15 && ctx.sensors.mode === 'live') await s.say('A1_ANK_05');
+    if (ctx.sensors.camera.brightness < 0.15 && ctx.sensors.cameraLive) await s.say('A1_ANK_05');
     if (ctx.sensors.camera.faceCount >= 2) await s.say('A1_ANK_06');
     s.cue('door.open:forecourt');
     await s.say('A1_ANK_04');
@@ -142,12 +145,19 @@ export const act1: PhaseDef[] = [
       if (praise[i]) await s.say(praise[i], { hum: false });
     }
     await s.say('A1_STI_11');
+    await askForWhom(s);
     await s.say('A1_STI_12');
     await s.takeVoice('FLUESTERN', () => s.speech(0.4, 10, (c) => c === 'whisper' || c === 'speech' || c === 'breath', tr('Flüstere „Schlaf gut“ ins Mikrofon'), 'whisper'));
     await s.say('A1_STI_13');
     await s.say('A1_STI_14');
     await s.takeVoice('LAUT', async () => {
-      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7 || s.skipped(), 10), { kind: 'do', sense: 'shout', skip: true });
+      // Mikrofone mit Pegelautomatik machen Rufe leiser: Nach 4 s reicht hörbar lauter als die eigene Sprechstimme.
+      const t0 = ctx.time.now;
+      const louder = () => {
+        const an = ctx.services.tryGet('mic')?.live.sys.analyzer;
+        return ctx.sensors.mode === 'live' && ctx.time.now - t0 > 4 && ctx.sensors.mic.speaking && !!an && an.voiceLevel !== null && ctx.sensors.mic.db > an.voiceLevel + 5;
+      };
+      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7 || louder() || s.skipped(), 10), { kind: 'do', sense: 'shout', skip: true });
       await s.wait(0.6);
       return ok;
     });
@@ -232,9 +242,9 @@ export const act1: PhaseDef[] = [
       await s.say('A1_LIC_05');
       await s.wait(2.5);
       await s.say('A1_LIC_06');
-      await s.task(tr('Dreh deinen echten Kopf nach links'), () => s.until(() => cam.head.yaw > 0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
+      await s.task(tr('Dreh deinen echten Kopf nach links'), () => s.until(() => cam.head.yaw < -0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
       await s.say('A1_LIC_07');
-      await s.task(tr('Und jetzt nach rechts'), () => s.until(() => cam.head.yaw < -0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
+      await s.task(tr('Und jetzt nach rechts'), () => s.until(() => cam.head.yaw > 0.25 || cam.lookingAway, 8), { kind: 'do', sense: 'head' });
       await s.say('A1_LIC_08');
       await s.say('A1_LIC_09');
       await s.say('A1_LIC_10');

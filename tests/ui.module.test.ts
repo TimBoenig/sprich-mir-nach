@@ -28,13 +28,13 @@ beforeEach(() => { document.body.innerHTML = '<div id="ui-root"></div>'; localSt
 
 describe('Einstellungs-Abbildung', () => {
   it('Kern ↔ UI verlustfrei für gemeinsame Felder', () => {
-    const c = { ...DEFAULT_SETTINGS, language: 'en' as const, streamerMode: true, sensorMode: 'mock' as const, sensorConsent: true };
+    const c = { ...DEFAULT_SETTINGS, language: 'en' as const, streamerMode: true, useCamera: false, sensorConsent: true };
     const s = fromCore(c);
-    expect(s.sensorMode).toBe('simulated');
+    expect(s.useCamera).toBe(false);
     expect(s.reduceFlashes && s.subtitles).toBe(true);
     const back = toCore(s);
     expect(back.language).toBe('en');
-    expect(back.sensorMode).toBe('mock');
+    expect(back.useCamera).toBe(false);
     expect(back.streamerMode).toBe(true);
   });
 });
@@ -61,16 +61,19 @@ describe('Menü-Verträge des Kerns', () => {
     click('Begin recording day');
     expect(await q).toBe('new');
   });
-  it('optin → live / mock und speichert die Einwilligung über den Kern', async () => {
+  it('optin → live / mic / back und speichert die Einwilligung über den Kern', async () => {
     const { ui, save } = fakeCtx();
     const p = ui.openMenu('optin');
-    click('I agree, use sensors');
+    click('Play with camera and microphone (recommended)');
     expect(await p).toBe('live');
     expect(save.settings.sensorConsent).toBe(true);
     const q = ui.openMenu('optin');
-    click('Dry run: without camera and microphone');
-    expect(await q).toBe('mock');
-    expect(save.settings.sensorMode).toBe('mock');
+    click('Play with microphone only');
+    expect(await q).toBe('mic');
+    expect(save.settings.useCamera).toBe(false);
+    const r = ui.openMenu('optin');
+    document.querySelector<HTMLButtonElement>('.screen.on [data-back]')!.click();
+    expect(await r).toBe('back');
   });
   it('pause → resume / quit', async () => {
     const { ui } = fakeCtx();
@@ -103,7 +106,7 @@ describe('Menü-Verträge des Kerns', () => {
     expect(document.querySelector('.caption .cap-name')?.textContent).toBe('Juna');
     expect(document.querySelector('.caption .cap-text')?.textContent).toBe('Bitte lächeln.');
     expect(document.querySelector('.caption')?.classList.contains('spk-juna')).toBe(true);
-    expect(document.body.textContent).toContain('[E] Tür öffnen');
+    expect(document.body.textContent).toContain('E Tür öffnen');
   });
 });
 

@@ -25,17 +25,40 @@ Dazu drei Reaktionen auf Mikro und Webcam (ab Akt 2):
 - **Wer am echten Bildschirm vorbeisieht** (oder die Augen länger schließt), findet beim Zurücksehen etwas im Bild verändert. Ab Akt 3 steht dann manchmal die Gestalt mitten im Raum.
 - **Wer im Dunkeln stehen bleibt**, dem rückt die Dunkelheit langsam näher (weicht bei Bewegung sofort), und nach etwa elf Sekunden atmet jemand hinter ihm. Ab Akt 3 steht dort manchmal wirklich jemand, wenn man sich umdreht.
 
+**Das blasse Andenken** (`pale`, ab Akt 3 und erst nach Junas Erklärung in Stimmkabine 2, Flag `mappe_geprueft`): die einzige Erscheinung, die etwas kostet. Wer es länger als 0,9 s ansieht, gibt 1,5 % je Sekunde, und es kommt in Schritten näher. Vier Sekunden wegsehen (Maus, echter Kopf oder Augen zu), und es ist weg. Erreicht es den Spieler: Schreck und +7 %.
+
+## Figuren mit eigenem Verhalten (`wesen.ts`, 22.12.)
+
+Bewegt wird in ruckenden Einzelbildern (7 bis 14 je Sekunde), nie weich. Immer nur eine Figur zugleich, Requisite `dread_wesen`. Solange sie da ist, schweigt der Rest des Moduls.
+
+| Id | Was | Ab Akt | Preis |
+|---|---|---|---|
+| `follower` | **Der Nachgänger** geht einem auf der eigenen Spur nach, durch Türen und Räume, aber nur ungesehen. Hinsehen hält ihn an, ein Lidschlag ist ein Schritt, langes Ansehen (2,6 bis 4,6 s) vertreibt ihn. Geschlossene Türen halten ihn auf, er klopft und öffnet. Ist er da, atmet er erst: Wer sich dann umdreht, erschrickt nur. | 2 | Berührung: in Akt 2 nur Schreck, ab Akt 3 +4 % |
+| `peek` | **Um die Ecke:** Jemand sieht um den Türrahmen und zieht sich ruckend zurück, sobald man ihn bemerkt. Dahinter ist niemand. | 2 | |
+| `corner` | **Die Kauernde** sitzt mit dem Rücken zum Raum in der Ecke. Kommt man näher als 2,7 m, dreht sich nur der Kopf nach hinten. | 2 | |
+| `mimic` | **Der Nachahmer** spiegelt mit einem Drittel Sekunde Verzug jeden Schritt, jedes Ducken und mit Kamera die Kopfneigung. Dann tut er etwas, das man nicht getan hat. | 3 | |
+| `skitter` | **Auf allen vieren:** Das Licht setzt kurz aus, etwas läuft quer durch den Kegel oder (nicht mit `softShocks`) direkt auf den Spieler zu. Vor der Berührung ist es dunkel und weg. | 3, nur im Dunkeln | |
+| `ceiling` | **Unter der Decke:** Das Knarren kommt von oben. Sieht man hin, hängt dort jemand und läuft an der Decke davon. | 3 | |
+
+Merksatz zum blassen Andenken: Das dunkle muss man ansehen, das blasse darf man nicht ansehen.
+
+- `nachgaenger.ts`: Regeln und Spur des Nachgängers als reine Logik, Werte je Akt in `NACHGAENGER`. Wer normal weitergeht, wird nie eingeholt (Test).
+- `sicht.ts`: Sichtlinie gegen die Quader der Kollision. Gilt jetzt auch für die Gestalt und das blasse Andenken: Hinter Wand oder Schrank zählt nichts als gesehen.
+- Der Taktgeber zieht Erscheinungen vor, die noch nicht dran waren.
+- Tests: `tests/dread.wesen.test.ts`. Konsole: `__dread.fire('follower')`, `__dread.state().where`.
+
 ## Szenen, die das Modul zeigt
 
 - **Nahbild** (`closeup.ts`): In Augen-zu-Phasen und bei der Inventur steht die Gestalt wirklich dort, wo die Schritte zu hören sind (`horror:event` `entity` mit `<id>_unseen`, Winkel und Abstand). Zuschauer sehen sie. Wer die Augen zu früh öffnet (`lunge`), hat sie für 0,9 s direkt vor sich.
 - **Überwachungsbild** (`cctv.ts`, Dienst `cctv`): Ein Monitor zeigt den aktuellen Raum von der Decke, zwei Bilder pro Sekunde. Wo der Spieler steht, steht eine Schlafende. Die Figuren sind nur während der Aufnahme sichtbar, im Raum ist nie jemand. Aufruf aus der Story: `src/story/extras/night.ts`.
-- `story:cue` `situation.on` / `situation.off`: Eine Story-Szene will Ruhe, solange gibt es keine Vorfälle und keine Zwischenrufe.
+- `story:cue` `situation.on[:name]` / `situation.off[:name]`: Eine Story-Szene will Ruhe, solange gibt es keine Vorfälle und keine Zwischenrufe.
 
 ## Takt (`planner.ts`, reine Logik)
 
-- Drei Stufen mit eigenen Uhren je Akt (Tabelle `PLAN`). Erscheinungen haben ein Budget: 3 / 4 / 5 in Akt 2 / 3 / 4.
+- Drei Stufen mit eigenen Uhren je Akt (Tabelle `PLAN`). Erscheinungen haben ein Budget: 7 / 12 / 11 in Akt 2 / 3 / 4.
 - Nie in einer Situation, nie wenn die Story den Spieler festhält, nie in sicheren Kabinen (Raum-Tag `sicher`), 8 Sekunden Schonfrist nach jedem Abschnittswechsel.
 - Nach einer Erscheinung 30 Sekunden Ruhe, nach einem Schock der Regie (`horror:scare`) 25 Sekunden.
+- In Situationen und Gesprächen laufen die Uhren halb so schnell weiter, aber nur bis zwölf Sekunden vor die Auslösung. Vorher standen sie ganz, dadurch kam im Durchlauf des Testspielers nur etwa eine Erscheinung je zehn Minuten.
 - Nie zweimal dasselbe hintereinander. Was im Raum nicht geht (keine Möbel, kein Platz für die Gestalt), wird nicht gewählt und nicht aufs Budget gezählt.
 - Akt 1 bleibt fröhlich: frühestens nach drei Minuten, höchstens drei Kleinigkeiten, kein Ton, keine Erscheinung.
 
@@ -54,6 +77,5 @@ Dazu drei Reaktionen auf Mikro und Webcam (ab Akt 2):
 
 ## Offen
 
-- Sichtlinie: Die Gestalt wird nach Sichtkegel gestellt, nicht nach Verdeckung durch Möbel.
-- Im Treppenhaus (Stufen) erscheint keine Gestalt.
+- Im Treppenhaus (Stufen) und auf Podesten erscheint keine Gestalt, der Nachgänger gibt dort auf.
 - Schritte hinter dem Spieler brauchen laufenden Ton; im stummen Browser-Test nicht geprüft.

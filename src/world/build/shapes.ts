@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { lazyTexture } from './lazyTexture';
 
 /** Formen-Helfer im Spielzeug-Look: abgerundete Kanten, wenige Polygone. Geometrien werden geteilt und nie freigegeben. */
 
@@ -82,48 +82,31 @@ export function label(text: string, opts: LabelOptions = {}): THREE.Mesh {
   const width = opts.width ?? 0.5, aspect = opts.aspect ?? 4;
   const geo = cached(`lb|${r3(width)}|${r3(aspect)}`, () => new THREE.PlaneGeometry(width, width / aspect));
   const hasDom = typeof document !== 'undefined';
-  let canvas: HTMLCanvasElement | null = null;
-  let tex: THREE.CanvasTexture | null = null;
-  let styled: THREE.Material | null = null;
-  if (hasDom && !opts.material && !opts.glow && labelMaterial) {
-    // Schilder nehmen das Raumlicht an (docs/art.md, Regel 4): Material des Stils mit der Schrift als Bild
-    canvas = document.createElement('canvas');
-    canvas.width = 512; canvas.height = Math.round(512 / aspect);
-    tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    styled = labelMaterial(tex);
-  }
-  const mat = (opts.material ?? styled ?? new THREE.MeshBasicMaterial({ color: 0xffffff })) as THREE.MeshBasicMaterial;
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = 'label';
-  const state = { bg: opts.bg ?? '#F3E6C4', fg: opts.fg ?? '#2A1A10' };
-  const draw = (t: string) => {
-    mesh.userData.text = t;
-    if (!hasDom) return;
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvas.width = 512; canvas.height = Math.round(512 / aspect);
-      tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      mat.map = tex; mat.needsUpdate = true;
-    }
-    const g = canvas.getContext('2d');
-    if (!g) return;
-    g.fillStyle = state.bg; g.fillRect(0, 0, canvas.width, canvas.height);
+  const state = { bg: opts.bg ?? '#F3E6C4', fg: opts.fg ?? '#2A1A10', text };
+  const image = hasDom ? lazyTexture(512, Math.round(512 / aspect), (g, w, h) => {
+    g.fillStyle = state.bg; g.fillRect(0, 0, w, h);
     g.fillStyle = state.fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const lines = t.split('\n');
-    let size = Math.floor((canvas.height * 0.62) / lines.length);
+    const lines = state.text.split('\n');
+    let size = Math.floor((h * 0.62) / lines.length);
     const fam = opts.font ?? '"Helvetica Neue", Helvetica, Arial, sans-serif';
     g.font = `600 ${size}px ${fam}`;
     const widest = Math.max(...lines.map((l) => g.measureText(l).width), 1);
-    if (widest > canvas.width * 0.9) { size = Math.floor((size * canvas.width * 0.9) / widest); g.font = `600 ${size}px ${fam}`; }
-    lines.forEach((l, i) => g.fillText(l, canvas!.width / 2, canvas!.height / 2 + (i - (lines.length - 1) / 2) * size * 1.15));
-    tex!.needsUpdate = true;
-  };
+    if (widest > w * 0.9) { size = Math.floor((size * w * 0.9) / widest); g.font = `600 ${size}px ${fam}`; }
+    lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * size * 1.15));
+  }) : null;
+  const tex = image?.texture ?? null;
+  if (tex) tex.colorSpace = THREE.SRGBColorSpace;
+  // Schilder nehmen das Raumlicht an (docs/art.md, Regel 4): Material des Stils mit der Schrift als Bild
+  const styled = tex && !opts.material && !opts.glow && labelMaterial ? labelMaterial(tex) : null;
+  const mat = (opts.material ?? styled ?? new THREE.MeshBasicMaterial({ color: 0xffffff })) as THREE.MeshBasicMaterial;
+  if (tex && !styled) { mat.map = tex; mat.needsUpdate = true; }
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'label';
+  const draw = (t: string) => { mesh.userData.text = state.text = t; image?.repaint(); };
   mesh.userData.setText = draw;
-  mesh.userData.setColors = (bg: string, fg: string) => { state.bg = bg; state.fg = fg; draw(mesh.userData.text ?? ''); };
+  mesh.userData.setColors = (bg: string, fg: string) => { state.bg = bg; state.fg = fg; draw(state.text); };
   mesh.userData.dispose = () => { tex?.dispose(); mat.dispose(); (mesh.material as THREE.Material).dispose(); mesh.userData.disposeExtra?.(); };
-  draw(text);
+  mesh.userData.text = text;
   return mesh;
 }
 
@@ -132,21 +115,21 @@ export function picture(w: number, h: number, draw: (g: CanvasRenderingContext2D
   const geo = cached(`pc|${r3(w)}|${r3(h)}`, () => new THREE.PlaneGeometry(w, h));
   let mat: THREE.Material = new THREE.MeshBasicMaterial({ color: 0xcfc4a4 });
   let tex: THREE.CanvasTexture | null = null;
+  let redraw: ((d: typeof draw) => void) | undefined;
   if (typeof document !== 'undefined') {
-    const c = document.createElement('canvas');
-    c.width = w >= h ? px : Math.round((px * w) / h); c.height = w >= h ? Math.round((px * h) / w) : px;
-    const g = c.getContext('2d');
-    if (g) {
-      draw(g, c.width, c.height);
-      tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      mat.dispose();
-      mat = labelMaterial ? labelMaterial(tex) : new THREE.MeshBasicMaterial({ map: tex });
-    }
+    let male = draw;
+    const lazy = lazyTexture(w >= h ? px : Math.round((px * w) / h), w >= h ? Math.round((px * h) / w) : px, (g, W, H) => male(g, W, H));
+    tex = lazy.texture;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    mat.dispose();
+    mat = labelMaterial ? labelMaterial(tex) : new THREE.MeshBasicMaterial({ map: tex });
+    redraw = (d) => { if (!tex) return; male = d; lazy.repaint(); };
   }
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'label';
-  mesh.userData.dispose = () => { tex?.dispose(); (mesh.material as THREE.Material).dispose(); };
+  // Später neu malen, z. B. wenn eine Bilddatei geladen ist (bilder.ts)
+  mesh.userData.redraw = redraw;
+  mesh.userData.dispose = () => { tex?.dispose(); tex = null; (mesh.material as THREE.Material).dispose(); };
   return mesh;
 }
 
@@ -166,39 +149,87 @@ export function part(name?: string): THREE.Group {
   return g;
 }
 
+/** Geometrien mit ihrer Lage zu einer zusammenfassen. Schreibt direkt in die fertigen Felder: Das läuft beim Start tausendfach. */
+function merge(parts: readonly { geo: THREE.BufferGeometry; matrix: THREE.Matrix4 }[]): THREE.BufferGeometry {
+  let verts = 0, count = 0;
+  for (const { geo } of parts) { const n = geo.attributes.position.count; verts += n; count += geo.index ? geo.index.count : n; }
+  const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), uv = new Float32Array(verts * 2);
+  const index = verts > 65535 ? new Uint32Array(count) : new Uint16Array(count);
+  const nm = new THREE.Matrix3();
+  let v = 0, k = 0;
+  for (const { geo, matrix } of parts) {
+    const { position: p, normal: n, uv: t } = geo.attributes, idx = geo.index;
+    const e = matrix.elements, f = nm.getNormalMatrix(matrix).elements;
+    for (let i = 0; i < p.count; i++) {
+      const o = (v + i) * 3, x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      pos[o] = e[0] * x + e[4] * y + e[8] * z + e[12];
+      pos[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+      pos[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      if (n) {
+        const a = n.getX(i), b = n.getY(i), c = n.getZ(i);
+        const nx = f[0] * a + f[3] * b + f[6] * c, ny = f[1] * a + f[4] * b + f[7] * c, nz = f[2] * a + f[5] * b + f[8] * c;
+        const l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+        nor[o] = nx * l; nor[o + 1] = ny * l; nor[o + 2] = nz * l;
+      }
+      if (t) { uv[(v + i) * 2] = t.getX(i); uv[(v + i) * 2 + 1] = t.getY(i); }
+    }
+    if (idx) for (let i = 0; i < idx.count; i++) index[k++] = v + idx.getX(i);
+    else for (let i = 0; i < p.count; i++) index[k++] = v + i;
+    v += p.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  out.setIndex(new THREE.BufferAttribute(index, 1));
+  return out;
+}
+
+/** Im Bild unsichtbar, wirft nur Schatten. */
+const shadowOnly = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+shadowOnly.name = 'nur-schatten';
+/** Ab so vielen Materialien lohnt sich ein eigener Schattenkörper. */
+const SHADOW_BODY_FROM = 4;
+
 /**
  * Fasst alle unbeweglichen Meshes einer Requisite je Material zu einem Mesh zusammen (weniger Zeichenaufrufe).
  * Ausgenommen: alles unter einer part()-Gruppe, Beschriftungen und Meshes mit userData.keep.
+ * Requisiten aus vielen Materialien werfen ihren Schatten mit einem gemeinsamen Körper statt mit jedem Teil einzeln.
  */
 export function bake(root: THREE.Object3D): void {
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
-  const byMat = new Map<THREE.Material, { geos: THREE.BufferGeometry[]; shadow: boolean }>();
+  const byMat = new Map<THREE.Material, { geo: THREE.BufferGeometry; matrix: THREE.Matrix4 }[]>();
   const remove: THREE.Mesh[] = [];
   const walk = (o: THREE.Object3D) => {
     if (o !== root && (o.userData.keep || o.name === 'label')) return;
     const m = o as THREE.Mesh;
-    if (m.isMesh && !Array.isArray(m.material) && !m.userData.ownGeometry && m.children.length === 0) {
-      const src = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
-      const g = src.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+    if (m.material === shadowOnly) { remove.push(m); return; } // kommt unten neu
+    if (m.isMesh && !Array.isArray(m.material) && (!m.userData.ownGeometry || m.userData.baked) && m.children.length === 0) {
       let e = byMat.get(m.material);
-      if (!e) byMat.set(m.material, (e = { geos: [], shadow: false }));
-      e.geos.push(g); e.shadow ||= m.castShadow;
+      if (!e) byMat.set(m.material, (e = []));
+      e.push({ geo: m.geometry, matrix: new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld) });
       remove.push(m);
       return;
     }
-    for (const c of [...o.children]) walk(c);
+    for (const c of o.children) walk(c);
   };
   walk(root);
   if (remove.length < 2) return;
-  for (const m of remove) m.removeFromParent();
-  for (const [mat, e] of byMat) {
-    const geo = e.geos.length === 1 ? e.geos[0] : mergeGeometries(e.geos, false);
-    if (!geo) continue;
-    if (e.geos.length > 1) e.geos.forEach((g) => g.dispose());
-    const mesh = new THREE.Mesh(geo, mat);
+  const solid = [...byMat.keys()].filter((m) => m.side === THREE.FrontSide && !m.transparent);
+  const together = solid.length >= SHADOW_BODY_FROM;
+  for (const [mat, parts] of byMat) {
+    const mesh = new THREE.Mesh(merge(parts), mat);
     mesh.userData.ownGeometry = true;
-    mesh.castShadow = true; mesh.receiveShadow = true;
+    mesh.userData.baked = true; // darf in einer Sammlung noch einmal zusammengefasst werden
+    mesh.castShadow = !(together && solid.includes(mat)); mesh.receiveShadow = true;
     root.add(mesh);
   }
+  if (together) {
+    const body = new THREE.Mesh(merge(solid.flatMap((m) => byMat.get(m)!)), shadowOnly);
+    body.userData.ownGeometry = body.userData.baked = true;
+    body.castShadow = true;
+    root.add(body);
+  }
+  for (const m of remove) { m.removeFromParent(); if (m.userData.baked) m.geometry.dispose(); }
 }

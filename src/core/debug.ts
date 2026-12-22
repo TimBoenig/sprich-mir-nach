@@ -62,7 +62,7 @@ export class MockKeyHelp {
       color: '#f3e6cf', font: '13px/1.6 system-ui, sans-serif', whiteSpace: 'pre', pointerEvents: 'none',
       zIndex: '9998', display: 'none', borderRadius: '6px', border: '1px solid rgba(255,220,170,0.25)',
     } as CSSStyleDeclaration);
-    this.el.textContent = [
+    this.all = [
       tr('Trockenlauf: Tasten statt Kamera und Mikro   (F1 ein/aus)'),
       tr('C halten   Augen zu          J   blinzeln'),
       tr('N halten   lächeln           K halten   wegsehen'),
@@ -72,14 +72,54 @@ export class MockKeyHelp {
       tr('7 8 9 0    Grimassen (zwinkern, Backen, Kussmund, Brauen)'),
       tr('WASD gehen · Maus schauen · E benutzen · Shift rennen · Esc Pause'),
     ].join('\n');
+    // Ohne Kamera, mit echtem Mikrofon: nur die Tasten, die das Gesicht ersetzen.
+    this.camera = [
+      tr('Ohne Kamera: diese Tasten ersetzen dein Gesicht   (F1 ein/aus)'),
+      tr('C halten   Augen zu          J   blinzeln'),
+      tr('N halten   lächeln           K halten   wegsehen'),
+      tr('H antippen nicken            C   auch: Hand vor der Kamera'),
+      tr('7 8 9 0    Grimassen (zwinkern, Backen, Kussmund, Brauen)'),
+    ].join('\n');
+    // Mit Kamera ersetzt keine Taste etwas: F1 zeigt dann die normale Steuerung.
+    this.play = () => {
+      const k = (a: string): string => ctx.input.label(a);
+      return ctx.input.device === 'pad' ? tr('Die ganze Steuerung steht in der Pause.')
+        : tr('{w}{a}{s}{d} gehen · Maus schauen · {e} benutzen · {q} Weg zeigen · {m} Mappe · Esc Pause', { w: k('forward'), a: k('left'), s: k('back'), d: k('right'), e: k('interact'), q: k('hint'), m: k('folder') });
+    };
     root.appendChild(this.el);
     ctx.bus.on('sensor:mode', ({ mode }) => { if (mode === 'mock') this.show(12); else this.set(false); });
-    ctx.bus.on('game:start', () => { if (ctx.sensors.mode === 'mock') this.show(12); });
+    ctx.bus.on('sensor:camera', ({ live }) => { if (live) this.set(false); else if (ctx.director.act !== 'boot') this.show(12); });
+    ctx.bus.on('game:start', () => { if (!ctx.sensors.cameraLive) this.show(12); });
   }
-  private set(v: boolean): void { this.visible = v; this.el.style.display = v ? 'block' : 'none'; }
+  private all: string;
+  private camera: string;
+  private play: () => string;
+  private set(v: boolean): void { if (v) this.el.textContent = this.ctx.sensors.mode === 'mock' ? this.all : this.ctx.sensors.cameraLive ? this.play() : this.camera; this.visible = v; this.el.style.display = v ? 'block' : 'none'; }
   private show(seconds: number): void { this.set(true); this.hideAt = this.ctx.time.realNow + seconds; }
   update(): void {
     if (this.ctx.input.wasKeyPressed('F1')) { this.set(!this.visible); this.hideAt = 0; }
     if (this.visible && this.hideAt && this.ctx.time.realNow > this.hideAt) { this.set(false); this.hideAt = 0; }
+  }
+}
+
+/**
+ * Ohne Kamera schließt eine Taste die Augen. Damit das dieselbe Prüfung bleibt (blind sein und zuhören),
+ * wird das Bild dann wirklich schwarz. Mit Kamera ist der Spieler selbst blind, im Testlauf (?mock=1) bleibt es hell.
+ */
+export class KeyEyelids {
+  private el: HTMLDivElement;
+  private shut = false;
+  constructor(private ctx: GameContext, root: HTMLElement) {
+    this.el = document.createElement('div');
+    this.el.className = 'key-eyelids';
+    this.el.style.cssText = 'position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .16s ease-in';
+    root.appendChild(this.el);
+  }
+  update(): void {
+    const { sensors, director } = this.ctx;
+    const shut = sensors.mode === 'live' && !sensors.cameraLive && sensors.camera.eyesClosed && director.act !== 'boot';
+    if (shut === this.shut) return;
+    this.shut = shut;
+    this.el.style.opacity = shut ? '0.985' : '0';
   }
 }

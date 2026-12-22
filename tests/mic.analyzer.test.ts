@@ -35,6 +35,18 @@ describe('MicAnalyzer', () => {
     expect(a.drainEvents().some((e) => e.type === 'shout')).toBe(true);
   });
 
+  it('digitale Stille heißt stumm, außer das Mikrofon hat eine Rauschsperre', () => {
+    const s = new Synth(SR, 31), a = new MicAnalyzer();
+    const zero = () => new Float32Array(N);
+    run(a, 0, 1, () => s.room(N, -60));
+    expect(run(a, 1, 2, zero).last.sensor).toBe('muted');
+    let t = 3;
+    for (let i = 0; i < 4; i++) { t = run(a, t, 0.8, () => s.voiced(N, -30, 140)).t; t = run(a, t, 1, zero).t; }
+    const gated = run(a, t, 6, zero);
+    expect(gated.last.sensor).toBe('ok');
+    expect(run(a, gated.t, 25, zero).last.sensor).toBe('muted');
+  });
+
   it('Sprechen setzt quietFor zurück und erzeugt vocal-start/-end', () => {
     const s = new Synth(SR, 3), a = new MicAnalyzer();
     run(a, 0, 3, () => s.room(N, -60));
@@ -97,6 +109,15 @@ describe('MicAnalyzer', () => {
     const s = new Synth(SR, 8), a = new MicAnalyzer();
     run(a, 0, 1, () => s.room(N, -60));
     expect(a.tick(3)!.sensor).toBe('lost');
+  });
+
+  it('Standbild der Seite ist kein Mikrofonausfall, echter Ausfall danach schon', () => {
+    const s = new Synth(SR, 8), a = new MicAnalyzer();
+    run(a, 0, 1, () => s.room(N, -60));
+    a.tick(1);
+    expect(a.tick(3)!.sensor).toBe('ok');
+    expect(a.tick(3.4)!.sensor).toBe('ok');
+    expect(a.tick(3.6)!.sensor).toBe('lost');
   });
 
   it('coveredSuspect, wenn Pegel klar unter Ruhepegel fällt', () => {

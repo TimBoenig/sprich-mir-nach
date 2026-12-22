@@ -1,6 +1,5 @@
 // Gemeinsame Typen der UI-Schicht. Der Kern (src/core) spricht NUR über diese Typen mit der UI.
 export type Lang = 'de' | 'en';
-export type SensorMode = 'live' | 'simulated';
 export type SensorStatus = 'ok' | 'lost' | 'sim';
 
 export interface Consent {
@@ -17,7 +16,8 @@ export interface Settings {
   voiceVolume: number; // 0..1
   sfxVolume: number; // 0..1
   micSensitivity: number; // 0..1
-  sensorMode: SensorMode;
+  /** Kamera ist freiwillig; das Mikrofon ist immer an. */
+  useCamera: boolean;
   /** Stream-Modus: nichts Persönliches auf Bildschirm/Karte, Flash-Reduktion, Untertitel, kontrastreich. */
   streamSafe: boolean;
   reduceFlashes: boolean;
@@ -33,7 +33,7 @@ export interface Settings {
   /** Lesezeit-Faktor (1..1.8). */
   subtitlePace: number;
   uiScale: number; // 0.8..1.4
-  graphics: 'auto' | 'low' | 'medium' | 'high';
+  graphics: 'auto' | 'low' | 'medium' | 'high' | 'ultra';
   /** Störimpuls-Regler (0..1): skaliert Intensität der Schocks, z. B. durch Chat gesteuert. */
   dreadScale: number;
   /** Lizenzfreie Musik erzwingen (Audio-Bereich liest dieses Flag). */
@@ -85,6 +85,8 @@ export interface HudObjective {
   key?: string;
   /** Tipp, wenn der Spieler feststeckt. */
   hint?: string;
+  /** Gerade ist nichts zu tun („Hör zu“): ruhig anzeigen, ohne Blinken. */
+  quiet?: boolean;
 }
 
 /** Ein Messpunkt für die Fail-Replay-Karte. Der Kern liefert ca. 10 pro Sekunde. */
@@ -141,6 +143,8 @@ export interface UiCallbacks {
   sensorRows?(w: Widgets): Node[];
   /** Spielstände; ohne sie gibt es nur einen. */
   slots?: { list(): SlotView[]; play(slot: number, how: 'continue' | 'new'): void; remove(slot: number): void };
+  /** Tastenübersicht für die Pause: Tasten und was sie tun, in der aktuellen Belegung. */
+  controls?(): { keys: string[]; text: string }[];
   /** Womit gerade gespielt wird und wie die Taste einer Aktion heißt. */
   input?: { device(): 'keyboard' | 'pad'; label(action: string): string };
   onStart(): void; // Neues Spiel nach erfolgter Einwilligung
@@ -149,6 +153,10 @@ export interface UiCallbacks {
   onRestart(): void;
   onQuitToMenu(): void;
   onSettingsChange(s: Settings): void;
+  /** Zurück auf der Einwilligungsseite. */
+  onConsentBack?: () => void;
+  /** false: Gerät ohne Tastatur, Maus und Gamepad (Handy, Tablet). */
+  playable?: () => boolean;
   /** Wird nach der Einwilligung aufgerufen, damit der Sensor-Bereich getUserMedia startet. */
   onConsent(c: Consent): void;
   /** Spieler markiert einen Clip-Moment (F9). */
@@ -189,6 +197,8 @@ export interface Ui {
   notice(text: string, kind?: 'info' | 'warn' | 'system'): void;
   fade(to: number, seconds: number, color?: string): Promise<void>;
   isMenuOpen(): boolean;
+  /** Das Spiel steht (Pause, Mappe, Mikrofon weg): Der laufende Untertitel wartet mit. */
+  setPaused(v: boolean): void;
   startHud(): void;
   updateHud(s: HudState): void;
   applyDamage(kind: DamageKind, intensity: number): void;

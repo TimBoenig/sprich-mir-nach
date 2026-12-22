@@ -30,6 +30,7 @@ Warum dieser Stil: Er wirkt echt statt gezeichnet, ohne Fotorealismus zu brauche
 | `brown` | #8A4A22 | Leisten, dunkle Muster |
 | `petrol` | #2F6F74 | Türen, Linoleum, Akzente |
 | `mint`, `sky`, `sun`, `lilac` | #8FBF9A, #9CC7D8, #E2B04A, #A58FB0 | Tupfer, Pflanzen, Glas, Deko |
+| `gras`, `laub` | #7C8F45, #5C7A38 | Rasen, Hecken, Bäume und Zimmerpflanzen |
 | `wood` | #7A4A26 | Holz |
 | `coral` | #E2543A | Aufnahme-Rot. Am Anfang sparsam, am Ende die einzige Farbe |
 | `clay`, `cloth` | #D9D0C4, #2A2826 | Haut und Kleidung der Rohlinge |
@@ -56,6 +57,7 @@ Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/ar
 
 - Bauen: `createGestalt(style.materials, { variant: 'maske', sit, height, pale })` in `src/world/style/gestalten.ts`. In der Welt weiter als Requisite `rohling` (Parameter und api wie vorher, dazu `setPose`, `releaseHead`, `variant`).
 - Bewegen: `createGestaltMotion` in `gestaltMotion.ts`. Man sieht sie nie gehen. Beim Hinsehen stehen sie still und drehen den Kopf unmerklich nach. Beim Wegsehen wechseln sie ruckartig die Haltung. Beim Blinzeln und kurz danach sind die Augen der Maske offen. Selten zuckt der Kopf. Die Stärke hängt am Verfall (unter 0.1 reine Musterfigur).
+- **Fassung 3 (22.12.):** Vom Kopf hängt Bandsalat statt Haar (fällt auch beim Kriechen und Hängen nach unten), der Kittel hat Falten, Knopfleiste und zerfransten Saum, der Mund ist zugenäht, die Finger sind länger. Dritte Maske mit aufgerissenem Kiefer, aus dem Band läuft: nur aus nächster Nähe und nur für einen Moment, `setFace('schrei')`. Neue Haltungen `kauern`, `kriechen`, `kriechen2`, `packen`, `spaehen`, `spaehen2`, `verbergen`, `schritt2`, dazu `setHang(Höhe)` für die Decke. Bilder: `docs/art/figuren-fassung3.jpg`, `docs/dread/wesen.jpg`.
 - Zwei weitere Varianten sind fertig nutzbar: `verhuellt` (Mensch unter Laken, Gesicht dreht sich unter dem Stoff nach) und `belegschaft` (Uniform von 1979, verschmiertes Gesicht).
 - Lehre: Das Taschenlicht kommt von vorn und macht Relief flach. Gesichtszüge sind darum als Schatten in die Textur gemalt, Farben per eigener Textur dunkler als die Palette.
 - Testszene: `/src/world/style/demo/gestalten.html?v=maske&shot=nah`.
@@ -68,8 +70,25 @@ Tim fand die alten Kapsel-Puppen nicht unheimlich. Aus drei Entwürfen (`docs/ar
 - **Staub** schwebt im Licht der Lampe und des Taschenlichts (`style/dust.ts`).
 - **Kanten:** `rbox` gibt allem über 9 cm eine schmale Fase. Rund wird es nur mit negativem Wert (Polster).
 - **Pflanzen** bestehen aus einzelnen Blättern, Bäume aus unregelmäßigen Ballen mit Blattbüscheln. Keine glatten Kugeln mehr.
-- **Plakate und Bilder** malt `picture()` in `build/shapes.ts` zur Laufzeit, keine Bilddateien nötig.
+- **Plakate und Bilder** malt `picture()` in `build/shapes.ts` zur Laufzeit. Fotos, Porträts und Plakatmotive kommen als Dateien aus `public/bilder/` (`docs/bilder.md`), das gemalte Bild ist der Ersatz, bis sie geladen sind.
 - **Lampen aus** immer über `intensity` oder `setOn`, nie über `visible` (sonst übersetzt die Grafikkarte neu und das Spiel hakt).
+
+### Ergänzung 22.12.
+- **Lichtkegel:** Das Taschenlicht und die vier hellsten Lampen leuchten sichtbar in der Luft, Figuren werfen Schatten hinein (`HAZE_FRAG` in `style/post.ts`, Stärke `haze` in `decay.ts`).
+- **Spiegelungen** nur auf glänzenden, nach oben zeigenden Flächen, aus dem Bild selbst (`REFLECT_FRAG`). Der Glanz steht im Alphakanal der Szene, deshalb nur während `StylePost.render`.
+- **Porträts und Landschaften** malt `build/gemalt.ts`: `bildnis(…, 'heil' | 'leer' | 'zerkratzt')` und `landschaft()`.
+- **Kein `ctx.filter`** auf 2D-Flächen, Safari kennt es nicht. Weiche Kanten aus Verläufen oder gestapelten Rechtecken.
+
+### Filmisches Bild (22.12., zweite Runde)
+- **Streulicht der Taschenlampe:** Der Fleck, den sie trifft, leuchtet den Raum schwach mit aus, in der Farbe der Fläche. Der Treffer wird gegen die Kollisionsquader gerechnet (`world/game/torchHit.ts`), das Licht selbst im Material (`uSbBouncePos`, `uSbBounceColor`). Kein zusätzliches three.js-Licht, die Lichterzahl bleibt gleich.
+- **Lampe in der Hand:** Der Kegel folgt dem Blick kurz verzögert und steht nie ganz still (`sway` in `style/lights.ts`).
+- **Belichtungsautomatik:** Das Bild regelt helle Szenen träge herunter und dunkle fast nicht hoch (`METER_FRAG` in `style/post.ts`). Dunkel bleibt dunkel.
+- **Röhrenkamera:** Helle Stellen ziehen beim Schwenken nach (`lag` in `decay.ts`) und haben einen roten Saum (`halation`).
+- **Farben:** `contrast` und `split` in `decay.ts`. Schatten blaugrün, Lichter warm, der Gelbstich im heilen Bild ist halbiert.
+- **Sonnenstrahlen** durch Fenster und Baumkronen ab Stufe Mittel (Schattenbild der Sonne in `HAZE_FRAG`).
+- **Raumfarbe:** Der Boden färbt das Licht, das von unten kommt (`setRoomTint`).
+- **Gebrauchsspuren:** Feste Flächen haben hellere und dunklere Zonen, ungleichmäßigen Glanz und oben vergilbte Wände (`uSbWear`).
+- **Draußen:** Palettenfarben `gras` und `laub`, Muster `rasen` und `hecke`, Wolken im Shader (`CLOUD_GLSL` in `game/surroundings.ts`). Im Haus bleibt `mint` die Tupferfarbe.
 
 ## Menüs und Oberfläche (für `src/ui`)
 

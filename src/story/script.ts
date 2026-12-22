@@ -42,7 +42,7 @@ declare module '@core/events' {
 }
 
 /** Sensor action of a goal: lets the guide add the keyboard key in dry-run mode. */
-export type GoalSense = 'face' | 'speak' | 'whisper' | 'shout' | 'hum' | 'silent' | 'smile' | 'stopSmile' | 'eyes' | 'noBlink' | 'head' | 'grimace' | 'cover';
+export type GoalSense = 'face' | 'speak' | 'whisper' | 'shout' | 'hum' | 'silent' | 'smile' | 'stopSmile' | 'eyes' | 'blink' | 'noBlink' | 'head' | 'grimace' | 'cover';
 
 export interface StoryGoal {
   id: number;
@@ -309,7 +309,7 @@ export class Script {
   smiles(): boolean {
     const cam = this.ctx.sensors.camera;
     if (cam.smiling) return true;
-    if (this.goalAge < 7 || !cam.faceVisible || this.ctx.sensors.mode !== 'live') return false;
+    if (this.goalAge < 7 || !cam.faceVisible || !this.ctx.sensors.cameraLive) return false;
     const thr = this.ctx.services.tryGet('camera')?.signals.expression.smileThreshold;
     return typeof thr === 'number' && cam.smile > thr * 0.7;
   }
@@ -329,7 +329,10 @@ export class Script {
     const stop = this.every((dt) => {
       const m = this.ctx.sensors.mic;
       const voiced = accept(m.voiceClass) || m.speaking || (this.ctx.time.now - t0 > 3 && this.softVoice());
-      if (voiced) { acc += dt; quiet = 0; } else quiet += dt;
+      if (voiced) acc += dt;
+      // Mit echtem Mikro zählt die wirkliche Pause: Der Satz ist gleich nach dem letzten Wort zu Ende.
+      const pause = this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals()?.pauseFor : undefined;
+      quiet = pause !== undefined ? pause - 0.15 : voiced ? 0 : quiet + dt;
       this.ctx.bus.emit('coach:progress', { value: Math.min(1, acc / seconds) });
     });
     try {
@@ -414,6 +417,7 @@ export function scene(id: string, act: ActId, o: SceneOpts, body: (s: Script) =>
     id, act, spawn: o.spawn, next: o.next, checkpoint: o.checkpoint,
     enter(ctx) {
       if (o.decay !== undefined) { ctx.flags.set('decay', o.decay); ctx.bus.emit('decay:set', { value: o.decay }); }
+      bumpGeneration(); // auch beim erneuten Betreten desselben Abschnitts läuft nur ein Ablauf
       const s = new Script(ctx, id);
       body(s).catch((e) => {
         if (e instanceof Abort) return;

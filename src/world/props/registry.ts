@@ -3,6 +3,7 @@ import type { MaterialRef, PropDef } from '../core/defs';
 import { rotatedFootprint, type Box } from '../core/collision';
 import type { CarryItem, Interactable, WorldContext } from '../interact/types';
 import type { Station } from '../stations/Station';
+import { FASSUNGEN, bildDa, fassung, ladeBild } from '../build/bilder';
 import { bake, label, type LabelOptions } from '../build/shapes';
 
 /** Eine gebaute Requisite im Raum. */
@@ -98,4 +99,29 @@ export function buildProp(def: PropDef, roomId: string, originX: number, originZ
     console.warn(`[world] Unbekannte Requisite: ${def.type}`);
   }
   return inst;
+}
+
+/** Schaut der Spieler gerade ungefähr zu dieser Requisite? */
+export function watched(b: PropBuild): boolean {
+  if (b.ctx.eyesClosed) return false;
+  const c = b.ctx.camera.matrixWorld.elements, p = b.group.matrixWorld.elements;
+  const dx = p[12] - c[12], dz = p[14] - c[14], l = Math.hypot(dx, dz) || 1;
+  const fl = Math.hypot(c[8], c[10]) || 1;
+  return (-c[8] * dx - c[10] * dz) / (l * fl) > 0.5;
+}
+export const decayOf = (b: PropBuild): number => (b.ctx.style as { decay?: number }).decay ?? 0;
+
+/** Ein Bild wechselt mit dem Verfall die Fassung (FASSUNGEN in build/bilder.ts), aber nie, während jemand hinsieht. */
+export function wechselBild(b: PropBuild, mesh: THREE.Mesh, ref: string): void {
+  if (!FASSUNGEN[ref.split(':')[0]]) return;
+  let da = ref, weg = 0;
+  b.onUpdate((dt) => {
+    weg = watched(b) ? 0 : weg + dt;
+    const soll = fassung(ref, decayOf(b));
+    if (soll === da) return;
+    if (!bildDa(soll)) { void ladeBild(soll); return; }
+    if (weg < 0.4) return;
+    da = soll;
+    mesh.userData.setBild(soll);
+  });
 }

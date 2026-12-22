@@ -5,18 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="./favicon.svg" />
     <title>Sprich mir nach</title>
-    <meta name="claude:search" content="Ein psychologisches Horrorspiel in der Ego-Perspektive: ein freundlicher Aufnahmetag im Studio Morgenrot, der kippt. Man läuft durch ein 70er-Jahre-Studio im Videokassetten-Look, spricht nach, lächelt und schließt die Augen. Im Browser mit Tastatur-Ersatz für Kamera und Mikrofon spielbar." />
+    <meta name="claude:search" content="Ein psychologisches Horrorspiel in der Ego-Perspektive: ein freundlicher Aufnahmetag im Studio Morgenrot, der kippt. Man läuft durch ein 70er-Jahre-Studio im Videokassetten-Look, spricht nach, lächelt und schließt die Augen. Das Mikrofon ist nötig, die Kamera freiwillig, aber empfohlen." />
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #eee; font-family: system-ui, sans-serif; }
       #game { position: fixed; inset: 0; }
       #game canvas { display: block; width: 100%; height: 100%; }
       #ui-root { position: fixed; inset: 0; pointer-events: none; }
       #ui-root > * { pointer-events: auto; }
+      #laden { --k: 0.1; position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; background: #050403; color: #f3e6c4; font: 20px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+      #laden b { font-size: clamp(26px, 5vw, 48px); line-height: 1.1; letter-spacing: 0.08em; }
+      #laden i { display: block; width: min(320px, 70vw); height: 10px; border: 2px solid #f3e6c4; padding: 2px; overflow: hidden; }
+      #laden i::before { content: ''; display: block; height: 100%; background: #f2a03d; transform: scaleX(var(--k)); transform-origin: 0 50%; transition: transform 0.4s; }
+      #laden span { max-width: 34em; animation: laden 1.6s ease-in-out infinite alternate; }
+      #laden.fehler i { display: none; }
+      #laden.fehler span { animation: none; }
+      @keyframes laden { from { opacity: 0.55; } to { opacity: 1; } }
     </style>
   </head>
   <body>
     <div id="game"></div>
     <div id="ui-root"></div>
+    <div id="laden" role="status"><b></b><i></i><span></span></div>
+    <script>
+      // Läuft vor dem Spiel und auch in alten Browsern. Sprache wie in src/i18n/boot.ts.
+      (function () {
+        var box = document.getElementById('laden'), de = /^de/i.test(navigator.language || 'de');
+        try { var l = JSON.parse(localStorage.getItem('horrorgame.settings.v1') || '{}').language; if (l) de = l === 'de'; } catch (e) {}
+        function say(text) { box.querySelector('span').textContent = text; }
+        box.querySelector('b').textContent = de ? 'SPRICH MIR NACH' : 'REPEAT AFTER ME';
+        say(de ? 'Das Band wird eingelegt …' : 'Loading the tape …');
+        function fail() {
+          if (!document.getElementById('laden') || window.__game) return;
+          box.className = 'fehler';
+          say(de ? 'Das Spiel konnte nicht geladen werden. Prüfe die Verbindung und lade die Seite neu. Hilft das nicht, nimm eine aktuelle Fassung von Chrome, Edge, Firefox oder Safari.'
+            : 'The game could not be loaded. Check your connection and reload the page. If that does not help, use a current version of Chrome, Edge, Firefox or Safari.');
+        }
+        window.addEventListener('error', fail, true);
+        if (!('noModule' in document.createElement('script'))) fail();
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

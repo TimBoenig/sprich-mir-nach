@@ -77,6 +77,13 @@ export const OBJECTS: Record<string, string> = {
   'show.mic': 'prop:saal_mikro',
   'show.board': 'prop:saal_tafel',
   'show.program': 'prop:saal_programm',
+  // Fassung 5: Lichtbildvortrag und Hallraum
+  'slides.seat': 'prop:saal_platz',
+  'slides.screen': 'point:sendesaal,3.8,2.5,4.5',
+  'hall.curtain1': 'prop:hall_vorhang_1',
+  'hall.curtain2': 'prop:hall_vorhang_2',
+  'hall.curtain3': 'prop:hall_vorhang_3',
+  'hall.machine': 'prop:hall_anlage',
   'boiler.valve1': 'prop:heizung_ventil1',
   'boiler.valve2': 'prop:heizung_ventil2',
   'boiler.valve3': 'prop:heizung_ventil3',
@@ -90,6 +97,20 @@ export const OBJECTS: Record<string, string> = {
   'dorm.bed0417': 'prop:schlaf_bett_0417',
   'dorm.file': 'prop:schlaf_akte',
   'dorm.chair': 'prop:schlaf_stuhl',
+  // Fassung 4: Kulisse 0417 (src/world/levels/deinPlatz.ts), Einladung am Empfang
+  'place.desk': 'prop:platz_tisch',
+  'place.screen': 'prop:platz_bildschirm',
+  'place.monitor': 'prop:platz_monitor',
+  'reception.printer': 'prop:empfang_drucker',
+  // Dunkelkammer (src/world/levels/dunkelkammer.ts, act2.darkroom)
+  'dark.camera': 'prop:foyer_sofortbild',
+  'dark.note': 'prop:dunkel_zettel',
+  'dark.lock': 'prop:dunkel_schloss',
+  'dark.door': 'door:tuer_dunkel',
+  'dark.tray': 'prop:dunkel_bank',
+  'dark.photo_juna': 'prop:dunkel_foto_juna',
+  'dark.photo_margit': 'prop:dunkel_foto_margit',
+  'dark.photo_du': 'prop:dunkel_foto_du',
 };
 
 /** Requisiten, deren eigene Bedienung im Spiel schweigt, weil die Story sie führt. */
@@ -124,13 +145,18 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.gate_out': { room: 'treppenhaus', rect: [0, 6.2, 2.6, 2.0] },
   'zone.archive': { room: 'archiv' },
   'zone.juna': { room: 'junas_zimmer' },
+  'zone.place': { room: 'kulisse_0417', rect: [0, 0, 4.4, 5.0] },
+  'zone.place.desk': { room: 'kulisse_0417', rect: [1.2, 1.9, 2.0, 1.1] },
+  'zone.hallraum': { room: 'hallraum' },
   // Fassung 2
   'zone.hall.blind': { room: 'sonnengang', rect: [0, 2.6, 3, 7.4] },
   'zone.hall.blindend': { room: 'sonnengang', rect: [0, 10, 3, 2.6] },
   'zone.blanks.fuse': { room: 'rohlingslager', rect: [3.2, 5.7, 2.6, 1.7] },
   'zone.archive.shelves': { room: 'archiv', rect: [0, 1.7, 14, 5.2] },
+  'zone.archive.screen': { room: 'archiv', rect: [8.7, 9.5, 1.7, 1.5] }, // vor dem Bildschirm, nicht dahinter
   // Westflügel und Untergeschoss
   'zone.foyer': { room: 'foyer' },
+  'zone.dunkelkammer': { room: 'dunkelkammer' },
   'zone.geraeuschkammer': { room: 'geraeuschkammer' },
   'zone.maske': { room: 'maske' },
   'zone.sendesaal': { room: 'sendesaal' },
@@ -182,6 +208,8 @@ export const SEATS: Record<string, { prop: string; yaw: number; eye: number; bac
   'mirror.chair': { prop: 'abgleich_stuhl', yaw: 0, eye: 1.2 },
   'cutting.chair': { prop: 'schnitt_stuhl', yaw: 90, eye: 1.18 },
   'archive.seat': { prop: 'archiv_sessel_frei', yaw: 15, eye: 1.05 },
+  // Letzte Reihe im Sendesaal, Blick zur Leinwand
+  'slides.seat': { prop: 'saal_platz', yaw: 90, eye: 1.2 },
   // Blick nach Osten auf Bett 0417
   'dorm.chair': { prop: 'schlaf_stuhl', yaw: -90, eye: 1.18 },
 };
@@ -230,7 +258,9 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act2.control' },
   { phase: 'act2.kitchen', unlock: ['tuer_regie'] },
   { phase: 'act2.foley', unlock: ['tuer_foyer', 'tuer_geraeusch'] },
-  { phase: 'act2.phone', unlock: ['tuer_regie'], variants: { empfang: 'nachhall' } },
+  // Die Tür zur Dunkelkammer öffnet erst das Zahlenschloss, danach bleibt sie offen.
+  { phase: 'act2.darkroom' },
+  { phase: 'act2.phone', unlock: ['tuer_regie', 'tuer_dunkel'], variants: { empfang: 'nachhall' } },
   { phase: 'act3.calls' },
   { phase: 'act3.tv' },
   { phase: 'act3.lures', unlock: ['tuer_schnitt'] },
@@ -239,19 +269,26 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.fakejuna' },
   { phase: 'act3.booth2', unlock: ['tuer_kabine_2'] },
   // Der Weg nach vorn ist zu: durch die Maske auf die Bühne, dann durchs Foyer hinaus.
-  { phase: 'act3.show', unlock: ['tuer_lager', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
+  { phase: 'act3.slides', unlock: ['tuer_lager', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
+  { phase: 'act3.show' },
   { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
   { phase: 'act3.light' },
+  { phase: 'act3.decoy', unlock: ['tuer_regie', 'tuer_kabine_1', 'tuer_kabine_regie'] },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
   { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },
   { phase: 'act3.dorm', unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'], connections: { tuer_hof_tee: true } },
   { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
-  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'] },
+  // Der Rohling sitzt noch einmal im Spiegel, danach ist der Stuhl endgültig leer.
+  { phase: 'act3.reverse', unlock: ['tuer_abgleich'], variants: { abgleich_spiegel: null } },
+  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'], variants: { abgleich_spiegel: 'leer' } },
   { phase: 'act3.meet', unlock: ['schleuse_aus'] },
   { phase: 'act4.stairs' },
+  { phase: 'act4.memory' },
   { phase: 'act4.archive' },
   { phase: 'act4.room' },
   { phase: 'act4.song' },
+  { phase: 'act4.place', unlock: ['tuer_platz'], lightsOn: ['kulisse_0417'] },
+  { phase: 'act4.echo', unlock: ['tuer_hall'] },
   {
     // Rückweg: Der Gang ist nach Süden versperrt. Durchs Lager (Ausgang jetzt die Tür ins Lichtstudio), dann den Gang hinunter zum Empfang.
     phase: 'act4.return', unlock: ['tuer_lager_studio', 'tuer_lager', 'schleuse_ein', 'schleuse_aus'], lock: ['tuer_empfang'], variants: { sonnengang: 'rueckweg' },
@@ -290,6 +327,7 @@ export const GUIDE: Record<string, { sign: string; door: string | null }[]> = {
   abgleich: [{ sign: 'gang_schild_abgleich', door: 'tuer_abgleich' }],
   stimmkabine_2: [{ sign: 'hinterhaus_schild_kabine2', door: 'tuer_kabine_2' }],
   foyer: [{ sign: 'empfang_schild_foyer', door: 'tuer_foyer' }],
+  dunkelkammer: [{ sign: 'foyer_schild_dunkel', door: 'tuer_dunkel' }],
   geraeuschkammer: [{ sign: 'foyer_schild_geraeusch', door: 'tuer_geraeusch' }],
   sendesaal: [{ sign: 'foyer_schild_saal', door: 'tuer_saal' }, { sign: 'maske_schild_buehne', door: 'tuer_buehne' }],
   maske: [{ sign: 'schnitt_schild_maske', door: 'tuer_maske' }],

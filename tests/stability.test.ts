@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AutoQuality } from '../src/core/quality';
+import { AutoQuality, guessLevel } from '../src/core/quality';
 import { CrashGuard } from '../src/core/crash';
 import { EventBus } from '../src/core/events';
 import { SaveManager, type KeyValueStorage } from '../src/core/save';
@@ -26,6 +26,18 @@ describe('Grafik-Automatik', () => {
     const q = new AutoQuality();
     expect(run(q, 30, 60)).toEqual(['low', 'medium']);
     expect(run(q, 30, 60)).toEqual([]);
+  });
+  it('geht von hoch über mittel bis niedrig, wenn jeder Schritt hilft', () => {
+    const q = new AutoQuality('high');
+    expect(run(q, 20, 25)).toEqual(['medium']);
+    expect(run(q, 28, 18)).toEqual(['low']);
+    expect(run(q, 50, 40)).toEqual([]);
+  });
+  it('rät die Startstufe aus der Grafikkarte, aber nie Ultra', () => {
+    expect(guessLevel('ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Direct3D11)')).toBe('high');
+    expect(guessLevel('ANGLE (Intel, Intel(R) UHD Graphics 620)')).toBe('medium');
+    expect(guessLevel('Google SwiftShader')).toBe('low');
+    expect(guessLevel('')).toBe('medium');
   });
   it('zählt Ladepausen und Hintergrund-Tabs nicht', () => {
     const q = new AutoQuality();

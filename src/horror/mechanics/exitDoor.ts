@@ -2,7 +2,7 @@
  * Ausgangstür (A4.5): Die Tür prüft, wer "mehr du" ist. Der Spieler muss Ausdrücke
  * zeigen, die er dem Haus noch nie gegeben hat (Zwinkern, Backen aufblasen, Kussmund,
  * Augenbrauen hoch). Das Andenken auf der anderen Seite macht jeden eine halbe Sekunde
- * später nach. Ab 75 % kann es die erste Grimasse "schon", ab 90 % auch die zweite:
+ * später nach. Ab 55 % kann es die erste Grimasse "schon", ab 88 % auch die zweite:
  * Dann zählt sie nicht und kostet +4 % ("copied"). Ein Ausdruck zählt nur einmal.
  *
  * Ausdrücke kommen von der Kamera (`camera.grimace`: wink | puff | kiss | brows).
@@ -13,6 +13,8 @@ import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
 import { tr } from '../../i18n/lang';
 
 export interface ExitDoorOptions { need: number; holdS: number; timeoutS: number; copyDelayS: number }
+/** Ab diesen Prozentwerten kann es die erste bzw. auch die zweite Grimasse schon. An der Tür hat niemand unter 40 % (story/extras/floor.ts). */
+export const STEAL_FIRST = 55, STEAL_SECOND = 88;
 const DEFAULTS: ExitDoorOptions = { need: 2, holdS: 0.6, timeoutS: 60, copyDelayS: 0.5 };
 
 export class ExitDoor implements Mechanic {
@@ -33,7 +35,7 @@ export class ExitDoor implements Mechanic {
   start(ctx: MechanicContext, t: number) {
     this.t0 = t;
     const c = ctx.director.completeness;
-    this.canSteal = (c >= 75 ? 1 : 0) + (c >= 90 ? 1 : 0);
+    this.canSteal = (c >= STEAL_FIRST ? 1 : 0) + (c >= STEAL_SECOND ? 1 : 0);
     // Was das Haus schon kennt, zählt nicht (z. B. das Lächeln vom Empfang).
     const seen = String(ctx.profile.facts['expressionsGiven'] ?? '').split(',').filter(Boolean);
     for (const e of seen) this.used.add(e);

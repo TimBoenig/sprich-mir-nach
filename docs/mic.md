@@ -70,3 +70,12 @@ Erzeugt synthetische Frames, die durch dieselbe Analyse laufen (`simulated: true
 - Nachsprechen (`Script.speech`): Nach 3 s zählt auch eine leise Stimme unter der Schwelle (`relDb > 5` und stimmhaft). Der Satz bleibt stehen („Du bist dran“, 1/7), in Akt 1 überspringt Enter die Aufgabe.
 - Regler „Mikrofon-Empfindlichkeit“ wirkt jetzt wirklich: ±8 dB auf die Schwellen (`MicAnalyzer.setSensitivity`).
 - Morgenlied lernen: `MelodyTracker.contour` prüft nur die Richtung (zweimal hörbar tiefer), `current` liefert den Punkt für die eigene Tonhöhe. R summt noch einmal vor.
+
+## Änderungen 22.12.2026 (gemessen mit 20 Sprachaufnahmen und nachgebildetem Laien-Summen)
+- **Schneller Pegel für die Einordnung** (`fastDb`, 25 ms rauf, 100 ms runter). `relDb` bleibt träge für Anzeigen. Zischlaute im Satz und das Springen zwischen Flüstern und Sprechen am Satzanfang unterbrechen die Stimme nicht mehr. Tastenklicks zählen nicht mehr als Flüstern.
+- **`pauseFor`**: Sekunden seit dem letzten Laut, ungeglättet. `Script.speech` beendet damit die Aufnahme 0,55 s nach dem letzten Wort.
+- **Raumpegel**: pegelt sich in den ersten 5 s schnell ein (leise Mikrofone verpassten den ersten Satz). Gehaltene Töne bis 12 s zählen nicht als Raum. Digitale Stille von Rauschsperren zählt als −68 dBFS, vorher wurde dort die Stimme selbst zum Raumpegel.
+- **Schrei-Schwelle folgt der eigenen Stimme**: `analyzer.shoutRel`, 10 dB über `voiceLevel` (nach 1,5 s Stimme bekannt), höchstens −14 dBFS. Nicht mehr `th.shoutMinRel` benutzen.
+- **Summen**: Tonhöhe 58 bis 620 Hz (tiefe Männerstimmen und hohe Töne fehlten), Wackeln bis 1,5 Halbtöne, Oktavsprünge der Messung werden ausgeglichen. `MelodyTracker.contour` findet die drei Töne auch mit Zwischentönen. Morgenlied mit Vibrato und Hineingleiten: 280 von 288 statt 65 von 288 erkannt, gleich hohe oder steigende Töne weiter nie.
+- **Zeit nach Samples** (`MicSystem.audioTime`): Bildruckler verkürzen keine Töne mehr.
+- Regressionstests: `tests/sensor.zuverlaessig.test.ts`.

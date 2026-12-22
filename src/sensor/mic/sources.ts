@@ -1,4 +1,5 @@
 import { Synth } from './synth';
+import type { MicFailure } from '@core/types';
 import { MicSource, SourceState } from './types';
 
 const WORKLET = `class Tap extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice());return true;}}registerProcessor('mic-tap',Tap);`;
@@ -19,7 +20,31 @@ export class WebMicSource implements MicSource {
   }
 
   /** Läuft das Mikro noch wirklich? */
-  get alive(): boolean { return this.stream?.getAudioTracks()[0]?.readyState === 'live' && this.ctx?.state === 'running'; }
+  get alive(): boolean { return this.trackAlive && this.ctx?.state === 'running'; }
+  /** Das Gerät liefert noch (auch wenn der Browser den Ton gerade angehalten hat). */
+  get trackAlive(): boolean { return this.stream?.getAudioTracks()[0]?.readyState === 'live'; }
+  /** Name des Geräts, sobald der Browser ihn verrät. */
+  get label(): string { return this.stream?.getAudioTracks()[0]?.label ?? ''; }
+  /** Vom Browser angehaltenen Ton wieder starten (Ruhezustand, Kopfhörerwechsel). */
+  wake(): void { if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') void this.ctx.resume().catch(() => {}); }
+
+  private source: MediaStreamAudioSourceNode | null = null;
+  /** Firefox verbindet nur bei gleicher Abtastrate. Weicht das Mikro ab (Bluetooth-Headset), bekommt der Ton dessen Rate. */
+  private connect(stream: MediaStream): AudioContext {
+    let ctx = new AudioContext({ latencyHint: 'interactive' });
+    try { this.source = ctx.createMediaStreamSource(stream); } catch (e) {
+      void ctx.close();
+      const rate = stream.getAudioTracks()[0]?.getSettings().sampleRate;
+      const rates = [rate, 48000, 44100, 16000].filter((r): r is number => !!r);
+      let ok = false;
+      for (const sampleRate of rates) {
+        ctx = new AudioContext({ latencyHint: 'interactive', sampleRate });
+        try { this.source = ctx.createMediaStreamSource(stream); ok = true; break; } catch { void ctx.close(); }
+      }
+      if (!ok) throw e;
+    }
+    return (this.ctx = ctx);
+  }
 
   async start(onFrame: (s: Float32Array, sr: number) => void, onState: (s: SourceState) => void) {
     try {
@@ -37,9 +62,9 @@ export class WebMicSource implements MicSource {
     const push = () => onState({ trackMuted: track.muted, trackEnabled: track.enabled, ended: track.readyState === 'ended' });
     track.onmute = push; track.onunmute = push; track.onended = push; push();
 
-    const ctx = (this.ctx = new AudioContext({ latencyHint: 'interactive' }));
+    const ctx = this.connect(this.stream);
     if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]); // resume() kann ohne Tonausgabe ewig warten
-    const src = ctx.createMediaStreamSource(this.stream);
+    const src = this.source!;
     this.analyser = ctx.createAnalyser(); this.analyser.fftSize = 1024; src.connect(this.analyser);
     const buf = new Float32Array(this.frameSize); let fill = 0;
     const feed = (c: Float32Array) => {
@@ -58,7 +83,22 @@ export class WebMicSource implements MicSource {
       src.connect(sp); sp.connect(mute).connect(ctx.destination); this.node = sp;
     }
   }
-  stop() { this.node?.disconnect(); this.stream?.getTracks().forEach((t) => t.stop()); this.ctx?.close(); this.ctx = null; this.stream = null; }
+  stop() {
+    this.node?.disconnect(); this.stream?.getTracks().forEach((t) => t.stop());
+    if (this.ctx && this.ctx.state !== 'closed') void this.ctx.close().catch(() => {});
+    this.ctx = null; this.stream = null; this.source = null; this.node = null; this.analyser = null;
+  }
+}
+
+/** Übersetzt den Fehler des Browsers in einen Grund, zu dem es eine Hilfe gibt. */
+export function micFailure(e: unknown): MicFailure {
+  if (!(globalThis.isSecureContext ?? true)) return 'insecure';
+  if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return 'unsupported';
+  const { name = '', message = '' } = (e ?? {}) as { name?: string; message?: string };
+  if (name === 'NotAllowedError' || name === 'SecurityError') return /system/i.test(message) ? 'system' : 'denied';
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'missing';
+  if (name === 'NotReadableError' || name === 'AbortError') return 'busy';
+  return 'error';
 }
 
 export interface KeyMap { whisper: string; speak: string; shout: string; breath: string; bang: string; mute: string; }

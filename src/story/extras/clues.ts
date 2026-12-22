@@ -42,7 +42,7 @@ export const CLUES: Clue[] = [
   // Fassung 3
   { id: '14', obj: 'foley.script', kind: 'doc', from: 'act2.foley' },
   { id: '15', obj: 'mask.book', kind: 'doc', from: 'act3.mask' },
-  { id: '16', obj: 'show.program', kind: 'doc', from: 'act3.show' },
+  { id: '16', obj: 'show.program', kind: 'doc', from: 'act3.slides' },
   { id: '17', obj: 'dorm.file', kind: 'doc', from: 'act3.dorm' },
   { id: 'M1', obj: 'fund.m1', kind: 'tape', from: 'act2.blind1', hideProp: 'fund_m1', scripted: true },
   { id: 'M2', obj: 'fund.m2', kind: 'tape', line: 'M416_2', from: 'act2.phone', hideProp: 'fund_m2' },
@@ -52,13 +52,24 @@ export const CLUES: Clue[] = [
   { id: 'M6', obj: 'fund.m6', kind: 'tape', line: 'M416_6', after: 'M416_6J', from: 'act4.archive' },
 ];
 
+/** Fotos auf den Fundstücken (Verweise aus world/build/bilder.ts): am Aufnahmetag, danach. */
+const DOC_BILD: Record<string, [string, string?]> = {
+  '01': ['haus', 'haus_2'], '02': ['titel'], '03': ['kinderfunk', 'kinderfunk_2'], '05': ['juna'], '07': ['stimmen:8'], '13': ['kontaktbogen'],
+  '10': ['kinder:5'], '15': ['stimmen_leer:8'], '16': ['sonni'], '17': ['doppelt'],
+};
+const docBild = (id: string, nacht: boolean): string | undefined => { const b = DOC_BILD[id]; return b && (nacht ? b[1] ?? b[0] : b[0]); };
+
 /** Nach welcher gesprochenen Zeile welche Notiz in die Mappe kommt. */
 export const NOTE_AFTER: Record<string, string> = {
   A1_FILM_08: 'FILM', A2_BLI_02: 'KIPP', A2_BLI_03: 'AUGEN', A2_HIN_03: 'NACHHALL', A2_HIN_07: 'ZAHL', A2_HIN_09: 'SUMMEN',
   A2_ROH_05: 'BLINZELN', A2_SON_02: 'LAMPE', A2_KAB_05: 'JUNA', A2_KAB_06: 'KABINE', A2_KUE_08: 'ROHLING', A2_ZWI_07: 'ABGLEICH',
   A3_TV_08: 'PLAN', A3_LOC_06: 'STIMME', A3_FAL_09: 'NAME', A3_BLG_09: 'BLIND', A3_STR_08: 'STROM', A3_HIN_04: 'KOPIE',
   A4_TRE_05: 'FALSCH', A4_ARC_07: 'ARCHIV', A4_JUN_03: 'SAETZE', A4_JUN_06: 'TUER',
-  A2_FOL_12: 'TAUB', A3_ANR_02: 'ANRUF', A3_ANR_H1B: 'HELGA', A4_ERA_03: 'HAND', A3_MAS_06: 'MASKE', A3_SCL_08: 'SCHILDCHEN', A3_SCL_13: 'DAVOR', A4_MOR_15: 'MENSCH', A4_MAR_07: 'ZURUECK',
+  A2_FOL_12: 'TAUB', A2_DUN_13: 'FOTO', A3_ANR_02: 'ANRUF', A3_ANR_H1B: 'HELGA', A4_ERA_03: 'HAND', A3_MAS_06: 'MASKE', A3_SCL_08: 'SCHILDCHEN', A3_SCL_13: 'DAVOR', A4_MOR_15: 'MENSCH', A4_MAR_07: 'ZURUECK',
+  // Fassung 4
+  A1_FUER_02: 'FUER', A3_BLK_02: 'BLASS', A4_KOP_04: 'BAND', A4_KOP_06: '0418', A4_PLA_10: 'PLATZ',
+  // Fassung 5
+  A3_DIA_10: 'DIA', A3_UMK_06: 'UMKEHR', A4_HAL_09: 'HALL',
 };
 
 declare module '@core/types' {
@@ -78,7 +89,7 @@ export function installClues(ctx: GameContext): Mappe {
     const s = new Script(ctx, cur);
     try {
       const first = !mappe.hasFund(c.id);
-      if (c.kind === 'doc') await mappe.showDoc(T(`FUND_${c.id}_T`), T(`FUND_${c.id}_D`));
+      if (c.kind === 'doc') await mappe.showDoc(T(`FUND_${c.id}_T`), T(`FUND_${c.id}_D`), docBild(c.id, ctx.director.act !== 'act1'));
       else if (c.line) { s.cue('sfx:tape_play'); await s.say(c.line); }
       s.check();
       if (first) {

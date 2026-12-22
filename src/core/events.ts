@@ -28,6 +28,8 @@ export interface GameEvents {
   'sensor:lost': { kind: SensorKind; reason: SensorLossReason };
   'sensor:restored': { kind: SensorKind };
   'sensor:mode': { mode: 'live' | 'mock' };
+  /** Camera switched between the real device and the keys (player's choice, failure or recovery). */
+  'sensor:camera': { live: boolean; reason: 'choice' | 'failed' | 'back' };
   /** Player blinked (camera blinkCount increased). */
   'sensor:blink': { count: number };
   /** Rising edge of a scream/shout. */

@@ -16,6 +16,7 @@ export async function copyLines(s: Script): Promise<void> {
   const q5 = s.ctx.flags.get('dorm_q5');
   if (q5 === 'nod') await s.say('A4_MAR_Q1');
   else if (q5 === 'shake') await s.say('A4_MAR_Q2');
+  if (s.ctx.flags.get('fixed') === 'du') await s.say('A4_TUE_F');
 }
 
 export const margit: PhaseDef = scene('act4.margit', 'act4', { spawn: 'hall', next: 'act4.door', checkpoint: true, decay: 0.98 }, async (s) => {
@@ -34,12 +35,13 @@ export const margit: PhaseDef = scene('act4.margit', 'act4', { spawn: 'hall', ne
   s.decay(0.8);
   await s.wait(1.2);
   await s.say('A4_MAR_04');
+  if (ctx.flags.get('fixed') === 'margit') await s.say('A4_MAR_F');
   await s.say('A4_MAR_05');
   await s.say('A4_MAR_06');
   CROWD.forEach((_, i) => { s.cue(`actor.arms:menge_${i}`, { l: 0 }); s.cue(`prop.change:menge_${i}`, { params: { pose: 'haengend' } }); });
   sfx(s, 'bed_creak');
   ctx.flags.set('margit_free', true);
-  ctx.completeness.erase(8);
+  ctx.completeness.erase(ctx.flags.get('fixed') === 'margit' ? 12 : 8);
   await s.wait(1);
   await s.say('A4_MAR_07');
   s.cue('actor.hide:margit_tuer');

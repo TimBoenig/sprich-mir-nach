@@ -1,4 +1,5 @@
 import type { AudioEngine } from './engine';
+import { LoopLayer } from './loops';
 import { chance, clamp, lerp, mtof, noiseBurst, pick, rand, smoothstep, tone } from './synth';
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -13,6 +14,27 @@ const MOTIF: (number | null)[] = [
 // Akkordgrundtöne (MIDI) pro Takt: C, Am, F, G
 const ROOTS = [48, 45, 41, 43];
 const BASE_MIDI = 72; // C5
+
+/** Aufgenommene Schichten über der Spieluhr. */
+export interface MusicMix { dread: number; tension: number; terror: number; chase: number; safe: number; box: number }
+/**
+ * Welche Schicht wie laut läuft. `box` ist die erzeugte Spieluhr samt Drohne.
+ * Im sicheren Raum gibt es nur das Schlaflied, beim Hinhören fast nichts.
+ */
+export function musicMix(t: number, o: { safe: boolean; driving: boolean; listening: boolean }): MusicMix {
+  if (o.safe) return { dread: 0, tension: 0, terror: 0, chase: 0, safe: o.listening ? 0.12 : 0.75, box: 0 };
+  const quiet = o.listening ? 0.25 : 1;
+  const chase = o.driving && !o.listening ? smoothstep(0.3, 0.7, t) : 0;
+  const rest = quiet * (1 - 0.6 * chase);
+  return {
+    dread: 0.85 * smoothstep(0.28, 0.5, t) * rest,
+    tension: 0.8 * smoothstep(0.55, 0.75, t) * (1 - 0.5 * smoothstep(0.88, 1, t)) * rest,
+    terror: 0.65 * smoothstep(0.84, 0.98, t) * rest,
+    chase: 0.9 * chase,
+    safe: 0,
+    box: quiet * (1 - 0.35 * smoothstep(0.5, 0.8, t)) * (1 - 0.7 * chase),
+  };
+}
 
 /**
  * Generative Spieluhr-/Wohlfühlmusik, die mit steigender Spannung verstimmt,
@@ -38,6 +60,14 @@ export class Music {
     nodes: AudioScheduledSourceNode[];
     clusterOscs: OscillatorNode[];
   };
+  private layers: Record<Exclude<keyof MusicMix, 'box'>, LoopLayer>;
+  private layerOut: GainNode;
+  private box: GainNode;
+  private hushGain: GainNode;
+  /** Sicherer Raum: nur das Schlaflied. */
+  safe = false;
+  /** Situation, in der die Musik treiben darf (rooms.ts DRIVING). */
+  driving = false;
   /** Zusätzlicher Pegel der Musik (0..1), z. B. für Stille vor dem Schock. */
   private level = 1;
 
@@ -64,7 +94,15 @@ export class Music {
     this.lowpass.frequency.value = 9000;
     this.out = ctx.createGain();
     this.out.gain.value = 0;
-    this.input.connect(this.wobble).connect(this.lowpass).connect(this.out).connect(engine.buses.music.input);
+    this.input.connect(this.wobble).connect(this.lowpass).connect(this.out);
+    this.box = ctx.createGain();
+    this.layerOut = ctx.createGain();
+    this.layerOut.gain.value = 0;
+    this.hushGain = ctx.createGain();
+    this.out.connect(this.box).connect(this.hushGain);
+    this.layerOut.connect(this.hushGain).connect(engine.buses.music.input);
+    const layer = (name: string) => new LoopLayer(engine, name, this.layerOut);
+    this.layers = { dread: layer('lay_dread'), tension: layer('mus_dread'), terror: layer('lay_terror'), chase: layer('mus_chase'), safe: layer('mus_safe') };
   }
 
   start(): void {
@@ -73,6 +111,7 @@ export class Music {
     const t = this.ctx.currentTime;
     this.out.gain.cancelScheduledValues(t);
     this.out.gain.setTargetAtTime(this.level * 0.9, t, 0.4);
+    this.layerOut.gain.setTargetAtTime(this.level, t, 0.4);
     this.nextTime = t + 0.1;
     this.step = 0;
     this.buildDrone();
@@ -85,6 +124,8 @@ export class Music {
     if (this.timer) clearInterval(this.timer);
     const t = this.ctx.currentTime;
     this.out.gain.setTargetAtTime(0, t, Math.max(0.01, fade / 3));
+    this.layerOut.gain.setTargetAtTime(0, t, Math.max(0.01, fade / 3));
+    for (const l of Object.values(this.layers)) l.set(0, fade);
     const d = this.drone;
     this.drone = undefined;
     if (d) {
@@ -96,6 +137,12 @@ export class Music {
   setLevel(v: number, rampSeconds = 0.5): void {
     this.level = clamp(v, 0, 1.2);
     this.out.gain.setTargetAtTime(this.running ? this.level * 0.9 : 0, this.ctx.currentTime, Math.max(0.01, rampSeconds / 3));
+    this.layerOut.gain.setTargetAtTime(this.running ? this.level : 0, this.ctx.currentTime, Math.max(0.01, rampSeconds / 3));
+  }
+
+  /** Atempause des Hauses (ambience.ts). */
+  setHush(on: boolean): void {
+    this.hushGain.gain.setTargetAtTime(on ? 0 : 1, this.ctx.currentTime, on ? 0.35 : 1.2);
   }
 
   /** Bandstopp: Musik fällt in sich zusammen und setzt nach `seconds` zögerlich wieder ein. */
@@ -252,10 +299,18 @@ export class Music {
     this.drone = { sub, subG, clusterG, shimmerG, nodes, clusterOscs };
   }
 
-  update(_dt: number): void {
+  update(dt: number): void {
     if (!this.running) return;
     const t = this.engine.tension;
     const now = this.ctx.currentTime;
+    const paused = this.pausedUntil > now;
+    const mix = musicMix(t, { safe: this.safe, driving: this.driving, listening: this.engine.listening });
+    for (const [k, l] of Object.entries(this.layers) as [Exclude<keyof MusicMix, 'box'>, LoopLayer][]) {
+      l.set(paused ? 0 : mix[k], k === 'chase' ? (mix.chase > 0 ? 1.2 : 4) : 4);
+      l.update(dt);
+    }
+    // Ohne geladenes Schlaflied bleibt die Spieluhr auch im sicheren Raum.
+    this.box.gain.setTargetAtTime(this.safe && !this.layers.safe.playing ? 0.6 : mix.box, now, 0.8);
     this.lowpass.frequency.setTargetAtTime(this.pausedUntil > now ? 90 : lerp(9000, 650, Math.pow(t, 0.7)), now, 0.4);
     this.wobbleDepth.gain.setTargetAtTime(smoothstep(0.1, 1, t) * 0.0045, now, 0.5);
     const d = this.drone;

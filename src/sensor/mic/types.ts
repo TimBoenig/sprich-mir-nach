@@ -22,9 +22,11 @@ export interface MicSignals {
   /** Sekunden praktisch lautlos (relDb < silentRel, auch Atmen bricht es meist). */
   silentFor: number;
   vocalFor: number;
+  /** Sekunden seit dem letzten Laut, ohne Glättung: Damit endet eine Aufnahme gleich nach dem Satz. */
+  pauseFor: number;
   /** In diesem Frame wurde ein plötzliches unstimmhaftes Geräusch erkannt. */
   spike: boolean;
-  /** Gehaltener, stabiler Ton (Summen, „Aaa“): Tonhöhe schwankt < 1 Halbton über ~0,3 s. */
+  /** Gehaltener, stabiler Ton (Summen, „Aaa“): Tonhöhe schwankt < 1,5 Halbtöne über ~0,3 s. */
   humming: boolean;
   /** Tonhöhe in Halbtönen relativ A4=440 Hz (nur bei voicing, sonst null). */
   semitone: number | null;

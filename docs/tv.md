@@ -1,0 +1,48 @@
+# Fernsehen (src/tv, public/tv)
+
+Auf den Röhrenfernsehern laufen kurze Videos statt nur Texttafeln (Tims Wunsch, 22.12.2026).
+
+| Wo | Wann | Sendung |
+|---|---|---|
+| Wartezimmer | Akt 1, Begrüßungsfilm | Werbefilm „Ihr Andenken“: `sonnenaufgang`, `fruehstueck`, `aufnahme`, `fernsehabend`, `schlafbild`, `zeiger`, `abgleich` |
+| Wartezimmer | Akt 3, Sendeschluss | derselbe Film, falsch: `sonnenuntergang`, `fruehstueck_417` (auf dem leeren Stuhl sitzt ein Rohling), `aufnahme_417`, dann dein Lächelfoto, dann `unterwegs` (ein Rohling geht zu einem Haus) |
+| Wartezimmer | sonst in Akt 1, einmal je Abschnitt | Kindersendung `sonni` |
+| Wartezimmer | sonst ab Akt 2, einmal je Abschnitt | `sonni_417`, geht aus, sobald man näher als 1,7 m kommt |
+| Hinterhaus | ab Akt 2, alle 35 bis 75 Sekunden im Raum | `schlafbild_417` (die Augen gehen auf) oder `abgleich_417` bricht für 5 Sekunden in eine Prozentanzeige ein |
+
+## Technik
+
+- Story-Signal `tv.play:<Requisite>` mit `{ clip, caption?, speed? }`, zurück mit `tv.stop:<Requisite>`. Sendungen: `src/tv/programme.ts`.
+- Die Texttafel liegt immer darunter. Lädt ein Video nicht, sieht man die Tafel wie früher; die Story wartet nie auf ein Video.
+- Schrift steht nicht im Video, sondern kommt als Bauchbinde dazu (deutsch und englisch).
+- Je Sendung WebM (VP9) und MP4 (H.264), stumm, 416×320. Geladen wird erst, wenn die Sendung läuft.
+- E am Fernseher (`screenView.ts`) zeigt die laufende Sendung im Vollbild.
+- Prüfen: `?debug=1&mock=1&fresh=1&phase=act3.tv`, Konsole `__tv.play('warte_fernseher', 'unterwegs')`.
+
+## Neu bauen
+
+Rohvideos liegen nicht im Repo, sondern im gemeinsamen Projektordner unter `tv-roh/` (und in Tims ElevenLabs-Konto, Flow
+„Sprich mir nach - Fernsehen“). `tools/tv/build.sh <Ordner> [Sendung ...]` macht daraus public/tv.
+Erzeugt mit LTX 2 Fast, 6 Sekunden, ohne Ton.
+
+# Filmsequenzen (src/film, public/film)
+
+Fünf kurze Filme im Vollbild, nur dort, wo der Spieler etwas sieht, das er im Haus nicht sehen kann (Tims Wunsch, 22.12.2026).
+Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort muss alles live bleiben.
+
+| Film | Wo | Was |
+|---|---|---|
+| `vorspann` (18 s) | `act1.start`, vor der Einverständniserklärung, nur beim neuen Spiel | Fahrt durch den Wald, Umschlag und Kassette auf dem Beifahrersitz, Mikrofon unter roter Lampe, Spieltitel |
+| `juna` (19 s) | `act4.room`, unter Junas Zeile `A4_JUN_02` | November 1979: Sie winkt und geht, der Wagen verschwindet im Nebel, der Vater wartet am Mischpult. Kein Unfall |
+| `klingel` (7 s) | `ending.b`, vor `EB_09` | Die Kopie klingelt. Schwarz, bevor man ein Gesicht erkennt |
+| `brief` (6 s) | `ending.a` ohne `letter_taken`, vor `EA_13` | Der Umschlag fällt durch den Briefschlitz |
+| `heimweg` (6 s) | `ending.a` mit `letter_taken`, vor `EA_12` | dieselbe Straße, heller, bis ins Weiß |
+
+- Story: `await film(s, '<id>')` (`src/story/extras/film.ts`). Liste, Längen, Vorladen: `src/film/list.ts`.
+- Überspringen: Leertaste, Enter, Klick, A am Gamepad. Das Pausenmenü hält den Film an.
+- Lädt ein Film nicht, geht die Story nach 4 Sekunden ohne ihn weiter.
+- Schrift steht nie im Video. Titel (deutsch und englisch), Korn, Bildzeilen und Rand legt `src/film/index.ts` darüber.
+- Je Film WebM (VP9, Opus) und MP4 (H.264, AAC), 960×408, mit Ton. Lautstärke folgt Gesamt- und Musikregler.
+- Prüfen: `?debug=1&mock=1&fresh=1&phase=act4.room`, Konsole `__game.services.get('film').play('klingel')`.
+- Musik (`vorspann`, `juna`) ist selbst gerechnet und auf die Schnitte komponiert: `python3 tools/sound/musik.py <Ordner>`, danach schneiden. ElevenLabs-Musik darf im jetzigen Tarif nicht in Spiele (`docs/audio.md`). Die übrigen drei Filme haben keine Musik, nur Geräusche und Originalton der Videos.
+- Neu schneiden: `tools/tv/filme.sh <Ordner> [Film ...]`, Rohaufnahmen, Musik und Geräusche liegen im Projektordner unter `tv-roh/film/`.

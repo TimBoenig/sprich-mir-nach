@@ -1,10 +1,15 @@
-import { Color, NoToneMapping, Vector2, type PerspectiveCamera, type Scene, type WebGLRenderTarget, type WebGLRenderer } from 'three';
+import {
+  BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, NoToneMapping, PlaneGeometry, Sprite, SpriteMaterial, Texture, Vector2, Vector3,
+  type Material, type PerspectiveCamera, type Scene, type WebGLRenderTarget, type WebGLRenderer,
+} from 'three';
 import { decayParams, decayStage, type DecayParams } from './decay';
 import { Dust } from './dust';
-import { StyleLights, type Quality } from './lights';
+import { StyleLights, TORCH_CANDELA, type Quality } from './lights';
 import { StyleMaterials } from './materials';
 import { COLOR_NAMES, Palette, type ColorName } from './palette';
-import { StylePost, type PostFx } from './post';
+import { StylePost, type HazeInput, type PostFx } from './post';
+import { QUALITY } from './quality';
+import { setTextureDetail } from './textures';
 
 export { DECAY_STAGES, decayParams, decayStage } from './decay';
 export type { DecayParams, DecayStageId } from './decay';
@@ -23,7 +28,7 @@ export interface StyleOptions {
   renderer: WebGLRenderer;
   scene: Scene;
   camera: PerspectiveCamera;
-  /** `low` ohne Schatten und Lichthöfe, 420 Bildzeilen. `medium` 540 Zeilen, `high` 720. Standard `medium`. */
+  /** Grafikstufe, Bedeutung in quality.ts. Standard `medium`. */
   quality?: Quality;
   /** Startwert des Verfalls, Standard 0. */
   decay?: number;
@@ -76,6 +81,8 @@ export class Style {
   private readonly dust: Dust;
   private readonly opts: Required<Pick<StyleOptions, 'decaySpeed' | 'controlFov' | 'reduceFlashing'>>;
   private readonly bufferSize = new Vector2();
+  private readonly camPos = new Vector3();
+  private readonly haze: HazeInput = { torch: null, sun: null, lamps: [], density: 0, sunDensity: 0 };
   private readonly glitches: Envelope[] = [];
   private readonly state: PostFx = {
     tape: 0,
@@ -98,7 +105,6 @@ export class Style {
     this.renderer = options.renderer;
     // Die Farbstimmung macht der Stil selbst, eine zweite Tonwertkurve würde die Pastelltöne verfälschen.
     this.renderer.toneMapping = NoToneMapping;
-    const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     this.scene = options.scene;
     this.camera = options.camera;
     this.opts = {
@@ -111,11 +117,12 @@ export class Style {
     this.speed = this.opts.decaySpeed;
     this.baseFov = this.camera.fov;
     this.params = decayParams(this.current);
-    this.materials = new StyleMaterials(this.palette, anisotropy);
+    this.setDetail(quality);
+    this.materials = new StyleMaterials(this.palette);
     this.lights = new StyleLights(this.scene, this.palette, this.renderer, quality);
     this.post = new StylePost(this.renderer, quality);
     this.dust = new Dust(this.scene);
-    this.dust.setVisible(quality !== 'low');
+    this.dust.setCount(QUALITY[quality].dust);
     this.fx = this.createFx();
     this.update(0);
   }
@@ -158,7 +165,13 @@ export class Style {
   setQuality(quality: Quality): void {
     this.lights.setQuality(quality);
     this.post.setQuality(quality);
-    this.dust.setVisible(quality !== 'low');
+    this.dust.setCount(QUALITY[quality].dust);
+    this.setDetail(quality);
+  }
+
+  private setDetail(quality: Quality): void {
+    const q = QUALITY[quality];
+    setTextureDetail(q.texture, Math.min(q.anisotropy, this.renderer.capabilities.getMaxAnisotropy()));
   }
 
   /** Einmal pro Bild, vor `render()`. */
@@ -202,17 +215,63 @@ export class Style {
 
     this.materials.update(this.time, p, changed, this.state.tape + glitch);
     this.lights.update(dt, this.time, p, this.camera);
+    this.materials.uniforms.uSbBouncePos.value.copy(this.lights.bouncePos);
+    this.materials.uniforms.uSbBounceColor.value.copy(this.lights.bounceColor);
     let torch = 0;
-    for (const f of this.lights.flashlights) torch = Math.max(torch, f.light.intensity / 26);
+    for (const f of this.lights.flashlights) torch = Math.max(torch, f.light.intensity / TORCH_CANDELA);
     this.dust.update(this.time, this.camera, torch, p.lamp * (1 - this.current));
-    this.post.apply(this.time, p, this.state);
+    this.post.apply(this.time, dt, p, this.state);
   }
+
+  /**
+   * Alle Shader des Hauses übersetzen, bevor das erste Bild gezeichnet wird. Wo der Browser es kann, geschieht das
+   * nebenher; sonst käme es als Standbild beim ersten Blick und noch einmal beim Betreten neuer Räume.
+   */
+  async prepare(): Promise<void> {
+    this.update(0); // legt fest, welche Lampen leuchten; davon hängen die Shader ab
+    const later = this.laterMaterials();
+    this.scene.add(later);
+    // Three.js liest die Szene schon beim Aufruf; gewartet wird nur auf das Ergebnis.
+    const ready = this.post.prepare(this.scene, this.camera);
+    this.scene.remove(later);
+    await ready;
+  }
+
+  /**
+   * Muster der Materialien, die erst im Lauf des Spiels auftauchen: Bildschirm, Schein um sprechende Lautsprecher,
+   * Flecken und Sonnenlicht einzelner Abschnitte. Auch die Form zählt: das Sonnenlicht hat keine Normalen. Bleiben bestehen, sonst wirft Three.js die Shader wieder weg.
+   */
+  private laterMaterials(): Group {
+    if (this.later) return this.later;
+    const group = new Group(), map = new Texture(), plane = new PlaneGeometry(0.01, 0.01);
+    const bare = new BufferGeometry().setAttribute('position', plane.getAttribute('position')).setAttribute('uv', plane.getAttribute('uv'));
+    const glow = { transparent: true, depthWrite: false, toneMapped: false };
+    const add = (m: Material, shape: BufferGeometry = plane): Mesh => { const o = new Mesh(shape, m); group.add(o); return o; };
+    add(this.materials.makeScreen(null));
+    add(new MeshBasicMaterial(glow));
+    add(new MeshBasicMaterial({ ...glow, side: DoubleSide }));
+    add(new MeshBasicMaterial({ ...glow, side: DoubleSide, map }), bare);
+    add(this.materials.make({ color: 'white', map, opacity: 0.98, grime: 0 })).receiveShadow = true;
+    group.add(new Sprite(new SpriteMaterial({ ...glow, map })));
+    return (this.later = group);
+  }
+  private later: Group | null = null;
 
   /** Ersetzt `renderer.render(scene, camera)`. Optional in ein eigenes Ziel. */
   render(target: WebGLRenderTarget | null = null): void {
     this.renderer.getDrawingBufferSize(this.bufferSize);
     this.post.setSize(this.bufferSize.x, this.bufferSize.y);
-    this.post.render(this.scene, this.camera, target);
+    this.camera.getWorldPosition(this.camPos);
+    let torch: HazeInput['torch'] = null;
+    for (const f of this.lights.flashlights) if (f.light.intensity > (torch?.intensity ?? 0)) torch = f.light;
+    this.haze.torch = torch;
+    this.haze.sun = this.lights.sun.intensity > 0 ? this.lights.sun : null;
+    this.haze.lamps = this.lights.glowing(this.camPos);
+    this.haze.density = this.params.haze;
+    this.haze.sunDensity = this.params.haze * (this.lights.outdoors ? 0.3 : 1);
+    this.materials.uniforms.uSbGloss.value = this.post.reflects ? 1 : 0;
+    this.post.render(this.scene, this.camera, target, this.haze);
+    this.materials.uniforms.uSbGloss.value = 0;
   }
 
   /**

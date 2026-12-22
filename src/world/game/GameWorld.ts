@@ -10,6 +10,7 @@ import '../props';
 import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
 import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
+import { surfaceColor, torchHit } from './torchHit';
 import { attachVoiceSources } from './voiceSource';
 import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
@@ -28,7 +29,7 @@ import { tr } from '../../i18n/lang';
 declare module '@core/events' {
   interface GameEvents {
     'world:room': { room: string; from: string | null };
-    'world:door': { id: string; state: 'open' | 'close' | 'locked' | 'unlock' | 'lock' | 'rattle'; by?: string };
+    'world:door': { id: string; state: 'open' | 'close' | 'locked' | 'unlock' | 'lock' | 'rattle'; by?: string; slam?: boolean };
     'world:footstep': { surface: string; run: boolean };
     'world:trigger': { id: string; room: string; inside: boolean };
     'world:light': { room: string; on: boolean; by: string };
@@ -45,7 +46,7 @@ export type FullStyle = WorldStyle & {
   render?(): void;
   setDecay?(v: number, o?: { instant?: boolean; speed?: number }): void;
   setReduceFlashing?(on: boolean): void;
-  lights?: { sunScale: number; fogScale: number; ambientScale?: number; createFlashlight?(camera: THREE.Camera): { setOn(on: boolean): void; remove(): void; setBattery?(v: number): void } };
+  lights?: { sunScale: number; fogScale: number; ambientScale?: number; setRoomTint?(floor: string, outdoors: boolean): void; setTorchHit?(at: { x: number; y: number; z: number } | null, surface?: string): void; createFlashlight?(camera: THREE.Camera): { setOn(on: boolean): void; remove(): void; setBattery?(v: number): void } };
   fx?: {
     glitch(s?: number, d?: number): void; flash(c?: string, d?: number, s?: number): void;
     setEyelid(a: number): void; setBreath(a: number): void; setDarkness(a: number): void;
@@ -56,8 +57,8 @@ const rad = THREE.MathUtils.degToRad;
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
 /** Räume ohne Tageslicht. */
-const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', 'abgleich_spiegel', 'hinterhaus', 'rohlingslager', 'schneideraum', 'schleuse', 'treppenhaus', 'archiv', 'junas_zimmer', 'sonnengang', 'lichtstudio',
-  'foyer', 'geraeuschkammer', 'sendesaal', 'maske', 'kellertreppe', 'heizungskeller', 'schlafsaal', 'hoftreppe']);
+const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', 'abgleich_spiegel', 'hinterhaus', 'rohlingslager', 'schneideraum', 'schleuse', 'treppenhaus', 'archiv', 'junas_zimmer', 'kulisse_0417', 'sonnengang', 'lichtstudio',
+  'foyer', 'geraeuschkammer', 'sendesaal', 'maske', 'kellertreppe', 'heizungskeller', 'schlafsaal', 'hoftreppe', 'dunkelkammer', 'hallraum']);
 
 export interface GameWorld {
   world: World;
@@ -206,7 +207,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     switch (type) {
       case 'room:enter': ctx.bus.emit('world:room', { room: e.room, from: e.from }); onRoom(e.room); break;
       case 'door:open': case 'door:close': case 'door:locked': case 'door:unlock': case 'door:lock': case 'door:rattle':
-        ctx.bus.emit('world:door', { id: e.door ?? e.id, state: type.slice(5) as 'open', by: e.by }); break;
+        ctx.bus.emit('world:door', { id: e.door ?? e.id, state: type.slice(5) as 'open', by: e.by, slam: e.slam }); break;
       case 'trigger:enter': case 'trigger:exit': ctx.bus.emit('world:trigger', { id: e.trigger, room: e.room, inside: type === 'trigger:enter' }); break;
       case 'light:switch': ctx.bus.emit('world:light', { room: e.room, on: e.on, by: e.by }); break;
       case 'station:change': case 'station:progress': case 'station:complete': case 'station:fail':
@@ -223,14 +224,19 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const setpieces = createSetpieces(world, camera);
   const outsideMode = (): void => outside.setMode(dawn ? 'dawn' : night ? 'night' : 'day');
   let guideRefresh: (() => void) | null = null;
+  /** Grundhelligkeit aus der Story (`ambient:<0 bis 1>`), gilt bis zum nächsten Abschnitt. */
+  let gloom = 1, currentRoom = '';
+  const setAmbient = (): void => { if (style?.lights?.ambientScale !== undefined) style.lights.ambientScale = (NO_SUN.has(currentRoom) ? 0.5 : 1) * gloom; };
   const onRoom = (room: string): void => {
+    currentRoom = room;
     guideRefresh?.();
     outside.setVisible(!NO_SUN.has(room));
     outsideMode();
     if (!style?.lights) return;
     const d = world.room(room)?.def;
     style.lights.sunScale = NO_SUN.has(room) || night ? 0 : 1;
-    if (style.lights.ambientScale !== undefined) style.lights.ambientScale = NO_SUN.has(room) ? 0.5 : 1;
+    setAmbient();
+    style.lights.setRoomTint?.(surfaceColor(d?.floor ?? 'floor'), !!d?.open);
     style.lights.fogScale = d?.tags?.includes('nebel') ? 1.6 : d?.open ? 0.6 : 1;
   };
 
@@ -284,9 +290,12 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
   // ---------------------------------------------------------------- Figuren (Rohlinge), die Story und Horror stellen
   const actors = new Set<string>();
+  const actorRooms = new Map<string, { room: string; params: Record<string, unknown> }>();
   const actor = (id: string, room: string, x: number, z: number, rot: number, params: Record<string, unknown> = {}): void => {
-    if (actors.has(id) || world.prop(id)) world.changeProp(id, { x, z, rot, hidden: false }, 'now');
-    else { world.spawnProp(room, { id, type: 'rohling', x, z, rot, params } as PropDef); }
+    const before = actorRooms.get(id);
+    if (before && before.room !== room) { params = { ...before.params, ...params }; world.removeProp(id); } // Requisiten hängen an ihrem Raum
+    if (world.hasProp(id)) world.changeProp(id, { x, z, rot, hidden: false }, 'now');
+    else { world.spawnProp(room, { id, type: 'rohling', x, z, rot, params } as PropDef); actorRooms.set(id, { room, params }); }
     actors.add(id);
   };
   const hideActor = (id: string, when: MutationWhen = 'now'): void => { if (actors.has(id)) world.changeProp(id, { hidden: true }, when); };
@@ -403,7 +412,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
   // ---------------------------------------------------------------- Anzeigen
   const showCompleteness = (): void => {
-    const text = `ANDENKEN 0417\n${Math.round(ctx.completeness.value)} %`;
+    const text = `${tr('ANDENKEN 0417')}\n${Math.round(ctx.completeness.value)} %`;
     for (const id of ['hinterhaus_monitor_1', 'hinterhaus_monitor_2', 'hinterhaus_monitor_3', 'archiv_monitor']) { call(id, 'setOn', true); call(id, 'setText', text); }
     call('schleuse_monitor', 'setText', `0417\n${Math.round(ctx.completeness.value)} %`);
   };
@@ -504,6 +513,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'actor.arms': { const a = (data ?? {}) as { l?: number; r?: number }; call(arg, 'setArms', a.l ?? 0, a.r ?? a.l ?? 0); break; }
       case 'room.lights': world.setRoomLights(arg, (data as { on?: boolean } | undefined)?.on !== false); break;
       case 'torch': setTorch(arg !== 'off'); break;
+      case 'ambient': gloom = Math.max(0, Math.min(1, Number(arg) || 0)); setAmbient(); break;
       case 'prop.show': if (propId(arg)) world.changeProp(propId(arg)!, { hidden: (data as { on?: boolean } | undefined)?.on === false }, 'now'); break;
       // Requisite führt ihre eigene Bewegung vor (Klopfen, Rütteln, Drehen)
       case 'prop.play': call(propId(arg) ?? arg, 'play'); break;
@@ -571,6 +581,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const initial = world.getState();
   let phaseIndex = -1;
   const applyPhase = (id: string): void => {
+    gloom = 1; setAmbient();
     const idx = PHASES.findIndex((p) => p.phase === id);
     if (idx < 0) return; // Enden und Unbekanntes: Welt bleibt, wie sie ist
     let from = phaseIndex + 1;
@@ -688,7 +699,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
 
   // ---------------------------------------------------------------- Bild für Bild
   let holding: Interactable | null = null;
-  let vuTimer = 0;
+  let vuTimer = 0, torchTimer = 0;
   const update = (dt: number): void => {
     voices.update(dt);
     for (let i = timers.length - 1; i >= 0; i--) if ((timers[i].t -= dt) <= 0) { const t = timers.splice(i, 1)[0]; t.fn(); }
@@ -716,6 +727,14 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     if (world.held() && ctx.input.wasPressed('drop')) world.dropItem();
 
     updateMirror(dt);
+
+    // Wohin die Taschenlampe trifft: Von dort kommt ihr Streulicht (lights.ts)
+    if (torchOn && style?.lights?.setTorchHit && (torchTimer -= dt) <= 0) {
+      torchTimer = 0.06;
+      const e = camera.matrixWorld.elements, rt = world.currentRoom ? world.room(world.currentRoom) : null;
+      const hit = torchHit({ x: e[12], y: e[13], z: e[14] }, { x: -e[8], y: -e[9], z: -e[10] }, world.colliders(), rt?.def);
+      style.lights.setTorchHit(hit, hit?.surface);
+    }
 
     // Pegelanzeigen: zeigen, wie laut der Spieler gerade ist (oder den Lärmwert der Horror-Mechanik)
     vuTimer -= dt;

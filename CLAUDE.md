@@ -1,0 +1,74 @@
+# SPRICH MIR NACH
+
+Psychologisches Horror-Spiel in Ego-Perspektive, Webcam und Mikro sind Spielmechanik. TypeScript, Vite, Three.js, WebAudio, MediaPipe (lokal). Läuft im Browser und als Desktop-App (Electron), Ziel ist Steam. Texte, Doku und Commits auf Deutsch.
+
+Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren.
+
+## Befehle
+
+| Befehl | Zweck | Dauer |
+|---|---|---|
+| `npm ci` | einmal zu Beginn | 5 s |
+| `npm run dev` | Entwicklungsserver, Port 5173 | |
+| `npm run check` | Typen, alle Tests, Abgleich Skript und JSON | 20 s |
+| `npx vitest run tests/world.test.ts` | nur ein Bereich, beim Arbeiten | |
+| `npm run build` | Typen und Bau nach `dist/` | 2 s |
+| `npm run playtest` | spielt das ganze Spiel automatisch durch, meldet Hänger und Fehler | 80 s |
+| `npm run playtest -- --from act3.calls --to act3.tv` | nur ein Stück davon | |
+| `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
+
+Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
+
+## Vor dem Push
+
+1. `npm run check` grün.
+2. Räume, Möbel, Türen, Figuren, Ziele oder Abschnitte geändert: `npm run playtest` grün. Neue Aufgaben, die sich nicht aus dem Ziel ergeben, brauchen einen Handgriff in `tools/playtest/hands.js`.
+3. Sichtbares geändert: mit `npm run shot` ein Bild machen und ansehen.
+4. Pull Request gegen `main`. Die Prüfung in GitHub (`.github/workflows/pruefung.yml`) macht 1 und 2 noch einmal.
+
+**`main` ist live** (Vercel baut jeden Push sofort). Nur mit ausdrücklicher Zustimmung des Besitzers mergen. Jeder andere Branch bekommt von Vercel eine eigene Vorschau.
+
+## Aufbau
+
+Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModule`. `src/modules.ts` findet es von selbst, nichts eintragen. Module reden nur über `ctx` miteinander: Bus-Ereignisse (`bereich:was`) und `ctx.services`.
+
+| Ordner | Inhalt | Doku |
+|---|---|---|
+| `src/core` | Schleife, Bus, Abschnitte (`director`), Spieler, Speichern, Grafikstufen, Absturz-Tafel | `architecture.md`, `stability.md` |
+| `src/sensor/camera`, `src/sensor/mic` | Gesicht, Blinzeln, Lächeln; Pegel, Summen, Aufnahme | `camera.md`, `mic.md` |
+| `src/world` | Räume als Daten (`levels/`), Möbel (`props/`), Look (`style/`), Namen und Zustand je Abschnitt (`game/names.ts`) | `world.md`, `art.md`, `bilder.md` |
+| `src/story` | Abschnitte (`phases/`, `extras/`), Reihenfolge (`extras/order.ts`), Mappe | `story-impl.md`, `story.md` |
+| `src/horror` | die großen Situationen (Augen zu, Lauschen, Spiegel …) | `horror.md` |
+| `src/tv`, `src/film` | Videos auf den Fernsehern, Filmsequenzen im Vollbild | `tv.md` |
+| `src/dread` | Grusel zwischen den Situationen | `dread.md` |
+| `src/audio` | Geräusche, Musik, Sprechstimmen | `audio.md`, `voices.md` |
+| `src/ui` | Menüs, Untertitel, Anzeige | `ui.md` |
+| `src/photo` | Sofortbildkamera: Verborgenes, das nur auf Fotos zu sehen ist | `photo.md` |
+| `src/guide` | Ziele und Wegweiser | `guide.md` |
+| `src/i18n` | Englisch | `desktop.md` |
+| `src/achievements`, `src/extras`, `src/eggs`, `src/stats` | Erfolge, Andenken-Album, Easter Eggs, Statistik | gleichnamig |
+| `desktop/`, `src/platform` | Electron-Hülle, Steam-Schicht | `desktop.md` |
+
+Vor Arbeit an einem Bereich dessen Doku lesen, danach dort nachführen, was sich geändert hat. Bei Widerspruch gilt der Code.
+
+Große Dateien nie ganz lesen, sondern mit `grep` nach ID oder Text suchen: `docs/story-skript.md`, `docs/story-lines.json`, `docs/story-lines.en.json`, `src/i18n/en.ts`, `public/voice/manifest.json`.
+
+## Rezepte
+
+**Story-Zeile neu oder geändert:** Zeile in `docs/story-skript.md` (feste ID), dann `node tools/build-story-lines.mjs`, Englisch in `docs/story-lines.en.json`. `story-lines.json` nie von Hand ändern. Geänderte Sprechzeilen brauchen eine neue Aufnahme (`docs/voices.md`), sonst passt die alte nicht mehr zum Untertitel.
+
+**Text in der Oberfläche oder Welt:** deutsch als `tr('…')` schreiben, Englisch in `src/i18n/en.ts`. `tests/i18n.test.ts` meldet Lücken.
+
+**Neuer Abschnitt:** Datei in `src/story/extras/`, ID in `extras/order.ts` und in `PHASES` (`src/world/game/names.ts`), Vorgänger auf ihn zeigen lassen, Ziele setzen, danach `playtest`.
+
+**Neuer Gegenstand oder Raum:** Requisite mit `registerProp` in `src/world/props/`, Räume als Daten in `src/world/levels/`. Danach `npx vitest run tests/world`.
+
+## Feste Regeln
+
+- Kamerabild, Ton und Aufnahmen verlassen nie das Gerät und werden nie gespeichert, nur Zahlen (Kalibrierung). Keine Netzaufrufe im Spiel.
+- Alles gibt es auf Deutsch und Englisch.
+- Look ist die Videokassette von 1979 (`docs/art.md`), stilisiert, nicht fotorealistisch. Stimmen klingen nach Tonband, nicht glatt.
+- Zahl der sichtbaren Lichter nie ändern: Lampen über `intensity = 0` ausschalten, nicht über `visible`. Sonst steht das Bild.
+- Figuren und Möbel erst nach `updateWorldMatrix(true, true)` vermessen, sonst versinken sie in tiefer liegenden Räumen.
+- Keine neue Laufzeit-Abhängigkeit ohne guten Grund. Schriften, Modelle und Töne liegen lokal.
+- Ohne echte Kamera, echtes Mikro und Grafikkarte lässt sich hier nicht alles prüfen. In der Beschreibung des Pull Requests sagen, was ungeprüft blieb.

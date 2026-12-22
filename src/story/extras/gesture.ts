@@ -39,9 +39,9 @@ export class HeadGesture {
 
 /** Auf Nicken oder Kopfschütteln warten; null, wenn in `seconds` nichts kam. */
 export async function nodOrShake(s: Script, seconds: number): Promise<'nod' | 'shake' | null> {
-  const { camera: cam, mode } = s.ctx.sensors;
-  const head = new HeadGesture(mode === 'live' ? 3 : 2);
+  const { camera: cam, cameraLive } = s.ctx.sensors;
+  const head = new HeadGesture(cameraLive ? 3 : 2);
   let got: 'nod' | 'shake' | null = null;
-  const stop = s.every((dt) => { if (cam.faceVisible || mode !== 'live') got ??= head.update(cam.head.yaw, cam.head.pitch, dt); });
+  const stop = s.every((dt) => { if (cam.faceVisible || !cameraLive) got ??= head.update(cam.head.yaw, cam.head.pitch, dt); });
   try { await s.until(() => got !== null, seconds); return got; } finally { stop(); }
 }

@@ -7,10 +7,13 @@ import { playTape } from './act1';
 import { safeRoom } from './act2';
 import { shelves } from '../extras/scenes';
 import { inventory } from '../extras/night';
+import { headphones, invitation, theLetter } from '../extras/forWhom';
+import { place } from '../extras/place';
+import { film } from '../extras/film';
 import { tr } from '../../i18n/lang';
 
 export const act4: PhaseDef[] = [
-  scene('act4.stairs', 'act4', { spawn: 'stairs', next: 'act4.archive', checkpoint: true, decay: 0.9 }, async (s) => {
+  scene('act4.stairs', 'act4', { spawn: 'stairs', next: 'act4.memory', checkpoint: true, decay: 0.9 }, async (s) => {
     await s.say('A4_TRE_01');
     await s.wait(3);
     await s.say('A4_TRE_02');
@@ -32,19 +35,24 @@ export const act4: PhaseDef[] = [
     await s.say('A4_ARC_07');
     await s.say('A4_ARC_08');
     s.offer('archive.tape4', tr('Diktatband 4 anhören'), () => void playTape(s, 4));
-    s.offer('archive.card', tr('Karteikarte lesen'), () => { s.sign('A4_ARC_09'); void s.say('A4_ARC_10').catch(() => {}); });
+    await headphones(s);
+    await invitation(s);
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
     await shelves(s);
     s.next();
   }),
 
-  scene('act4.room', 'act4', { spawn: 'juna', next: 'act4.return', checkpoint: true, decay: 0.88 }, async (s) => {
+  scene('act4.room', 'act4', { spawn: 'juna', next: 'act4.place', checkpoint: true, decay: 0.88 }, async (s) => {
     const { ctx } = s;
     safeRoom(s);
-    await s.sayAll('A4_JUN_01', 'A4_JUN_02', 'A4_JUN_03', 'A4_JUN_04');
+    await s.say('A4_JUN_01');
+    // Junas letzter Tag: Sie erzählt, der Film zeigt nur, wie sie losfährt und wie er wartet.
+    await Promise.all([film(s, 'juna'), (async () => { await s.wait(2); await s.say('A4_JUN_02'); })()]);
+    await s.sayAll('A4_JUN_03', 'A4_JUN_04');
     await s.say('A4_JUN_05', { wait: false });
     await s.wait(1); await s.hum('full'); await s.hum('wrong', true);
     await s.say('A4_JUN_06');
+    if (ctx.flags.get('fixed') === 'juna') await s.say('A4_JUN_F');
     s.offer('juna.record', tr('Platte auflegen'), () => void playTape(s, 5));
     // Ende C offer only when all five tapes were heard
     // Ende C: alle fünf Bänder, oder Band 5 und Junas Tagebuch (Fassung 2, damit der Weg auffindbar ist)
@@ -77,16 +85,21 @@ export const act4: PhaseDef[] = [
   }),
 
   // Juna's last song: 60 s of lies, then 10 s of silence. Eyes closed and silent the whole time = Ende C.
-  scene('act4.song', 'act4', { spawn: 'juna', next: 'act4.return', decay: 0.95 }, async (s) => {
+  scene('act4.song', 'act4', { spawn: 'juna', next: 'act4.place', decay: 0.95 }, async (s) => {
     const { ctx } = s;
     ctx.player.movementLocked = true;
     s.goal(tr('Augen zu und ganz still bleiben, bis das Lied vorbei ist'), { kind: 'do', sense: 'eyes', hint: tr('Summen darfst du. Sprechen und Hinsehen nicht.') });
     await s.until(() => ctx.sensors.camera.eyesClosed, 10);
     await ctx.services.get('ui').fade?.(1, 1);
     let failed = false;
-    const watch = s.every(() => {
+    // Wer in der Dunkelkammer Junas Bild gerettet hat, darf einmal kurz blinzeln.
+    let mercy = ctx.flags.get('fixed') === 'juna' ? 1.5 : 0, slipped = false;
+    const watch = s.every((dt) => {
       const c = ctx.sensors.camera, m = ctx.sensors.mic;
-      if ((c.faceVisible && !c.eyesClosed) || (!['silent', 'breath'].includes(m.voiceClass) && !m.humming)) failed = true;
+      const open = c.faceVisible && !c.eyesClosed;
+      if (open && mercy > 0) { if (!slipped) { slipped = true; s.ui('A4_LIED_F'); } mercy -= dt; return; }
+      if (!open && slipped) mercy = 0;
+      if (open || (!['silent', 'breath'].includes(m.voiceClass) && !m.humming)) failed = true;
     });
     const beats: [number, () => Promise<void> | void][] = [
       [0, () => { s.cue('juna.song:start'); void s.say('A4_LIED_01', { hum: false, wait: false }).catch(() => {}); }],
@@ -115,9 +128,12 @@ export const act4: PhaseDef[] = [
     s.next();
   }),
 
+  place,
+
   // A4.4 the way back: everything overlaid; the Nachhall hums now, only the last tone gives it away
   scene('act4.return', 'act4', { spawn: 'archive', next: 'act4.erase', checkpoint: true, decay: 0.96 }, async (s) => {
     const { ctx } = s;
+    ctx.services.tryGet('mappe')?.forge('F4'); // noch eine fremde Notiz, diesmal ohne Prüfblatt
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
     const songFailed = ctx.flags.get('song_result') === 'failed';
     if (songFailed) await s.say('A4_RUE_08');
@@ -158,6 +174,7 @@ export const act4: PhaseDef[] = [
     s.check();
     if (r === 'passed') {
       if (Number(ctx.flags.get('grimaces_used', 0)) <= 1) ctx.bus.emit('story:achievement', { id: 'ERF_16' });
+      await theLetter(s);
       s.goto('ending.a');
     } else {
       await s.say('A4_TUE_11');

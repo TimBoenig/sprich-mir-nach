@@ -1,5 +1,6 @@
 import type { ConnectionDef, PropDef, RoomDef, SpawnDef } from '../core/defs';
 import { tr } from '../../i18n/lang';
+import { foyerDunkel } from './dunkelkammer';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 
 /**
@@ -26,8 +27,8 @@ const foyer: RoomDef = {
     { id: 'foyer_ascher', type: 'standascher', x: 3.45, z: 3.1 },
     { id: 'foyer_automat', type: 'getraenkeautomat', x: 4.7, z: 3.04, rot: 180 },
     { id: 'foyer_palme', type: 'pflanze', x: 5.6, z: 2.95, params: { kind: 'palme', size: 1.25, pot: 'orange' } },
-    { id: 'foyer_pflanze', type: 'pflanze', x: 0.4, z: 3.0, params: { size: 1.0, pot: 'sun' } },
-    plakat('foyer_plakat_1', foyerSize, 's', 1.35, 'konzert', 0.66), plakat('foyer_plakat_2', foyerSize, 's', 2.3, 'stimme', 0.66), plakat('foyer_plakat_3', foyerSize, 's', 3.25, 'sonni', 0.66),
+    plakat('foyer_plakat_1', foyerSize, 's', 1.64, 'konzert', 0.66), plakat('foyer_plakat_2', foyerSize, 's', 2.3, 'stimme', 0.66), plakat('foyer_plakat_3', foyerSize, 's', 3.25, 'sonni', 0.66),
+    ...foyerDunkel,
     { id: 'foyer_lampen_1', type: 'kugellampen', x: 1.8, z: 1.8, y: 3.2, params: { n: 5, drop: 0.55, r: 0.42 } },
     { id: 'foyer_lampen_2', type: 'kugellampen', x: 4.6, z: 1.9, y: 3.2, params: { n: 5, drop: 0.55, r: 0.42 } },
     { id: 'foyer_vorhang_l', type: 'samtvorhang', ...wall(foyerSize, 'n', 0.85, 0, 0.1), params: { w: 0.5, h: 2.5, rail: false } },
@@ -107,6 +108,10 @@ const sendesaal: RoomDef = {
     { id: 'saal_kugeln_2', type: 'kugellampen', x: 7.6, z: 6.6, y: 4.8, params: { n: 7, r: 0.6, drop: 1.0 } },
     ...[2.4, 4.6, 6.8].map((z, i): PropDef => ({ id: `saal_scheinwerfer_${i + 1}`, type: 'scheinwerfer', x: 4.6, z, y: 4.8, rot: -90, params: { tilt: -28 } })),
     { id: 'saal_kegel', type: 'lichtschacht', x: 4.5, z: 4.6, y: 4.25, params: { h: 4.3, r0: 0.14, r1: 0.85, tiltZ: -24 } },
+    // Lichtbildvortrag (act3.slides): Leinwand hochgerollt, bis die Story sie herunterlässt
+    { id: 'saal_leinwand', type: 'leinwand', x: 3.75, z: 4.5, y: 4.05, rot: 90, params: { w: 4.2, h: 2.8 } },
+    { id: 'saal_projektor', type: 'diaprojektor', x: 10.7, z: 4.5, rot: -90, params: { dist: 6.9, w: 4.2, h: 2.8, rise: 1.31 } },
+    { id: 'saal_platz', type: 'platzkarte', x: REIHEN[3] - 0.06, z: SITZE[3], rot: -90 },
     { id: 'saal_pult', type: 'mischpult', x: 11.1, z: 3.0, rot: 90, params: { w: 1.4 } },
     { id: 'saal_notausgang', type: 'notausgang', ...wall(saalSize, 's', 10.2, 2.45, 0) },
     { id: 'saal_loescher', type: 'feuerloescher', ...wall(saalSize, 's', 11.4, 1.1) },

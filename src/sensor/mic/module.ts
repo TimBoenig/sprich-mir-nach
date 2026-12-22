@@ -1,7 +1,7 @@
 import { defineModule } from '@core';
-import type { CalibrationData, MicSource as CoreMicSource, MicState } from '@core/types';
+import type { CalibrationData, MicFailure, MicSource as CoreMicSource, MicState } from '@core/types';
 import { MicSystem } from './system';
-import { WebMicSource } from './sources';
+import { micFailure, WebMicSource } from './sources';
 import { DEFAULT_PROFILE, MicProfile, MicSignals } from './types';
 import { VoiceClip } from './recorder';
 
@@ -14,7 +14,10 @@ export class LiveMic implements CoreMicSource {
     voiceClass: 'silent', humming: false, semitone: null, quietFor: 0, screaming: false };
   readonly sys: MicSystem;
   private web: WebMicSource;
-  private denied = false; private failed = false; private started = false;
+  private started = false;
+  failure: MicFailure | null = null;
+  /** Wann der nächste Versuch dran ist, ein abgebrochenes Mikro neu zu holen. */
+  private retryIn = 0;
   /** Letzte gespielte Peak-Hüllkurve (fällt schnell ab). */
   private peak = 0;
 
@@ -35,12 +38,14 @@ export class LiveMic implements CoreMicSource {
       this.started = false;
     }
     this.state.status = 'requesting';
+    this.failure = null;
     this.sys.recorder.setConsent(true); // Opt-in ist beim Aufruf von start() bereits erfolgt (boot.ts)
     try { await this.sys.start(); this.started = true; this.state.status = 'live'; return true; }
-    catch (e: any) {
-      this.denied = e?.name === 'NotAllowedError' || e?.name === 'SecurityError';
-      this.failed = !this.denied;
-      this.state.status = this.denied ? 'denied' : 'error';
+    catch (e) {
+      this.web.stop(); // halb geöffnet (Gerät da, Ton nicht): nicht liegen lassen
+      this.failure = micFailure(e);
+      console.warn(`[mic] Start fehlgeschlagen: ${this.failure}`, e);
+      this.state.status = this.failure === 'denied' || this.failure === 'system' ? 'denied' : 'error';
       return false;
     }
   }
@@ -59,8 +64,23 @@ export class LiveMic implements CoreMicSource {
   private switching: Promise<void> = Promise.resolve();
   stop() { if (this.started) this.sys.stop(); this.started = false; this.sys.recorder.wipe(); this.state.status = 'off'; }
 
+  /** Name des laufenden Mikrofons ('' = unbekannt). */
+  get label(): string { return this.web.label; }
+
+  /** Gerät abgezogen oder vom Browser beendet: von selbst neu holen, notfalls das Standard-Mikrofon. */
+  private keepAlive(realDt: number) {
+    if (this.web.alive || (this.retryIn -= realDt) > 0) return;
+    this.retryIn = 1.5;
+    if (this.web.trackAlive) { this.web.wake(); return; }
+    this.switching = this.switching.then(async () => {
+      if (!this.started || this.web.trackAlive) return;
+      if (await this.open()) console.info('[mic] Mikrofon nach Abbruch wieder da');
+    });
+  }
+
   update(realDt: number) {
     if (!this.started) return;
+    this.keepAlive(realDt);
     const s: MicSignals | null = this.sys.analyzer.tick(performance.now() / 1000) ?? this.sys.signals;
     const st = this.state;
     if (!s) return;

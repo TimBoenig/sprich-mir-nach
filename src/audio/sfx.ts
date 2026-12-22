@@ -1,7 +1,7 @@
 import type { AudioEngine } from './engine';
 import { Vec3, VOWELS, chance, mtof, noiseBurst, noiseSource, pick, rand, tone } from './synth';
 
-export type Surface = 'tile' | 'wood' | 'carpet' | 'concrete' | 'metal' | 'grass';
+export type Surface = 'tile' | 'wood' | 'carpet' | 'concrete' | 'metal' | 'grass' | 'gravel';
 
 export type SfxName =
   // Menü
@@ -20,7 +20,34 @@ export type SfxName =
   | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'boiler_roar' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
   // Horror-Texturen
   | 'barefoot_step' | 'tape_stop' | 'gong' | 'kettle' | 'camera_flash' | 'printer' | 'breath_headphones' | 'barefoot_circle' | 'glass_crack' | 'dial_tone' | 'tape_play' | 'phone_ring'
-  | 'flicker' | 'power_down' | 'power_up' | 'glitch' | 'static_burst' | 'sub_boom';
+  | 'flicker' | 'power_down' | 'power_up' | 'glitch' | 'static_burst' | 'sub_boom'
+  // Das Haus arbeitet: ferne Geräusche ohne sichtbare Ursache
+  | 'far_slam' | 'upstairs' | 'drag' | 'chair' | 'groan' | 'pipe_hit' | 'tape_garble' | 'riser'
+  // Handgriffe
+  | 'door_heavy' | 'door_lock' | 'item_pickup' | 'item_drop' | 'torch'
+  // Schocks (shocks.ts legt Bass und Nachklang darunter)
+  | 'shock_hit' | 'shock_scream' | 'shock_screech' | 'shock_static';
+
+/** Aufnahme zu einem Klang: Name in public/sound, Pegel, Streuung der Tonhöhe. Alle Aufnahmen sind auf dieselbe Lautheit gebracht. */
+interface Take { s: string; g: number; vary?: number }
+const TAKES: Partial<Record<SfxName, Take>> = {
+  switch: { s: 'switch', g: 0.5 }, torch: { s: 'switch', g: 0.35 },
+  door_open: { s: 'door_open', g: 0.6 }, door_close: { s: 'door_close', g: 0.8 }, door_slam: { s: 'door_slam', g: 3 },
+  door_locked: { s: 'door_locked', g: 0.6 }, door_creak: { s: 'door_creak', g: 0.35 }, door_heavy: { s: 'door_heavy', g: 1 },
+  keys: { s: 'keys', g: 0.4 }, creak: { s: 'creak', g: 0.4, vary: 0.12 }, drip: { s: 'drip', g: 0.4, vary: 0.12 }, scratch: { s: 'scratch', g: 0.4 },
+  foley_stairs: { s: 'foley_stairs', g: 1.2 }, foley_thunder: { s: 'foley_thunder', g: 1.6 }, boiler_roar: { s: 'boiler_roar', g: 1.6 },
+  valve: { s: 'valve', g: 0.6 }, pipes_scream: { s: 'pipes_scream', g: 1.1 }, bed_creak: { s: 'bed_creak', g: 0.34 },
+  gasp: { s: 'gasp', g: 0.45 }, breath: { s: 'breath', g: 0.36 }, whisper: { s: 'whisper', g: 0.42 }, child_laugh: { s: 'child_laugh', g: 0.4 },
+  tape_stop: { s: 'tape_stop', g: 0.6 }, tape_play: { s: 'tape_play', g: 0.5 }, gong: { s: 'gong', g: 0.9, vary: 0 }, kettle: { s: 'kettle', g: 0.5, vary: 0 },
+  camera_flash: { s: 'camera_flash', g: 0.7 }, printer: { s: 'printer', g: 0.3 }, glass_crack: { s: 'glass_crack', g: 0.9 }, phone_ring: { s: 'phone_ring', g: 0.35, vary: 0 },
+  power_down: { s: 'power_down', g: 1 }, power_up: { s: 'power_up', g: 0.7 }, sub_boom: { s: 'sub_boom', g: 2.6 },
+  far_slam: { s: 'far_slam', g: 0.9 }, upstairs: { s: 'upstairs', g: 0.6 }, drag: { s: 'drag', g: 0.6 }, chair: { s: 'chair', g: 0.5 }, groan: { s: 'groan', g: 0.5 },
+  pipe_hit: { s: 'pipe_hit', g: 0.6 }, tape_garble: { s: 'tape_garble', g: 0.5 }, riser: { s: 'riser', g: 1.2 },
+  shock_hit: { s: 'hit', g: 2.4 }, shock_scream: { s: 'scream', g: 2.4 }, shock_screech: { s: 'screech', g: 2.2 }, shock_static: { s: 'static_hit', g: 1.8 },
+};
+const STEP_TAKE: Record<Surface, string> = { tile: 'steps_tile', wood: 'steps_wood', carpet: 'steps_carpet', concrete: 'steps_concrete', metal: 'steps_concrete', grass: 'steps_gravel', gravel: 'steps_gravel' };
+/** Teppich schluckt, Kies ist laut. */
+const STEP_LEVEL: Record<Surface, number> = { tile: 0.42, wood: 0.5, carpet: 0.27, concrete: 0.4, metal: 0.45, grass: 0.34, gravel: 0.38 };
 
 export interface SfxOpts {
   /** Weltposition; ohne Angabe: im Kopf (nicht räumlich). */
@@ -67,9 +94,51 @@ export class Sfx {
       gn.connect(dest);
       out = gn;
     }
-    const dur = fn(out, t, opts);
+    this.lastAt.set(name, t);
+    const dur = this.take(name, out, t, opts) ?? fn(out, t, opts);
     if (emitter) emitter.disposeAfter(dur + (opts.delay ?? 0) + 4);
     return dur;
+  }
+
+  private lastAt = new Map<string, number>();
+  /** Lief einer dieser Klänge in den letzten `seconds`? Damit Welt und Story nicht dasselbe doppelt melden. */
+  recent(names: readonly SfxName[], seconds: number): boolean {
+    return names.some((n) => this.ctx.currentTime - (this.lastAt.get(n) ?? -99) < seconds);
+  }
+
+  /** Spielt die Aufnahme. null: es gibt (noch) keine, dann kommt der erzeugte Klang. */
+  private take(name: SfxName, d: AudioNode, t: number, o: SfxOpts): number | null {
+    const steps = (sample: string, n: number, gap: number, g: number): number | null => {
+      if (!this.engine.samples.has(sample)) return null;
+      let end = 0;
+      for (let i = 0; i < n; i++) end = i * gap + this.playShot(sample, d, t + i * gap * rand(0.95, 1.05), g * rand(0.85, 1.1), 0.05);
+      return end;
+    };
+    switch (name) {
+      case 'footstep': return steps(STEP_TAKE[o.surface ?? 'wood'], 1, 0, STEP_LEVEL[o.surface ?? 'wood']);
+      case 'barefoot_step': return steps('steps_barefoot', 1, 0, 0.55);
+      case 'barefoot_circle': return steps('steps_barefoot', 8, 0.62, 0.45);
+      case 'foley_gravel': return steps('steps_gravel', 5, 0.42, 1);
+      case 'knock': return steps('knock', o.count ?? 3, rand(0.24, 0.34), 0.7);
+    }
+    const k = TAKES[name];
+    if (!k || !this.engine.samples.has(k.s)) return null;
+    return this.playShot(k.s, d, t, k.g, k.vary ?? 0.03);
+  }
+
+  private playShot(sample: string, d: AudioNode, t: number, gain: number, vary: number): number {
+    const shot = this.engine.samples.shot(sample);
+    if (!shot) return 0;
+    const src = this.ctx.createBufferSource();
+    src.buffer = shot.buffer;
+    const rate = 1 + rand(-vary, vary);
+    src.playbackRate.value = rate;
+    const g = this.ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(d);
+    src.start(t, shot.offset, shot.duration);
+    src.onended = () => { src.disconnect(); g.disconnect(); };
+    return shot.duration / rate;
   }
 
   // ------------------------------------------------------------------------
@@ -183,6 +252,7 @@ export class Sfx {
           tone(ctx, d, { freq: 1480 * j, t, dur: 0.35, gain: 0.03 * gain, decay: true });
           break;
         case 'grass':
+        case 'gravel':
           noiseBurst(ctx, d, { kind: 'pink', t, dur: 0.14, gain: 0.14 * gain, filter: 'bandpass', freq: 2500 * j, q: 0.4 });
           break;
       }
@@ -290,7 +360,7 @@ export class Sfx {
       // ---------- Schlafsaal und Saal
       bed_creak: (d, t) => { for (let i = 0; i < 3; i++) creak(d, t + i * rand(0.2, 0.34), rand(0.18, 0.36), rand(260, 420), 0.07); return 1.1; },
       clap: (d, t) => { noiseBurst(ctx, d, { t, dur: 0.045, gain: 0.7, filter: 'bandpass', freq: 1300, q: 0.9 }); noiseBurst(ctx, d, { t: t + 0.008, dur: 0.09, gain: 0.3, filter: 'bandpass', freq: 700, q: 0.8 }); return 0.3; },
-      creak: (d, t, o) => creak(d, t, rand(0.5, 1.4), rand(70, 160), 0.09 * (o.gain ?? 1)),
+      creak: (d, t) => creak(d, t, rand(0.5, 1.4), rand(70, 160), 0.09),
       drip: (d, t) => { tone(ctx, d, { freq: rand(1100, 1800), freqEnd: 500, t, dur: 0.07, gain: 0.12, decay: true }); tone(ctx, d, { freq: 2600, t, dur: 0.02, gain: 0.04, decay: true }); return 0.3; },
       knock: (d, t, o) => { const n = o.count ?? 3; for (let i = 0; i < n; i++) thump(d, t + i * rand(0.2, 0.32), 170, 0.5, 0.1); return n * 0.35; },
       scratch: (d, t) => {
@@ -354,7 +424,7 @@ export class Sfx {
           hp.type = 'highpass'; hp.frequency.value = 600;
           const g = ctx.createGain();
           g.gain.setValueAtTime(0.0001, tt);
-          g.gain.linearRampToValueAtTime(0.5 * (o.gain ?? 1), tt + 0.03);
+          g.gain.linearRampToValueAtTime(0.5, tt + 0.03);
           g.gain.exponentialRampToValueAtTime(0.0001, tt + dur);
           src.connect(b1).connect(g);
           src.connect(b2).connect(g);
@@ -378,7 +448,7 @@ export class Sfx {
         const slow = 0.9;
         LULLABY.forEach((m, i) => {
           const wrong = this.engine.tension > 0.5 && chance(0.3) ? pick([1, -1, 6]) : 0;
-          this.vocal(d, t + i * slow, mtof(m - 12 + wrong) * 2, i % 2 ? 'o' : 'u', slow * 0.95, 0.22 * (o.gain ?? 1), { vibrato: 0.01 + this.engine.tension * 0.02, wobble: 0.01 * this.engine.tension, breath: 0.4 });
+          this.vocal(d, t + i * slow, mtof(m - 12 + wrong) * 2, i % 2 ? 'o' : 'u', slow * 0.95, 0.22, { vibrato: 0.01 + this.engine.tension * 0.02, wobble: 0.01 * this.engine.tension, breath: 0.4 });
         });
         return LULLABY.length * slow + 1;
       },
@@ -392,7 +462,7 @@ export class Sfx {
         const lens = two ? [0.4, 0.5] : broken ? [0.56, 0.25] : [0.66, 0.66, 1.4];
         let tt = t;
         notes.forEach((m, i) => {
-          this.vocal(d, tt, mtof(m), fake ? 'u' : 'o', lens[i], (fake ? 0.2 : 0.26) * (o.gain ?? 1), {
+          this.vocal(d, tt, mtof(m), fake ? 'u' : 'o', lens[i], (fake ? 0.2 : 0.26), {
             breath: fake ? 0.7 : 0.35,
             vibrato: fake ? 0.004 : 0.012,
             wobble: fake ? 0.008 : 0,
@@ -401,7 +471,7 @@ export class Sfx {
         });
         return tt - t + 1;
       },
-      hum: (d, t, o) => { this.vocal(d, t, mtof(pick([52, 55, 59])), 'u', rand(1.2, 2.5), 0.25 * (o.gain ?? 1), { breath: 0.5, wobble: 0.02 }); return 3; },
+      hum: (d, t, o) => { this.vocal(d, t, mtof(pick([52, 55, 59])), 'u', rand(1.2, 2.5), 0.25, { breath: 0.5, wobble: 0.02 }); return 3; },
 
       // ---------- Sensorik
       cam_on: (d, t) => { tone(ctx, d, { type: 'square', freq: 600, t, dur: 0.06, gain: 0.04 }); tone(ctx, d, { type: 'square', freq: 900, t: t + 0.08, dur: 0.08, gain: 0.04 }); click(d, t + 0.18, 0.15); return 0.35; },
@@ -466,6 +536,22 @@ export class Sfx {
       dial_tone: (d, t) => { tone(ctx, d, { freq: 350, t, dur: 3, gain: 0.06, attack: 0.05 }); tone(ctx, d, { freq: 440, t, dur: 3, gain: 0.06, attack: 0.05 }); return 3; },
       tape_play: (d, t) => { click(d, t, 0.3, 800); thump(d, t, 90, 0.2, 0.1); noiseBurst(ctx, d, { kind: 'pink', t: t + 0.1, dur: 1.2, gain: 0.05, filter: 'bandpass', freq: 5000, q: 0.6 }); return 1.5; },
       phone_ring: (d, t) => { for (let i = 0; i < 2; i++) for (let k = 0; k < 16; k++) tone(ctx, d, { freq: k % 2 ? 480 : 440, t: t + i * 1.6 + k * 0.025, dur: 0.03, gain: 0.07 }); return 3.2; },
+      // ---------- Ersatz, bis die Aufnahme geladen ist
+      far_slam: (d, t) => { thump(d, t, 48, 0.5, 0.7); return 1; },
+      upstairs: (d, t) => { for (let i = 0; i < 4; i++) thump(d, t + i * 0.65, 75, 0.25, 0.1); return 2.8; },
+      drag: (d, t) => { noiseBurst(ctx, d, { kind: 'brown', t, dur: 1.8, gain: 0.3, filter: 'bandpass', freq: 220, freqEnd: 160, attack: 0.3 }); return 2; },
+      chair: (d, t) => creak(d, t, 0.5, 210, 0.1),
+      groan: (d, t) => { this.vocal(d, t, 82, 'u', 2.2, 0.12, { f0End: 66, breath: 0.6, wobble: 0.03 }); return 2.4; },
+      pipe_hit: (d, t) => { for (const [f, g] of [[410, 0.16], [1130, 0.07], [2270, 0.03]]) tone(ctx, d, { freq: f, t, dur: 1.2, gain: g, attack: 0.002, decay: true }); return 1.3; },
+      tape_garble: (d, t) => { for (let i = 0; i < 5; i++) this.vocal(d, t + i * 0.22, rand(90, 180), pick(['a', 'o', 'u']), 0.2, 0.12, { f0End: rand(60, 220), breath: 0.4 }); return 1.4; },
+      riser: (d, t) => { noiseBurst(ctx, d, { t, dur: 1.1, gain: 0.4, filter: 'bandpass', freq: 300, freqEnd: 9000, q: 1.2, attack: 1, decay: false }); return 1.1; },
+      door_heavy: (d, t) => { thump(d, t, 58, 0.7, 0.35); click(d, t + 0.12, 0.3, 900); return 0.8; },
+      door_lock: (d, t) => { click(d, t, 0.3, 1300); thump(d, t + 0.03, 130, 0.16, 0.06); click(d, t + 0.09, 0.2, 900); return 0.25; },
+      item_pickup: (d, t) => { noiseBurst(ctx, d, { kind: 'pink', t, dur: 0.11, gain: 0.09, filter: 'bandpass', freq: 1900, q: 0.7, attack: 0.02 }); click(d, t + 0.05, 0.06, 1600); return 0.2; },
+      item_drop: (d, t) => { thump(d, t, 170, 0.22, 0.07); click(d, t + 0.01, 0.12, 1100); return 0.2; },
+      torch: (d, t) => { click(d, t, 0.2, 2600); return 0.1; },
+      // Schocks bestehen ohne Aufnahme allein aus shocks.ts.
+      shock_hit: () => 0, shock_scream: () => 0, shock_screech: () => 0, shock_static: () => 0,
       sub_boom: (d, t) => { thump(d, t, 55, 0.9, 0.9); return 1.5; },
     };
   }

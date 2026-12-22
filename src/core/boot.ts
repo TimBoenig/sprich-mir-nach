@@ -1,11 +1,11 @@
 /**
  * Boot flow phases (fallbacks; the UI/story threads may register the same ids to replace them):
  *   boot.title  -> ui.openMenu('title', { hasSave }) -> 'new' | 'continue'
- *   boot.optin  -> ui.openMenu('optin') -> 'live' | 'mock'   (skipped if consent already given)
+ *   boot.optin  -> ui.openMenu('optin') -> 'live' | 'mic' | 'back'   (skipped if consent already given)
+ *               -> ui.openMenu('micgate') -> 'ok' | 'back'   (no microphone, no game)
  *   then ctx.startGame(newGame) -> FIRST_STORY_PHASE or the saved checkpoint.
  */
 import type { GameContext } from './context';
-import { tr } from '../i18n/lang';
 
 export const FIRST_STORY_PHASE = 'act1.start';
 
@@ -13,24 +13,26 @@ export const FIRST_STORY_PHASE = 'act1.start';
 let pendingNewGame = true;
 export function setPendingNewGame(v: boolean): void { pendingNewGame = v; }
 
-export async function runOptIn(ctx: GameContext): Promise<void> {
+/**
+ * Consent, microphone (mandatory) and camera (optional). false = the player went back, the game must not start.
+ * The microphone page asks the browser, says what to do if it refuses and lets nobody through unheard.
+ */
+export async function runOptIn(ctx: GameContext): Promise<boolean> {
   const ui = ctx.services.get('ui');
-  const choice = ctx.settings.sensorConsent ? ctx.settings.sensorMode : await ui.openMenu('optin');
-  const mode = choice === 'live' ? 'live' : 'mock';
-  ctx.save.updateSettings({ sensorConsent: true, sensorMode: mode });
-  await ctx.services.get('audio').resume().catch(() => {});
-  if (mode === 'live') {
-    ctx.sensors.setMode('live');
-    const ok = await ctx.sensors.startLive();
-    if (!ok.camera && !ok.mic && (ctx.sensors.cameraSource || ctx.sensors.micSource)) {
-      ui.notice(tr('Kamera/Mikrofon nicht verfügbar – Tastatur-Ersatz aktiv.'), 'warn');
-      ctx.sensors.setMode('mock');
-    } else if (!ctx.sensors.cameraSource && !ctx.sensors.micSource) {
-      ctx.sensors.setMode('mock');
-    }
-  } else {
+  if (ctx.sensors.devMock) {
     ctx.sensors.setMode('mock');
+    await ctx.services.get('audio').resume().catch(() => {});
+    return true;
   }
+  // Alte Spielstände aus dem Trockenlauf (ohne Mikrofon) werden neu gefragt.
+  if (!ctx.settings.sensorConsent || ctx.settings.sensorMode === 'mock') {
+    const choice = await ui.openMenu('optin');
+    if (choice !== 'live' && choice !== 'mic') return false;
+    ctx.save.updateSettings({ sensorConsent: true, sensorMode: 'live', useCamera: choice === 'live' });
+  }
+  await ctx.services.get('audio').resume().catch(() => {});
+  ctx.sensors.setMode('live');
+  return (await ui.openMenu('micgate')) === 'ok';
 }
 
 export function registerBootPhases(ctx: GameContext): void {
@@ -51,8 +53,8 @@ export function registerBootPhases(ctx: GameContext): void {
     act: 'boot',
     fallback: true,
     async enter(c) {
-      await runOptIn(c);
-      c.startGame(pendingNewGame);
+      if (await runOptIn(c)) c.startGame(pendingNewGame);
+      else c.director.goto('boot.title');
     },
   });
   // Placeholder story phase so the game runs before the story thread lands.

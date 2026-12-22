@@ -29,6 +29,8 @@ export class Completeness {
   private rateAcc = new Map<string, number>();
   /** Suspend changes (cutscenes, safe rooms, menus). */
   frozen = false;
+  /** Lower bound: erasing never gets below it. The story raises it as the night goes on (src/story/extras/floor.ts). */
+  floor = 0;
   private fullFired = false;
 
   constructor(private flags: Flags, private bus: EventBus, private settings: () => Settings, private clockMs: () => number) {}
@@ -43,6 +45,12 @@ export class Completeness {
     this.fullFired = to >= 100 ? this.fullFired : false;
     this.bus.emit('completeness:change', { from, to, kind: null });
     this.checkThresholds(from, to);
+  }
+
+  /** New lower bound. A value below it is lifted: being in the house is enough for it to learn. */
+  setFloor(v: number): void {
+    this.floor = Math.max(0, Math.min(99, v));
+    if (this.value < this.floor) this.set(this.floor);
   }
 
   /** Add `amount` percentage points (scaled by difficulty). Returns the applied amount. */
@@ -65,11 +73,11 @@ export class Completeness {
     this.give(kind, perSecond * dt);
   }
 
-  /** Lower the value (tape erase). Not scaled. Disabled on 'full' difficulty. */
+  /** Lower the value (tape erase), never below `floor`. Not scaled. Disabled on 'full' difficulty. */
   erase(amount: number): boolean {
     if (this.settings().difficulty === 'full') return false;
     const from = this.value;
-    const to = Math.max(0, from - amount);
+    const to = Math.max(Math.min(from, this.floor), from - amount);
     this.flags.set('completeness', to);
     this.log('give.erased', to - from);
     this.bus.emit('completeness:change', { from, to, kind: 'give.erased' });

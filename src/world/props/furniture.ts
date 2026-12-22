@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, put, rbox } from '../build/shapes';
-import { registerProp, type PropBuild } from './registry';
+import { bildnis, landschaft } from '../build/gemalt';
+import { bildFlaeche } from '../build/bilder';
+import { registerProp, wechselBild, type PropBuild } from './registry';
 import { tr } from '../../i18n/lang';
 
 /** Möbel und Dekoration für Studio Morgenrot (Einrichtung um 1979). Lokale Achsen: +Z vorne, Ursprung am Boden. */
@@ -127,7 +129,7 @@ function leafGeo(len: number, w: number, bend: number, fold = 0.25): THREE.Buffe
   }
   return g;
 }
-const leafMat = (b: PropBuild, i: number) => b.m({ color: i % 3 === 0 ? 'petrol' : 'mint', pattern: 'none', grime: 0.9, doubleSided: true, roughness: 0.55 } as never);
+const leafMat = (b: PropBuild, i: number) => b.m({ color: i % 3 === 0 ? 'mint' : 'laub', pattern: 'none', grime: 0.9, doubleSided: true, roughness: 0.55 } as never);
 export function leaf(b: PropBuild, parent: THREE.Object3D, i: number, len: number, w: number, bend: number, x: number, y: number, z: number, yaw: number, lift: number): void {
   const holder = put(parent, new THREE.Group(), x, y, z, 0, yaw, 0);
   put(holder, new THREE.Mesh(leafGeo(len, w, bend), leafMat(b, i)), 0, 0, 0, -lift).castShadow = true;
@@ -207,22 +209,26 @@ registerProp('teppich', (b) => {
   if (b.p('round', false)) put(b.group, cyl(w / 2, w / 2, 0.015, col, 28), 0, 0.008, 0);
   else {
     put(b.group, rbox(w, 0.015, d, col, 0.006), 0, 0.008, 0);
-    put(b.group, rbox(w - 0.3, 0.017, d - 0.3, b.m({ color: b.p('inner', 'cream') }), 0.006), 0, 0.009, 0);
+    const inner = b.p('inner', ''), s = Math.min(w, d);
+    // Ohne eigene Innenfarbe: ineinander liegende Rahmen, wie man sie 1979 kaufte
+    if (inner) put(b.group, rbox(w - 0.3, 0.017, d - 0.3, b.m({ color: inner }), 0.006), 0, 0.009, 0);
+    else ['brown', 'clay', 'orange', 'brown', 'sun', 'clay'].forEach((c, k) => { const e = 0.14 + k * s * 0.135; if (s - e > 0.12) put(b.group, rbox(w - e, 0.016 + k * 0.0014, d - e, b.m({ color: c, pattern: 'carpet', roughness: 1 } as never), 0.006), 0, 0.009 + k * 0.0007, 0); });
   }
 });
 
 registerProp('bild', (b) => {
   const w = b.p('w', 0.7), h = b.p('h', 0.5), motif = b.p<string>('motif', 'sonne');
   put(b.group, rbox(w, h, 0.035, b.m('wood'), 0.012), 0, 0, 0.018);
-  put(b.group, rbox(w - 0.08, h - 0.08, 0.012, b.m({ color: motif === 'portrait' ? 'lilac' : 'sky' }), 0.004), 0, 0, 0.036);
-  if (motif === 'sonne') {
-    put(b.group, disc(h * 0.24, b.m({ color: 'sun' }), 16, Math.PI), 0, -h * 0.16, 0.045);
-    put(b.group, rbox(w - 0.08, h * 0.2, 0.004, b.m({ color: 'mint' }), 0.001), 0, -h / 2 + 0.04 + h * 0.1, 0.044);
-  } else if (motif === 'portrait') {
-    // Porträt ohne Gesicht: am Anfang harmlos, später nicht mehr.
-    put(b.group, ball(h * 0.17, b.m({ color: 'cream' }), 10), 0, h * 0.08, 0.04).scale.z = 0.25;
-    put(b.group, ball(h * 0.3, b.m({ color: 'sun' }), 10), 0, -h * 0.36, 0.04).scale.set(1, 0.7, 0.2);
-  } else {
+  put(b.group, rbox(w - 0.05, h - 0.05, 0.006, b.m({ color: 'paper' }), 0), 0, 0, 0.034);
+  let nr = 0; for (const c of b.id) nr += c.charCodeAt(0);
+  const paint = (vorgabe: string, ersatz: (g: CanvasRenderingContext2D, W: number, H: number) => void): void => {
+    const ref = b.p('bild', vorgabe);
+    wechselBild(b, put(b.group, bildFlaeche(w - 0.09, h - 0.09, ref, ersatz), 0, 0, 0.0385), ref);
+  };
+  if (motif === 'sonne') paint('landschaft', (g, W, H) => landschaft(g, W, H, nr));
+  // Porträt ohne Gesicht: am Anfang harmlos, später nicht mehr.
+  else if (motif === 'portrait') paint(`gaeste_leer:${nr % 8}`, (g, W, H) => bildnis(g, 0, 0, W, H, nr, 'leer'));
+  else {
     put(b.group, disc(h * 0.18, b.m({ color: 'orange' })), -w * 0.15, 0.02, 0.045);
     put(b.group, rbox(w * 0.3, h * 0.3, 0.004, b.m({ color: 'sun' }), 0.001), w * 0.14, -0.03, 0.044, 0, 0, deg(20));
   }

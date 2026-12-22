@@ -6,7 +6,7 @@ import { FaceLandmarker, FilesetResolver, GestureRecognizer, type FaceLandmarker
 import type { CameraStatus } from './types';
 import { SensorBase, type SensorOptions } from './sensorBase';
 import { computeFrameStats, type FrameStats } from './analysis/frameStats';
-import { reduceFace, reduceFaceDetail, type FaceDetail, type FaceRaw } from './analysis/face';
+import { countFaces, faceBox, reduceFace, reduceFaceDetail, type FaceDetail, type FaceRaw } from './analysis/face';
 import { reduceHand, type HandRaw } from './analysis/hand';
 
 export interface WebcamSensorOptions extends SensorOptions {
@@ -27,11 +27,14 @@ export interface WebcamSensorOptions extends SensorOptions {
   deviceId?: string;
 }
 
+const MIN_FACE = 0.3;
 const STATS_W = 64;
 const STATS_H = 48;
 /** Neustarts der Kamera nach einem Abbruch: Versuche und Pause (ms × Versuch). */
 const RECOVER_TRIES = 4;
 const RECOVER_PAUSE_MS = 700;
+/** So oft wird die Erkennung nach Fehlern neu gebaut, bevor die Kamera als nicht nutzbar gilt. */
+const REBUILD_TRIES = 3;
 /** Nach einem Grafik-Aussetzer erst warten, bis der Treiber wieder da ist. */
 const GPU_PAUSE_MS = 1500;
 /** Ohne Grafikkarte rechnet die Erkennung auf dem Prozessor, dann reichen weniger Bilder. */
@@ -65,7 +68,11 @@ export class WebcamSensor extends SensorBase {
   private faceFailures = 0;
   private gpuLosses = 0;
   private rebuilding = false;
+  /** Neuaufbauten ohne ein einziges gelesenes Bild dazwischen. */
+  private rebuilds = 0;
   private onCpu = false;
+  /** Zählt Starts und Stopps: Wer beim Laden „ohne Kamera“ wählt, darf die Kamera danach nicht doch noch angehen sehen. */
+  private session = 0;
 
   constructor(opts: WebcamSensorOptions = {}) {
     super('webcam', opts);
@@ -97,30 +104,39 @@ export class WebcamSensor extends SensorBase {
       this.setStatus('unavailable');
       return 'unavailable';
     }
+    const mine = ++this.session;
+    const stopped = (): boolean => mine !== this.session;
     this.setStatus('requesting');
     let stream: MediaStream;
     try {
       stream = await this.openCamera();
     } catch (err) {
+      if (stopped()) return this.signals.status;
       const name = (err as DOMException)?.name;
       const status: CameraStatus = name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable';
       this.setStatus(status);
       return status;
     }
+    if (stopped()) { stream.getTracks().forEach((t) => t.stop()); return this.signals.status; }
     await this.bindStream(stream);
+    if (stopped()) return this.signals.status;
 
     this.setStatus('loading');
     try {
       this.fileset = await FilesetResolver.forVisionTasks(this.opts.assetBase + 'wasm');
-      this.face = await this.createFace();
+      const face = await this.createFace();
+      if (stopped()) { face.close(); return this.signals.status; }
+      this.face = face;
       if (this.features.hands) await this.ensureHands();
     } catch (err) {
+      if (stopped()) return this.signals.status;
       console.error('[camera] MediaPipe init failed', err);
       this.releaseStream();
       this.setStatus('unavailable');
       return 'unavailable';
     }
 
+    if (stopped()) return this.signals.status;
     this.running = true;
     this.setStatus('running');
     this.loop();
@@ -225,6 +241,7 @@ export class WebcamSensor extends SensorBase {
   }
 
   stop(): void {
+    this.session++;
     this.running = false;
     this.canvases.clear();
     if (this.timer) clearTimeout(this.timer);
@@ -287,18 +304,26 @@ export class WebcamSensor extends SensorBase {
   }
 
   private async createFace(forceCpu = false): Promise<FaceLandmarker> {
-    const make = (delegate: 'GPU' | 'CPU') =>
-      FaceLandmarker.createFromOptions(this.fileset!, {
+    const make = async (delegate: 'GPU' | 'CPU') => {
+      const f = await FaceLandmarker.createFromOptions(this.fileset!, {
         canvas: this.visionCanvas(),
         baseOptions: { modelAssetPath: this.opts.assetBase + 'face_landmarker.task', delegate },
         runningMode: 'VIDEO',
         numFaces: 3,
-        minFaceDetectionConfidence: 0.5,
-        minFacePresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5,
+        // In dark rooms (the usual place for this game) 0.5 loses the face twice as often as 0.3, see docs/camera.md.
+        minFaceDetectionConfidence: MIN_FACE,
+        minFacePresenceConfidence: MIN_FACE,
+        minTrackingConfidence: MIN_FACE,
         outputFaceBlendshapes: true,
         outputFacialTransformationMatrixes: true,
       });
+      // Probelauf: Manche Browser melden den Erkenner als fertig und stürzen erst beim ersten Bild ab. Nebenbei
+      // werden die Shader schon hier übersetzt und nicht als Ruckler im Spiel.
+      const probe = Object.assign(document.createElement('canvas'), { width: 64, height: 48 });
+      probe.getContext('2d')?.fillRect(0, 0, 64, 48);
+      f.detectForVideo(probe, 1);
+      return f;
+    };
     if (this.opts.gpu && !forceCpu) {
       try {
         const f = await make('GPU');
@@ -397,20 +422,10 @@ export class WebcamSensor extends SensorBase {
       faceCount = r ? r.faceLandmarks.length : -1;
       if (r && faceCount > 0) {
         const aspect = v.videoWidth / v.videoHeight;
-        // Pick the largest face: that is the player; others are "extra".
-        let best = 0;
-        let bestW = -1;
-        r.faceLandmarks.forEach((lm, i) => {
-          let lo = 1, hi = 0;
-          for (const p of lm) {
-            if (p.x < lo) lo = p.x;
-            if (p.x > hi) hi = p.x;
-          }
-          if (hi - lo > bestW) {
-            bestW = hi - lo;
-            best = i;
-          }
-        });
+        // The largest face is the player; the others only count if they really are somewhere else.
+        const boxes = r.faceLandmarks.map(faceBox);
+        const best = boxes.reduce((m, x, i) => (x.w > boxes[m].w ? i : m), 0);
+        faceCount = countFaces(boxes, best);
         face = reduceFace(
           r.faceLandmarks[best],
           r.faceBlendshapes?.[best]?.categories,
@@ -441,6 +456,7 @@ export class WebcamSensor extends SensorBase {
     try {
       const r = this.face!.detectForVideo(v, ts);
       this.faceFailures = 0;
+      this.rebuilds = 0;
       return r;
     } catch (err) {
       this.faceFailures++;
@@ -456,6 +472,7 @@ export class WebcamSensor extends SensorBase {
   /** Erkenner nach wiederholtem Fehler oder Grafik-Aussetzer neu bauen, bei `cpu` ohne Grafikkarte. */
   private async rebuildFace(cpu: boolean, pauseMs = 0): Promise<void> {
     if (this.rebuilding) return;
+    if (++this.rebuilds > REBUILD_TRIES) { this.giveUp(); return; }
     this.rebuilding = true;
     console.warn(`[camera] Gesichtserkennung wird neu aufgebaut${cpu ? ' (CPU)' : ''}`);
     this.canvases.clear();
@@ -474,9 +491,17 @@ export class WebcamSensor extends SensorBase {
       if (this.features.hands) void this.ensureHands();
     } catch (err) {
       console.error('[camera] Gesichtserkennung konnte nicht neu aufgebaut werden', err);
+      this.giveUp();
     } finally {
       this.rebuilding = false;
     }
+  }
+
+  /** Erkennung läuft in diesem Browser nicht. Endloses Neubauen ließe nur das Spiel ruckeln; die Tasten übernehmen. */
+  private giveUp(): void {
+    console.warn('[camera] Gesichtserkennung aufgegeben, Kamera aus');
+    this.stop();
+    this.setStatus('unavailable');
   }
 
   private readStats(v: HTMLVideoElement): FrameStats | null {

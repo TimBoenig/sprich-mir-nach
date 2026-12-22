@@ -59,6 +59,9 @@ export class RenderHost {
     } catch { return '?'; }
   }
 
+  /** Vom Stil gesetzt: Shader vorab übersetzen, solange die Ladeanzeige steht. */
+  prepare: (() => Promise<void>) | null = null;
+
   setPipeline(fn: RenderPipeline | null): void { this.pipeline = fn; }
 
   setRenderScale(scale: number): void {

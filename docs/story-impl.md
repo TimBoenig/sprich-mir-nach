@@ -47,6 +47,7 @@ Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, 
 | `actor.arms:<id>` | `{ l, r }` in Grad | hebt die Arme |
 | `room.lights:<raum>` | `{ on }` | Raumlicht |
 | `torch:on` / `torch:off` | | Taschenlicht |
+| `ambient:<0 bis 1>` | | Grundhelligkeit ohne Lampen dämpfen, gilt bis zum nächsten Abschnitt |
 | `prop.show:<id>`, `prop.on:<id>` | `{ on }` | Gegenstand zeigen, Gerät einschalten |
 | `prop.text:<id>`, `prop.image:<id>` | `{ text }`, `{ canvas }` | Bildschirm oder Schild beschriften |
 | `fuses.set` | `{ values: boolean[] }` | Sicherungskasten im Lager |
@@ -75,6 +76,34 @@ Flag `camera_free` (`extras/blindcam.ts`): Solange es gesetzt ist, zählt eine v
 `PHASES[].day: true` schaltet den hellen Morgen ein (`act4.morning`). Fehlt ein Raum in der Welt, überspringt der Abschnitt seine Aufgabe und erzählt weiter.
 
 Prüfen: `tests/story.v3.test.ts`.
+
+## Fassung 4
+
+| Datei | Inhalt |
+| --- | --- |
+| `extras/forWhom.ts` | Clip `FUER` (Akt 1), Fernseher, Kopfhörer, Einladung 0418, Brief am Ausgang, Nachspiel der Enden |
+| `extras/place.ts` | Abschnitt `act4.place` (Raum `kulisse_0417`, `src/world/levels/deinPlatz.ts`), läuft ohne Kamera mit der Maus |
+| `extras/folder.ts` | falsche Notizen `F1` bis `F3`, Prüfblatt über `mappe.audit()`, Regel zum blassen Andenken |
+| `extras/floor.ts` | Untergrenze der Vollständigkeit je Abschnitt (`completeness.setFloor`) |
+
+- Flags: `fuer_named`, `mappe_geprueft`, `kopfhoerer`, `letter_taken`. Tests: `tests/story.v4.test.ts`.
+- `scene()` erhöht beim Betreten die Generation: Wird derselbe Abschnitt neu gestartet, endet der alte Ablauf.
+
+## Fassung 5
+
+| Abschnitt | Datei | Regeln |
+|---|---|---|
+| `act3.slides` | `extras/slides.ts` | Liste `SLIDES`: Bild (`public/dia/<name>.webp`, 840 × 560), Beschriftung, Zeile, Gestalt mit Haltezeit. Die Gestalt wird erst im Spiel hineingemalt. Dia wechselt bei `camera.blinkCount`, spätestens nach 12 s. Blinzeln bei Gestalt: +3 %. Gar nicht geblinzelt: 4 % weniger |
+| `act3.reverse` | `extras/reverse.ts` | `makePoses` (acht Haltungen), `PoseReader` erkennt Neigen, Nicken, Wegdrehen. Wer beim Stillhalten mitgeht: +3 % je Bewegung. Ohne Kamera: Komma, Punkt, H, K |
+| `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Flag `echo_off` (true, false) für Ende A |
+
+`saal.webp` ist eine Aufnahme aus dem Spiel. Ändert sich der Sendesaal sichtbar, muss sie neu gemacht werden. Tests: `tests/story.v5.test.ts`. Handgriffe des Testspielers: `tools/playtest/hands.js`.
+
+`extras/darkroom.ts` (`act2.darkroom`) und `extras/shadows.ts`, Kamera in `docs/photo.md`. `foley.ts` endet jetzt in der Geräuschkammer, der Weg nach vorn liegt hinter der Dunkelkammer. Flags: `dark_code`, `dark_found`, `fixed`, `shadows`, `photo_camera`. Konzept: `docs/story.md` Abschnitt 23.
+
+`extras/decoy.ts` (`act3.decoy`): `Listener` ist die Figur ohne Three.js (Hören über `REACH` und `BAND`, Wege über `WAYS`, abhängig von offenen Türen), die Szene stellt sie nur dar. Aufnahme im Clip `KOEDER`, Ablegen mit `drop` (Q). Beim Laden eines Spielstands startet ein Abschnitt zweimal kurz hintereinander: Der erste Lauf räumt erst auf, wenn der zweite schon steht. Wer Requisiten selbst stellt, darf sie nur im letzten Lauf entfernen (`runs`).
+
+`extras/memory.ts` (`act4.memory`): `pick` mischt feste und eigene Sätze (`personal` aus den Flags `burned`, `fixed`, `dark_code`), `speaks` wertet nur das Mikro aus, während keine Stimme aus dem Spiel läuft. `wrap` bricht für den Bildschirm um. Ergebnis im Flag `witness` (0 bis 6 richtige).
 
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).

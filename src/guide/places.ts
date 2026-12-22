@@ -28,9 +28,12 @@ export const GO_TO: Record<string, string> = {
   'zone.gate_out': tr('durch die Schleuse ins Treppenhaus'),
   'zone.archive': tr('ins Archiv'),
   'zone.juna': tr('in Junas Zimmer'),
+  'zone.place': tr('durch die neue Tür neben Junas Zimmer'),
   'zone.geraeuschkammer': tr('in die Geräuschkammer'),
+  'zone.dunkelkammer': tr('in die Dunkelkammer'),
   'zone.maske': tr('in den Maskenraum'),
   'zone.sendesaal': tr('in den Sendesaal'),
+  'zone.hallraum': tr('in den Hallraum neben dem Archiv'),
   'zone.sendesaal.stage': tr('auf die Bühne'),
   'zone.kellertreppe': tr('zur Kellertür im Lager'),
   'zone.heizungskeller': tr('in den Heizungskeller'),
@@ -59,11 +62,18 @@ export const WHERE: Record<string, string> = {
   'dorm.bed0416': tr('auf dem Bett 0416'),
   'dorm.chair': tr('der Stuhl neben Bett 0417'),
   'margit_tuer': tr('Margit, mitten im Empfang'),
+  'slides.seat': tr('der Platz mit der Karte 0417, letzte Reihe'),
+  'hall.curtain1': tr('der rote Griff am Filzvorhang'),
+  'hall.curtain2': tr('der rote Griff am Filzvorhang'),
+  'hall.curtain3': tr('der rote Griff am Filzvorhang'),
   'archive.seat': tr('der freie Sessel im Archiv'),
   'juna.record': tr('der Plattenspieler'),
 };
 
-/** Tastatur-Ersatz im Trockenlauf (src/core/sensors mock). */
+/** Aufgaben, die ohne Kamera eine Taste löst. */
+export const CAMERA_SENSES: GoalSense[] = ['smile', 'stopSmile', 'eyes', 'blink', 'noBlink', 'head', 'face', 'grimace', 'cover'];
+
+/** Tastatur-Ersatz ohne Kamera oder im Trockenlauf (src/core/sensors mock). */
 export const DRY_KEY: Record<GoalSense, string> = {
   face: tr('automatisch'),
   speak: tr('V halten'),
@@ -74,6 +84,7 @@ export const DRY_KEY: Record<GoalSense, string> = {
   smile: tr('N halten'),
   stopSmile: tr('N loslassen'),
   eyes: tr('C halten'),
+  blink: tr('J drücken'),
   noBlink: tr('J nicht drücken (J = blinzeln)'),
   head: tr('K halten'),
   grimace: tr('7, 8, 9 oder 0 halten'),

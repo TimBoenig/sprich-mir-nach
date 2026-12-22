@@ -17,6 +17,7 @@ import type { Act } from './director';
 import { HorrorSystem } from './system';
 import type { HorrorEvent, SensorSnapshot } from './types';
 import type { CalibrationMode } from './calibration';
+import { tuningFor } from './tuning';
 
 declare module '@core/events' {
   interface GameEvents {
@@ -112,19 +113,20 @@ export default defineModule({
       });
     };
 
+    const tune = () => tuningFor(ctx.director.act, ctx.settings.difficulty);
     ctx.services.provide('horror', {
-      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [] })),
-      listen: o => situation(new Listen({ duration: o.until ? 0 : o.duration, provocations: o.provocations ?? ['question', 'bang'], lamps: o.lamps ?? ['record'] }), {
+      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [], quietMarginDb: tune().marginDb })),
+      listen: o => situation(new Listen({ duration: o.until ? 0 : o.duration, provocations: o.provocations ?? ['question', 'bang'], lamps: o.lamps ?? ['record'], marginDb: tune().marginDb }), {
         // `until` beendet früher; ohne `until` läuft die Dauer ab.
         goal: o.until ? (() => { const t0 = ctx.time.now; return () => o.until!() || ctx.time.now - t0 >= o.duration; })() : undefined,
       }),
-      blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false }), {
-        goal: o.goal, extra: o.listen ? [new Listen({ duration: 0, waves: [6, 4], provocations: ['bang'] })] : [],
+      blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false, blinkAllowance: tune().blinkAllowance }), {
+        goal: o.goal, extra: o.listen ? [new Listen({ duration: 0, waves: [6, 4], provocations: ['bang'], marginDb: tune().marginDb })] : [],
       }),
-      voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null })),
-      dontLook: o => situation(new DontLook(), { goal: o.goal }),
-      smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5 })),
-      exitDoor: () => situation(new ExitDoor()).then(r => (r.ok ? 'passed' : 'failed')),
+      voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null, marginDb: tune().marginDb })),
+      dontLook: o => situation(new DontLook({ graceS: tune().lookGraceS }), { goal: o.goal }),
+      smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5, graceS: tune().smileGraceS })),
+      exitDoor: () => situation(new ExitDoor({ timeoutS: tune().exitS })).then(r => (r.ok ? 'passed' : 'failed')),
       blankReached: () => sys.director.reached(),
       abortAll: () => sys.abortAll(),
       eraseTape: () => {
@@ -134,7 +136,7 @@ export default defineModule({
       safeRoom: inside => (inside ? sys.enterSafeRoom() : sys.leaveSafeRoom()),
       mirror: o => situation(new MirrorIntrusion({ figure: o?.figure ?? 'copy' })),
       inventory: async o => {
-        const m = new Inventory({ entityId: o.id, lines: o.lines, arriveAt: o.arriveAt, duration: o.duration });
+        const m = new Inventory({ entityId: o.id, lines: o.lines, arriveAt: o.arriveAt, duration: o.duration, quietMarginDb: tune().marginDb });
         return { ...(await situation(m)), moved: m.moved };
       },
       calibrate: (mode, clip, seconds) => sys.calibrate(mode, clip, seconds),
@@ -166,6 +168,7 @@ export default defineModule({
 export function snapshot(ctx: GameContext): SensorSnapshot {
   const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
   const mock = ctx.sensors.mode === 'mock';
+  const noCam = !ctx.sensors.cameraLive; // Tasten statt Kamera
   const sig = ctx.services.tryGet('mic' as never) as { signals?: () => { relDb: number; spike: boolean } | null } | null;
   const ms = mock ? null : sig?.signals?.() ?? null;
   const on = (st: string) => st === 'live' || st === 'mock';
@@ -173,11 +176,13 @@ export function snapshot(ctx: GameContext): SensorSnapshot {
     t: ctx.time.now,
     simulated: mock,
     camera: {
-      available: on(cam.status) || mock,
+      available: on(cam.status) || noCam,
       covered: cam.covered || ctx.sensors.isLost('camera'),
       faceVisible: cam.faceVisible,
       faceCount: cam.faceCount ?? (cam.faceVisible ? 1 : 0),
-      eyesClosed: cam.eyesClosed ? Math.max(0.95, 1 - cam.eyeOpenness) : 1 - cam.eyeOpenness,
+      // Ob die Augen zu sind, entscheidet allein die Kamera-Auswertung (sie kennt Kopfneigung und Ruhewerte).
+      // Halb zu, z. B. beim Blick nach unten, darf hier nicht ein zweites Mal an einer anderen Schwelle als zu gelten.
+      eyesClosed: cam.eyesClosed ? Math.max(0.95, 1 - cam.eyeOpenness) : Math.min(0.35, 1 - cam.eyeOpenness),
       blinkCount: cam.blinkCount ?? 0,
       lookingAway: cam.lookingAway ?? false,
       headYaw: cam.head.yaw * DEG,
@@ -187,7 +192,7 @@ export function snapshot(ctx: GameContext): SensorSnapshot {
       motion: cam.motion ?? 0,
       expression: cam.grimace ?? null,
       brightness: cam.brightness,
-      confidence: mock ? (cam.faceVisible ? 1 : 0) : cam.confidence,
+      confidence: noCam ? (cam.faceVisible ? 1 : 0) : cam.confidence,
     },
     mic: {
       available: on(mic.status) || mock,
@@ -215,7 +220,7 @@ function seedFromCalibration(ctx: GameContext, sys: HorrorSystem) {
 function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuffer>) {
   ctx.bus.emit('horror:event', e);
   const audio = ctx.services.tryGet('audio') as (AudioApi & {
-    setTension?(v: number, r?: number): void; shock?(k: string, o?: { intensity?: number }): Promise<void>;
+    setTension?(v: number, r?: number): void; scare?(intensity: number): Promise<void>;
     silence?(s: number): Promise<void>; setEyesClosed?(c: boolean): void;
     engine?: { sfx?: { play(n: string, o?: { variant?: string; gain?: number }): number } } | null;
   }) | null;
@@ -224,7 +229,7 @@ function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuff
     case 'tension': audio?.setTension?.(e.value, 2); break;
     case 'shock':
       ctx.bus.emit('horror:scare', { id: e.id, intensity: e.intensity });
-      void audio?.shock?.(e.intensity > 0.9 ? 'scream' : e.intensity > 0.7 ? 'hit' : 'static', { intensity: e.intensity });
+      void audio?.scare?.(e.intensity);
       break;
     case 'silence': void audio?.silence?.(e.duration); break;
     case 'eyelid': audio?.setEyesClosed?.(e.amount > 0.4); break;

@@ -1,3 +1,4 @@
+import { splitAfter } from '../ui/captions';
 import type { AudioEngine } from './engine';
 import { noiseSource, rand, type Vec3 } from './synth';
 
@@ -35,7 +36,7 @@ export const BABBLE_BY_SPEAKER: Record<string, BabbleVoice | undefined> = {
 /** Silben aus dem Text: Vokalgruppen zählen, Satzzeichen werden Pausen. */
 export function syllables(text: string): { pause: boolean; vowel: number; stress: boolean; question: boolean }[] {
   const out: { pause: boolean; vowel: number; stress: boolean; question: boolean }[] = [];
-  const sentences = text.split(/(?<=[.!?…])\s+/);
+  const sentences = splitAfter(text, /[.!?…]\s+/g);
   for (const sentence of sentences) {
     const question = /\?\s*$/.test(sentence);
     for (const part of sentence.split(/[,;:–—]+/)) {

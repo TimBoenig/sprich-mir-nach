@@ -1,7 +1,7 @@
 /**
  * Everything the game records from the player (story.md §12 "Was das Spiel von dir aufnimmt").
  * MEMORY ONLY: nothing is saved or uploaded; wiped on reload/new game.
- * Audio: NAME, S1..S7, FLUESTERN, LAUT, SUMMEN, LACHEN, SCHREI_1.., LEBWOHL. Images: FOTO_LAECHELN, FOTO_SCHLAF.
+ * Audio: NAME, S1..S7, FLUESTERN, LAUT, SUMMEN, LACHEN, SCHREI_1.., LEBWOHL, KOEDER. Images: FOTO_LAECHELN, FOTO_SCHLAF.
  * Exposed as service 'clips' so world/audio/horror can use them.
  */
 import type { GameContext, SoundHandle } from '@core';

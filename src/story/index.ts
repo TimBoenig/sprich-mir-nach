@@ -13,8 +13,15 @@ import { createClipStore } from './clips';
 import { Script, bumpGeneration } from './script';
 import { horror } from './horror';
 import { extraPhases } from './extras/scenes';
+import { darkroom } from './extras/darkroom';
+import { decoy } from './extras/decoy';
+import { memory } from './extras/memory';
 import { foley } from './extras/foley';
+import { installShadows } from './extras/shadows';
 import { mask } from './extras/mask';
+import { slides } from './extras/slides';
+import { reverse } from './extras/reverse';
+import { echo } from './extras/echo';
 import { show } from './extras/show';
 import { boiler } from './extras/boiler';
 import { dorm } from './extras/dorm';
@@ -23,6 +30,7 @@ import { margit } from './extras/margit';
 import { calls } from './extras/calls';
 import { CAMERA_FREE } from './extras/blindcam';
 import { erase } from './extras/erase';
+import { floorFor } from './extras/floor';
 import { installClues } from './extras/clues';
 
 export { line, fill } from './lines';
@@ -45,8 +53,9 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, mask, show, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
     installClues(ctx);
+    installShadows(ctx);
 
     const inStory = () => actNum(ctx.director.act) >= 2 && ctx.director.act !== 'ending';
     /** src/horror present: it runs the house's senses (sensor loss, screams, two faces) itself. */
@@ -64,6 +73,8 @@ export default defineModule({
     ctx.bus.on('phase:change', () => { ctx.player.movementLocked = false; horror(ctx).abortAll(); ctx.flags.set(CAMERA_FREE, false); });
 
     ctx.bus.on('phase:change', ({ to }) => {
+      const floor = floorFor(to, ctx.settings.difficulty ?? 'donation');
+      if (floor !== null) ctx.completeness.setFloor(floor);
       if (HALVES.some((h) => h.phase === to) && !ctx.flags.has(`completeness_at_${to}`)) ctx.flags.set(`completeness_at_${to}`, ctx.completeness.value);
     });
     // Value at first entry of each act (restart point after ending B).
@@ -111,7 +122,7 @@ export default defineModule({
     const told = { camA1: false, micA1: false, cam3: false, mic3: false, cam5: false, mic5: false, camFirst: false, s5: false };
     ctx.bus.on('sensor:lost', ({ kind }) => {
       lost[kind] = ctx.time.now;
-      if (ctx.director.act === 'act1' && ctx.sensors.mode === 'live' && !realHorror()) { say(ctx, kind === 'camera' ? 'SYS_CAM_A1' : 'SYS_MIC_A1'); return; }
+      if (ctx.director.act === 'act1' && (kind === 'camera' ? ctx.sensors.cameraLive : ctx.sensors.mode === 'live') && !realHorror()) { say(ctx, kind === 'camera' ? 'SYS_CAM_A1' : 'SYS_MIC_A1'); return; }
     });
     ctx.bus.on('sensor:restored', ({ kind }) => {
       lost[kind] = -1;
@@ -143,7 +154,7 @@ export default defineModule({
           }
         }
         // left the frame (not covered): 5 s / 10 s, and back
-        if (ctx.sensors.mode === 'live' || ctx.sensors.mock.noFace) {
+        if (ctx.sensors.cameraLive || ctx.sensors.mock.noFace) {
           if (!cam.faceVisible && !cam.covered && !cam.eyesClosed) {
             if (noFaceSince < 0) noFaceSince = now;
             const t = now - noFaceSince;
@@ -165,7 +176,7 @@ export default defineModule({
           if (now - faces2Since > 20 && now - faces2Since - dt <= 20) say(ctx, 'SYS_ZWEI_02');
         } else faces2Since = -1;
         // very dark / brighter again (once each)
-        if (ctx.sensors.mode === 'live' && !cam.covered) {
+        if (ctx.sensors.cameraLive && !cam.covered) {
           if (!darkSaid && cam.brightness < 0.08 && cam.status === 'live') { darkSaid = true; say(ctx, 'SYS_HELL_01'); }
           else if (darkSaid && !brightSaid && cam.brightness > 0.25) { brightSaid = true; say(ctx, 'SYS_HELL_02'); }
         }

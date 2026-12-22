@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
+import { ball, capsule, cyl, disc, label, part, picture, put, rbox, torus } from '../build/shapes';
+import { bildnis, kratzer } from '../build/gemalt';
+import { bildFlaeche } from '../build/bilder';
 import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { tr } from '../../i18n/lang';
@@ -60,15 +62,10 @@ registerProp('portrait', (b) => {
   const nr = b.p('nr', 1);
   put(pic, rbox(w - 0.07, h - 0.14, 0.006, b.m({ color: face === 'ohne' ? 'paper' : bgCols[nr % 4] }), 0.003));
   if (face !== 'ohne') {
-    put(pic, ball(0.085, b.m({ color: 'cream' }), 12), 0, 0.035, 0.004).scale.z = 0.2;
-    put(pic, ball(0.15, b.m({ color: bgCols[(nr + 2) % 4] }), 10), 0, -0.17, 0.004).scale.set(1, 0.62, 0.15);
-    put(pic, ball(0.09, b.m({ color: nr % 3 ? 'wood' : 'ink' }), 10), 0, 0.085, 0.002).scale.set(1.02, 0.75, 0.2);
-    if (face === 'lacht') {
-      const ink = b.m({ color: 'ink' });
-      for (const s of [-1, 1]) put(pic, ball(0.011, ink, 6), s * 0.03, 0.045, 0.022);
-      put(pic, torus(0.03, 0.006, ink), 0, 0.022, 0.02).scale.set(1, 0.6, 0.4);
-      put(pic, rbox(0.09, 0.03, 0.01, b.m({ color: 'cream' }), 0.004), 0, 0.037, 0.02);
-    }
+    const zerkratzt = face !== 'lacht' && nr % 4 === 0;
+    put(pic, bildFlaeche(w - 0.07, h - 0.14, `${face === 'lacht' || zerkratzt ? 'stimmen' : 'stimmen_leer'}:${(((nr - 408) % 9) + 9) % 9}`,
+      (g, W, H) => bildnis(g, 0, 0, W, H, nr, face === 'lacht' ? 'heil' : zerkratzt ? 'zerkratzt' : 'leer'),
+      { px: 288, darueber: zerkratzt ? (g, W, H) => kratzer(g, W * 0.5, H * 0.42, W * 0.2, H * 0.24) : undefined }), 0, 0, 0.0045);
   }
   const plate = put(b.group, b.sign(String(nr).padStart(4, '0'), { width: 0.2, aspect: 3.4 }), 0, -h / 2 + 0.05, 0.037);
   b.anchor('bild', pic);
@@ -147,6 +144,35 @@ registerProp('kalender', (b) => {
   const t = put(b.group, b.sign(b.p('text', tr('November\n1979')), { width: 0.3, aspect: 1.2 }), 0, -0.05, 0.017);
   b.api('setText', ((s: string) => t.userData.setText(s)) as never);
 });
+
+registerProp('aushang', (b) => {
+  /**
+   * Bedrucktes Blatt mit Bild: Zeitungsausschnitt, Akte, Kontaktbogen. params: text (erste Zeile ist die Überschrift), w, ratio (Höhe zu Breite),
+   * bild (Verweis aus build/bilder.ts), bildH (Anteil der Höhe), grau (Zeitungsdruck).
+   */
+  const w = b.p('w', 0.4), h = w * b.p('ratio', 1.3), [kopf, ...rest] = b.p('text', '').split('\n'), bh = b.p('bildH', 0.55), grau = b.p('grau', false);
+  put(b.group, rbox(w, h, 0.006, b.m({ color: 'paper' }), 0), 0, 0, 0.003);
+  const satz = (g: CanvasRenderingContext2D, W: number, H: number): void => {
+    g.fillStyle = grau ? '#8d8469' : '#a3946f'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#160d07'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const zeile = (t: string, y: number, size: number): void => { g.font = `700 ${size}px Georgia, serif`; g.fillText(t, W / 2, y, W * 0.9); };
+    zeile(kopf, H * 0.07, H * 0.058);
+    rest.forEach((t, i) => zeile(t, H * (0.17 + bh + i * 0.07), H * 0.052));
+    g.fillStyle = 'rgba(42,26,16,0.5)';
+    for (let y = 0.17 + bh + rest.length * 0.07; y < 0.95; y += 0.032) g.fillRect(W * 0.07, H * y, W * (0.6 + ((y * 977) % 1) * 0.26), Math.max(1, H * 0.007));
+  };
+  put(b.group, picture(w - 0.01, h - 0.01, satz, 512), 0, 0, 0.0075);
+  const foto = b.p('bild', '');
+  if (foto) put(b.group, bildFlaeche(w * 0.86, h * bh, foto, (g, W, H) => { g.fillStyle = '#6d6350'; g.fillRect(0, 0, W, H); }, { px: 512, darueber: grau ? zeitungsdruck : undefined }), 0, h * (0.5 - 0.125 - bh / 2), 0.009);
+});
+
+/** Macht aus dem Farbfoto einen Zeitungsdruck: grau und mit Punktraster. */
+function zeitungsdruck(g: CanvasRenderingContext2D, W: number, H: number): void {
+  g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = '#b3a988'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(30,22,14,0.22)';
+  for (let y = 0; y < H; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < W; x += 4) g.fillRect(x, y, 1.6, 1.6);
+}
 
 registerProp('kopfhoerer', (b) => {
   // Hängt am Haken. Als Requisite, das Aufsetzen ist Teil der Mikrofon-Station.
@@ -245,7 +271,8 @@ registerProp('baum', (b) => {
   // Laubbaum: gegabelter Stamm, unregelmäßige Kronenballen und darüber einzelne Blattbüschel
   let seed = 5; for (const c of b.id) seed = (seed * 31 + c.charCodeAt(0)) % 2147483647;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const bark = b.m({ color: 'brown', grime: 1.6, roughness: 1 } as never), dark = b.m({ color: 'petrol', grime: 1.2, roughness: 1 } as never), light = b.m({ color: 'petrol', grime: 0.5, roughness: 0.8, doubleSided: true } as never);
+  const bark = b.m({ color: 'brown', grime: 1.6, roughness: 1 } as never), dark = b.m({ color: 'laub', pattern: 'hecke', patternScale: 0.5, grime: 1.2, roughness: 1 } as never);
+  const leaves = (['laub', 'gras', 'laub'] as const).map((color, i) => b.m({ color, grime: 0.5 + i * 0.4, roughness: 0.8, doubleSided: true } as never));
   const seg = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, r0: number, r1: number) => {
     const d = new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0), m = put(b.group, cyl(r1, r0, d.length() + 0.04, bark, 9), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
@@ -254,13 +281,18 @@ registerProp('baum', (b) => {
   const crown: [number, number, number, number][] = [];
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + rnd() * 0.5, r = 0.45 + rnd() * 0.25, y = 2.05 + rnd() * 0.6; seg(0, 1.35 + i * 0.05, 0, Math.cos(a) * r, y, Math.sin(a) * r, 0.045, 0.018); crown.push([Math.cos(a) * r, y + 0.1, Math.sin(a) * r, 0.42 + rnd() * 0.16]); }
   crown.push([0, 2.85, 0, 0.5]);
-  const g = new THREE.PlaneGeometry(0.11, 0.075, 1, 1);
+  // Blatt: längs geknickte Raute
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-0.05, 0, 0, 0, 0.022, 0.012, 0.055, 0, 0, 0, -0.022, 0.012], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0.5, 0.5, 1, 1, 0.5, 0.5, 0], 2));
+  g.setIndex([0, 3, 2, 0, 2, 1]);
+  g.computeVertexNormals();
   for (const [x, y, z, r] of crown) {
     const geo = new THREE.IcosahedronGeometry(r * 0.86, 2), p = geo.getAttribute('position');
     for (let i = 0; i < p.count; i++) { const k = 1 + 0.16 * Math.sin(p.getX(i) * 13 + x * 9) * Math.cos(p.getY(i) * 11 + p.getZ(i) * 9); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.86, p.getZ(i) * k); }
     geo.computeVertexNormals();
     put(b.group, new THREE.Mesh(geo, dark), x, y, z).castShadow = true;
-    for (let i = 0; i < 80; i++) { const u = rnd() * 2 - 0.85, a = rnd() * Math.PI * 2, q = Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** 2)); const m = put(b.group, new THREE.Mesh(g, light), x + Math.cos(a) * q * r, y + Math.min(1, u) * r * 0.86, z + Math.sin(a) * q * r, rnd() * 3, rnd() * 6, rnd() * 3); m.castShadow = true; }
+    for (let i = 0; i < 150; i++) { const u = rnd() * 2 - 0.85, a = rnd() * Math.PI * 2, q = Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** 2)); const m = put(b.group, new THREE.Mesh(g, leaves[i % 3]), x + Math.cos(a) * q * r, y + Math.min(1, u) * r * 0.86, z + Math.sin(a) * q * r, rnd() * 3, rnd() * 6, rnd() * 3); m.castShadow = true; }
   }
   b.collide(0.3, 0.3, 2.4);
 });

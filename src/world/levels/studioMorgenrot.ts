@@ -1,6 +1,10 @@
 import type { ConnectionDef, PropDef, RoomDef, WorldDef } from '../core/defs';
 import { withClues } from './storyClues';
+import { dunkelkammer, dunkelSpawns, dunkelVerbindungen } from './dunkelkammer';
+import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
+import { hallraum, hallVerbindungen } from './hallraum';
 import { mitEinrichtung } from './einrichtung';
+import { mitKleinigkeiten } from './kleinigkeiten';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
 import { tr } from '../../i18n/lang';
@@ -33,12 +37,12 @@ import { tr } from '../../i18n/lang';
 // ---------------------------------------------------------------- R01 Vorplatz
 
 const vorplatzSize = { w: 14.2, d: 5 };
-const hecke = { color: 'mint', pattern: 'carpet', patternColor: 'black', patternScale: 0.09, patternStrength: 0.5, grime: 1.4 };
+const hecke = { color: 'laub', pattern: 'hecke', grime: 1.4 };
 const vorplatz: RoomDef = {
   // Die Fassade reicht über Empfang und Wartezimmer. Seitlich Hecken, nach Süden offen.
   wainscot: false,
   id: 'vorplatz', name: 'Vorplatz', x: -1.0, z: 6.2, ...vorplatzSize, open: true, surface: 'kies',
-  floor: { color: 'mint', pattern: 'carpet', patternColor: 'black', patternScale: 0.06, patternStrength: 0.35, grime: 1.3 },
+  floor: { color: 'gras', pattern: 'rasen', grime: 1.3 },
   wall: { color: 'cream', pattern: 'none', grime: 1.3 }, walls: { s: { hidden: true }, e: { material: hecke }, w: { material: hecke } },
   triggers: [{ id: 'vorplatz_tuer', x: 3.8, z: 0, w: 2.4, d: 1.6 }],
   props: [
@@ -136,14 +140,14 @@ const wartezimmer: RoomDef = {
     { id: 'warte_sofa', type: 'sofa', x: 2.6, z: 5.45, rot: 180, params: { w: 2.0, color: 'orange' } },
     { id: 'warte_sessel', type: 'sessel', x: 4.4, z: 3.0, rot: -90, params: { color: 'petrol' } },
     { id: 'warte_tisch', type: 'couchtisch', x: 2.6, z: 3.6 },
-    { id: 'warte_teppich', type: 'teppich', x: 2.8, z: 3.5, params: { w: 3.2, d: 2.6, color: 'sun', inner: 'cream' } },
+    { id: 'warte_teppich', type: 'teppich', x: 2.8, z: 3.5, params: { w: 3.2, d: 2.6, color: 'orange' } },
     { id: 'aquarium', type: 'aquarium', x: 0.32, z: 0.9, rot: 90 },
     { id: 'warte_radiotisch', type: 'tisch', x: 4.55, z: 0.55, params: { w: 0.6, d: 0.5, h: 0.6 } },
     { id: 'radio', type: 'radio', x: 4.55, z: 0.55, y: 0.6, rot: -30 },
     { id: 'warte_palme', type: 'pflanze', x: 4.5, z: 5.5, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'warte_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.0, pot: 'sun' } },
     { id: 'warte_lampe', type: 'stehlampe', x: 1.1, z: 5.6, params: { color: 'orange' } },
-    { id: 'warte_heft', type: 'gegenstand', x: 2.5, z: 3.55, y: 0.45, rot: 20, params: { form: 'karte', name: tr('Broschüre'), tags: ['broschuere'] } },
+    { id: 'warte_heft', type: 'gegenstand', x: 2.5, z: 3.55, y: 0.45, rot: 20, params: { form: 'zeitschrift', bild: 'titel', titel: tr('Hör zu, bleib da'), name: tr('Broschüre'), tags: ['broschuere'] } },
     vu('warte_vu', warteSize, 'w', 4.9),
     speaker('warte_lautsprecher', warteSize, 's', 4.5),
   ],
@@ -325,7 +329,7 @@ const teekueche: RoomDef = {
 
 const innenhof: RoomDef = {
   id: 'innenhof', name: 'Innenhof', x: 10.7, z: -4.2, w: 2.3, d: 4, open: true, h: 3.4, surface: 'kies', wainscot: false,
-  floor: { color: 'mint', pattern: 'carpet', patternColor: 'black', patternScale: 0.06, patternStrength: 0.35, grime: 1.3 }, wall: { color: 'cream', grime: 1.2 },
+  floor: { color: 'gras', pattern: 'rasen', grime: 1.3 }, wall: { color: 'cream', grime: 1.2 },
   props: [
     { id: 'hof_baum', type: 'baum', x: 1.85, z: 1.35 },
     { id: 'hof_bank', type: 'tisch', x: 1.3, z: 0.35, params: { w: 1.4, d: 0.4, h: 0.45 } },
@@ -577,7 +581,7 @@ const junasZimmer: RoomDef = {
   triggers: [{ id: 'juna_betreten', once: true }],
   props: [
     { id: 'juna_bett', type: 'bett', x: 0.6, z: 1.15, params: { color: 'sky' } },
-    { id: 'juna_poster', type: 'bild', ...wall(junaSize, 'n', 2.4, 1.6), params: { motif: 'sonne', w: 0.6, h: 0.8 } },
+    { id: 'juna_poster', type: 'bild', ...wall(junaSize, 'n', 2.4, 1.6), params: { motif: 'sonne', bild: 'juna', w: 0.6, h: 0.75 } },
     { id: 'juna_poster2', type: 'bild', ...wall(junaSize, 'e', 1.2, 1.6), params: { motif: 'abstrakt', w: 0.5, h: 0.7 } },
     { id: 'juna_tisch', type: 'tisch', x: 3.6, z: 0.5, params: { w: 1.2, d: 0.6, h: 0.6 } },
     { id: 'juna_plattenspieler', type: 'plattenspieler', x: 3.6, z: 0.5, y: 0.6, params: { prompt: tr('Platte auflegen') } },
@@ -623,11 +627,12 @@ const connections: ConnectionDef[] = [
 
 export const studioMorgenrot: WorldDef = {
   id: 'studio-morgenrot',
-  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume].map(withClues).map(mitEinrichtung),
-  connections: [...connections, ...neueVerbindungen],
+  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417, dunkelkammer, hallraum].map(withClues).map(mitEinrichtung).map(mitKleinigkeiten),
+  connections: [...connections, ...neueVerbindungen, ...platzVerbindungen, ...dunkelVerbindungen, ...hallVerbindungen],
   spawn: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
   // Namen wie in docs/story.md, Abschnitt 18
   spawns: {
+    ...dunkelSpawns,
     forecourt: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
     reception: { room: 'empfang', x: 4.0, z: 4.6, yaw: 0 },
     waiting: { room: 'wartezimmer', x: 1.2, z: 3.0, yaw: -90 },
@@ -648,7 +653,7 @@ export const studioMorgenrot: WorldDef = {
     juna: { room: 'junas_zimmer', x: 2.2, z: 2.6, yaw: 0 },
     // Fassung 2: Blindgang beginnt am Nordende des Sonnengangs
     hall_north: { room: 'sonnengang', x: 1.5, z: 1.6, yaw: 180 },
-    ...neueSpawns,
+    ...neueSpawns, ...platzSpawns,
   },
 };
 

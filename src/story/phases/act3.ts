@@ -6,6 +6,7 @@ import { eraseTape, safeRoom } from './act2';
 import { playTape } from './act1';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
+import { auditFolder, forgeNotes } from '../extras/folder';
 
 export const act3: PhaseDef[] = [
   // A3.1 lures: your voice calls from the wrong doors, the right way is where the hum comes from
@@ -38,6 +39,7 @@ export const act3: PhaseDef[] = [
     const clips = ctx.services.get('clips');
     s.sign('A3_SCH_01'); s.sign('A3_SCH_02'); s.sign('A3_SCH_03', { n: clips.screams() });
     s.cue('monitors.face:parts');
+    forgeNotes(s); // solange der Spieler hier sitzt, schreibt das Haus in seine Mappe
     if (ctx.completeness.value >= 50) s.sign('A3_SCH_14');
     await s.interact('cutting.chair', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich an den Schneidetisch') });
     ctx.player.movementLocked = true;
@@ -46,7 +48,8 @@ export const act3: PhaseDef[] = [
       const provocations = ['A3_SCH_05', 'A3_SCH_06', 'A3_SCH_07', 'A3_SCH_08', 'clip:NAME', 'clip:NAME', 'A3_SCH_09',
         clips.screams() ? 'clip:SCHREI_1' : 'clip:LAUT'];
       if (ctx.flags.get('laugh_recorded')) provocations.push('A3_SCH_10', 'clip:LACHEN');
-      provocations.push('A3_SCH_11', 'A3_SCH_12');
+      provocations.push('A3_SCH_11', 'A3_SCH_12', 'A3_SCH_15');
+      if (clips.hasAudio('FUER')) provocations.push('clip:FUER');
       await s.task(tr('Bleib still, egal was du hörst'), () => horror(ctx).listen({ id: 'cutting', duration: 70, provocations }), { kind: 'do', sense: 'silent', hint: tr('Auch deine eigene Stimme ist nur eine Aufnahme. Nicht antworten.') });
     } finally { ctx.player.movementLocked = false; }
     await s.say('A3_SCH_13');
@@ -89,18 +92,19 @@ export const act3: PhaseDef[] = [
     s.next();
   }),
 
-  scene('act3.booth2', 'act3', { spawn: 'booth2', next: 'act3.show', checkpoint: true, decay: 0.74 }, async (s) => {
+  scene('act3.booth2', 'act3', { spawn: 'booth2', next: 'act3.slides', checkpoint: true, decay: 0.74 }, async (s) => {
     safeRoom(s);
     s.sign('A3_FAL_11');
     await s.say('A3_FAL_09');
     await s.say('A3_FAL_10');
+    await auditFolder(s);
     await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
     await s.reach('zone.backhouse', { fallbackWait: 4, goal: tr('Geh zurück ins Hinterhaus'), hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
     s.next();
   }),
 
   // A3.4 three false all-clears in the dark
-  scene('act3.light', 'act3', { spawn: 'light', next: 'act3.blackout', decay: 0.8 }, async (s) => {
+  scene('act3.light', 'act3', { spawn: 'light', next: 'act3.decoy', decay: 0.8 }, async (s) => {
     const { ctx } = s;
     await s.say('A3_ENT_01');
     ctx.player.movementLocked = true;
@@ -114,7 +118,7 @@ export const act3: PhaseDef[] = [
   }),
 
   // A3.5 don't look: physically turn away from the screen and keep walking
-  scene('act3.dontlook', 'act3', { spawn: 'hall', next: 'act3.smilegate', checkpoint: true, decay: 0.83 }, async (s) => {
+  scene('act3.dontlook', 'act3', { spawn: 'hall', next: 'act3.reverse', checkpoint: true, decay: 0.83 }, async (s) => {
     const { ctx } = s;
     await s.say('A3_SIE_01');
     await s.say('A3_SIE_02');

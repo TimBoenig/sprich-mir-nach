@@ -41,7 +41,7 @@ export default defineModule({
           playSec: ctx.save.data.stats.playTime,
           failures: ctx.save.data.stats.deaths,
           completeness: ctx.completeness.value,
-          mock: ctx.sensors.mode === 'mock',
+          mock: !ctx.sensors.cameraLive,
         };
       },
     });

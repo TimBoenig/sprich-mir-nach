@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { WorldEvents } from './core/events';
+import { FULL_SCREEN, throughOpening, type ScreenRect } from './core/portals';
 import { circleTouchesBox, pointInRect, resolveCircle, type Box } from './core/collision';
 import {
   applyPatch, connectionDims, DEFAULT_ROOM_H, floorHeightIn, sharedEdge, validateWorldDef, WALL_T,
@@ -645,9 +646,12 @@ export class World implements WorldContext {
 
   removeProp(id: string): void {
     for (const rt of this.rooms.values()) {
+      const extra = rt.extraProps.some((p) => p.id === id), inst = rt.props.get(id);
       rt.extraProps = rt.extraProps.filter((p) => p.id !== id);
-      const inst = rt.props.get(id);
-      if (inst) { rt.overrides.set(id, { ...rt.overrides.get(id), hidden: true }); this.teardownProp(rt, inst); }
+      // Zur Laufzeit hingestellt: ganz vergessen, sonst bliebe sie beim nächsten spawnProp unsichtbar
+      if (extra) rt.overrides.delete(id);
+      else if (inst) rt.overrides.set(id, { ...rt.overrides.get(id), hidden: true });
+      if (inst) this.teardownProp(rt, inst);
     }
   }
 
@@ -730,6 +734,56 @@ export class World implements WorldContext {
     }
     for (const c of this.conns.values()) if (c.door && c.enabled) c.door.object.visible = seen.has(c.def.a) || seen.has(c.def.b);
   }
+
+  /** Öffnung einer Verbindung als Quader in der Welt. Die Höhe ist großzügig, damit Treppen und Podeste sicher drin sind. */
+  private openingBox(c: ConnRuntime): THREE.Box3 | null {
+    const a = this.rooms.get(c.def.a)?.def, b = this.rooms.get(c.def.b)?.def, e = a && b ? sharedEdge(a, b) : null;
+    if (!a || !b || !e) return null;
+    const at = c.def.at ?? (e.from + e.to) / 2, half = connectionDims(c.def).width / 2 + 0.05;
+    const top = Math.max(...[a, b].map((r) => (r.y ?? 0) + (r.h ?? DEFAULT_ROOM_H) + Math.max(0, r.stairs?.rise ?? 0)));
+    const low = Math.min(...[a, b].map((r) => (r.y ?? 0) + Math.min(0, r.stairs?.rise ?? 0)));
+    const box = this.opening.makeEmpty();
+    if (e.axis === 'z') { box.min.set(e.plane - WALL_T, low, at - half); box.max.set(e.plane + WALL_T, top, at + half); }
+    else { box.min.set(at - half, low, e.plane - WALL_T); box.max.set(at + half, top, e.plane + WALL_T); }
+    return box;
+  }
+  private readonly opening = new THREE.Box3();
+
+  /** Steht eine Requisite des Raums außerhalb seiner Wände (Figuren wandern)? Dann darf er nicht ausgeblendet werden. */
+  private hasStrays(rt: RoomRuntime): boolean {
+    const d = rt.def;
+    for (const p of rt.props.values()) if (p.group.visible && !pointInRect(p.group.position.x, p.group.position.z, d, 0.3)) return true;
+    return false;
+  }
+
+  /**
+   * Blendet für ein einziges Bild alle Räume aus, die durch keine Türöffnung im Blickfeld liegen. `visible` der Räume (Licht,
+   * Veränderungen hinter dem Rücken) bleibt unberührt. Der Aufrufer zeichnet und ruft danach die Rückgabe auf.
+   */
+  cullRooms(): () => void {
+    const cur = this.current, cam = this.camera.getWorldPosition(this.camPos);
+    if (!cur || !pointInRect(cam.x, cam.z, cur.def, 0)) return () => {};
+    this.camera.updateMatrixWorld();
+    this.projView.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+    const shown = new Set([cur.id]);
+    const visit = (id: string, clip: ScreenRect, path: string[]): void => {
+      if (path.length > this.viewDepth) return;
+      for (const c of this.conns.values()) {
+        if (!c.enabled || (c.def.a !== id && c.def.b !== id)) continue;
+        const next = c.def.a === id ? c.def.b : c.def.a;
+        if (path.includes(next) || !this.rooms.get(next)?.visible) continue;
+        const box = this.openingBox(c), rect = box && throughOpening(box, this.projView, clip);
+        if (box && !rect) continue;
+        shown.add(next);
+        visit(next, rect ?? clip, [...path, next]);
+      }
+    };
+    visit(cur.id, FULL_SCREEN, [cur.id]);
+    const hidden: THREE.Object3D[] = [];
+    for (const rt of this.rooms.values()) if (rt.group.visible && !shown.has(rt.id) && !this.hasStrays(rt)) { rt.group.visible = false; hidden.push(rt.group); }
+    return () => { for (const g of hidden) g.visible = true; };
+  }
+  private readonly camPos = new THREE.Vector3();
 
   private updateTriggers(): void {
     const p = this.player.position;
