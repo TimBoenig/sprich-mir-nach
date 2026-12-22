@@ -9,7 +9,10 @@ Stand 22.12.2026: Aufnahmen (ElevenLabs, `public/sound/`, 6 MB) über erzeugten 
 | `house.ts` | hört auf `world:*` und `horror:event` und setzt das um: Raum, Boden, Türen, Schalter, Taschenlampe, Dinge in der Hand |
 | `samples.ts`, `loops.ts` | lädt Einzelklänge im Hintergrund, Schleifen erst bei Bedarf; gibt ungenutzte nach 25 s frei |
 | `ambience.ts` | Raumton, `houseEvents` (was das Haus gerade von sich gibt), Herzschlag, Atempausen |
-| `music.ts` | erzeugte Spieluhr plus Schichten, Mischung in `musicMix` |
+| `score.ts` | **Musikregie**: Thema, Pegel, Dramaturgie und Pausen je Abschnitt (reine Daten) |
+| `music.ts` | spielt Thema, Schichten und Spieluhr, Mischung in `musicMix` |
+| `scorePlayer.ts` | einmalige Stücke mit Uhr (Einleitung, Enden, Abspann) |
+| `radio.ts` | Hausfunk: Musik aus einem Lautsprecher im Nachbarraum |
 | `sfx.ts` | alle Einzelklänge: `TAKES` (Aufnahme und Pegel) und die erzeugte Fassung |
 | `shocks.ts` | Schocks: Aufnahme oben, erzeugter Bass darunter |
 
@@ -25,6 +28,26 @@ Neuer Raum: Eintrag in `ROOM_SOUNDS`, sonst schlägt `tests/audio.rooms.test.mjs
 - **Summen:** Junas Morgenlied ist eine Spielregel und liegt deshalb auf dem Stimmen-Bus. Jeder Ton ist gleich laut (`humTone` in `sfx.ts`, rund -20 LUFS, wie die Sprechstimmen), Musik und Raumton treten so lange noch weiter zurück (`engine.attend`). Aus der Ferne trägt es weiter als Geräusche (8 m: rund 6 dB leiser). Das falsche Summen schwebt und fällt am Ende zu tief. Nur `src/story/hum.ts` spielt es, das Ereignis `story:hum` ist nur eine Meldung (Lautsprecher leuchtet).
 - **Schrecken der Horror-Schicht:** `scare(intensity)` wechselt zwischen passenden Schlägen und lässt nur 0,09 s Stille davor, damit Ton und Bild zusammen treffen. „Sanftere Schrecken“ gilt für jeden Schock.
 
+## Musikregie (22.12.)
+`score.ts` legt je Abschnitt fest: `theme` (Schleife), `level`, `heat` (wo die Geschichte steht, mischt sich mit der Spannung der Horror-Schicht), `wait` (so lange ist nach dem Abschnittswechsel nur das Haus zu hören), `play` und `rest` (Musik und Pause im Wechsel). Fehlt ein Abschnitt, gilt der Eintrag seines Akts.
+
+| Thema | Wo |
+|---|---|
+| `mus_morgen` | Akt 1 und der falsche Morgen: leichte Fernsehmusik von 1979, gepfiffenes Morgenlied. Beim Ausfall bleibt das Band hörbar stehen |
+| `mus_gang` | allein im Haus: einzelne Klaviertöne, viel Leere |
+| `mus_keller` | Lager, Heizungskeller, Schlafsaal: Puls, Atem, Eisen, Chor hinter der Wand |
+| `mus_show` | Sendesaal, von fern auch Maske und Lichtbildvortrag: Kinoorgel |
+| `mus_erinnerung` | Archiv, Junas Zimmer: Klavier und Cello |
+| `mus_finale` | Rückweg, Flucht, Tür |
+
+Abschnitte mit `theme: null` leben von Stille. In treibenden Situationen (`DRIVING`) ist die Musik sofort da, beim Hinhören auf einem Viertel. Lässt die Story auf ein Zeichen warten (Der Blick: Gong), sendet sie `story:cue` `listen.on` und `listen.off`.
+
+**Hausfunk:** Schweigt die Musik in Akt 2 und 3, läuft alle paar Minuten in einem Nachbarraum für 20 bis 40 s `mus_hausfunk` aus dem Deckenlautsprecher: das Morgenthema, zu langsam, mit fehlenden Tönen. Betritt man den Raum, bleibt das Band stehen.
+
+**Neon** brummt nur, solange im Raum Licht brennt.
+
+**Einmalige Stücke** (`tools/sound/stuecke.py`, auf den Bildschnitt komponiert, Zeiten stehen dort): `mus_einleitung`, `mus_ende_a`, `mus_ende_a_hell`, `mus_ende_b`, `mus_ende_c`, `mus_ende_d`, `mus_abspann`, `mus_abspann_hell`. `prepareScore(name)` lädt vor, `playScore(name, { fade, volume, room })` löst auf, sobald es läuft (`false`: nicht abspielbar), `scoreTime` ist die laufende Sekunde und steht in der Pause, `stopScore(fade)`. Solange schweigt die übrige Musik, der Raumton liegt auf `room` (Standard 0.25).
+
 ## Aufnahmen
 Rohmaterial: `/mnt/project-files/sound-roh/` (Projektordner, nicht im Repo), Dateien `<klang>-<nummer>.mp3`. `python3 tools/sound/build.py <ordner>` schneidet, gleicht an und schreibt `public/sound/` samt `manifest.json` neu. Aussortiert (fast stumm oder nur ein Pfeifton): `flicker`, `switch-2`, `sobbing`. **Musik:** `mus_*` ist selbst gerechnet (`tools/sound/musik.py`). ElevenLabs-Musik ist hier absichtlich nicht drin: Laut [Musikbedingungen](https://elevenlabs.io/eleven-music-v1-terms) (Stand 25.11.2025, gelesen 22.12.2026) erlaubt der Tarif Creator keine Nutzung in Spielen, Pro nennt „indie games“. Die gekauften Stücke liegen im Rohmaterial, `build.py` übergeht sie.
 
@@ -37,7 +60,7 @@ Kosten: Geräusche rund 1,7 Credits je Sekunde, Musik 7,5.
 ## Pausenmenü
 `game:pause` mit Grund `menu`, `mic`, `graphics` oder `crash` friert den ganzen AudioContext des Spiels ein (`engine.hold`), Musik, Stimmen und Geräusche laufen danach genau dort weiter. Wartezeiten im Audio-Modul deshalb über `engine.clock.after(ms, fn)` statt `setTimeout`. Im Menü läuft `mus_pause` (`pauseMusic.ts`, eigener AudioContext, folgt Gesamt- und Musikregler). Mappe, Album und Minispiele halten den Ton nicht an, dort hört man Bänder ab.
 
-Eigene Musik einzeln neu rechnen: `python3 tools/sound/build.py --nur mus_pause`.
+Eigene Musik einzeln neu rechnen: `python3 tools/sound/build.py --nur mus_pause,mus_gang` (braucht numpy, scipy, ffmpeg).
 
 ## Einbindung
 `src/audio/index.ts` hat den `GameModule`-Default-Export (id `audio`, Priorität 30) und stellt `AudioService` (implementiert `AudioApi`) bereit. Holen: `ctx.services.get('audio') as AudioService`.

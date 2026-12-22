@@ -48,7 +48,7 @@ export class HouseRadio {
     const emitter = this.engine.createEmitter(speaker.at, { bus: 'ambience', refDistance: 3, rolloff: 0.8 });
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(1.5, t + 2.5);
+    gain.gain.linearRampToValueAtTime(2.2, t + 2.5);
     const src = ctx.createBufferSource();
     src.buffer = clip.buffer;
     src.loop = true;

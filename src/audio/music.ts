@@ -16,6 +16,9 @@ const MOTIF: (number | null)[] = [
 const ROOTS = [48, 45, 41, 43];
 const BASE_MIDI = 72; // C5
 
+/** Hebt die Themen auf den Pegel, den die Spieluhr im laufenden Spiel hatte (gemessen, rund -29 dBFS). */
+const THEME_LEVEL = 1.7;
+
 /** Aufgenommene Schichten über der Spieluhr. */
 export interface MusicMix { dread: number; tension: number; terror: number; chase: number; safe: number; box: number; theme: number }
 /**
@@ -37,7 +40,7 @@ export function musicMix(t: number, o: { safe: boolean; driving: boolean; listen
     chase: 0.9 * chase,
     safe: 0,
     box: quiet * (1 - 0.35 * smoothstep(0.5, 0.8, t)) * (1 - 0.7 * chase) * here * (theme > 0 ? 0.12 : 1),
-    theme: theme * here * quiet * (1 - 0.8 * chase),
+    theme: THEME_LEVEL * theme * here * quiet * (1 - 0.8 * chase),
   };
 }
 

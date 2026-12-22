@@ -42,9 +42,9 @@ describe('Musikregie', () => {
 
   it('lässt in den Pausen nur das Haus übrig und tritt beim Hinhören zurück', () => {
     const on = musicMix(0.5, { ...SCENE, theme: 0.8, present: 1 }), off = musicMix(0.5, { ...SCENE, theme: 0.8, present: 0 });
-    expect(on.theme).toBeCloseTo(0.8);
+    expect(on.theme).toBeGreaterThan(0.8);
     expect(off.theme + off.box + off.dread + off.tension + off.terror).toBeLessThan(0.01);
-    expect(musicMix(0.5, { ...SCENE, listening: true, theme: 0.8 }).theme).toBeCloseTo(0.2);
+    expect(musicMix(0.5, { ...SCENE, listening: true, theme: 0.8 }).theme).toBeCloseTo(on.theme / 4);
     expect(musicMix(0.5, { ...SCENE, safe: true, theme: 0.8 }).theme).toBe(0);
   });
 
