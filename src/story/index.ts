@@ -48,6 +48,16 @@ function say(ctx: GameContext, id: string): void {
   void new Script(ctx, cur).say(id, { wait: false }).catch(() => {});
 }
 
+/**
+ * Bricht ein Abschnitt mitten in einer Wartezeit ab (100 %, Scheitern, Sprung), kehrt sein `wait` nie zurück und auch
+ * sein `finally` läuft nicht mehr. Schwarze Blende, geschlossenes Lid und Spind würden sonst bis zum Neuladen bleiben.
+ */
+export function clearView(ctx: GameContext): void {
+  void ctx.services.tryGet('ui')?.fade?.(0, 0.4);
+  ctx.bus.emit('horror:event' as never, { type: 'eyelid', amount: 0 } as never);
+  ctx.player.noclip = false;
+}
+
 export default defineModule({
   id: 'story',
   priority: 60,
@@ -72,6 +82,7 @@ export default defineModule({
     ctx.bus.on('player:respawn', () => { bumpGeneration(); horror(ctx).abortAll(); ctx.player.movementLocked = false; ctx.completeness.frozen = false; });
     // Situations belong to their phase: leaving it (normally, by death or debug jump) ends them.
     ctx.bus.on('phase:change', () => { ctx.player.movementLocked = false; horror(ctx).abortAll(); ctx.flags.set(CAMERA_FREE, false); });
+    ctx.bus.on('phase:change', () => clearView(ctx));
 
     installClock(ctx);
     ctx.bus.on('phase:change', ({ to }) => {

@@ -38,6 +38,8 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
 | `extras/order.ts` | Reihenfolge aller Abschnitte, für die Sichtbarkeit der Fundstücke |
 
+Abbruch: Wird ein Abschnitt mitten in `s.wait` verlassen (100 %, Scheitern, Sprung), kehrt das Warten nie zurück, auch ein `finally` läuft dann nicht. Blende (`ui.fade`), Lid und `player.noclip` setzt deshalb `clearView` in `src/story/index.ts` bei jedem Abschnittswechsel zurück. Wer etwas anderes Bleibendes am Bild oder Spieler ändert, trägt es dort ein.
+
 Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, Namen in `names.ts`. Neue Story-Signale (`story:cue`), die `GameWorld.ts` versteht:
 
 | Signal | Daten | Wirkung |

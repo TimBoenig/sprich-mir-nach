@@ -24,6 +24,17 @@ describe('Situation 1: Blind-Phase', () => {
     expect(sim.of('entity').filter(e => e.id.endsWith('_unseen')).at(-1)!.action).toBe('spawn');
   });
 
+  it('bei 100 % geht das Lid wieder auf und bleibt auf', async () => {
+    const sim = act(2);
+    const p = sim.sys.run(new BlindPhase({ passage: 60 }));
+    sim.run(4, closed);
+    sim.sys.completeness.give('give.noise', 99);
+    sim.run(3, { ...closed, rel: 30 });
+    await expect(p).resolves.toBe('failed');
+    expect(sim.of('eyelid').at(-1)!.amount).toBe(0);
+    expect(sim.of('meter').filter(e => e.id === 'noise').at(-1)!.visible).toBe(false);
+  });
+
   it('zu früh öffnen: +5 sofort, dann +3 je Sekunde (story.md)', () => {
     const sim = act(2);
     void sim.sys.run(new BlindPhase({ passage: 20 }));
