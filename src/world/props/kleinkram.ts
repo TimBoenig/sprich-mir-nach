@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { bake, ball, capsule, cyl, part, picture, put, rbox, torus } from '../build/shapes';
-import { bildnis, landschaft } from '../build/gemalt';
-import { buildProp, registerProp, type PropBuild } from './registry';
+import { bildnis, kratzer, landschaft } from '../build/gemalt';
+import { bildFlaeche } from '../build/bilder';
+import { buildProp, decayOf, registerProp, watched, wechselBild, type PropBuild } from './registry';
 import { rng, rod } from './rooms2';
 import type { PropDef } from '../core/defs';
 import { tr } from '../../i18n/lang';
@@ -29,16 +30,6 @@ registerProp('sammlung', (b) => {
     b.inst.updaters.push(...sub.updaters);
   }
 });
-
-/** Sieht der Spieler gerade ungefähr hin? */
-function watched(b: PropBuild): boolean {
-  if (b.ctx.eyesClosed) return false;
-  const c = b.ctx.camera.matrixWorld.elements, p = b.group.matrixWorld.elements;
-  const dx = p[12] - c[12], dz = p[14] - c[14], l = Math.hypot(dx, dz) || 1;
-  const fl = Math.hypot(c[8], c[10]) || 1;
-  return (-c[8] * dx - c[10] * dz) / (l * fl) > 0.5;
-}
-const decayOf = (b: PropBuild): number => (b.ctx.style as { decay?: number }).decay ?? 0;
 
 /** Durchsichtiges Bild auf einer Fläche (Abdruck, Fleck, Kreide). Nimmt das Raumlicht an. */
 function decal(b: PropBuild, w: number, h: number, draw: (g: CanvasRenderingContext2D, W: number, H: number) => void, px = 512): THREE.Object3D {
@@ -121,19 +112,25 @@ registerProp('goldplatte', (b) => {
   put(b.group, b.sign(b.p('text', tr('Für 100 Stimmen')), { width: 0.24, aspect: 4.5 }), 0, -0.175, 0.036);
 });
 
+const GRUPPEN = ['technik', 'ausflug', 'chor', 'weihnacht'];
+
 registerProp('foto', (b) => {
-  /** Gerahmtes Foto. params: w, art ('gruppe' | 'bildnis' | 'landschaft'), mode ('heil' | 'leer' | 'zerkratzt'), nr, stand (steht auf einem Tisch) */
+  /** Gerahmtes Foto. params: w, art ('gruppe' | 'bildnis' | 'landschaft'), mode ('heil' | 'leer' | 'zerkratzt'), nr, stand (steht auf einem Tisch), bild (Verweis aus build/bilder.ts, sonst aus art und nr) */
   const w = b.p('w', 0.34), h = w * b.p('ratio', 0.75), art = b.p<string>('art', 'gruppe'), mode = b.p<'heil' | 'leer' | 'zerkratzt'>('mode', 'heil'), nr = b.p('nr', 7);
   const g = put(b.group, new THREE.Group(), 0, b.p('stand', false) ? h / 2 + 0.02 : 0, 0, b.p('stand', false) ? deg(-12) : 0, 0, deg(b.p('schief', 0)));
   put(g, rbox(w + 0.05, h + 0.05, 0.022, b.m(b.p('frame', 'wood')), 0), 0, 0, 0.011);
   put(g, rbox(w + 0.02, h + 0.02, 0.003, paper(b), 0), 0, 0, 0.0235);
-  put(g, picture(w - 0.02, h - 0.02, (c, W, H) => {
+  // Feld 8 des Gästebogens bleibt frei (Postbote mit Horn auf der Mütze)
+  const ref = b.p('bild', art === 'landschaft' ? 'landschaft' : art === 'bildnis' ? `${mode === 'leer' ? 'gaeste_leer' : 'gaeste'}:${nr % 8}` : GRUPPEN[nr % GRUPPEN.length]);
+  const flaeche = put(g, bildFlaeche(w - 0.02, h - 0.02, ref, (c, W, H) => {
     if (art === 'landschaft') { landschaft(c, W, H, nr); return; }
     if (art === 'bildnis') { bildnis(c, 0, 0, W, H, nr, mode); return; }
     c.fillStyle = '#8b7a5c'; c.fillRect(0, 0, W, H);
     const n = 5;
     for (let row = 0; row < 2; row++) for (let i = 0; i < n + row; i++) bildnis(c, (W / (n + row)) * (i - 0.12), H * (row ? 0.34 : 0.05), (W / (n + row)) * 1.25, H * 0.72, nr * 13 + row * 7 + i, mode === 'leer' && (row * n + i) % 9 === nr % 9 ? 'heil' : mode, false);
-  }), 0, 0, 0.0255);
+  }, { darueber: mode !== 'zerkratzt' ? undefined : art === 'bildnis' ? (c, W, H) => kratzer(c, W * 0.5, H * 0.4, W * 0.2, H * 0.22)
+    : (c, W, H) => { for (let i = 0; i < 6; i++) kratzer(c, W * (0.12 + i * 0.15), H * (i % 2 ? 0.28 : 0.55), W * 0.06, H * 0.12); } }), 0, 0, 0.0255);
+  wechselBild(b, flaeche, ref);
 });
 
 registerProp('pinnwand', (b) => {
@@ -520,6 +517,15 @@ registerProp('kinderbild', (b) => {
     fig(0.46, 0.42, '#efe6d0', true); fig(0.58, 0.36, '#e58fa0', true); fig(0.68, 0.24, '#8fbf9a', true); fig(0.8, 0.56, '#1c1512', false);
     if (many) for (let i = 0; i < 7; i++) fig(0.38 + i * 0.085, 0.5 + r() * 0.1, '#1c1512', false);
   }), 0, 0, 0.004);
+});
+
+registerProp('zeichnung', (b) => {
+  /** Kinderzeichnung auf Papier, mit Klebestreifen oder Magnet. params: nr (0 bis 5: Haus, Familie, Mikrofon, Fisch, Sonni, Bandmaschine), w, schief, flach (liegt) */
+  const w = b.p('w', 0.3), h = w * 0.97, ref = `kinder:${b.p('nr', 0)}`;
+  const g = put(b.group, new THREE.Group(), 0, 0, 0, b.p('flach', false) ? -Math.PI / 2 : 0, 0, deg(b.p('schief', 0)));
+  const blatt = put(g, bildFlaeche(w, h, ref, (c, W, H) => { c.fillStyle = '#efe3c4'; c.fillRect(0, 0, W, H); }, { px: 320 }), 0, 0, 0.004);
+  wechselBild(b, blatt, ref);
+  if (!b.p('flach', false)) put(g, rbox(0.06, 0.018, 0.001, b.m({ color: 'cream', opacity: 0.7 } as never), 0), 0, h / 2, 0.005, 0, 0, deg(4));
 });
 
 registerProp('spuren', (b) => {
