@@ -2,6 +2,7 @@ import type { AudioEngine } from './engine';
 import { Vec3, clamp, rand } from './synth';
 
 export type VoiceMode =
+  | 'plain' // so, wie aufgenommen (Mischpult: der Vergleich darf nichts anderes verändern)
   | 'whisper' // leise, heiser, hinter dem Spieler
   | 'mimic' // leicht tiefer, verzögert, falsch
   | 'reverse' // rückwärts
@@ -193,6 +194,9 @@ export class VoiceEcho {
     const behind = opts.at ?? this.engine.behind(rand(0.5, 1.4), rand(-0.5, 0.5), 0.2);
 
     switch (mode) {
+      case 'plain':
+        spawn(1, opts.at, 0.9 * g, 0, (s) => this.filterChain(s, 7000));
+        break;
       case 'whisper':
         spawn(0.92, behind, 0.9 * g, 0, (s) => this.whisperChain(s));
         break;

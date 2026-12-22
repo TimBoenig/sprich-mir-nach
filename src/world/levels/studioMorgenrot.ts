@@ -244,6 +244,8 @@ const regie: RoomDef = {
   lamps: [{ x: 2.5, z: 2.6 }],
   props: [
     { id: 'regie_pult', type: 'mischpult', x: 2.6, z: 0.85, params: { w: 1.7 } },
+    // Nachträglich aufs Pult geschraubt. Der Schieber steht dort, wo die Stimme des Spielers gerade steht (story/extras/regler.ts).
+    { id: 'regie_stimmregler', type: 'stimmregler', x: 2.6, z: 0.8, y: 0.84 },
     { id: 'regie_stuhl', type: 'stuhl', x: 2.6, z: 1.75, rot: 180, params: { color: 'orange' } },
     // Die große Maschine: Hier läuft ab Akt 2 die Spule 0417.
     { id: 'regie_band_0417', type: 'tonband', x: 0.4, z: 1.3, rot: 90, params: { prompt: tr('Band ansehen') } },

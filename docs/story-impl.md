@@ -124,7 +124,15 @@ Prüfen: `tests/story.v3.test.ts`.
 - `extras/home.ts` (`act3.home`): `ROUNDS` sind die drei Runden, in jeder Pause (`GAP_S`) zählt Stimme ab `HEARD_S`. Während eine Stimme aus dem Spiel läuft, zählt nichts. Flag `zuhause_gewarnt` (ab `WARN_AT` Rufen) für Ende A und B. Das andere Ende der Leitung hat nur Untertitel, weil niemand weiß, wie dieser Mensch klingt.
 - `telefon` kennt `layHandset(true)`: Der Hörer liegt neben dem Apparat.
 - `Interaction.add` räumt nur den eigenen Eintrag auf. Vorher konnte ein Abschnitt, der zweimal kurz hintereinander startet, seine erste Aufgabe verlieren.
-- Testspieler: `--mode silent` ruft beim Anruf nicht dazwischen. Tests: `tests/story.v7.test.ts`.
+- Testspieler: `--mode silent` ruft beim Anruf nicht dazwischen und verweigert in `act3.cutting` das Wort. Tests: `tests/story.v7.test.ts`.
+
+## Fassung 8
+
+- `extras/angst.ts`: `fearFor(phase, own)` sagt, wie viel Angst auf Aufnahmen des Spielers liegt. `clips.play` holt sich den Wert selbst (`fearOn`) und schreibt ihn ins Flag `angst_log`. Szenen, die den echten Klang brauchen, geben `fear: 0` mit. Ausgenommen sind die Clips in `UNTOUCHED`.
+- `extras/regler.ts` (`act3.regler`): Flag `angst_du` ist der selbst eingestellte Wert, er gilt danach überall. Fehlt `S1` (Spielstand geladen), wird der Satz dort neu aufgenommen. Ohne Protokoll gelten drei feste Räume (`readout`).
+- `extras/wort.ts` (`act3.cutting`): `WordCounter` zählt je Mikro-Tonstück (`mic.live.sys.onSignals`), weil die normale Stimmerkennung ein einzelnes „ich“ nicht belegt. Nur für diese Szene. Der Mikro-Helfer (`sensor/coach`) bleibt dabei weg. Flag `wort` (`said`, `none`), Clip `ICH` bleibt im Arbeitsspeicher für `act4.echo`.
+- `extras/fokus.ts`: Kamera vor einen Gegenstand fahren und zurück. Requisite `stimmregler`: `setFader`, `setText`, `run`, `pulse`.
+- Testspieler: `__bot.fader` sagt, wie lange er den Schieber zieht. Tests: `tests/story.v8.test.ts`.
 
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).

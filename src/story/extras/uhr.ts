@@ -15,7 +15,7 @@ export const LOSS = 6, MAX_LOST = 42;
 /** Minuten nach Mitternacht beim Betreten, ohne Verluste. */
 export const TIMES: Partial<Record<Phase, number>> = {
   'act3.tv': 40, 'act3.lures': 48, 'act3.cutting': 53, 'act3.mask': 65, 'act3.fakejuna': 80, 'act3.booth2': 86, 'act3.slides': 95, 'act3.show': 115,
-  'act3.blindwalk': 130, 'act3.light': 138, 'act3.decoy': 146, 'act3.plan': 157, 'act3.blackout': 162, 'act3.boiler': 177, 'act3.dorm': 196, 'act3.home': 212, 'act3.dontlook': 217, 'act3.reverse': 224,
+  'act3.blindwalk': 130, 'act3.light': 138, 'act3.decoy': 146, 'act3.plan': 157, 'act3.regler': 160, 'act3.blackout': 162, 'act3.boiler': 177, 'act3.dorm': 196, 'act3.home': 212, 'act3.dontlook': 217, 'act3.reverse': 224,
   'act3.smilegate': 235, 'act3.meet': 240, 'act4.stairs': 243, 'act4.memory': 248, 'act4.archive': 256, 'act4.room': 268, 'act4.song': 276, 'act4.place': 279,
   'act4.echo': 285, 'act4.return': 293, 'act4.erase': 300, 'act4.corridor': 307, 'act4.margit': 310, 'act4.door': 313,
 };
