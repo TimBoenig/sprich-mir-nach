@@ -10,8 +10,8 @@ import * as THREE from 'three';
 import { defineModule, type GameContext } from '@core';
 import { tr } from '../i18n/lang';
 import type { WorldStage } from '../dread';
-import { aimAt, framed, needle, turnTo } from './frame';
-import { createShooter, type Extra } from './shot';
+import { aimAt, FOV, framed, needle, project, turnTo } from './frame';
+import { createShooter, smear, type Extra, type ShotOptions } from './shot';
 import { createFinder, dockPrint, dropPrint, printIsBig, runLock, showPrint, tickPrint } from './view';
 
 export interface Motif {
@@ -38,6 +38,8 @@ export interface Photo {
   add(m: Motif): () => void;
   /** Letztes gelungenes Bild eines Motivs. */
   picture(id: string): HTMLCanvasElement | null;
+  /** Bild aus einer fremden Kamera, als großer Abzug gezeigt (src/story/extras/gruppenbild.ts). `smear`: Stelle, die auf dem Bild verwischt ist. */
+  group(o: ShotOptions & { caption: string; smear?: { at: THREE.Vector3; size: number } }): HTMLCanvasElement;
   /** Die Kamera löst von selbst aus: der Spieler von hinten, jemand dicht hinter ihm. */
   self(): void;
   /** Zahlenschloss öffnen. true = richtige Zahl. */
@@ -226,6 +228,13 @@ export default defineModule({
         };
       },
       picture: (id) => pictures.get(id) ?? null,
+      group(o) {
+        const picture = shooter.take(o);
+        const at = o.smear && project(o.eye, o.yaw, o.pitch, o.smear.at);
+        if (o.smear && at) smear(picture, at, o.smear.size / (Math.hypot(o.smear.at.x - o.eye.x, o.smear.at.z - o.eye.z) * Math.tan((FOV * Math.PI) / 360)));
+        showPrint(picture, o.caption, { big: BIG_S, small: 0.1 });
+        return picture;
+      },
       self() {
         const p = ctx.player.position, { yaw } = ctx.player, sin = Math.sin(yaw), cos = Math.cos(yaw);
         const r = stage()?.world.currentRoom ? stage()!.world.room(stage()!.world.currentRoom!)?.def : null;

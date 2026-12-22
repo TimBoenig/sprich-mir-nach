@@ -12,7 +12,7 @@ const SCENES: readonly string[] = ['outdoor', 'interior', 'corridor', 'basement'
 const STAGE_BY_ACT = { boot: 0, act1: 0, act2: 0.45, act3: 0.7, act4: 0.88, ending: 0.1 } as const;
 
 const EFFECT_TO_MODE: Record<string, VoiceMode> = {
-  whisper: 'whisper', reverse: 'reverse', demon: 'demon', stutter: 'stutter', child: 'child',
+  plain: 'plain', whisper: 'whisper', reverse: 'reverse', demon: 'demon', stutter: 'stutter', child: 'child',
   ring: 'demon', tape: 'mimic', 'whisper-left': 'whisper', echo: 'mimic', crush: 'stutter', mimic: 'mimic', choir: 'choir',
 };
 

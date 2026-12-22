@@ -66,6 +66,6 @@ describe('Story Fassung 2', () => {
 
   it('neue Zonen und Objekte stehen im Namensvertrag', () => {
     for (const z of ['zone.hall.blind', 'zone.hall.blindend', 'zone.archive.shelves']) expect(z in ZONES, z).toBe(true);
-    for (const o of ['waiting.tv', 'blanks.fuse', 'blind.hall.target', 'shelves.target', 'fund.m1']) expect(o in OBJECTS, o).toBe(true);
+    for (const o of ['waiting.tv', 'blanks.fuse', 'blind.hall.target', 'shelves.wheel', 'fund.m1']) expect(o in OBJECTS, o).toBe(true);
   });
 });

@@ -8,9 +8,9 @@ import { line } from '../src/story/lines';
 const next = (id: string) => PHASE_ORDER[PHASE_ORDER.indexOf(id as never) + 1];
 
 describe('Fassung 7: Der Plan', () => {
-  it('hängt vor dem Stromausfall, und jede Antwort außer Schweigen hat einen Haken', () => {
+  it('hängt kurz vor dem Stromausfall, und jede Antwort außer Schweigen hat einen Haken', () => {
     expect(next('act3.decoy')).toBe('act3.plan');
-    expect(next('act3.plan')).toBe('act3.blackout');
+    expect(next('act3.plan')).toBe('act3.regler');
     expect(line(ENTRY.nod).text).toContain('✓');
     expect(line(ENTRY.shake).text).toContain('✓');
     expect(line(ENTRY.none).text).not.toContain('✓');

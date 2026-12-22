@@ -119,6 +119,10 @@ Requisiten in `props/vortrag.ts`: `leinwand`, `diaprojektor`, `platzkarte` (Send
 Treppe hoch, Schleuse, Gang. Vier Rohlinge versperren den Gang nach Süden (Variante `rueckweg` des Sonnengangs). Durch die Lagertür ins Rohlingslager (Blinzel-Raum), Ausgang ist jetzt die Tür `tuer_lager_studio` ins Lichtstudio, von dort zurück in den Gang und nach Süden zur Tür `tuer_empfang`. Die war vorher ein offener Bogen; jetzt ist sie eine Tür, die beim Rückweg zu ist und vom Stimmschloss geöffnet wird (`horror:event door` `reception`).
 Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.exit` vor der neuen Tür, `zone.hall.end` am Südende des Gangs. `getObject` liefert immer die aktuelle Lage.
 
+## Rollregale und Haken (22.12.)
+
+`props/rollregale.ts`: `rollregale` (drei fahrbare Regale zwischen zwei festen, `roll(p)`: bei 1 ist der südliche Gang offen, bei 0 der nördliche, bewegliche Kollisionen, `gitter`) und `regalrad` (`drehen`). Maße in `ROLL`, Lage in `regalZ(k, p)`. `bahnhaken` (`props/architektur.ts`) ist der Haken mit Nummernschild an der Förderbahn. `rohling` kennt `zustand: 'heil' | 'leer'`, wenn ein Gast unabhängig vom Verfall aussehen soll.
+
 ## Kleinigkeiten (22.12.)
 - `levels/kleinigkeiten.ts` füllt jeden Raum: `immer`, `tag` (weg in Fassungen mit `lightsOn: false`), `nacht` (nur dort). Neue Dinge einfach in die Liste schreiben, Ids `klein_…`.
 - Fabriken in `props/kleinkram.ts`. Jede Liste wird eine `sammlung` und kostet nur einen Zeichenaufruf je Material. Nur für Dinge ohne Bedienung.

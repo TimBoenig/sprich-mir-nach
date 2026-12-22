@@ -3,10 +3,10 @@ import type { PhaseDef } from '@core';
 import { scene } from '../script';
 import { horror } from '../horror';
 import { eraseTape, safeRoom } from './act2';
-import { playTape } from './act1';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
-import { auditFolder, forgeNotes } from '../extras/folder';
+import { auditFolder } from '../extras/folder';
+import { gruppenbild } from '../extras/gruppenbild';
 
 export const act3: PhaseDef[] = [
   // A3.1 lures: your voice calls from the wrong doors, the right way is where the hum comes from
@@ -33,29 +33,7 @@ export const act3: PhaseDef[] = [
     s.next();
   }),
 
-  // A3.2 cutting room: interrogation while listening, your scream and laugh played back, tape 3
-  scene('act3.cutting', 'act3', { spawn: 'cutting', next: 'act3.mask', decay: 0.75 }, async (s) => {
-    const { ctx } = s;
-    const clips = ctx.services.get('clips');
-    s.sign('A3_SCH_01'); s.sign('A3_SCH_02'); s.sign('A3_SCH_03', { n: clips.screams(), l: ctx.flags.get('laugh_recorded') ? 1 : 0 });
-    s.cue('monitors.face:parts');
-    forgeNotes(s); // solange der Spieler hier sitzt, schreibt das Haus in seine Mappe
-    if (ctx.completeness.value >= 50) s.sign('A3_SCH_14');
-    await s.interact('cutting.chair', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich an den Schneidetisch') });
-    ctx.player.movementLocked = true;
-    try {
-      s.brief('interrogation');
-      await s.say('A3_SCH_04');
-      const provocations = ['A3_SCH_05', 'A3_SCH_06', 'A3_SCH_07', 'A3_SCH_08', 'clip:NAME', 'clip:NAME', 'A3_SCH_09',
-        clips.screams() ? 'clip:SCHREI_1' : 'clip:LAUT'];
-      if (ctx.flags.get('laugh_recorded')) provocations.push('A3_SCH_10', 'clip:LACHEN');
-      provocations.push('A3_SCH_11', 'A3_SCH_12', 'A3_SCH_15');
-      if (clips.hasAudio('FUER')) provocations.push('clip:FUER');
-      await s.task(tr('Bleib still, egal was du hörst'), () => horror(ctx).listen({ id: 'cutting', duration: 70, provocations }), { kind: 'do', sense: 'silent', rule: 'interrogation', hint: tr('Auch deine eigene Stimme ist nur eine Aufnahme. Nicht antworten.') });
-    } finally { ctx.player.movementLocked = false; }
-    await s.say('A3_SCH_13');
-    s.next();
-  }),
+  // A3.2 cutting room: extras/wort.ts
 
   // A3.3 the false Juna: doesn't hum. Obey = +15 %. Stay silent 20 s = real Juna hums behind the wall.
   scene('act3.fakejuna', 'act3', { spawn: 'backhouse', next: 'act3.booth2', decay: 0.78 }, async (s) => {
@@ -103,17 +81,9 @@ export const act3: PhaseDef[] = [
     s.next();
   }),
 
-  // A3.4 three false all-clears in the dark
+  // A3.4 Gruppenbild: nur der Blitz macht Licht (src/story/extras/gruppenbild.ts)
   scene('act3.light', 'act3', { spawn: 'light', next: 'act3.decoy', decay: 0.8 }, async (s) => {
-    const { ctx } = s;
-    s.brief('blind');
-    await s.say('A3_ENT_01');
-    ctx.player.movementLocked = true;
-    const r = await s.task(tr('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.'), () => horror(ctx).blindPhase({ id: 'act3.light', duration: 45, fakes: ['nohum', 'playervoice', 'whisper', 'longsilence'] }),
-      { kind: 'do', sense: 'eyes', rule: 'blind', hint: tr('Nicht jede Stimme ist Juna. Echt ist nur, was erst summt.') });
-    ctx.player.movementLocked = false;
-    if (r.ok) { await s.say('A3_ENT_07'); ctx.bus.emit('story:achievement', { id: 'ERF_11' }); }
-    else await s.say('A3_ENT_08');
+    await gruppenbild(s);
     await s.reach('zone.hall', { fallbackWait: 1, goal: tr('Geh in den Sonnengang') });
     s.next();
   }),
