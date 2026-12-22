@@ -46,7 +46,7 @@ export const ROOM_SOUNDS: Record<string, RoomSound> = {
   heizungskeller: R('bed_boiler', 0.55, 'basement', ['keller', 'rohre', 'wasser']),
   schlafsaal: R('bed_dorm', 0.6, 'studio', ['betten', 'rohre', 'oben']),
   archiv: R('bed_archive', 0.6, 'basement', ['keller', 'technik']),
-  hallraum: R('bed_hall', 0.3, 'hall', ['keller']),
+  hallraum: R('bed_hall', 0.35, 'hall', ['keller', 'oben']),
   kulisse_0417: R('bed_hall', 0.35, 'studio', ['holz']),
   junas_zimmer: R('bed_office', 0.18, 'closet', ['drinnen'], { dead: true }),
   stimmkabine_1: R('bed_office', 0.08, 'booth', [], { dead: true }),

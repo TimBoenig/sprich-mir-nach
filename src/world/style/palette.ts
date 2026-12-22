@@ -12,6 +12,9 @@ export const PALETTE_KEYS = {
   brown: ['#8A4A22', '#7A4C2E', '#6A5244'],
   petrol: ['#2F6F74', '#3A6466', '#4A5C5C'],
   mint: ['#8FBF9A', '#8DA892', '#8A968C'],
+  /** Rasen und Laub im Freien. Im Haus bleibt `mint` die Tupferfarbe. */
+  gras: ['#7C8F45', '#7A7F4E', '#6E6C54'],
+  laub: ['#5C7A38', '#666B40', '#5E5A48'],
   sky: ['#9CC7D8', '#96AEB8', '#8E9A9E'],
   sun: ['#E2B04A', '#C9A656', '#A89A70'],
   coral: ['#E2543A', '#D84A32', '#D03020'],

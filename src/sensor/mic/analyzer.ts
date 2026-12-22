@@ -66,6 +66,7 @@ export class MicAnalyzer {
   private voiceBuf = new Float32Array(512); private vSr = 12000;
   private vocalPeak: VoiceClass = 'silent'; private vocalStartT = 0;
   private bMax = 0; private bMin = 0; private bMaxT = 0; private lastBreathT = -Infinity; private breaths: number[] = [];
+  private lastTickT = Infinity; private stalledT = -Infinity;
   private last: MicSignals | null = null; private pitchHist: { t: number; st: number }[] = [];
   /**
    * Adaptive room floor (dBFS), used while the profile is uncalibrated: the 15th percentile of the
@@ -140,6 +141,10 @@ export class MicAnalyzer {
 
   /** Ohne neue Frames (Gerät weg, Tab im Hintergrund): regelmäßig aufrufen. */
   tick(now: number): MicSignals | null {
+    // Stand die ganze Seite (Laden, Tab im Hintergrund), warten die Frames noch in der Schlange: kein Ausfall des Mikrofons.
+    if (now - this.lastTickT > 0.75) this.stalledT = now;
+    this.lastTickT = now;
+    if (now - this.stalledT < 0.5) return this.last;
     if (this.last && now - this.lastFrameT > 1.0 && this.last.sensor === 'ok') {
       this.setSensor(now, 'lost');
       this.last = { ...this.last, sensor: 'lost', t: now };

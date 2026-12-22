@@ -368,6 +368,32 @@ const SKY = {
 };
 type SkyKey = keyof typeof SKY.day;
 
+const CLOUD_GLSL = /* glsl */ `
+varying vec3 vSky;
+uniform vec3 uTop, uLow;
+uniform float uDrift, uCover;
+float ch(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float cn(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(ch(i), ch(i + vec2(1, 0)), f.x), mix(ch(i + vec2(0, 1)), ch(i + vec2(1, 1)), f.x), f.y);
+}
+float cf(vec2 p) {
+  float a = 0.5, s = 0.0;
+  for (int i = 0; i < 5; i++) { s += a * cn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= 0.5; }
+  return s;
+}
+vec3 cloudy(vec3 sky) {
+  vec3 d = normalize(vSky);
+  if (d.y < 0.01) return sky;
+  vec2 p = d.xz / (d.y + 0.16) * 1.25 + vec2(uDrift, uDrift * 0.4);
+  float n = cf(p) + 0.12 * (cn(p * 0.5) - 0.5);
+  float m = smoothstep(1.0 - uCover - 0.06, 1.0 - uCover + 0.17, n);
+  // Unterseite dichter Wolken dunkler, Rand hell
+  float thick = smoothstep(1.0 - uCover + 0.02, 1.0 - uCover + 0.3, cf(p + vec2(0.06, 0.1)));
+  return mix(sky, mix(uTop, uLow, thick), m * 0.92 * smoothstep(0.01, 0.16, d.y));
+}`;
+
 // ---------------------------------------------------------------- Zusammenbau
 
 export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions = {}): Surroundings {
@@ -388,7 +414,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   // ---- Wiese
   const grassGeo = new THREE.PlaneGeometry(420, 420);
   grassGeo.rotateX(-Math.PI / 2);
-  const grass = mesh('grass', grassGeo, styled({ color: 'mint', pattern: 'none', grime: 0.5 }, 0x8fbf9a));
+  const grass = mesh('grass', grassGeo, styled({ color: 'gras', pattern: 'rasen', patternScale: 2.6, grime: 0.5 }, 0x7c8f45));
   grass.position.set(5, -0.035, 0); grass.updateMatrix();
   grass.receiveShadow = true;
 
@@ -609,17 +635,18 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   const tag = (r: Range, k: number): void => { for (let i = 0; i < r.count; i++) skyKind.push(k); };
   tag(skyM.add(new THREE.SphereGeometry(175, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), '#000', { flip: true }), 0);
   tag(skyM.add(UNIT.disc, '#000', { x: 95, y: 52, z: 120, sx: 9, sy: 9, ry: Math.PI + Math.atan2(95, 120), rx: 0.3 }), 2);
-  const cr = mulberry(79);
-  for (let i = 0; i < 16; i++) {
-    const a = cr() * Math.PI * 2, r = 110 + cr() * 40, y = 34 + cr() * 38, w = 26 + cr() * 34;
-    const cx = Math.cos(a) * r, cz = Math.sin(a) * r;
-    for (let k = 0; k < 3; k++) tag(skyM.add(UNIT.blobLow, '#000', { x: cx + (k - 1) * w * 0.34 * Math.sin(a), y: y + (k === 1 ? 2.2 : 0), z: cz - (k - 1) * w * 0.34 * Math.cos(a), sx: w * (k === 1 ? 0.62 : 0.46), sy: 5 + cr() * 4, sz: w * 0.5, ry: -a }), 1);
-  }
   const skyGeo = skyM.build();
   const skyCol = skyGeo.getAttribute('color') as THREE.BufferAttribute;
   const skyPos = skyGeo.getAttribute('position') as THREE.BufferAttribute;
-  const skyNor = skyGeo.getAttribute('normal') as THREE.BufferAttribute;
-  const sky = mesh('sky', skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthWrite: false, depthTest: false }));
+  // Wolken entstehen im Shader aus Rauschen auf einer gedachten Ebene über der Straße und ziehen langsam
+  const clouds = { uTop: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uDrift: { value: 0 }, uCover: { value: 0.5 } };
+  const skyMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthWrite: false, depthTest: false });
+  skyMat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, clouds);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSky;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSky = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${CLOUD_GLSL}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = cloudy(diffuseColor.rgb);');
+  };
+  const sky = mesh('sky', skyGeo, skyMat);
   sky.frustumCulled = false;
   sky.renderOrder = -10;
   sky.matrixAutoUpdate = true;
@@ -675,7 +702,9 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
     if (key === skyKey) return;
     skyKey = key;
     const hor = skyColor('horizon', new THREE.Color()), mid = skyColor('mid', new THREE.Color()), zen = skyColor('zenith', new THREE.Color());
-    const top = skyColor('cloudTop', new THREE.Color()), low = skyColor('cloudLow', new THREE.Color());
+    skyColor('cloudTop', clouds.uTop.value); skyColor('cloudLow', clouds.uLow.value);
+    // Mit dem Verfall zieht der Himmel zu
+    clouds.uCover.value = mode === 'day' ? 0.44 + 0.22 * Math.min(1, decay * 1.6) : 0.52;
     const moon = mode === 'night' ? ca.set('#B9BEAE') : mode === 'dawn' ? ca.set('#8E3F3A').lerp(hor, 0.3) : ca.copy(mid).lerp(cb.set('#ffffff'), 0.35);
     for (let i = 0; i < skyCol.count; i++) {
       const k = skyKind[i];
@@ -685,9 +714,6 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
         const glowSide = mode === 'dawn' ? 0.55 + 0.45 * Math.max(0, (skyPos.getX(i) + skyPos.getZ(i) * 0.5) / 190) : 1;
         if (t < 0.22) cb.copy(hor).lerp(mid, t / 0.22); else cb.copy(mid).lerp(zen, Math.min(1, (t - 0.22) / 0.55));
         if (glowSide < 1) cb.lerp(zen, (1 - glowSide) * 0.6);
-        skyCol.setXYZ(i, cb.r, cb.g, cb.b);
-      } else if (k === 1) {
-        cb.copy(low).lerp(top, THREE.MathUtils.clamp(skyNor.getY(i) * 0.5 + 0.5, 0, 1));
         skyCol.setXYZ(i, cb.r, cb.g, cb.b);
       } else skyCol.setXYZ(i, moon.r, moon.g, moon.b);
     }
@@ -779,6 +805,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
       if (!group.visible) return;
       camera.getWorldPosition(camPos);
       sky.position.set(camPos.x, 0, camPos.z);
+      clouds.uDrift.value = time * 0.004;
       paintSky();
       glowTimer -= dt;
       if (glowTimer <= 0) { glowTimer = mode === 'night' ? 0.05 : 0.5; paintGlow(); }

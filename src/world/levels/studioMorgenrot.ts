@@ -37,12 +37,12 @@ import { tr } from '../../i18n/lang';
 // ---------------------------------------------------------------- R01 Vorplatz
 
 const vorplatzSize = { w: 14.2, d: 5 };
-const hecke = { color: 'mint', pattern: 'carpet', patternColor: 'black', patternScale: 0.09, patternStrength: 0.5, grime: 1.4 };
+const hecke = { color: 'laub', pattern: 'hecke', grime: 1.4 };
 const vorplatz: RoomDef = {
   // Die Fassade reicht über Empfang und Wartezimmer. Seitlich Hecken, nach Süden offen.
   wainscot: false,
   id: 'vorplatz', name: 'Vorplatz', x: -1.0, z: 6.2, ...vorplatzSize, open: true, surface: 'kies',
-  floor: { color: 'mint', pattern: 'carpet', patternColor: 'black', patternScale: 0.06, patternStrength: 0.35, grime: 1.3 },
+  floor: { color: 'gras', pattern: 'rasen', grime: 1.3 },
   wall: { color: 'cream', pattern: 'none', grime: 1.3 }, walls: { s: { hidden: true }, e: { material: hecke }, w: { material: hecke } },
   triggers: [{ id: 'vorplatz_tuer', x: 3.8, z: 0, w: 2.4, d: 1.6 }],
   props: [
@@ -329,7 +329,7 @@ const teekueche: RoomDef = {
 
 const innenhof: RoomDef = {
   id: 'innenhof', name: 'Innenhof', x: 10.7, z: -4.2, w: 2.3, d: 4, open: true, h: 3.4, surface: 'kies', wainscot: false,
-  floor: { color: 'mint', pattern: 'carpet', patternColor: 'black', patternScale: 0.06, patternStrength: 0.35, grime: 1.3 }, wall: { color: 'cream', grime: 1.2 },
+  floor: { color: 'gras', pattern: 'rasen', grime: 1.3 }, wall: { color: 'cream', grime: 1.2 },
   props: [
     { id: 'hof_baum', type: 'baum', x: 1.85, z: 1.35 },
     { id: 'hof_bank', type: 'tisch', x: 1.3, z: 0.35, params: { w: 1.4, d: 0.4, h: 0.45 } },
