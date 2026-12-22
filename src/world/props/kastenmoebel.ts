@@ -102,7 +102,7 @@ function fuellung(b: PropBuild, art: string, r: () => number, x0: number, x1: nu
       // Liegender Stapel mit einer Spule obenauf
       const n = 2 + Math.floor(r() * 3);
       for (let i = 0; i < n; i++) put(g, rbox(0.262, 0.026, Math.min(tief, 0.26), glatt(b, farben[Math.floor(r() * farben.length)], 0.75), 0), x + 0.135, y + 0.014 + i * 0.028, z - 0.13, 0, (r() - 0.5) * 0.12);
-      for (const [q, dy, m] of [[0.1, 0.005, ms], [0.085, 0.013, glatt(b, 'brown', 0.75)], [0.1, 0.021, ms]] as const) rund(g, q, 0.005, m, x + 0.135, y + n * 0.028 + dy, z - 0.13, false, 12);
+      for (const [q, dy, m] of [[0.085, 0.008, glatt(b, 'brown', 0.75)], [0.1, 0.019, ms]] as const) rund(g, q, 0.007, m, x + 0.135, y + n * 0.028 + dy, z - 0.13, false, 12);
       x += 0.28;
     } else {
       // Bandkarton: Etikett mit Farbstreifen

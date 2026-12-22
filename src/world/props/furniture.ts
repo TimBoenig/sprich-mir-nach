@@ -2,22 +2,12 @@ import * as THREE from 'three';
 import { cyl, disc, label, part, put, rbox } from '../build/shapes';
 import { bildnis, landschaft } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
-import { registerProp, wechselBild, type PropBuild } from './registry';
+import { registerProp, wechselBild } from './registry';
 import { tr } from '../../i18n/lang';
-
-export { leaf } from './gruenzeug';
 
 /** Möbel und Dekoration für Studio Morgenrot (Einrichtung um 1979). Lokale Achsen: +Z vorne, Ursprung am Boden. */
 
 const deg = THREE.MathUtils.degToRad;
-
-/** Einfaches benutzbares Objekt, das nur ein Ereignis auslöst (der Rest ist Sache von Story und Horror). */
-function simpleUse(b: PropBuild, kind: string, prompt: string | null, onUse?: () => void): void {
-  if (!prompt) return;
-  let text: string | null = prompt;
-  b.interact({ id: b.id, kind, object: b.group, enabled: true, prompt: () => text, use: () => onUse?.() });
-  b.api('setPrompt', ((t: string | null) => { text = t; }) as never);
-}
 
 registerProp('bild', (b) => {
   const w = b.p('w', 0.7), h = b.p('h', 0.5), motif = b.p<string>('motif', 'sonne');
