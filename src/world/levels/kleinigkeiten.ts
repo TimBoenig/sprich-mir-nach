@@ -60,7 +60,7 @@ const PLAN: Record<string, Satz> = {
   sonnengang: {
     immer: [
       i('kabeltrasse', at(0.35, 9, 90, 2.8), { len: 17.4, haengt: 5 }), G.an('mantelleiste', 'w', 8.75, 1.62, { w: 0.9, n: 3 }), G.an('foto', 'e', 7.45, 1.6, { bild: 'ausflug', w: 0.52 }), G.an('foto', 'e', 2.4, 1.6, { bild: 'weihnacht', w: 0.4 }), G.an('foto', 'w', 4.7, 1.6, { bild: 'chor', w: 0.44 }),
-      G.an('stempeluhr', 'e', 14.6, 1.45), i('wasserspender', at(0.19, 13.95, 90)),
+      G.an('stempeluhr', 'e', 14.6, 1.45), i('wasserspender', at(0.19, 13.78, 90)),
     ],
     tag: [G.an('pinnwand', 'w', 13.15, 1.5, { w: 0.85, text: tr('Heute lächeln\nwir alle!') }), i('bandwagen', at(2.76, 8.85, 90)), i('schirmstaender', at(2.78, 17.05))],
     nacht: [
@@ -108,10 +108,10 @@ const PLAN: Record<string, Satz> = {
   ] },
 
   archiv: { immer: [
-    i('karteischrank', wall({ w: 14, d: 12 }, 'n', 2.9, 0, 0.23), { w: 1.26, h: 1.45 }), i('leiter', at(10.6, 6.35), { h: 2.2 }), i('bandwagen', at(5.1, 10.9, 25)), i('bandsalat', at(6.6, 9.9), { r: 0.6, n: 12 }), i('bandsalat', at(4.7, 6.1), { r: 0.4 }), i('bandsalat', at(7.2, 4.2), { r: 0.35 }),
+    i('karteischrank', wall({ w: 14, d: 12 }, 'n', 9.9, 0, 0.23), { w: 1.26, h: 1.45 }), i('leiter', at(10.6, 6.35), { h: 2.2 }), i('bandwagen', at(5.1, 10.9, 25)), i('bandsalat', at(6.6, 9.9), { r: 0.6, n: 12 }), i('bandsalat', at(4.7, 6.1), { r: 0.4 }), i('bandsalat', at(7.2, 4.2), { r: 0.35 }),
     i('gedenkecke', at(13.95, 4.0, -90), { n: 12 }), ...[0, 1, 2, 3, 4].map((k) => A.an('foto', 'e', 3.3 + k * 0.35, k % 2 ? 1.4 : 1.0, { art: 'bildnis', w: 0.26, ratio: 1.25, nr: 41 + k, mode: k === 2 ? 'heil' : 'zerkratzt' })),
     i('papiere', at(12.2, 8.4), { n: 9, spread: 0.7 }), i('papiere', at(2.6, 4.4), { n: 8, spread: 0.6 }), i('koffer', at(13.62, 9.5, -92), { n: 4, tags: ['0101', '0117', '0143', '0166'] }), i('kabeltrasse', at(7, 9.9, 0, 3.1), { len: 13.6, haengt: 7 }), i('deckenloch', at(4.8, 9.9, 0, 3.1)), i('deckenloch', at(12.6, 5.2, 45, 3.1)),
-    A.an('gekritzel', 'w', 10.4, 1.4, { w: 2.2, h: 1.7, zeilen: 13 }), A.an('fleck', 'n', 11.8, 2.2, { w: 2, h: 1.4 }), A.webe('n', 0.9), A.webe('e', 0.9), A.webe('s', 0.9), A.webe('w', 0.9),
+    A.an('gekritzel', 'w', 8.4, 1.4, { w: 2.2, h: 1.7, zeilen: 13 }), A.an('fleck', 'n', 11.8, 2.2, { w: 2, h: 1.4 }), A.webe('n', 0.9), A.webe('e', 0.9), A.webe('s', 0.9), A.webe('w', 0.9),
   ] },
   junas_zimmer: { immer: [
     i('teddy', at(0.55, 0.62, 20, 0.6), { color: 'orange', einauge: true }), i('bauklotz', at(3.0, 2.65, 10), { text: 'JUNA', texte: ['JUNA', tr('HÖR'), tr('NEIN')] }), i('hausschuhe', at(1.3, 1.55, 90)), J.an('foto', 'n', 1.5, 1.55, { bild: 'kinderfunk', w: 0.34, ratio: 0.8 }), J.an('zeichnung', 'e', 2.85, 1.45, { nr: 5, schief: 2 }), J.an('zeichnung', 'e', 3.2, 1.4, { nr: 2, schief: -4 }), J.an('kinderbild', 'w', 1.35, 1.25, { w: 0.85 }), J.an('goldplatte', 'e', 2.15, 1.6, { color: 'lilac', text: 'JUNA B.' }), i('spielzeug', at(1.75, 2.85, 40)),
@@ -143,20 +143,29 @@ const PLAN: Record<string, Satz> = {
 
 const satz = (id: string, items: Item[]): PropDef => ({ id, type: 'sammlung', x: 0, z: 0, params: { items } });
 
+/** Flaches auf der Wand (Abdrücke, Kritzeleien) rückt vor den Sockel, sonst verschwindet sein unterer Teil dahinter. */
+const VOR_SOCKEL = 0.016;
+const FLACH = new Set(['abdruecke', 'gekritzel', 'kinderbild', 'fleck']);
+function vorSockel(r: RoomDef, items: Item[]): Item[] {
+  if (r.open || (r.wainscot === false && !r.stairs)) return items;
+  return items.map((q) => !FLACH.has(q.type) ? q
+    : { ...q, x: q.x < 0.01 ? VOR_SOCKEL : q.x > r.w - 0.01 ? r.w - VOR_SOCKEL : q.x, z: q.z < 0.01 ? VOR_SOCKEL : q.z > r.d - 0.01 ? r.d - VOR_SOCKEL : q.z });
+}
+
 /** Stellt die Kleinigkeiten in den Raum. Dunkle Fassungen (lightsOn: false) tauschen `tag` gegen `nacht`. */
 export function mitKleinigkeiten(r: RoomDef): RoomDef {
   const plan = PLAN[r.id];
   if (!plan) return r;
   const base = [...(r.props ?? [])];
-  if (plan.immer) base.push(satz(`klein_${r.id}`, plan.immer));
-  if (plan.tag) base.push(satz(`klein_${r.id}_tag`, plan.tag));
+  if (plan.immer) base.push(satz(`klein_${r.id}`, vorSockel(r, plan.immer)));
+  if (plan.tag) base.push(satz(`klein_${r.id}_tag`, vorSockel(r, plan.tag)));
   if (!r.variants || !(plan.tag || plan.nacht)) return { ...r, props: base };
   const variants = Object.fromEntries(Object.entries(r.variants).map(([name, v]): [string, RoomPatch] => {
     if (v.lightsOn !== false && !(r.id === 'innenhof' && name === 'nachhall')) return [name, v];
     return [name, {
       ...v,
       removeProps: [...(v.removeProps ?? []), ...(plan.tag ? [`klein_${r.id}_tag`] : [])],
-      addProps: [...(v.addProps ?? []), ...(plan.nacht ? [satz(`klein_${r.id}_nacht`, plan.nacht)] : [])],
+      addProps: [...(v.addProps ?? []), ...(plan.nacht ? [satz(`klein_${r.id}_nacht`, vorSockel(r, plan.nacht))] : [])],
     }];
   }));
   return { ...r, props: base, variants };

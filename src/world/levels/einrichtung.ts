@@ -24,7 +24,7 @@ const DEKO: Record<string, PropDef[]> = {
     p('warte_zeitung', 'heft', { x: 2.78, z: 3.78, y: 0.45, rot: 35 }, { text: tr('TON und BILD\nNovember 1979'), w: 0.2, prompt: null }),
   ],
   sonnengang: [
-    p('gang_loescher', 'feuerloescher', wall(S.gang, 'e', 8.15, 1.1)),
+    p('gang_loescher', 'feuerloescher', wall(S.gang, 'e', 8.38, 1.1)),
     p('gang_lueftung', 'lueftung', wall(S.gang, 'w', 9.2, 2.5, 0)),
     p('gang_ausgang', 'notausgang', wall(S.gang, 's', 1.5, 2.52, 0)),
     p('gang_plakat_1', 'plakat', wall(S.gang, 'w', 3.6, 1.55, 0.005), { art: 'ruhe', w: 0.5 }),

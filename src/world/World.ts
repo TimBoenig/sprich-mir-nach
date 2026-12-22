@@ -279,7 +279,7 @@ export class World implements WorldContext {
       const lift = Math.max(this.levelAt(d, other.def), this.levelAt(other.def, d)) - (d.y ?? 0) + dims.sill;
       out.push({
         side: e.sideA, u0: at - dims.width / 2, u1: at + dims.width / 2, y0: lift, y1: lift + dims.height,
-        kind: c.def.type, glass: c.def.type === 'window' && c.def.a === rt.id, passable: c.def.type !== 'window',
+        kind: c.def.type, glass: c.def.type === 'window' && c.def.glass !== false && c.def.a === rt.id, passable: c.def.type !== 'window',
       });
     }
     for (const w of d.windows ?? []) {

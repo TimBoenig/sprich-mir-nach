@@ -80,6 +80,8 @@ export interface RoomPatch {
   floor?: MaterialRef; wall?: MaterialRef; ceiling?: MaterialRef;
   /** Holzverkleidung unten an der Wand: Höhe in Metern (Standard 0.9) oder false für kahle Wände (Beton, Akustik, Studio). */
   wainscot?: number | false;
+  /** Anderer Belag für den Sockel, z. B. Fliesen oder Ölfarbe. Standard ist die Holzverkleidung. */
+  wainscotMaterial?: MaterialRef;
   walls?: Partial<Record<Side, { material?: MaterialRef; hidden?: boolean }>>;
   surface?: string;
   windows?: WindowDef[];
@@ -171,6 +173,8 @@ export interface ConnectionDef {
   width?: number;
   height?: number;
   sill?: number;
+  /** Nur bei window. false: offener Durchbruch ohne Scheibe, trotzdem kein Durchgang. */
+  glass?: boolean;
   door?: DoorOptions;
   /** false: Öffnung ist zugemauert (lässt sich später einschalten). */
   enabled?: boolean;
