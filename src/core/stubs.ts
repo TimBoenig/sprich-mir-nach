@@ -91,6 +91,7 @@ class StubUi implements UiApi {
     this.sub = this.el('position:fixed;left:50%;bottom:9%;transform:translateX(-50%);max-width:70%;text-align:center;font:18px system-ui;color:#fff;text-shadow:0 0 6px #000;pointer-events:none');
     this.fader = this.el('position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 0s');
     const dot = this.el('position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.6);pointer-events:none');
+    dot.className = 'crosshair';
     void dot;
   }
 

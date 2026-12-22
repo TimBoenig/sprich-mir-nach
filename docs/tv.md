@@ -24,3 +24,24 @@ Auf den Röhrenfernsehern laufen kurze Videos statt nur Texttafeln (Tims Wunsch,
 Rohvideos liegen nicht im Repo, sondern im gemeinsamen Projektordner unter `tv-roh/` (und in Tims ElevenLabs-Konto, Flow
 „Sprich mir nach - Fernsehen“). `tools/tv/build.sh <Ordner> [Sendung ...]` macht daraus public/tv.
 Erzeugt mit LTX 2 Fast, 6 Sekunden, ohne Ton.
+
+# Filmsequenzen (src/film, public/film)
+
+Fünf kurze Filme im Vollbild, nur dort, wo der Spieler etwas sieht, das er im Haus nicht sehen kann (Tims Wunsch, 22.12.2026).
+Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort muss alles live bleiben.
+
+| Film | Wo | Was |
+|---|---|---|
+| `vorspann` (18 s) | `act1.start`, vor der Einverständniserklärung, nur beim neuen Spiel | Fahrt durch den Wald, Umschlag und Kassette auf dem Beifahrersitz, Mikrofon unter roter Lampe, Spieltitel |
+| `juna` (19 s) | `act4.room`, unter Junas Zeile `A4_JUN_02` | November 1979: Sie winkt und geht, der Wagen verschwindet im Nebel, der Vater wartet am Mischpult. Kein Unfall |
+| `klingel` (7 s) | `ending.b`, vor `EB_09` | Die Kopie klingelt. Schwarz, bevor man ein Gesicht erkennt |
+| `brief` (6 s) | `ending.a` ohne `letter_taken`, vor `EA_13` | Der Umschlag fällt durch den Briefschlitz |
+| `heimweg` (6 s) | `ending.a` mit `letter_taken`, vor `EA_12` | dieselbe Straße, heller, bis ins Weiß |
+
+- Story: `await film(s, '<id>')` (`src/story/extras/film.ts`). Liste, Längen, Vorladen: `src/film/list.ts`.
+- Überspringen: Leertaste, Enter, Klick, A am Gamepad. Das Pausenmenü hält den Film an.
+- Lädt ein Film nicht, geht die Story nach 4 Sekunden ohne ihn weiter.
+- Schrift steht nie im Video. Titel (deutsch und englisch), Korn, Bildzeilen und Rand legt `src/film/index.ts` darüber.
+- Je Film WebM (VP9, Opus) und MP4 (H.264, AAC), 960×408, mit Ton. Lautstärke folgt Gesamt- und Musikregler.
+- Prüfen: `?debug=1&mock=1&fresh=1&phase=act4.room`, Konsole `__game.services.get('film').play('klingel')`.
+- Neu schneiden: `tools/tv/filme.sh <Ordner> [Film ...]`, Rohaufnahmen, Musik und Geräusche liegen im Projektordner unter `tv-roh/film/`.

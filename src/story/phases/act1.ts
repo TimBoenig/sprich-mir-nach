@@ -6,6 +6,7 @@ import { welcomeFilm } from '../extras/scenes';
 import { MORGENLIED, TONE } from '../hum';
 import { tr } from '../../i18n/lang';
 import { askForWhom } from '../extras/forWhom';
+import { film } from '../extras/film';
 
 const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
 
@@ -15,6 +16,7 @@ export const act1: PhaseDef[] = [
     const { ctx } = s;
     if (!ctx.flags.get('form_signed')) {
       ctx.input.enabled = false;
+      await film(s, 'vorspann');
       ctx.unlockPointer();
       const t0 = ctx.time.realNow;
       await ctx.services.get('ui').openMenu('consentForm', { lines: ['A0_FORM_01', 'A0_FORM_02', 'A0_FORM_03', 'A0_FORM_04', 'A0_FORM_05', 'A0_FORM_06', 'A0_FORM_07', 'A0_FORM_08', 'A0_FORM_09', 'A0_FORM_10'] });

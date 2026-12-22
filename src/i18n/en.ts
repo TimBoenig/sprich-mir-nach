@@ -429,4 +429,7 @@ export const EN: Record<string, string> = {
   "Bett: vermutet": "Bed: assumed",
   "Tür: hinter dir": "Door: behind you",
   "durch die neue Tür neben Junas Zimmer": "through the new door next to Juna's room",
+  "SPRICH MIR NACH": "REPEAT AFTER ME",
+  "A: überspringen": "A: skip",
+  "Leertaste: überspringen": "Space: skip",
 };

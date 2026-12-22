@@ -9,6 +9,7 @@ import { shelves } from '../extras/scenes';
 import { inventory } from '../extras/night';
 import { headphones, invitation, theLetter } from '../extras/forWhom';
 import { place } from '../extras/place';
+import { film } from '../extras/film';
 import { tr } from '../../i18n/lang';
 
 export const act4: PhaseDef[] = [
@@ -44,7 +45,10 @@ export const act4: PhaseDef[] = [
   scene('act4.room', 'act4', { spawn: 'juna', next: 'act4.place', checkpoint: true, decay: 0.88 }, async (s) => {
     const { ctx } = s;
     safeRoom(s);
-    await s.sayAll('A4_JUN_01', 'A4_JUN_02', 'A4_JUN_03', 'A4_JUN_04');
+    await s.say('A4_JUN_01');
+    // Junas letzter Tag: Sie erzählt, der Film zeigt nur, wie sie losfährt und wie er wartet.
+    await Promise.all([film(s, 'juna'), (async () => { await s.wait(2); await s.say('A4_JUN_02'); })()]);
+    await s.sayAll('A4_JUN_03', 'A4_JUN_04');
     await s.say('A4_JUN_05', { wait: false });
     await s.wait(1); await s.hum('full'); await s.hum('wrong', true);
     await s.say('A4_JUN_06');

@@ -39,6 +39,7 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 | `src/world` | Räume als Daten (`levels/`), Möbel (`props/`), Look (`style/`), Namen und Zustand je Abschnitt (`game/names.ts`) | `world.md`, `art.md` |
 | `src/story` | Abschnitte (`phases/`, `extras/`), Reihenfolge (`extras/order.ts`), Mappe | `story-impl.md`, `story.md` |
 | `src/horror` | die großen Situationen (Augen zu, Lauschen, Spiegel …) | `horror.md` |
+| `src/tv`, `src/film` | Videos auf den Fernsehern, Filmsequenzen im Vollbild | `tv.md` |
 | `src/dread` | Grusel zwischen den Situationen | `dread.md` |
 | `src/audio` | Geräusche, Musik, Sprechstimmen | `audio.md`, `voices.md` |
 | `src/ui` | Menüs, Untertitel, Anzeige | `ui.md` |

@@ -7,6 +7,7 @@
  */
 import type { Script } from '../script';
 import { T } from './text';
+import { film } from './film';
 import { sfx, shock } from './util';
 
 const CLIP = 'FUER';
@@ -105,10 +106,12 @@ export async function theLetter(s: Script): Promise<void> {
 export async function letterEpilogue(s: Script): Promise<void> {
   await s.wait(3);
   if (s.ctx.flags.get('letter_taken')) {
+    await film(s, 'heimweg');
     s.ui('EA_12');
     s.ctx.bus.emit('story:achievement', { id: 'ERF_23' });
     return;
   }
+  await film(s, 'brief');
   s.ui('EA_13');
   await s.wait(4);
   await playFor(s);

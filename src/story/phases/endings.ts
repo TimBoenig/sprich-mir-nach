@@ -3,6 +3,7 @@ import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { lowAtDoor } from '../extras/floor';
 import { letterEpilogue, playFor } from '../extras/forWhom';
+import { film } from '../extras/film';
 import { tr } from '../../i18n/lang';
 
 /** Zweite Hälften der langen Akte: Wiedereinstieg nach Ende B, mit dem Wert vom ersten Betreten (story/index.ts). */
@@ -62,6 +63,7 @@ export const endings: PhaseDef[] = [
     s.ui('EB_05'); await s.wait(2);
     s.ui('EB_06'); await s.wait(2);
     s.ui('EB_07'); await s.wait(3);
+    await film(s, 'klingel');
     s.ui('EB_09'); await s.wait(3);
     await playFor(s);
     ctx.bus.emit('story:achievement', { id: 'ERF_18' });
