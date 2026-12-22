@@ -53,8 +53,8 @@
     hit.add(cur); (B.disturbed ??= []).push(cur + '@' + due.toFixed(0));
     api.release();
     if (B.full) { B.cap = 0; back = cur; g.completeness.frozen = false; g.completeness.give('give.noise', 300); if (g.director.current !== 'ending.b') report('100 % ohne Ende'); }
-    else if (B.quit) { back = cur; g.save.write(); g.director.goto('boot.title'); }
-    else if (B.die) { back = cur; g.killPlayer('cause.reached', 'Test'); }
+    else if (B.quit) { back = cur; g.save.data.checkpoint ??= cur; g.save.write(); g.director.goto('boot.title'); }
+    else if (B.die) { back = cur; g.save.data.checkpoint ??= cur; /* mitten hinein gesprungen: sonst ginge es an den Anfang des Spiels */ g.killPlayer('cause.reached', 'Test'); }
     return true;
   }
 
