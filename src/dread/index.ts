@@ -661,7 +661,7 @@ export default defineModule({
       }
       return false;
     };
-    /** Besonders finstere Räume (Raum-Tag `finster`): Beim ersten Betreten kommt sicher etwas, das nur im Dunkeln geht. */
+    /** Besonders finstere Räume (Raum-Tag `finster`): Beim ersten Betreten kommt sicher eine Erscheinung, am liebsten eine, die nur im Dunkeln geht. */
     const finster = new Set<string>();
     let finsterRoom: string | null = null, finsterIn = 0, finsterTries = 0, finsterRest = 0;
     const updateFinster = (dt: number, a: number): void => {
@@ -670,9 +670,11 @@ export default defineModule({
       if (a < 2 || !r?.def.tags?.includes('finster') || finster.has(r.id)) { finsterRoom = null; return; }
       if (finsterRoom !== r.id) { finsterRoom = r.id; finsterIn = rnd(5, 9); finsterTries = 0; }
       if (!isDark() || !torchOn || planner.isQuiet || finsterRest > 0 || (finsterIn -= dt) > 0) return;
-      const pool = HAUNTS.filter((h) => h.dark && h.tier === 'apparition' && h.minAct <= a && (CAN[h.id]?.() ?? true)).sort(() => Math.random() - 0.5);
-      const ok = pool.some((h) => fire(h.id));
-      if (ok) { planner.noteApparition(); finsterRest = 80; } // mehrere finstere Räume hintereinander: nicht in jedem sofort
+      // Was er am seltensten hatte, zuerst, bei Gleichstand das, was nur im Dunkeln geht. Sonst wäre es fast immer der Lampenausfall.
+      const pool = HAUNTS.filter((h) => h.tier === 'apparition' && h.dark !== false && h.minAct <= a && (CAN[h.id]?.() ?? true))
+        .map((h) => ({ id: h.id, rank: planner.timesUsed(h.id) - (h.dark ? 0.6 : 0) + Math.random() * 0.5 })).sort((x, y) => x.rank - y.rank);
+      const ok = pool.find((h) => fire(h.id));
+      if (ok) { planner.noteApparition(ok.id); finsterRest = 80; } // mehrere finstere Räume hintereinander: nicht in jedem sofort
       if (ok || ++finsterTries >= 6) finster.add(r.id);
       else finsterIn = 3;
     };

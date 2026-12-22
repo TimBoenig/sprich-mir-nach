@@ -136,7 +136,8 @@ export class DreadPlanner {
   noteShock(seconds = QUIET_AFTER_SHOCK): void { this.quiet = Math.max(this.quiet, seconds); }
 
   /** Eine Erscheinung kam außer der Reihe (z. B. als Reaktion auf die Webcam): zählt aufs Budget. */
-  noteApparition(): void {
+  noteApparition(id?: HauntId): void {
+    if (id) this.used[id] = (this.used[id] ?? 0) + 1;
     this.counts.apparition++;
     this.quiet = Math.max(this.quiet, QUIET_AFTER_APPARITION);
     const gap = PLAN[this.act]?.apparition?.gap;
@@ -148,6 +149,9 @@ export class DreadPlanner {
     const p = PLAN[this.act]?.apparition;
     return !!p && this.counts.apparition < p.max && this.quiet <= 0;
   }
+
+  /** Wie oft kam das schon? */
+  timesUsed(id: HauntId): number { return this.used[id] ?? 0; }
 
   get isQuiet(): boolean { return this.quiet > 0; }
 

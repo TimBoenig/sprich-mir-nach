@@ -66,7 +66,7 @@ Dazu zwei Regelbrüche:
 
 Nichts davon kostet Prozente. Mit `softShocks` stehen alle weiter weg, die zweite Stufe der Versammlung, das Rennen und das Gesicht am Bildschirm entfallen.
 
-**Finstere Räume:** Hat ein Raum das Tag `finster`, kommt beim ersten Aufenthalt ab Akt 2 nach 5 bis 9 Sekunden im Dunkeln mit Lampe sicher eine Dunkel-Erscheinung (`updateFinster`), danach frühestens nach 80 Sekunden die nächste auf diesem Weg.
+**Finstere Räume:** Hat ein Raum das Tag `finster`, kommt beim ersten Aufenthalt ab Akt 2 nach 5 bis 9 Sekunden im Dunkeln mit Lampe sicher eine Erscheinung, die seltenste zuerst (`updateFinster`), danach frühestens nach 80 Sekunden die nächste auf diesem Weg.
 
 **Ansehen:** `node tools/playtest/spuk.mjs lockvogel sonnengang --at 1.5,6,0 --times 2,4.3 --turn 4` macht Bilder einer einzelnen Erscheinung. Kopf der Datei erklärt die Zusätze. Der Testspieler nennt in seiner Ausgabe, welcher Spuk wie oft kam.
 
