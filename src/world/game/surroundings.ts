@@ -131,7 +131,7 @@ export const WATCHER_STAGES: { x: number; z: number }[][] = [
   [],
   [{ x: 7.3, z: 21.9 }],
   [{ x: 4.0, z: 12.7 }, { x: 7.3, z: 21.9 }],
-  [{ x: 4.0, z: 11.95 }, { x: 7.6, z: 12.2 }, { x: 0.4, z: 12.3 }, { x: 15.4, z: 3.1 }, { x: 7.3, z: 21.9 }, { x: -3.6, z: 5.0 }],
+  [{ x: 4.0, z: 11.95 }, { x: 7.6, z: 12.2 }, { x: 0.4, z: 12.3 }, { x: 15.4, z: 3.1 }, { x: 7.3, z: 21.9 }, { x: -3.6, z: 7.7 }],
 ];
 export function watcherStage(mode: OutsideMode, decay: number): number {
   if (mode !== 'night') return 0;

@@ -88,6 +88,10 @@ Prüfen: `tests/story.v3.test.ts`.
 - Flags: `fuer_named`, `mappe_geprueft`, `kopfhoerer`, `letter_taken`. Tests: `tests/story.v4.test.ts`.
 - `scene()` erhöht beim Betreten die Generation: Wird derselbe Abschnitt neu gestartet, endet der alte Ablauf.
 
+## Fassung 5
+
+`extras/darkroom.ts` (`act2.darkroom`) und `extras/shadows.ts`, Kamera in `docs/photo.md`. `foley.ts` endet jetzt in der Geräuschkammer, der Weg nach vorn liegt hinter der Dunkelkammer. Flags: `dark_code`, `dark_found`, `fixed`, `shadows`, `photo_camera`. Konzept: `docs/story.md` Abschnitt 22.
+
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.

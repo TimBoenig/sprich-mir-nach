@@ -373,6 +373,44 @@ Neu in Fassung 3. Der Nachhall glaubt, was er hört. Also spielt der Spieler ihm
 | A2_FOL_L_LIST | UI | Auf Band: {liste} | Einblendung nach jedem Geräusch |
 | FUND_14_D | SCHILD | Frau Holm hat Feierabend. Sie geht die Treppe hinunter, aber vorher legt sie den Schlüssel auf den Tisch, denn sie braucht ihn nicht mehr. Draußen knirscht der Weg unter ihren Schuhen. Die Tür hat sie offen gelassen. Erst als es donnert, fällt sie zu. Dann atmet Frau Holm aus. | Lösung: Schlüssel, Treppe, Kies, Donner, Tür |
 
+### A2.6d Dunkelkammer
+
+Neu in Fassung 5. Das sechste Geräusch hat jemand gemacht, den man nicht sieht. Das Haus versteckt sich vor Augen, aber nicht vor einem Foto, denn ein Foto schaut niemand an. Mit Margits Sofortbildkamera sucht der Spieler vier Zahlen. Auf jedem Bild steht dieselbe Gestalt näher. In der Dunkelkammer reicht das Fixierbad für ein einziges Bild.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A2_DUN_01 | JUNA | Fünf waren von dir. Das sechste war von jemandem, den du nicht siehst. Auf der Bank im Foyer liegt eine Kamera. Nimm sie mit. | summt. Noch in der Kammer |
+| A2_DUN_02 | JUNA | Die hat Margit gehört. Es versteckt sich vor Augen, darin ist es gut. Vor einem Foto nicht. Ein Foto schaut ja niemand an. | summt. Mit der Kamera in der Hand |
+| A2_DUN_03 | JUNA | Neben den Plakaten ist eine Tür mit einem Zahlenschloss. Fotografier das Schloss. | summt zwei Töne |
+| A2_DUN_04 | JUNA | Siehst du? Das stand die ganze Zeit da. | summt zwei Töne. Nach dem ersten Bild |
+| A2_DUN_05 | JUNA | Das ist die Dunkelkammer. Vier Zahlen, und Margit hat jede woanders hingeschrieben. Ihr Zettel hängt gleich daneben. | summt |
+| A2_DUN_F1 | JUNA | Das ist eine. Und wer ist das da hinten auf dem Bild? | summt zwei Töne. Erste Zahl |
+| A2_DUN_F2 | JUNA | Die zweite. Auf diesem Bild steht es näher. | summt zwei Töne. Zweite Zahl |
+| A2_DUN_F3 | JUNA | Die dritte. Dreh dich ruhig um. Da ist nichts. Das ist ja das Schlimme. | summt zwei Töne. Dritte Zahl |
+| A2_DUN_F4 | JUNA | Das waren alle vier. Auf dem letzten Bild steht es direkt vor dir. Geh zur Dunkelkammer. Nicht rennen. | summt, flüstert. Vierte Zahl |
+| A2_DUN_06 | JUNA | Falsch. Und jetzt hat es gehört, dass wir probieren. | summt zwei Töne. Falsche Zahl |
+| A2_DUN_07 | JUNA | Hier hat Margit entwickelt, was es nicht geben darf. Drei Bilder hängen noch. Sie sind nicht fixiert. Bald werden sie schwarz. | summt. In der Dunkelkammer |
+| A2_DUN_08 | JUNA | Der Rest in der Schale reicht für ein einziges. Das bleibt. Die anderen beiden sind dann weg. Auch aus dem Haus. | summt |
+| A2_DUN_09 | JUNA | Ich bin auf einem davon. Das soll dich nicht beeinflussen. | summt zwei Töne. Zu beiläufig |
+| A2_DUN_P1 | UI | Juna fixieren | Bild an der Leine |
+| A2_DUN_P2 | UI | Margit fixieren | Bild an der Leine |
+| A2_DUN_P3 | UI | Dich fixieren | Bild an der Leine |
+| A2_DUN_10 | JUNA | Und jetzt wieg die Schale. Links, rechts. Ganz langsam, sonst reißt es. | summt |
+| A2_DUN_11J | JUNA | Du hättest jedes nehmen können. … Danke. Ich hatte vergessen, wie ich aussehe. | summt, leise. Wahl: Juna |
+| A2_DUN_11M | JUNA | Margit. Gut. Dann hat wenigstens ein Bild von ihr noch ein Gesicht. | summt. Wahl: Margit |
+| A2_DUN_11D | JUNA | Dich. Das ist vernünftig. Was du behältst, hat es nicht. Margit hätte es auch so gemacht. Hat sie aber nicht. | summt. Wahl: du |
+| A2_DUN_12 | JUNA | Warst du das? Ich habe nichts gedrückt, und du auch nicht. Wer hat das gemacht? | summt zwei Töne. Die Kamera hat von selbst ausgelöst |
+| A2_DUN_13 | JUNA | Raus hier. Behalt die Kamera. Wenn sie knackt, ist etwas im Raum. Dann such es nicht. Fotografier es. | summt |
+| A2_DUN_T0 | SCHILD | SIE\nSTEHT\nHINTER DIR | Kreideschrift, nur auf dem Foto |
+| A2_DUN_S1 | SCHILD | ICH HABE\nGELÄCHELT | Schattenbild Lichtstudio |
+| A2_DUN_S2 | SCHILD | DAS BIN\nICH NICHT | Schattenbild Schneideraum |
+| A2_DUN_S3 | SCHILD | NIE WIEDER\nSPRECHEN | Schattenbild Sendesaal |
+| A2_DUN_S4 | SCHILD | HIER IST\nES WARM | Schattenbild Heizungskeller |
+| A2_DUN_S5 | SCHILD | FREI AB\nMORGEN | Schattenbild Schlafsaal |
+| A2_DUN_S6 | SCHILD | ER HÖRT\nDICH | Schattenbild Archiv |
+| A2_DUN_SN | UI | Schattenbild {n} von {max}. Was auf dem Foto ist, hat das Haus nicht mehr. | nach jedem Schattenbild |
+| FUND_19_D | SCHILD | Vier Zahlen, vier Orte. Bitte nicht suchen, nur fotografieren. 1. Die Tür, durch die noch nie jemand gegangen ist. 2. Der Einzige hier, der nie blinzeln muss. 3. Hier ist immer noch November. 4. Es klingelt noch nicht. Gehen Sie trotzdem nicht ran. M. Sander | Zettel neben der Dunkelkammer |
+
 ### A2.7 Wartezimmer und Empfang (R03, R02): das Telefon
 
 | ID | Sprecher | Text | Regie |
@@ -830,6 +868,7 @@ Neu in Fassung 2. Zweiter Blindgang, diesmal im offenen Raum: Zwischen Morgenrot
 | A4_JUN_04 | JUNA | Zur Tür kommst du nur, wie du gekommen bist. Durch das ganze Haus. Es wird jetzt alles auf einmal versuchen. | summt |
 | A4_JUN_05 | JUNA | Und es kann jetzt fast summen. Hör auf den letzten Ton. Meiner kommt sauber an. Seiner rutscht zu tief. | summt, zeigt beide Fassungen |
 | A4_JUN_06 | JUNA | An der Tür wird es neben dir stehen. Die Tür lässt den raus, der mehr du ist. Es kann alles, was du ihm gegeben hast. Also gib der Tür etwas, das du hier noch niemandem gegeben hast. | summt |
+| A4_JUN_F | JUNA | Du hast mein Bild noch in der Tasche. Lass es da. Wenn du nachher blinzelst, halte ich dir die Augen zu. Einmal. | summt. Nur, wenn Junas Bild fixiert wurde |
 
 Weg zu Ende C (nur wenn alle fünf Bänder gehört und unter 50 %):
 
@@ -860,6 +899,7 @@ Das letzte Lied (60 Sekunden Blind-Phase und Lauschen zugleich):
 | A4_LIED_08 | FALSCHE_JUNA | Geschafft! Du kannst gucken. | Sekunde 50. Summt davor, letzter Ton zu tief |
 | A4_LIED_09 | JUNA | Bis gleich. | Sekunde 58. Ihr letztes Wort. Sie hätte das neue sagen können. Sie sagt das alte. Kaum hörbar |
 | A4_LIED_10 | UI | (Stille. Nichts sagt dir, dass es vorbei ist.) | Sekunde 60 bis 70. Kein Summen, kein „Jetzt". Wer wartet, bis es zehn Sekunden still war, hat bestanden |
+| A4_LIED_F | UI | Das Bild in deiner Tasche wird warm. Schnell, Augen zu. | einmal, wenn Junas Bild fixiert wurde |
 
 ### A4.3b Kulisse 0417
 
@@ -959,6 +999,8 @@ Neu in Fassung 3. Der Empfang ist voll. Margit steht dem Spieler im Weg. Er gibt
 | A4_MAR_B3 | ANDENKEN | Ich bin so müde. Ich weiß nicht, wie man schläft. Es gibt kein Bild davon. | wenn die Spule „Schlafbild“ verbrannt ist |
 | A4_MAR_Q1 | ANDENKEN | Im Schlafsaal hast du genickt. Du hast gesagt, ich darf gehen. | wenn Frage 5 mit Nicken beantwortet wurde |
 | A4_MAR_Q2 | ANDENKEN | Im Schlafsaal hast du den Kopf geschüttelt. Jetzt schüttle ich ihn auch. | wenn Frage 5 mit Kopfschütteln beantwortet wurde |
+| A4_MAR_F | VORGAENGER | Sie haben mein Bild aufgehoben. Dann weiß ich ja noch, wie ich gucken muss. | nur, wenn Margits Bild fixiert wurde |
+| A4_TUE_F | ANDENKEN | Von mir gibt es kein Bild. Das hast du für dich behalten. | an der Tür, nur wenn das eigene Bild fixiert wurde |
 
 ### A4.5 Die Tür (R02)
 
@@ -1057,6 +1099,7 @@ Neu in Fassung 3. Der Empfang ist voll. Margit steht dem Spieler im Weg. Er gibt
 | EA_07 | UI | Du bist das Original. Deine Kopie blieb bei {prozent} % stehen und im Haus. | nach `EA_05` |
 | EA_12 | UI | Die Einladung 0418 steckt in deiner Tasche. Sie ist noch warm. | nur mit dem Brief |
 | EA_13 | UI | Am nächsten Morgen fällt bei jemandem, den du gut kennst, ein Brief durch den Schlitz. Es liegt ein Band darin. Es klingt nach dir. | nur ohne den Brief. Danach die Clips `FUER` und `S6` |
+| EA_14 | UI | In deiner Jackentasche steckt ein Foto. Eine junge Frau lacht. Sie sieht aus, als würde sie gleich summen. | nur, wenn Junas Bild fixiert wurde |
 
 ## Diktatbänder (Dr. Morgenroth)
 
@@ -1177,9 +1220,12 @@ Neu in Fassung 2. Jedes Fundstück hat einen Titel (`_T`, Oberfläche), meist ei
 | FUND_18_T | UI | Karteikarte 0418 | Titel |
 | FUND_18_D | SCHILD | Spenderkartei 0418. Angelegt: heute Nacht. Empfohlen von: 0417. Name: siehe Schachtel 0417. Aufnahmetag: morgen früh. Einladung gesprochen von: 0417. Zustellung: sobald 0417 das Haus verlässt, gleich welches von beiden. | Karte im Archiv |
 | FUND_18_N | UI | Der nächste Gast steht schon fest. Empfohlen habe ich ihn, mit meiner eigenen Stimme. | Mappe |
+| FUND_19_T | UI | Margits Zettel | Foyer |
+| FUND_19_N | UI | Vier Zahlen für die Dunkelkammer: eine Tür, durch die niemand geht, einer, der nie blinzelt, ein Ort, an dem immer November ist, und etwas, das noch nicht klingelt. |  |
 | FUND_B6_T | UI | Diktatband 6 (1987) | Heizungskeller |
 | FUND_B6_N | UI | Band 6: Morgenroth wollte alle Bänder verbrennen. Bei Junas Spule hat er aufgehört. Deshalb gibt es das Haus noch. |  |
 | NOTIZ_TAUB | UI | Der Nachhall glaubt, was er hört. Mit Geräuschen kann ich ihn täuschen. | nach `A2_FOL_12` |
+| NOTIZ_FOTO | UI | Das Haus versteckt sich vor Augen, nicht vor Fotos. Wenn die Kamera knackt, ist etwas im Raum, das ich nur auf dem Bild sehe. | nach `A2_DUN_13` |
 | NOTIZ_MASKE | UI | Ich habe Margits Gesicht. An der Tür kann ich es ihr zurückgeben. | nach `A3_MAS_06` |
 | NOTIZ_SCHILDCHEN | UI | Ich habe Margits Namensschild. Gesicht und Name, mehr braucht sie nicht. | nach `A3_SCL_08` |
 | NOTIZ_DAVOR | UI | Ich weiß nicht mehr, wie ich hergekommen bin. Meine Kopie weiß es auch nicht. Wer von uns ist der Echte? | nach `A3_SCL_13` |
@@ -1305,6 +1351,19 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_FOL_5 | UI | Atme laut ins Mikrofon aus |  |
 | ZIEL_FOL_6 | UI | Bleib still. Du bist „weg“ |  |
 | ZIEL_FOL_7 | UI | Geh nach vorn zum Empfang |  |
+| ZIEL_DUN_1 | UI | Nimm die Kamera von der Bank im Foyer |  |
+| ZIEL_DUN_2 | UI | Fotografier das Zahlenschloss: {taste} halten, zielen, loslassen |  |
+| ZIEL_DUN_2H | UI | Solange du die Taste hältst, siehst du durch den Sucher. Rechts schlägt eine Nadel aus, wenn etwas Verborgenes in der Nähe ist. | Hinweis |
+| ZIEL_DUN_3 | UI | Lies Margits Zettel neben der Tür |  |
+| ZIEL_DUN_4 | UI | Fotografier die vier Orte von Margits Zettel ({n} von 4) |  |
+| ZIEL_DUN_4H1 | UI | Die Tür, durch die nie jemand geht, steht in der Geräuschkammer. Den Zettel findest du in der Mappe. | Hinweis |
+| ZIEL_DUN_4H2 | UI | Herr Schuppe im Wartezimmer blinzelt nie. | Hinweis |
+| ZIEL_DUN_4H3 | UI | In der Teeküche hängt ein Kalender. | Hinweis |
+| ZIEL_DUN_4H4 | UI | Am Empfang steht ein Telefon. | Hinweis |
+| ZIEL_DUN_5 | UI | Stell die vier Zahlen am Schloss ein |  |
+| ZIEL_DUN_6 | UI | Geh in die Dunkelkammer |  |
+| ZIEL_DUN_7 | UI | Nimm ein Bild von der Leine. Nur dieses eine bleibt. |  |
+| ZIEL_DUN_8 | UI | Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 6) |  |
 | ZIEL_MAS_1 | UI | Geh in den Maskenraum |  |
 | ZIEL_MAS_2 | UI | Finde Margits echtes Gesicht. Hör die Masken an und nimm die richtige |  |
 | ZIEL_MAS_2H | UI | Das Buch hilft: Margit siezt jeden, hat geblinzelt und kam erst gestern. Die Nummern sind vertauscht. |  |
@@ -1385,6 +1444,8 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | SUB_76 | UI | [Nackte Füße, ein Schritt näher] |  |
 | SUB_77 | UI | [Ein Band läuft leer] |  |
 | SUB_78 | UI | [Jemand atmet in den Hörer] |  |
+| SUB_79 | UI | [Die Kamera knackt] |  |
+| SUB_80 | UI | [Der Auslöser, ganz nah] |  |
 
 ## Systemzeilen: Schummeln, Aufstehen, Umgebung
 
@@ -1515,6 +1576,7 @@ Viele dieser Texte stehen schon in `src/ui/i18n.ts`. Hier steht nur, was neu ist
 | ERF_21 | UI | Bis gleich · Den dritten Ton gesummt. | |
 | ERF_22 | UI | Kein Prozent zu viel · Mit der kleinsten Zahl aus dem Haus, die es zulässt. |  |
 | ERF_23 | UI | Unzustellbar · Die Einladung 0418 ist nie angekommen. |  |
+| ERF_24 | UI | Schattenseite · Alle sechs Schattenbilder fotografiert. |  |
 
 ### Abspann
 

@@ -52,6 +52,7 @@ export const act4: PhaseDef[] = [
     await s.say('A4_JUN_05', { wait: false });
     await s.wait(1); await s.hum('full'); await s.hum('wrong', true);
     await s.say('A4_JUN_06');
+    if (ctx.flags.get('fixed') === 'juna') await s.say('A4_JUN_F');
     s.offer('juna.record', tr('Platte auflegen'), () => void playTape(s, 5));
     // Ende C offer only when all five tapes were heard
     // Ende C: alle fünf Bänder, oder Band 5 und Junas Tagebuch (Fassung 2, damit der Weg auffindbar ist)
@@ -91,9 +92,14 @@ export const act4: PhaseDef[] = [
     await s.until(() => ctx.sensors.camera.eyesClosed, 10);
     await ctx.services.get('ui').fade?.(1, 1);
     let failed = false;
-    const watch = s.every(() => {
+    // Wer in der Dunkelkammer Junas Bild gerettet hat, darf einmal kurz blinzeln.
+    let mercy = ctx.flags.get('fixed') === 'juna' ? 1.5 : 0, slipped = false;
+    const watch = s.every((dt) => {
       const c = ctx.sensors.camera, m = ctx.sensors.mic;
-      if ((c.faceVisible && !c.eyesClosed) || (!['silent', 'breath'].includes(m.voiceClass) && !m.humming)) failed = true;
+      const open = c.faceVisible && !c.eyesClosed;
+      if (open && mercy > 0) { if (!slipped) { slipped = true; s.ui('A4_LIED_F'); } mercy -= dt; return; }
+      if (!open && slipped) mercy = 0;
+      if (open || (!['silent', 'breath'].includes(m.voiceClass) && !m.humming)) failed = true;
     });
     const beats: [number, () => Promise<void> | void][] = [
       [0, () => { s.cue('juna.song:start'); void s.say('A4_LIED_01', { hum: false, wait: false }).catch(() => {}); }],

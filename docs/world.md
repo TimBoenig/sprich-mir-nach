@@ -101,6 +101,10 @@ Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freis
 
 **Aufwand je Bild** (Zeichenaufrufe / Dreiecke, alle Durchgänge, Abschnitt `act2.blanks`, 21.12.): Empfang 587/69k (vorher 728/69k), Gang 385/32k (583/41k), Regie 212/29k (300/24k), Lager 927/226k (1433/361k), Sendesaal 768/183k, Foyer 903/184k, Heizungskeller 260/61k, Schlafsaal 235/67k. Bildrate auf echter Grafikkarte nicht gemessen.
 
+## Dunkelkammer (Fassung 5)
+
+`levels/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. Möbel in `props/dunkelkammer.ts`. Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.
+
 ## Kulisse 0417 (Fassung 4)
 
 `src/world/levels/deinPlatz.ts`: ein nachgebautes Zimmer neben Junas Zimmer, Tür `tuer_platz` vom Archiv, verschlossen bis `act4.place`. Zonen `zone.place`, `zone.place.desk`. Objekte `place.desk`, `place.screen`, `place.monitor`, dazu `reception.printer`.

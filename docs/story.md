@@ -537,3 +537,14 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 **Das blasse Andenken** läuft ab Stimmkabine 2 zwischen den Szenen herum. Es kommt näher, solange man es ansieht. Wegsehen und bis vier zählen hilft (`docs/dread.md`).
 
 **Schwierigkeit.** Die Vollständigkeit hat eine Untergrenze, die mit dem Weg steigt: 10 % (Beginn Akt 2), 18 % (Akt 3), 30 % (Akt 4), 40 % (Tür), bei „Besuch“ die Hälfte, bei „Vollabgleich“ das 1,2-Fache. Löschen geht nie darunter. Gehör, Blick, Lächeln und Lidschlag werden von Akt zu Akt strenger (`src/horror/tuning.ts`), die Zeit an der Tür sinkt auf 45 s. „Besuch“ bleibt durchgehend mild.
+
+## 22. Fassung 5: Was nur auf dem Foto zu sehen ist
+
+**`act2.darkroom` (Foyer, Dunkelkammer), zwischen `act2.foley` und `act2.phone`.** Margit hat eine Sofortbildkamera im Foyer gelassen. Das erste Bild zeigt eine Schrift, die im Raum nicht zu sehen ist. Ihr Zettel beschreibt vier Orte, dort steht je eine Zahl fürs Schloss der Dunkelkammer. Auf jedem Bild steht eine Gestalt, und auf jedem steht sie näher. Die Zahlen sind in jedem Durchlauf andere.
+
+**Die Wahl.** Auf der Leine hängen drei Bilder: Juna, Margit und der Spieler. Das Bad reicht für eines. Die Schale wird gewiegt, indem man den Kopf langsam neigt (oder mit A und D). Die anderen zwei werden schwarz. Danach löst die Kamera von selbst aus, und auf dem Bild steht jemand hinter dem Spieler.
+
+- Flag `fixed`: `juna` (im letzten Lied wird ein Ausrutscher verziehen, Zeile in Ende A), `margit` (sie erkennt sich in `act4.margit`, 12 % statt weniger), `du` (sofort 8 % weniger).
+- Die Kamera bleibt beim Spieler. Ab Akt 3 stehen in sechs Räumen Schatten, die nur sie sieht (Flag `shadows`, Erfolg `ERF_24`).
+
+Reihenfolge: … → `act2.foley` → **`act2.darkroom`** → `act2.phone` → …

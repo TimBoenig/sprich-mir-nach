@@ -91,13 +91,13 @@ describe('Menüs für Spielstände und Gerät', () => {
     button('Steuerung').click();
     const key = () => document.querySelector<HTMLElement>('[data-keep="bind:interact:key"]')!;
     key().click();
-    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyR' }));
-    expect(save.settings.keyBindings).toEqual({ interact: 'KeyR' });
-    expect(key().textContent).toBe('R');
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyT' }));
+    expect(save.settings.keyBindings).toEqual({ interact: 'KeyT' });
+    expect(key().textContent).toBe('T');
     save.updateSettings({ useCamera: false });
     key().click();
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyC' }));
-    expect(save.settings.keyBindings).toEqual({ interact: 'KeyR' });
+    expect(save.settings.keyBindings).toEqual({ interact: 'KeyT' });
     expect(document.querySelector('.toast')!.textContent).toContain('C');
   });
 });

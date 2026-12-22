@@ -1759,6 +1759,242 @@
    "direction": "Lösung: Schlüssel, Treppe, Kies, Donner, Tür"
   },
   {
+   "id": "A2_DUN_01",
+   "speaker": "JUNA",
+   "text": "Fünf waren von dir. Das sechste war von jemandem, den du nicht siehst. Auf der Bank im Foyer liegt eine Kamera. Nimm sie mit.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt. Noch in der Kammer",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_02",
+   "speaker": "JUNA",
+   "text": "Die hat Margit gehört. Es versteckt sich vor Augen, darin ist es gut. Vor einem Foto nicht. Ein Foto schaut ja niemand an.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt. Mit der Kamera in der Hand",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_03",
+   "speaker": "JUNA",
+   "text": "Neben den Plakaten ist eine Tür mit einem Zahlenschloss. Fotografier das Schloss.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt zwei Töne",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_04",
+   "speaker": "JUNA",
+   "text": "Siehst du? Das stand die ganze Zeit da.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt zwei Töne. Nach dem ersten Bild",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_05",
+   "speaker": "JUNA",
+   "text": "Das ist die Dunkelkammer. Vier Zahlen, und Margit hat jede woanders hingeschrieben. Ihr Zettel hängt gleich daneben.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_F1",
+   "speaker": "JUNA",
+   "text": "Das ist eine. Und wer ist das da hinten auf dem Bild?",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt zwei Töne. Erste Zahl",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_F2",
+   "speaker": "JUNA",
+   "text": "Die zweite. Auf diesem Bild steht es näher.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt zwei Töne. Zweite Zahl",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_F3",
+   "speaker": "JUNA",
+   "text": "Die dritte. Dreh dich ruhig um. Da ist nichts. Das ist ja das Schlimme.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt zwei Töne. Dritte Zahl",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_F4",
+   "speaker": "JUNA",
+   "text": "Das waren alle vier. Auf dem letzten Bild steht es direkt vor dir. Geh zur Dunkelkammer. Nicht rennen.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt, flüstert. Vierte Zahl",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_06",
+   "speaker": "JUNA",
+   "text": "Falsch. Und jetzt hat es gehört, dass wir probieren.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt zwei Töne. Falsche Zahl",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_07",
+   "speaker": "JUNA",
+   "text": "Hier hat Margit entwickelt, was es nicht geben darf. Drei Bilder hängen noch. Sie sind nicht fixiert. Bald werden sie schwarz.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt. In der Dunkelkammer",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_08",
+   "speaker": "JUNA",
+   "text": "Der Rest in der Schale reicht für ein einziges. Das bleibt. Die anderen beiden sind dann weg. Auch aus dem Haus.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_09",
+   "speaker": "JUNA",
+   "text": "Ich bin auf einem davon. Das soll dich nicht beeinflussen.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt zwei Töne. Zu beiläufig",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_P1",
+   "speaker": "UI",
+   "text": "Juna fixieren",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Bild an der Leine"
+  },
+  {
+   "id": "A2_DUN_P2",
+   "speaker": "UI",
+   "text": "Margit fixieren",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Bild an der Leine"
+  },
+  {
+   "id": "A2_DUN_P3",
+   "speaker": "UI",
+   "text": "Dich fixieren",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Bild an der Leine"
+  },
+  {
+   "id": "A2_DUN_10",
+   "speaker": "JUNA",
+   "text": "Und jetzt wieg die Schale. Links, rechts. Ganz langsam, sonst reißt es.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_11J",
+   "speaker": "JUNA",
+   "text": "Du hättest jedes nehmen können. … Danke. Ich hatte vergessen, wie ich aussehe.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt, leise. Wahl: Juna",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_11M",
+   "speaker": "JUNA",
+   "text": "Margit. Gut. Dann hat wenigstens ein Bild von ihr noch ein Gesicht.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt. Wahl: Margit",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_11D",
+   "speaker": "JUNA",
+   "text": "Dich. Das ist vernünftig. Was du behältst, hat es nicht. Margit hätte es auch so gemacht. Hat sie aber nicht.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt. Wahl: du",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_12",
+   "speaker": "JUNA",
+   "text": "Warst du das? Ich habe nichts gedrückt, und du auch nicht. Wer hat das gemacht?",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt zwei Töne. Die Kamera hat von selbst ausgelöst",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_13",
+   "speaker": "JUNA",
+   "text": "Raus hier. Behalt die Kamera. Wenn sie knackt, ist etwas im Raum. Dann such es nicht. Fotografier es.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "summt",
+   "hum": true
+  },
+  {
+   "id": "A2_DUN_T0",
+   "speaker": "SCHILD",
+   "text": "SIE\\nSTEHT\\nHINTER DIR",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Kreideschrift, nur auf dem Foto"
+  },
+  {
+   "id": "A2_DUN_S1",
+   "speaker": "SCHILD",
+   "text": "ICH HABE\\nGELÄCHELT",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Schattenbild Lichtstudio"
+  },
+  {
+   "id": "A2_DUN_S2",
+   "speaker": "SCHILD",
+   "text": "DAS BIN\\nICH NICHT",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Schattenbild Schneideraum"
+  },
+  {
+   "id": "A2_DUN_S3",
+   "speaker": "SCHILD",
+   "text": "NIE WIEDER\\nSPRECHEN",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Schattenbild Sendesaal"
+  },
+  {
+   "id": "A2_DUN_S4",
+   "speaker": "SCHILD",
+   "text": "HIER IST\\nES WARM",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Schattenbild Heizungskeller"
+  },
+  {
+   "id": "A2_DUN_S5",
+   "speaker": "SCHILD",
+   "text": "FREI AB\\nMORGEN",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Schattenbild Schlafsaal"
+  },
+  {
+   "id": "A2_DUN_S6",
+   "speaker": "SCHILD",
+   "text": "ER HÖRT\\nDICH",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Schattenbild Archiv"
+  },
+  {
+   "id": "A2_DUN_SN",
+   "speaker": "UI",
+   "text": "Schattenbild {n} von {max}. Was auf dem Foto ist, hat das Haus nicht mehr.",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "nach jedem Schattenbild"
+  },
+  {
+   "id": "FUND_19_D",
+   "speaker": "SCHILD",
+   "text": "Vier Zahlen, vier Orte. Bitte nicht suchen, nur fotografieren. 1. Die Tür, durch die noch nie jemand gegangen ist. 2. Der Einzige hier, der nie blinzeln muss. 3. Hier ist immer noch November. 4. Es klingelt noch nicht. Gehen Sie trotzdem nicht ran. M. Sander",
+   "section": "A2.6d Dunkelkammer",
+   "direction": "Zettel neben der Dunkelkammer"
+  },
+  {
    "id": "A2_TEL_01",
    "speaker": "SCHILD",
    "text": "Unsere Stimmen",
@@ -4033,6 +4269,14 @@
    "hum": true
   },
   {
+   "id": "A4_JUN_F",
+   "speaker": "JUNA",
+   "text": "Du hast mein Bild noch in der Tasche. Lass es da. Wenn du nachher blinzelst, halte ich dir die Augen zu. Einmal.",
+   "section": "A4.3 Junas Zimmer (R17)",
+   "direction": "summt. Nur, wenn Junas Bild fixiert wurde",
+   "hum": true
+  },
+  {
    "id": "A4_JUN_C1",
    "speaker": "JUNA",
    "text": "Du hast alle seine Bänder gehört. Dann weißt du, was mir fehlt.",
@@ -4184,6 +4428,13 @@
    "text": "(Stille. Nichts sagt dir, dass es vorbei ist.)",
    "section": "A4.3 Junas Zimmer (R17)",
    "direction": "Sekunde 60 bis 70. Kein Summen, kein „Jetzt\". Wer wartet, bis es zehn Sekunden still war, hat bestanden"
+  },
+  {
+   "id": "A4_LIED_F",
+   "speaker": "UI",
+   "text": "Das Bild in deiner Tasche wird warm. Schnell, Augen zu.",
+   "section": "A4.3 Junas Zimmer (R17)",
+   "direction": "einmal, wenn Junas Bild fixiert wurde"
   },
   {
    "id": "A4_PLA_01",
@@ -4668,6 +4919,20 @@
    "direction": "wenn Frage 5 mit Kopfschütteln beantwortet wurde"
   },
   {
+   "id": "A4_MAR_F",
+   "speaker": "VORGAENGER",
+   "text": "Sie haben mein Bild aufgehoben. Dann weiß ich ja noch, wie ich gucken muss.",
+   "section": "A4.4c Margit",
+   "direction": "nur, wenn Margits Bild fixiert wurde"
+  },
+  {
+   "id": "A4_TUE_F",
+   "speaker": "ANDENKEN",
+   "text": "Von mir gibt es kein Bild. Das hast du für dich behalten.",
+   "section": "A4.4c Margit",
+   "direction": "an der Tür, nur wenn das eigene Bild fixiert wurde"
+  },
+  {
    "id": "A4_TUE_01",
    "speaker": "HAUS",
    "text": "Abschlussabgleich. Bitte treten Sie beide vor die Tür.",
@@ -5060,6 +5325,13 @@
    "text": "Am nächsten Morgen fällt bei jemandem, den du gut kennst, ein Brief durch den Schlitz. Es liegt ein Band darin. Es klingt nach dir.",
    "section": "Ende A, Zusatz Fassung 2",
    "direction": "nur ohne den Brief. Danach die Clips `FUER` und `S6`"
+  },
+  {
+   "id": "EA_14",
+   "speaker": "UI",
+   "text": "In deiner Jackentasche steckt ein Foto. Eine junge Frau lacht. Sie sieht aus, als würde sie gleich summen.",
+   "section": "Ende A, Zusatz Fassung 2",
+   "direction": "nur, wenn Junas Bild fixiert wurde"
   },
   {
    "id": "BAND_1",
@@ -5639,6 +5911,19 @@
    "direction": "Mappe"
   },
   {
+   "id": "FUND_19_T",
+   "speaker": "UI",
+   "text": "Margits Zettel",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "Foyer"
+  },
+  {
+   "id": "FUND_19_N",
+   "speaker": "UI",
+   "text": "Vier Zahlen für die Dunkelkammer: eine Tür, durch die niemand geht, einer, der nie blinzelt, ein Ort, an dem immer November ist, und etwas, das noch nicht klingelt.",
+   "section": "Fundstücke, Fassung 3"
+  },
+  {
    "id": "FUND_B6_T",
    "speaker": "UI",
    "text": "Diktatband 6 (1987)",
@@ -5657,6 +5942,13 @@
    "text": "Der Nachhall glaubt, was er hört. Mit Geräuschen kann ich ihn täuschen.",
    "section": "Fundstücke, Fassung 3",
    "direction": "nach `A2_FOL_12`"
+  },
+  {
+   "id": "NOTIZ_FOTO",
+   "speaker": "UI",
+   "text": "Das Haus versteckt sich vor Augen, nicht vor Fotos. Wenn die Kamera knackt, ist etwas im Raum, das ich nur auf dem Bild sehe.",
+   "section": "Fundstücke, Fassung 3",
+   "direction": "nach `A2_DUN_13`"
   },
   {
    "id": "NOTIZ_MASKE",
@@ -6374,6 +6666,89 @@
    "section": "Ziele Fassung 3"
   },
   {
+   "id": "ZIEL_DUN_1",
+   "speaker": "UI",
+   "text": "Nimm die Kamera von der Bank im Foyer",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_DUN_2",
+   "speaker": "UI",
+   "text": "Fotografier das Zahlenschloss: {taste} halten, zielen, loslassen",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_DUN_2H",
+   "speaker": "UI",
+   "text": "Solange du die Taste hältst, siehst du durch den Sucher. Rechts schlägt eine Nadel aus, wenn etwas Verborgenes in der Nähe ist.",
+   "section": "Ziele Fassung 3",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_DUN_3",
+   "speaker": "UI",
+   "text": "Lies Margits Zettel neben der Tür",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_DUN_4",
+   "speaker": "UI",
+   "text": "Fotografier die vier Orte von Margits Zettel ({n} von 4)",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_DUN_4H1",
+   "speaker": "UI",
+   "text": "Die Tür, durch die nie jemand geht, steht in der Geräuschkammer. Den Zettel findest du in der Mappe.",
+   "section": "Ziele Fassung 3",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_DUN_4H2",
+   "speaker": "UI",
+   "text": "Herr Schuppe im Wartezimmer blinzelt nie.",
+   "section": "Ziele Fassung 3",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_DUN_4H3",
+   "speaker": "UI",
+   "text": "In der Teeküche hängt ein Kalender.",
+   "section": "Ziele Fassung 3",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_DUN_4H4",
+   "speaker": "UI",
+   "text": "Am Empfang steht ein Telefon.",
+   "section": "Ziele Fassung 3",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_DUN_5",
+   "speaker": "UI",
+   "text": "Stell die vier Zahlen am Schloss ein",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_DUN_6",
+   "speaker": "UI",
+   "text": "Geh in die Dunkelkammer",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_DUN_7",
+   "speaker": "UI",
+   "text": "Nimm ein Bild von der Leine. Nur dieses eine bleibt.",
+   "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_DUN_8",
+   "speaker": "UI",
+   "text": "Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 6)",
+   "section": "Ziele Fassung 3"
+  },
+  {
    "id": "ZIEL_MAS_1",
    "speaker": "UI",
    "text": "Geh in den Maskenraum",
@@ -6792,6 +7167,18 @@
    "id": "SUB_78",
    "speaker": "UI",
    "text": "[Jemand atmet in den Hörer]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_79",
+   "speaker": "UI",
+   "text": "[Die Kamera knackt]",
+   "section": "Untertitel für Geräusche, Fassung 3"
+  },
+  {
+   "id": "SUB_80",
+   "speaker": "UI",
+   "text": "[Der Auslöser, ganz nah]",
    "section": "Untertitel für Geräusche, Fassung 3"
   },
   {
@@ -7484,6 +7871,12 @@
    "id": "ERF_23",
    "speaker": "UI",
    "text": "Unzustellbar · Die Einladung 0418 ist nie angekommen.",
+   "section": "Erfolge"
+  },
+  {
+   "id": "ERF_24",
+   "speaker": "UI",
+   "text": "Schattenseite · Alle sechs Schattenbilder fotografiert.",
    "section": "Erfolge"
   },
   {

@@ -448,4 +448,12 @@ export const EN: Record<string, string> = {
   "NEIN": "NO",
   "NICHT": "DO NOT",
   "HIER": "HERE",
+  // Dunkelkammer und Sofortbildkamera
+  "Dunkelkammer": "Darkroom",
+  "in die Dunkelkammer": "to the darkroom",
+  "Kein Licht!\nEs sieht sonst mit.": "No light!\nOr it will watch.",
+  "Nicht suchen.\nFotografieren.\nM. S.": "Do not search.\nPhotograph.\nM. S.",
+  "NICHT\nEINSCHALTEN": "DO NOT\nSWITCH ON",
+  "Steuerkreuz: Zahlen einstellen · A: öffnen · B: weggehen": "D-pad: set the numbers · A: open · B: leave",
+  "Zahlentasten oder Pfeile: einstellen · Enter: öffnen · Esc: weggehen": "Number keys or arrows: set · Enter: open · Esc: leave",
 };

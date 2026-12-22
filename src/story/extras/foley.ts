@@ -41,7 +41,7 @@ async function repeat(s: Script, order: readonly Sound[], pressed: Sound[], goal
   }
 }
 
-export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next: 'act2.phone', checkpoint: true, decay: 0.66 }, async (s) => {
+export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next: 'act2.darkroom', checkpoint: true, decay: 0.66 }, async (s) => {
   const { ctx } = s;
   await s.say('A2_FOL_01');
   await s.reach('zone.geraeuschkammer', { fallbackWait: 1, goal: T('ZIEL_FOL_1') });
@@ -99,6 +99,5 @@ export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next
   move(s, 'foley.door', 'swing', 1);
   shock(s, 'foley_sechs', 0.6);
   await s.say('A2_FOL_14');
-  await s.reach('zone.reception', { fallbackWait: 1, goal: T('ZIEL_FOL_7') });
   s.next();
 });
