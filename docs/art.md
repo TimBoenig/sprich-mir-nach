@@ -93,6 +93,19 @@ Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/fi
 - Tagsüber etwas mehr Streulicht und weniger Lampe (`decay.ts`: `hemi`, `lamp`), damit Böden nicht ausbrennen. In den späten Akten ist das Dunkel neben dem Taschenlicht nicht mehr ganz schwarz.
 - Mond und Blitz stehen still, ihr Schatten wird nur jedes sechste Bild gerechnet.
 
+### Lichter im Zaum (22.12., abends)
+
+Anlass: Manches spiegelte grell, die Taschenlampe machte aus jeder nahen Wand einen weißen Fleck.
+- **Taschenlicht aus der Nähe:** Es wird unter vier Metern kaum noch heller (`LIGHTS_PARS` in `style/materials.ts`, erkannt am Abfall von genau 1). Schilder, Tapete und Kacheln bleiben im Kegel lesbar. Der Rand des Kegels ist weicher (`torchCookie`).
+- **Weiche Schulter:** Alles über `SHOULDER` wird im Kamerabild gestaucht statt abgeschnitten (`TAPE_FRAG` in `style/post.ts`), die Filmkurve wirkt in den Lichtern nur schwach.
+- **Glanz:** Glanzpunkte sind begrenzt, die kleinste Rauheit ist 0,2 (`SPECULAR_MAIN`). Metall spiegelt Decke und Boden, sonst wäre es schwarz mit weißen Strichen. Gespiegelte Lampen auf Böden sind gedämpft.
+- **Leuchtschilder** (`label` mit `glow`) sind nicht mehr reinweiß.
+- **Band:** Nachbarzeilen wandern gemeinsam. Kanten wellen sich leicht, statt zu zerfransen.
+- **Grundlicht** (`hemi`) ist vor allem in der Mitte des Spiels niedriger, Ecken werden dunkler.
+- **Muster `estrich`:** gegossener Kellerboden mit Fugen, Rissen und Wasserrändern.
+- **Bäume der Umgebung:** `world/game/baeume.ts`, je Art eine nahe und eine ferne Krone als InstancedMesh, im November zum Teil gelb und rostig.
+- **Prüfen:** `node tools/playtest/rundgang.mjs --torch --near --lights off` macht Bilder aus allen Räumen und nennt den Anteil ausgebrannter Bildpunkte. Über 1 Prozent im Taschenlicht ist zu hell.
+
 ## Menüs und Oberfläche (für `src/ui`)
 
 - Das Bild trägt eine Videorekorder-Einblendung (`createTapeOsd`): „PLAY ▶“ oben links, Datum unten links, Bandzähler unten rechts, weiße Blockschrift mit leichtem Farbsaum. Sie kippt zu „REC ●“ und kaputtem Datum. Die Menüs dürfen sie übernehmen oder ersetzen.

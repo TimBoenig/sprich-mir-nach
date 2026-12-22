@@ -165,7 +165,7 @@ void main() {
   float n1 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   float n2 = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   // Raue Flächen streuen: die Normale zittert ein wenig, der Weichzeichner macht daraus einen matten Schein
-  vec3 n = normalize(uUp + (vec3(n1, n2, fract(n1 + n2 * 7.0)) - 0.5) * mix(0.10, 0.015, gloss));
+  vec3 n = normalize(uUp + (vec3(n1, n2, fract(n1 + n2 * 7.0)) - 0.5) * mix(0.13, 0.035, gloss));
   vec3 r = reflect(v, n);
   float t = 0.05 + 0.02 * z, prev = 0.0;
   float grow = pow(14.0 / t, 1.0 / float(RAY_STEPS));
@@ -187,7 +187,8 @@ void main() {
         if (-q.z > viewZ(uv)) b = m; else a = m;
       }
       vec2 e = smoothstep(vec2(0.0), vec2(0.08), uv) * smoothstep(vec2(1.0), vec2(0.9), uv);
-      col = min(texture2D(tColor, uv).rgb, vec3(5.0));
+      col = texture2D(tColor, uv).rgb;
+      col /= 1.0 + max(col.r, max(col.g, col.b)) * 0.35; // gespiegelte Lampen: Schein statt weißer Streifen
       hit = e.x * e.y * smoothstep(14.0, 8.0, t);
       break;
     }
@@ -314,6 +315,7 @@ uniform float uGlitch, uBreath, uEyelid, uFlash, uDarkness, uBrightness;
 uniform vec3 uFlashColor;
 varying vec2 vUv;
 
+const float SHOULDER = 0.5;  // ab hier werden Lichter gestaucht
 const float LINES = 480.0;   // Zeilen des Bandes
 const float HRES = 640.0;    // waagerechte Auflösung des Bandes
 
@@ -339,6 +341,10 @@ vec3 grab(vec2 uv) {
   // Teils je Farbkanal, mehr nach Helligkeit: So bleiben helle Farben farbig, statt nach Gelb zu kippen
   vec3 c = max(texture2D(tColor, uv).rgb * uGain * gExpo, 0.0);
   float m = max(c.r, max(c.g, c.b)) + 1e-4;
+  // Weiche Schulter: Was heller ist als eine weiße Wand, wird gestaucht statt abgeschnitten. Muster und Schrift bleiben im Licht lesbar.
+  float s = m > SHOULDER ? SHOULDER + (m - SHOULDER) / (1.0 + (m - SHOULDER) * 0.62) : m;
+  c *= s / m;
+  m = s;
   return pow(mix(aces(c), c / m * aces(vec3(m)).x, 0.68), vec3(1.0 / (2.2 * uBrightness))); // Helligkeit aus den Einstellungen: vor dem Rauschen, sonst wird es mit verstärkt
 }
 
@@ -365,7 +371,8 @@ void main() {
   float roll = fract(0.62 + uTime * 0.05);
   float bar = smoothstep(0.03, 0.0, abs(uv.y - roll)) * uTape;
   float headSwitch = smoothstep(0.03, 0.0, uv.y) * smoothstep(0.0, 0.3, uTape);
-  float jit = hash12(vec2(line, t30)) - 0.5;
+  // Zeitfehler des Bandes: Nachbarzeilen wandern gemeinsam, senkrechte Kanten wellen sich, statt zu zerfransen
+  float jit = (vnoise(vec2(line * 0.045, t30 * 0.6)) - 0.5) * 0.75 + (hash12(vec2(line, t30)) - 0.5) * 0.28;
   uv.x += tear + jit * (uLineJitter + bar * 0.02 + uGlitch * 0.006) + headSwitch * 0.02 * sin(uv.y * 700.0 + uTime * 30.0);
 
   // Helligkeit scharf mit Überschwingern, Farbe verschmiert und nach rechts versetzt
@@ -386,7 +393,8 @@ void main() {
 
   // Filmkurve um einen festen Mittelwert, danach Schatten blaugrün und Lichter warm
   col = clamp(col, 0.0, 1.0);
-  col = mix(col, col * col * (3.0 - 2.0 * col), uContrast);
+  vec3 bent = col * col * (3.0 - 2.0 * col);
+  col = mix(col, bent, uContrast * mix(1.0, 0.35, smoothstep(0.5, 0.85, luma(col)))); // Schatten voll, Lichter nur halb: sonst brennt Helles aus
   float tone = luma(col);
   col += uSplit * (vec3(-0.022, 0.006, 0.020) * smoothstep(0.02, 0.16, tone) * smoothstep(0.55, 0.12, tone)
                  + vec3(0.030, 0.008, -0.030) * smoothstep(0.45, 0.9, tone));

@@ -95,8 +95,8 @@ describe('Umgebung: Aufwand', () => {
     const s = createSurroundings(new THREE.Scene());
     const st = s.stats();
     console.log('Umgebung:', st);
-    expect(st.meshes).toBeLessThanOrEqual(8);
-    expect(st.triangles).toBeLessThan(16000);
+    expect(st.meshes).toBeLessThanOrEqual(14); // davon acht Baumarten, vervielfältigt
+    expect(st.triangles).toBeLessThan(80000);
     s.dispose();
   });
 });

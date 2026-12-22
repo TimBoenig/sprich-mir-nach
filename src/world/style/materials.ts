@@ -2,6 +2,7 @@ import {
   Color,
   Vector3,
   DoubleSide,
+  ShaderChunk,
   FrontSide,
   MeshStandardMaterial,
   ShaderMaterial,
@@ -284,6 +285,32 @@ if (uSbRim > 0.0) {
 }
 `;
 
+/**
+ * Taschenlicht aus der Nähe: Mit echtem Abfall wäre eine Wand in einem Meter Abstand ein weißer Fleck ohne Muster. Ab vier Metern
+ * bleibt es, wie es war, davor steigt es nur noch sanft. Erkannt wird die Lampe am Abfall von genau 1 (lights.ts), alle anderen Lampen haben mehr.
+ */
+const TORCH_FALLOFF_FROM = 'float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );';
+const LIGHTS_PARS = ShaderChunk.lights_pars_begin.replace(
+  TORCH_FALLOFF_FROM,
+  'float distanceFalloff = decayExponent == 1.0 ? 1.75 / ( lightDistance + 3.0 ) * mix( 0.3, 1.0, smoothstep( 0.2, 2.4, lightDistance ) ) : 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );',
+);
+
+/**
+ * Glanz im Zaum: Ein Glanzpunkt darf aufblitzen, aber nicht als weißer Klecks stehen bleiben. Dazu spiegelt Metall Decke und Boden
+ * des Raums, sonst ist es schwarz mit weißen Strichen.
+ */
+const SPECULAR_MAIN = /* glsl */ `
+{
+  #if NUM_HEMI_LIGHTS > 0
+    vec3 sbR = reflect(-geometryViewDir, normal);
+    float sbStreak = 0.75 + 0.5 * sbNoise3(vec3(sbR.x * 3.0, sbR.y * 7.0, sbR.z * 3.0) + vSbWorldPos * 0.35);
+    reflectedLight.indirectSpecular += material.specularColorBlended * metalnessFactor * getHemisphereLightIrradiance(hemisphereLights[0], sbR) * RECIPROCAL_PI * sbStreak * 1.5;
+  #endif
+  float sbPeak = max(reflectedLight.directSpecular.r, max(reflectedLight.directSpecular.g, reflectedLight.directSpecular.b));
+  reflectedLight.directSpecular /= 1.0 + sbPeak * 1.4;
+}
+`;
+
 /** Glanz waagerechter Flächen für die Spiegelungen in post.ts: 1 minus Glanz im Alphakanal. */
 const GLOSS_MAIN = /* glsl */ `
 #ifdef OPAQUE
@@ -388,8 +415,10 @@ export class StyleMaterials {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`)
         .replace('#include <map_fragment>', FRAGMENT_MAP)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(clamp(roughnessFactor * sbPolish, 0.08, 1.0), 0.12, sbDamp);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(clamp(roughnessFactor * sbPolish, 0.2, 1.0), 0.22, sbDamp);')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${BUMP_MAIN}`)
+        .replace('#include <lights_pars_begin>', LIGHTS_PARS)
+        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${SPECULAR_MAIN}`)
         .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${GLOSS_MAIN}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${RIM_MAIN}`);
     };

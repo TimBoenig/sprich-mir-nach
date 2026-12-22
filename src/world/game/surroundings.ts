@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildCrowns, type TreeSpec } from './baeume';
 
 /**
  * Die Umgebung von Studio Morgenrot: eine Vorstadtstraße von 1979.
@@ -91,10 +92,8 @@ export const LAMPS: LampSpec[] = [
   { x: 21, z: 13.2, dir: 1, dies: 0.95 },
 ];
 
-export type TreeKind = 'laub' | 'tanne' | 'birke' | 'pappel';
-export interface TreeSpec { x: number; z: number; kind: TreeKind; s: number }
-/** So weit reicht die Krone vom Stamm weg (mal s), passend zu buildTree. */
-export const CROWN: Record<TreeKind, number> = { laub: 2.8, tanne: 1.7, birke: 1.6, pappel: 1.6 };
+export { CROWN, type TreeKind, type TreeSpec } from './baeume';
+const isFarTree = (t: TreeSpec): boolean => Math.hypot(t.x - 5, t.z - 8) > 46;
 
 function mulberry(seed: number): () => number {
   let a = seed >>> 0;
@@ -297,33 +296,18 @@ function buildHouse(m: Mesher, glass: Mesher, glows: Glow[], h: HouseSpec, rnd: 
   });
 }
 
-function buildTree(m: Mesher, t: TreeSpec, rnd: () => number): void {
-  const s = t.s, far = Math.hypot(t.x - 5, t.z - 8) > 30;
-  const blob = far ? UNIT.blobLow : UNIT.blob;
-  const greens = ['#6A9A72', '#5C8C66', '#77A67C', '#527F5E'];
-  const g = greens[Math.floor(rnd() * greens.length)];
+/** Nur die Stämme, die Kronen stehen in baeume.ts. */
+function buildTrunk(m: Mesher, t: TreeSpec, rnd: () => number): void {
+  const s = t.s;
   m.at(t.x, t.z, rnd() * 360, () => {
     if (t.kind === 'laub') {
-      m.add(UNIT.taper, '#5E4028', { y: 1.5 * s, sx: 0.5 * s, sy: 3 * s, sz: 0.5 * s });
-      m.add(blob, g, { y: 4.6 * s, sx: 4.6 * s, sy: 4.0 * s, sz: 4.4 * s });
-      m.add(far ? UNIT.blobLow : blob, greens[1], { x: 1.3 * s, y: 3.7 * s, z: 0.5 * s, sx: 3 * s, sy: 2.6 * s, sz: 3 * s });
-      if (!far) m.add(blob, greens[2], { x: -1.2 * s, y: 4.0 * s, z: -0.6 * s, sx: 2.9 * s, sy: 2.6 * s, sz: 2.8 * s });
-    } else if (t.kind === 'tanne') {
-      m.add(UNIT.cyl6, '#4E3622', { y: 0.6 * s, sx: 0.35 * s, sy: 1.2 * s, sz: 0.35 * s });
-      const c = ['#3F6A56', '#38604E', '#325646'];
-      m.add(UNIT.cone, c[0], { y: 2.2 * s, sx: 3.4 * s, sy: 3 * s, sz: 3.4 * s });
-      m.add(UNIT.cone, c[1], { y: 3.9 * s, sx: 2.6 * s, sy: 2.8 * s, sz: 2.6 * s });
-      m.add(UNIT.cone, c[2], { y: 5.5 * s, sx: 1.7 * s, sy: 2.6 * s, sz: 1.7 * s });
-    } else if (t.kind === 'birke') {
-      m.add(UNIT.cyl6, '#D8D4C6', { y: 2.4 * s, sx: 0.22 * s, sy: 4.8 * s, sz: 0.22 * s });
-      m.add(UNIT.cyl6, '#3a3632', { y: 1.4 * s, sx: 0.235 * s, sy: 0.12 * s, sz: 0.235 * s });
-      m.add(UNIT.cyl6, '#3a3632', { y: 2.7 * s, sx: 0.23 * s, sy: 0.1 * s, sz: 0.23 * s });
-      m.add(blob, '#8DB07A', { y: 5.2 * s, sx: 2.4 * s, sy: 3.2 * s, sz: 2.3 * s });
-      m.add(blob, '#7FA46E', { x: 0.7 * s, y: 4.0 * s, sx: 1.8 * s, sy: 2.2 * s, sz: 1.8 * s });
-    } else {
-      m.add(UNIT.cyl6, '#5E4028', { y: 1.2 * s, sx: 0.5 * s, sy: 2.4 * s, sz: 0.5 * s });
-      m.add(blob, '#557F60', { y: 8.5 * s, sx: 3.2 * s, sy: 14.5 * s, sz: 3.2 * s });
-    }
+      m.add(UNIT.taper, '#4A3626', { y: 1.6 * s, sx: 0.5 * s, sy: 3.2 * s, sz: 0.5 * s });
+      for (const [a, l] of [[0.5, 1.9], [2.6, 1.7], [4.5, 1.8]]) m.add(UNIT.taper, '#4A3626', { x: Math.sin(a) * 0.45 * s, y: 3.3 * s, z: Math.cos(a) * 0.45 * s, sx: 0.24 * s, sy: l * s, sz: 0.24 * s, ry: a, rx: 0.55 });
+    } else if (t.kind === 'tanne') m.add(UNIT.taper, '#3E2D20', { y: 1.6 * s, sx: 0.36 * s, sy: 3.2 * s, sz: 0.36 * s });
+    else if (t.kind === 'birke') {
+      m.add(UNIT.taper, '#CFCBBD', { y: 2.5 * s, sx: 0.24 * s, sy: 5 * s, sz: 0.24 * s });
+      for (const [y, h] of [[0.5, 0.2], [1.4, 0.1], [2.0, 0.06], [2.7, 0.12]]) m.add(UNIT.cyl6, '#3a3632', { y: y * s, sx: (0.25 - y * 0.018) * s, sy: h * s, sz: (0.25 - y * 0.018) * s });
+    } else m.add(UNIT.taper, '#4A3626', { y: 1.4 * s, sx: 0.5 * s, sy: 2.8 * s, sz: 0.5 * s });
   });
 }
 
@@ -361,7 +345,7 @@ function buildFence(m: Mesher, x0: number, x1: number, z: number, color: string)
 }
 
 function buildHedge(m: Mesher, x0: number, z0: number, x1: number, z1: number, h = 1.1): void {
-  m.box('#4F7A5A', (x0 + x1) / 2, 0, (z0 + z1) / 2, Math.abs(x1 - x0) + 0.7, h, Math.abs(z1 - z0) + 0.7);
+  m.box('#4B6138', (x0 + x1) / 2, 0, (z0 + z1) / 2, Math.abs(x1 - x0) + 0.7, h, Math.abs(z1 - z0) + 0.7);
 }
 
 // ---------------------------------------------------------------- Himmel
@@ -471,7 +455,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   }
 
   for (const h of HOUSES) buildHouse(m, glass, glows, h, rnd);
-  for (const t of TREES) buildTree(m, t, rnd);
+  for (const t of TREES) buildTrunk(m, t, rnd);
 
   // Hecken und Zäune der Nachbarn
   buildHedge(m, -13.4, -8, -13.4, 11.2, 1.5); // Grenze zum linken Nachbarn
@@ -605,7 +589,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   };
   farMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, wetness);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFar, vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFar = position; vUp = normal;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFar, vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\n#ifdef USE_INSTANCING\nvFar = (instanceMatrix * vec4(position, 1.0)).xyz;\n#else\nvFar = position;\n#endif\nvUp = normal;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec3 vFar, vUp;
@@ -631,6 +615,13 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   };
   const far = mesh('far', m.build(), farMat);
   far.frustumCulled = false;
+  for (const c of buildCrowns(TREES, isFarTree, mulberry(1987))) {
+    const o = new THREE.InstancedMesh(c.geo, farMat, c.count);
+    o.name = `surroundings:krone:${c.name}`;
+    c.place(o);
+    owned.push({ geo: c.geo, mat: farMat, ownMat: true });
+    group.add(o);
+  }
 
   // ---- Zaun und Gehweg nah am Spieler: Material des Stils (altert und verschmutzt mit)
   const near = new Mesher();
@@ -852,7 +843,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
     setWeather(w) {
       cloud = w.cloud;
       wetness.uWet.value = w.wet;
-      wetness.uHaze.value = w.rain * 0.85;
+      wetness.uHaze.value = Math.max(w.rain * 0.85, mode === 'day' ? 0.08 : 0); // auch bei klarem Wetter wird die Ferne etwas blasser
       clouds.uFlash.value = w.flash;
       clouds.uBolt.value = w.far < 0.6 ? w.flash : 0;
       clouds.uFlashAngle.value = w.angle;
@@ -882,7 +873,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
     },
     stats() {
       let triangles = 0, meshes = 0;
-      group.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh && me.visible) { meshes++; triangles += (me.geometry.index ? me.geometry.index.count : me.geometry.getAttribute('position').count) / 3; } });
+      group.traverse((o) => { const me = o as THREE.InstancedMesh; if (me.isMesh && me.visible) { meshes++; triangles += (me.isInstancedMesh ? me.count : 1) * (me.geometry.index ? me.geometry.index.count : me.geometry.getAttribute('position').count) / 3; } });
       return { meshes, triangles, watchers: watchers.filter((w) => w.visible).length, litWindows, lampsOn: lampLevel.filter((l) => l > 0).length };
     },
     dispose() {

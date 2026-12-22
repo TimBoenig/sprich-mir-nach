@@ -169,7 +169,7 @@ function torchCookie(): CanvasTexture | null {
   const bump = (r: number, at: number, w: number): number => Math.exp(-(((r - at) / w) ** 2));
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
     const dx = (x / s - 0.5) * 2, dy = (y / s - 0.5) * 2, r = Math.hypot(dx * 1.02, dy), a = Math.atan2(dy, dx);
-    let v = 0.62 * Math.exp(-((r / 0.24) ** 2)) + 0.46 / (1 + Math.exp((r - 0.6) * 22)) + 0.12 * (1 - Math.min(1, r)) + 0.07 * bump(r, 0.56, 0.05) + 0.06 * bump(r, 0.34, 0.03) - 0.07 * bump(r, 0.44, 0.035);
+    let v = 0.5 * Math.exp(-((r / 0.3) ** 2)) + 0.44 / (1 + Math.exp((r - 0.58) * 13)) + 0.16 * (1 - Math.min(1, r)) + 0.07 * bump(r, 0.56, 0.05) + 0.06 * bump(r, 0.34, 0.03) - 0.07 * bump(r, 0.44, 0.035);
     v *= 1 + 0.035 * Math.sin(a * 3 + 1) + 0.025 * Math.sin(a * 7 + r * 9);
     v *= 1 - 0.22 * bump(dx * 0.8 + dy * 0.6, 0.21, 0.012) * bump(dx * 0.6 - dy * 0.8, 0.1, 0.22);
     v *= r > 0.98 ? 0 : Math.min(1, (0.98 - r) * 8);
