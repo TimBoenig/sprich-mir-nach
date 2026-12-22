@@ -4,7 +4,6 @@ import { registerProp } from './registry';
 
 /** Requisiten der Fassung 5: Lichtbildvortrag im Sendesaal, Stimmlicht im Hallraum (der Raum selbst: schallkammer.ts). */
 
-const deg = THREE.MathUtils.degToRad;
 
 registerProp('leinwand', (b) => {
   /**
@@ -42,10 +41,6 @@ registerProp('leinwand', (b) => {
   b.group.userData.dispose = () => { tex?.dispose(); picture.dispose(); face.geometry.dispose(); border.geometry.dispose(); lamp.remove?.(); };
 });
 
-registerProp('platzkarte', (b) => {
-  // Reservierungskarte auf einem Klappstuhl des Saals. Der Ursprung ist der Sitzplatz.
-  put(b.group, b.sign(b.p('text', '0417'), { width: 0.2, aspect: 2, bg: '#efe6cf', fg: '#3a2a20' }), 0, 0.78, -0.14, deg(-8));
-});
 
 registerProp('stimmlicht', (b) => {
   /** Licht, das die Stimme macht: ein Punktlicht ohne Gehäuse. api: set(x, z, stärke) in Weltkoordinaten */

@@ -229,7 +229,7 @@ Das ganze Archiv ist eine einzige Bandmaschine und Morgenroth ihr Tonkopf (`prop
 
 ## Kleinigkeiten (22.12.)
 - `levels/kleinigkeiten.ts` füllt jeden Raum: `immer`, `tag` (weg in Fassungen mit `lightsOn: false`), `nacht` (nur dort). Neue Dinge einfach in die Liste schreiben, Ids `klein_…`.
-- Fabriken in `props/kleinkram.ts`. Jede Liste wird eine `sammlung` und kostet nur einen Zeichenaufruf je Material. Nur für Dinge ohne Bedienung.
+- Fabriken in `props/kleinkram.ts`, `papier.ts` und `tischkram.ts`. Jede Liste wird eine `sammlung` und kostet nur einen Zeichenaufruf je Material. Nur für Dinge ohne Bedienung.
 - Es bewegt sich etwas, wenn man wegsieht: Teddy (ab Verfall 0,15) dreht den Kopf zum Spieler, Schaukelpferd (ab 0,25) schaukelt, Bauklötze legen ein neues Wort.
 - `sonnenlicht` malt Fensterlicht auf den Boden und verschwindet mit dem Verfall.
 - Prüfen: `tests/world.kleinigkeiten.test.ts` und `tests/world.wege.test.ts`.

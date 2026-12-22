@@ -318,22 +318,6 @@ registerProp('garderobe', (b) => {
   b.collide(0.4, 0.4, 1.75);
 });
 
-registerProp('textpult', (b) => {
-  // Notenständer mit dem Satz, der nachgesprochen wird. api.setText
-  const g = b.group, m = stahl(b), ms = messing(b), dunkel = glatt(b, 'black', 0.55);
-  for (let i = 0; i < 3; i++) { const a = (i / 3) * PI * 2 + PI / 2, c = Math.cos(a), s = Math.sin(a); rohr(g, [[c * 0.012, 0.3, s * 0.012], [c * 0.1, 0.17, s * 0.1], [c * 0.21, 0.014, s * 0.21]], 0.009, m, 0.06); put(g, ball(0.014, gummi(b), 8), c * 0.21, 0.014, s * 0.21); }
-  rund(g, 0.015, 0.52, m, 0, 0.42, 0, false, 12); rund(g, 0.01, 0.5, m, 0, 0.84, 0, false, 10); dreh(g, [[0.014, 0], [0.022, 0.006], [0.022, 0.04], [0.014, 0.048]], dunkel, 0, 0.66, 0, 14); rund(g, 0.007, 0.05, ms, 0.035, 0.684, 0).rotation.z = PI / 2;
-  const top = put(g, new THREE.Group(), 0, 1.12, 0, grad(-25));
-  put(top, rbox(0.48, 0.35, 0.012, nussQuer(b), 0), 0, 0, 0.002); put(top, keder(0.485, 0.355, 0.012, 0.005, ms), 0, 0, 0.004).rotation.x = PI / 2;
-  put(top, rbox(0.48, 0.014, 0.055, nussQuer(b), 0), 0, -0.172, 0.03); put(top, rbox(0.48, 0.026, 0.006, ms, 0), 0, -0.162, 0.057);
-  put(top, rbox(0.06, 0.16, 0.02, dunkel, 0), 0, -0.03, -0.012); rund(top, 0.018, 0.09, ms, 0, -0.06, -0.03).rotation.z = PI / 2;
-  for (const s of [-1, 1]) { put(top, rbox(0.03, 0.012, 0.01, ms, 0), s * 0.13, 0.158, 0.014); } // Blattklemmen
-  const t = put(top, b.sign(b.p('text', ''), { width: 0.4, aspect: 1.5 }), 0, 0.01, 0.012);
-  b.anchor('text', t);
-  b.api('setText', ((s: string) => t.userData.setText(s)) as never);
-  b.collide(0.3, 0.3, 1.3);
-});
-
 registerProp('papierkorb', (b) => {
   // Gelochter Blechkorb mit Bördelrand, daneben ein Blatt, das nicht getroffen hat
   const g = b.group, r = rng(b.id), lack = glatt(b, b.p('color', 'orange'), 0.5), papier = b.m({ color: 'paper', roughness: 1, flat: true } as never), dunkel = glatt(b, 'black', 0.8);

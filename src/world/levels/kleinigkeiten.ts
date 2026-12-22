@@ -80,7 +80,7 @@ const PLAN: Record<string, Satz> = {
   teekueche: {
     immer: [
       i('kuehlschrank', at(1.68, 3.69, 180)), i('kuechenkram', at(0.68, 0.24, 0, 0.9), { teile: ['kaffee'] }), T.an('gewuerzbord', 'n', 1.25, 1.42), i('haengelampe', at(2.6, 2.7, 0, 2.8), { len: 1.05 }), T.an('jalousie', 'e', 2.0, 2.24, { w: 1.78, h: 0.5 }),
-      T.an('foto', 'w', 3.1, 1.55, { art: 'landschaft', w: 0.5, nr: 11 }), T.an('zeichnung', 's', 2.55, 1.5, { nr: 3, w: 0.26, schief: 3 }), i('kuechenkram', at(2.95, 2.82, 0, 0.74), { teile: ['tassen'] }),
+      T.an('foto', 'w', 3.1, 1.55, { art: 'landschaft', w: 0.5, nr: 11 }), T.an('zeichnung', 's', 2.55, 1.5, { nr: 3, w: 0.26, schief: 3 }), i('kuechenkram', at(2.1, 2.44, 0, 0.74), { teile: ['tassen'] }),
     ],
     nacht: [i('scherben', at(3.4, 1.35)), T.an('abdruecke', 'w', 3.2, 1.0, { w: 0.7, h: 0.8 }), T.an('fleck', 's', 2.9, 2.1, { w: 1.1, h: 0.9 }), T.webe('n'), T.webe('s')],
   },

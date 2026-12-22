@@ -192,7 +192,7 @@ const heizungskeller: RoomDef = {
     // Versteck nach dem Verbrennen (src/story/extras/versteck.ts)
     { id: 'heizung_spind', type: 'spind', ...wall(heizungSize, 'w', 1.3, 0, 0.32) },
     { id: 'heizung_tisch', type: 'tisch', x: 0.55, z: 3.9, rot: 90, params: { w: 1.1, d: 0.6 } },
-    { id: 'diktat_6', type: 'gegenstand', x: 0.55, z: 3.8, y: 0.74, params: { form: 'band', name: tr('Diktatband 6'), tags: ['band', 'diktat', 'diktat_6'] } },
+    { id: 'diktat_6', type: 'gegenstand', x: 0.55, z: 3.8, y: 0.74, params: { form: 'band', nr: 'Nr. 6', name: tr('Diktatband 6'), tags: ['band', 'diktat', 'diktat_6'] } },
     // Drei Spulen zur Auswahl, in Griffhöhe neben der Ofentür (src/story/extras/boiler.ts)
     { id: 'heizung_spulentisch', type: 'tisch', x: 3.55, z: 4.3, params: { w: 1.4, d: 0.45 } },
     spule('heizung_spule1', 4.0, '0402'), spule('heizung_spule2', 3.55, '0411'), spule('heizung_spule3', 3.1, '0416'),

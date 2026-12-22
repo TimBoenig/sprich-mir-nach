@@ -7,9 +7,9 @@ import { tr } from '../../i18n/lang';
  * Bedienung und Sichtbarkeit führt die Story (src/story/extras/clues.ts); Namen von außen in game/names.ts.
  */
 const band = (id: string, x: number, z: number, y = 0, rot = 0): PropDef =>
-  ({ id, type: 'gegenstand', x, z, y, rot, params: { form: 'band', name: tr('Diktiergerät 0416'), color: 'orange', tags: ['band', 'margit'] } });
+  ({ id, type: 'gegenstand', x, z, y, rot, params: { form: 'geraet', name: tr('Diktiergerät 0416'), color: 'orange', tags: ['band', 'margit'] } });
 const karte = (id: string, x: number, z: number, y: number, rot: number, name: string): PropDef =>
-  ({ id, type: 'gegenstand', x, z, y, rot, params: { form: 'karte', name, tags: ['fund'] } });
+  ({ id, type: 'gegenstand', x, z, y, rot, params: { form: 'tagebuch', name, tags: ['fund'] } });
 
 export const CLUE_PROPS: Record<string, PropDef[]> = {
   empfang: [

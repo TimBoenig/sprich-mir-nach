@@ -22,24 +22,26 @@ const CSS = `
 #photo-finder .streifen div{position:relative;width:12vmin;height:12vmin;background:#efe6d2;padding:.7vmin;box-sizing:border-box;color:#33261b;font:bold 5vmin/10.6vmin 'Courier New',ui-monospace,monospace;text-align:center}
 #photo-finder .streifen div.leer{background:rgba(20,17,14,.75);color:rgba(255,244,214,.55);outline:2px dashed rgba(255,244,214,.4)}
 #photo-finder .streifen canvas{display:block;width:100%;height:100%}
-.photo-print{position:fixed;left:50%;top:45%;z-index:21;pointer-events:none;width:58vmin;padding:2.2vmin 2.2vmin 0;background:#efe6d2;box-shadow:0 12px 34px rgba(0,0,0,.65);transform:translate(-50%,-150vh) rotate(6deg);transition:transform .55s cubic-bezier(.2,.8,.3,1),opacity .5s;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive}
+.photo-print{position:fixed;left:50%;top:45%;z-index:21;pointer-events:none;width:58vmin;padding:2.2vmin 2.2vmin 0;border-radius:.5vmin;background:radial-gradient(circle at 88% 96%,rgba(120,74,30,.28),transparent 22%),linear-gradient(105deg,#e2d6b6,#d9cba6 60%,#cbbb92);box-shadow:0 12px 34px rgba(0,0,0,.65);transform:translate(-50%,-150vh) rotate(6deg);transition:transform .55s cubic-bezier(.2,.8,.3,1),opacity .5s;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive}
 .photo-print.on{transform:translate(-50%,-50%) rotate(-1.5deg)}
 .photo-print.on.klein{transform:translate(calc(50vw - 78%),-50%) scale(.52) rotate(3deg)}
 .photo-print.off{opacity:0}
 .photo-print canvas{display:block;width:100%;aspect-ratio:1;background:#1b2622}
 .photo-print .chemie{position:absolute;left:2.2vmin;right:2.2vmin;top:2.2vmin;aspect-ratio:1;background:#26332e;transition:opacity 1.3s ease-in .2s}
 .photo-print.on .chemie{opacity:0}
+.photo-print::after{content:'';position:absolute;left:2.2vmin;right:2.2vmin;top:2.2vmin;aspect-ratio:1;box-shadow:inset 0 0 0 1px rgba(30,20,10,.55),inset 0 0 5vmin rgba(40,22,8,.45);background:linear-gradient(118deg,transparent 32%,rgba(255,244,214,.09) 38%,rgba(255,244,214,.03) 52%,transparent 54%)}
 .photo-print div.text{min-height:2em;line-height:2em;text-align:center;font-size:max(20px,3.6vmin);color:#33261b}
 .photo-print.klein div.text{font-size:max(34px,4.4vmin)}
 #photo-lock{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;background:rgba(8,7,6,.9);color:#f3e6c4;font-family:'Courier New',ui-monospace,monospace}
 #photo-lock .bilder{display:flex;gap:2vmin}
-#photo-lock .bild{width:min(19vmin,21vw);padding:1vmin 1vmin 0;background:#efe6d2;color:#33261b;text-align:center;font-size:max(16px,2vmin);line-height:2em}
+#photo-lock .bild{width:min(19vmin,21vw);padding:1vmin 1vmin 0;background:linear-gradient(105deg,#e2d6b6,#cbbb92);box-shadow:0 1vmin 2.4vmin rgba(0,0,0,.55);color:#33261b;text-align:center;font-size:max(16px,2vmin);line-height:2em}
 #photo-lock .bild:nth-child(odd){transform:rotate(-2deg)} #photo-lock .bild:nth-child(even){transform:rotate(1.5deg)}
 #photo-lock .bild canvas,#photo-lock .bild .leer{display:block;width:100%;aspect-ratio:1;background:#1b1916}
-#photo-lock .walzen{display:flex;gap:1.6vmin;padding:3vmin 4vmin;background:#6e6a62;border-radius:1.4vmin;box-shadow:inset 0 0 0 4px #3d3a35,0 2vmin 5vmin rgba(0,0,0,.6)}
+#photo-lock .walzen{display:flex;gap:1.6vmin;position:relative;padding:4vmin 6vmin 2.4vmin;border-radius:1.6vmin;background:radial-gradient(circle at 2vmin 2vmin,#bdb59c .75vmin,transparent .85vmin),radial-gradient(circle at calc(100% - 2vmin) 2vmin,#bdb59c .75vmin,transparent .85vmin),radial-gradient(circle at 2vmin calc(100% - 2vmin),#bdb59c .75vmin,transparent .85vmin),radial-gradient(circle at calc(100% - 2vmin) calc(100% - 2vmin),#bdb59c .75vmin,transparent .85vmin),linear-gradient(170deg,#2f6f72,#20565a 45%,#153d40);box-shadow:inset 0 .3vmin 0 rgba(170,220,210,.28),inset 0 -.5vmin 0 rgba(0,0,0,.35),0 2vmin 5vmin rgba(0,0,0,.65)}
+#photo-lock .walzen::before{content:'MORGENROT';position:absolute;left:50%;top:.8vmin;transform:translateX(-50%);padding:0 1.2vmin;background:#8f2f1c;color:#ead9b0;font:700 1.7vmin/2.4vmin Helvetica,Arial,sans-serif;letter-spacing:.14em;border-radius:.2vmin}
 #photo-lock .walze{width:11vmin;text-align:center;cursor:pointer;user-select:none}
-#photo-lock .walze b{display:block;font-size:11vmin;line-height:14vmin;background:linear-gradient(#0d0c0b,#2b2824 50%,#0d0c0b);color:#f3e6c4;border-radius:.8vmin;border:3px solid transparent}
-#photo-lock .walze.an b{border-color:#e2b04a}
+#photo-lock .walze b{display:block;font-size:11vmin;line-height:14vmin;background:linear-gradient(rgba(0,0,0,.85),transparent 34%,rgba(255,240,205,.1) 47%,transparent 62%,rgba(0,0,0,.85)),#24201c;color:#ead9b0;border-radius:.8vmin;border:.5vmin solid #a89f86;box-shadow:inset 0 0 1vmin #000,0 .3vmin .6vmin rgba(0,0,0,.4)}
+#photo-lock .walze.an b{border-color:#e2b04a;box-shadow:inset 0 0 1vmin #000,0 0 1.6vmin rgba(226,176,74,.55)}
 #photo-lock .walze span{display:block;font-size:max(18px,3vmin);line-height:4vmin}
 #photo-lock .falsch{animation:photo-shake .4s}
 @keyframes photo-shake{25%{transform:translateX(-1.6vmin)}75%{transform:translateX(1.6vmin)}}

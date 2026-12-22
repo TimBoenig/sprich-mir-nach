@@ -22,8 +22,8 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
 | `npm run fahrt -- act1.start --at 1,5,20` | Bilder aus einer Kamerafahrt | 30 s |
 | `node tools/playtest/nah.mjs regie_pult regie_vu=0.8,14,0.1` | Gegenstände aus der Nähe (Weite, Drehung, Höhe) | 30 s |
+| `node tools/playtest/tisch.mjs spule koffer=1.2,25,0.5 --dunkel` | Requisiten einzeln auf einem Tisch, mit Dreieckszahl (`--wand` für Hängendes) | 30 s |
 | `node tools/playtest/schau.mjs sofa 'tisch={"params":{"w":2}}'` | Möbel und Lampen im leeren Zimmer, hell und im Taschenlicht, mit Dreiecken und Zeichenaufrufen | 15 s |
-
 | `node tools/playtest/draussen.mjs --view haus,strasse --mode nacht` | Bilder von draußen mit freier Kamera (`tag`, `nacht`, `morgen`, `--cam`, `--stat`) | 20 s |
 | `node tools/playtest/rundgang.mjs --phase act2.control --rooms regie,maske` | Bilder aus Räumen und wie viel davon ausbrennt (`--torch`, `--near`, `--lights off`) | 10 s je Raum |
 
