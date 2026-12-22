@@ -8,6 +8,8 @@ Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
 - **Welt** (`src/world/game/voiceSource.ts`): hört `story:line`, sucht die Quelle und lässt sie leuchten
   (Ring, Lämpchen, Schallwellen, pumpende Membran; `src/world/props/talk.ts`, API `setTalking(on, farbe)` an `lautsprecher` und `radio`).
   Juna: nächster Lautsprecher im Raum. Durchsage und Nachhall: alle Lautsprecher im Raum. Radio: das Radio.
+  Der Mann aus dem Film (FILM): Fernseher im Wartezimmer, als Moderator der Sendung (`A3_SHW_*`) alle Lautsprecher im Sendesaal, dort trägt er weiter (`carry` in `speech.ts`).
+  Summt Juna (`story:hum`), leuchtet der nächste Lautsprecher mit.
   Dr. Morgenroth: sein Sessel (EC_*) oder Band (BAND_*). Andenken: die Figur, wenn sie im Raum steht.
   Räume ohne Lautsprecher bekommen beim Start einen (neben einer Tür oder frei an der Wand), das Level bleibt unverändert.
   Meldet `voice:source` (Position, Art, Richtung; bei Drehung erneut mit `update: true`).

@@ -14,6 +14,8 @@ export interface GuideTiming {
   stuck: number;
   /** Spieler hat „Ziel zeigen“ gedrückt (Q/Tab) und das ist kürzer als 8 s her. */
   asked: boolean;
+  /** Augen sind zu. Dann kommt in Augen-zu-Aufgaben kein neuer Text: Lesen hieße, sie zu öffnen. */
+  eyesClosed?: boolean;
 }
 
 export const STUCK_HINT_S = 35;
@@ -31,6 +33,7 @@ export function showWay(goal: StoryGoal, t: GuideTiming): boolean {
 
 /** Tipp-Text, sobald der Spieler zu lange am selben Ziel hängt. */
 export function hintFor(goal: StoryGoal, t: GuideTiming, useKey = 'E'): string | undefined {
+  if (goal.sense === 'eyes') return t.eyesClosed ? undefined : goal.hint; // sofort, solange man noch lesen darf
   const limit = goal.hiddenWay ? HIDDEN_WAY_S : STUCK_HINT_S;
   if (t.stuck < limit && !(t.asked && goal.hint)) return undefined;
   if (goal.hint) return goal.hint;

@@ -132,7 +132,7 @@
       const next = ms.find((x) => !st.heard.has(x)) || '0415'; return press('mask.' + next);
     }
     if (ph === 'act3.boiler') {
-      if (goal?.target === 'boiler.furnace') return press('boiler.reel2');
+      if (goal?.target === 'boiler.reel2') return press('boiler.reel2');
       if (goal?.kind === 'do' && !goal.sense) {
         const v = [1, 2, 3].map((i) => 'boiler.valve' + i).find((x) => { const it = g.interaction.get('act3.boiler:' + x); return it && it.enabled(); });
         if (!v) return false;

@@ -103,7 +103,13 @@ export async function hide(s: Script): Promise<boolean> {
       await walk({ x: 3.0, z: 1.5 }, { every: 0.42 });
       await walk(SPOTS.front, { every: 0.7 });
       await atDoor(4.5);
-      if (!found) { goalFar(); sfx(s, 'knock', LOCKER, 0.7); }
+      if (!found) {
+        goalFar();
+        sfx(s, 'knock', LOCKER, 0.7);
+        // Mit geschlossenen Augen liest niemand das neue Ziel: Juna sagt, wann sie wieder auf dürfen.
+        await s.hum('two');
+        await s.say('A4_RUE_02', { hum: false });
+      }
       await walk({ x: 3.0, z: 1.5 });
       await walk(SPOTS.far, { every: 0.42 });
       // Es ruft mit der Stimme des Spielers und lauscht, ob jemand antwortet.
