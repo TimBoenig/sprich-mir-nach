@@ -66,6 +66,9 @@ type Fn = (d: AudioNode, t: number, o: SfxOpts) => number;
 
 const LULLABY = [64, 67, 71, 69, 67, 64, 62, 64]; // e-Moll-Wiegenlied
 const VOICE_FORMANT_Q = 8;
+/** Das Summen ist eine Spielregel: Es gehört zu den Stimmen und trägt weiter als Geräusche (8 m: halb so laut statt ein Zehntel). */
+const HUM_SPACE = { bus: 'voice', refDistance: 3, rolloff: 0.7 } as const;
+const HUM_GAIN = 0.24;
 
 export class Sfx {
   private ctx: AudioContext;
@@ -84,9 +87,9 @@ export class Sfx {
     let dest: AudioNode = this.engine.buses.sfx.input;
     let emitter;
     if (opts.at) {
-      emitter = this.engine.createEmitter(opts.at);
+      emitter = this.engine.createEmitter(opts.at, name === 'morgenlied' ? HUM_SPACE : undefined);
       dest = emitter.input;
-    }
+    } else if (name === 'morgenlied') dest = this.engine.buses.voice.input;
     const g = opts.gain ?? 1;
     let out = dest;
     if (g !== 1) {
@@ -97,6 +100,7 @@ export class Sfx {
     }
     this.lastAt.set(name, t);
     const dur = this.take(name, out, t, opts) ?? fn(out, t, opts);
+    if (name === 'morgenlied') this.engine.attend((opts.delay ?? 0) + dur);
     if (emitter) emitter.disposeAfter(dur + (opts.delay ?? 0) + 4);
     return dur;
   }
@@ -188,6 +192,41 @@ export class Sfx {
     vib.start(t);
     src.stop(t + dur + 0.05);
     vib.stop(t + dur + 0.05);
+  }
+
+  /**
+   * Ein gesummter Ton des Morgenlieds, Mund zu. Obertöne sind einzeln gesetzt statt durch Vokalfilter geformt:
+   * So ist jeder Ton gleich laut, und die Melodie bleibt auch auf Laptop-Lautsprechern erkennbar.
+   * Die Fälschung schwebt (zweite, verstimmte Stimme) und ist hauchiger.
+   */
+  private humTone(d: AudioNode, t: number, f0: number, dur: number, fake: boolean): void {
+    const ctx = this.ctx;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(HUM_GAIN, t + 0.05);
+    env.gain.setTargetAtTime(HUM_GAIN * 0.8, t + 0.05, 0.2);
+    env.gain.setTargetAtTime(0, t + dur - 0.09, 0.025);
+    env.connect(d);
+    const vib = ctx.createOscillator(), depth = ctx.createGain();
+    vib.frequency.value = 5.2;
+    // Vibrato erst, wenn der Ton steht: Die Tonhöhe ist sofort klar.
+    depth.gain.setValueAtTime(0, t + 0.2);
+    depth.gain.linearRampToValueAtTime(fake ? 4 : 14, t + 0.5);
+    vib.connect(depth);
+    const wave = ctx.createPeriodicWave(new Float32Array(8), new Float32Array(fake ? [0, 1, 0.3, 0.3, 0.05, 0.08, 0, 0] : [0, 1, 0.55, 0.3, 0.16, 0.08, 0.04, 0.02]));
+    const oscs = (fake ? [-9, 9] : [0]).map((cents) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.setPeriodicWave(wave);
+      o.frequency.value = f0;
+      o.detune.value = cents;
+      depth.connect(o.detune);
+      g.gain.value = fake ? 0.6 : 1;
+      o.connect(g).connect(env);
+      return o;
+    });
+    noiseBurst(ctx, env, { kind: 'pink', t, dur, gain: fake ? 0.3 : 0.06, attack: 0.05, filter: 'bandpass', freq: f0 * 3, q: 1.2, decay: false });
+    for (const o of [vib, ...oscs]) { o.start(t); o.stop(t + dur + 0.06); }
+    oscs[0].onended = () => env.disconnect();
   }
 
   private build(): Record<SfxName, Fn> {
@@ -471,17 +510,14 @@ export class Sfx {
         const two = o.variant === 'two';
         const broken = o.variant === 'broken';
         const notes = two || broken ? [67, 64] : [67, 64, fake ? 58 : 60];
-        const lens = two ? [0.4, 0.5] : broken ? [0.56, 0.25] : [0.66, 0.66, 1.4];
+        // Zusammen mit den Pausen so lang wie humSeconds in src/story/hum.ts
+        const lens = two ? [0.5, 0.56] : broken ? [0.52, 0.25] : [0.64, 0.64, 1.4];
         let tt = t;
         notes.forEach((m, i) => {
-          this.vocal(d, tt, mtof(m), fake ? 'u' : 'o', lens[i], (fake ? 0.2 : 0.26), {
-            breath: fake ? 0.7 : 0.35,
-            vibrato: fake ? 0.004 : 0.012,
-            wobble: fake ? 0.008 : 0,
-          });
-          tt += lens[i] + 0.04;
+          this.humTone(d, tt, mtof(m), lens[i], fake);
+          tt += lens[i] + 0.06;
         });
-        return tt - t + 1;
+        return tt - t;
       },
       hum: (d, t, o) => { this.vocal(d, t, mtof(pick([52, 55, 59])), 'u', rand(1.2, 2.5), 0.25, { breath: 0.5, wobble: 0.02 }); return 3; },
 
