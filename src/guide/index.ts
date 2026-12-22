@@ -14,6 +14,7 @@ import type { GoalSense, StoryGoal } from '../story/script';
 import { CAMERA_SENSES, DRY_KEY, WHERE, goText } from './places';
 import { hintFor, showWay, StuckMeter } from './logic';
 import { agendaFor } from './agenda';
+import { Lessons, type LessonId } from './lessons';
 import { tr } from '../i18n/lang';
 
 const ACT_NUM: Record<string, number> = { boot: 0, act1: 1, act2: 2, act3: 3, act4: 4, ending: 5 };
@@ -28,6 +29,9 @@ export default defineModule({
     let goal: (StoryGoal & { phase: string | null; at: number }) | null = null;
     let askedAt = -Infinity;
     let lastAgenda = '';
+    /** Bis dahin spricht gerade jemand (Spielzeit). */
+    let talkUntil = 0;
+    let torch = false;
     const stuck = new StuckMeter();
     const ui = () => ctx.services.tryGet('ui');
 
@@ -37,7 +41,9 @@ export default defineModule({
       goal = { ...g, phase: ctx.director.current, at: ctx.time.now };
       stuck.reset(ctx.time.now);
     });
-    const reset = () => { goal = null; askedAt = -Infinity; };
+    ctx.bus.on('story:line', (l) => { talkUntil = ctx.time.now + l.seconds + 1.5; });
+    ctx.bus.on('world:flashlight', ({ on }) => { torch = on; });
+    const reset = () => { goal = null; askedAt = -Infinity; talkUntil = 0; lessons.reset(); };
     ctx.bus.on('game:start', reset);
     ctx.bus.on('player:respawn', reset);
     ctx.bus.on('phase:change', () => {
@@ -57,6 +63,32 @@ export default defineModule({
     mark.append(icon, label);
     host.append(mark);
     const hideMark = () => mark.classList.remove('on');
+
+    // ---------------------------------------------------------------- Einweisung: eine Taste, wenn sie gebraucht wird
+    const lessons = new Lessons((id) => ctx.flags.get(`lesson_${id}`) === true, (id) => ctx.flags.set(`lesson_${id}`, true));
+    const card = document.createElement('div');
+    card.className = 'lesson';
+    host.append(card);
+    let cardKey = '';
+    const lessonText = (id: LessonId): { keys: string[]; text: string } => {
+      const pad = ctx.input.device === 'pad', k = (a: string) => ctx.input.label(a);
+      switch (id) {
+        case 'look': return { keys: [pad ? tr('Rechter Stick') : tr('Maus')], text: tr('Sieh dich um') };
+        case 'move': return { keys: pad ? [tr('Linker Stick')] : ['forward', 'left', 'back', 'right'].map(k), text: tr('Geh zur Markierung') };
+        case 'run': return { keys: [k('run')], text: pad ? tr('Rennen') : tr('Halten: rennen') };
+        case 'hint': return { keys: [k('hint')], text: tr('Zeigt dir den Weg') };
+        case 'torch': return { keys: [k('flashlight')], text: tr('Taschenlampe an und aus') };
+      }
+    };
+    const drawLesson = (id: LessonId | null): void => {
+      const l = id && lessonText(id);
+      const key = l ? `${id}|${l.keys.join()}` : '';
+      if (key === cardKey) return;
+      cardKey = key;
+      card.classList.toggle('on', !!l);
+      if (!l) return;
+      card.replaceChildren(...l.keys.map((t) => Object.assign(document.createElement('kbd'), { textContent: t })), Object.assign(document.createElement('span'), { textContent: l.text }));
+    };
 
     const v = new THREE.Vector3();
     const camSpace = new THREE.Vector3();
@@ -84,14 +116,23 @@ export default defineModule({
       acc += dt;
       if (acc >= 0.1) {
         acc = 0;
-        const view = g ? describe(ctx, g, timing) : null;
+        // Akt 1: Zwischen zwei Aufgaben sagt der Kasten, dass gerade nur zugehört wird.
+        const view = g ? describe(ctx, g, timing) : act === 1 && now < talkUntil ? { id: -1, text: tr('Hör zu'), quiet: true } : null;
         const key = JSON.stringify(view);
         if (key !== lastPushed) { lastPushed = key; u?.setObjective?.(view); }
       }
 
       // Markierung
       const menu = u?.isMenuOpen?.() ?? false;
-      if (!g || !wp || menu || ctx.player.movementLocked || !showWay(g, timing) || (wp.final && dist !== null && dist < 1.1)) { hideMark(); return; }
+      const way = !!g && showWay(g, timing);
+      const me = ctx.player;
+      drawLesson(lessons.update({
+        dt, act, dist, torch, yaw: me.yaw, pitch: me.pitch, x: feet.x, z: feet.z,
+        free: !menu && act >= 1 && act <= 4 && ctx.input.enabled && !me.movementLocked && !g?.sense && !ctx.time.paused && !document.body.classList.contains('film-on'),
+        wayHidden: !!g?.target && g.kind !== 'do' && !g.hiddenWay && !way,
+        pressed: (a) => ctx.input.wasPressed(a),
+      }));
+      if (!g || !wp || menu || ctx.player.movementLocked || !way || (wp.final && dist !== null && dist < 1.1)) { hideMark(); return; }
       const cam = ctx.render.camera;
       const p = wp.final && !g.target!.startsWith('zone.') ? lifted.copy(wp.point).setY(wp.point.y + 0.35) : wp.point;
       v.copy(p).project(cam);
