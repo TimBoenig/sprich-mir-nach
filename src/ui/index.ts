@@ -142,8 +142,8 @@ export default defineModule({
         return [
           { keys: pad ? [t('keys.stickL')] : ['forward', 'left', 'back', 'right'].map(k), text: t('keys.move') },
           { keys: [pad ? t('keys.stickR') : t('keys.mouse')], text: t('keys.look') },
-          ...(['interact', 'run', 'crouch', 'flashlight', 'hint', 'folder'] as const).map((a) => ({ keys: [k(a)], text: t(`act.${a}`) })),
-          ...(ctx.sensors.cameraLive || ctx.sensors.mode === 'mock' ? [] : [{ keys: ['F1'], text: t('keys.face') }]),
+          ...(['interact', 'run', 'crouch', 'flashlight', 'hint', 'folder', 'photo', 'drop'] as const).map((a) => ({ keys: [k(a)], text: t(`act.${a}`) })),
+          ...(ctx.sensors.cameraLive || ctx.sensors.mode === 'mock' ? [] : [{ keys: [k('help')], text: t('keys.face') }]),
         ];
       } } : {}),
       slots: {

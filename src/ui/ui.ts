@@ -2,6 +2,7 @@ import '@fontsource/vt323/400.css';
 import '@fontsource/alfa-slab-one/400.css';
 import '@fontsource/special-elite/400.css';
 import './styles.css';
+import { codeLabel } from '@core/input';
 import type { Consent, DamageKind, FailReport, HudState, Settings, SlotView, Ui, UiCallbacks, Widgets } from './types';
 import { btn, el } from './dom';
 import { setLang, t, formatTime } from './i18n';
@@ -51,7 +52,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     holdCaption();
     if (name) { select(screens[name].querySelector<HTMLElement>('.tab.cur') ?? focusables(screens[name])[0], true, true); screens[name].querySelectorAll('.panel').forEach((n) => { n.scrollTop = 0; }); } else (document.activeElement as HTMLElement | null)?.blur?.();
   }
-  const hints = (body: ParentNode): string => cb.input?.device() === 'pad' ? t('osd.hintsPad')
+  const hints = (body: ParentNode): string => cb.input?.device() === 'pad' ? t('osd.hintsPad', { ok: codeLabel('Pad0'), back: codeLabel('Pad1'), tabs: `${codeLabel('Pad4')}/${codeLabel('Pad5')}` })
     : [t('osd.hints'), body.querySelector('.tab') ? t('osd.hintsTabs') : '', body.querySelector('[data-back]') ? t('osd.hintsBack') : ''].filter(Boolean).join('   ');
   /** Rahmen jeder Menüseite: Anzeige eines Videorekorders (Status oben, Tastenhinweise unten) um Liste oder Tafel. */
   function frame(kind: 'list' | 'panel', status: string, body: HTMLElement, corner = ''): HTMLElement {
@@ -285,7 +286,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       body.append(select$(t('set.subPace'), String(settings.subtitlePace), [['1', t('set.subPace.1')], ['1.35', t('set.subPace.2')], ['1.8', t('set.subPace.3')]], (v) => commit({ subtitlePace: Number(v) })), el('p', 'hint', t('set.subPace.hint')));
       body.append(...slider(t('set.subBg'), settings.subtitleBackdrop, 0.4, 1, 0.05, (v) => commit({ subtitleBackdrop: v })));
     } else if (tab === 'sensors') {
-      body.append(...check(t('set.useCamera'), settings.useCamera, (v) => { commit({ useCamera: v }); again(t('set.useCamera')); }, t(settings.useCamera ? 'set.useCamera.hint' : 'set.useCamera.off')));
+      body.append(...check(t('set.useCamera'), settings.useCamera, (v) => { commit({ useCamera: v }); again(t('set.useCamera')); }, t(settings.useCamera ? 'set.useCamera.hint' : 'set.useCamera.off', { key: cb.input?.label('help') ?? 'F1' })));
       if (cb.sensorRows) body.append(...cb.sensorRows(widgets));
       body.append(...slider(t('set.micSens'), settings.micSensitivity, 0, 1, 0.05, (v) => commit({ micSensitivity: v })));
       if (settings.consent.given) {
@@ -519,7 +520,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       const dir = e.code === 'ArrowDown' || (!typing && e.code === 'KeyS') ? 1 : e.code === 'ArrowUp' || (!typing && e.code === 'KeyW') ? -1 : 0;
       if (dir) { e.preventDefault(); moveSelection(dir); }
       const side = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0;
-      if (side && crossColumns(side)) e.preventDefault();
+      const at = document.activeElement;
+      if (side && (crossColumns(side) || (at?.matches('.btnrow button') && (moveSelection(side), true)))) e.preventDefault();
       // Esc geht auf Unterseiten eine Seite zurück, statt gleich ins Spiel zu springen.
       const up = e.key === 'Escape' || e.code === 'Escape' ? activeScreen()?.querySelector<HTMLElement>('[data-back]') : null;
       if (up) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) up.click(); return; }

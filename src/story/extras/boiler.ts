@@ -40,7 +40,7 @@ async function valves(s: Script): Promise<void> {
     if (cycles++ < 6) s.sub(loud ? 'SUB_66' : 'SUB_67');
     gauge();
   });
-  let goal = s.goal(T('ZIEL_KEL_2', { n: 0 }), { kind: 'do', hint: T('ZIEL_KEL_2H') });
+  let goal = s.goal(T('ZIEL_KEL_2', { n: 0 }), { kind: 'do', hint: T('ZIEL_KEL_2H', { taste: ctx.input.label('interact') }) });
   const offs = objs.map((name, i) => ctx.interaction.add({
     id: `act3.boiler:${name}`, object: s.obj(name)!, prompt: tr('Ventil drehen'), enabled: () => turns[i] < TURNS,
     onInteract: () => {
@@ -59,7 +59,7 @@ async function valves(s: Script): Promise<void> {
       if (turns[i] < TURNS) return;
       sfx(s, 'door_close', name, 0.6);
       s.clearGoal(goal);
-      if (closed() < 3) goal = s.goal(T('ZIEL_KEL_2', { n: closed() }), { kind: 'do', hint: T('ZIEL_KEL_2H') });
+      if (closed() < 3) goal = s.goal(T('ZIEL_KEL_2', { n: closed() }), { kind: 'do', hint: T('ZIEL_KEL_2H', { taste: ctx.input.label('interact') }) });
       if (closed() === 1) aside(s, 'A3_KEL_06');
       if (closed() === 2) aside(s, 'A3_KEL_07');
     },

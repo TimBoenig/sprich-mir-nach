@@ -178,7 +178,7 @@ export const act1: PhaseDef[] = [
       while (again) {
         ctx.bus.emit('coach:melody', { mode: 'you' });
         again = false;
-        learned = await s.until(() => hitAll() || s.skipped() || (again = ctx.input.wasKeyPressed('KeyR')), 14);
+        learned = await s.until(() => hitAll() || s.skipped() || (again = ctx.input.wasKeyPressed('KeyR') || ctx.input.wasPressed('replay')), 14);
         if (again) { learned = false; await demo(); }
       }
       // After two tries any steady humming counts: nobody gets stuck on a melody.

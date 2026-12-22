@@ -12,6 +12,9 @@
 ## Steuerung
 - Belegung: `src/core/input.ts` (`DEFAULT_BINDINGS`, `REBINDABLE`). Gamepad-Knöpfe heißen `Pad0`–`Pad15` (Standard-Zuordnung der Gamepad-API). Doppelte Belegung wird getauscht.
 - `src/core/gamepad.ts`: im Spiel Knöpfe und Sticks an `Input`, in Menüs dieselben Tastenereignisse wie eine Tastatur. Neue Menüs brauchen nichts extra; „Zurück“-Knöpfe bekommen `data-back`, damit B sie findet.
+- **Ohne Kamera** ersetzen Knöpfe das Gesicht (`FACE_GRIP`, `EYES_BUTTON`): RB halten = Augen zu; LB halten und dazu A lächeln, B blinzeln, X Hand, Y wegsehen, ◀ ▶ neigen, ▼ nicken, ▲ Brauen, LT zwinkern, R3 Backen, RT Kussmund. Wer LB hält, sieht die Liste; View zeigt sie wie F1. LB und RB sind so lange nicht frei belegbar. Texte holen den Namen über `faceLabel(code, device)`, nie „C“ oder „F1“ fest hineinschreiben.
+- Weitere Knöpfe: ▶ Aufgabe überspringen, ◀ noch mal vorsummen, Menu hält auch Filme an. Knopfnamen richten sich nach dem Controller (`setPadId`: Xbox, PlayStation, Nintendo).
+- Prüfen: `npm run playtest -- --mode pad` spielt das ganze Spiel über ein nachgemachtes Gamepad (nur das Mikrofon bleibt auf Tasten, Menüs klickt er).
 - Tastennamen in Texten nie fest schreiben: `ctx.input.label('interact')`, Ereignis `input:device` meldet den Wechsel.
 
 ## Spielstände

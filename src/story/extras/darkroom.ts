@@ -6,6 +6,7 @@
 import type { PhaseDef } from '@core';
 import type { Motif } from '../../photo';
 import { makeCode } from '../../photo/frame';
+import { tr } from '../../i18n/lang';
 import { scene, type Script } from '../script';
 import { T } from './text';
 import { around, move, sfx, shock, situation } from './util';
@@ -45,7 +46,8 @@ export class Rocking {
 
 async function rock(s: Script): Promise<void> {
   const { ctx } = s, cam = ctx.sensors.camera, input = ctx.input, r = new Rocking();
-  const text = (): string => T('ZIEL_DUN_8', { n: r.count, links: input.label('left'), rechts: input.label('right') });
+  const side = (a: 'left' | 'right'): string => (input.device === 'pad' ? tr('Stick {dir}', { dir: a === 'left' ? '←' : '→' }) : input.label(a));
+  const text = (): string => T('ZIEL_DUN_8', { n: r.count, links: side('left'), rechts: side('right') });
   let g = s.goal(text(), { kind: 'do' });
   const stop = s.every((dt) => {
     const keys = (input.isDown('right') || input.padMove.x > 0.5 ? 1 : 0) - (input.isDown('left') || input.padMove.x < -0.5 ? 1 : 0);

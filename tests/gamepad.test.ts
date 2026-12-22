@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GamepadDriver, PAD, deadzone } from '../src/core/gamepad';
-import { Input, buildBindings, codeLabel, rebind } from '../src/core/input';
+import { FACE_GRIP, GamepadDriver, PAD, deadzone, faceLabel } from '../src/core/gamepad';
+import { Input, buildBindings, codeLabel, rebind, setPadId } from '../src/core/input';
 import { createUi } from '../src/ui/ui';
+import { buildNameEntry, dialName } from '../src/ui/story-menus';
+import { CAMERA_KEYS, MOCK_KEYS } from '../src/core/sensors';
 
 function fakePad() {
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0, touched: false }));
@@ -145,5 +147,89 @@ describe('Gamepad im Menü', () => {
     tap(PAD.A);
     expect(got).toEqual(['Pad0']);
     expect(log).toEqual([]);
+  });
+});
+
+describe('Gamepad ohne Kamera', () => {
+  const setup = (faceKeys = true) => {
+    const { pad, set } = fakePad();
+    const d = new GamepadDriver(input, () => [pad]);
+    d.faceKeys = faceKeys;
+    const to = (i: number, on: boolean) => { set(i, on); d.update(0.016, false); };
+    return { d, to, pad };
+  };
+  it('RB schließt die Augen, solange es gehalten wird', () => {
+    const { to } = setup();
+    to(PAD.RB, true);
+    expect(input.isKeyDown(MOCK_KEYS.eyesClosed)).toBe(true);
+    to(PAD.RB, false);
+    expect(input.isKeyDown(MOCK_KEYS.eyesClosed)).toBe(false);
+  });
+  it('LB gibt jedem Knopf ein Gesicht, ohne die Spielaktion auszulösen', () => {
+    const { d, to } = setup();
+    to(PAD.LB, true);
+    expect(d.grip).toBe(true);
+    for (const [i, code] of Object.entries(FACE_GRIP)) {
+      to(Number(i), true);
+      expect(input.isKeyDown(code)).toBe(true);
+      for (const a of ['interact', 'crouch', 'folder', 'flashlight', 'photo', 'skip']) expect(input.isDown(a)).toBe(false);
+      to(Number(i), false);
+      expect(input.isKeyDown(code)).toBe(false);
+    }
+    to(PAD.LB, false);
+    to(PAD.A, true);
+    expect(input.isDown('interact')).toBe(true);
+  });
+  it('Augen zu geht auch beim Lächeln; LB und A im selben Bild zählen zusammen', () => {
+    const { pad, set } = fakePad();
+    const d = new GamepadDriver(input, () => [pad]);
+    d.faceKeys = true;
+    set(PAD.LB, true); set(PAD.A, true); d.update(0.016, false);
+    set(PAD.RB, true); d.update(0.016, false);
+    expect(input.isDown('interact')).toBe(false);
+    expect([MOCK_KEYS.smile, MOCK_KEYS.eyesClosed].every((k) => input.isKeyDown(k))).toBe(true);
+  });
+  it('jede Ersatz-Taste der Kamera liegt auch auf dem Gamepad', () => {
+    const on = new Set([...Object.values(FACE_GRIP), MOCK_KEYS.eyesClosed]);
+    for (const k of CAMERA_KEYS) { expect(on.has(k)).toBe(true); expect(faceLabel(k, 'pad')).toMatch(/^(RB|LB\+.+)$/); }
+  });
+  it('mit Kamera bleiben LB und RB frei', () => {
+    const { d, to } = setup(false);
+    to(PAD.LB, true); to(PAD.RB, true);
+    expect(d.grip).toBe(false);
+    expect(input.isKeyDown(MOCK_KEYS.eyesClosed)).toBe(false);
+  });
+});
+
+describe('Gamepad: Rest', () => {
+  it('Überspringen, Vorsummen und Hilfe haben Knöpfe und lassen sich tauschen', () => {
+    input.setDevice('pad');
+    expect(['skip', 'replay', 'help'].map((a) => input.label(a))).toEqual(['▶', '◀', 'View']);
+    expect(rebind({}, 'crouch', 'Pad15', true)).toEqual({ crouch: 'Pad15', skip: 'Pad1' });
+  });
+  it('gesperrte Steuerung (Film) lässt kein Ducken eingerastet zurück', () => {
+    input.enabled = false; input.padDown('Pad1'); input.padUp('Pad1'); input.enabled = true;
+    expect(input.isDown('crouch')).toBe(false);
+  });
+  it('Knopfnamen folgen dem Controller', () => {
+    setPadId('DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)');
+    expect(codeLabel('Pad0')).toBe('✕');
+    setPadId('Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)');
+    expect(codeLabel('Pad0')).toBe('A');
+  });
+  it('Name am Steuerkreuz', () => {
+    let n = '';
+    for (const d of ['ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']) n = dialName(n, d);
+    expect(n).toBe('B');
+  });
+  it('Namensfeld nimmt Buchstaben vom Gamepad, A bestätigt', () => {
+    const { pad, set } = fakePad();
+    const d = new GamepadDriver(input, () => [pad]);
+    const done = vi.fn();
+    const scr = document.createElement('div'); scr.className = 'screen on';
+    scr.append(buildNameEntry(undefined, done)); document.body.append(scr);
+    scr.querySelector('input')!.focus();
+    for (const i of [PAD.UP, PAD.RIGHT, PAD.UP, PAD.A]) { set(i, true); d.update(0.016, true); set(i, false); d.update(0.016, true); }
+    expect(done).toHaveBeenCalledWith('AB');
   });
 });
