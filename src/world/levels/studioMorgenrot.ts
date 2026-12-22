@@ -51,7 +51,7 @@ const vorplatz: RoomDef = {
     { id: 'vorplatz_busch_r', type: 'pflanze', x: 7.95, z: 0.6, params: { size: 1.3, pot: 'wood' } },
     { id: 'vorplatz_baum', type: 'baum', x: 2.4, z: 3.2 },
     { id: 'vorplatz_baum2', type: 'baum', x: 7.7, z: 3.6 },
-    { id: 'vorplatz_baum3', type: 'baum', x: 0.9, z: 4.3 },
+    { id: 'vorplatz_baum3', type: 'baum', x: 1.2, z: 4.3 },
     { id: 'vorplatz_baum4', type: 'baum', x: 12.9, z: 3.9 },
     { id: 'vorplatz_busch_3', type: 'pflanze', x: 0.6, z: 0.6, params: { size: 1.1, pot: 'wood' } },
     { id: 'vorplatz_busch_4', type: 'pflanze', x: 10.2, z: 4.4, params: { size: 1.2, pot: 'wood' } },
@@ -88,7 +88,7 @@ const empfang: RoomDef = {
     { id: 'empfang_spruch', type: 'schild', ...wall(empfangSize, 'n', 6.9, 1.9), params: { text: tr('Bitte lächeln.'), w: 1.1, aspect: 4 } },
     aufnahme('empfang_aufnahme', empfangSize, 'n', 4.3, 2.58),
     speaker('empfang_lautsprecher', empfangSize, 'n', 2.6),
-    { id: 'empfang_palme', type: 'pflanze', x: 5.45, z: 0.45, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
+    { id: 'empfang_palme', type: 'pflanze', x: 5.45, z: 0.75, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'empfang_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.1, pot: 'sun' } },
     { id: 'empfang_pflanze2', type: 'pflanze', x: 7.5, z: 5.5, params: { size: 0.9, pot: 'sun' } },
     { id: 'empfang_matte', type: 'teppich', x: 4, z: 5.3, params: { w: 1.6, d: 0.9, color: 'wood', inner: 'wood' } },
@@ -115,7 +115,7 @@ const empfang: RoomDef = {
       changeProps: { empfang_logo: { params: { text: tr('MORGEN') } }, empfang_spruch: { params: { text: tr('Wer von euch ist 0417?'), w: 2.4 } }, empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } } },
       addProps: [
         rohling('empfang_r_theke', 0.7, 2.4, 90), rohling('empfang_r_1', 6.9, 4.6, 215), rohling('empfang_r_2', 7.3, 2.8, 250),
-        rohling('empfang_r_3', 5.9, 0.8, 300), rohling('empfang_r_4', 2.5, 5.2, 140, { scale: 0.92 }), rohling('empfang_r_5', 0.9, 0.7, 60),
+        rohling('empfang_r_3', 6.5, 0.85, 300), rohling('empfang_r_4', 2.5, 5.2, 140, { scale: 0.92 }), rohling('empfang_r_5', 0.9, 0.7, 60),
       ],
     },
   },
@@ -144,7 +144,7 @@ const wartezimmer: RoomDef = {
     { id: 'aquarium', type: 'aquarium', x: 0.32, z: 0.9, rot: 90 },
     { id: 'warte_radiotisch', type: 'tisch', x: 4.55, z: 0.55, params: { w: 0.6, d: 0.5, h: 0.6 } },
     { id: 'radio', type: 'radio', x: 4.55, z: 0.55, y: 0.6, rot: -30 },
-    { id: 'warte_palme', type: 'pflanze', x: 4.5, z: 5.5, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
+    { id: 'warte_palme', type: 'pflanze', x: 4.25, z: 5.25, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'warte_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.0, pot: 'sun' } },
     { id: 'warte_lampe', type: 'stehlampe', x: 1.1, z: 5.6, params: { color: 'orange' } },
     { id: 'warte_heft', type: 'gegenstand', x: 2.5, z: 3.55, y: 0.45, rot: 20, params: { form: 'zeitschrift', bild: 'titel', titel: tr('Hör zu, bleib da'), name: tr('Broschüre'), tags: ['broschuere'] } },
@@ -184,7 +184,7 @@ const sonnengang: RoomDef = {
     // Das Auge über dem Gangende. Offen heißt: Es schaut. Steuerung über api.setOpen.
     { id: 'gang_auge', type: 'auge', ...wall(gangSize, 'n', 1.5, 2.3), params: { open: false, hidden: true } },
     { id: 'gang_pflanze', type: 'pflanze', x: 0.45, z: 17.4, params: { size: 0.9, pot: 'sun' } },
-    { id: 'gang_pflanze2', type: 'pflanze', x: 2.55, z: 0.5, params: { size: 0.9, kind: 'palme', pot: 'orange' } },
+    { id: 'gang_pflanze2', type: 'pflanze', x: 2.45, z: 0.6, params: { size: 0.9, kind: 'palme', pot: 'orange' } },
     // Wegweiser zwischen Teeküche und Lichtstudio (stand vorher halb in der Teeküchentür)
     { id: 'gang_wegweiser', type: 'schild', ...wall(gangSize, 'e', 13.4, 1.55), params: { text: tr('← Regie · Stimmkabine 1\nTeeküche · Lichtstudio →\nAbgleich am Gangende ↑'), w: 1.0, aspect: 1.9 } },
     raumschild('gang_schild_empfang', gangSize, 'e', 17.45, tr('Empfang')),
@@ -331,9 +331,9 @@ const innenhof: RoomDef = {
   id: 'innenhof', name: 'Innenhof', x: 10.7, z: -4.2, w: 2.3, d: 4, open: true, h: 3.4, surface: 'kies', wainscot: false,
   floor: { color: 'gras', pattern: 'rasen', grime: 1.3 }, wall: { color: 'cream', grime: 1.2 },
   props: [
-    { id: 'hof_baum', type: 'baum', x: 1.85, z: 1.35 },
+    { id: 'hof_baum', type: 'baum', x: 1.3, z: 1.35 },
     { id: 'hof_bank', type: 'tisch', x: 1.3, z: 0.35, params: { w: 1.4, d: 0.4, h: 0.45 } },
-    { id: 'hof_busch', type: 'pflanze', x: 1.95, z: 3.7, params: { size: 0.9, pot: 'wood' } },
+    { id: 'hof_busch', type: 'pflanze', x: 1.85, z: 3.6, params: { size: 0.9, pot: 'wood' } },
   ],
   variants: {
     // Der Hof hat keine Tür. Trotzdem sitzt jemand auf der Bank.
