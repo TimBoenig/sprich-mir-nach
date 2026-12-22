@@ -645,26 +645,20 @@ Neu in Fassung 3. „Sprich mir nach“ war in den Siebzigern eine Live-Sendung.
 | A3_SHW_T2 | SCHILD | NUR WENN SIE SUMMT | Tafel, erste Runde als Merkhilfe |
 | A3_SHW_T3 | SCHILD | APPLAUS | Tafel am Ende |
 
-### A3.3b Blindgang (R04)
+### A3.3b Der Blick im Sonnengang (R04)
 
-Neu in Fassung 2. Augen zu wird zum Laufen: Im Sonnengang stehen Rohlinge an beiden Wänden. Mit offenen Augen steigt die Zahl. Mit geschlossenen Augen ist das Bild schwarz, und man geht auf Junas Summen zu (es kommt hörbar von links, rechts oder vorn). In der Mitte hält der Nachhall ihr Band an und summt von hinten, mit dem falschen letzten Ton.
+Im Sonnengang stehen Rohlinge an beiden Wänden, der Weg ist zu sehen. Dreimal geht das Licht aus: stehen bleiben, Augen zu, bis der Gong kommt. Danach stehen sie näher. Beim dritten Mal lügt eine Stimme. Ersetzt den Blindgang nach Gehör, der mit Lautsprechern nicht spielbar war.
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| A3_BLG_01 | JUNA | Im Gang stehen sie jetzt. Auf beiden Seiten. Mit offenen Augen kommst du da nicht durch: Es sieht sie durch dich, und dann greifen sie zu. | summt |
-| A3_BLG_02 | JUNA | Also machen wir es anders. Augen zu, und geh. Ich summe am anderen Ende. Geh immer auf mein Summen zu. | summt |
-| A3_BLG_03 | UI | Augen zu und gehen. Folge dem Summen. |  |
-| A3_BLG_04 | JUNA | Gut so. Geradeaus. Du streifst sie nur. Sie merken es nicht. | summt zwei Töne. Nach dem ersten Drittel |
-| A3_BLG_05 | FALSCHE_JUNA | Hier bin ich. Du bist an mir vorbeigelaufen. Dreh dich um. | summt, letzter Ton zu tief. Von hinten, nachdem Junas Band stehen geblieben ist |
-| A3_BLG_06 | JUNA | Nicht umdrehen! Das war ich nicht. Weiter nach vorn. | summt zwei Töne |
-| A3_BLG_07 | DU_CLIP | Schlaf gut. | Clip `FLUESTERN`. Ganz nah, kurz vor dem Ziel |
-| A3_BLG_08 | NACHHALL | Da / bist / du / ja. | wenn der Spieler im Gang die Augen öffnet. Die Rohlinge haben die Arme gehoben |
-| A3_BLG_09 | JUNA | Jetzt. Du bist durch. Mach auf. | summt das ganze Lied |
+| A3_BLG_01 | JUNA | Im Gang stehen sie jetzt. Auf beiden Seiten. | summt |
+| A3_BLG_02 | JUNA | Augen zu, wenn ich es sage. | summt |
+| A3_BLG_03 | UI | AUGEN ZU! Erst beim Gong wieder auf. | bei jedem Blick |
+| A3_BLG_05 | FALSCHE_JUNA | Hier bin ich. Du bist an mir vorbeigelaufen. Dreh dich um. | kein Summen. Lüge, während die Augen zu sind |
+| A3_BLG_06 | JUNA | Nicht umdrehen! Das war ich nicht. | nach der ersten Lüge |
+| A3_BLG_08 | NACHHALL | Da / bist / du / ja. | wenn die Augen beim Blick offen bleiben. Die Rohlinge heben die Arme |
+| A3_BLG_09 | JUNA | Du bist durch. | summt das ganze Lied |
 | A3_BLG_10 | JUNA | Du bist blind durch einen ganzen Gang voll von ihnen gegangen. Das hat sich vor dir keiner getraut. | summt |
-| A3_BLG_L | JUNA | Weiter links. | summt zwei Töne. Richtungshilfe, wenn der Spieler nicht vorankommt |
-| A3_BLG_R | JUNA | Weiter rechts. | summt zwei Töne. Richtungshilfe |
-| A3_BLG_U | JUNA | Du läufst von mir weg. Dreh dich um. | summt zwei Töne. Richtungshilfe |
-| A3_BLG_V | JUNA | Geradeaus. Auf mich zu. | summt zwei Töne. Richtungshilfe |
 
 ### A3.4 Lichtstudio (R07): drei Entwarnungen
 
@@ -935,16 +929,14 @@ Neu in Fassung 4. Morgenroth hört keine alten Sendungen. In seinen Kopfhörern 
 
 ### A4.2b Die Regale (R16)
 
-Neu in Fassung 2. Zweiter Blindgang, diesmal im offenen Raum: Zwischen Morgenroths Sessel und Junas Zimmer stehen die Regale, und in jedem Gang stehen Rohlinge. Der Nachhall summt mit, aus einer anderen Richtung, mit dem falschen letzten Ton. Wer dem falschen Summen folgt, gibt.
+Wie im Sonnengang, zwischen Morgenroths Sessel und Junas Zimmer: Licht aus, Augen zu, Gong. Bei jedem Mal steht einer mehr da, und zweimal lügt eine Stimme.
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| A4_REG_01 | JUNA | Mein Zimmer ist hinter den Regalen. Dazwischen stehen sie, in jedem Gang. Mit offenen Augen kommst du nicht durch. | summt |
-| A4_REG_02 | JUNA | Du kennst das schon. Augen zu, und auf mein Summen zu. Nur summt es jetzt mit. Mein letzter Ton klingt sauber. Seiner rutscht zu tief und klingt schief. | summt |
-| A4_REG_03 | UI | Augen zu. Geh auf das richtige Summen zu. |  |
-| A4_REG_04 | FALSCHE_JUNA | Hier. Hier bin ich. | summt, letzter Ton zu tief. Aus der falschen Richtung |
-| A4_REG_05 | JUNA | Hier. | summt das ganze Lied. Aus der richtigen Richtung |
-| A4_REG_06 | NACHHALL | Fast / rich-tig. / Dan-ke. | wenn der Spieler beim falschen Summen ankommt. Ein Rohling steht direkt vor ihm |
+| A4_REG_01 | JUNA | Mein Zimmer ist hinter den Regalen. Dazwischen stehen sie, in jedem Gang. | summt |
+| A4_REG_02 | JUNA | Du kennst das schon. | summt |
+| A4_REG_04 | FALSCHE_JUNA | Hier. Hier bin ich. | kein Summen. Lüge, während die Augen zu sind |
+| A4_REG_06 | NACHHALL | Fast / rich-tig. / Dan-ke. | wenn der Spieler der Lüge glaubt und aufmacht |
 | A4_REG_07 | JUNA | Jetzt. Komm rein. | summt das ganze Lied. Am Durchgang zur Kulisse |
 
 ### A4.3 Junas Zimmer (R17)
@@ -1403,7 +1395,7 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | NOTIZ_PLAN | UI | Der Plan des Hauses: Meine Kopie geht mit meiner Stimme und meinem Gesicht zu mir nach Hause. | nach `A3_TV_08` |
 | NOTIZ_STIMME | UI | Es hat meine Sätze und ruft mich mit meiner eigenen Stimme. Nicht darauf hören. | nach `A3_LOC_06` |
 | NOTIZ_NAME | UI | Juna sagt meinen Namen nie. Wer ihn sagt, ist nicht Juna. | nach `A3_FAL_09` |
-| NOTIZ_BLIND | UI | Mit geschlossenen Augen kann ich an ihnen vorbeigehen. Juna summt mir den Weg. | nach `A3_BLG_09` |
+| NOTIZ_BLIND | UI | Geht das Licht aus, schaut es durch meine Augen. Stehen bleiben, Augen zu, bis der Gong kommt. Stimmen zählen nicht. | nach `A3_BLG_09` |
 | NOTIZ_STROM | UI | Ohne Strom ist Juna stumm. Meine Kopie hilft mir nur, solange sie mich noch braucht. | nach `A3_STR_08` |
 | NOTIZ_KOPIE | UI | Meine Kopie spricht jetzt selbst. Sie glaubt, sie sei ich, und sie hat Angst. | nach `A3_HIN_04` |
 | NOTIZ_FALSCH | UI | Der Nachhall kann jetzt fast summen. Sein letzter Ton rutscht zu tief und klingt schief. Junas Melodie klingt sauber. | nach `A4_TRE_05` |
@@ -1443,8 +1435,10 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_TV_1 | UI | Im Wartezimmer läuft der Fernseher. Sieh nach |  |
 | ZIEL_TV_2 | UI | Geh in den Sonnengang |  |
 | ZIEL_BLG_0 | UI | Geh durch den Abgleichraum zurück in den Sonnengang |  |
-| ZIEL_BLG_1 | UI | Augen zu und durch den Gang gehen. Folge Junas Summen, bis sie „Mach auf“ sagt |  |
-| ZIEL_BLG_1H | UI | Mit offenen Augen steigt die Zahl. Augen zu, vorwärts gehen, auf das Summen zu. Juna sagt dir, wenn du abkommst. | Hinweis |
+| ZIEL_BLG_1 | UI | Geh durch den Gang. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt |  |
+| ZIEL_BLG_1H | UI | Solange das Licht brennt, passiert dir nichts. Geh einfach weiter. | Hinweis |
+| ZIEL_BLICK | UI | Augen zu! Zu lassen, bis der Gong kommt |  |
+| ZIEL_BLICK_H | UI | Mach die Augen zu. Mit offenen Augen steigt die Zahl. | Hinweis |
 | ZIEL_BLG_2 | UI | Geh ins Lichtstudio, die Tür ist links |  |
 | ZIEL_KOE_1 | UI | Hol leise das Diktiergerät aus der Regie |  |
 | ZIEL_KOE_1H | UI | Der Lauscher hört Rennen, Reden, Türen und den Auslöser der Kamera. Geduckt hört er dich kaum. |  |
@@ -1465,8 +1459,8 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_STR_1H | UI | Die Tür „Lager“ ist im Sonnengang, auf der Seite des Lichtstudios, weiter hinten. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen. | Hinweis |
 | ZIEL_STR_2 | UI | Schalte alle vier Sicherungen ein ({n} von 4) |  |
 | ZIEL_STR_3 | UI | Geh durch die Kellertür im Lager |  |
-| ZIEL_REG_1 | UI | Augen zu und zum richtigen Summen gehen, bis Juna „Jetzt“ sagt |  |
-| ZIEL_REG_1H | UI | Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl. | Hinweis |
+| ZIEL_REG_1 | UI | Geh zwischen den Regalen zu Junas Zimmer. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt |  |
+| ZIEL_REG_1H | UI | Der Wegweiser zeigt dir Junas Tür. Stimmen können lügen, der Gong nicht. | Hinweis |
 
 ### Ziele Fassung 5
 
@@ -1575,14 +1569,6 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 |---|---|---|---|
 | SUB_30 | UI | [Das Band leiert und bleibt stehen] |  |
 | SUB_31 | UI | [Das Licht fällt aus] |  |
-| SUB_32 | UI | [Summen von links] | Blindgang, Richtung des Summens für Gehörlose |
-| SUB_33 | UI | [Summen von rechts] |  |
-| SUB_34 | UI | [Summen von vorn] |  |
-| SUB_35 | UI | [Summen von hinten] |  |
-| SUB_36 | UI | [Summen, letzter Ton zu tief, von links] |  |
-| SUB_37 | UI | [Summen, letzter Ton zu tief, von rechts] |  |
-| SUB_38 | UI | [Summen, letzter Ton zu tief, von vorn] |  |
-| SUB_39 | UI | [Summen, letzter Ton zu tief, von hinten] |  |
 | SUB_40 | UI | [Ein Stuhl rückt] |  |
 | SUB_41 | UI | [Schritte, barfuß, ganz nah] |  |
 | SUB_42 | UI | [Der Fernseher springt an] |  |

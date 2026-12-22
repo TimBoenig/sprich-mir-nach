@@ -476,9 +476,9 @@ Dazu kommen Fundstücke zum Ansehen (Einladung, Zeitschrift, Kinderfunk-Foto, Ze
 | `act2.kitchen` Teeküche bei Nacht | Teeküche | Margits erste Notiz, das Band bleibt stehen, das Licht fällt aus, der Stuhl ist leer, sie steht hinter dir. Rückwärts zur Tür, ohne zu blinzeln und ohne wegzusehen | erster Ausfall |
 | Zwischenabgleich (in `act2.phone`) | Empfang, Tür | Die Tür vergleicht Gast und Kopie. Wer mitmacht, gibt. Juna erklärt die Zahl | Klarheit |
 | `act3.tv` Sendeschluss | Wartezimmer | Der Film läuft wieder, das Andenken spricht die Sätze des Spielers. Licht aus, jemand sitzt neben dir | Wiedereinspielen der Stimme |
-| `act3.blindwalk` Blindgang | Sonnengang | Mit geschlossenen Augen durch den Gang voller Rohlinge, immer auf Junas Summen zu. Hinter dir summt es falsch | Augen zu |
+| `act3.blindwalk` Der Blick | Sonnengang | Mit offenen Augen durch den Gang voller Rohlinge. Dreimal geht das Licht aus: stehen bleiben, Augen zu, bis der Gong kommt. Danach stehen sie näher, beim dritten Mal lügt eine Stimme | Augen zu |
 | `act3.blackout` Stromausfall | Sonnengang, Lager | Juna bricht mitten im Satz ab. Stille. Das Andenken hilft: vier Sicherungen im Lager, im Dunkeln, zwischen den Rohlingen | erster Ausfall |
-| Die Regale (in `act4.archive`) | Archiv | Blindgang im offenen Raum, das falsche Summen lockt in die falschen Gänge | Augen zu |
+| Die Regale (in `act4.archive`) | Archiv | Dasselbe zwischen den Regalen, bei jedem Mal steht einer mehr da, zwei Stimmen lügen | Augen zu |
 
 ### Reihenfolge
 
