@@ -6,6 +6,9 @@ Der Spieler soll jederzeit wissen, was er als Nächstes tun soll.
 - **Markierung im Bild** (Camcorder-Schrift): zeigt durch die richtigen Türen zum Ziel (`world.waypoint`, Breitensuche über Räume und Durchgänge in `src/world/game/route.ts`). Akt 1 sofort, ab Akt 2 erst nach 20 s ohne Annäherung oder auf **Q / Tab** (8 s). Rätselwege (`hiddenWay`, Akt 3 „Folge dem Summen“) erst nach 60 s.
 - **Tipp** nach 35 s ohne Fortschritt (Rätselwege 60 s): der `hint` des Ziels oder ein allgemeiner.
 
+- **Einweisung** (`lessons.ts`): eine Karte über der Bildmitte mit der Taste, die gerade zum ersten Mal gebraucht wird (umsehen, gehen, rennen, ab Akt 2 Taschenlampe und Weg zeigen). Sie erscheint nur, wenn der Spieler es nicht nach kurzer Zeit selbst tut, und geht weg, sobald er die Taste benutzt. Gelerntes steht in den Flags `lesson_<id>`. Während Sensor-Aufgaben, Filmen und Menüs schweigt sie.
+- **„Hör zu“** im Kasten: Akt 1, wenn gerade jemand spricht und nichts zu tun ist (`quiet`, ohne Blinken).
+
 ## Vertrag mit der Story
 
 Bus-Ereignis `story:goal` (`StoryGoal` in `src/story/script.ts`): `{ id, text?, kind?: 'go'|'use'|'do', target?, sense?, hint?, hiddenWay?, prompt?, clear? }`.

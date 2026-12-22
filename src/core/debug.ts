@@ -80,6 +80,12 @@ export class MockKeyHelp {
       tr('H antippen nicken            C   auch: Hand vor der Kamera'),
       tr('7 8 9 0    Grimassen (zwinkern, Backen, Kussmund, Brauen)'),
     ].join('\n');
+    // Mit Kamera ersetzt keine Taste etwas: F1 zeigt dann die normale Steuerung.
+    this.play = () => {
+      const k = (a: string): string => ctx.input.label(a);
+      return ctx.input.device === 'pad' ? tr('Die ganze Steuerung steht in der Pause.')
+        : tr('{w}{a}{s}{d} gehen · Maus schauen · {e} benutzen · {q} Weg zeigen · {m} Mappe · Esc Pause', { w: k('forward'), a: k('left'), s: k('back'), d: k('right'), e: k('interact'), q: k('hint'), m: k('folder') });
+    };
     root.appendChild(this.el);
     ctx.bus.on('sensor:mode', ({ mode }) => { if (mode === 'mock') this.show(12); else this.set(false); });
     ctx.bus.on('sensor:camera', ({ live }) => { if (live) this.set(false); else if (ctx.director.act !== 'boot') this.show(12); });
@@ -87,7 +93,8 @@ export class MockKeyHelp {
   }
   private all: string;
   private camera: string;
-  private set(v: boolean): void { if (v) this.el.textContent = this.ctx.sensors.mode === 'mock' ? this.all : this.camera; this.visible = v; this.el.style.display = v ? 'block' : 'none'; }
+  private play: () => string;
+  private set(v: boolean): void { if (v) this.el.textContent = this.ctx.sensors.mode === 'mock' ? this.all : this.ctx.sensors.cameraLive ? this.play() : this.camera; this.visible = v; this.el.style.display = v ? 'block' : 'none'; }
   private show(seconds: number): void { this.set(true); this.hideAt = this.ctx.time.realNow + seconds; }
   update(): void {
     if (this.ctx.input.wasKeyPressed('F1')) { this.set(!this.visible); this.hideAt = 0; }
