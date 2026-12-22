@@ -336,6 +336,289 @@ def lifted(L):
     return L
 
 
+# ---------------------------------------------------------------- Themen der Abschnitte (src/audio/score.ts)
+
+def felt(midi, seconds=5.0, dark=900):
+    """Gedämpftes Klavier: weicher Filzhammer, leicht verstimmte Saiten, tiefe Töne klingen länger."""
+    t = np.arange(int(seconds * SR)) / SR
+    f = hz(midi) * (1 + rng.uniform(-0.001, 0.001))
+    s = np.zeros(len(t))
+    for k in range(1, 9):
+        fk = f * k * np.sqrt(1 + 0.0004 * k * k)
+        if fk > 6000:
+            break
+        g = np.exp(-fk / dark) * (1 if k == 1 else 0.8 / k ** 0.6)
+        s += g * (np.sin(2 * np.pi * fk * t) + 0.6 * np.sin(2 * np.pi * fk * 1.0009 * t + 1)) * np.exp(-t * (0.5 + 0.35 * k) * (f / 200) ** 0.35)
+    n = int(0.03 * SR)
+    s[:n] += filt(rng.standard_normal(n), 500) * np.linspace(1, 0, n) * 0.5
+    return s * np.minimum(1, t / 0.004) * env(len(t), 0.001, 0.4)
+
+
+def whistle(midi, seconds, slide=0.0):
+    """Gepfiffen, wie beim Aufschließen am Morgen."""
+    t = np.arange(int(seconds * SR)) / SR
+    bend = 1 + slide * np.exp(-t * 18) + 0.006 * np.sin(2 * np.pi * 5.6 * t) * np.minimum(1, t / 0.35)
+    f = hz(midi) * bend
+    air = filt(rng.standard_normal(len(t)), [hz(midi) * 0.8, hz(midi) * 1.25], 'bandpass')
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.35 * air) * env(len(t), 0.05, min(0.12, seconds / 3))
+
+
+def choir(midi, seconds, vowel=(400, 750), attack=2.0, release=2.5, voices=5):
+    """Chor auf „o“: viele leicht verstimmte Kehlen durch zwei Formanten."""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    s = np.zeros(n)
+    for _ in range(voices):
+        f = hz(midi) * 2 ** (rng.normal(0, 14) / 1200) * (1 + 0.006 * np.sin(2 * np.pi * rng.uniform(4.5, 5.8) * t + rng.uniform(0, 6)) * np.minimum(1, t))
+        ph = np.cumsum(f) / SR + rng.uniform()
+        s += 2 * (ph % 1) - 1
+    s = sum(g * filt(s, [v * 0.85, v * 1.18], 'bandpass') for v, g in zip(vowel, (1.0, 0.7))) + 0.12 * filt(s, 300)
+    return s / voices * env(n, attack, release)
+
+
+def cello(midi, seconds, attack=0.35, release=0.5):
+    return strings(midi, seconds, 1500, attack, release, 2) + 0.5 * strings(midi, seconds, 600, attack, release, 2)
+
+
+def organ(midi, seconds, trem=6.2):
+    """Kinoorgel mit kräftigem Tremulanten."""
+    t = np.arange(int(seconds * SR)) / SR
+    f = hz(midi) * (1 + 0.007 * np.sin(2 * np.pi * trem * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.35 * np.sin(3 * ph) + 0.25 * np.sin(4 * ph) + 0.12 * np.sin(6 * ph)
+    return s * (1 + 0.25 * np.sin(2 * np.pi * trem * t + 1)) * env(len(t), 0.02, 0.06)
+
+
+def brush(seconds=0.16, bright=3500):
+    n = int(seconds * SR)
+    return filt(rng.standard_normal(n), bright, 'highpass') * np.exp(-np.arange(n) / SR * 26) * np.minimum(1, np.arange(n) / (0.012 * SR))
+
+
+def bass(midi, seconds):
+    t = np.arange(int(seconds * SR)) / SR
+    f = hz(midi)
+    return (np.sin(2 * np.pi * f * t) + 0.45 * np.sin(4 * np.pi * f * t) * np.exp(-t * 4) + 0.2 * np.sin(6 * np.pi * f * t) * np.exp(-t * 7)) * np.exp(-t * 2.2) * env(len(t), 0.006, 0.06)
+
+
+def tape_colour(x, low, high):
+    return np.stack([ring_filter(ring_filter(x[:, c], low, 'highpass'), high) for c in (0, 1)], 1)
+
+
+MORGEN_CHORDS = [(48, (64, 67, 71)), (52, (62, 67, 71)), (53, (60, 64, 69)), (55, (59, 65, 69)),
+                 (48, (64, 67, 71)), (45, (60, 64, 67)), (50, (60, 65, 69)), (55, (59, 65, 69)),
+                 (53, (60, 64, 69)), (53, (60, 65, 68)), (52, (62, 67, 71)), (45, (61, 64, 67)),
+                 (50, (60, 65, 69)), (55, (59, 65, 69)), (48, (64, 67, 69)), (55, (59, 65, 69))]
+
+
+def morgen_satz(L, beat, bars=24, miss=0.0, wrong=0.0):
+    """Das Hausthema: leichte Fernsehmusik von 1979. `miss` lässt Töne aus, `wrong` verstimmt einzelne."""
+    m = lambda x: x + (int(rng.choice([-1, 1])) if rng.random() < wrong else 0)
+    play = lambda: rng.random() >= miss
+    form = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 12, 13, 14, 15][:bars]
+    # (Takt, Schlag, Ton, Länge): Mor-gen-rot = Sol Mi Do, die Antwort steigt wieder hinauf
+    tune = [(0, 0, 79, 1), (0, 1, 76, 1), (0, 2, 72, 1.8), (1, 1.5, 74, .5), (1, 2, 76, .5), (1, 2.5, 79, 1.4), (2, 0.5, 81, 1), (2, 1.5, 79, .5), (2, 2, 77, 1.5), (3, 0.5, 74, 2.5),
+            (4, 0, 79, 1), (4, 1, 76, 1), (4, 2, 72, 1.8), (5, 1.5, 76, .5), (5, 2, 79, .5), (5, 2.5, 84, 1.4), (6, 0.5, 83, 1), (6, 1.5, 81, .5), (6, 2, 77, 1.5), (7, 0.5, 79, 2.5)]
+    bridge = [(8, 0, 81, 1.5), (8, 1.5, 84, 2.3), (9, 0, 80, 1.5), (9, 1.5, 84, 2.3), (10, 0, 79, 1.5), (10, 1.5, 83, 2.3), (11, 0.5, 81, 3),
+              (12, 0, 77, 1), (12, 1, 81, 1), (12, 2, 84, 1.5), (13, 0, 83, 1), (13, 1, 79, 1), (13, 2, 74, 1.5), (14, 0, 72, 3)]
+    for bar in range(bars):
+        at = bar * 4 * beat
+        root, notes = MORGEN_CHORDS[form[bar]]
+        for q in (0, 1.5, 3):
+            for i, n in enumerate(notes):
+                if play():
+                    L.add(epiano(m(n), 1.3 if q == 0 else 0.7), at + q * beat + 0.008 * i, 0.1 if q == 0 else 0.07, -0.4)
+        for q, n in ((0, root), (1.5, root + 7), (2, root + 12 if bar % 2 else root + 7), (3.5, root + 7)):
+            if play():
+                L.add(bass(m(n) - 12, 0.6), at + q * beat, 0.42)
+        for k in range(8):
+            L.add(brush(0.16 if k % 2 else 0.08), at + (k / 2 + (0.08 if k % 2 else 0)) * beat, 0.05 if k in (2, 6) else 0.028, 0.35)
+        if bar >= 8:
+            for n in notes[1:]:
+                L.add(strings(m(n), 4 * beat + 0.8, 1600, 0.5, 0.7, 4), at, 0.05, 0.5)
+    for bar, q, n, d in tune:
+        if play():
+            L.add(whistle(m(n), d * beat * 0.92, -0.03), (bar * 4 + q) * beat, 0.15, 0.15)
+        if play():
+            L.add(vibes(m(n) - 12, 1.8), (bar * 4 + q) * beat, 0.12, -0.2)
+    for bar, q, n, d in bridge:
+        if play():
+            L.add(vibes(m(n)), (bar * 4 + q) * beat, 0.26, -0.15)
+    for bar, q, n, d in [(b + 16, q, n, d) for b, q, n, d in tune[:10]] + [(b + 8, q, n, d) for b, q, n, d in bridge[7:]]:
+        if play():
+            L.add(vibes(m(n)), (bar * 4 + q) * beat, 0.24, 0.1)
+            L.add(whistle(m(n), d * beat * 0.92, -0.03), (bar * 4 + q) * beat, 0.09, 0.15)
+
+
+def morgen():
+    """Akt 1: das Haus in bester Laune."""
+    beat = 60 / 104
+    L = Loop(24 * 4 * beat)
+    morgen_satz(L, beat)
+    L.wow(0.0012, 11)
+    L.room(1.2, 0.25, 3800)
+    return tape_colour(L.x, 70, 7500)
+
+
+def hausfunk():
+    """Dieselbe Musik aus einem Deckenlautsprecher irgendwo im dunklen Haus: zu langsam, zu tief, Töne fehlen."""
+    beat = 60 / 66
+    L = Loop(16 * 4 * beat)
+    morgen_satz(L, beat, 16, 0.3, 0.13)
+    x = np.stack([np.interp(np.arange(L.n) * 0.7493 % L.n, np.arange(L.n), L.x[:, c]) for c in (0, 1)], 1)
+    n = int(L.n * 0.72)  # langsamer abgespielt; Ende weich in den Anfang geblendet
+    xf = 2 * SR
+    w = np.linspace(0, np.pi / 2, xf)[:, None]
+    body = x[:n].copy()
+    body[:xf] = x[:xf] * np.sin(w) + x[n:n + xf] * np.cos(w)
+    L.n, L.x = n, body
+    L.wow(0.009, 13)
+    t = np.arange(n) / SR
+    # Aussetzer: Das Band klebt
+    drop = np.ones(n)
+    for at in rng.uniform(1, n / SR - 2, 9):
+        drop *= 1 - np.exp(-((t - at) / rng.uniform(0.05, 0.22)) ** 2)
+    mono = L.x.mean(1) * drop
+    mono = ring_filter(ring_filter(mono, 380, 'highpass'), 2600)
+    mono = np.tanh(mono / np.sqrt(np.mean(mono ** 2)) * 0.8) + 0.02 * filt(rng.standard_normal(n), [700, 3000], 'bandpass')
+    return np.stack([mono, mono], 1)
+
+
+def gang():
+    """Allein im Haus: einzelne Klaviertöne in viel Leere. Das Morgenlied kommt vorbei und findet seinen letzten Ton nicht."""
+    L = Loop(88)
+    for at, m, g in ((0, 33, 1), (0.05, 45, .5), (11, 34, .9), (22, 33, 1), (33.5, 29, 1), (33.6, 41, .4), (44, 33, 1), (55, 30, .9), (66, 33, 1), (66.1, 45, .4), (77, 28, 1)):
+        L.add(felt(m, 9, 700), at, 0.55 * g, -0.2)
+    # Mor-gen-… und jedes Mal ein anderer falscher Schluss
+    for start, step, notes in ((5, 1.5, (67, 64, 58)), (26, 1.8, (67, 64)), (48.5, 1.6, (67, 64, 59)), (71, 2.2, (55, 52, 46))):
+        for i, m in enumerate(notes):
+            L.add(felt(m, 6), start + i * step + rng.normal(0, 0.03), 0.34, 0.3)
+    for at, m in ((16, 77), (16.35, 78), (39, 82), (60, 77), (60.5, 76), (83, 78)):
+        L.add(felt(m, 4, 1800), at, 0.12, 0.6)
+    for at, m, d in ((8, 45, 14), (18, 46, 12), (36, 41, 15), (50, 45, 13), (52, 52, 11), (62, 44, 14), (78, 40, 13)):
+        L.add(strings(m, d, 380, 5, 6), at, 0.2, rng.uniform(-0.6, 0.6))
+    for at in (13, 41, 57, 80):
+        L.add(strings(rng.choice([84, 85, 89]), 7, 4200, 3.4, 3, 3), at, 0.022, rng.uniform(-0.8, 0.8))
+    L.wow(0.0022, 14)
+    L.room(4.8, 0.6, 2000)
+    return lift(L.x)
+
+
+def keller():
+    """Unten: etwas Großes atmet, Eisen arbeitet, hinter der Wand singt jemand ohne Worte."""
+    beat = 60 / 46
+    L = Loop(48 * beat)
+    n_all = L.n / SR
+    for b in range(48):
+        if b % 12 not in (10, 11):
+            L.add(drum(41, 1.3, 1.5, 0.08), b * beat, 0.55 if b % 2 == 0 else 0.0)
+            L.add(drum(37, 1.1, 1.4, 0.05), b * beat + 0.3, 0.35 if b % 2 == 0 else 0.0)
+        if b % 6 == 3:
+            L.add(metal(3.5, rng.uniform(140, 230)), b * beat + rng.uniform(-0.1, 0.1), 0.06, rng.uniform(-0.8, 0.8))
+    for k in range(8):  # Atem, ein und aus
+        n = int(4 * SR)
+        L.add(filt(rng.standard_normal(n), [260, 900], 'bandpass') * env(n, 2.8, 1.1), k * n_all / 8, 0.1, -0.3)
+        L.add(filt(rng.standard_normal(n), [160, 520], 'bandpass') * env(n, 0.8, 3.0), k * n_all / 8 + 4, 0.12, 0.3)
+    for at, d, chord in ((4, 13, (38, 45, 46)), (19, 12, (37, 44, 50)), (33, 14, (38, 45, 51)), (49, 12, (36, 43, 44))):
+        for m in chord:
+            L.add(choir(m + 12, d, attack=4, release=5), at, 0.55, rng.uniform(-0.7, 0.7))
+            L.add(strings(m - 7, d, 240, 4, 5), at, 0.22)
+    # Wiegenlied hinter der Wand
+    for at, m in ((26, 67), (27.6, 64), (29.2, 59), (56, 67), (57.6, 64), (59.2, 58)):
+        L.add(choir(m, 2.4, (380, 850), 0.35, 0.9, 3), at, 0.3, 0.5)
+    L.room(3.6, 0.55, 1300)
+    return lift(L.x)
+
+
+def show():
+    """Sendesaal: Kinoorgel spielt zur Show auf, Trommelwirbel, und niemand hat das Band gewechselt."""
+    beat = 60 / 138
+    L = Loop(32 * 3 * beat)
+    chords = [(48, 64, 67), (48, 64, 67), (43, 62, 65), (43, 59, 65), (43, 62, 65), (43, 59, 65), (48, 64, 67), (48, 64, 67),
+              (45, 60, 64), (45, 60, 64), (50, 60, 65), (50, 57, 65), (44, 60, 66), (44, 60, 66), (43, 59, 65), (43, 59, 65)]
+    tune = [(0, 79, 1), (1, 76, 1), (2, 72, 1), (3, 76, 3), (6, 77, 1), (7, 74, 1), (8, 71, 1), (9, 74, 3), (12, 74, 1), (13, 77, 1), (14, 79, 1), (15, 81, 2), (17, 79, 1), (18, 76, 5),
+            (24, 81, 1), (25, 79, 1), (26, 76, 1), (27, 84, 3), (30, 81, 1), (31, 77, 1), (32, 74, 1), (33, 81, 3), (36, 80, 2), (38, 78, 1), (39, 75, 3), (42, 74, 1), (43, 75, 1), (44, 76, 1), (45, 78, 3)]
+    for bar in range(32):
+        at = bar * 3 * beat
+        root, a, b = chords[bar % 16]
+        sick = 0 if bar < 8 else 1 if bar % 4 == 3 else 0  # der letzte Takt jeder Zeile rutscht ab
+        L.add(organ(root - 12, beat * 0.9), at, 0.14)
+        for q in (1, 2):
+            for m in (a, b):
+                L.add(organ(m - sick, beat * 0.45), at + q * beat, 0.05, -0.3)
+            L.add(brush(0.1), at + q * beat, 0.05, 0.4)
+        if bar % 16 == 15:
+            for k in range(36):
+                L.add(filt(rng.standard_normal(1200), [180, 2500], 'bandpass') * np.linspace(1, 0, 1200), at + k * 3 * beat / 36, 0.05 + 0.1 * k / 36)
+        if bar % 16 == 0:
+            L.add(metal(2.5, 520), at, 0.09)
+    for rep in (0, 1):
+        for q, m, d in tune:
+            off = -1 if rep and q % 12 == 3 else 0
+            L.add(organ(m + off, d * beat * 0.94), (rep * 48 + q) * beat, 0.09, 0.2)
+            if rep:
+                L.add(organ(m + 12 + off, d * beat * 0.94, 6.9), (rep * 48 + q) * beat, 0.03, 0.4)
+    L.wow(0.004, 9)
+    L.room(2.2, 0.4, 3200)
+    return tape_colour(L.x, 90, 5200)
+
+
+def erinnerung():
+    """Archiv und Junas Zimmer: Klavier und Cello, traurig, nicht böse. Hier darf das Morgenlied ganz sein."""
+    beat = 60 / 58
+    L = Loop(20 * 4 * beat)
+    chords = [(45, 52, 60, 64), (41, 53, 60, 69), (48, 55, 64, 67), (43, 55, 59, 62), (45, 52, 60, 64), (41, 53, 57, 60), (38, 53, 57, 65), (40, 52, 56, 59),
+              (45, 52, 60, 64), (43, 55, 59, 67), (41, 53, 60, 69), (48, 55, 64, 67), (38, 53, 57, 65), (41, 53, 56, 60), (48, 55, 64, 67), (43, 55, 59, 62),
+              (41, 53, 57, 60), (40, 52, 55, 60), (38, 50, 57, 65), (40, 52, 56, 64)]
+    for bar, c in enumerate(chords):
+        at = bar * 4 * beat
+        for i, m in enumerate((c[0], c[1], c[2], c[3], c[2], c[1])):
+            L.add(felt(m, 5.5), at + i * beat * 4 / 6 + rng.normal(0, 0.015), 0.2 * rng.uniform(0.8, 1), -0.25 + i * 0.08)
+        if bar >= 4:
+            for m in c[1:3]:
+                L.add(strings(m, 4 * beat + 1.5, 700, 1.4, 1.6, 4), at, 0.05, 0.4)
+    for bar, q, m in ((0, 0, 79), (0, 1.5, 76), (0, 3, 72), (2, 0, 79), (2, 1.5, 76), (2, 3, 72), (3, 2, 74), (8, 0, 76), (8, 2, 72), (9, 0, 71), (11, 0, 79), (11, 1.5, 76), (11, 3, 72), (14, 0, 84), (14, 1.5, 79), (14, 3, 76)):
+        L.add(felt(m, 5, 1600), (bar * 4 + q) * beat, 0.26, 0.2)
+    for bar, q, m, d in ((4, 0, 57, 3), (4, 3, 59, 1), (5, 0, 60, 4), (6, 0, 62, 2), (6, 2, 60, 2), (7, 0, 59, 4), (9, 0, 55, 2), (9, 2, 62, 2), (10, 0, 60, 3), (10, 3, 57, 1), (12, 0, 57, 2), (12, 2, 65, 2), (13, 0, 63, 2), (13, 2, 60, 2),
+                         (16, 0, 57, 2), (16, 2, 60, 2), (17, 0, 64, 4), (18, 0, 62, 2), (18, 2, 57, 2), (19, 0, 56, 4)):
+        L.add(cello(m, d * beat + 0.4), (bar * 4 + q) * beat, 0.13, -0.35)
+    L.wow(0.0014, 9)
+    L.room(3.0, 0.45, 2800)
+    return L.x
+
+
+def finale():
+    """Akt 4, der Weg hinaus: ein Achtelmuster, das nie loslässt, darüber das Morgenlied als Warnung."""
+    beat = 60 / 96
+    L = Loop(24 * 4 * beat)
+    roots = [45, 45, 41, 41, 38, 38, 40, 40]
+    for bar in range(24):
+        at = bar * 4 * beat
+        r = roots[bar % 8]
+        layer = bar // 8
+        for e, iv in enumerate((0, 7, 12, 7, 15 if r != 40 else 16, 7, 12, 7)):
+            L.add(strings(r + iv, beat * 0.55, 900 + 350 * layer, 0.012, 0.1, 3), at + e * beat / 2, (0.24 if e % 4 == 0 else 0.15), -0.4)
+            if layer >= 1:
+                L.add(strings(r + iv + 12, beat * 0.5, 1800, 0.012, 0.1, 3), at + e * beat / 2 + 0.01, 0.07, 0.4)
+        L.add(drum(43, 1.4), at, 0.75)
+        if layer >= 1:
+            L.add(drum(50, 0.8), at + 2.5 * beat, 0.45)
+        if layer == 2:
+            for q in (1, 3, 3.5):
+                L.add(drum(60, 0.5), at + q * beat, 0.35)
+        for m in (r - 12, r):
+            L.add(strings(m, 4 * beat + 0.8, 420, 0.4, 0.7, 5), at, 0.2)
+    for bar, notes in ((8, (67, 64, 60)), (12, (69, 65, 62)), (16, (79, 76, 72)), (20, (81, 77, 71))):
+        for i, m in enumerate(notes):
+            for o in (0, -12):
+                L.add(strings(m + o, 5 * beat if i == 2 else 3 * beat, 1700, 0.15, 0.5, 6), (bar * 4 + i * 4 if i < 2 else bar * 4 + 8) * beat, 0.13, 0.15)
+                L.add(choir(m + o, 5 * beat if i == 2 else 3.4 * beat, (500, 950), 0.3, 0.8, 4), (bar * 4 + i * 4 if i < 2 else bar * 4 + 8) * beat, 0.28, -0.2)
+    L.room(2.4, 0.38, 2600)
+    return lift(L.x)
+
+
+OWN.update({'mus_morgen': morgen, 'mus_hausfunk': hausfunk, 'mus_gang': gang, 'mus_keller': keller, 'mus_show': show, 'mus_erinnerung': erinnerung, 'mus_finale': finale})
+
+
 if __name__ == '__main__':
     # python3 tools/sound/musik.py <ordner>: schreibt musik_<film>.wav für tools/tv/filme.sh
     import os, sys
