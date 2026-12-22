@@ -184,6 +184,9 @@ export class Ambience {
     this.space = space;
     this.scene = space.traits.includes('draussen') ? 'outdoor' : space.traits.includes('keller') ? 'basement' : space.reverb === 'corridor' ? 'corridor' : 'interior';
     this.engine.setRoom(space.reverb);
+    if (this.swell < 1) this.engine.music.setHush(false);
+    this.swell = 1;
+    this.sourceLevels = sources.map((s) => s.level);
     for (const l of this.sources.splice(0)) l.close(1);
     for (const s of sources) {
       const e = this.engine.createEmitter(s.at, { bus: 'ambience', refDistance: 0.9, rolloff: 1.6 });
@@ -195,6 +198,17 @@ export class Ambience {
     this.applyScene(ramp);
     this.applyBeds(ramp);
   }
+
+  /** Kessel im Heizungskeller (Story-Cue `boiler:quiet|loud|off`): Still heißt still, sonst geht das Dröhnen im Raumton unter. */
+  setSwell(k: number): void {
+    if (k === this.swell) return;
+    this.engine.music.setHush(k < 1);
+    this.swell = k;
+    this.applyBeds(1);
+    this.sources.forEach((l, i) => l.set(this.sourceLevels[i] * k, 1));
+  }
+  private swell = 1;
+  private sourceLevels: number[] = [];
 
   setRain(rain: number): void { this.rain = clamp(rain); }
 
@@ -210,7 +224,7 @@ export class Ambience {
     const wet = rainIn(this.space, this.rain, this.engine.listening);
     const goal: Record<string, number> = { bed_rain: wet.open, bed_rain_in: wet.inside };
     for (const name of Object.keys(goal)) if (goal[name] > 0 && !this.beds.has(name)) this.beds.set(name, new LoopLayer(this.engine, name, this.out));
-    for (const [name, l] of this.beds) l.set((name === want ? level * dry : goal[name] ?? 0) * BED_LEVEL, ramp);
+    for (const [name, l] of this.beds) l.set((name === want ? level * dry * this.swell : goal[name] ?? 0) * BED_LEVEL, ramp);
   }
 
   /** Solange die Aufnahme läuft, tritt das erzeugte Rauschen zurück. */

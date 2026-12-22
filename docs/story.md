@@ -191,7 +191,7 @@ Feste Requisiten mit Bedeutung:
 | Ereignis | Wirkung |
 |---|---|
 | Ende Akt 1 (was du freiwillig gegeben hast) | Start bei 10 % |
-| Augen offen in einer Blind-Phase | +5 % sofort, dann +3 % je Sekunde |
+| Augen offen in einer Blind-Phase | beim ersten Mal nur eine gesprochene Warnung und 2,5 s Zeit zum Schließen, danach +5 % (höchstens alle 5 s), dann +3 % je Sekunde |
 | Geräusch über der Schwelle, während AUFNAHME leuchtet | +2 % je halbe Sekunde |
 | Echter Schrei (egal wann) | +6 %, Schrei wird archiviert |
 | Ein Rohling erreicht dich | +12 %, zurück zum letzten Speicherpunkt |
@@ -509,7 +509,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 | `act3.calls` | Empfang | Das Telefon klingelt. Nach jedem Anruf „Wie bitte?“ fragen: andere Worte heißt Mensch, Wort für Wort gleich heißt Band. Nicken hält die Leitung, Kopfschütteln legt auf | Der letzte Anrufer antwortet mit dem „Wie bitte?“ des Spielers. Wer Helga und das Taxi durchlässt, trifft sie in Ende A wieder |
 | `act3.mask` | Maske | Sechs Gipsmasken, fünf behaupten Margit zu sein. Buch und Sprachnotizen verraten die echte. Danach vier Witze lang ernst bleiben | Diesmal ist Lächeln der Fehler |
 | `act3.show` | Sendesaal | „Sprich mir nach“ live: gehorchen nur, wenn Juna vorher summt. 11 Runden, dazwischen eine Publikumsrunde | Bei Fehlern steht jemand im Publikum auf; wer spricht, hört sich im Chor |
-| `act3.boiler` | Heizungskeller | Drei Ventile, nur im Dröhnen des Kessels drehen. Dann eine von drei eigenen Aufnahmen verbrennen | Die verbrannte Aufnahme fehlt der Kopie später an der Tür |
+| `act3.boiler` | Heizungskeller | Drei Ventile, nur im Dröhnen des Kessels drehen. Dann auf dem Tisch neben dem Ofen eine von drei eigenen Aufnahmen aussuchen, sie wird verbrannt | Die verbrannte Aufnahme fehlt der Kopie später an der Tür |
 | `act3.dorm` | Schlafsaal | Aufwachende Andenken mit geflüstertem „Schlaf gut“ hinlegen, dann Fragen der eigenen Kopie mit Nicken oder Kopfschütteln beantworten | Ausgang durch eine Tür, die es am Morgen nicht gab |
 | `act4.erase` | Lichtstudio | Die Kopie geht nur, solange die Webcam den Spieler sieht. Hand vor die Kamera: Sie steht, aber es ist dunkel, und sie hört. Drei Bänder löschen, nur im Dunkeln | Was sonst Schummeln ist, ist hier die Lösung. Danach steht sie vor dem Spieler und findet kein Wort mehr |
 | `act4.morning` | Sonnengang, hell | Falsches Ende, dann derselbe Gang immer wieder. Stimmt alles, weitergehen; stimmt etwas nicht, umkehren. Sieben richtige Durchgänge | Das Spiel scheint gut ausgegangen zu sein |

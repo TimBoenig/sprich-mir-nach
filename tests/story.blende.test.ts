@@ -55,6 +55,25 @@ describe('Bild nach einem abgebrochenen Abschnitt', () => {
     expect(ctx.player.noclip).toBe(false);
   });
 
+  it('Spielstand mit 100 % (Ende B abgebrochen): Zahl geht zurück, und 100 % führt wieder zum Ende', () => {
+    const { ctx } = start();
+    ctx.flags.set('completeness_at_act3', 30);
+    ctx.flags.set('completeness', 100);
+    ctx.director.goto('test.danach');
+    expect(ctx.completeness.value).toBe(30);
+    ctx.completeness.give('give.eyesOpen', 300);
+    expect(ctx.director.current).toBe('ending.b');
+  });
+
+  it('100 % löst auch im zweiten Durchgang derselben Sitzung aus', () => {
+    const { ctx } = start();
+    ctx.completeness.give('give.eyesOpen', 300);
+    ctx.flags.set('completeness', 0); // Neues Spiel
+    ctx.director.goto('test.danach');
+    ctx.completeness.give('give.eyesOpen', 300);
+    expect(ctx.director.current).toBe('ending.b');
+  });
+
   it('jeder andere Abschnittswechsel räumt ebenso auf', () => {
     const { ctx, view } = start();
     ctx.director.goto('test.danach');

@@ -60,7 +60,7 @@ export class SmileLock implements Mechanic {
 
     const left = this.o.duration - this.held;
     if (left <= this.o.eyesClosedLastS) {
-      if (!this.eyesPhase) { this.eyesPhase = true; ctx.emit({ type: 'line', id: 'smile.eyes', text: tr('Augen zu. Weiterlächeln.'), speaker: 'system' }); this.openSince = s.t + 1.5; }
+      if (!this.eyesPhase) { this.eyesPhase = true; ctx.emit({ type: 'line', id: 'smile.eyes', text: tr('Augen zu. Weiterlächeln.'), speaker: 'system' }); this.openSince = s.t + 2.5; }
       if (!s.eyesClosed) { if (this.openSince < 0) this.openSince = s.t; } else this.openSince = -1;
       if (this.openSince >= 0 && s.t - this.openSince > 0.4) return this.restart(s, ctx, 'eyesOpen');
     }

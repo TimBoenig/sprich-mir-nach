@@ -738,6 +738,9 @@ Neu in Fassung 3. Der Kessel hält das Archiv warm, damit die Bänder nicht brec
 | A3_KEL_L1 | UI | Spule „Name“ verbrennen | Bedienhinweis |
 | A3_KEL_L2 | UI | Spule „Lachen“ verbrennen | Bedienhinweis |
 | A3_KEL_L3 | UI | Spule „Schlafbild“ verbrennen | Bedienhinweis |
+| A3_KEL_S1 | SCHILD | NAME | Schild an der Spule |
+| A3_KEL_S2 | SCHILD | LACHEN | Schild an der Spule |
+| A3_KEL_S3 | SCHILD | SCHLAFBILD | Schild an der Spule |
 | A3_KEL_10 | JUNA | Es brennt. Hörst du? Das ist nicht der Ofen. Das sind die Rohre. Alle schreien mit. | summt, erschrocken |
 | A3_KEL_11 | NACHHALL | Das / war / un-ser! | laut, alle Stimmen zugleich |
 | A3_KEL_12 | NACHHALL | Wo / bist / du? / Es / ist / so / heiß. | in der Blind-Phase |
@@ -1440,7 +1443,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_TV_1 | UI | Im Wartezimmer läuft der Fernseher. Sieh nach |  |
 | ZIEL_TV_2 | UI | Geh in den Sonnengang |  |
 | ZIEL_BLG_0 | UI | Geh durch den Abgleichraum zurück in den Sonnengang |  |
-| ZIEL_BLG_1 | UI | Augen zu und durch den Gang gehen. Folge Junas Summen |  |
+| ZIEL_BLG_1 | UI | Augen zu und durch den Gang gehen. Folge Junas Summen, bis sie „Mach auf“ sagt |  |
 | ZIEL_BLG_1H | UI | Mit offenen Augen steigt die Zahl. Augen zu, vorwärts gehen, auf das Summen zu. Juna sagt dir, wenn du abkommst. | Hinweis |
 | ZIEL_BLG_2 | UI | Geh ins Lichtstudio, die Tür ist links |  |
 | ZIEL_KOE_1 | UI | Hol leise das Diktiergerät aus der Regie |  |
@@ -1462,7 +1465,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_STR_1H | UI | Die Tür „Lager“ ist im Sonnengang, auf der Seite des Lichtstudios, weiter hinten. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen. | Hinweis |
 | ZIEL_STR_2 | UI | Schalte alle vier Sicherungen ein ({n} von 4) |  |
 | ZIEL_STR_3 | UI | Geh durch die Kellertür im Lager |  |
-| ZIEL_REG_1 | UI | Augen zu und zum richtigen Summen gehen |  |
+| ZIEL_REG_1 | UI | Augen zu und zum richtigen Summen gehen, bis Juna „Jetzt“ sagt |  |
 | ZIEL_REG_1H | UI | Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl. | Hinweis |
 
 ### Ziele Fassung 5
@@ -1540,8 +1543,8 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_SHW_4 | UI | Der Moderator will, dass du sprichst. Hat jemand gesummt? |  |
 | ZIEL_KEL_1 | UI | Geh in den Heizungskeller |  |
 | ZIEL_KEL_2 | UI | Dreh die drei Ventile zu, aber nur, wenn der Kessel dröhnt ({n} von 3) |  |
-| ZIEL_KEL_2H | UI | Jedes Ventil braucht drei Drehungen. Warte auf das Dröhnen, dann {taste} drücken. Ist es still, hört es dich. |  |
-| ZIEL_KEL_3 | UI | Verbrenne eine deiner drei Spulen am Ofen |  |
+| ZIEL_KEL_2H | UI | Jedes Ventil braucht zwei Drehungen. Warte auf das Dröhnen, dann {taste} drücken. Ist es still, hört es dich. |  |
+| ZIEL_KEL_3 | UI | Such dir auf dem Tisch neben dem Ofen eine deiner drei Spulen aus. Sie wird verbrannt |  |
 | ZIEL_KEL_4 | UI | Geh durch die Tür hinter dem Kessel in den Schlafsaal |  |
 | ZIEL_SCL_1 | UI | Geh leise zu Bett 0416 |  |
 | ZIEL_SCL_2 | UI | Flüstere „Schlaf gut“ |  |

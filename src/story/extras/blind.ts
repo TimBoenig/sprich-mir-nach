@@ -48,6 +48,9 @@ export interface BlindWalkResult { ok: boolean; opened: number; decoys: number }
 
 type Side = 'left' | 'right' | 'ahead' | 'back';
 
+/** Juna: „Nicht aufmachen. Egal was du hörst.“ */
+const KEEP_CLOSED = 'A2_BLI_01';
+
 let ownCtx: AudioContext | null = null;
 
 export async function blindWalk(s: Script, o: BlindWalkOpts): Promise<BlindWalkResult> {
@@ -82,6 +85,7 @@ export async function blindWalk(s: Script, o: BlindWalkOpts): Promise<BlindWalkR
 
   const start = dist(target);
   let black = false, openFor = 0, inZoneOpen = 0, opened = 0, decoyHits = 0, saidOpened = false;
+  let warned = false, firstOpen = true; // Das erste Öffnen kostet erst, wenn Juna gewarnt hat und Zeit zum Schließen war
   let sleepUntil = 0; // Sätze laufen: so lange kein neues Summen
   const decoys = (o.decoys ?? []).map((name) => ({ name, at: posOf(name), used: false })).filter((d) => d.at);
   const setBlack = (b: boolean): void => { if (b !== black) { black = b; void ui.fade?.(b ? 1 : 0, b ? 0.12 : 0.3); } };
@@ -97,7 +101,8 @@ export async function blindWalk(s: Script, o: BlindWalkOpts): Promise<BlindWalkR
     setBlack(closed || (black && openFor < 0.35));
     if (!black && cam.faceVisible && o.zone() && !reached) {
       inZoneOpen += dt;
-      if (inZoneOpen > 1.2) {
+      if (!warned && inZoneOpen > 0.3) { warned = true; void s.say(KEEP_CLOSED, { wait: false, hum: false }).catch(() => {}); }
+      if (inZoneOpen > (firstOpen ? 3 : 1.2)) {
         ctx.completeness.giveRate('give.eyesOpen', cost, dt);
         if (!saidOpened) {
           saidOpened = true; opened++;
@@ -106,7 +111,7 @@ export async function blindWalk(s: Script, o: BlindWalkOpts): Promise<BlindWalkR
           if (o.lines.opened) void s.say(o.lines.opened, { wait: false }).catch(() => {});
         }
       }
-    } else inZoneOpen = 0;
+    } else { inZoneOpen = 0; if (warned) firstOpen = false; }
     for (const d of decoys) {
       if (d.used || dist(d.at!) > 1.7) continue;
       d.used = true; decoyHits++;

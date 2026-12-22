@@ -35,11 +35,30 @@ describe('Situation 1: Blind-Phase', () => {
     expect(sim.of('meter').filter(e => e.id === 'noise').at(-1)!.visible).toBe(false);
   });
 
-  it('zu früh öffnen: +5 sofort, dann +3 je Sekunde (story.md)', () => {
+  it('erstes Öffnen warnt hörbar und kostet nichts, wenn die Augen gleich wieder zugehen', () => {
     const sim = act(2);
     void sim.sys.run(new BlindPhase({ passage: 20 }));
     sim.run(4, closed);
-    sim.run(2.25, {});
+    sim.run(2, {});
+    sim.run(3, closed);
+    expect(sim.of('line').filter(e => e.id === 'blind.keepClosed')).toHaveLength(1);
+    expect(sim.pct).toBe(0);
+  });
+
+  it('Blinzeln mit flackernder Erkennung treibt die Zahl nicht in Sekunden hoch', () => {
+    const sim = act(2);
+    void sim.sys.run(new BlindPhase({ passage: 20 }));
+    sim.run(4, closed);
+    sim.run(10, t => (t % 0.8 < 0.4 ? {} : closed));
+    expect(sim.gave('give.eyesOpen')).toBeGreaterThanOrEqual(5);
+    expect(sim.gave('give.eyesOpen')).toBeLessThan(20); // vorher: 5 % bei jedem Flackern
+  });
+
+  it('zu früh öffnen und offen lassen: nach der Warnung +5, dann +3 je Sekunde (story.md)', () => {
+    const sim = act(2);
+    void sim.sys.run(new BlindPhase({ passage: 20 }));
+    sim.run(4, closed);
+    sim.run(2.5 + 2.25, {});
     expect(sim.gave('give.eyesOpen')).toBeGreaterThan(5 + 3 * 1.8);
     expect(sim.gave('give.eyesOpen')).toBeLessThan(5 + 3 * 2.2);
     expect(sim.of('entity').some(e => e.action === 'lunge')).toBe(true);
@@ -308,6 +327,8 @@ describe('Situation 7: Inventur', () => {
     const b = start();
     b.sim.run(3, closed);
     b.sim.run(0.4, {});
+    expect(b.sim.gave('give.eyesOpen')).toBe(0); // erst die Warnung
+    b.sim.run(2.6, {});
     expect(b.sim.gave('give.eyesOpen')).toBeGreaterThanOrEqual(5);
     expect(b.sim.of('entity').some((e) => e.action === 'lunge')).toBe(true);
   });

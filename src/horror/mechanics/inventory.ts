@@ -10,6 +10,8 @@
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
+import { OpenEyes } from './openEyes';
+import { tr } from '../../i18n/lang';
 
 export interface InventoryOptions {
   entityId: string;
@@ -43,8 +45,8 @@ export class Inventory implements Mechanic {
   private queue: { at: number; id: string }[] = [];
   private nextStep = 1.5;
   private nextBreath = 0;
-  private openSince = -1;
-  private openGiven = false;
+  private eyes = new OpenEyes();
+  private lateGiven = false;
   private loudSince = -1;
   private loudGiven = false;
   private moveSince = -1;
@@ -65,7 +67,11 @@ export class Inventory implements Mechanic {
 
     if (this.stage === 'instruct') {
       if (s.eyesClosedFor > 0.8) { this.enter('count', s.t, ctx); return 'running'; }
-      if (since > this.o.closeWithinS && !s.eyesClosed) return this.eyesOpen(s, ctx);
+      if (since > this.o.closeWithinS && !s.eyesClosed) {
+        const first = !this.lateGiven;
+        this.lateGiven = true;
+        return this.eyesOpen(s, ctx, first);
+      }
       return 'running';
     }
     if (this.stage === 'now') return s.eyesOpenFor > 0.3 || since > 6 ? this.pass(ctx) : 'running';
@@ -104,14 +110,18 @@ export class Inventory implements Mechanic {
   }
 
   private checkEyes(s: Signals, ctx: MechanicContext): boolean {
-    if (s.eyesClosed) { this.openSince = -1; this.openGiven = false; return false; }
-    if (this.openSince < 0) this.openSince = s.t;
-    return s.t - this.openSince > 0.25 && this.eyesOpen(s, ctx) === 'failed';
+    const v = this.eyes.update(s);
+    if (v === 'fine') return false;
+    if (v === 'warn') {
+      ctx.emit({ type: 'sound', cue: 'blank_turns_to_you', angle: 0, distance: 0.5 });
+      ctx.emit({ type: 'line', id: 'blind.keepClosed', text: tr('Nicht aufmachen.'), speaker: 'juna' });
+      return false;
+    }
+    return this.eyesOpen(s, ctx, v === 'give') === 'failed';
   }
 
-  private eyesOpen(s: Signals, ctx: MechanicContext): MechanicStatus {
-    if (this.openGiven) return ctx.director.drain('eyesOpen', s.dt) ? 'failed' : 'running';
-    this.openGiven = true;
+  private eyesOpen(s: Signals, ctx: MechanicContext, first: boolean): MechanicStatus {
+    if (!first) return ctx.director.drain('eyesOpen', s.dt) ? 'failed' : 'running';
     ctx.emit({ type: 'entity', id: this.o.entityId, action: 'lunge' });
     return ctx.director.give('eyesOpen') ? 'failed' : 'running';
   }

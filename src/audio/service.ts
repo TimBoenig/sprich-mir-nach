@@ -124,6 +124,7 @@ export class AudioService implements AudioApi {
     if (id === 'safe.leave') { e.ambience.restore(); e.music.safe = false; e.ambience.setHeartbeat(true); return true; }
     if (id === 'headphones.on') { e.sfx.play('breath_headphones'); return true; }
     if (id === 'headphones.off') { e.setMuffle(0, 0.2); return true; }
+    if (id.startsWith('boiler:')) { e.ambience.setSwell(id === 'boiler:quiet' ? 0.2 : 1); return true; }
     if (id.startsWith('ambience:')) return true; // Szene setzt die Story über setAmbience
     if (id.startsWith('radio.on')) { e.sfx.play('static_burst', { gain: 0.5 }); return true; }
     this.play(id);

@@ -8,7 +8,7 @@ import { act1 } from './phases/act1';
 import { act2 } from './phases/act2';
 import { act3 } from './phases/act3';
 import { act4 } from './phases/act4';
-import { endings, HALVES } from './phases/endings';
+import { endings, HALVES, backFromFull } from './phases/endings';
 import { createClipStore } from './clips';
 import { Script, bumpGeneration } from './script';
 import { horror } from './horror';
@@ -56,6 +56,7 @@ export function clearView(ctx: GameContext): void {
   void ctx.services.tryGet('ui')?.fade?.(0, 0.4);
   ctx.bus.emit('horror:event' as never, { type: 'eyelid', amount: 0 } as never);
   ctx.player.noclip = false;
+  ctx.bus.emit('story:cue', { id: 'boiler:off' }); // gedämpfter Raumton im Heizungskeller
 }
 
 export default defineModule({
@@ -86,6 +87,8 @@ export default defineModule({
 
     installClock(ctx);
     ctx.bus.on('phase:change', ({ to }) => {
+      // Wer das Spiel während Ende B schließt, käme mit 100 % zurück: kein Ende mehr, und jede Situation scheitert sofort.
+      if (inStory() && ctx.completeness.value >= 100) ctx.completeness.set(backFromFull(ctx, ctx.director.act).value);
       const floor = floorFor(to, ctx.settings.difficulty ?? 'donation');
       if (floor !== null) ctx.completeness.setFloor(floor);
       if (HALVES.some((h) => h.phase === to) && !ctx.flags.has(`completeness_at_${to}`)) ctx.flags.set(`completeness_at_${to}`, ctx.completeness.value);

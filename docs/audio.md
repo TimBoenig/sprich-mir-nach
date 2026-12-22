@@ -16,7 +16,7 @@ Stand 22.12.2026: Aufnahmen (ElevenLabs, `public/sound/`, 6 MB) über erzeugten 
 Neuer Raum: Eintrag in `ROOM_SOUNDS`, sonst schlägt `tests/audio.rooms.test.mjs` fehl.
 
 ## Was der Spieler hört
-- **Räume:** eigener Raumton, Hall und Bodenbelag. Uhren ticken (stehengebliebene nicht), Kühlschrank, Ofen und Bandschleifen brummen am richtigen Ort. Stimmkabinen und Junas Zimmer sind schalltot, dort gibt es keine Zufallsgeräusche.
+- **Räume:** eigener Raumton, Hall und Bodenbelag. Uhren ticken (stehengebliebene nicht), Kühlschrank, Ofen und Bandschleifen brummen am richtigen Ort. Stimmkabinen und Junas Zimmer sind schalltot, dort gibt es keine Zufallsgeräusche. Im Heizungskeller dämpfen die Cues `boiler:quiet`, `boiler:loud`, `boiler:off` Raumton, Ofen und Musik in den stillen Pausen auf ein Fünftel: Aufkochen gegen Stille gut 20 dB, vorher war beides etwa gleich laut (gemessen am Ausgang, nicht gehört).
 - **Wände:** Geräusche aus anderen Räumen klingen dumpf, durch eine offene Tür weniger. Ausnahmen: Stimmen, alles unter 2,5 m, Augen zu, `LISTENING`.
 - **Türen und Schalter** klingen an ihrer Stelle. Was das Spiel in den ersten 1,2 s eines Abschnitts umbaut, bleibt stumm. `world:door` trägt dafür `slam`.
 - **Atempausen:** Ab Spannung 0,42 fallen Raumton und Musik alle ein bis zwei Minuten für 3 bis 6 s weg, danach kommt manchmal ein Geräusch.

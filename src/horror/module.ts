@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three';
 import { defineModule, type GameContext } from '@core';
-import { line } from '../story/lines';
+import { line, SPEAKER_LABEL } from '../story/lines';
 import type { AudioApi, BlindFake, SituationResult } from '@core/types';
 import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Inventory, Listen, MirrorIntrusion, SmileLock, VoiceLock, type FakeStyle, type Mechanic } from './mechanics';
 import type { Act } from './director';
@@ -66,18 +66,22 @@ const SFX: Record<string, string> = {
  * Sätze der Blind-Phasen, die gesprochen werden müssen: Mit geschlossenen Augen liest niemand Untertitel.
  * Links die ID der Mechanik, rechts die vertonte Zeile aus dem Skript.
  */
-const SPOKEN: Record<string, { id: string; speaker: string }> = {
+type Spoken = { id: string; speaker: 'JUNA' | 'FALSCHE_JUNA' | 'HAUS' };
+const SPOKEN: Record<string, Spoken> = {
   'blind.close2': { id: 'A1_ABG_10', speaker: 'JUNA' },
   'blind.now': { id: 'A4_RUE_02', speaker: 'JUNA' },
+  'blind.keepClosed': { id: 'A2_BLI_01', speaker: 'JUNA' },
+  'smile.eyes': { id: 'A3_LAE_08', speaker: 'HAUS' },
+  'smile.restart': { id: 'A3_LAE_09', speaker: 'HAUS' },
   'blind.fakeNow': { id: 'A3_ENT_02', speaker: 'FALSCHE_JUNA' },
 };
-const WRONG_NOW = { id: 'A4_RUE_01', speaker: 'FALSCHE_JUNA' };
+const WRONG_NOW: Spoken = { id: 'A4_RUE_01', speaker: 'FALSCHE_JUNA' };
 const WRONG_HUM_S = 3.1;
 
-function speakLine(ctx: GameContext, l: { id: string; speaker: string }) {
+function speakLine(ctx: GameContext, l: Spoken) {
   const text = line(l.id).text;
   ctx.bus.emit('story:line', { id: l.id, speaker: l.speaker, text, seconds: 1.6 });
-  if (ctx.settings.dialogSubtitles !== false) ctx.services.tryGet('ui')?.subtitle(text, { speaker: 'Juna' });
+  if (ctx.settings.dialogSubtitles !== false) ctx.services.tryGet('ui')?.subtitle(text, { speaker: SPEAKER_LABEL[l.speaker] });
 }
 
 /** Weltpunkt um den Spieler herum: `angle` 0 vorn, 90 rechts, 180 hinten. */

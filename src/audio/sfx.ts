@@ -17,7 +17,7 @@ export type SfxName =
   | 'cam_on' | 'cam_blip' | 'scan' | 'rec_start' | 'sensor_fail' | 'lockdown'
   | 'gesture_ok' | 'gesture_fail' | 'eyes_close' | 'eyes_open'
   // Fassung 3: Hörspiel-Geräusche, Kessel, Schlafsaal
-  | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'thunder_near' | 'thunder_far' | 'boiler_roar' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
+  | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'thunder_near' | 'thunder_far' | 'boiler_roar' | 'boiler_hush' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
   // Horror-Texturen
   | 'barefoot_step' | 'tape_stop' | 'gong' | 'kettle' | 'camera_flash' | 'printer' | 'breath_headphones' | 'barefoot_circle' | 'glass_crack' | 'dial_tone' | 'tape_play' | 'phone_ring'
   | 'flicker' | 'power_down' | 'power_up' | 'glitch' | 'static_burst' | 'sub_boom'
@@ -361,6 +361,8 @@ export class Sfx {
         for (let i = 0; i < 9; i++) thump(swell, t + 0.6 + i * 0.68, rand(60, 85), 0.35, 0.2);
         return dur;
       },
+      // Der Kessel wird still: Dampf entweicht, der Druck fällt hörbar ab
+      boiler_hush: (d, t) => { noiseBurst(ctx, d, { kind: 'pink', t, dur: 1.1, gain: 0.3, filter: 'highpass', freq: 1800 }); thump(d, t, 70, 0.5, 0.4); return 1.2; },
       valve: (d, t) => { creak(d, t, 0.55, rand(420, 560), 0.16); click(d, t + 0.55, 0.2, 1500); return 0.7; },
       pipes_scream: (d, t) => {
         for (let i = 0; i < 7; i++) this.vocal(d, t + rand(0, 0.5), rand(240, 620), pick(['a', 'i', 'e']), rand(1.8, 3.2), 0.075, { wobble: 0.04, breath: 0.5, f0End: rand(180, 520) });
