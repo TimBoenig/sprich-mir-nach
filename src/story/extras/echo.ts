@@ -56,7 +56,7 @@ function placeGuest(s: Script, dist: number): void {
     const v = -Math.hypot(cx - x, cz - z) * 3 + (dx * f.x + dz * f.z);
     if (v > score) { score = v; best = { x: cx, z: cz }; }
   }
-  s.cue(`actor.place:${GUEST}`, { room: ROOM, wx: best.x, wz: best.z, face: true, params: { variant: 'verhuellt' } });
+  s.cue(`actor.place:${GUEST}`, { room: ROOM, wx: best.x, wz: best.z, face: true, params: { type: 'nachhall' } });
 }
 
 export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.return', checkpoint: true, decay: 0.94 }, async (s) => {
@@ -75,8 +75,11 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     move(s, 'hall_licht', 'set', p.x, p.z, 0.05 + room.light);
     if (!active) { room.distance = START; return; }
     if (!did) return;
+    // Jede Stimme im Raum macht ihm die Münder auf, einen nach dem anderen
+    if (did !== 'dark') move(s, GUEST, 'rufe', did === 'shout' ? 1 : 0.65);
     if (room.touching) {
       placeGuest(s, 1.0);
+      move(s, GUEST, 'rufe', 1);
       room.light = 2;
       shock(s, 'hall_beruehrung', 0.95);
       ctx.completeness.give(did === 'dark' ? 'give.reached' : 'give.noise', 5);

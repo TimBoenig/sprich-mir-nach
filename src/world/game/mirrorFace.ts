@@ -24,7 +24,8 @@ export class MirrorFace {
   private frozen: HTMLCanvasElement | null = null;
   delay = 0.5;
 
-  constructor(private ctx: GameContext) {}
+  /** `hell`: 1 im beleuchteten Spiegel, weniger, wo es dunkel ist und das Gesicht nicht leuchten soll. `weich`: ohne harten Rand. */
+  constructor(private ctx: GameContext, private hell = 1, private weich = false) {}
 
   private video(): HTMLVideoElement | null {
     if (this.ctx.settings.streamerMode) return null;
@@ -54,6 +55,13 @@ export class MirrorFace {
       g.beginPath(); g.ellipse(W / 2, H / 2, W / 2 - 2, H / 2 - 2, 0, 0, Math.PI * 2); g.clip();
       g.drawImage(show, 0, 0);
       g.restore();
+      if (this.weich) {
+        // Rand auslaufen lassen, sonst klebt das Gesicht wie ein Foto in der Kapuze
+        g.save(); g.globalCompositeOperation = 'destination-in'; g.scale(W / H, 1);
+        const m = g.createRadialGradient(H / 2, H / 2, H * 0.3, H / 2, H / 2, H * 0.49);
+        m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = m; g.fillRect(0, 0, H, H); g.restore();
+      }
       this.tex!.needsUpdate = true;
     }
   }
@@ -79,6 +87,7 @@ export class MirrorFace {
     this.tex = new THREE.CanvasTexture(this.out);
     this.tex.colorSpace = THREE.SRGBColorSpace;
     const mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, toneMapped: false });
+    mat.color.setScalar(this.hell);
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.212), mat);
     this.mesh.position.set(0, 0.004, 0.012);
     this.mesh.renderOrder = 2;

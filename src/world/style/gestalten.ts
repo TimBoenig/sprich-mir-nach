@@ -15,6 +15,7 @@ import {
 } from 'three';
 import { Figur, type FigurName, type Gelenk } from './figur';
 import type { MaterialSpec } from './materials';
+import { zubehoer } from './zubehoer';
 
 /** Was die Figur vom Stil braucht. Passt auf `style.materials` und auf den einfachen Ersatz-Stil der Welt. */
 export interface GestaltMaterials { make(spec: never): Material }
@@ -45,8 +46,17 @@ export interface GestaltPose {
   kneeR?: number;
 }
 
-/** `morgenroth` ist kein Gast: ein einziger Zustand, kippt nie, trägt kein Schild. */
-export type Wer = 'herr' | 'dame' | 'morgenroth';
+export type Wer = 'herr' | 'dame' | 'morgenroth' | 'margit' | 'kopie' | 'lauscher';
+/** Wer nicht nach dem Verfall geht: `heil` und `leer` stehen fest. `form`: Es gibt nur einen Körper, auch wenn die Figur sich leer bewegt. */
+const EIGEN: Partial<Record<Wer, { zustand?: 'heil' | 'leer'; form?: FigurName; schild?: boolean }>> = {
+  morgenroth: { zustand: 'heil', form: 'morgenroth' },
+  lauscher: { zustand: 'leer', form: 'lauscher' },
+  kopie: { zustand: 'leer', form: 'kopie', schild: true },
+};
+export const festerZustand = (wer: string): 'heil' | 'leer' | undefined => EIGEN[wer as Wer]?.zustand;
+/** Der Vater und der Lauscher tragen keine Nummer, die Kopie immer. */
+export const ohneSchild = (wer: string): boolean => !!festerZustand(wer) && !EIGEN[wer as Wer]?.schild;
+export const formName = (wer: string, leer: boolean): FigurName => EIGEN[wer as Wer]?.form ?? ((leer ? `${wer}_leer` : wer) as FigurName);
 
 export interface GestaltOptions {
   /** Standard `gast`. */
@@ -60,8 +70,6 @@ export interface GestaltOptions {
   seed?: number;
   /** Sitzend, Hände auf den Knien. */
   sit?: boolean;
-  /** Ausgeblichen und hell (die Kopie des Spielers). */
-  pale?: boolean;
   /** Wer dasteht. Ohne Angabe entscheidet `seed`. */
   wer?: Wer;
   /** Von Anfang an leer statt heil. */
@@ -565,18 +573,19 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
   const body = new Group();
   root.add(body);
   const wer = verhuellt ? 'herr' : options.wer ?? (seed * 7.13 % 1 < 0.5 ? 'herr' : 'dame');
-  const figur = new Figur(materials, body, (options.leer && wer !== 'morgenroth' ? `${wer}_leer` : wer) as FigurName, options.pale);
+  const figur = new Figur(materials, body, formName(wer, !!options.leer));
   const rig: GestaltRig = figur.gelenke;
 
   // Schild mit Nummer
+  const SCHILD: Partial<Record<Wer, [number, number]>> = { herr: [0.22, 0.155], dame: [0.17, 0.185], margit: [0.17, 0.2], kopie: [0.2, 0.15] };
   const nr = String(options.number ?? 231).padStart(4, '0');
   const tag = mesh(geo('tag', () => new PlaneGeometry(0.085, 0.042)),
     materialFor(materials, `tag:${nr}`, () => ({ color: 'paper', map: tex(`tag:${nr}`, () => tagTexture(['ANDENKEN', `NR. ${nr}`])), grime: 1, doubleSided: true })), verhuellt ? rig.kneeR : rig.spine);
   if (verhuellt) { tag.position.set(0.05, -0.34, 0.06); tag.rotation.set(0.2, 0.6, 0.3); }
-  else { tag.position.set(-0.085, wer === 'herr' ? 0.22 : 0.17, wer === 'herr' ? 0.155 : 0.185); tag.rotation.set(-0.16, -0.32, 0.04); }
+  else { const [ty, tz] = SCHILD[wer] ?? SCHILD.dame!; tag.position.set(-0.085, ty, tz); tag.rotation.set(-0.16, -0.32, 0.04); }
 
   // Die Nummer bekommt erst, wer nicht mehr nach Hause geht
-  tag.visible = verhuellt || (!!options.leer && wer !== 'morgenroth');
+  tag.visible = verhuellt || ((!!options.leer || festerZustand(wer) === 'leer') && !ohneSchild(wer));
   root.userData.schild = tag;
   root.userData.rig = rig;
   root.userData.figur = figur;
@@ -602,5 +611,6 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
     stehen();
   }
   figur.bereit = stehen;
+  if (!verhuellt) root.userData.zubehoer = zubehoer(wer, rig, figur, materials);
   return root;
 }

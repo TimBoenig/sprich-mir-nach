@@ -213,8 +213,11 @@ class Figur:
                 sel = T[fo if half == 0 else ~fo]; a, t = np.unique(sel, return_inverse=True)
                 u = np.stack([(hi[1] - q[a, 1]) / (hi[1] - lo[1]) * 0.48 + 0.5 * half, (q[a, 2] - lo[2]) / (hi[2] - lo[2]) * 0.94 + 0.03], 1)
                 self.add(f'hand{L}{half}', 'hand', q[a], t.reshape(-1, 3), W[i][a], u)
+        if 'zugewachsen' in sp: self.zugewachsen(**sp['zugewachsen'])
         self.kleidung(kleid)
-        self.haare(sp['haar'])
+        if 'haar' in sp: self.haare(sp['haar'])
+        if 'dutt' in sp: self.dutt(**sp['dutt'])
+        if 'kapuze' in sp: self.haare(sp['kapuze'], 'kapuze')
         if 'bart' in sp: self.bart(**sp['bart'])
 
     def kleidung(self, kleid):
@@ -342,8 +345,59 @@ class Figur:
         """Dünne Fläche mit eigener Rückseite. Gemeinsame Punkte hätten die Normale null und würden schwarz oder weiß ausbrennen."""
         self.add(name + '_v', island, P, T, W, uv); self.add(name + '_h', island, P, T[:, ::-1], W, uv)
 
-    def haare(self, art):
-        """Frisur als Schale über dem Schädel. Der Rand folgt einer Haarlinie je Richtung."""
+    def zugewachsen(self, oben, unten, breite, mund=False):
+        """Haut, die über ein Stück Gesicht gewachsen ist: vom Rand her glatt aufgespannt. oben und unten in Metern über den Augen, breite als Winkel.
+        Darunter weicht das alte Gesicht zurück. Der Schrei drückt sie nach innen, als ginge dahinter ein Mund auf."""
+        P, J = self.P, self.J; ey, cz = self.eye[0][1], self.cz; k = next(p for p in self.parts if p['name'] == 'kopf')
+        fs = [f for f in self.G['body'] if min(P[f][:, 1]) > J['neck'][1] - .02 and max(abs(P[f][:, 0])) < .13]
+        haut = trimesh.Trimesh(P, tri(fs), process=False); NA, NT = 49, 45
+        A = np.linspace(-breite, breite, NA); Y = np.linspace(ey + oben, ey + unten, NT); a, y = np.meshgrid(A, Y); d = np.stack([np.sin(a), 0 * a, np.cos(a)], 2).reshape(-1, 3)
+        # Der Umriss ist ein Oval, außerhalb bleibt das Gesicht, wie es war
+        e = (np.abs(a) / breite) ** 2.6 + (np.abs(y - ey - (oben + unten) / 2) / ((oben - unten) / 2)) ** 2.6
+        loc, ri, _ = haut.ray.intersects_location(np.stack([0 * a, y, 0 * a + cz], 2).reshape(-1, 3) + d * .4, -d, multiple_hits=False)
+        R = np.full(NA * NT, np.nan); R[ri] = np.hypot(loc[:, 0], loc[:, 2] - cz); R = R.reshape(NT, NA); R = np.where(np.isnan(R), np.nanmedian(R), R)
+        innen = e < .9; F = R.copy(); F[innen] = R[~innen].mean()
+        for _ in range(1500):
+            m = F.copy(); m[1:-1, 1:-1] = (F[2:, 1:-1] + F[:-2, 1:-1] + F[1:-1, 2:] + F[1:-1, :-2]) / 4; F = np.where(innen, m, R)
+        w = smooth(1., .35, e); F = F + .010 * w     # leicht gewölbt, sonst wirkt es eingefallen
+        ex = abs(self.eye[0][0]); G = lambda cx, cy, sx, sy: np.exp(-((np.sin(a) * F - cx) / sx) ** 2 - ((y - cy) / sy) ** 2)
+        my = np.array(next(p for p in self.parts if p['name'] == 'helper-upper-teeth')['P'])[:, 1].mean() - .004
+        augen = G(ex, ey, .017, .012) + G(-ex, ey, .017, .012); nase = G(0, ey - .038, .010, .022)
+        F = F - .0045 * augen + .004 * nase * (unten < -.05)
+        halb = smooth(-.004, .010, np.sin(a) * F)
+        if mund: F = F + halb * (.0035 * (G(.010, my + .006, .017, .0045) + G(.010, my - .007, .015, .005)) - .003 * G(.012, my, .022, .0022))
+        Q = lambda r: np.stack([np.sin(a) * r, y, np.cos(a) * r + cz], 2).reshape(-1, 3)
+        T = [t for i in range(NT - 1) for j in range(NA - 1) if min(e[i, j], e[i + 1, j], e[i, j + 1], e[i + 1, j + 1]) < 1. for t in ([i * NA + j, (i + 1) * NA + j, i * NA + j + 1], [i * NA + j + 1, (i + 1) * NA + j, (i + 1) * NA + j + 1])]
+        q = Q(F + .0012); tief = lambda s: Q(F + .0012 - s) - q
+        loch = G(0, my - .012, .020, .026) if unten < -.05 else 0 * a
+        zug = np.stack([.010 * halb * G(.030, my, .016, .016), .011 * halb * G(.030, my, .016, .016), 0 * a], 2).reshape(-1, 3)
+        mo = {'zu': tief(.0025 * augen), 'offen': tief(.010 * augen), 'laecheln': zug if mund else tief(.0025 * augen), 'schrei': tief(.024 * loch + .012 * augen) + np.stack([0 * a, -.010 * loch, 0 * a], 2).reshape(-1, 3)}
+        W = np.zeros((len(q), len(BONES))); W[:, B['head']] = 1
+        self.add('glatt', 'kopf', q, T, W, self.cyl(q, 0, cz, self.top, J['neck'][1] + self.spec.get('ausschnitt', -.01) - .06, .55), mo, rand=e.reshape(-1), halb=halb.reshape(-1))
+        # Das alte Gesicht darunter
+        from numpy import interp
+        for p in self.parts:
+            if p['name'] == 'glatt' or p['name'].startswith('hand'): continue
+            c = p['P']; pa = np.arctan2(c[:, 0], c[:, 2] - cz); pr = np.hypot(c[:, 0], c[:, 2] - cz)
+            i = (Y[0] - c[:, 1]) / (Y[0] - Y[-1]) * (NT - 1); j = (pa + breite) / (2 * breite) * (NA - 1); ok = (i > 0) & (i < NT - 1) & (j > 0) & (j < NA - 1)
+            ii, jj = np.clip(i.astype(int), 0, NT - 1), np.clip(j.astype(int), 0, NA - 1); tiefe = np.where(ok, smooth(.97, .75, e[ii, jj]), 0); ziel = np.minimum(pr, F[ii, jj] - .013)
+            r = pr + (ziel - pr) * tiefe; p['P'] = np.stack([np.sin(pa) * r, c[:, 1], np.cos(pa) * r + cz], 1)
+            for name in p['morph']: p['morph'][name] = p['morph'][name] * (1 - tiefe)[:, None]
+
+    def dutt(self, hoch, radius):
+        """Haarknoten am Hinterkopf, aus zwei ineinander gedrehten Lagen."""
+        P, J = self.P, self.J; y0 = self.eye[0][1] + hoch; m = trimesh.Trimesh(P, tri([f for f in self.G['body'] if min(P[f][:, 1]) > J['neck'][1]]), process=False)
+        loc, _, _ = m.ray.intersects_location([[0, y0, self.cz - .4]], [[0, 0, 1]], multiple_hits=False); c = np.array([0, y0, loc[0, 2] - radius * .55]); n, k = 28, 14; Q, U, T = [], [], []
+        for i in range(k + 1):
+            for j in range(n):
+                p, a = np.pi * i / k, 2 * np.pi * j / n; r = radius * (1 + .10 * np.sin(3 * a + 5 * np.cos(p)) + .03 * np.sin(11 * a + 9 * np.cos(p)))
+                Q.append(c + r * np.array([np.sin(p) * np.cos(a), np.sin(p) * np.sin(a), -np.cos(p) * .75])); U.append((j / n, .1 + .8 * i / k))
+        for i in range(k):
+            for j in range(n): a, b, e, f = i * n + j, i * n + (j + 1) % n, (i + 1) * n + j, (i + 1) * n + (j + 1) % n; T += [[a, b, e], [b, f, e]]
+        W = np.zeros((len(Q), len(BONES))); W[:, B['head']] = 1; self.add('haar_dutt', 'haar', Q, T, W, U)
+
+    def haare(self, art, name='haar'):
+        """Frisur als Schale über dem Schädel. Der Rand folgt einer Haarlinie je Richtung. Auch die Kapuze ist so eine Schale, nur dicker."""
         P, J = self.P, self.J
         fs = [f for f in self.G['body'] if min(P[f][:, 1]) > J['neck'][1] and max(abs(P[f][:, 0])) < 0.2]
         skull = trimesh.Trimesh(P, tri(fs), process=False)
@@ -392,7 +446,7 @@ class Figur:
         Wq = np.zeros((len(Q), len(BONES))); low = smooth(J['neck'][1] + 0.09, J['neck'][1] - 0.02, Q[:, 1])
         Wq[:, B['head']] = 1 - 0.7 * low; Wq[:, B['spine']] = 0.7 * low
         uv = np.stack([np.tile(np.arange(NA) / NA, nr), np.repeat(np.minimum(np.arange(nr) / NT, 1), NA)], 1)
-        self.add('haar', 'haar', Q, T, Wq, uv)
+        self.add(name, 'haar', Q, T, Wq, uv)
         rng = np.random.default_rng(5)
         for s in range(art.get('straehnen', 0)):
             # einzelne nasse Strähnen, die über die Frisur hinaus hängen, auch vor dem Gesicht
@@ -515,7 +569,7 @@ def schreiben(fig, out, name):
     # Grobes Netz für die Ferne: dieselben Punkte, weniger Dreiecke
     G = []; n = 0
     for p in fig.parts:
-        k = {'kopf': .13, 'rachen': 0, 'haar': .4, 'bart': .4, 'hand': .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'bein': .3, 'schuh': .12, 'str': .5}
+        k = {'glatt': .15, 'kapuze': .4, 'kopf': .13, 'rachen': 0, 'haar': .4, 'bart': .4, 'hand': .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'bein': .3, 'schuh': .12, 'str': .5}
         f = next((x for a, x in k.items() if p['name'].startswith(a)), 1)
         if f: G.append((vereinfachen(p['P'], p['T'], int(len(p['T']) * f)) if f < 1 else p['T']) + n)
         n += len(p['P'])
@@ -540,7 +594,7 @@ def main():
         fig = Figur(mh, FIGUREN[name]); fig.bauen()
         P, T, N = schreiben(fig, out, name)
         im = malen.oberflaeche(fig, P, T, N, FIGUREN[name])
-        im.save(f'{out}/{name}.webp', quality=86, method=6)
+        for stufe, bild in im.items() if isinstance(im, dict) else (('', im),): bild.save(f'{out}/{name}{stufe}.webp', quality=86, method=6)
 
 
 if __name__ == '__main__': main()

@@ -30,6 +30,7 @@ const SZENEN = {
   haltungen: { q: 'decay=0.82&d=3', s: 9, bild: (d, t) => { const n = ['schief', 'greifen', 'haengend', 'verbergen', 'packen', 'zurueck', 'kauern', 'schief', 'spaehen'][Math.floor(t)]; if (n && n !== d.n) { d.n = n; d.motion.setPose(n); } } },
   kauern: { q: 'decay=0.82&d=2.6', s: 5, start: (d) => { d.motion.setPose('kauern'); d.halter.rotation.y = 2.6; d.motion.setHead(0, 0.35, 0); }, bild: (d, t) => { if (t > 2.4) { const k = Math.min(4, 1 + Math.floor((t - 2.4) / 0.24)); d.motion.setHead(-2.5 * k / 4, 0.35 - k * 0.14, k * 0.09); if (k === 4) d.motion.setFace('offen'); } } },
   decke: { q: 'decay=0.82&d=3', s: 3, start: (d) => { d.motion.setPose('kriechen'); d.motion.setGang('kriechen'); d.motion.setHang(2.78); d.camera.lookAt(0, 2.2, -3); d.halter.rotation.y = 0.4; }, bild: (d, t) => { if (t > 1) { d.halter.position.z = -3 - (t - 1) * 2.4; } } },
+  mahnen: { q: 'decay=0.05&d=2.4', s: 5, start: (d) => { d.motion.setPose('locker'); }, bild: (d, t) => { if (t > 1 && !d.n) { d.n = 1; d.motion.setGeste('mahnen'); } } },
   sitzen: { q: 'decay=0.05&d=2.6&sit=1', s: 4 },
 };
 

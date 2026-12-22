@@ -1,10 +1,11 @@
 /**
  * Testszene für die neuen Figuren. /src/world/style/demo/gestalten.html
- * ?v=gast|verhuellt &wer=herr|dame &heil=1 &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1
+ * ?v=gast|verhuellt &wer=herr|dame|margit|kopie|lauscher|morgenroth &prozent=<Stand der Kopie> &maske=1 &heil=1 &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1
  */
 import { BoxGeometry, Group, Mesh, Vector3, PerspectiveCamera, Scene, WebGLRenderer, type Material, type MeshStandardMaterial } from 'three';
 import { createStyle, createTapeOsd, type Quality } from '../index';
-import { createGestalt, POSES, type GestaltVariant } from '../gestalten';
+import { createGestalt, POSES, type GestaltVariant, type Wer } from '../gestalten';
+import { kopieStand, type Zubehoer } from '../zubehoer';
 import { ladeFiguren, type Figur } from '../figur';
 import { createGestaltMotion, type GestaltFace } from '../gestaltMotion';
 
@@ -15,7 +16,8 @@ const decay = q.has('decay') ? Number(q.get('decay')) : shot === 'hell' ? 0.3 : 
 
 await ladeFiguren();
 const heil = q.has('heil') || (!q.has('leer') && decay < 0.3);
-const wer = (q.get('wer') ?? 'herr') as 'herr' | 'dame';
+const wer = (q.get('wer') ?? 'herr') as Wer;
+kopieStand.prozent = Number(q.get('prozent') ?? 0);
 const renderer = new WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
@@ -69,6 +71,10 @@ if (q.has('pose')) { motion.setPose(q.get('pose')); motion.setHead(0, 0, 0.1); }
 if (q.has('face')) motion.setFace(q.get('face') as GestaltFace);
 if (q.has('hang')) motion.setHang(2.78);
 if (q.has('yaw')) halter.rotation.y = (Number(q.get('yaw')) * Math.PI) / 180;
+const zub = fig.userData.zubehoer as Zubehoer | undefined;
+fig.updateWorldMatrix(true, true);
+zub?.update?.(0.5, 1, !heil);
+if (q.has('maske')) (zub?.api?.maske as ((an: boolean) => void) | undefined)?.(true);
 if (shot === 'fern') {
   const second = createGestalt(M, { variant, wer: wer === 'herr' ? 'dame' : 'herr', leer: !heil, pose: POSES.greifen, number: 198, seed: 0.8 });
   second.position.set(-0.55, 0, -11.6); second.rotation.y = 0.2; scene.add(second);
@@ -86,11 +92,12 @@ osd.update(style);
 const sense = { camPos: new Vector3(), camDir: new Vector3(), eyesClosed: false, liveliness: Math.min(1, Math.max(0, (decay - 0.1) / 0.5)) };
 Object.assign(window, {
   // offen(): Seitenwände weg und ein breiter Boden, damit man jemanden von der Seite gehen sieht
-  __demo: { fig, halter, motion, camera, style, sense, offen(): void { for (const m of flur) if ((m as Mesh).isMesh) m.visible = false; box(9, 0.1, 9, M.get('lino'), 0, -0.05, -3); box(9, 2.8, 0.1, M.get('wall'), 0, 1.4, -4.6); scene.traverse((o) => { if ((o as Mesh).isMesh && Math.abs(o.position.x) > 1 && Math.abs(o.position.x) < 1.2) o.visible = false; }); } },
+  __demo: { zub, fig, halter, motion, camera, style, sense, offen(): void { for (const m of flur) if ((m as Mesh).isMesh) m.visible = false; box(9, 0.1, 9, M.get('lino'), 0, -0.05, -3); box(9, 2.8, 0.1, M.get('wall'), 0, 1.4, -4.6); scene.traverse((o) => { if ((o as Mesh).isMesh && Math.abs(o.position.x) > 1 && Math.abs(o.position.x) < 1.2) o.visible = false; }); } },
   __schritt(dt: number): void {
     style.time += dt;
     camera.updateMatrixWorld(); camera.getWorldPosition(sense.camPos); camera.getWorldDirection(sense.camDir);
     motion.update(dt, style.time, sense);
+    zub?.update?.(dt, style.time, motion.leer);
   },
   __bild(): string { style.update(1 / 24); style.render(); return renderer.domElement.toDataURL('image/jpeg', 0.88); },
   __ready: true,

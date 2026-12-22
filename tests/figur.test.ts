@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { FIGUREN, GELENKE, GESICHTER, leseFigur } from '../src/world/style/figur';
-import { applyPose, createGestalt, POSES } from '../src/world/style/gestalten';
+import { applyPose, createGestalt, festerZustand, formName, ohneSchild, POSES } from '../src/world/style/gestalten';
+import { kopieStufe } from '../src/world/style/zubehoer';
 import { createGestaltMotion } from '../src/world/style/gestaltMotion';
 
 const lade = (name: string): ReturnType<typeof leseFigur> => { const b = readFileSync(`public/figur/${name}.bin`); return leseFigur(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
@@ -46,6 +47,30 @@ describe('Figuren aus tools/figur', () => {
       for (const s of f.fuehler) schnell = Math.min(schnell, v.copy(s.p).applyMatrix4(bones[s.gelenk].matrixWorld).y);
       expect(Math.abs(schnell - echt), p).toBeLessThan(p === 'kauern' || p === 'kriechen' ? 0.06 : 0.025);
     }
+  });
+});
+
+describe('Einmalige Figuren', () => {
+  it('die Kopie wird mit jedem Prozent fertiger, und jede Stufe hat ihr Bild', () => {
+    expect([0, 29, 30, 49, 50, 100].map(kopieStufe)).toEqual(['_band', '_band', '_halb', '_halb', '', '']);
+    for (const stufe of ['', '_halb', '_band']) expect(readFileSync(`public/figur/kopie${stufe}.webp`).length).toBeGreaterThan(1000);
+  });
+
+  it('Kopie und Lauscher sind nie heil, Margit wechselt', () => {
+    expect([festerZustand('kopie'), festerZustand('lauscher'), festerZustand('margit'), festerZustand('morgenroth')]).toEqual(['leer', 'leer', undefined, 'heil']);
+    expect([formName('margit', true), formName('margit', false), formName('kopie', true)]).toEqual(['margit_leer', 'margit', 'kopie']);
+    expect([ohneSchild('kopie'), ohneSchild('lauscher'), ohneSchild('herr')]).toEqual([false, true, false]);
+  });
+
+  it('setZustand hält Margit fest, auch wenn es heller wird', () => {
+    const fig = createGestalt(materials, { seed: 0.4, wer: 'margit' }), m = createGestaltMotion(fig, { seed: 0.4 });
+    const sense = { camPos: new THREE.Vector3(0, 1.6, 4), camDir: new THREE.Vector3(0, 0, 1), eyesClosed: false, liveliness: 0 };
+    m.setZustand('leer');
+    for (let t = 0; t < 2; t += 0.05) m.update(0.05, t, sense);
+    expect(m.leer).toBe(true);
+    m.setZustand('heil');
+    m.update(0.05, 2.1, { ...sense, liveliness: 1 });
+    expect(m.leer).toBe(false);
   });
 });
 

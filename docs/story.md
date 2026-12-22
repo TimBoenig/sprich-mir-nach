@@ -510,7 +510,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 ### Zwei neue Fäden
 
-1. **Margit bekommt sich zurück.** Ihr Gesicht (Gipsmaske, `act3.mask`) und ihr Name (Schild am Bett 0416, `act3.dorm`) liegen im Haus. Wer beides zur Tür bringt und ihren Namen laut sagt, gibt zum ersten Mal in diesem Haus etwas zurück (`act4.margit`). Margit war Lehrerin und bringt die Andenken an der Tür zum Sitzen.
+1. **Margit bekommt sich zurück.** Ihr Gesicht (Gipsmaske, `act3.mask`) und ihr Name (Schild am Bett 0416, `act3.dorm`) liegen im Haus. Wer beides zur Tür bringt und ihren Namen laut sagt, gibt zum ersten Mal in diesem Haus etwas zurück (`act4.margit`). Margit war Lehrerin und bringt die Andenken an der Tür zum Sitzen: Der Gips springt, sie dreht sich zur Klasse, hebt den Finger, und einer nach dem anderen geht in die Knie. Danach hat sie Aufsicht, bis die Tür offen ist. In Ende A steht sie schon an der Tür (Aussehen: `docs/figuren.md`).
 2. **Bin ich der Mensch?** Die eigene Kopie fragt im Schlafsaal, ob der Spieler noch weiß, wie er hergekommen ist. Der falsche Morgen in Akt 4 beantwortet es: Ein Andenken findet die Fehler nicht, für ein Andenken stimmt alles, was auf Band ist. Der Spieler hat sie gefunden.
 
 ### Neue Abschnitte
