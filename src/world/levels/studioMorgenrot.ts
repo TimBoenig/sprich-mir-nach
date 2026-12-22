@@ -550,8 +550,7 @@ const treppenhaus: RoomDef = {
 
 const archivSize = { w: 14, d: 12 };
 const archivRegale: PropDef[] = [];
-for (let r = 0; r < 5; r++) for (let i = 0; i < 5; i++) {
-  if (r >= 3 && i >= 3) continue; // Lichtung für Morgenroths Sessel
+for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) { // östlich davon stehen die Rollregale, davor ist Platz für Morgenroths Sessel
   archivRegale.push({ id: `archiv_regal_${r}${i}`, type: 'regal', x: 1.4 + r * 2.3, z: 2.0 + i * 1.7, rot: 90, params: { w: 1.5, h: 2.3, fill: (r + i) % 3 === 0 ? 'akten' : 'baender' } });
 }
 const archiv: RoomDef = {
@@ -562,10 +561,14 @@ const archiv: RoomDef = {
   triggers: [{ id: 'archiv_betreten', once: true }, { id: 'archiv_morgenroth', x: 8.2, z: 7.4, w: 3, d: 2.6 }, { id: 'archiv_vor_juna', x: 5, z: 0, w: 4, d: 1.6 }],
   props: [
     ...archivRegale,
+    // Fahrbare Regale vor Junas Zimmer (props/rollregale.ts, Szene in story/extras/rollregale.ts)
+    { id: 'archiv_rollregale', type: 'rollregale', x: 0, z: 0 },
+    { id: 'archiv_rad_1', type: 'regalrad', x: 7.38, z: 5.95, rot: -90, params: { text: tr('Gang\n0417') } },
+    { id: 'archiv_rad_2', type: 'regalrad', x: 7.38, z: 1.75, rot: -90, params: { text: tr('Gang\n0416') } },
     // Dr. Morgenroth: sitzt seit Jahren hier, Augen zu, stumm (props/morgenroth.ts).
     { id: 'morgenroth_sessel', type: 'sessel', x: 9.6, z: 8.7, rot: 200, params: { color: 'wood' } },
     { id: 'morgenroth', type: 'morgenroth', x: 9.6, z: 8.7, rot: 200 },
-    { id: 'archiv_gespinst', type: 'gespinst', x: 9.6, z: 8.7, rot: 200, params: { h: 2.86, ziele: [[6.0, 5.4], [6.0, 7.1], [6.0, 8.8], [8.3, 5.4], [10.6, 5.4], [8.3, 3.7], [10.6, 3.7], [3.7, 7.1], [3.7, 5.4], [11.6, 11.55], [8.3, 11.7], [13.8, 8.6], [13.8, 5.4], [6.0, 3.7]] } },
+    { id: 'archiv_gespinst', type: 'gespinst', x: 9.6, z: 8.7, rot: 200, params: { h: 2.86, ziele: [[6.0, 5.4], [6.0, 7.1], [6.0, 8.8], [8.3, 6.0], [10.6, 6.0], [9.4, 6.0], [12.2, 6.0], [3.7, 7.1], [3.7, 5.4], [11.6, 11.55], [8.3, 11.7], [13.8, 8.6], [13.8, 5.4], [6.0, 3.7]] } },
     { id: 'archiv_sessel_frei', type: 'sessel', x: 8.1, z: 9.0, rot: 165, params: { color: 'wood' } },
     // Auf der Rückenlehne, Vorderseite (z -0,19 im Sessel), Mitte 0,70 m
     { id: 'archiv_zettel_frei', type: 'schild', x: 8.05, z: 9.18, y: 0.7, rot: 165, params: { text: tr('Platz frei.'), w: 0.3, aspect: 2.6 } },

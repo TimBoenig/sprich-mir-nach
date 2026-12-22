@@ -3285,7 +3285,7 @@
    "speaker": "JUNA",
    "text": "Es kommt. Augen zu. Und denk dran, wer zuerst summt.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "summt. Blind-Phase beginnt, 45 Sekunden",
+   "direction": "summt. Blind-Phase beginnt, 45 Sekunden (seit Fassung 8 nicht mehr im Spiel)",
    "hum": true
   },
   {
@@ -3293,14 +3293,14 @@
    "speaker": "FALSCHE_JUNA",
    "text": "So, das war's schon. Du kannst wieder gucken.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "kein Summen. Sekunde 10"
+   "direction": "kein Summen. Sekunde 10 (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A3_ENT_03",
    "speaker": "DU_CLIP",
    "text": "Du kannst die Augen jetzt aufmachen.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "Clip `S4`. Sekunde 20. Von vorn, ruhig",
+   "direction": "Clip `S4`. Sekunde 20. Von vorn, ruhig (seit Fassung 8 nicht mehr im Spiel)",
    "clip": "S4"
   },
   {
@@ -3308,7 +3308,7 @@
    "speaker": "DU_CLIP",
    "text": "Schlaf gut.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "Clip `FLUESTERN`. Sekunde 30. Ganz links am Ohr",
+   "direction": "Clip `FLUESTERN`. Sekunde 30. Ganz links am Ohr (seit Fassung 8 nicht mehr im Spiel)",
    "clip": "FLUESTERN"
   },
   {
@@ -3316,14 +3316,14 @@
    "speaker": "NACHHALL",
    "text": "Na / gut.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "Sekunde 36. Schritte entfernen sich. Dann acht Sekunden absolute Stille"
+   "direction": "Sekunde 36. Schritte entfernen sich. Dann acht Sekunden absolute Stille (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A3_ENT_06",
    "speaker": "JUNA",
    "text": "Jetzt.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "summt das ganze Lied, dann das Wort. Sekunde 45",
+   "direction": "summt das ganze Lied, dann das Wort. Sekunde 45 (seit Fassung 8 nicht mehr im Spiel)",
    "hum": true
   },
   {
@@ -3339,7 +3339,7 @@
    "speaker": "ANDENKEN",
    "text": "Du kannst die Augen jetzt aufmachen.",
    "section": "A3.4 Lichtstudio (R07): drei Entwarnungen",
-   "direction": "bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt"
+   "direction": "bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A3_KOE_01",
@@ -4642,7 +4642,7 @@
    "speaker": "JUNA",
    "text": "Du kennst das schon.",
    "section": "A4.2b Die Regale (R16)",
-   "direction": "summt",
+   "direction": "summt (seit Fassung 8 nicht mehr im Spiel)",
    "hum": true
   },
   {
@@ -4650,14 +4650,14 @@
    "speaker": "FALSCHE_JUNA",
    "text": "Hier. Hier bin ich.",
    "section": "A4.2b Die Regale (R16)",
-   "direction": "kein Summen. Lüge, während die Augen zu sind"
+   "direction": "kein Summen. Lüge, während die Augen zu sind (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A4_REG_06",
    "speaker": "NACHHALL",
    "text": "Fast / rich-tig. / Dan-ke.",
    "section": "A4.2b Die Regale (R16)",
-   "direction": "wenn der Spieler der Lüge glaubt und aufmacht"
+   "direction": "wenn der Spieler der Lüge glaubt und aufmacht (seit Fassung 8 nicht mehr im Spiel)"
   },
   {
    "id": "A4_REG_07",
@@ -7281,20 +7281,7 @@
   {
    "id": "ZIEL_STR_3H",
    "speaker": "UI",
-   "text": "Jetzt sind sie wach. Augen auf, nicht wegsehen und zur offenen Kellertür gehen.",
-   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
-   "direction": "Hinweis"
-  },
-  {
-   "id": "ZIEL_REG_1",
-   "speaker": "UI",
-   "text": "Geh zwischen den Regalen zu Junas Zimmer. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt",
-   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
-  },
-  {
-   "id": "ZIEL_REG_1H",
-   "speaker": "UI",
-   "text": "Der Wegweiser zeigt dir Junas Tür. Stimmen können lügen, der Gong nicht.",
+   "text": "Folge den nassen Spuren zur offenen Kellertür.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
    "direction": "Hinweis"
   },
@@ -7811,13 +7798,6 @@
    "text": "Was du hörst, ist deine eigene Aufnahme. Kopfschütteln legt auf.",
    "section": "Ziele Fassung 3",
    "direction": "Hinweis"
-  },
-  {
-   "id": "ZIEL_RUE_1",
-   "speaker": "UI",
-   "text": "Geh durchs Lager zur Tür mit dem Schild „Studio“",
-   "section": "Ziele Fassung 3",
-   "direction": "`act4.return`"
   },
   {
    "id": "ZIEL_RUE_2",

@@ -680,14 +680,14 @@ Im Sonnengang stehen Rohlinge an beiden Wänden, der Weg ist zu sehen. Dreimal g
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| A3_ENT_01 | JUNA | Es kommt. Augen zu. Und denk dran, wer zuerst summt. | summt. Blind-Phase beginnt, 45 Sekunden |
-| A3_ENT_02 | FALSCHE_JUNA | So, das war's schon. Du kannst wieder gucken. | kein Summen. Sekunde 10 |
-| A3_ENT_03 | DU_CLIP | Du kannst die Augen jetzt aufmachen. | Clip `S4`. Sekunde 20. Von vorn, ruhig |
-| A3_ENT_04 | DU_CLIP | Schlaf gut. | Clip `FLUESTERN`. Sekunde 30. Ganz links am Ohr |
-| A3_ENT_05 | NACHHALL | Na / gut. | Sekunde 36. Schritte entfernen sich. Dann acht Sekunden absolute Stille |
-| A3_ENT_06 | JUNA | Jetzt. | summt das ganze Lied, dann das Wort. Sekunde 45 |
+| A3_ENT_01 | JUNA | Es kommt. Augen zu. Und denk dran, wer zuerst summt. | summt. Blind-Phase beginnt, 45 Sekunden (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_02 | FALSCHE_JUNA | So, das war's schon. Du kannst wieder gucken. | kein Summen. Sekunde 10 (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_03 | DU_CLIP | Du kannst die Augen jetzt aufmachen. | Clip `S4`. Sekunde 20. Von vorn, ruhig (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_04 | DU_CLIP | Schlaf gut. | Clip `FLUESTERN`. Sekunde 30. Ganz links am Ohr (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_05 | NACHHALL | Na / gut. | Sekunde 36. Schritte entfernen sich. Dann acht Sekunden absolute Stille (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_06 | JUNA | Jetzt. | summt das ganze Lied, dann das Wort. Sekunde 45 (seit Fassung 8 nicht mehr im Spiel) |
 | A3_ENT_07 | JUNA | Du hast auf niemanden gehört. Nicht mal auf dich. | summt. Bei Erfolg |
-| A3_ENT_08 | ANDENKEN | Du kannst die Augen jetzt aufmachen. | bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt |
+| A3_ENT_08 | ANDENKEN | Du kannst die Augen jetzt aufmachen. | bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt (seit Fassung 8 nicht mehr im Spiel) |
 
 ### A3.4a2 Köder (Regie, Stimmkabine 1, Fassung 5)
 
@@ -950,9 +950,9 @@ Wie im Sonnengang, zwischen Morgenroths Sessel und Junas Zimmer: Licht aus, Auge
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
 | A4_REG_01 | JUNA | Mein Zimmer ist hinter den Regalen. Dazwischen stehen sie, in jedem Gang. | summt |
-| A4_REG_02 | JUNA | Du kennst das schon. | summt |
-| A4_REG_04 | FALSCHE_JUNA | Hier. Hier bin ich. | kein Summen. Lüge, während die Augen zu sind |
-| A4_REG_06 | NACHHALL | Fast / rich-tig. / Dan-ke. | wenn der Spieler der Lüge glaubt und aufmacht |
+| A4_REG_02 | JUNA | Du kennst das schon. | summt (seit Fassung 8 nicht mehr im Spiel) |
+| A4_REG_04 | FALSCHE_JUNA | Hier. Hier bin ich. | kein Summen. Lüge, während die Augen zu sind (seit Fassung 8 nicht mehr im Spiel) |
+| A4_REG_06 | NACHHALL | Fast / rich-tig. / Dan-ke. | wenn der Spieler der Lüge glaubt und aufmacht (seit Fassung 8 nicht mehr im Spiel) |
 | A4_REG_07 | JUNA | Jetzt. Komm rein. | summt das ganze Lied. Am Durchgang zur Kulisse |
 
 ### A4.3 Junas Zimmer (R17)
@@ -1478,9 +1478,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_STR_2 | UI | Schalte alle vier Sicherungen ein ({n} von 4) |  |
 | ZIEL_STR_2H | UI | Der Kasten hängt an der Wand rechts, wenn du aus dem Sonnengang kommst. Schalter ansehen und benutzen. Nicht blinzeln, Summen lässt sie schlafen. | Hinweis |
 | ZIEL_STR_3 | UI | Geh durch die Kellertür im Lager |  |
-| ZIEL_STR_3H | UI | Jetzt sind sie wach. Augen auf, nicht wegsehen und zur offenen Kellertür gehen. | Hinweis |
-| ZIEL_REG_1 | UI | Geh zwischen den Regalen zu Junas Zimmer. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt |  |
-| ZIEL_REG_1H | UI | Der Wegweiser zeigt dir Junas Tür. Stimmen können lügen, der Gong nicht. | Hinweis |
+| ZIEL_STR_3H | UI | Folge den nassen Spuren zur offenen Kellertür. | Hinweis |
 
 ### Ziele Fassung 5
 
@@ -1579,7 +1577,6 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_ANR_3H | UI | Waren es andere Worte, war es ein Mensch. War es Wort für Wort gleich, war es ein Band. |  |
 | ZIEL_ANR_4 | UI | Schüttel den Kopf |  |
 | ZIEL_ANR_4H | UI | Was du hörst, ist deine eigene Aufnahme. Kopfschütteln legt auf. | Hinweis |
-| ZIEL_RUE_1 | UI | Geh durchs Lager zur Tür mit dem Schild „Studio“ | `act4.return` |
 | ZIEL_RUE_2 | UI | Geh ins Studio. Dort laufen deine letzten drei Bänder | `act4.return`, nach dem Lager |
 | ZIEL_ERA_1 | UI | Nimm deiner Kopie die Stimme: Lösch die drei Bänder im Raum ({n} von 3 gelöscht) |  |
 | ZIEL_ERA_1H | UI | Geh zu einem Tonbandgerät und drück {taste}. Sieht die Kamera dich, kommt deine Kopie näher. Mit der Hand davor bleibt sie stehen. |  |

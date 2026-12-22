@@ -6,6 +6,7 @@ import { eraseTape, safeRoom } from './act2';
 import { playTape } from './act1';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
+import { gruppenbild } from '../extras/gruppenbild';
 import { auditFolder, forgeNotes } from '../extras/folder';
 
 export const act3: PhaseDef[] = [
@@ -103,17 +104,9 @@ export const act3: PhaseDef[] = [
     s.next();
   }),
 
-  // A3.4 three false all-clears in the dark
+  // A3.4 Gruppenbild: nur der Blitz macht Licht (src/story/extras/gruppenbild.ts)
   scene('act3.light', 'act3', { spawn: 'light', next: 'act3.decoy', decay: 0.8 }, async (s) => {
-    const { ctx } = s;
-    s.brief('blind');
-    await s.say('A3_ENT_01');
-    ctx.player.movementLocked = true;
-    const r = await s.task(tr('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.'), () => horror(ctx).blindPhase({ id: 'act3.light', duration: 45, fakes: ['nohum', 'playervoice', 'whisper', 'longsilence'] }),
-      { kind: 'do', sense: 'eyes', rule: 'blind', hint: tr('Nicht jede Stimme ist Juna. Echt ist nur, was erst summt.') });
-    ctx.player.movementLocked = false;
-    if (r.ok) { await s.say('A3_ENT_07'); ctx.bus.emit('story:achievement', { id: 'ERF_11' }); }
-    else await s.say('A3_ENT_08');
+    await gruppenbild(s);
     await s.reach('zone.hall', { fallbackWait: 1, goal: tr('Geh in den Sonnengang') });
     s.next();
   }),

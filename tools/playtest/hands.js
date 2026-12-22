@@ -12,6 +12,7 @@
       if (e.id === 'prop.call:spiegelbild' && e.data?.fn === 'setHead') { // vorgemachte Haltung in act3.reverse
         const [y, p, r] = e.data.args; st.pose = r > 5 ? 'Comma' : r < -5 ? 'Period' : y > 5 ? 'KeyK' : p > 1 ? 'KeyH' : y || p || r ? st.pose : null;
       }
+      if (e.id.startsWith('marsch:')) st.march = e.id.slice(7);
       if (e.id === 'prop.call:boiler.furnace' && e.data?.fn === 'setGlow') st.loud = e.data.args[0] === 0.75;
     });
     g.bus.on('story:goal', (e) => { if (!e.clear) st.goalAt = g.time.now; });
@@ -22,7 +23,7 @@
   window.__botExtra = (g, goal, api) => {
     if (wiredG !== g) wire(g);
     const ph = g.director.current, now = api.now;
-    if (!/^act2\.(foley|darkroom)|^act3\.(calls|decoy|mask|slides|reverse|show|boiler|dorm|plan|home)|^act4\.(memory|morning|erase|place|door|echo)/.test(ph)) return false;
+    if (!/^act2\.(foley|darkroom)|^act3\.(calls|light|decoy|mask|slides|reverse|show|boiler|dorm|plan|home)|^act4\.(memory|return|morning|erase|place|door|echo)/.test(ph)) return false;
     const only = (o) => { window.__bot.own = true; for (const c of HANDS) api.key(c, !!o[c]); };
     const press = (id) => { // hingehen, ansehen, E
       const it = g.interaction.get(`${ph}:${id}`); if (!it) return false;
@@ -31,6 +32,11 @@
       return true;
     };
     if (ph === 'act3.calls' && goal?.sense === 'head') { if (/ANR_H\dB$/.test(st.line)) only({ KeyH: Math.floor(now * 2) % 2 }); else only({ KeyK: Math.floor(now * 2) % 2 }); return true; }
+    if (ph === 'act3.light') { // auslösen, dann Kopf schütteln (__bot.still: stillhalten)
+      if (goal?.rule === 'exposure') { only(window.__bot.still ? {} : { KeyK: Math.floor(now * 2) % 2 }); return true; }
+      if (goal?.kind === 'use') { only({}); return press(goal.target); }
+      return false;
+    }
     if (ph === 'act3.slides') { // blinzeln, wo es verlangt ist; das Nicht-Blinzeln macht der Bot selbst
       if (goal?.sense !== 'blink') return false;
       only({}); if (now - (st.blink || 0) > 1.3) { st.blink = now; api.tap('KeyJ'); } return true;
@@ -46,6 +52,14 @@
       if (goal?.target === 'zone.archive' && window.__bot.echoOff !== false && g.interaction.get('act4.echo:hall.machine')) { only({}); return press('hall.machine'); } // __bot.echoOff = false: Band laufen lassen
       if (goal?.sense !== 'whisper' && !/^hall\.curtain/.test(goal?.target || '')) return false;
       only({ KeyB: now % 4 < 1.4 ? 1 : 0 }); if (goal.target) return press(goal.target); return true;
+    }
+    if (ph === 'act4.return') { // Im Gleichschritt: dem Schild nach, stehen, wenn alle stehen (__bot.stur: immer weitergehen)
+      if (goal?.rule !== 'march') return false;
+      only({});
+      const m = g.services.get('world').getObject('marsch_haken'); if (!m || !st.march) return false;
+      const p = g.player.position, dx = m.position.x - p.x, dz = m.position.z - p.z, far = Math.hypot(dx, dz);
+      if (far > 0.05) g.player.yaw = Math.atan2(-dx, -dz); g.player.pitch = 0;
+      api.key('KeyW', window.__bot.stur || (st.march !== 'halt' && far > 0.3)); return true;
     }
     if (ph === 'act4.place') { // Monitor ansehen; __bot.turn: umdrehen
       if (goal?.kind === 'do') { only({}); api.key('KeyW', false); g.player.yaw = window.__bot.turn && now - st.goalAt > 12 ? Math.PI : 0; return true; }
