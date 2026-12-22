@@ -57,7 +57,7 @@ export function sanitize(raw: unknown): Settings {
     subtitleBackdrop: clamp(r.subtitleBackdrop, 0.4, 1, d.subtitleBackdrop),
     subtitlePace: clamp(r.subtitlePace, 1, 1.8, 1),
     uiScale: clamp(r.uiScale, 0.8, 1.4, 1),
-    graphics: ['low', 'medium', 'high'].includes(r.graphics) ? r.graphics : 'auto',
+    graphics: ['low', 'medium', 'high', 'ultra'].includes(r.graphics) ? r.graphics : 'auto',
     dreadScale: clamp(r.dreadScale, 0, 1, 1),
     dmcaSafeAudio: r.dmcaSafeAudio === true,
     showStreamOverlay: r.showStreamOverlay === true,

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
+import { ball, capsule, cyl, disc, label, part, picture, put, rbox, torus } from '../build/shapes';
+import { bildnis } from '../build/gemalt';
 import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { tr } from '../../i18n/lang';
@@ -59,17 +60,7 @@ registerProp('portrait', (b) => {
   const bgCols = ['sky', 'mint', 'lilac', 'sun'];
   const nr = b.p('nr', 1);
   put(pic, rbox(w - 0.07, h - 0.14, 0.006, b.m({ color: face === 'ohne' ? 'paper' : bgCols[nr % 4] }), 0.003));
-  if (face !== 'ohne') {
-    put(pic, ball(0.085, b.m({ color: 'cream' }), 12), 0, 0.035, 0.004).scale.z = 0.2;
-    put(pic, ball(0.15, b.m({ color: bgCols[(nr + 2) % 4] }), 10), 0, -0.17, 0.004).scale.set(1, 0.62, 0.15);
-    put(pic, ball(0.09, b.m({ color: nr % 3 ? 'wood' : 'ink' }), 10), 0, 0.085, 0.002).scale.set(1.02, 0.75, 0.2);
-    if (face === 'lacht') {
-      const ink = b.m({ color: 'ink' });
-      for (const s of [-1, 1]) put(pic, ball(0.011, ink, 6), s * 0.03, 0.045, 0.022);
-      put(pic, torus(0.03, 0.006, ink), 0, 0.022, 0.02).scale.set(1, 0.6, 0.4);
-      put(pic, rbox(0.09, 0.03, 0.01, b.m({ color: 'cream' }), 0.004), 0, 0.037, 0.02);
-    }
-  }
+  if (face !== 'ohne') put(pic, picture(w - 0.07, h - 0.14, (g, W, H) => bildnis(g, 0, 0, W, H, nr, face === 'lacht' ? 'heil' : nr % 4 === 0 ? 'zerkratzt' : 'leer'), 256), 0, 0, 0.0045);
   const plate = put(b.group, b.sign(String(nr).padStart(4, '0'), { width: 0.2, aspect: 3.4 }), 0, -h / 2 + 0.05, 0.037);
   b.anchor('bild', pic);
   b.api('setNumber', ((t: string) => plate.userData.setText(t)) as never);

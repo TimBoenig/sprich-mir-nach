@@ -65,7 +65,7 @@ declare module '@core/types' {
 }
 
 /** Erkennungsrate je Grafikstufe. Blinzeln dauert 0,1 bis 0,3 s, 20 Bilder reichen dafür noch. */
-const FPS_BY_QUALITY = { low: 20, medium: 30, high: 30 } as const;
+const FPS_BY_QUALITY = { low: 20, medium: 30, high: 30, ultra: 30 } as const;
 
 /** Bus names of the camera events (kebab-case of CameraEventMap keys). */
 export const CAMERA_BUS_EVENTS = {

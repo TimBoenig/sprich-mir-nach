@@ -178,7 +178,7 @@ export function bake(root: THREE.Object3D): void {
   const walk = (o: THREE.Object3D) => {
     if (o !== root && (o.userData.keep || o.name === 'label')) return;
     const m = o as THREE.Mesh;
-    if (m.isMesh && !Array.isArray(m.material) && !m.userData.ownGeometry && m.children.length === 0) {
+    if (m.isMesh && !Array.isArray(m.material) && (!m.userData.ownGeometry || m.userData.baked) && m.children.length === 0) {
       const src = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
       const g = src.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
       let e = byMat.get(m.material);
@@ -191,13 +191,14 @@ export function bake(root: THREE.Object3D): void {
   };
   walk(root);
   if (remove.length < 2) return;
-  for (const m of remove) m.removeFromParent();
+  for (const m of remove) { m.removeFromParent(); if (m.userData.baked) m.geometry.dispose(); }
   for (const [mat, e] of byMat) {
     const geo = e.geos.length === 1 ? e.geos[0] : mergeGeometries(e.geos, false);
     if (!geo) continue;
     if (e.geos.length > 1) e.geos.forEach((g) => g.dispose());
     const mesh = new THREE.Mesh(geo, mat);
     mesh.userData.ownGeometry = true;
+    mesh.userData.baked = true; // darf in einer Sammlung noch einmal zusammengefasst werden
     mesh.castShadow = true; mesh.receiveShadow = true;
     root.add(mesh);
   }

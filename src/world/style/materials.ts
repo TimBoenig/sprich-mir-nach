@@ -90,6 +90,8 @@ export interface SharedMaterialUniforms {
   uSbGrimeColor: IUniform<Color>;
   uSbPatternWarp: IUniform<number>;
   uSbGhosts: IUniform<number>;
+  /** 1, solange die Nachbearbeitung den Glanz im Alphakanal braucht (Spiegelungen). */
+  uSbGloss: IUniform<number>;
 }
 
 interface Managed {
@@ -163,6 +165,7 @@ uniform float uSbGhostAmount;
 uniform float uSbRim;
 uniform float uSbBump;
 uniform float uSbWet;
+uniform float uSbGloss;
 varying vec3 vSbWorldPos;
 varying vec3 vSbObjPos;
 varying vec3 vSbWorldNormal;
@@ -249,6 +252,17 @@ if (uSbRim > 0.0) {
 }
 `;
 
+/** Glanz waagerechter Flächen für die Spiegelungen in post.ts: 1 minus Glanz im Alphakanal. */
+const GLOSS_MAIN = /* glsl */ `
+#ifdef OPAQUE
+if (uSbGloss > 0.5) {
+  float sbUp = smoothstep(0.9, 0.98, normalize(vSbWorldNormal).y);
+  float sbShine = smoothstep(0.62, 0.2, roughnessFactor) * (0.55 + 0.45 * smoothstep(0.1, 0.5, sbHeight));
+  gl_FragColor.a = 1.0 - sbUp * clamp(max(sbShine * 0.75, sbDamp), 0.0, 1.0);
+}
+#endif
+`;
+
 /** Relief: Helligkeit der Textur als Höhe, wie eine Bump-Map, aber ohne zweite Texturabfrage. */
 const BUMP_MAIN = /* glsl */ `
 if (uSbBump > 0.0) {
@@ -274,7 +288,6 @@ export class StyleMaterials {
 
   constructor(
     private readonly palette: Palette,
-    private readonly anisotropy = 4,
   ) {
     this.uniforms = {
       uSbTime: { value: 0 },
@@ -282,6 +295,7 @@ export class StyleMaterials {
       uSbGrimeColor: { value: new Color('#17130f') },
       uSbPatternWarp: { value: 0 },
       uSbGhosts: { value: 0 },
+      uSbGloss: { value: 0 },
     };
   }
 
@@ -304,7 +318,7 @@ export class StyleMaterials {
     const side: Side = spec.doubleSided ? DoubleSide : FrontSide;
     const pattern = spec.pattern ?? 'none';
     const material = new MeshStandardMaterial({
-      map: spec.map ?? paintTexture(pattern, this.palette.cssAt0(spec.color), this.palette.cssAt0(spec.patternColor ?? 'ink'), this.anisotropy),
+      map: spec.map ?? paintTexture(pattern, this.palette.cssAt0(spec.color), this.palette.cssAt0(spec.patternColor ?? 'ink')),
       roughness: spec.roughness ?? 0.85,
       metalness: spec.metalness ?? 0,
       transparent: opacity < 1,
@@ -339,6 +353,7 @@ export class StyleMaterials {
         .replace('#include <map_fragment>', FRAGMENT_MAP)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, sbDamp);')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${BUMP_MAIN}`)
+        .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${GLOSS_MAIN}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${RIM_MAIN}`);
     };
     material.customProgramCacheKey = () => `band79:${spec.patternInObjectSpace ? 1 : 0}:${spec.map ? 1 : 0}`;

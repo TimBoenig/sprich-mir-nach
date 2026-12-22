@@ -2,6 +2,7 @@ import type { ConnectionDef, PropDef, RoomDef, WorldDef } from '../core/defs';
 import { withClues } from './storyClues';
 import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
 import { mitEinrichtung } from './einrichtung';
+import { mitKleinigkeiten } from './kleinigkeiten';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
 import { tr } from '../../i18n/lang';
@@ -137,7 +138,7 @@ const wartezimmer: RoomDef = {
     { id: 'warte_sofa', type: 'sofa', x: 2.6, z: 5.45, rot: 180, params: { w: 2.0, color: 'orange' } },
     { id: 'warte_sessel', type: 'sessel', x: 4.4, z: 3.0, rot: -90, params: { color: 'petrol' } },
     { id: 'warte_tisch', type: 'couchtisch', x: 2.6, z: 3.6 },
-    { id: 'warte_teppich', type: 'teppich', x: 2.8, z: 3.5, params: { w: 3.2, d: 2.6, color: 'sun', inner: 'cream' } },
+    { id: 'warte_teppich', type: 'teppich', x: 2.8, z: 3.5, params: { w: 3.2, d: 2.6, color: 'orange' } },
     { id: 'aquarium', type: 'aquarium', x: 0.32, z: 0.9, rot: 90 },
     { id: 'warte_radiotisch', type: 'tisch', x: 4.55, z: 0.55, params: { w: 0.6, d: 0.5, h: 0.6 } },
     { id: 'radio', type: 'radio', x: 4.55, z: 0.55, y: 0.6, rot: -30 },
@@ -624,7 +625,7 @@ const connections: ConnectionDef[] = [
 
 export const studioMorgenrot: WorldDef = {
   id: 'studio-morgenrot',
-  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417].map(withClues).map(mitEinrichtung),
+  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417].map(withClues).map(mitEinrichtung).map(mitKleinigkeiten),
   connections: [...connections, ...neueVerbindungen, ...platzVerbindungen],
   spawn: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
   // Namen wie in docs/story.md, Abschnitt 18
