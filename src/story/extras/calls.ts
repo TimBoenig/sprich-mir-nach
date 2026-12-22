@@ -64,6 +64,7 @@ export const calls: PhaseDef = scene('act3.calls', 'act3', { spawn: 'reception',
   const hangUp = (): void => { sfx(s, 'ui_click', 'reception.phone'); s.cue('sfx:dial_tone'); };
 
   await s.wait(1);
+  s.brief('calls');
   await s.say('A3_ANR_01');
   await s.say('A3_ANR_02');
   await s.say('A3_ANR_03');
@@ -78,7 +79,7 @@ export const calls: PhaseDef = scene('act3.calls', 'act3', { spawn: 'reception',
       await call(c.first);
       await pardon();
       await call(c.again);
-      const a = await s.task(T('ZIEL_ANR_3'), () => nodOrShake(s, 14), { kind: 'do', sense: 'head', hint: T('ZIEL_ANR_3H') });
+      const a = await s.task(T('ZIEL_ANR_3'), () => nodOrShake(s, 14), { kind: 'do', sense: 'head', rule: 'calls', hint: T('ZIEL_ANR_3H') });
       const held = a === 'nod';
       if (!held) hangUp();
       if (isTape(c)) {
@@ -107,7 +108,7 @@ export const calls: PhaseDef = scene('act3.calls', 'act3', { spawn: 'reception',
     shock(s, 'eigene_nachfrage', 0.5);
     await s.say('A3_ANR_10');
     let a: 'nod' | 'shake' | null = null;
-    const g = s.goal(T('ZIEL_ANR_4'), { kind: 'do', sense: 'head' });
+    const g = s.goal(T('ZIEL_ANR_4'), { kind: 'do', sense: 'head', hint: T('ZIEL_ANR_4H') });
     for (let i = 0; i < 4 && a !== 'shake'; i++) {
       if (i) { ctx.completeness.give('give.noise', 1); await mine(); }
       a = await nodOrShake(s, 4);

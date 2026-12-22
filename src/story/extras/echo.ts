@@ -100,15 +100,16 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     s.cue('ambient:0.1');
     s.cue('sfx:tape_play');
     await s.say('A4_HAL_02');
+    s.brief('echo');
     await s.say('A4_HAL_03');
-    await s.task(T('ZIEL_HAL_2'), () => s.until(() => room.light > 0.3, 25), { kind: 'do', sense: 'whisper' });
+    await s.task(T('ZIEL_HAL_2'), () => s.until(() => room.light > 0.3, 25), { kind: 'do', sense: 'whisper', rule: 'echo' });
     placeGuest(s, START);
     await s.wait(1.5);
     await s.say('A4_HAL_04');
     await situation(s, 'hallraum', async () => {
       active = true;
       for (const n of [1, 2, 3]) {
-        await s.interact(`hall.curtain${n}`, T('ZIEL_HAL_3P'), { fallbackWait: 0.5, goal: T('ZIEL_HAL_3', { n }), hint: T('ZIEL_HAL_3H') });
+        await s.interact(`hall.curtain${n}`, T('ZIEL_HAL_3P'), { fallbackWait: 0.5, goal: T('ZIEL_HAL_3', { n }), rule: 'echo', hint: T('ZIEL_HAL_3H') });
         move(s, `hall_vorhang_${n}`, 'close', true);
         sfx(s, 'drawer', `hall_vorhang_${n}`, 1);
         room.dead = n;

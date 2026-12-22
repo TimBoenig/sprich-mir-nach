@@ -1461,7 +1461,9 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_STR_1 | UI | Geh ins Lager zum Sicherungskasten an der hinteren Wand |  |
 | ZIEL_STR_1H | UI | Die Tür „Lager“ ist im Sonnengang, auf der Seite des Lichtstudios, weiter hinten. Im Lager gilt: nicht blinzeln. Summen lässt sie schlafen. | Hinweis |
 | ZIEL_STR_2 | UI | Schalte alle vier Sicherungen ein ({n} von 4) |  |
+| ZIEL_STR_2H | UI | Der Kasten hängt an der hinteren Wand. Schalter ansehen und benutzen. Nicht blinzeln, Summen lässt sie schlafen. | Hinweis |
 | ZIEL_STR_3 | UI | Geh durch die Kellertür im Lager |  |
+| ZIEL_STR_3H | UI | Jetzt sind sie wach. Augen auf, nicht wegsehen und zur offenen Kellertür gehen. | Hinweis |
 | ZIEL_REG_1 | UI | Augen zu und zum richtigen Summen gehen |  |
 | ZIEL_REG_1H | UI | Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl. | Hinweis |
 
@@ -1528,9 +1530,10 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_DUN_5 | UI | Stell die vier Zahlen am Schloss ein |  |
 | ZIEL_DUN_6 | UI | Geh in die Dunkelkammer |  |
 | ZIEL_DUN_7 | UI | Nimm ein Bild von der Leine. Nur dieses eine bleibt. |  |
+| ZIEL_DUN_7H | UI | Nimm, wen du behalten willst. Jedes Bild hilft dir auf andere Weise, falsch ist keins. | Hinweis |
 | ZIEL_DUN_8 | UI | Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 6) |  |
 | ZIEL_MAS_1 | UI | Geh in den Maskenraum |  |
-| ZIEL_MAS_2 | UI | Finde Margits echtes Gesicht. Hör die Masken an und nimm die richtige |  |
+| ZIEL_MAS_2 | UI | Finde Margits echtes Gesicht. Hör alle Masken an, dann nimm die richtige ab |  |
 | ZIEL_MAS_2H | UI | Das Buch hilft: Margit siezt jeden, hat geblinzelt und kam erst gestern. Die Nummern sind vertauscht. |  |
 | ZIEL_MAS_3 | UI | Nimm deine eigene Maske ab (0417) |  |
 | ZIEL_MAS_4 | UI | Verzieh keine Miene. Nicht lächeln, nicht lachen |  |
@@ -1560,6 +1563,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_ANR_3 | UI | Mensch: nicken. Band: Kopf schütteln |  |
 | ZIEL_ANR_3H | UI | Waren es andere Worte, war es ein Mensch. War es Wort für Wort gleich, war es ein Band. |  |
 | ZIEL_ANR_4 | UI | Schüttel den Kopf |  |
+| ZIEL_ANR_4H | UI | Was du hörst, ist deine eigene Aufnahme. Kopfschütteln legt auf. | Hinweis |
 | ZIEL_ERA_1 | UI | Drück an einem der drei Geräte auf Löschen ({n} von 3) |  |
 | ZIEL_ERA_1H | UI | Solange die Kamera dich sieht, kommt es näher. Hand vor die Kamera: Es bleibt stehen, aber du gehst im Dunkeln. |  |
 | ZIEL_ERA_2 | UI | Hand vor die Kamera, bis das Band leer ist. Sei leise |  |

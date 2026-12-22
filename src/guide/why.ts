@@ -1,0 +1,57 @@
+/**
+ * „Wozu“: ein Satz je Abschnitt der Nacht, warum der Spieler hier ist. Er steht zu Beginn des Abschnitts und auf Q im
+ * Zielkasten, in der Pause immer. Er verrät nur, was bis dahin schon gesagt wurde. Akt 1 hat stattdessen den Tagesplan.
+ */
+import { tr } from '../i18n/lang';
+import type { PHASE_ORDER } from '../story/extras/order';
+
+export type NightPhase = Exclude<(typeof PHASE_ORDER)[number], `act1.${string}`>;
+
+const WHY: Record<NightPhase, () => string> = {
+  'act2.blind1': () => tr('Etwas ist im Raum. Es sieht nur, was du siehst.'),
+  'act2.backhouse': () => tr('Juna bringt dich heimlich hinaus. Der Weg führt durch das Hinterhaus.'),
+  'act2.blanks': () => tr('Der Weg hinaus führt durch das Lager der Rohlinge.'),
+  'act2.listen1': () => tr('Es horcht durch dein Mikrofon. Was es hört, bekommt deine Kopie.'),
+  'act2.booth1': () => tr('In der Kabine hört und sieht dich niemand. Hier kannst du Prozente loswerden.'),
+  'act2.control': () => tr('Nach vorn geht es nur durch die Regie. Ihre Tür öffnet auf Stimmen.'),
+  'act2.kitchen': () => tr('Margit, der Gast vor dir, hat in der Teeküche etwas für dich versteckt.'),
+  'act2.foley': () => tr('Glaubt es, dass du nach Hause gehst, sucht es dich draußen.'),
+  'act2.darkroom': () => tr('Auf Fotos kann es sich nicht verstecken. Margit hat damit etwas gefunden.'),
+  'act2.phone': () => tr('Vorn ist die Tür nach draußen.'),
+  'act3.calls': () => tr('Die Leitung nach draußen ist offen. Vielleicht ruft ein echter Mensch an.'),
+  'act3.tv': () => tr('Im Fernseher läuft, was das Haus mit dir vorhat.'),
+  'act3.lures': () => tr('Es hat jetzt deine Stimme und ruft dich damit in die falschen Räume.'),
+  'act3.cutting': () => tr('Hier schneidet es aus deinen Sätzen neue. Dafür will es mehr von dir hören.'),
+  'act3.mask': () => tr('Bekommt Margit ihr Gesicht zurück, steht an der Tür eine weniger gegen dich.'),
+  'act3.fakejuna': () => tr('In Stimmkabine 2 wärst du wieder sicher.'),
+  'act3.booth2': () => tr('Hier bist du sicher und kannst Prozente loswerden.'),
+  'act3.slides': () => tr('Der Weg nach vorn ist zu. Hinter der Maske geht es über die Bühne weiter.'),
+  'act3.show': () => tr('Das Haus will eine Vorstellung. Erst danach lässt es dich weiter.'),
+  'act3.blindwalk': () => tr('Du musst durch den Sonnengang, und dort stehen sie jetzt.'),
+  'act3.light': () => tr('Es ist dir ins Lichtstudio gefolgt.'),
+  'act3.decoy': () => tr('Der Lauscher versperrt den Gang. Er muss weg, bevor du weiterkannst.'),
+  'act3.blackout': () => tr('Ohne Strom ist Juna stumm und das Haus dunkel.'),
+  'act3.boiler': () => tr('Der Kessel hält die Bänder warm. Am Ofen kannst du eine deiner Aufnahmen verbrennen.'),
+  'act3.dorm': () => tr('Hier hat Margit gelegen. Mit Gesicht und Namen kannst du ihr helfen.'),
+  'act3.dontlook': () => tr('Deine Kopie wartet am Ende des Gangs. Sie lernt davon, wie du schaust.'),
+  'act3.reverse': () => tr('Solange dein Abgleich offen ist, geht die Schleuse zum Archiv nicht auf.'),
+  'act3.smilegate': () => tr('Hinter der Schleuse liegt das Archiv. Sie öffnet nur für lächelnde Gäste.'),
+  'act3.meet': () => tr('Deine Kopie spricht jetzt selbst.'),
+  'act4.stairs': () => tr('Unten im Archiv hat alles angefangen.'),
+  'act4.memory': () => tr('Das Haus prüft, wer sich besser an deinen Tag erinnert: du oder deine Kopie.'),
+  'act4.archive': () => tr('Hier liegen die Bänder aller Gäste. Hinter den Regalen ist Junas Zimmer.'),
+  'act4.room': () => tr('Juna zeigt dir, wer sie war und wie du an der Tür bestehst.'),
+  'act4.song': () => tr('Junas letztes Lied. Hältst du es durch, ist es für alle vorbei.'),
+  'act4.place': () => tr('Das Haus lässt dich erst zurück, wenn du diesen Raum gesehen hast.'),
+  'act4.echo': () => tr('Im Hallraum ist der Nachhall entstanden. Hier kannst du ihn schwächen.'),
+  'act4.return': () => tr('Zurück zur Eingangstür geht es nur durch das ganze Haus.'),
+  'act4.erase': () => tr('Hier laufen deine letzten drei Bänder. Ohne sie fehlen deiner Kopie die Worte.'),
+  'act4.corridor': () => tr('Deine Kopie ist hinter dir. Vorn am Empfang ist die Tür nach draußen.'),
+  'act4.morning': () => tr('Dieser Morgen ist aus deinen Aufnahmen gebaut. Findest du die Fehler, reißt er.'),
+  'act4.margit': () => tr('Margit steht vor der Tür. Du hast ihr Gesicht und ihren Namen.'),
+  'act4.door': () => tr('Die Tür lässt nur einen hinaus: den, der mehr du ist.'),
+};
+
+export function whyFor(phase: string | null | undefined): string | undefined {
+  return phase && phase in WHY ? WHY[phase as NightPhase]() : undefined;
+}

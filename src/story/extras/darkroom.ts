@@ -153,7 +153,7 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
   // Die Wahl. Ein Bild bleibt.
   let pick: Fixed | null = world ? null : 'juna';
   for (const k of KEYS) s.offer(CHOICES[k][0], T(CHOICES[k][1]), () => { pick ??= k; }, true);
-  await s.task(T('ZIEL_DUN_7'), () => s.until(() => pick !== null), { kind: 'do' });
+  await s.task(T('ZIEL_DUN_7'), () => s.until(() => pick !== null), { kind: 'do', hint: T('ZIEL_DUN_7H') });
   const chosen = pick as unknown as Fixed;
   sfx(s, 'pickup');
   s.cue(`prop.show:${CHOICES[chosen][0]}`, { on: false });

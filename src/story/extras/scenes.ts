@@ -52,9 +52,10 @@ export async function welcomeFilm(s: Script): Promise<void> {
 export async function interimCheck(s: Script): Promise<void> {
   const { ctx } = s;
   s.cue('prop.text:empfang_spruch', { text: T('A2_ZWI_11', { prozent: Math.round(ctx.completeness.value) }) });
+  s.brief('offer');
   await s.say('A2_ZWI_01');
   await s.say('A2_ZWI_02');
-  const smiled = await s.task(T('ZIEL_ZWI_1'), () => s.hold(() => ctx.sensors.camera.smiling, 0.8, 8), { kind: 'do', sense: 'smile' });
+  const smiled = await s.task(T('ZIEL_ZWI_1'), () => s.hold(() => ctx.sensors.camera.smiling, 0.8, 8), { kind: 'do', sense: 'smile', rule: 'offer' });
   if (smiled) ctx.completeness.give('give.smile', 2); else await s.say('A2_ZWI_10');
   s.cue('sfx:camera_flash');
   await s.say('A2_ZWI_03');
@@ -184,7 +185,7 @@ export const extraPhases: PhaseDef[] = [
     });
     const out = (): boolean => ctx.services.get('world').getObject?.('zone.hall') ? s.near('zone.hall') : steps > 6;
     try {
-      await s.task(T('ZIEL_KUE_4'), () => s.until(() => caught || out()), { kind: 'go', target: 'zone.hall', hint: T('ZIEL_KUE_4H') });
+      await s.task(T('ZIEL_KUE_4'), () => s.until(() => caught || out()), { kind: 'go', target: 'zone.hall', rule: 'margit', hint: T('ZIEL_KUE_4H') });
     } finally { stop(); }
     if (caught) {
       shock(s, 'kueche_erreicht', 1);
@@ -307,14 +308,14 @@ export const extraPhases: PhaseDef[] = [
     const count = (): number => on.filter(Boolean).length;
     const queue: number[] = [];
     const heard = new Set<number>();
-    let goalId = s.goal(T('ZIEL_STR_2', { n: 0 }), { kind: 'go', target: 'blanks.fuse' });
+    let goalId = s.goal(T('ZIEL_STR_2', { n: 0 }), { kind: 'go', target: 'blanks.fuse', rule: 'blanks', hint: T('ZIEL_STR_2H') });
     const off = ctx.bus.on('world:station' as never, ((e: { id: string; state: string; value?: { index: number; on: boolean; values: boolean[] } }) => {
       if (e.id !== 'sicherungen' || e.state !== 'change' || !e.value) return;
       e.value.values.forEach((v, i) => { on[i] = !!v; });
       s.sub('SUB_43');
       if (e.value.on && !heard.has(e.value.index)) { heard.add(e.value.index); queue.push(e.value.index); }
       s.clearGoal(goalId);
-      goalId = s.goal(T('ZIEL_STR_2', { n: count() }), { kind: 'go', target: 'blanks.fuse' });
+      goalId = s.goal(T('ZIEL_STR_2', { n: count() }), { kind: 'go', target: 'blanks.fuse', rule: 'blanks', hint: T('ZIEL_STR_2H') });
     }) as never);
     const effects = async (): Promise<void> => {
       for (;;) {
@@ -344,7 +345,7 @@ export const extraPhases: PhaseDef[] = [
     if (!stubWorld) {
       s.cue('door.open:tuer_keller'); s.cue('door.unlock:tuer_heizung');
       const cellar = s.obj('zone.kellertreppe') ? 'zone.kellertreppe' : 'zone.heizungskeller';
-      await s.task(T('ZIEL_STR_3'), () => horror(ctx).blinkRoom({ id: 'blanks.back', blanks: ['blanks.*'], goal: () => s.near(cellar) || s.near('zone.heizungskeller') }), { kind: 'go', target: cellar });
+      await s.task(T('ZIEL_STR_3'), () => horror(ctx).blinkRoom({ id: 'blanks.back', blanks: ['blanks.*'], goal: () => s.near(cellar) || s.near('zone.heizungskeller') }), { kind: 'go', target: cellar, rule: 'blanks', hint: T('ZIEL_STR_3H') });
       s.check();
     }
     s.next();

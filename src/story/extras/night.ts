@@ -75,9 +75,10 @@ export async function inventory(s: Script): Promise<void> {
   if (ctx.flags.get('hor_inv') || !h?.inventory || !s.obj('zone.blanks.middle')) return;
   await s.reach('zone.blanks', { goal: T('HOR_INV_Z0') });
   s.cue('sfx:gong');
+  s.brief('inventory');
   await s.say('HOR_INV_01');
   await s.say('HOR_INV_02');
-  await s.reach('zone.blanks.middle', { goal: T('HOR_INV_Z1') });
+  await s.reach('zone.blanks.middle', { goal: T('HOR_INV_Z1'), rule: 'inventory' });
   s.ui('HOR_INV_03');
   ctx.player.movementLocked = true;
   let moved = 0;
@@ -88,7 +89,7 @@ export async function inventory(s: Script): Promise<void> {
         { at: 4, id: 'HOR_INV_04' }, { at: 9.5, id: 'HOR_INV_05' }, { at: 15, id: 'HOR_INV_06' }, { at: 17.8, id: 'HOR_INV_07' },
         { at: 23, id: 'HOR_INV_08' }, { at: 30, id: 'HOR_INV_09' }, { at: 35.5, id: 'HOR_INV_10' }, { at: 39, id: 'HOR_INV_11' },
       ],
-    }), { kind: 'do', sense: 'eyes', hint: T('HOR_INV_Z2H') });
+    }), { kind: 'do', sense: 'eyes', rule: 'inventory', hint: T('HOR_INV_Z2H') });
     moved = r.moved;
   } finally { ctx.player.movementLocked = false; }
   s.check();

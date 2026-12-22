@@ -7212,10 +7212,24 @@
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
+   "id": "ZIEL_STR_2H",
+   "speaker": "UI",
+   "text": "Der Kasten hängt an der hinteren Wand. Schalter ansehen und benutzen. Nicht blinzeln, Summen lässt sie schlafen.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
+   "direction": "Hinweis"
+  },
+  {
    "id": "ZIEL_STR_3",
    "speaker": "UI",
    "text": "Geh durch die Kellertür im Lager",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_STR_3H",
+   "speaker": "UI",
+   "text": "Jetzt sind sie wach. Augen auf, nicht wegsehen und zur offenen Kellertür gehen.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
+   "direction": "Hinweis"
   },
   {
    "id": "ZIEL_REG_1",
@@ -7539,6 +7553,13 @@
    "section": "Ziele Fassung 3"
   },
   {
+   "id": "ZIEL_DUN_7H",
+   "speaker": "UI",
+   "text": "Nimm, wen du behalten willst. Jedes Bild hilft dir auf andere Weise, falsch ist keins.",
+   "section": "Ziele Fassung 3",
+   "direction": "Hinweis"
+  },
+  {
    "id": "ZIEL_DUN_8",
    "speaker": "UI",
    "text": "Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 6)",
@@ -7553,7 +7574,7 @@
   {
    "id": "ZIEL_MAS_2",
    "speaker": "UI",
-   "text": "Finde Margits echtes Gesicht. Hör die Masken an und nimm die richtige",
+   "text": "Finde Margits echtes Gesicht. Hör alle Masken an, dann nimm die richtige ab",
    "section": "Ziele Fassung 3"
   },
   {
@@ -7729,6 +7750,13 @@
    "speaker": "UI",
    "text": "Schüttel den Kopf",
    "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_ANR_4H",
+   "speaker": "UI",
+   "text": "Was du hörst, ist deine eigene Aufnahme. Kopfschütteln legt auf.",
+   "section": "Ziele Fassung 3",
+   "direction": "Hinweis"
   },
   {
    "id": "ZIEL_ERA_1",

@@ -18,6 +18,7 @@ import type { GameContext, PhaseDef, ActId } from '@core';
 import { tr } from '../i18n/lang';
 import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
 import { hum, type HumKind } from './hum';
+import type { RuleId } from '../guide/rules';
 
 export class Abort extends Error { constructor() { super('phase left'); } }
 
@@ -38,6 +39,10 @@ declare module '@core/events' {
     'story:ending': { id: 'a' | 'b' | 'c' | 'd'; holds?: Promise<unknown>[] };
     /** What the player should do now (src/guide shows it). clear: goal `id` is done. */
     'story:goal': StoryGoal;
+    /** Explain a situation before its goal starts (rule card in the goal box). */
+    'guide:brief': { rule: RuleId };
+    /** Progress within the current goal. */
+    'guide:count': { text: string };
   }
 }
 
@@ -63,6 +68,8 @@ export interface StoryGoal {
   skip?: boolean;
   /** Interaction prompt (kind 'use'). */
   prompt?: string;
+  /** Rule card of the situation (src/guide/rules.ts). */
+  rule?: RuleId;
 }
 
 let goalSeq = 0;
@@ -218,6 +225,12 @@ export class Script {
     this.ctx.bus.emit('story:goal', { id: cur, clear: true });
   }
 
+  /** Show the rule card while someone still explains the situation, so it can be read before it counts. */
+  brief(rule: RuleId): void { if (this.alive) this.ctx.bus.emit('guide:brief', { rule }); }
+
+  /** Progress of the current goal ("2 von 3"), without restarting it. */
+  count(n: number, max: number, text = tr('{n} von {max}', { n, max })): void { if (this.alive) this.ctx.bus.emit('guide:count', { text }); }
+
   /** Run `fn` with goal `text` shown, clear it afterwards. */
   async task<T>(text: string, fn: () => Promise<T>, o: Omit<StoryGoal, 'id' | 'text' | 'clear'> = {}): Promise<T> {
     const id = this.goal(text, o);
@@ -240,14 +253,14 @@ export class Script {
    * Wait until the player uses world object `name`. Missing object: continue after `fallbackWait` s
    * (story stays playable without the world). Returns false on timeout.
    */
-  async interact(name: string, prompt: string, o: { timeout?: number; fallbackWait?: number; range?: number; goal?: string | false; hint?: string } = {}): Promise<boolean> {
+  async interact(name: string, prompt: string, o: { timeout?: number; fallbackWait?: number; range?: number; goal?: string | false; hint?: string; rule?: RuleId } = {}): Promise<boolean> {
     this.check();
     const obj = this.obj(name);
     if (!obj) { await this.wait(o.fallbackWait ?? 2); return true; }
     let used = false;
     const id = `${this.phaseId}:${name}`;
     const off = this.ctx.interaction.add({ id, object: obj, prompt, range: o.range, onInteract: () => { used = true; } });
-    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'use', target: name, prompt, hint: o.hint });
+    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'use', target: name, prompt, hint: o.hint, rule: o.rule });
     try {
       return await this.until(() => used, o.timeout ?? null);
     } finally { off(); this.clearGoal(g); }
@@ -276,11 +289,11 @@ export class Script {
   }
 
   /** Wait until the player reaches a zone/object. Missing in the world: continue after fallbackWait. */
-  async reach(name: string, o: { radius?: number; timeout?: number; fallbackWait?: number; goal?: string | false; hint?: string; hiddenWay?: boolean } = {}): Promise<boolean> {
+  async reach(name: string, o: { radius?: number; timeout?: number; fallbackWait?: number; goal?: string | false; hint?: string; hiddenWay?: boolean; rule?: RuleId } = {}): Promise<boolean> {
     this.check();
     if (!this.obj(name)) { await this.wait(o.fallbackWait ?? 2); return true; }
     if (this.near(name, o.radius)) return true;
-    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'go', target: name, hint: o.hint, hiddenWay: o.hiddenWay });
+    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'go', target: name, hint: o.hint, hiddenWay: o.hiddenWay, rule: o.rule });
     try {
       return await this.until(() => this.near(name, o.radius), o.timeout ?? null);
     } finally { this.clearGoal(g); }

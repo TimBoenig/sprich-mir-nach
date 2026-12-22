@@ -19,7 +19,7 @@ declare module '@core/types' {
     /** Ablauf-Liste des Tages (harmloser Anfang). textKey ist ein i18n-Schlüssel oder Klartext. */
     setTasks?(tasks: HudTask[]): void;
     /** Teilweise HUD-Daten setzen (completeness wird ignoriert, es zählt ctx.completeness): decay (0..1), promptKey, timer, warningKey. */
-    setHud?(patch: Partial<Pick<HudState, 'completeness' | 'decay' | 'promptKey' | 'timer' | 'warningKey' | 'act'>>): void;
+    setHud?(patch: Partial<Pick<HudState, 'completeness' | 'decay' | 'promptKey' | 'timer' | 'warningKey' | 'act' | 'change'>>): void;
     /** Schaden an der Anzeige nach Schocks. */
     applyDamage?(kind: DamageKind, intensity: number): void;
     clearDamage?(): void;
@@ -275,10 +275,9 @@ export default defineModule({
     ctx.bus.on('game:start', ({ newGame }) => { ui.hideAll(); ui.hideFail(); ui.startHud(); if (newGame) { ctx.completeness.clearProtocol(); ctx.save.data.modules.ui = extrasOf(settings); } });
     ctx.bus.on('game:pause', () => ui.setPaused(true));
     ctx.bus.on('game:resume', () => ui.setPaused(false));
-    let lastUp = 0;
     ctx.bus.on('completeness:change', ({ from, to }) => {
-      const now = performance.now();
-      if (to - from >= 1 && now - lastUp > 1200) { lastUp = now; ui.applyDamage('completenessUp', Math.min(1, (to - from) / 10)); }
+      // Betrag und Grund stehen am Kasten selbst (src/guide/cause.ts).
+      if (to - from >= 1) ui.applyDamage('completenessUp', Math.min(1, (to - from) / 10));
       // Beim ersten Zuwachs einmal sagen, was die Zahl bedeutet.
       if (to > from && ctx.director.act !== 'boot' && !ctx.flags.get('ui_percent_told')) {
         ctx.flags.set('ui_percent_told', true);

@@ -346,7 +346,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const keys = cb.controls?.() ?? [];
     if (!keys.length && !o) return null;
     const side = el('div', 'pause-side');
-    if (o && !o.quiet) side.append(el('div', 'obj-tag', t('hud.now')), el('div', 'side-goal', o.text), ...(o.hint ?? o.detail ? [el('p', 'hint', o.hint ?? o.detail!)] : []));
+    if (o && !o.quiet) side.append(el('div', 'obj-tag', t('hud.now')), el('div', 'side-goal', o.text), ...(o.why ? [el('p', 'hint', o.why)] : []), ...(o.rule ? [ruleCard(o.rule)] : []), ...(o.hint ?? o.detail ? [el('p', 'hint', o.hint ?? o.detail!)] : []));
+    if ((lastHud?.act ?? 0) >= 2) side.append(el('p', 'hint', `${t('hud.complete')}: ${Math.round(lastHud!.completeness)} ${t('hud.completeSuffix')}. ${t('hud.completeTold')}`));
     if (keys.length) side.append(el('div', 'side-head', t('set.tab.controls')), el('div', 'side-keys', ...keys.flatMap((k) => [el('span', 'side-key', ...k.keys.map((x) => el('kbd', '', x))), el('span', '', k.text)])));
     return side;
   }
@@ -401,6 +402,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   function sensorRow(label: string, st: 'ok' | 'lost' | 'sim'): HTMLElement {
     return el('div', '', el('span', '', label), el('span', st === 'lost' ? 'lost' : '', t(`hud.sensor.${st}`)));
   }
+  const ruleCard = (r: { yes: string; no: string }): HTMLElement => el('div', 'obj-rule', el('div', 'yes', r.yes), el('div', 'no', r.no));
   function renderHud(s: HudState): void {
     const decay = Math.min(1, Math.max(0, s.decay));
     root.style.setProperty('--decay', String(decay));
@@ -416,7 +418,10 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (o) {
       const box = el('div', 'obj');
       if (!o.quiet) box.append(el('div', 'obj-tag', t('hud.now')));
-      box.append(el('div', 'obj-text', o.text));
+      box.append(el('div', 'obj-text', o.count ? `${o.text} (${o.count})` : o.text));
+      if (o.sign) box.append(el('div', 'obj-sign', o.sign));
+      if (o.whyOn && o.why) box.append(el('div', 'obj-why', o.why));
+      if (o.ruleOn && o.rule) box.append(ruleCard(o.rule));
       if (o.detail) box.append(el('div', 'obj-detail', o.detail));
       if (o.key) box.append(el('div', 'obj-key', `${t('hud.dryKey')}: `, el('kbd', '', o.key)));
       if (o.hint) box.append(el('div', 'obj-hint', o.hint));
@@ -442,7 +447,9 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     // Am Anfang sagt „0 %“ niemandem etwas: Der Kasten kommt erst, wenn die Zahl zählt.
     cellsBox.classList.toggle('off', pct === 0 && s.act === 1);
     cellsBox.classList.toggle('high', pct >= 70);
-    cellsBox.replaceChildren(el('div', '', `${t('hud.complete')}: ${pct} ${t('hud.completeSuffix')}`), el('div', 'meter', bar));
+    const ch = s.change;
+    const reason = ch ? [el('div', `change ${ch.n > 0 ? 'up' : 'down'}`, ch.n ? el('b', '', `${ch.n > 0 ? '+' : '−'}${Math.abs(ch.n)} %`) : '', el('span', '', ch.text))] : [];
+    cellsBox.replaceChildren(...reason, el('div', '', `${t('hud.complete')}: ${pct} ${t('hud.completeSuffix')}`), el('div', 'meter', bar));
     promptBox.textContent = s.promptKey ? t(s.promptKey) : '';
     if (s.timer) {
       const i = el('i'); i.style.width = `${Math.round((s.timer.remainingMs / Math.max(1, s.timer.totalMs)) * 100)}%`;
@@ -608,7 +615,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
         case 'flicker': oneShotClass('dmg-flicker', 1200); flash(t('dmg.flicker'), 'dmg', true); break;
         case 'distort': root.classList.add('dmg-distort'); break;
         case 'blackout': oneShotClass('dmg-blackout', settings.reduceFlashes ? 2000 : 900); break;
-        case 'completenessUp': flash(t('dmg.up', { n: Math.max(1, Math.round(k * 10)) }), 'dmg', true); break;
+        case 'completenessUp': cellsBox.classList.remove('bump'); void cellsBox.offsetWidth; cellsBox.classList.add('bump'); break;
         case 'taskCorrupt': corruptStrength = Math.max(corruptStrength, k); if (lastHud) renderHud(lastHud); break;
         case 'tapeTear': {
           // Waagerechter Riss wie bei kaputtem Magnetband, wächst mit der Stärke.

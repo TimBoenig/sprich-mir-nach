@@ -184,10 +184,11 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
     show();
     await situation(s, 'koeder', async () => {
       active = false; // solange Juna erklärt, bleibt er stehen
+      s.brief('decoy');
       await s.say('A3_KOE_01');
       await s.say('A3_KOE_02');
       active = true;
-      await s.interact(DEVICE, tr('Mitnehmen'), { goal: T('ZIEL_KOE_1'), hint: T('ZIEL_KOE_1H') });
+      await s.interact(DEVICE, tr('Mitnehmen'), { goal: T('ZIEL_KOE_1'), rule: 'decoy', hint: T('ZIEL_KOE_1H') });
       sfx(s, 'pickup');
       world.removeProp(DEVICE);
       active = false; talking = true;
@@ -210,7 +211,7 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
         const now = `${id}${JSON.stringify(vars)}`; // jedes Ziel hat seinen eigenen Text, also auch seinen eigenen Wegweiser
         if (now === state) return;
         state = now;
-        goal = s.goal(T(id, vars), { ...o, hint: T(`${id}H`) });
+        goal = s.goal(T(id, vars), { ...o, rule: 'decoy', hint: T(`${id}H`) });
       };
       let pick: (() => void) | null = null, inside = false;
       const lay = (): void => {
