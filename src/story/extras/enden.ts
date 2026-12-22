@@ -279,8 +279,8 @@ function endingD(s: Script, b: Buehne): Shot[] {
   });
   return [
     {
-      // Von deinem Platz aus. Du blinzelst nur einmal.
-      seconds: 6, path: [seat[0], -1.95, seat[2]], look: [[-8.3, -1.7, -29.5], [-8.1, -1.75, -29.5]], fov: [74, 66], shake: 0.6, room: 'archiv', fadeIn: { seconds: 1.5 },
+      // Von deinem Platz aus: erst er neben dir, dann der Gang, durch den gleich jemand kommt.
+      seconds: 6, path: [-8, -1.9, seat[2]], look: [[-4.6, -1.85, -27.6], [-6.1, -1.7, -29.5]], fov: [56, 62], shake: 0.6, room: 'archiv', fadeIn: { seconds: 1.5 },
       onStart: () => { decay(s, 0.42); b.light('archiv', true); },
     },
     { ...hit(4, 0, [around(20, 1.5, -1.2), around(26, 1.4, -1.25)], around(180, 2, -1.6), [66, 60]), onStart: () => { b.put('ende_du', 'archiv', seat[0], seat[2], 165, { pose: 'sitzen', wer: 'herr' }); gather(0); b.sfx('hit', 0.5); } },
