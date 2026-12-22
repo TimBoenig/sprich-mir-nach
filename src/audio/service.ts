@@ -78,6 +78,9 @@ export class AudioService implements AudioApi {
 
   setPauseVolume(v: number): void { this.pauseVolume = v; this.pauseMusic?.setVolume(v); }
 
+  /** Pegel (dBFS), den das Spiel gerade ausgibt. */
+  outputDb(): number { return this.engine?.outputDb() ?? -100; }
+
   dispose(): void { this.speech?.stop(); this.pauseMusic?.dispose(); this.engine?.dispose(); }
 
   /** Spricht gerade eine Figur (Aufnahme)? Die Story wartet darauf. */

@@ -57,7 +57,7 @@ Erzeugt synthetische Frames, die durch dieselbe Analyse laufen (`simulated: true
 ## Annahmen und offene Punkte
 - Frame 1024 Samples (bei 48 kHz ~21 ms), Verarbeitung im Hauptthread (AudioWorklet liefert nur Rohdaten). Kosten pro Frame gering.
 - AGC und Rauschunterdrückung werden **ausgeschaltet** angefragt, die Echounterdrückung bleibt **an**, damit das Mikro nicht den Ton der Spiellautsprecher aufnimmt. Manche Browser/Geräte ignorieren das. Dann wirkt Stille weniger sauber, die Kalibrierung gleicht das teilweise aus.
-- Wiedergabe der Spielsounds über Lautsprecher kann sich selbst als „Sprechen“ aufs Mikro legen. Empfehlung an Audio/Core: Kopfhörer im Einwilligungs-Dialog vorschlagen oder `vocal` für die Dauer lauter Spielsounds ignorieren (Fenster).
+- Wiedergabe der Spielsounds über Lautsprecher legt sich aufs Mikro. Seit dem 22.12.2026 abends blendet `SpeakerLeak` das aus, siehe unten.
 - Noch offen: echte Hardware-Tests, Kalibrierungs-UI (Core/UI baut Anzeige aus `cal.prompt` und `cal.progress`), Anbindung an `HudState.sensors.mic` (`ok`/`lost`/`sim`: `sensor==='ok'` → ok, `simulated` → sim, sonst lost) und `micLevel = loudness`.
 
 ## Änderungen 21.12.2026 (Thread „Kamera und Mikro zuverlässig“, nach Tims Test)
@@ -79,3 +79,13 @@ Erzeugt synthetische Frames, die durch dieselbe Analyse laufen (`simulated: true
 - **Summen**: Tonhöhe 58 bis 620 Hz (tiefe Männerstimmen und hohe Töne fehlten), Wackeln bis 1,5 Halbtöne, Oktavsprünge der Messung werden ausgeglichen. `MelodyTracker.contour` findet die drei Töne auch mit Zwischentönen. Morgenlied mit Vibrato und Hineingleiten: 280 von 288 statt 65 von 288 erkannt, gleich hohe oder steigende Töne weiter nie.
 - **Zeit nach Samples** (`MicSystem.audioTime`): Bildruckler verkürzen keine Töne mehr.
 - Regressionstests: `tests/sensor.zuverlaessig.test.ts`.
+
+## Änderungen 22.12.2026 abends: Geräusche sind keine Stimme
+Tim wurde gehört, obwohl er schwieg. Ursache: Alles, was 0,12 s lang mehr als 9 dB über dem Raum lag, galt als Flüstern und damit als Stimme. Im Versuch zählten so 79 von 80 Alltagsgeräuschen (Atem, Kleidung, Tippen, Stuhl, Lüfter, Handy).
+- **Beleg am Klang** (`evidence.ts`, `VoiceEvidence`): `whisper`, `speech` und `shout` gibt es nur, wenn die letzte Sekunde nach Stimme klang. Sprechen: Grundton über mehrere Tonstücke, der sich um mindestens einen halben Halbton bewegt. Flüstern: Rauschen, dessen Klangfarbe von Laut zu Laut wechselt. Alles andere heißt jetzt `noise`, egal wie laut.
+- `noise` ist also **kein** Beleg für den Spieler. Wer „hat er gesprochen?“ fragt, nimmt `mic.speaking` oder die drei Stimmklassen, nie `voiceClass !== 'silent'` und nie einen Pegel.
+- Der Beleg braucht 0,15 bis 0,3 s. `vocalFor` beginnt deshalb nicht bei 0, sondern mit der schon gesprochenen Zeit, `Script.speech` rechnet sie an, der Vorlauf der Stimmschnipsel ist 0,5 s.
+- `voiceSeen`: Stimme sicher vorhanden, auch unter der Lautstärkeschwelle (für leise Sprecher nach 3 s).
+- **Ton des Spiels** (`SpeakerLeak`): Der Ausgang des Spiels wird gemessen (`audio.outputDb()`). Das Modul lernt, wie laut er im Mikro ankommt, und behandelt alles darunter wie Stille, auch für `relDb`, Knalle und Summen. Mit Kopfhörern schaltet es sich ab. Nahe der gelernten Sprechlautstärke endet der Schutz, damit der Spieler immer durchkommt. Filme im Vollbild laufen nicht durch diesen Ausgang.
+- Gemessen (Aufnahmen aus dem Spiel, künstlich geflüsterte Fassungen, nachgebildete Geräusche, 10 bis 26 dB über dem Raum): Sprechen 44 bis 45 von 46, Flüstern 43 bis 46 von 46, Geräusche 0 bis 5 von 80. Übrig bleiben leise anlaufende Lüfter und sehr lautes Tippen. Knarrende Türen, quietschende Stühle und fremde Stimmen im Raum können weiter als Stimme zählen.
+- Regressionstests: `tests/mic.stimme.test.ts`. Mit echtem Mikrofon, echten Lautsprechern und der Echounterdrückung der Browser nicht geprüft.

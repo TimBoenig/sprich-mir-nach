@@ -1579,9 +1579,11 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_ANR_3H | UI | Waren es andere Worte, war es ein Mensch. War es Wort für Wort gleich, war es ein Band. |  |
 | ZIEL_ANR_4 | UI | Schüttel den Kopf |  |
 | ZIEL_ANR_4H | UI | Was du hörst, ist deine eigene Aufnahme. Kopfschütteln legt auf. | Hinweis |
-| ZIEL_ERA_1 | UI | Drück an einem der drei Geräte auf Löschen ({n} von 3) |  |
-| ZIEL_ERA_1H | UI | Solange die Kamera dich sieht, kommt es näher. Hand vor die Kamera: Es bleibt stehen, aber du gehst im Dunkeln. |  |
-| ZIEL_ERA_2 | UI | Hand vor die Kamera, bis das Band leer ist. Sei leise |  |
+| ZIEL_RUE_1 | UI | Geh durchs Lager zur Tür mit dem Schild „Studio“ | `act4.return` |
+| ZIEL_RUE_2 | UI | Geh ins Studio. Dort laufen deine letzten drei Bänder | `act4.return`, nach dem Lager |
+| ZIEL_ERA_1 | UI | Nimm deiner Kopie die Stimme: Lösch die drei Bänder im Raum ({n} von 3 gelöscht) |  |
+| ZIEL_ERA_1H | UI | Geh zu einem Tonbandgerät und drück {taste}. Sieht die Kamera dich, kommt deine Kopie näher. Mit der Hand davor bleibt sie stehen. |  |
+| ZIEL_ERA_2 | UI | Bleib am Gerät, Hand vor die Kamera, bis das Band leer ist. Sei leise |  |
 | ZIEL_ERA_3 | UI | Nimm die Hand von der Kamera |  |
 | ZIEL_ERA_4 | UI | Halt noch einmal die Hand vor die Kamera |  |
 

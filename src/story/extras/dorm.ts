@@ -21,7 +21,7 @@ async function lullaby(s: Script): Promise<boolean> {
   let soft = 0, loud = 0;
   const stop = s.every((dt) => {
     const c = mic.voiceClass;
-    if (c === 'whisper' || c === 'breath') soft += dt;
+    if (c === 'whisper') soft += dt;
     else if (c === 'speech' || c === 'shout') loud += dt;
   });
   try {

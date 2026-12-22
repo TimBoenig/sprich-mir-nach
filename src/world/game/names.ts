@@ -129,6 +129,8 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.booth1': { room: 'stimmkabine_1' },
   'zone.booth2': { room: 'stimmkabine_2' },
   'zone.light': { room: 'lichtstudio' },
+  /** Ganz im Studio, weg von der Tür zum Lager: Erst dann darf sie zufallen (act4.erase). */
+  'zone.light.inside': { room: 'lichtstudio', rect: [0, 1.0, 7, 5.2] },
   'zone.kitchen': { room: 'teekueche' },
   'zone.mirror': { room: 'abgleich' },
   'zone.backhouse': { room: 'hinterhaus' },

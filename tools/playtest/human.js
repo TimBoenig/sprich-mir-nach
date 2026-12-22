@@ -34,6 +34,11 @@
     if (!g.input.enabled) wrong.push('Eingabe aus');
     if (lid > 0.05) wrong.push('Lid zu ' + lid);
     if (black > 0.05) wrong.push('Bild schwarz ' + black);
+    // Benutzt der Testspieler etwas durch eine Wand, kommt ein Mensch dort nicht hin.
+    if (goal.kind === 'use' && /nopath/.test(B.last || '')) {
+      const o = g.services.get('world').getObject(goal.target), m = o?.matrixWorld.elements, there = m && window.__world.roomAt(m[12], m[14]);
+      if (there && B.room && there !== B.room) wrong.push('Ziel hinter verschlossener Tür: ' + there);
+    }
     if (g.completeness.value >= 100) wrong.push('läuft mit 100 % weiter');
     if (document.body.classList.contains('film-on')) wrong.push('Film hängt');
     if (!g.interaction.enabled && !document.querySelector('#photo-finder.on')) wrong.push('Greifen aus');

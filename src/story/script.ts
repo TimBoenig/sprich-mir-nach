@@ -343,12 +343,14 @@ export class Script {
     const t0 = this.ctx.time.now;
     let skipped = false;
     let acc = 0;
-    let quiet = 0;
+    let quiet = 0, was = false;
     const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense, skip: this.phaseId.startsWith('act1.') });
     const stop = this.every((dt) => {
       const m = this.ctx.sensors.mic;
       const voiced = this.heardVoice(accept) || (this.ctx.time.now - t0 > 3 && this.softVoice());
-      if (voiced) acc += dt;
+      // Bis die Stimme sicher erkannt ist, sind schon ein paar Zehntel gesprochen. Die zählen mit, sonst fehlt ein kurzer Name.
+      if (voiced) acc += was ? dt : Math.max(dt, Math.min(0.3, this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals()?.vocalFor ?? 0 : 0));
+      was = voiced;
       // Mit echtem Mikro zählt die wirkliche Pause: Der Satz ist gleich nach dem letzten Wort zu Ende.
       const pause = this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals()?.pauseFor : undefined;
       quiet = pause !== undefined ? pause - 0.15 : voiced ? 0 : quiet + dt;
@@ -361,24 +363,16 @@ export class Script {
     } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); this.clearGoal(g); }
   }
 
-  /** Quiet voice below the normal threshold: voiced (has a pitch), and above the room noise. */
+  /** Quiet voice below the normal threshold: clearly a voice (moving pitch), and above the room noise. */
   private softVoice(): boolean {
     if (this.ctx.sensors.mode !== 'live') return false;
     const s = this.ctx.services.tryGet('mic')?.signals();
-    return !!s && s.sensor === 'ok' && s.relDb > 5 && s.voicing >= 0.7 && !s.spike && humanPitch(s.f0);
+    return !!s && s.sensor === 'ok' && s.voiceSeen && s.relDb > 5 && s.voicing >= 0.6 && !s.spike;
   }
 
-  /**
-   * Live-Mikro: Eine Stimme zählt nur, wenn sie länger als ein Klick anhält und eine menschliche Tonhöhe hat.
-   * Sonst nimmt das Studio Türen, Knacken, Lüfter oder ein Geräusch aus dem Lautsprecher als Satz des Spielers.
-   * Ohne echtes Mikro (Tastatur) bleibt es beim Schalter.
-   */
+  /** Ob es wirklich eine Stimme ist und kein Geräusch, entscheidet das Mikro-Modul am Klang (src/sensor/mic/evidence.ts). */
   private heardVoice(accept: (c: string) => boolean): boolean {
     const m = this.ctx.sensors.mic;
-    if (this.ctx.sensors.mode !== 'live') return accept(m.voiceClass) || m.speaking;
-    const s = this.ctx.services.tryGet('mic')?.signals();
-    // Flüstern hat oft keinen Grundton: Dann zählt nur die Dauer. Hat der Schall einen Ton, muss er menschlich sein.
-    if (!s || s.sensor !== 'ok' || s.spike || s.vocalFor < 0.25 || (s.f0 !== null && !humanPitch(s.f0))) return false;
     return accept(m.voiceClass) || m.speaking;
   }
 
@@ -435,11 +429,6 @@ export class Script {
   }
 
   goto(id: string): void { if (this.alive) this.ctx.director.goto(id); }
-}
-
-/** Menschliche Stimme: Grundton zwischen 70 und 700 Hz (kein Ton, der Null ist, und keine Brummfrequenz darüber). */
-function humanPitch(f0: number | null | undefined): boolean {
-  return typeof f0 === 'number' && f0 >= 70 && f0 <= 700;
 }
 
 function defaultHum(l: Line): HumKind {

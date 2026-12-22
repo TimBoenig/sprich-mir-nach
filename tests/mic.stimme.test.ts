@@ -1,0 +1,85 @@
+/** Tims Meldung vom 22.12.2026: Das Spiel meinte, er habe gesprochen, obwohl er still war. Geräusche und der Ton des Spiels sind keine Stimme. */
+import { describe, expect, it } from 'vitest';
+import { MicAnalyzer, Synth } from '../src/sensor/mic';
+import type { MicSignals } from '../src/sensor/mic/types';
+
+const SR = 48000, N = 1024, DT = N / SR;
+function setup() {
+  const s = new Synth(SR, 7), a = new MicAnalyzer();
+  let t = 0;
+  /** Raum mit Eigenrauschen, dazu `gen`; `out` ist der Pegel, den das Spiel dabei ausgibt. */
+  const play = (seconds: number, gen?: (i: number) => Float32Array | null, out = -100): MicSignals[] => Array.from({ length: Math.round(seconds / DT) }, (_, i) => {
+    const x = s.room(N, -60), hiss = s.whisper(N, -66), y = gen?.(i);
+    for (let j = 0; j < N; j++) x[j] += hiss[j] + (y ? y[j] : 0);
+    a.setPlayback(out);
+    const r = a.push(x, SR, t); t += DT;
+    return r;
+  });
+  play(4);
+  return { s, a, play };
+}
+const vocal = (r: MicSignals[]) => r.filter((x) => x.vocal).length;
+/** Abklingender Ton, wie ein Stoß an den Tisch. */
+const thump = (db: number, hz: number) => { const x = new Float32Array(N), g = 10 ** (db / 20) * 2; for (let j = 0; j < N; j++) x[j] = g * Math.sin((2 * Math.PI * hz * j) / SR) * Math.exp(-j / 500); return x; };
+
+describe('Geräusche sind keine Stimme', () => {
+  for (const db of [-48, -42, -36]) {
+    it(`Atmen, Tippen, Stöße, Lüfter und Handy bei ${db} dB`, () => {
+      const cases: Record<string, (s: Synth) => (i: number) => Float32Array | null> = {
+        atmen: (s) => () => s.breath(N, db, 2),
+        rauschen: (s) => (i) => (i % 40 < 25 ? s.room(N, db) : null),
+        tippen: (s) => (i) => (i % 7 ? null : s.click(N, db)),
+        tisch: () => (i) => (i % 20 ? null : thump(db, 110)),
+        luefter: (s) => () => s.hum(N, db, 120),
+        handy: (s) => (i) => (i % 50 < 22 ? s.hum(N, db, 165) : null),
+      };
+      for (const [name, make] of Object.entries(cases)) { const { s, play } = setup(); expect(vocal(play(4, make(s))), name).toBe(0); }
+    });
+  }
+  it('leises Sprechen und Flüstern zählen weiter', () => {
+    for (const say of [(s: Synth) => s.voiced(N, -47, 120), (s: Synth) => s.voiced(N, -47, 230), (s: Synth) => s.whisper(N, -46)]) {
+      const { s, play } = setup();
+      const r = play(1.2, () => say(s));
+      expect(vocal(r) * DT).toBeGreaterThan(0.6);
+      // Die Zeit bis zum Erkennen zählt als gesprochen mit, sonst fehlt ein kurzer Name.
+      expect(r.find((x) => x.vocal)!.vocalFor).toBeGreaterThan(0.12);
+    }
+  });
+  it('eine Stimme unter der Schwelle ist als leise Stimme zu sehen, ein Brummen nicht', () => {
+    const quiet = setup(); expect(quiet.play(1, () => quiet.s.voiced(N, -51)).some((x) => x.voiceSeen)).toBe(true);
+    const hum = setup(); expect(hum.play(2, () => hum.s.hum(N, -51)).some((x) => x.voiceSeen)).toBe(false);
+  });
+});
+
+describe('Ton des Spiels aus den Lautsprechern', () => {
+  /** Eine Figur spricht mit wechselnder Lautstärke, das Mikrofon hört sie 22 dB leiser und 0,1 s später. */
+  const figure = (i: number) => (i % 90 < 65 ? -22 + 5 * Math.sin(i / 9) : -100);
+  const talk = (x: ReturnType<typeof setup>, seconds: number, gain: number, player?: (i: number) => Float32Array) => {
+    const all: MicSignals[] = [];
+    for (let i = 0; i < Math.round(seconds / DT); i++) {
+      const heard = figure(i - 5) + gain;
+      all.push(...x.play(DT, () => {
+        const y = heard > -90 ? x.s.voiced(N, heard, 200) : new Float32Array(N), p = player?.(i);
+        if (p) for (let j = 0; j < N; j++) y[j] += p[j];
+        return y;
+      }, figure(i)));
+    }
+    return all;
+  };
+  it('zählt nach kurzem Mithören weder als Stimme noch als Lärm', () => {
+    const x = setup(); talk(x, 6, -22);
+    const r = talk(x, 10, -22);
+    expect(vocal(r)).toBe(0);
+    expect(Math.max(...r.map((s) => s.relDb))).toBeLessThan(6);
+  });
+  it('der Spieler kommt auch dann durch, wenn gerade eine Figur spricht', () => {
+    const x = setup(); talk(x, 8, -22);
+    const me = new Synth(SR, 9);
+    expect(vocal(talk(x, 2, -22, () => me.voiced(N, -30, 120))) * DT).toBeGreaterThan(1);
+  });
+  it('mit Kopfhörern bleibt die Erkennung so fein wie ohne Spielton', () => {
+    const x = setup(); talk(x, 8, -80);
+    const me = new Synth(SR, 9);
+    expect(vocal(talk(x, 1.5, -80, () => me.voiced(N, -47, 120))) * DT).toBeGreaterThan(0.8);
+  });
+});

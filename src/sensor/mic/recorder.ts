@@ -13,7 +13,7 @@ export class VoiceRecorder {
   private pre: Float32Array[] = []; private preS = 0; private cur: Float32Array[] = []; private curS = 0;
   private recording = false; private hang = 0; private peakDb = -100; private peakCls: VoiceClass = 'silent'; private startT = 0; private nextId = 1;
   constructor(public o: { maxClips?: number; minS?: number; maxS?: number; preRollS?: number; hangoverS?: number } = {}) {
-    this.o = { maxClips: 16, minS: 0.35, maxS: 8, preRollS: 0.25, hangoverS: 0.3, ...o };
+    this.o = { maxClips: 16, minS: 0.35, maxS: 8, preRollS: 0.5, hangoverS: 0.3, ...o };
   }
   setConsent(v: boolean) { this.consent = v; if (!v) { this.wipe(); } }
   get isRecording() { return this.recording; }

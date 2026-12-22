@@ -119,7 +119,7 @@ describe('Stimme', () => {
     const { s, play } = mic();
     play(2, () => s.room(N, -60));
     const said = play(2, (i) => (i % 12 < 6 ? s.voiced(N, -34) : s.whisper(N, -36)));
-    expect(said.slice(8).every((x) => x.vocal)).toBe(true);
+    expect(said.slice(20).every((x) => x.vocal)).toBe(true);
   });
   it('das Satzende ist nach 0,2 s zu sehen', () => {
     const { s, play } = mic();
