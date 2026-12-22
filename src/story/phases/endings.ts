@@ -4,7 +4,9 @@ import { scene, type Script } from '../script';
 import { lowAtDoor } from '../extras/floor';
 import { letterEpilogue, playFor } from '../extras/forWhom';
 import { film } from '../extras/film';
-import { afterCredits, finale } from '../extras/finale';
+import { afterCredits, finale, isSoft } from '../extras/finale';
+import { abspann } from '../extras/abspann';
+import { endingDrive, plates, prepareScores } from '../extras/enden';
 import { tr } from '../../i18n/lang';
 
 /** Zweite Hälften der langen Akte: Wiedereinstieg nach Ende B, mit dem Wert vom ersten Betreten (story/index.ts). */
@@ -24,14 +26,16 @@ async function credits(s: Script, id: 'a' | 'b' | 'c' | 'd'): Promise<void> {
   const seen = String(ctx.flags.get('endings_seen', '')).split(',').filter(Boolean);
   if (!seen.includes(id)) seen.push(id);
   ctx.flags.set('endings_seen', seen.join(','));
+  ctx.input.enabled = false;
+  await abspann(s, id, isSoft(id, !!ctx.flags.get('letter_taken')));
   const holds: Promise<unknown>[] = [];
   ctx.bus.emit('story:ending', { id, holds });
   ctx.save.write();
   ctx.input.enabled = false;
   ctx.unlockPointer();
-  // Album first (extras), then the credits with the stats protocol.
+  // Album first (extras), then the stats protocol.
   await Promise.allSettled(holds);
-  await ctx.services.get('ui').openMenu('credits', { ending: id, lines: ['ABS_01', 'ABS_02', 'ABS_03', 'ABS_04'], completeness: ctx.completeness.value, stats: ctx.services.tryGet('stats')?.snapshot(), protocol: ctx.completeness.protocol() });
+  await ctx.services.get('ui').openMenu('credits', { ending: id, completeness: ctx.completeness.value, stats: ctx.services.tryGet('stats')?.snapshot(), protocol: ctx.completeness.protocol() });
   await afterCredits(s, id);
   ctx.input.enabled = true;
   ctx.director.goto('boot.title');
@@ -40,6 +44,7 @@ async function credits(s: Script, id: 'a' | 'b' | 'c' | 'd'): Promise<void> {
 export const endings: PhaseDef[] = [
   scene('ending.a', 'ending', { decay: 0 }, async (s) => {
     const { ctx } = s;
+    prepareScores(s, 'mus_ende_a', 'mus_ende_a_hell');
     s.cue('door.open:exit'); s.decay(0);
     await s.say('EA_01');
     if (ctx.flags.get('margit_free')) {
@@ -50,18 +55,17 @@ export const endings: PhaseDef[] = [
     const low = ctx.completeness.value < lowAtDoor(ctx.settings.difficulty);
     if (!ctx.flags.get('farewell_given')) await s.say('EA_02');
     if (low) await s.say('EA_03', { hum: 'full' });
-    await film(s, 'scheibe');
-    s.ui('EA_04');
-    await s.wait(2);
-    s.ui('EA_05');
-    await s.wait(3);
-    s.ui('EA_07');
-    if (ctx.flags.get('margit_free')) { await s.wait(3); s.ui('EA_09'); }
-    if (ctx.flags.has('echo_off')) { await s.wait(3); s.ui(ctx.flags.get('echo_off') ? 'EA_14' : 'EA_15'); }
-    if (ctx.flags.get('fixed') === 'juna') { await s.wait(3); s.ui('EA_16'); }
-    if (ctx.flags.has('zuhause_gewarnt')) { await s.wait(3); s.ui(ctx.flags.get('zuhause_gewarnt') ? 'EA_17' : 'EA_18'); }
+    const soft = isSoft('a', !!ctx.flags.get('letter_taken'));
+    await endingDrive(s, 'a', soft);
+    await plates(s, [
+      'EA_04', 'EA_05', 'EA_07',
+      ...(ctx.flags.get('margit_free') ? ['EA_09'] : []),
+      ...(ctx.flags.has('echo_off') ? [ctx.flags.get('echo_off') ? 'EA_14' : 'EA_15'] : []),
+      ...(ctx.flags.get('fixed') === 'juna' ? ['EA_16'] : []),
+      ...(ctx.flags.has('zuhause_gewarnt') ? [ctx.flags.get('zuhause_gewarnt') ? 'EA_17' : 'EA_18'] : []),
+    ]);
     await letterEpilogue(s);
-    if (low) { await s.wait(3); s.ui('EA_06'); ctx.bus.emit('story:achievement', { id: 'ERF_17' }); }
+    if (low) { await plates(s, ['EA_06']); ctx.bus.emit('story:achievement', { id: 'ERF_17' }); }
     if (ctx.completeness.value <= ctx.completeness.floor) ctx.bus.emit('story:achievement', { id: 'ERF_22' });
     await s.wait(4);
     await finale(s, 'a');
@@ -70,20 +74,16 @@ export const endings: PhaseDef[] = [
 
   scene('ending.b', 'ending', { decay: 1 }, async (s) => {
     const { ctx } = s;
+    prepareScores(s, 'mus_ende_b');
     ctx.player.movementLocked = true;
     await s.say('EB_01');
     if (ctx.flags.get('ending_b_at_door')) await s.say('EB_02');
-    s.cue('ending.b:outside');
-    await s.say('EB_03');
-    await film(s, 'fortgehen');
-    s.sign('EB_04');
-    s.ui('EB_05'); await s.wait(2);
-    s.ui('EB_06'); await s.wait(2);
-    s.ui('EB_07'); await s.wait(3);
+    await endingDrive(s, 'b');
+    await plates(s, ['EB_05', 'EB_06', 'EB_07']);
     await film(s, 'klingel');
-    s.ui('EB_09'); await s.wait(3);
+    await plates(s, ['EB_09']);
     await playFor(s);
-    if (ctx.flags.has('zuhause_gewarnt')) { s.ui(ctx.flags.get('zuhause_gewarnt') ? 'EB_10' : 'EB_11'); await s.wait(4); }
+    if (ctx.flags.has('zuhause_gewarnt')) await plates(s, [ctx.flags.get('zuhause_gewarnt') ? 'EB_10' : 'EB_11']);
     ctx.bus.emit('story:achievement', { id: 'ERF_18' });
     ctx.player.movementLocked = false;
     // Hard rule (§12): restart at the beginning of the current act, with the value from first entering it.
@@ -93,22 +93,23 @@ export const endings: PhaseDef[] = [
     const { half, value } = backFromFull(ctx, act);
     ctx.completeness.set(value);
     ctx.flags.set('ending_b_at_door', false);
-    ctx.save.data.checkpoint = half?.phase ?? restart;
+    // Beide: „Weiterspielen“ nimmt zuerst `resume`, sonst ginge es mitten im verlorenen Abschnitt weiter, als wäre nichts gewesen.
+    ctx.save.data.checkpoint = ctx.save.data.resume = half?.phase ?? restart;
     await finale(s, 'b');
     await credits(s, 'b');
   }),
 
   scene('ending.c', 'ending', { decay: 0.3 }, async (s) => {
     const { ctx } = s;
+    prepareScores(s, 'mus_ende_c');
     s.cue('morgenroth.eyesOpen');
     await s.say('EC_01');
     if (await s.reach('archive.chair', { radius: 2, timeout: 15, fallbackWait: 1 })) await s.say('EC_02');
     s.sign('EC_03'); s.sign('EC_04');
-    s.cue('door.open:exit'); s.decay(0);
+    s.decay(0);
+    await endingDrive(s, 'c');
     await film(s, 'ankunft');
-    s.ui('EC_05'); await s.wait(2);
-    s.ui('EC_06'); await s.wait(3);
-    s.ui('EC_07'); await s.wait(3);
+    await plates(s, ['EC_05', 'EC_06', 'EC_07']);
     ctx.bus.emit('story:achievement', { id: 'ERF_19' });
     await finale(s, 'c');
     // secret: hum the missing fifth tone during the credits
@@ -120,6 +121,7 @@ export const endings: PhaseDef[] = [
 
   scene('ending.d', 'ending', {}, async (s) => {
     const { ctx } = s;
+    prepareScores(s, 'mus_ende_d');
     ctx.player.movementLocked = true;
     s.cue('player.sitDown:archive.seat');
     const t0 = ctx.time.now;
@@ -135,9 +137,9 @@ export const endings: PhaseDef[] = [
       await s.until(() => stood || ctx.time.now - t0 >= 300);
     } finally { off(); ctx.completeness.frozen = false; ctx.player.movementLocked = false; }
     if (stood) { s.goto(ctx.save.data.checkpoint ?? 'act4.return'); return; }
-    await film(s, 'sessel');
-    s.ui('ED_04'); await s.wait(2);
-    s.ui('ED_05'); s.sign('ED_06');
+    s.sign('ED_06');
+    await endingDrive(s, 'd');
+    await plates(s, ['ED_04', 'ED_05']);
     ctx.bus.emit('story:achievement', { id: 'ERF_20' });
     await s.wait(4);
     await finale(s, 'd');
