@@ -89,6 +89,8 @@ export const OBJECTS: Record<string, string> = {
   'boiler.valve3': 'prop:heizung_ventil3',
   'boiler.gauge': 'prop:heizung_druck',
   'boiler.furnace': 'prop:heizung_ofen',
+  'boiler.horns': 'prop:heizung_hoerrohre',
+  'boiler.rack': 'prop:heizung_schrank',
   'boiler.locker': 'prop:heizung_spind',
   'boiler.tape6': 'prop:diktat_6',
   'boiler.reel1': 'prop:heizung_spule1',

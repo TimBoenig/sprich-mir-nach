@@ -89,18 +89,32 @@ Requisiten mit eigener Bewegung (über `api`, `prop.on:<name>`, `prop.text:<name
 | `anzeigetafel` | `setText`, `setOn`, `setChase` (Lauflicht) |
 | `fluegel` | `press(true)`: Tasten bewegen sich von selbst, stumm |
 | `lichtschacht` | `setOn`: sichtbarer Lichtkegel, keine echte Lampe |
-| `geraeuschtuer`, `donnerblech`, `schluesselbrett`, `ventil` | `play` führt die Bewegung vor, dazu `knock`, `swing`, `shake`, `jingle`, `turn` |
-| `ofen` | `openDoor`, `setGlow`, `setOn` (Klappe vier Sekunden auf) |
-| `druckanzeige` | `setText`, `setLevel(0..1)` |
+| `geraeuschtuer`, `donnerblech`, `schluesselbrett` | `play` führt die Bewegung vor, dazu `knock`, `swing`, `shake`, `jingle` |
 | `gipsmaske` | `setOpen(true/false/null)`. Von selbst: Augen kurz nach dem Wegsehen offen, dreht sich im Rücken zum Spieler (ab Verfall 0,3) |
 | `schminkplatz` | `setText` schreibt mit Lippenstift auf den Spiegel |
 | `schlaefer` | Schlafende im Bett: Decke hebt sich, Atem stockt in der Nähe. `params.pose: 'sitzen'` oder `setUp(1)` richtet sie auf |
 
-Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freistehende Tür geht auf, der Flügel spielt aus der Ferne, der Rollwagen steht woanders, der Kessel atmet.
+Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freistehende Tür geht auf, der Flügel spielt aus der Ferne, der Rollwagen steht woanders.
 
 **Wege:** `tests/world.wege.test.ts` rechnet nach, dass man bei offenen Türen vom Vorplatz jeden Startpunkt und jede benannte Requisite erreicht, auch mit den Figuren der Nacht. Wer Möbel oder Figuren stellt, lässt diesen Test laufen.
 
 **Aufwand je Bild** (Zeichenaufrufe / Dreiecke, alle Durchgänge, Abschnitt `act2.blanks`, 21.12.): Empfang 587/69k (vorher 728/69k), Gang 385/32k (583/41k), Regie 212/29k (300/24k), Lager 927/226k (1433/361k), Sendesaal 768/183k, Foyer 903/184k, Heizungskeller 260/61k, Schlafsaal 235/67k. Bildrate auf echter Grafikkarte nicht gemessen.
+
+## Heizungskeller (Neubau 22.12.)
+
+Alles in `props/kessel.ts`. Der Kessel ist ein Tier und zeigt die Regel der Ventil-Aufgabe selbst. `story/extras/boiler.ts` schaltet mit `mood()` den ganzen Raum um, jede beteiligte Requisite hat dafür `setState`:
+
+| Zustand | Kessel (`ofen`) | Hörrohre (`hoerrohre`) | Ventile (`ventil`, `setLoud`) |
+|---|---|---|---|
+| `idle` | Ledersäcke atmen ruhig | hängen herunter | leises Zischen |
+| `loud` (taub, drehen) | Säcke pumpen, Feuer hoch, Dampf | zappeln, Deckel klappern zu | gelbe Lampe an, Dampf aus jedem offenen Ventil |
+| `still` (lauscht, warten) | hält die Luft an, Pupillen folgen dem Spieler | drehen sich zum Spieler, Deckel auf | Lampe aus |
+| `scream` (Aufnahme brennt) | alles auf einmal | schreien mit Dampf | |
+
+- `ofen` dazu: `setGlow`, `openDoor`, `setOn`, `setLevel` (Manometer), `getLight` (Stärke der Feuerlampe, von `setpieces.ts` jedes Bild gelesen). `ventil`: `setClosed` (Schild ZU, kein Dampf mehr). `waermeschrank`: die Spulen drehen sich mit, der Platz 0417 ist leer. `druckanzeige`: `setText`, `setLevel`.
+- Feuer, Dampf und der Schein der Gitterstäbe auf dem Boden sind Shader ohne eigene Lampe, die Zahl der Lichter bleibt gleich. `dampf(b, gruppe, düsen)` ist auch für andere Requisiten brauchbar.
+- Der Testspieler (`tools/playtest/hands.js`) erkennt das Dröhnen an `setGlow` 0,75. Wer den Wert ändert, ändert ihn dort mit.
+- Zwischen Kellertür und Kessel bleibt frei: Der erste Blick muss auf den Kessel fallen (`tests/world.kessel.test.ts`).
 
 ## Dunkelkammer (Fassung 5)
 

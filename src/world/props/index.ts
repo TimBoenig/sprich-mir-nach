@@ -5,6 +5,7 @@ import './tontechnik';
 import './stations';
 import './story';
 import './rooms2';
+import './kessel';
 import './kleinkram';
 import './dunkelkammer';
 import './koeder';
