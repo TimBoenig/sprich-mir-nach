@@ -17,7 +17,7 @@ describe('Heizungskeller', () => {
     for (const dx of [-1.1, 0, 1.1]) for (let i = 0; i < 40; i++) {
       const u = i / 40, x = von.x + (RAUM.x + ofen.x + dx - von.x) * u, z = von.z + (RAUM.z + ofen.z - 0.1 - von.z) * u;
       const im = w.colliders().filter((c) => c.tag === 'prop' && x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ && c.maxY > (RAUM.y ?? 0) + 1.2);
-      expect(im.map((c) => c.id)).toEqual([]);
+      expect(im.length).toBe(0);
     }
     w.dispose();
   });

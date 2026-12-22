@@ -178,7 +178,7 @@ const heizungskeller: RoomDef = {
     // Der Kessel ist Mund, Lunge und Auge des Raums, die Hörrohre sind seine Ohren (src/world/props/kessel.ts)
     { id: 'heizung_ofen', type: 'ofen', x: 5.7, z: 4.75, rot: 180 },
     { id: 'heizung_hoerrohre', type: 'hoerrohre', x: 0, z: 0, params: { rohre: [
-      [4.35, 0.45, tr('Empfang')], [5.25, 0.45, tr('Regie')], [7.35, 0.45, tr('Teeküche')], [9.55, 1.75, tr('Schlafsaal')], [9.55, 3.55, tr('Maske')],
+      [4.35, 0.45, tr('Empfang')], [5.25, 0.45, tr('Regie')], [7.35, 0.45, tr('Teeküche')], [9.55, 1.75, tr('Geräusche')], [9.55, 3.55, tr('Maske')],
       [9.3, 5.35, tr('Sendesaal')], [0.45, 2.05, tr('Lichtstudio')], [0.45, 4.6, tr('Stimmkabine 1')], [2.95, 5.6, tr('Archiv')],
     ] } },
     { id: 'heizung_ventil1', type: 'ventil', ...wall(heizungSize, 'w', 5.4, 0, 0), params: { nr: 1 } },
