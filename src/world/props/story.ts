@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, picture, put, rbox, torus } from '../build/shapes';
+import { istGruen } from '../build/gruen';
 import { bildnis, kratzer } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, type PropBuild } from './registry';
@@ -294,6 +295,7 @@ registerProp('baum', (b) => {
     put(b.group, new THREE.Mesh(geo, dark), x, y, z).castShadow = true;
     for (let i = 0; i < 150; i++) { const u = rnd() * 2 - 0.85, a = rnd() * Math.PI * 2, q = Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** 2)); const m = put(b.group, new THREE.Mesh(g, leaves[i % 3]), x + Math.cos(a) * q * r, y + Math.min(1, u) * r * 0.86, z + Math.sin(a) * q * r, rnd() * 3, rnd() * 6, rnd() * 3); m.castShadow = true; }
   }
+  istGruen(b.group, 0.15);
   b.collide(0.3, 0.3, 2.4);
 });
 

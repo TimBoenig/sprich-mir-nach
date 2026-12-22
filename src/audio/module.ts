@@ -1,9 +1,11 @@
 import { defineModule } from '@core';
 import { AudioService } from './service';
 import { Babble, BABBLE_BY_SPEAKER } from './babble';
-import { Speech } from './speech';
+import { Speech, speakable } from './speech';
 import { attachHouse } from './house';
 
+/** Gründe für eine Pause, in der auch der Ton steht (Pausenmenü, Mikrofon weg, Grafik weg, Absturz-Tafel). */
+const HOLDS = new Set(['menu', 'mic', 'graphics', 'crash']);
 const STRIDE = { walk: 1.7, run: 2.3, crouch: 1.2 };
 
 const svc = new AudioService();
@@ -25,6 +27,7 @@ export default defineModule({
     const applySettings = () => {
       const s = ctx.save.settings;
       svc.engine?.applySettings({ masterVolume: s.masterVolume, musicVolume: s.musicVolume, sfxVolume: s.sfxVolume, voiceVolume: s.voiceVolume });
+      svc.setPauseVolume(s.masterVolume * s.musicVolume);
       svc.setSoftShocks(!!s.softShocks);
     };
     applySettings();
@@ -32,7 +35,7 @@ export default defineModule({
     ctx.bus.on('settings:change', applySettings);
 
     // Safari hält den Ton nach Anruf, Kopfhörerwechsel oder Ruhezustand an ('interrupted'), Chrome ohne Klick ('suspended').
-    const revive = () => { const ac = svc.context; if (ac && ac.state !== 'running' && ac.state !== 'closed' && !document.hidden) void ac.resume().catch(() => {}); };
+    const revive = () => { const ac = svc.context; if (ac && !svc.held && ac.state !== 'running' && ac.state !== 'closed' && !document.hidden) void ac.resume().catch(() => {}); };
     for (const type of ['pointerdown', 'keydown', 'visibilitychange']) document.addEventListener(type, revive, true);
 
     // Spannung folgt dem Akt, solange Story/Horror nichts anderes setzen.
@@ -54,20 +57,18 @@ export default defineModule({
     });
 
     // Sprechstimmen: die Welt sagt, wo die Quelle ist; dort murmelt die Stimme des Sprechers.
-    // Echte Stimme (Aufnahme oder System-Stimme); wo es keine gibt, bleibt das Silben-Gemurmel.
+    // Nur eigene Aufnahmen, nie die Stimme des Betriebssystems. Ohne Aufnahme bleibt das Silben-Gemurmel.
     let babble: Babble | null = null;
     const speech = new Speech(() => svc.engine, import.meta.env?.BASE_URL ?? './');
     svc.speech = speech;
-    // Windows-/System-Stimmen erst, wenn das Einverständnisformular unterschrieben ist.
-    speech.canUseSystemVoice = () => !!ctx.flags.get('form_signed');
     ctx.bus.on('voice:source', (v) => {
       if (v.update) return;
       const e = svc.engine;
-      if (!v.text) return;
+      if (!speakable(v.text)) return; // „…“ und „(summt)“ spricht niemand
       speech.enabled = ctx.settings.voiceover !== false;
       const spoken = speech.speak({
         id: v.line, speaker: v.speaker, text: v.text, seconds: v.seconds, lang: ctx.settings.language,
-        at: v.at, volume: ctx.settings.masterVolume, systemVolume: ctx.settings.voiceVolume ?? 1,
+        at: v.at, volume: ctx.settings.masterVolume,
       });
       if (spoken) { babble?.stop(); return; }
       const voice = BABBLE_BY_SPEAKER[v.speaker];
@@ -76,8 +77,9 @@ export default defineModule({
       babble.speak(voice, v.text, v.seconds, v.at);
     });
     ctx.bus.on('phase:change', () => { babble?.stop(); speech.stop(); });
-    ctx.bus.on('game:pause', () => speech.pause());
-    ctx.bus.on('game:resume', () => speech.resume());
+    // Mappe, Album und Minispiele halten nur das Spiel an, nicht den Ton: Dort hört man Bänder ab.
+    ctx.bus.on('game:pause', ({ reason }) => { if (HOLDS.has(reason)) svc.hold(true, reason === 'menu' || reason === 'mic'); });
+    ctx.bus.on('game:resume', () => { if (svc.held) svc.hold(false); });
 
     ctx.bus.on('game:start', () => {
       nextStep = ctx.player.stepDistance;
@@ -109,7 +111,6 @@ export default defineModule({
   dispose() {
     house?.dispose();
     house = null;
-    svc.speech?.stop();
-    svc.engine?.dispose();
+    svc.dispose();
   },
 });

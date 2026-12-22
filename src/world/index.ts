@@ -3,6 +3,7 @@
  * baut das Studio Morgenrot und zeichnet mit dem Stil aus src/world/style.
  * Alles Weitere: docs/world.md.
  */
+import { ladeFiguren } from './style/figur';
 import { defineModule } from '@core/types';
 import type { WorldStyle } from './core/styleBridge';
 import { createWarmup } from './game/warmup';
@@ -20,6 +21,7 @@ export default defineModule({
   id: 'world',
   priority: 20,
   init(ctx) {
+    void ladeFiguren();
     const mod = Object.values(styles)[0];
     if (mod?.createStyle) {
       try {

@@ -10,6 +10,7 @@ import { createFallbackStyle, MaterialCache, type LampHandle, type LampSpec, typ
 import { buildRoomShell, type Opening } from './build/roomShell';
 import { disposeTree, put, rbox } from './build/shapes';
 import { buildProp, type PropInstance } from './props/registry';
+import { imRaumHalten } from './build/gruen';
 import { Door, type DoorState } from './interact/Door';
 import { InteractionSystem } from './interact/InteractionSystem';
 import type { CarryItem, Interactable, PlayerPin, WorldContext } from './interact/types';
@@ -330,6 +331,7 @@ export class World implements WorldContext {
     // Requisiten auf einem Podest stehen von selbst auf dessen Höhe
     const base = rt.def.platforms ? floorHeightIn(rt.def, rt.def.x + merged.x, rt.def.z + merged.z) : rt.def.y ?? 0;
     const inst = buildProp(merged, rt.id, rt.def.x, rt.def.z, this, base);
+    imRaumHalten(inst.group, rt.def, merged.params?.platz as never); // Zweige bleiben vor Wand und Decke
     rt.props.set(inst.id, inst);
     this.propGroup(rt).add(inst.group);
     for (const i of inst.interactables) this.addInteractable(i);
@@ -620,7 +622,7 @@ export class World implements WorldContext {
       const next = { ...prev, ...change, params: { ...prev.params, ...change.params } };
       rt.overrides.set(id, next);
       const inst = rt.props.get(id);
-      const onlyMove = inst && !change.hidden && change.params === undefined && change.y === undefined;
+      const onlyMove = inst && !change.hidden && change.params === undefined && change.y === undefined && inst.group.userData.gruen === undefined; // Pflanzen neu bauen: am neuen Platz ist die Wand woanders
       if (onlyMove && inst) {
         const nx = rt.def.x + (next.x ?? def.x), nz = rt.def.z + (next.z ?? def.z);
         const dx = nx - inst.group.position.x, dz = nz - inst.group.position.z;

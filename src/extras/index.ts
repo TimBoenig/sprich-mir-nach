@@ -88,8 +88,9 @@ export default defineModule({
       const text = tx(lang(), key, vars);
       const seconds = Math.max(1.8, text.split(/\s+/).length * 0.38 + 0.5);
       storyBusyUntil = realNow() + seconds * 1000 + 400;
-      ctx.bus.emit('story:line', { id: `extra.${key}`, speaker: 'NACHHALL', text, seconds });
-      ctx.services.tryGet('ui')?.subtitle(text, { speaker: '???', duration: seconds + 0.8 });
+      const voice = key === 'fact.headphones.brand' ? 'fact.headphones' : key; // derselbe Satz, nur die Marke steht dabei
+      ctx.bus.emit('story:line', { id: `extra.${voice}`, speaker: 'NACHHALL', text, seconds });
+      if (ctx.settings.dialogSubtitles !== false) ctx.services.tryGet('ui')?.subtitle(text, { speaker: '???', duration: seconds + 0.8 });
     }
 
     /** Say a line when nothing else is speaking (waits up to `patience` s, else drops it). */

@@ -387,7 +387,7 @@
   {
    "id": "A1_WAR_12",
    "speaker": "JUNA",
-   "text": "Schon wieder! Das waren {n} Sekunden. Er hat übrigens keine Augenlider. Es ist ein bisschen gemein von mir.",
+   "text": "Schon wieder! Er hat übrigens keine Augenlider. Es ist ein bisschen gemein von mir. [{n} Sekunden]",
    "section": "A1.3 Wartezimmer (R03)",
    "direction": "summt. Zweiter Blinzler",
    "hum": true
@@ -395,7 +395,7 @@
   {
    "id": "A1_WAR_13",
    "speaker": "JUNA",
-   "text": "{n} Sekunden ohne Blinzeln. Das hat hier noch niemand geschafft. Merk dir, wie das geht.",
+   "text": "So lange ohne Blinzeln! Das hat hier noch niemand geschafft. Merk dir, wie das geht. [{n} Sekunden]",
    "section": "A1.3 Wartezimmer (R03)",
    "direction": "summt. Nur wenn länger als 20 Sekunden",
    "hum": true
@@ -2129,7 +2129,7 @@
   {
    "id": "A2_ZWI_07",
    "speaker": "HAUS",
-   "text": "Andenken null-vier-eins-sieben ist zu {prozent} Prozent vollständig. Der Abgleich ist nicht abgeschlossen. Die Tür bleibt geschlossen.",
+   "text": "Andenken null-vier-eins-sieben ist noch nicht vollständig. Der Abgleich ist nicht abgeschlossen. Die Tür bleibt geschlossen. [{prozent} %]",
    "section": "A2.7b Zwischenabgleich an der Tür (R02)"
   },
   {
@@ -7587,13 +7587,13 @@
   {
    "id": "ZIEL_DUN_2",
    "speaker": "UI",
-   "text": "Fotografier das Zahlenschloss: {taste} halten, zielen, loslassen",
+   "text": "Fotografier das Zahlenschloss: {taste} hebt die Kamera, {foto} löst aus",
    "section": "Ziele Fassung 3"
   },
   {
    "id": "ZIEL_DUN_2H",
    "speaker": "UI",
-   "text": "Solange du die Taste hältst, siehst du durch den Sucher. Rechts schlägt eine Nadel aus, wenn etwas Verborgenes in der Nähe ist.",
+   "text": "Tipp die Taste nur an, die Kamera bleibt oben. Pfeile im Sucher führen dich hin, bei grünem Rahmen löst du aus.",
    "section": "Ziele Fassung 3",
    "direction": "Hinweis"
   },
@@ -7606,8 +7606,36 @@
   {
    "id": "ZIEL_DUN_4",
    "speaker": "UI",
-   "text": "Fotografier die vier Orte von Margits Zettel ({n} von 4)",
+   "text": "Fotografier die vier Orte von Margits Zettel ({n} von 4). Es fehlt: {offen}",
    "section": "Ziele Fassung 3"
+  },
+  {
+   "id": "ZIEL_DUN_O1",
+   "speaker": "UI",
+   "text": "die Tür, durch die niemand geht",
+   "section": "Ziele Fassung 3",
+   "direction": "Aufzählung in ZIEL_DUN_4"
+  },
+  {
+   "id": "ZIEL_DUN_O2",
+   "speaker": "UI",
+   "text": "der, der nie blinzelt",
+   "section": "Ziele Fassung 3",
+   "direction": "Aufzählung in ZIEL_DUN_4"
+  },
+  {
+   "id": "ZIEL_DUN_O3",
+   "speaker": "UI",
+   "text": "wo immer November ist",
+   "section": "Ziele Fassung 3",
+   "direction": "Aufzählung in ZIEL_DUN_4"
+  },
+  {
+   "id": "ZIEL_DUN_O4",
+   "speaker": "UI",
+   "text": "was noch nicht klingelt",
+   "section": "Ziele Fassung 3",
+   "direction": "Aufzählung in ZIEL_DUN_4"
   },
   {
    "id": "ZIEL_DUN_4H1",

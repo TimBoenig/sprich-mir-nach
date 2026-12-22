@@ -1,0 +1,266 @@
+import {
+  Bone,
+  Box3,
+  BufferAttribute,
+  BufferGeometry,
+  Matrix4,
+  Ray,
+  Skeleton,
+  SkinnedMesh,
+  Sphere,
+  SRGBColorSpace,
+  Texture,
+  Vector3,
+  type Material,
+  type Object3D,
+} from 'three';
+
+/**
+ * Die menschlichen Figuren: Herr und Dame, je einmal heil (Gast von 1979) und einmal leer (Rohling).
+ * Form, Gewichte, Gesichtsformen und Oberfläche liegen fertig in `public/figur/` und kommen aus `tools/figur/` (docs/figuren.md).
+ * Eine Figur ist ein einziges Netz mit Gelenken. Aus der Ferne wird ein grobes Netz über denselben Punkten gezeichnet.
+ */
+export const FIGUREN = ['herr', 'dame', 'herr_leer', 'dame_leer'] as const;
+export type FigurName = (typeof FIGUREN)[number];
+/** Gesichtsformen, in dieser Reihenfolge gespeichert. */
+export const GESICHTER = ['zu', 'offen', 'laecheln', 'schrei'] as const;
+
+export const GELENKE = ['pelvis', 'spine', 'neck', 'head', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'hipL', 'hipR', 'kneeL', 'kneeR',
+  'handL', 'handR', 'fingerL', 'fingerR', 'tipL', 'tipR'] as const;
+export type Gelenk = (typeof GELENKE)[number];
+const ELTERN = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15];
+
+export interface FigurKopf {
+  vertices: number; triangles: number; far: number;
+  min: number[]; max: number[];
+  joints: number[][];
+  eye: number; top: number; face: number[];
+  morphs: { name: string; count: number; scale: number }[];
+  blocks: Record<string, number>;
+}
+export interface FigurForm {
+  kopf: FigurKopf;
+  nah: BufferGeometry;
+  fern: BufferGeometry;
+  inverses: Matrix4[];
+  /** Punkte, die beim Aufstellen den Boden oder die Decke berühren können, je mit dem Gelenk, an dem sie hängen (Lage relativ zum Gelenk). */
+  fuehler: { gelenk: number; p: Vector3 }[];
+}
+
+const KUGEL = new Sphere(new Vector3(0, 0.9, 0), 1.45);
+const strahl = new Ray(), umkehr = new Matrix4(), treffer = new Vector3();
+const KASTEN = new Box3(new Vector3(-0.35, 0, -0.25), new Vector3(0.35, 1.8, 0.3));
+
+/** Liest eine Datei aus `tools/figur/bauen.py`. */
+export function leseFigur(buffer: ArrayBuffer): FigurForm {
+  const len = new DataView(buffer).getUint32(0, true);
+  const kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, len))) as FigurKopf;
+  const at = (k: string): number => 4 + len + kopf.blocks[k];
+  const n = kopf.vertices;
+  const raw = new Uint16Array(buffer, at('position'), n * 3);
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < pos.length; i++) pos[i] = kopf.min[i % 3] + (raw[i] / 65535) * (kopf.max[i % 3] - kopf.min[i % 3]);
+  const nah = new BufferGeometry();
+  nah.setAttribute('position', new BufferAttribute(pos, 3));
+  // Normalen als Float: 3-Byte-Attribute liegen auf manchen Grafikkarten ungünstig.
+  const nb = new Int8Array(buffer, at('normal'), n * 3), nor = new Float32Array(n * 3);
+  for (let i = 0; i < nor.length; i++) nor[i] = nb[i] / 127;
+  nah.setAttribute('normal', new BufferAttribute(nor, 3));
+  nah.setAttribute('uv', new BufferAttribute(new Uint16Array(buffer, at('uv'), n * 2), 2, true));
+  const si = new Uint8Array(buffer, at('skinIndex'), n * 4), sw = new Uint8Array(buffer, at('skinWeight'), n * 4);
+  nah.setAttribute('skinIndex', new BufferAttribute(si, 4));
+  nah.setAttribute('skinWeight', new BufferAttribute(sw, 4, true));
+  nah.setIndex(new BufferAttribute(new Uint16Array(buffer, at('index'), kopf.triangles * 3), 1));
+  const fern = new BufferGeometry();
+  for (const k of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) fern.setAttribute(k, nah.getAttribute(k));
+  fern.setIndex(new BufferAttribute(new Uint16Array(buffer, at('far'), kopf.far * 3), 1));
+  nah.morphTargetsRelative = true;
+  nah.morphAttributes.position = GESICHTER.map((name) => {
+    const m = kopf.morphs.find((x) => x.name === name), out = new Float32Array(n * 3);
+    if (m) {
+      const id = new Uint16Array(buffer, at(`${name}:i`), m.count), d = new Int16Array(buffer, at(`${name}:d`), m.count * 3);
+      for (let i = 0; i < m.count; i++) for (let k = 0; k < 3; k++) out[id[i] * 3 + k] = (d[i * 3 + k] / 32767) * m.scale;
+    }
+    return new BufferAttribute(out, 3);
+  });
+  for (const g of [nah, fern]) { g.boundingSphere = KUGEL.clone(); g.boundingBox = KASTEN.clone(); }
+  // Fühler: je Gelenk die Punkte, die in 14 Richtungen am weitesten außen liegen
+  const fuehler: FigurForm['fuehler'] = [];
+  const dirs: number[][] = [];
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if ((x !== 0 ? 1 : 0) + (y !== 0 ? 1 : 0) + (z !== 0 ? 1 : 0) !== 2 && (x || y || z)) dirs.push([x, y, z]);
+  const best = GELENKE.map(() => dirs.map(() => ({ v: -Infinity, i: -1 })));
+  for (let i = 0; i < n; i++) {
+    // Der Rock hängt zwischen den Gelenken und zählt nicht mit
+    if (sw[i * 4] < 200) continue;
+    const b = best[si[i * 4]];
+    for (let d = 0; d < dirs.length; d++) {
+      const v = pos[i * 3] * dirs[d][0] + pos[i * 3 + 1] * dirs[d][1] + pos[i * 3 + 2] * dirs[d][2];
+      if (v > b[d].v) { b[d].v = v; b[d].i = i; }
+    }
+  }
+  best.forEach((list, gelenk) => {
+    const j = kopf.joints[gelenk];
+    for (const i of new Set(list.map((x) => x.i))) if (i >= 0) fuehler.push({ gelenk, p: new Vector3(pos[i * 3] - j[0], pos[i * 3 + 1] - j[1], pos[i * 3 + 2] - j[2]) });
+  });
+  return { kopf, nah, fern, inverses: kopf.joints.map((j) => new Matrix4().makeTranslation(-j[0], -j[1], -j[2])), fuehler };
+}
+
+// ---------------------------------------------------------------- Laden
+
+const formen = new Map<FigurName, FigurForm>();
+const bilder = new Map<string, Texture>();
+const wartend = new Set<() => void>();
+let geladen: Promise<void> | null = null;
+
+const base = (): string => import.meta.env?.BASE_URL ?? './';
+async function holen(name: FigurName): Promise<void> {
+  for (let versuch = 0; ; versuch++) {
+    try {
+      const r = await fetch(`${base()}figur/${name}.bin`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      formen.set(name, leseFigur(await r.arrayBuffer()));
+      return;
+    } catch (e) {
+      if (versuch >= 2) { console.warn(`[figur] ${name} nicht geladen`, e); return; }
+      await new Promise((ok) => setTimeout(ok, 400 * (versuch + 1)));
+    }
+  }
+}
+/** Lädt alle Figuren einmal. Wird beim Start des Spiels angestoßen, mehrfach aufrufen schadet nicht. */
+export function ladeFiguren(): Promise<void> {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return Promise.resolve();
+  // Auch die Bilder gleich holen, sonst wäre eine Figur beim Kippen einen Moment lang schwarz
+  if (!geladen) for (const n of FIGUREN) bild(n, false);
+  return (geladen ??= Promise.all(FIGUREN.map(holen)).then(() => { for (const f of [...wartend]) f(); wartend.clear(); }));
+}
+
+/** Oberfläche einer Figur. `blass`: ausgeblichen und hell, für Morgenroth und die Kopie des Spielers. */
+function bild(name: FigurName, blass: boolean): Texture {
+  const key = `${name}:${blass}`;
+  let t = bilder.get(key);
+  if (t) return t;
+  bilder.set(key, (t = new Texture()));
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 4;
+  if (typeof Image === 'undefined') return t; // Tests ohne Browser
+  const tex = t, img = new Image();
+  img.onload = () => {
+    if (!blass) { tex.image = img; tex.needsUpdate = true; return; }
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    if (!g) return;
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) {
+      const l = Math.pow((a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255, 0.62) * 205;
+      a[i] = l * 0.98 + a[i] * 0.06; a[i + 1] = l * 0.93; a[i + 2] = l * 0.8;
+    }
+    g.putImageData(d, 0, 0);
+    tex.image = c; tex.needsUpdate = true;
+  };
+  img.src = `${base()}figur/${name}.webp`;
+  return tex;
+}
+
+// ---------------------------------------------------------------- Figur
+
+export interface FigurMaterials { make(spec: never): Material }
+const matCache = new WeakMap<object, Map<string, Material>>();
+function material(materials: FigurMaterials, name: FigurName, blass: boolean, fern: boolean): Material {
+  let m = matCache.get(materials);
+  if (!m) matCache.set(materials, (m = new Map()));
+  const key = `${name}:${blass}:${fern}`;
+  let mat = m.get(key);
+  if (!mat) m.set(key, (mat = materials.make({ color: 'white', map: bild(name, blass), roughness: 0.82, grime: name.endsWith('leer') ? 0.5 : 0.15 } as never)));
+  return mat;
+}
+
+export class Figur {
+  readonly mesh: SkinnedMesh;
+  readonly gelenke: Record<Gelenk, Bone>;
+  /** Liegt vor dem Gesicht, für Spiegel und Webcam-Bild. */
+  readonly gesicht: Object3D;
+  form: FigurForm | undefined;
+  name: FigurName;
+  private fern = false;
+  private readonly bones: Bone[];
+
+  constructor(private readonly materials: FigurMaterials, parent: Object3D, name: FigurName, private readonly blass = false) {
+    this.name = name;
+    this.bones = GELENKE.map((g) => { const b = new Bone(); b.name = g; return b; });
+    this.gelenke = Object.fromEntries(GELENKE.map((g, i) => [g, this.bones[i]])) as Record<Gelenk, Bone>;
+    ELTERN.forEach((e, i) => (e < 0 ? parent : this.bones[e]).add(this.bones[i]));
+    this.gesicht = new Bone();
+    this.gelenke.head.add(this.gesicht);
+    this.mesh = new SkinnedMesh(new BufferGeometry(), material(materials, name, blass, false));
+    this.mesh.name = 'figur';
+    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.mesh.visible = false;
+    this.mesh.morphTargetInfluences = GESICHTER.map(() => 0);
+    this.mesh.boundingSphere = KUGEL.clone();
+    this.mesh.boundingBox = KASTEN.clone();
+    // Anklicken trifft einen Quader um die Figur statt 24 000 einzelne Dreiecke.
+    this.mesh.raycast = (ray, hits) => {
+      const p = strahl.copy(ray.ray).applyMatrix4(umkehr.copy(this.mesh.matrixWorld).invert()).intersectBox(KASTEN, treffer);
+      if (!p) return;
+      const point = p.clone().applyMatrix4(this.mesh.matrixWorld), distance = point.distanceTo(ray.ray.origin);
+      if (distance >= ray.near && distance <= ray.far) hits.push({ distance, point, object: this.mesh });
+    };
+    parent.add(this.mesh);
+    // Grobe Lage der Gelenke, bis die Form geladen ist
+    const y = [0.94, 1.08, 1.5, 1.6, 1.44, 1.44, 1.15, 1.15, 0.9, 0.9, 0.5, 0.5, 0.88, 0.88, 0.8, 0.8, 0.77, 0.77];
+    this.lage(GELENKE.map((g, i) => [g.endsWith('L') ? (i > 7 && i < 12 ? -0.09 : -0.2) : g.endsWith('R') ? (i > 7 && i < 12 ? 0.09 : 0.2) : 0, y[i], 0]));
+    this.gesicht.position.set(0, 0.07, 0.11);
+    this.setze(name);
+  }
+
+  private lage(j: number[][]): void {
+    ELTERN.forEach((e, i) => this.bones[i].position.set(j[i][0] - (e < 0 ? 0 : j[e][0]), j[i][1] - (e < 0 ? 0 : j[e][1]), j[i][2] - (e < 0 ? 0 : j[e][2])));
+  }
+
+  /** Tauscht Form und Oberfläche (heil gegen leer). Haltung und Gesicht bleiben. */
+  setze(name: FigurName, danach?: () => void): void {
+    this.name = name;
+    const form = formen.get(name);
+    if (!form) {
+      if (typeof Image === 'undefined') return;
+      void ladeFiguren();
+      wartend.add(() => { if (this.name === name && formen.has(name)) { this.setze(name); danach?.(); this.bereit?.(); } });
+      return;
+    }
+    this.form = form;
+    this.lage(form.kopf.joints);
+    const h = form.kopf.joints[3], f = form.kopf.face;
+    this.gesicht.position.set(f[0] - h[0], f[1] - h[1], f[2] - h[2]);
+    this.mesh.skeleton?.dispose();
+    this.mesh.bind(new Skeleton(this.bones, form.inverses), new Matrix4());
+    this.netz();
+    this.mesh.visible = true;
+    danach?.();
+  }
+  /** Wird gerufen, wenn die Form erst nach dem Bauen ankommt. */
+  bereit?: () => void;
+
+  private netz(): void {
+    if (!this.form) return;
+    this.mesh.geometry = this.fern ? this.form.fern : this.form.nah;
+    this.mesh.material = material(this.materials, this.name, this.blass, this.fern);
+  }
+  /** Grobes Netz ab ein paar Metern, mit etwas Abstand zwischen Hin und Her. */
+  entfernung(d: number): void {
+    const f = this.fern ? d > 4.6 : d > 5.2;
+    if (f !== this.fern) { this.fern = f; this.netz(); }
+  }
+  gesichtsform(name: (typeof GESICHTER)[number], wert: number): void { this.mesh.morphTargetInfluences![GESICHTER.indexOf(name)] = wert; }
+
+  /** Tiefster und höchster Punkt in Weltkoordinaten. Vorher `updateWorldMatrix(true, true)` am obersten Knoten aufrufen. */
+  hoehe(): { min: number; max: number } {
+    let min = Infinity, max = -Infinity;
+    for (const f of this.form?.fuehler ?? []) {
+      const e = this.bones[f.gelenk].matrixWorld.elements, y = e[1] * f.p.x + e[5] * f.p.y + e[9] * f.p.z + e[13];
+      if (y < min) min = y;
+      if (y > max) max = y;
+    }
+    return { min, max };
+  }
+}

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { bake, ball, capsule, cyl, disc, label, part, picture, put, rbox, torus } from '../build/shapes';
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, wechselBild, type PropBuild } from './registry';
-import { createGestalt } from '../style/gestalten';
+import { Figur } from '../style/figur';
+import { gipsmaske } from '../style/gestalten';
 import { tr } from '../../i18n/lang';
 
 /** Requisiten der Räume im Westflügel (Foyer, Sendesaal, Geräuschkammer, Maske) und im Untergeschoss (Heizung, Schlafsaal). */
@@ -589,12 +590,11 @@ registerProp('frisierstuhl', (b) => {
 
 let maskSource: { geo: THREE.BufferGeometry; closed: THREE.Material | THREE.Material[]; geoOpen: THREE.BufferGeometry; open: THREE.Material | THREE.Material[] } | null = null;
 let maskStyle: unknown = null;
-/** Form und Gips der Schlafenden-Maske, einmal je Stil von einer Figur abgenommen. */
+/** Form und Gips der Schlafenden-Maske, einmal je Stil gebaut. */
 function maskParts(b: PropBuild): NonNullable<typeof maskSource> {
   if (!maskSource || maskStyle !== b.ctx.style) {
-    const fig = createGestalt(b.ctx.style.materials, { variant: 'maske' });
-    const c = fig.userData.mask as THREE.Mesh, o = fig.userData.maskOpen as THREE.Mesh;
-    maskSource = { geo: c.geometry, closed: c.material, geoOpen: o.geometry, open: o.material };
+    const c = gipsmaske(b.ctx.style.materials, false), o = gipsmaske(b.ctx.style.materials, true);
+    maskSource = { geo: c.geo, closed: c.mat, geoOpen: o.geo, open: o.mat };
     maskStyle = b.ctx.style;
   }
   return maskSource;
@@ -796,7 +796,7 @@ registerProp('schlaefer', (b) => {
    * params: pose 'sitzen' setzt sie auf (die Story ändert das hinter dem Rücken des Spielers).
    * api: setHead(Grad), setUp(0..1) richtet sie langsam auf, setArms ohne Wirkung (gleiche Schnittstelle wie rohling)
    */
-  const src = maskParts(b), wool = b.m({ color: b.p('color', 'petrol'), pattern: 'carpet', grime: 1.4, roughness: 1, patternInObjectSpace: true } as never), dark = b.m({ color: 'black', roughness: 1 } as never), coat = b.m({ color: 'cloth', grime: 1.2, roughness: 1 } as never);
+  const wool = b.m({ color: b.p('color', 'petrol'), pattern: 'carpet', grime: 1.4, roughness: 1, patternInObjectSpace: true } as never);
   const blanket = put(b.group, part('decke'));
   const g = new THREE.PlaneGeometry(0.98, 1.62, 22, 30); g.rotateX(-Math.PI / 2);
   const p = g.getAttribute('position'), base = new Float32Array(p.count);
@@ -804,20 +804,18 @@ registerProp('schlaefer', (b) => {
   const rnd = rng(b.id), knee = (rnd() - 0.5) * 0.16;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i) + 0.22;
-    let y = 0.17 * bump(x, z, 0, -0.35, 0.26, 0.3) + 0.12 * bump(x, z, 0, 0.05, 0.2, 0.3) + 0.11 * bump(x, z, -0.1 + knee, 0.35, 0.09, 0.42) + 0.1 * bump(x, z, 0.1 + knee, 0.35, 0.09, 0.42) + 0.13 * bump(x, z, knee, 0.86, 0.15, 0.08);
+    let y = 0.21 * bump(x, z, 0, -0.35, 0.3, 0.34) + 0.12 * bump(x, z, 0, 0.05, 0.2, 0.3) + 0.11 * bump(x, z, -0.1 + knee, 0.35, 0.09, 0.42) + 0.1 * bump(x, z, 0.1 + knee, 0.35, 0.09, 0.42) + 0.2 * bump(x, z, 0, 0.8, 0.2, 0.11);
     y += Math.sin(x * 21 + z * 7) * 0.006 + Math.sin(z * 17 - x * 9) * 0.005;
     const edge = Math.max(0, Math.abs(x) - 0.42); y -= edge * 3.2;
     p.setXYZ(i, Math.sign(x) * Math.min(Math.abs(x), 0.455), 0.565 + y, z); base[i] = 0.565 + y;
   }
   g.computeVertexNormals();
   const m = put(blanket, new THREE.Mesh(g, wool)); m.userData.ownGeometry = true; m.castShadow = true; m.receiveShadow = true;
-  const upper = put(b.group, part('oberkoerper'), 0, 0.58, -0.1);
-  put(upper, capsule(0.15, 0.34, coat), 0, 0.04, -0.32, Math.PI / 2).scale.x = 1.35; put(upper, cyl(0.05, 0.055, 0.14, dark, 10), 0, 0.07, -0.53, Math.PI / 2);
-  const head = put(upper, new THREE.Group(), 0, 0.1, -0.68);
-  put(head, ball(0.112, dark, 16)).scale.set(0.86, 0.95, 1.1);
-  const mk = put(head, new THREE.Group(), 0, 0.012, 0, -Math.PI / 2); mk.scale.setScalar(1.12);
-  const closed = put(mk, new THREE.Mesh(src.geo, src.closed)), open = put(mk, new THREE.Mesh(src.geoOpen, src.open)); open.visible = false; closed.castShadow = true;
-  head.scale.setScalar(1.22);
+  // Auf dem Rücken: Kopf bei -Z, Gesicht nach oben, Beine unter der Decke
+  const lie = put(b.group, part('oberkoerper'), 0, 0.565, 0.84, -Math.PI / 2);
+  const figur = new Figur(b.ctx.style.materials, lie, rnd() < 0.5 ? 'dame_leer' : 'herr_leer'), rig = figur.gelenke, head = rig.head;
+  for (const s of ['L', 'R'] as const) { rig[`hip${s}`].rotation.x = 0.03; rig[`shoulder${s}`].rotation.x = 0.34; }
+  let offen = false, time = 0;
   let roll = (rnd() - 0.5) * 0.5, target = roll, up = b.p<string>('pose', 'liegen') === 'sitzen' ? 1 : 0, wantUp = up, wait = 1, phase = rnd() * 6, manual = false, hold = 0;
   const cam = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
   let tick = 0;
@@ -827,12 +825,13 @@ registerProp('schlaefer', (b) => {
     phase += dt * (dist < 1.6 ? 0.12 : 1.05); // hält den Atem an
     if (++tick % 3 === 0 && dist < 14) { const k = 0.5 + 0.5 * Math.sin(phase); for (let i = 0; i < p.count; i++) { const z = p.getZ(i); p.setY(i, base[i] + 0.02 * k * Math.exp(-((z + 0.2) ** 2) / 0.12)); } p.needsUpdate = true; }
     if (!seen && !manual && decay > 0.2) { wait -= dt; if (wait <= 0) { wait = 0.8 + rnd() * 2; const l = b.group.worldToLocal(cam.clone()); target = THREE.MathUtils.clamp(-Math.atan2(l.x, 0.7), -1.35, 1.35); roll = target; } }
-    if (b.ctx.eyesClosed) hold = 0.2; else hold -= dt; const o = decay > 0.3 && (b.ctx.eyesClosed || hold > 0); if (o !== open.visible) { open.visible = o; closed.visible = !o; }
-    head.rotation.z += (roll - head.rotation.z) * Math.min(1, dt * 6);
-    up += (wantUp - up) * Math.min(1, dt * 1.2); upper.rotation.x = up * 1.25;
+    if (b.ctx.eyesClosed) hold = 0.2; else hold -= dt; const o = decay > 0.3 && (b.ctx.eyesClosed || hold > 0); if (o !== offen || !time) { offen = o; time = 1; figur.gesichtsform('zu', o ? 0 : 1); figur.gesichtsform('offen', o ? 1 : 0); }
+    figur.entfernung(dist);
+    head.rotation.y += (-roll - head.rotation.y) * Math.min(1, dt * 6);
+    up += (wantUp - up) * Math.min(1, dt * 1.2); rig.spine.rotation.x = 0.2 + up * 1.05;
   });
   b.api('setHead', ((d: number) => { manual = true; roll = deg(-d); }) as never); b.api('releaseHead', (() => { manual = false; }) as never); b.api('setUp', ((v: number) => { wantUp = v; }) as never); b.api('setArms', (() => {}) as never);
-  b.anchor('head', head); b.anchor('face', mk);
+  b.anchor('head', head); b.anchor('face', figur.gesicht);
 });
 
 registerProp('nachttisch', (b) => {
