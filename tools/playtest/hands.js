@@ -43,6 +43,7 @@
       only(o); for (const c of ['Comma', 'Period']) api.key(c, k === c); return true;
     }
     if (ph === 'act4.echo') { // Flüstern macht Licht, alle paar Sekunden
+      if (goal?.target === 'zone.archive' && window.__bot.echoOff !== false && g.interaction.get('act4.echo:hall.machine')) { only({}); return press('hall.machine'); } // __bot.echoOff = false: Band laufen lassen
       if (goal?.sense !== 'whisper' && !/^hall\.curtain/.test(goal?.target || '')) return false;
       only({ KeyB: now % 4 < 1.4 ? 1 : 0 }); if (goal.target) return press(goal.target); return true;
     }
