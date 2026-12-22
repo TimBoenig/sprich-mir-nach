@@ -30,9 +30,10 @@ const out = join(root, 'playtest-out');
 mkdirSync(out, { recursive: true });
 
 async function play(browser, url, { from, to }) {
-  const messages = {}, pageErrors = [];
+  const messages = {}, pageErrors = [], spuk = {};
   const page = await openPage(browser, { width: 640, height: 360 }, opt.lang, { cap: +opt.cap, until: to, ...(opt.mode && { [opt.mode]: 1 }) });
   page.on('console', (m) => {
+    const s = /^\[dread\] (.+)/.exec(m.text())?.[1]; if (s) spuk[s] = (spuk[s] ?? 0) + 1;
     if (!['error', 'warning'].includes(m.type()) || m.text().includes('GL Driver')) return;
     const t = m.text().slice(0, 300); messages[t] = (messages[t] ?? 0) + 1;
   });
@@ -49,7 +50,7 @@ async function play(browser, url, { from, to }) {
     return { done: !!done, now: now ?? 0, phases, stuck, log, gives, goal, pos, room, last, padUsed, lastLines: lines.slice(-5) };
   });
   await page.close();
-  r.messages = messages; r.pageErrors = pageErrors; r.wall = Math.round((Date.now() - t0) / 1000);
+  r.messages = messages; r.spuk = spuk; r.pageErrors = pageErrors; r.wall = Math.round((Date.now() - t0) / 1000);
   r.ok = r.done && !r.stuck.length && !pageErrors.length && !r.log.some((l) => /^(BOT|GAME:STUCK)/.test(l));
   writeFileSync(join(out, `${from}.json`), JSON.stringify(r, null, 1));
   return r;
@@ -70,6 +71,7 @@ for (const p of parts) {
   minutes += r.now / 60; failed ||= !r.ok;
   console.log(`\n${r.ok ? 'OK    ' : 'FEHLER'} ${p.from} bis ${p.to || 'Ende'}: ${(r.now / 60).toFixed(1)} Spielminuten in ${r.wall} s`);
   console.log('  ' + r.phases.map((x) => `${x.id} ${x.dur ?? '-'}s`).join(', '));
+  console.log('  Spuk: ' + (Object.entries(r.spuk).map(([id, n]) => (n > 1 ? `${id} ${n}x` : id)).join(', ') || 'keiner'));
   for (const s of r.stuck) console.log('  HÄNGER', JSON.stringify(s));
   if (!r.done) console.log('  NICHT FERTIG bei', JSON.stringify({ goal: r.goal, pos: r.pos, room: r.room, last: r.last, lines: r.lastLines }));
   for (const e of new Set(r.pageErrors)) console.log('  SEITENFEHLER', e);

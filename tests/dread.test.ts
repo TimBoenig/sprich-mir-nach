@@ -18,7 +18,7 @@ describe('dread planner', () => {
     expect(got.length).toBeGreaterThan(0);
     expect(got.length).toBeLessThanOrEqual(3);
     expect(got[0].t).toBeGreaterThanOrEqual(PLAN[1].small!.first[0] - 0.2);
-    for (const g of got) { expect(tierOf(g.id)).toBe('small'); expect(['turn_to_you', 'heads_follow']).toContain(g.id); }
+    for (const g of got) { expect(tierOf(g.id)).toBe('small'); expect(['turn_to_you', 'heads_follow', 'gast']).toContain(g.id); }
   });
 
   it('vor und nach dem Spiel passiert nichts', () => {
