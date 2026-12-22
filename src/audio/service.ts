@@ -81,6 +81,7 @@ export class AudioService implements AudioApi {
 
   /** Spricht gerade eine Figur (Aufnahme)? Die Story wartet darauf. */
   voiceBusy(): boolean { return !!this.speech?.busy; }
+  stopVoice(): void { this.speech?.stop(); }
   /** Wie lange die Stimme für diese Zeile etwa braucht, oder null ohne echte Stimme. */
   voiceEstimate(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null {
     return this.speech?.busy ? this.speech.estimate(req) : null;

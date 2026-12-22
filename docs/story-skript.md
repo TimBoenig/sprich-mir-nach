@@ -25,6 +25,22 @@ Stand: Fassung 4 (Für wen, Dein Platz, gefälschte Mappe, siehe `docs/story.md`
 
 ## A0 Einverständnis
 
+### A0.0 Einleitung: das Band aus dem Umschlag
+
+Das Band liegt im Vorspannfilm auf dem Beifahrersitz. Der Werbesprecher erklärt, wer man ist, wo man ist und worum es geht, dazu fährt die Kamera durch Straße und Haus (`src/story/extras/einleitung.ts`). Bis zum letzten Satz ist alles freundlich.
+
+| ID | Sprecher | Text | Regie |
+|---|---|---|---|
+| A0_EIN_01 | FILM | Guten Tag! Wenn Sie dieses Band hören, sind Sie schon auf dem Weg zu uns. | über dem Film `vorspann`, ab der Kassette |
+| A0_EIN_02 | FILM | Studio Morgenrot. Ein ruhiges Haus in einer ruhigen Straße. Jemand, der Sie vermisst, hat Sie empfohlen. | Luftaufnahme der Straße |
+| A0_EIN_03 | FILM | Sie sind heute unser Gast Nummer vierhundertsiebzehn. | durch das Tor in den Empfang |
+| A0_EIN_04 | FILM | Wir bauen von Ihnen ein Andenken: eine Kopie, die spricht wie Sie und lächelt wie Sie. | Musterfigur |
+| A0_EIN_05 | FILM | Dafür brauchen wir Ihre Stimme. Das Mikrofon ist unser Ohr. | Mikrofon, rote Lampe |
+| A0_EIN_06 | FILM | Und Ihr Gesicht. Die Kamera ist unser Auge. | Fotokamera |
+| A0_EIN_07 | FILM | Juna führt Sie durch das Haus. Sprechen Sie ihr einfach nach. Bis Mittag sind Sie wieder daheim. | Gang |
+| A0_EIN_08 | FILM | Vierhundertsechzehn Gäste waren vor Ihnen hier. | Porträtwand, leerer Rahmen 0417 |
+| A0_EIN_09 | FILM | Alle sind noch da. | leiser, lächelt weiter. Dunkles Lager, alle Köpfe drehen sich zur Kamera |
+
 ### A0.1 Echte Zustimmung (nicht Teil der Fiktion)
 
 | ID | Sprecher | Text | Regie |

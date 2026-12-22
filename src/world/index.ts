@@ -42,7 +42,7 @@ export default defineModule({
     warmup = createWarmup(game.world, ctx.render.renderer);
     ctx.services.provide('world', game.api);
     // Für Module, die Requisiten bewegen (src/dread): die Welt selbst und ihr Stil.
-    ctx.services.provide('worldStage' as never, { world: game.world, style } as never);
+    ctx.services.provide('worldStage' as never, { world: game.world, style, warm: warmup.add } as never);
     if (ctx.debug) Object.assign(globalThis, { __world: game.world, __stage: game });
   },
   update(dt) { game?.update(dt); warmup?.update(); },
