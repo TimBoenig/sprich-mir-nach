@@ -110,7 +110,7 @@ function shots(b: Buehne, sign: Sign, titles: Titles, bright: boolean, calm: boo
     { seconds: 6, path: [[6.4, 2.9, 15.4], [6.4, 3.1, 14.6]], look: [[6.4, 3.0, 5.3], [6.4, 3.2, 5.3]], fov: 46, ease: 'linear', room: 'vorplatz' },
     { seconds: 7, inside: true, path: [[4.3, 1.35, -1.4], [4.3, 1.35, -8.4]], look: [[4.3, 1.3, -14], [4.3, 1.3, -20]], fov: 60, ease: 'linear', room: 'sonnengang' },
     { seconds: 6, inside: true, path: [[-11.1, 1.45, -6], [-11.1, 1.45, -3.2]], look: [[-5, 0.9, -5], [-5, 0.9, -4.2]], fov: 60, ease: 'linear', room: 'sendesaal' },
-    { seconds: 6, inside: true, path: [[-4.9, -1.2, -29.6], [-6.2, -1.45, -28.8]], look: [[-7.6, -2.1, -26.3], [-7.7, -2.0, -26.3]], fov: [42, 34], ease: 'linear', room: 'archiv' },
+    { seconds: 6, inside: true, path: [[-5.2, -1.2, -28.7], [-6.3, -1.45, -28.5]], look: [[-7.6, -2.1, -26.3], [-7.7, -2.0, -26.3]], fov: [42, 34], ease: 'linear', room: 'archiv' },
     { seconds: 7, inside: true, path: [[4.3, 1.35, -16.6], [4.3, 1.35, -9.8]], look: [[4.3, 1.3, -4], [4.3, 1.3, 2]], fov: 60, ease: 'linear', room: 'sonnengang' },
     { seconds: 8, path: [[0.6, 1.1, 17.6], [1.8, 1.1, 17.8]], look: [[6.6, 5.4, 5], [7, 6.2, 5]], fov: 46, ease: 'linear', room: 'vorplatz' },
     { seconds: 16, path: [[6.2, 2.4, 13.6], [4.6, 3.4, 19], [2, 7, 25.4]], look: [[6.4, 4.0, 5.3], [6.4, 3.4, 5.3]], fov: [50, 34], ease: 'inOut', room: 'vorplatz', onStart: () => { if (bright) b.cue('dawn.outside'); } },
