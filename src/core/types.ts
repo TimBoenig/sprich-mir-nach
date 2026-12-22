@@ -168,6 +168,8 @@ export interface Settings {
   keyBindings: Record<string, string>;
   padBindings: Record<string, string>;
   fov: number;
+  /** Browser: play in fullscreen (entered on start and on resume). The desktop app has its own window settings. */
+  fullscreen: boolean;
   /** Internal resolution relative to the window (0.5..1). */
   renderScale: number;
   /** Frames per second, 0 = no limit. */
@@ -221,6 +223,7 @@ export const DEFAULT_SETTINGS: Settings = {
   keyBindings: {},
   padBindings: {},
   fov: 72,
+  fullscreen: true,
   renderScale: 1,
   fpsLimit: 0,
   cameraId: '',
@@ -346,6 +349,8 @@ export interface HorrorApi {
  *   declare module '@core/types' { interface Services { horror: HorrorApi } }
  */
 export interface Services {
+  /** Fullscreen in the browser. Missing in the desktop app and where the browser has none. */
+  browser: { toggle(): void; set(on: boolean): void };
   world: WorldApi;
   audio: AudioApi;
   ui: UiApi;

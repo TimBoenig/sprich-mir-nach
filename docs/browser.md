@@ -23,5 +23,14 @@ Ablauf: Titel → Einwilligung (`optin`, nur beim ersten Mal) → **Tonprobe** (
 - Gesichtserkennung, die beim ersten Bild abstürzt, wurde endlos neu gebaut (Dauerruckeln). Jetzt Probelauf beim Laden und höchstens drei Neuaufbauten.
 - Headsets mit Rauschsperre liefern zwischen Worten digitale Stille und galten als stummgeschaltet. Nach vier solchen Lücken zählt erst 25 s Stille als stumm.
 
+## Kürzel, Zoom und Vollbild (`src/core/browser.ts`)
+Nur im Browser, in der Desktop-App macht das Electron. Im Debug-Modus sind Vollbild beim Start und Rückfrage aus.
+- **Kürzel:** Strg-, Cmd- und Alt-Kombinationen, Rechtsklick-Menü, Seitentasten der Maus und Firefox-Schnellsuche sind gesperrt. Das Spiel bekommt die Tasten weiterhin (Strg ist Ducken). Erlaubt bleiben F5, F12, Kopieren und in Textfeldern das Bearbeiten.
+- **Zoom:** Strg+Plus/Minus/0, Strg+Mausrad und die Touchpad-Geste sind aus. Größer wird die Schrift über „Größe der Anzeige“.
+- **Vollbild:** Einstellung `fullscreen`, ab Werk an. Beginnt mit dem Spiel und kommt nach jeder Pause wieder. F11, Knopf „Vollbild“ im Titel und in der Pause, Schalter unter „Bild“.
+- **Tastatursperre** (`navigator.keyboard.lock`, nur Chrome und Edge, nur im Vollbild): Chrome fragt einmal um Erlaubnis. Danach öffnet Esc die Pause, ohne das Vollbild zu verlassen, und Strg+W kommt beim Spiel an. In Firefox und Safari verlässt Esc immer das Vollbild, die Pause geht trotzdem auf.
+- **Strg+W, Strg+T, Strg+N** kann eine Seite ohne Tastatursperre nicht verhindern. Läuft ein Spiel, fragt der Browser deshalb vor dem Schließen nach. Wer im Spiel selbst neu lädt, ruft vorher `shell.leave()` auf.
+- Reihenfolge: erst Maus einfangen, dann Vollbild, denn Vollbild verbraucht in Chrome die Erlaubnis der Eingabe.
+
 ## Geprüft
 Chromium, Firefox 162 und WebKitGTK 2.52 (Safari-Engine) unter Linux mit Testgeräten: Titel bis erster Abschnitt. **Nicht geprüft:** echtes Safari auf dem Mac, echte Geräte, Windows.

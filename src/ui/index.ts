@@ -176,6 +176,7 @@ export default defineModule({
           pause: `SP ${tape(sec)}`,
         };
       },
+      ...(ctx.services.tryGet?.('browser') ? { onFullscreen: () => ctx.services.get('browser').toggle() } : {}),
       ...(desktop ? { onExit: () => desktop.quit() } : {}),
       buildAchievements: (back) => ctx.services.tryGet('achievements')?.buildOverview(back) ?? document.createElement('div'),
       onSettingsChange: (s) => {

@@ -171,6 +171,8 @@ export interface UiCallbacks {
   menuInfo?(): { continue?: string; achievements?: string; pause?: string };
   /** Wenn gesetzt (Desktop-App), zeigt das Hauptmenü „Beenden“. */
   onExit?(): void;
+  /** Browser: Vollbild umschalten. Fehlt in der Desktop-App. */
+  onFullscreen?(): void;
   /** Wenn gesetzt, zeigen Hauptmenü und Pause „Erfolge“; die Übersicht baut src/achievements. */
   buildAchievements?(onBack: () => void): HTMLElement;
   /** Esc schaltet Pause um (Standard true; false, wenn der Kern Esc selbst behandelt). */

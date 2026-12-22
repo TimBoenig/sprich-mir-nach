@@ -97,8 +97,8 @@ export function displayTab(ctx: GameContext): SettingsTab {
         }
         out.push(...w.check(t('set.vsync'), d.vsync, (v) => change({ vsync: v }, t('set.vsync')), d.vsync !== d.vsyncActive ? t('set.vsync.restart') : undefined));
         if (d.vsync !== d.vsyncActive) out.push(btn(t('set.restartNow'), 'ghost', () => desk.relaunch()));
-      } else if (typeof document !== 'undefined' && document.fullscreenEnabled) {
-        out.push(...w.check(t('set.window.full'), !!document.fullscreenElement, (v) => { void (v ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => {}); }));
+      } else if (ctx.services.tryGet('browser')) {
+        out.push(...w.check(t('set.window.full'), s.fullscreen, (v) => ctx.services.get('browser').set(v), t('set.window.full.hint')));
       }
       out.push(w.select(t('set.renderScale'), String(s.renderScale), [['1', '100 %'], ['0.85', '85 %'], ['0.7', '70 %'], ['0.5', '50 %']], (v) => set({ renderScale: Number(v) })));
       out.push(el('p', 'hint', t('set.renderScale.hint')));

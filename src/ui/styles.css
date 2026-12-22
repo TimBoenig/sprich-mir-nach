@@ -29,6 +29,9 @@
 .osd-c { position: absolute; font-size: 1.3em; letter-spacing: .08em; text-shadow: var(--chroma); white-space: pre; }
 .osd-tl { left: 5.5vw; top: 1em; }
 .osd-tr { right: 5.5vw; top: 1em; }
+.btn.osd-full { position: absolute; margin: 0; padding: .1em .5em; right: 5.5vw; bottom: .7em; width: auto; font-size: 1em; opacity: .65; }
+.btn.osd-full.sel::before { content: none; }
+.btn.osd-full:hover, .btn.osd-full.sel { opacity: 1; }
 .osd-bl { left: 5.5vw; bottom: 1em; font-size: 1em; opacity: .65; }
 .menu-col { width: min(26.5em, 100%); }
 .brand { font-size: 1em; letter-spacing: .34em; text-transform: uppercase; color: var(--osd-hot); }
