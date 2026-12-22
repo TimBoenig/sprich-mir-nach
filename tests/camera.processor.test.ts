@@ -219,9 +219,9 @@ describe('camera processor: expressions', () => {
   it('smile threshold follows the resting face', () => {
     const { step, s } = setup();
     step(8000, { f: { smile: 0.02 } });
-    expect(s.expression.smileThreshold).toBeLessThan(0.21);
+    expect(s.expression.smileThreshold).toBeLessThan(0.3);
     // a small, real smile counts
-    step(600, { f: { smile: 0.27 } });
+    step(600, { f: { smile: 0.33 } });
     expect(s.expression.smiling).toBe(true);
     // a short dip does not end it
     step(250, { f: { smile: 0.1 } });

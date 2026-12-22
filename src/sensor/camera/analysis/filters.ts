@@ -97,3 +97,25 @@ export class WindowCounter {
     this.firstT = -1;
   }
 }
+
+/**
+ * The player's own resting level of a value: a percentile over a sliding window. One sample per 100 ms;
+ * `value` is null until about one second was seen, then recomputed twice a second.
+ */
+export class RestLevel {
+  value: number | null = null;
+  private samples: { t: number; v: number }[] = [];
+  private nextAt = 0;
+  constructor(private windowMs: number, private share: number) {}
+
+  add(v: number, t: number): void {
+    const last = this.samples[this.samples.length - 1];
+    if (last && t - last.t < 100) return;
+    this.samples.push({ t, v });
+    while (t - this.samples[0].t > this.windowMs) this.samples.shift();
+    if (t < this.nextAt || this.samples.length < 8) return;
+    this.nextAt = t + 500;
+    const sorted = this.samples.map((x) => x.v).sort((a, b) => a - b);
+    this.value = sorted[Math.floor((sorted.length - 1) * this.share)];
+  }
+}
