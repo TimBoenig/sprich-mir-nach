@@ -7,7 +7,7 @@ import type { CalibrationProfile, CameraEventMap, CameraEventName, CameraSignals
 import type { FrameStats } from './analysis/frameStats';
 import type { FaceRaw } from './analysis/face';
 import type { HandRaw } from './analysis/hand';
-import { clamp, Debounced, DebouncedBool, ema, WindowCounter } from './analysis/filters';
+import { clamp, Debounced, DebouncedBool, ema, RestLevel, WindowCounter } from './analysis/filters';
 
 export interface FrameObservation {
   /** performance.now() in ms. Must increase. */
@@ -65,15 +65,18 @@ export const DEFAULT_TUNING = {
   eyesPitchCompensation: 0.012,
   /** A big smile squints the eyes (eyeBlink ≈ 0.25). Raise the close threshold by smile × this. */
   eyesSmileCompensation: 0.15,
+  /** Lid gap (share of the player's own open eyes) that counts as fully closed. */
+  lidClosedShare: 0.12,
   // --- expressions ---
   /**
    * Smiling when smile > threshold. The threshold follows the player's own resting face:
-   * resting smile (learned while not smiling) + smileDelta, never below smileMin and never above
-   * max(smileMin, calibrated smile * smileRelative). Faces with a "friendly" resting mouth and
+   * resting smile (learned) + smileDelta, never below smileMin and normally not above
+   * max(smileMin, calibrated smile * smileRelative). Measured with test faces: a friendly neutral face
+   * reaches 0.25 to 0.38, a small closed-lip smile already 0.7. Faces with a "friendly" resting mouth and
    * faces that smile only a little both work without an explicit calibration.
    */
-  smileMin: 0.2,
-  smileDelta: 0.12,
+  smileMin: 0.28,
+  smileDelta: 0.22,
   smileRelative: 0.6,
   /** Smile must drop below the threshold for this long before smiling ends (tolerance for twitches). */
   smileOnMs: 150,
@@ -113,7 +116,7 @@ export const DEFAULT_CALIBRATION: CalibrationProfile = {
   version: 1,
   createdAt: 0,
   eyeOpen: 0.08,
-  eyeClosed: 0.6,
+  eyeClosed: 0.66,
   neutralYaw: 0,
   neutralPitch: 0,
   neutralRoll: 0,
@@ -180,8 +183,12 @@ export class CameraSignalProcessor {
   private blinks = new WindowCounter(60_000);
   // expressions
   private smiling = new DebouncedBool(0, 0);
-  /** Learned resting smile value (slow average while not smiling). */
+  /** Resting smile: low percentile of the last minute and a half, so no smile task can become the new "rest". */
+  private smileRest = new RestLevel(90_000, 0.2);
   private smileBase = -1;
+  /** The player's own open eyes, learned while they are open: blink score and lid gap. */
+  private blinkRest = new RestLevel(30_000, 0.4);
+  private lidRest = new RestLevel(30_000, 0.6);
   private grimace = new Debounced<GrimaceName>('none', 0);
   private grimaceFired = false;
   private browOuter = 0;
@@ -375,11 +382,23 @@ export class CameraSignalProcessor {
       s.head.roll = ema(s.head.roll, roll, dt, 80);
 
       // eyes (calibrated closure)
-      const span = Math.max(0.1, cal.eyeClosed - cal.eyeOpen);
-      const cL = (f.blinkL - cal.eyeOpen) / span;
-      const cR = (f.blinkR - cal.eyeOpen) / span;
+      // Without a calibration the open value is learned: glasses, eye shape and a camera above the screen shift it.
+      const open = cal.createdAt > 0 ? cal.eyeOpen : clamp(this.blinkRest.value ?? cal.eyeOpen, 0.02, 0.3);
+      const span = Math.max(0.1, cal.eyeClosed - open);
+      const cL = (f.blinkL - open) / span;
+      const cR = (f.blinkR - open) / span;
       // Weighted towards the more open eye, so a wink does not count as "eyes closed".
-      const closure = clamp(0.7 * Math.min(cL, cR) + 0.3 * Math.max(cL, cR), 0, 1.2);
+      let closure = clamp(0.7 * Math.min(cL, cR) + 0.3 * Math.max(cL, cR), 0, 1.2);
+      if (f.lidGap !== undefined) {
+        // Two witnesses: the blink score and the measured gap between the lids. Looking down fools the first one.
+        const gapOpen = clamp(this.lidRest.value ?? 0.3, 0.12, 0.45);
+        const byLid = clamp((1 - f.lidGap / gapOpen) / (1 - k.lidClosedShare), 0, 1.1);
+        closure = (closure + byLid) / 2;
+      }
+      if (this.eyeState !== 'closed' && closure < 0.5) {
+        this.blinkRest.add((f.blinkL + f.blinkR) / 2, t);
+        if (f.lidGap !== undefined && Math.abs(yaw) < 20) this.lidRest.add(f.lidGap, t);
+      }
       s.eyes.closure = ema(s.eyes.closure, closure, dt, 25);
       s.expression.wink =
         cL > k.winkClosed && cR < k.winkOpen ? 'left' : cR > k.winkClosed && cL < k.winkOpen ? 'right' : 'none';
@@ -458,13 +477,11 @@ export class CameraSignalProcessor {
     const ex = s.expression;
     const faceOk = present && eyeState !== 'unknown';
     const calAt = Math.max(k.smileMin, cal.smile * k.smileRelative);
-    if (faceOk && !this.smiling.value) {
-      // Resting face: learn slowly, only downwards fast (a smile must never become the new "rest").
-      if (this.smileBase < 0) this.smileBase = Math.min(0.12, calAt - k.smileDelta);
-      else if (ex.smile < this.smileBase) this.smileBase = ema(this.smileBase, ex.smile, dt, 800);
-      else if (ex.smile < this.smileBase + k.smileDelta * 0.5) this.smileBase = ema(this.smileBase, ex.smile, dt, 6000);
-    }
-    const smileAt = this.smileBase < 0 ? calAt : Math.min(calAt, Math.max(k.smileMin, this.smileBase + k.smileDelta));
+    if (faceOk && f) this.smileRest.add(f.smile, t);
+    const rest = this.smileRest.value;
+    // Never above 0.4: a player who smiles from the first second on must not teach us that this is neutral.
+    this.smileBase = rest === null ? -1 : Math.min(0.4, rest);
+    const smileAt = this.smileBase < 0 ? calAt : Math.min(Math.max(calAt, this.smileBase + k.smileDelta * 0.7), Math.max(k.smileMin, this.smileBase + k.smileDelta));
     ex.smileThreshold = smileAt;
     const prevSmiling = this.smiling.value;
     const smiling = this.smiling.update(faceOk && ex.smile > smileAt, t);

@@ -1,4 +1,5 @@
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
+import { RepeatWrapping, SRGBColorSpace, type CanvasTexture } from 'three';
+import { lazyTexture } from '../build/lazyTexture';
 
 /** Muster, die als Textur gemalt werden. Eine Kachel deckt `patternScale` Meter. */
 export type PatternName =
@@ -273,7 +274,7 @@ const PAINT: Record<PatternName, (g: G, s: number, base: string, accent: string,
 /** Schmale Adern dort, wo das Rauschen durch null geht. */
 function lerpAbs(n: number): number { return Math.max(0, 1 - Math.abs(n) * 5); }
 
-interface Painted { texture: CanvasTexture; paint(size: number): void; pattern: PatternName }
+interface Painted { texture: CanvasTexture; resize(size: number): void; pattern: PatternName }
 const cache = new Map<string, Painted>();
 let detail = 512;
 let anisotropy = 4;
@@ -288,7 +289,7 @@ export function setTextureDetail(size: number, aniso: number): void {
   detail = size; anisotropy = aniso;
   for (const p of cache.values()) {
     p.texture.anisotropy = aniso;
-    if (before !== size) { p.texture.dispose(); p.paint(sizeOf(p.pattern)); }
+    if (before !== size) p.resize(sizeOf(p.pattern));
     p.texture.needsUpdate = true;
   }
 }
@@ -298,19 +299,14 @@ export function paintTexture(pattern: PatternName, base: string, accent: string)
   const key = `${pattern}|${base}|${accent}`;
   const old = cache.get(key);
   if (old) return old.texture;
-  const canvas = document.createElement('canvas');
-  const g = canvas.getContext('2d', { willReadFrequently: true })!;
-  const paint = (size: number): void => {
-    canvas.width = canvas.height = size;
-    PAINT[pattern](g, size, base, accent, rng(pattern.length * 7919 + 13));
-  };
-  paint(sizeOf(pattern));
-  const t = new CanvasTexture(canvas);
+  const size = sizeOf(pattern);
+  const image = lazyTexture(size, size, (g, s) => PAINT[pattern](g, s, base, accent, rng(pattern.length * 7919 + 13)), { willReadFrequently: true });
+  const t = image.texture;
   t.colorSpace = SRGBColorSpace;
   t.wrapS = t.wrapT = RepeatWrapping;
   t.anisotropy = anisotropy;
   t.name = `style:${key}`;
-  cache.set(key, { texture: t, paint, pattern });
+  cache.set(key, { texture: t, resize: (n) => image.repaint(n, n), pattern });
   return t;
 }
 

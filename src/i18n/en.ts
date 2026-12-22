@@ -448,4 +448,6 @@ export const EN: Record<string, string> = {
   "NEIN": "NO",
   "NICHT": "DO NOT",
   "HIER": "HERE",
+  // Bilder im Haus
+  "Hör zu, bleib da": "Listen, Stay Put",
 };
