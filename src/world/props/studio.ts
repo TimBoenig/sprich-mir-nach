@@ -199,7 +199,7 @@ registerProp('rohling', (b) => {
    * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame'), color/bare (ausgeblichen), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
-   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'kinn').
+   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'kinn').
    * Wird die Requisite um weniger als 1,7 m versetzt, läuft der Körper sichtbar nach.
    */
   const pose = b.p<string>('pose', 'stehen');
@@ -213,7 +213,7 @@ registerProp('rohling', (b) => {
   });
   fig.userData.keep = true; // nicht zu einem Stück verschmelzen, die Gelenke bewegen sich
   b.group.add(fig);
-  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit });
+  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit, id: b.id });
   if (!sit && pose !== 'stehen') motion.setPose(pose);
   const dir = new THREE.Vector3(), pos = new THREE.Vector3();
   const sense = { camPos: pos, camDir: dir, eyesClosed: false, liveliness: 0 };

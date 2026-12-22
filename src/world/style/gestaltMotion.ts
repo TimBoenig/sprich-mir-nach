@@ -92,10 +92,16 @@ const GESTEN: Record<string, Geste> = {
   kinn: { dauer: 4.6, kopf: [0.25, 0.1], arme: { shoulderL: [-0.12, 0.85, -0.05], elbowL: 1.5, shoulderR: [-0.5, -0.5, 0.03], elbowR: 2.2 } },
 };
 
+/** Haltungen, die nur „unterwegs“ meinen. Den Schritt selbst macht der Gang. */
+const UNTERWEGS = new Set(['schritt', 'schritt2']);
+/** Wechselt eine Requisite den Raum, wird sie neu gebaut. Hier steht, wie sie eben noch lief, damit der Schritt nicht abreißt. */
+interface Lauf { t: number; x: number; z: number; r: number; phase: number; tempo: number; geh: number; rennt: boolean }
+const laeufe = new Map<string, Lauf>();
+
 /** Wie tief der Körper in einer Bodenhaltung liegt, je Form einmal gemessen. */
 const tiefen = new WeakMap<FigurForm, Map<string, { min: number; max: number }>>();
 
-export function createGestaltMotion(root: Group, options: { seed?: number; sit?: boolean } = {}): GestaltMotion {
+export function createGestaltMotion(root: Group, options: { seed?: number; sit?: boolean; id?: string } = {}): GestaltMotion {
   const rig = root.userData.rig as GestaltRig;
   const figur = root.userData.figur as Figur;
   const body = root.userData.body as Group;
@@ -124,6 +130,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
   let gier = 0;
   /** Neue Haltung verlangt: nicht länger mitten im Schritt stehen. */
   let angehalten = false;
+  let rennt = false;
   const armLF = new Feder(), armRF = new Feder(), packF = new Feder();
   /** Kopfüber: so weit in den Nacken, dass das Gesicht zum Spieler zeigt. */
   let hangNick = 0;
@@ -231,11 +238,14 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     if (sheet) return; // unter dem Laken bleibt der Körper gerade, nur das Gesicht im Stoff bewegt sich
     const p = POSES[pose] ?? POSES.schief;
     const T = dauer || 0.3, amBoden = BODEN.has(pose);
-    const art: Gangart = gangWahl ?? (pose.startsWith('kriechen') ? 'kriechen' : leer ? 'schleppen' : 'gehen');
+    rennt = tempo > (rennt ? 1.9 : 2.3);
+    const grund: Gangart = gangWahl ?? (pose.startsWith('kriechen') ? 'kriechen' : leer ? 'schleppen' : 'gehen'), art: Gangart = rennt && grund !== 'kriechen' ? 'rennen' : grund;
 
     // Weg und Gang
     const vx = versatzX.x, vz = versatzZ.x;
-    versatzX.zu(0, art === 'kriechen' ? 0.12 : pose === 'packen' ? 0.13 : 0.24, dt); versatzZ.zu(0, art === 'kriechen' ? 0.12 : pose === 'packen' ? 0.13 : 0.24, dt); versatzR.zu(0, 0.16, dt);
+    // Je schneller, desto dichter bleibt der Körper an seinem Ort, sonst hinge er einen Meter zurück
+    const folgt = art === 'kriechen' ? 0.12 : pose === 'packen' ? 0.13 : clamp(0.3 - 0.05 * tempo, 0.14, 0.24);
+    versatzX.zu(0, folgt, dt); versatzZ.zu(0, folgt, dt); versatzR.zu(0, 0.16, dt);
     const k = 1 / (root.scale.y || 1);
     // Richtung zählt mit: Rückwärts läuft auch der Schritt rückwärts
     const c = Math.cos(gier), si = Math.sin(gier), wx0 = (versatzX.x - vx) * k, wz0 = (versatzZ.x - vz) * k;
@@ -406,7 +416,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     setArms(left, right) { armL = left; armR = right; },
     setPose(name, zeit) {
       fixedPose = name;
-      if (!name || name === pose || sheet) return;
+      if (!name || name === pose || sheet || (UNTERWEGS.has(name) && UNTERWEGS.has(pose) && tempo > 0.1)) return;
       angehalten = true;
       // Was niemand sieht, braucht keinen Übergang
       nimm(name, zeit ?? (sah && !neu ? (name === 'packen' ? 0.13 : 0.25) : 0));
@@ -449,10 +459,15 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       if (hang !== null) hangNick = -clamp(Math.atan2(ort.y + hang - 0.5 - sense.camPos.y, Math.hypot(sense.camPos.x - headPos.x, sense.camPos.z - headPos.z)), 0, 1.2);
 
       // Wurde die Figur versetzt? Kurze Wege läuft der Körper nach, weite Sprünge und alles bei geschlossenen Augen gelten sofort.
+      const l = neu && options.id ? laeufe.get(options.id) : undefined;
+      let weiter = false;
+      if (l && time - l.t < 0.3 && time >= l.t && !sit && Math.hypot(ort.x - l.x, ort.z - l.z) < SPRUNG) {
+        weiter = true; letzte.x = l.x; letzte.z = l.z; letzte.r = l.r; phase = l.phase; tempo = l.tempo; rennt = l.rennt; gehF.setze(l.geh); bewF.setze(l.geh);
+      }
       const dx = ort.x - letzte.x, dz = ort.z - letzte.z, da = wrap(gier - letzte.r), sprung = Math.hypot(dx, dz);
       letzte.x = ort.x; letzte.z = ort.z; letzte.r = gier;
       const moved = sprung > 0.03;
-      if (Number.isFinite(sprung) && !neu && !sheet && sprung < SPRUNG && !(sense.eyesClosed && !gangWahl) && !sit) {
+      if (Number.isFinite(sprung) && (!neu || weiter) && !sheet && sprung < SPRUNG && !(sense.eyesClosed && !gangWahl) && !sit) {
         versatzX.x -= dx; versatzZ.x -= dz; versatzR.x = wrap(versatzR.x - da);
         if (sprung > 0 && Math.hypot(versatzX.x, versatzZ.x) > SPRUNG) { versatzX.setze(0); versatzZ.setze(0); versatzR.setze(0); }
       } else if (neu || sprung > 0 || da !== 0) {
@@ -498,6 +513,11 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       sah = seen; neu = false;
 
       if (dt > 0) rechne(Math.min(dt, 0.1), time, L, dist, seen);
+      // Ort des Körpers, nicht der Requisite: Dort setzt die neu gebaute Figur an
+      if (options.id && (tempo > 0.1 || laeufe.has(options.id))) {
+        if (tempo > 0.1) laeufe.set(options.id, { t: time, x: ort.x + versatzX.x, z: ort.z + versatzZ.x, r: gier + versatzR.x, phase, tempo, geh: gehF.x, rennt });
+        else laeufe.delete(options.id);
+      }
 
       // Laken: Gesicht dreht sich unter dem Stoff nach, der Stoff atmet am Mund
       if (sheet) {
