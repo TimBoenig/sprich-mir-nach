@@ -266,7 +266,7 @@ if (uSbBounceColor.g > 0.0005) {
   vec3 sbL = uSbBouncePos - vSbWorldPos;
   float sbD2 = dot(sbL, sbL);
   float sbN = dot(normalize(vSbWorldNormal) * faceDirection, sbL / sqrt(sbD2 + 1e-4));
-  totalEmissiveRadiance += diffuseColor.rgb * uSbBounceColor * (0.22 + 0.78 * max(sbN, 0.0)) / (0.9 + sbD2);
+  totalEmissiveRadiance += diffuseColor.rgb * uSbBounceColor * (0.22 + 0.78 * max(sbN, 0.0)) / (0.9 + sbD2) * smoothstep(0.1, 1.8, sbD2); // der Fleck selbst wird nicht heller
 }
 if (uSbRim > 0.0) {
   float sbFres = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);

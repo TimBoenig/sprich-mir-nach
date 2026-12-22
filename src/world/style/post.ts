@@ -73,23 +73,26 @@ void main() {
 }`;
 
 /**
- * Belichtungsautomatik der Kamera, ein einziger Bildpunkt. Misst mittenbetont und regelt träge: Leuchtet man eine Wand aus der Nähe an,
+ * Belichtungsautomatik der Kamera, ein einziger Bildpunkt. Misst mittenbetont, zählt die hellste Stelle der Bildmitte extra
+ * (sonst überstrahlen Schilder im Taschenlicht) und regelt träge: Leuchtet man eine Wand aus der Nähe an,
  * blendet sie erst und wird dann heruntergeregelt. Hochgeregelt wird kaum, Dunkelheit soll dunkel bleiben.
  */
 const METER_FRAG = /* glsl */ `
 uniform sampler2D tColor, tPrev;
 uniform vec2 uRate;
-uniform float uGain;
+uniform float uGain, uPeak;
 void main() {
-  float sum = 0.0, w = 0.0;
+  float sum = 0.0, w = 0.0, peak = 0.0;
   for (int y = 0; y < 8; y++) for (int x = 0; x < 12; x++) {
     vec2 uv = (vec2(float(x), float(y)) + 0.5) / vec2(12.0, 8.0);
     vec3 c = min(texture2D(tColor, uv).rgb, vec3(3.0));
     float k = 0.35 + smoothstep(0.75, 0.1, length(uv - 0.5));
-    sum += max(dot(c, vec3(0.3, 0.55, 0.15)), 0.0) * k;
+    float l = max(dot(c, vec3(0.3, 0.55, 0.15)), 0.0);
+    sum += l * k;
+    peak = max(peak, min(l, 1.4) * smoothstep(0.45, 0.15, length(uv - 0.5)));
     w += k;
   }
-  float goal = clamp(pow(0.24 / max(sum / w * uGain, 0.001), 0.7), 0.42, 1.12);
+  float goal = clamp(pow(0.24 / max((sum / w + peak * uPeak) * uGain, 0.001), 0.7), 0.42, 1.12);
   float old = texture2D(tPrev, vec2(0.5)).r;
   if (!(old > 0.3 && old < 1.5)) old = goal; // erster Durchgang oder frisch wiederhergestellter Grafikkontext
   gl_FragColor = vec4(mix(old, goal, goal < old ? uRate.x : uRate.y), 0.0, 0.0, 1.0);
@@ -535,7 +538,7 @@ export class StylePost {
     this.meter = new ShaderMaterial({
       ...base,
       fragmentShader: METER_FRAG,
-      uniforms: { tColor: { value: null }, tPrev: { value: null }, uRate: { value: new Vector2(1, 1) }, uGain: { value: 1 } },
+      uniforms: { tColor: { value: null }, tPrev: { value: null }, uRate: { value: new Vector2(1, 1) }, uGain: { value: 1 }, uPeak: { value: 0 } },
     });
     this.ao = new ShaderMaterial({
       ...base,
@@ -690,6 +693,7 @@ export class StylePost {
     // Schnell herunter, langsam wieder hinauf, wie eine alte Kameraautomatik
     (this.meter.uniforms.uRate.value as Vector2).set(1 - Math.exp(-dt * 3.2), 1 - Math.exp(-dt * 0.9));
     this.meter.uniforms.uGain.value = p.gain;
+    this.meter.uniforms.uPeak.value = 0.16 * p.night; // im Hellen sollen Lampen im Bild den Raum nicht abdunkeln
     u.uContrast.value = p.contrast;
     u.uSplit.value = p.split;
     u.uHalation.value = p.halation;

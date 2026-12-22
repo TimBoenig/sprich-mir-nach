@@ -18,7 +18,7 @@ const CURVES = {
   /** Farbsättigung des Bandes. */
   saturation: [1.2, 1.16, 0.95, 0.72, 0.5],
   /** Filmkurve: tiefere Schatten, weichere Lichter. */
-  contrast: [0.5, 0.52, 0.5, 0.4, 0.3],
+  contrast: [0.5, 0.52, 0.45, 0.3, 0.22],
   /** Schatten kippen ins Blaugrüne, Lichter ins Warme. */
   split: [0.55, 0.6, 0.7, 0.55, 0.4],
   /** Wie stark Aufnahme-Rot von der Entsättigung ausgenommen wird. */
@@ -43,7 +43,7 @@ const CURVES = {
   /** Lichthöfe um helle Stellen. */
   bloom: [0.22, 0.24, 0.3, 0.4, 0.5],
   /** Roter Saum um helle Stellen, wie Licht, das im Filmmaterial streut. */
-  halation: [0.22, 0.25, 0.45, 0.7, 0.9],
+  halation: [0.22, 0.25, 0.35, 0.45, 0.55],
   /** Sekunden, die helle Stellen auf der Kameraröhre nachziehen. */
   lag: [0.05, 0.06, 0.12, 0.2, 0.28],
   /** Bild atmet, ohne dass jemand `setBreath` ruft. */
