@@ -11,6 +11,7 @@
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const wire = () => {
     wired = true;
+    if (B.resumed) { back = B.resumed; B.quit = 1; B.only = 'nichts'; } // reload.mjs: Seite neu geladen, jetzt „Weiter“
     if (B.seed) seed = B.seed;
     g.bus.on('horror:event', (e) => { if (e.type === 'eyelid') lid = e.amount; });
     const ui = g.services.get('ui'), fade = ui.fade.bind(ui);
@@ -64,6 +65,7 @@
         return false;
       }
       if (cur === 'boot.title') {
+        if (!back) return false; // ein richtiges Ende: bot.js hört hier auf
         const b = [...document.querySelectorAll('.screen.on button')].find((x) => /^(Weiter|Continue)/.test(x.textContent.trim()) && x.offsetParent !== null);
         if (b && B.frames % 10 === 0) b.click();
         return true;
@@ -72,7 +74,7 @@
         const from = back; back = null;
         (B.returned ??= []).push(from + '>' + cur);
         if (B.full) B.cap = 60;
-        if (cur !== from && B.full) { g.completeness.set(30); if (g.services.get('ui').isMenuOpen()) return false; g.director.goto(from); } // der Rückweg selbst ist geprüft, hier geht es am Störpunkt weiter
+        if (cur !== from && B.full && !B.stay) { g.completeness.set(30); if (g.services.get('ui').isMenuOpen()) return false; g.director.goto(from); } // der Rückweg selbst ist geprüft, hier geht es am Störpunkt weiter
         return false;
       }
       return disturb(api);
