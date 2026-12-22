@@ -6,6 +6,7 @@ import {
   HemisphereLight,
   PCFShadowMap,
   PointLight,
+  Quaternion,
   SpotLight,
   Vector3,
   type Camera,
@@ -63,6 +64,10 @@ export interface Flashlight {
 const CEILING_CANDELA = 60;
 const POINT_CANDELA = 14;
 export const TORCH_CANDELA = 26;
+/** So weit darf der Lichtkegel dem Blick höchstens nachhängen (Bogenmaß). */
+const SWAY_MAX = 0.11;
+/** Anteil des Taschenlichts, den der getroffene Fleck in den Raum zurückwirft. */
+const BOUNCE = 0.85;
 
 function fract(x: number): number {
   return x - Math.floor(x);
@@ -214,7 +219,26 @@ class FlashlightImpl implements Flashlight {
     this.owner.flashlights.delete(this);
   }
 
-  update(time: number): void {
+  private readonly lag = new Quaternion();
+  private readonly now = new Quaternion();
+  private started = false;
+
+  /** Die Lampe liegt in der Hand: Sie folgt dem Blick einen Moment später und steht nie ganz still. */
+  private sway(dt: number, time: number): void {
+    this.parent.getWorldQuaternion(this.now);
+    if (!this.started) { this.lag.copy(this.now); this.started = true; }
+    this.lag.slerp(this.now, 1 - Math.exp(-dt * 13));
+    const off = this.lag.angleTo(this.now);
+    if (off > SWAY_MAX) this.lag.slerp(this.now, 1 - SWAY_MAX / off);
+    this.light.target.position.set(
+      0.05 + 0.045 * Math.sin(time * 0.9) + 0.02 * Math.sin(time * 2.3 + 1),
+      -0.12 + 0.05 * Math.sin(time * 1.25 + 2),
+      -6,
+    ).applyQuaternion(this.lag).applyQuaternion(this.now.invert());
+  }
+
+  update(dt: number, time: number): void {
+    this.sway(dt, time);
     let f = 1;
     const weak = 1 - this.battery;
     if (weak > 0.3) {
@@ -348,7 +372,7 @@ export class StyleLights {
 
   update(dt: number, time: number, p: DecayParams, camera: Camera): void {
     this.hemi.intensity = p.hemi * this.ambientScale;
-    this.hemi.color.set(0xfff4e0).lerp(COLD, this.palette.decay * 0.6);
+    this.hemi.color.copy(this.sky).lerp(COLD, this.palette.decay * 0.6);
 
     this.sun.intensity = p.sun * this.sunScale;
     // Ohne Sonne (drinnen, nachts) muss ihr Schatten nicht jedes Bild neu gerechnet werden.
@@ -366,8 +390,53 @@ export class StyleLights {
     for (const lamp of this.lamps) lamp.update(dt, time, p);
     this.pinLightCount(this.tmp2.setFromMatrixPosition(camera.matrixWorld));
     this.updateLampShadow(dt, this.tmp2);
-    for (const f of this.flashlights) f.update(time);
+    for (const f of this.flashlights) f.update(dt, time);
+    this.updateIndirect(dt);
   }
+
+  /** Farbe des Lichts, das von oben kommt, und des Lichts, das der Boden zurückwirft. Folgt dem Raum. */
+  private readonly sky = new Color(0xfff4e0);
+  private readonly skyGoal = new Color(0xfff4e0);
+  private readonly groundGoal = new Color(0xc9a882);
+  private readonly tint = new Color();
+  outdoors = false;
+  readonly bouncePos = new Vector3();
+  readonly bounceColor = new Color(0, 0, 0);
+  private readonly bounceGoal = new Vector3();
+  private readonly bounceTint = new Color(0, 0, 0);
+  private bounceLive = false;
+
+  /** Boden und Himmel des Raums färben das Streulicht: orangefarbener Teppich macht Wände und Decke warm. */
+  setRoomTint(floor: ColorName, outdoors: boolean): void {
+    this.outdoors = outdoors;
+    this.skyGoal.set(outdoors ? 0xb4d2f0 : 0xf2efe8);
+    this.palette.at(floor, 0, this.groundGoal);
+    // Auf gleiche Helligkeit bringen: Der Boden gibt nur den Farbton vor, sonst wären Räume mit dunklem Boden zu finster
+    const l = this.groundGoal.r * 0.3 + this.groundGoal.g * 0.59 + this.groundGoal.b * 0.11;
+    this.groundGoal.multiplyScalar(0.42 / Math.max(0.05, l)).lerp(this.tint.set(0xb8aa98), 0.7);
+  }
+
+  /** Wohin die Taschenlampe leuchtet. `null`, wenn sie nichts trifft. */
+  setTorchHit(at: { x: number; y: number; z: number } | null, surface: ColorName = 'cream'): void {
+    if (!at) { this.bounceTint.setScalar(0); return; }
+    this.bounceGoal.set(at.x, at.y, at.z);
+    this.palette.at(surface, this.palette.decay, this.bounceTint).lerp(this.tint.setScalar(0.5), 0.35);
+  }
+
+  private updateIndirect(dt: number): void {
+    const k = dt > 0 ? 1 - Math.exp(-dt * 2.5) : 1;
+    this.sky.lerp(this.skyGoal, k);
+    this.hemi.groundColor.lerp(this.groundGoal, k);
+    let torch = 0;
+    for (const f of this.flashlights) torch = Math.max(torch, f.light.intensity / TORCH_CANDELA);
+    const fast = this.bounceLive ? 1 - Math.exp(-dt * 14) : 1;
+    this.bouncePos.lerp(this.bounceGoal, fast);
+    this.bounceLive = torch > 0;
+    // Die Farbe folgt dem Treffer weich, die Helligkeit der Lampe sofort (Flackern)
+    this.tintNow.lerp(this.bounceTint, fast);
+    this.bounceColor.copy(this.tintNow).multiplyScalar(torch * BOUNCE);
+  }
+  private readonly tintNow = new Color(0, 0, 0);
 
   private readonly tmp2 = new Vector3();
   private readonly pool: LampImpl[] = [];

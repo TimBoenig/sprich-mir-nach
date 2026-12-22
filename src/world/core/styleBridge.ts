@@ -65,7 +65,7 @@ export class MaterialCache {
 }
 
 /** Farbnamen des Stils (docs/art.md). Ältere Namen werden auf die nächste Farbe gelegt. */
-const COLORS = new Set(['cream', 'orange', 'brown', 'petrol', 'mint', 'sky', 'sun', 'lilac', 'wood', 'coral', 'clay', 'cloth', 'white', 'black', 'paper', 'ink']);
+const COLORS = new Set(['gras', 'laub', 'cream', 'orange', 'brown', 'petrol', 'mint', 'sky', 'sun', 'lilac', 'wood', 'coral', 'clay', 'cloth', 'white', 'black', 'paper', 'ink']);
 const OLD_COLORS: Record<string, string> = { fog: 'clay' };
 function cleanSpec(ref: MatSpec): MatSpec {
   const out = { ...ref } as Record<string, unknown>;
@@ -79,7 +79,7 @@ function cleanSpec(ref: MatSpec): MatSpec {
 /** Palette aus docs/art.md im heilen Zustand. Nur für den Ersatz-Stil. */
 const PALETTE: Record<string, number> = {
   cream: 0xead9b0, orange: 0xc96f2a, brown: 0x8a4a22, petrol: 0x2f6f74, mint: 0x8fbf9a, sky: 0x9cc7d8, sun: 0xe2b04a, coral: 0xe2543a, cloth: 0x2a2826,
-  lilac: 0xcdb4f0, wood: 0xd9a066, clay: 0xf1d9c4, ink: 0x5a4636, paper: 0xfffbf2, fog: 0xdff1fa, white: 0xffffff, black: 0x2b2420,
+  gras: 0x7c8f45, laub: 0x5c7a38, lilac: 0xcdb4f0, wood: 0xd9a066, clay: 0xf1d9c4, ink: 0x5a4636, paper: 0xfffbf2, fog: 0xdff1fa, white: 0xffffff, black: 0x2b2420,
 };
 const TEMPLATES: Record<string, MatSpec> = {
   wall: { color: 'cream' }, wallAccent: { color: 'petrol' }, wainscot: { color: 'wood' }, trim: { color: 'brown' }, lino: { color: 'cream' }, cloth: { color: 'cloth' }, floor: { color: 'wood' }, carpet: { color: 'orange' }, tiles: { color: 'white' },

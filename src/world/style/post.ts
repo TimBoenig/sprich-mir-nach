@@ -16,6 +16,7 @@ import {
   Vector4,
   WebGLRenderTarget,
   type Camera,
+  type DirectionalLight,
   type PerspectiveCamera,
   type SpotLight,
   type WebGLRenderer,
@@ -56,6 +57,42 @@ void main() {
   c += (texture2D(tColor, vUv + uDir * 1.3846).rgb + texture2D(tColor, vUv - uDir * 1.3846).rgb) * 0.316216;
   c += (texture2D(tColor, vUv + uDir * 3.2308).rgb + texture2D(tColor, vUv - uDir * 3.2308).rgb) * 0.070270;
   gl_FragColor = vec4(c, 1.0);
+}`;
+
+/**
+ * Nachziehen der Kameraröhre: Helle Stellen bleiben einen Moment stehen und verglimmen rötlich.
+ * Zieht man die Kamera an einer Lampe vorbei, bleibt eine Spur im Bild, wie bei Fernsehkameras von 1979.
+ */
+const LAG_FRAG = /* glsl */ `
+uniform sampler2D tColor, tPrev;
+uniform float uKeep;
+varying vec2 vUv;
+void main() {
+  vec3 old = clamp(texture2D(tPrev, vUv).rgb, 0.0, 6.0) * uKeep * vec3(1.0, 0.93, 0.88) - 0.002;
+  gl_FragColor = vec4(max(texture2D(tColor, vUv).rgb, old), 1.0);
+}`;
+
+/**
+ * Belichtungsautomatik der Kamera, ein einziger Bildpunkt. Misst mittenbetont und regelt träge: Leuchtet man eine Wand aus der Nähe an,
+ * blendet sie erst und wird dann heruntergeregelt. Hochgeregelt wird kaum, Dunkelheit soll dunkel bleiben.
+ */
+const METER_FRAG = /* glsl */ `
+uniform sampler2D tColor, tPrev;
+uniform vec2 uRate;
+uniform float uGain;
+void main() {
+  float sum = 0.0, w = 0.0;
+  for (int y = 0; y < 8; y++) for (int x = 0; x < 12; x++) {
+    vec2 uv = (vec2(float(x), float(y)) + 0.5) / vec2(12.0, 8.0);
+    vec3 c = min(texture2D(tColor, uv).rgb, vec3(3.0));
+    float k = 0.35 + smoothstep(0.75, 0.1, length(uv - 0.5));
+    sum += max(dot(c, vec3(0.3, 0.55, 0.15)), 0.0) * k;
+    w += k;
+  }
+  float goal = clamp(pow(0.24 / max(sum / w * uGain, 0.001), 0.7), 0.42, 1.12);
+  float old = texture2D(tPrev, vec2(0.5)).r;
+  if (!(old > 0.3 && old < 1.5)) old = goal; // erster Durchgang oder frisch wiederhergestellter Grafikkontext
+  gl_FragColor = vec4(mix(old, goal, goal < old ? uRate.x : uRate.y), 0.0, 0.0, 1.0);
 }`;
 
 /**
@@ -171,6 +208,9 @@ uniform float uHasShadow, uTime, uDensity;
 uniform vec2 uProj, uClip;
 uniform mat4 uCamWorld, uShadowMat;
 uniform vec3 uTorchPos, uTorchDir, uTorchColor;
+uniform sampler2DShadow tSunShadow;
+uniform mat4 uSunMat;
+uniform vec3 uSunDir, uSunColor;
 uniform vec4 uGlow[4];
 uniform vec3 uGlowColor[4];
 varying vec2 vUv;
@@ -215,6 +255,20 @@ void main() {
     }
     col += uTorchColor * sum * uDensity;
   }
+  // Sonnenstrahlen, die durch Fenster und Baumkronen fallen
+  if (uSunColor.g > 0.0001) {
+    vec3 ro = uCamWorld[3].xyz, rd = mat3(uCamWorld) * dir;
+    float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + uTime * 7.13);
+    float sum = 0.0;
+    for (int i = 0; i < HAZE_STEPS; i++) {
+      vec3 w = ro + rd * reach * (float(i) + jit) / float(HAZE_STEPS);
+      vec4 s = uSunMat * vec4(w, 1.0);
+      if (s.x > 0.0 && s.x < 1.0 && s.y > 0.0 && s.y < 1.0 && s.z < 1.0)
+        sum += texture(tSunShadow, vec3(s.xy, s.z - 0.001)) * (0.55 + 0.9 * n3(w * 1.3 + vec3(uTime * 0.05, -uTime * 0.03, 0.0)));
+    }
+    float toward = max(dot(rd, uSunDir), 0.0);
+    col += uSunColor * sum * reach / float(HAZE_STEPS) * (0.5 + 1.6 * toward * toward * toward);
+  }
   // Schein um Lampen: Integral von 1 / Abstand² entlang des Sehstrahls
   for (int i = 0; i < 4; i++) {
     if (uGlow[i].w <= 0.0) continue;
@@ -243,11 +297,12 @@ void main() {
 const TAPE_FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D tColor;
-uniform sampler2D tBloom;
+uniform sampler2D tBloom, tHalo, tMeter;
 uniform sampler2D tAo;
 uniform float uUseAo;
 uniform vec2 uRes;
 uniform float uTime, uUseBloom;
+uniform float uContrast, uSplit, uHalation;
 uniform float uGain, uSaturation, uRedKeep, uWarm, uNight, uNoise, uBleed, uRinging, uLineJitter, uTape;
 uniform float uVignette, uBloom, uCreep;
 uniform float uGlitch, uBreath, uEyelid, uFlash, uDarkness;
@@ -272,18 +327,20 @@ float vnoise(vec2 p) {
 vec3 aces(vec3 x) {
   return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
 }
+float gExpo = 1.0; // Belichtungsautomatik
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 // Kamera: Verstärkung, Tonwertkurve, Gamma
 vec3 grab(vec2 uv) {
-  // Halb je Farbkanal, halb nach Helligkeit: So bleiben helle Farben farbig, statt nach Gelb zu kippen
-  vec3 c = max(texture2D(tColor, uv).rgb * uGain, 0.0);
+  // Teils je Farbkanal, mehr nach Helligkeit: So bleiben helle Farben farbig, statt nach Gelb zu kippen
+  vec3 c = max(texture2D(tColor, uv).rgb * uGain * gExpo, 0.0);
   float m = max(c.r, max(c.g, c.b)) + 1e-4;
-  return pow(mix(aces(c), c / m * aces(vec3(m)).x, 0.45), vec3(1.0 / 2.2));
+  return pow(mix(aces(c), c / m * aces(vec3(m)).x, 0.68), vec3(1.0 / 2.2));
 }
 
 void main() {
   vec2 uv = vUv;
   vec2 c = uv - 0.5;
+  gExpo = clamp(texture2D(tMeter, vec2(0.5)).r, 0.3, 1.5);
   float aspect = uRes.x / uRes.y;
 
   // Röhrenwölbung, dazu das atmende Bild
@@ -322,9 +379,17 @@ void main() {
   // Kontaktschatten, auf hellen Leuchtflächen schwächer
   if (uUseAo > 0.5) col *= mix(texture2D(tAo, uv).r, 1.0, smoothstep(0.86, 1.0, y) * 0.7);
 
+  // Filmkurve um einen festen Mittelwert, danach Schatten blaugrün und Lichter warm
+  col = clamp(col, 0.0, 1.0);
+  col = mix(col, col * col * (3.0 - 2.0 * col), uContrast);
+  float tone = luma(col);
+  col += uSplit * (vec3(-0.022, 0.006, 0.020) * smoothstep(0.02, 0.16, tone) * smoothstep(0.55, 0.12, tone)
+                 + vec3(0.030, 0.008, -0.030) * smoothstep(0.45, 0.9, tone));
+
   // Lichthöfe
   if (uUseBloom > 0.5) {
-    vec3 b = pow(aces(texture2D(tBloom, uv).rgb * uGain * uBloom), vec3(1.0 / 2.2));
+    vec3 b = pow(aces(texture2D(tBloom, uv).rgb * uGain * gExpo * uBloom), vec3(1.0 / 2.2));
+    b = 1.0 - (1.0 - b) * (1.0 - pow(aces(texture2D(tHalo, uv).rgb * vec3(1.0, 0.24, 0.07) * uGain * gExpo * uHalation * 0.3), vec3(1.0 / 2.2)));
     col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * (1.0 - b);
   }
 
@@ -375,6 +440,9 @@ void main() {
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
+/** Wie dicht die Sonne in der Luft steht, je Meter. */
+const SUN_HAZE = 0.05;
+
 function setDefine(m: ShaderMaterial, name: string, value: number): void {
   if (m.defines[name] === value) return;
   m.defines[name] = value;
@@ -394,9 +462,13 @@ export interface PostFx {
 /** Licht, das im Dunst sichtbar wird. */
 export interface HazeInput {
   torch: SpotLight | null;
+  /** Sonne mit Schattenbild, nur wenn sie scheint. */
+  sun: DirectionalLight | null;
   /** Hellste nahe Lampen, höchstens vier. */
   lamps: Lamp[];
   density: number;
+  /** Dunst in den Sonnenstrahlen, im Freien dünner. */
+  sunDensity: number;
 }
 
 /** Nachbearbeitung: Die Szene wird in Videoauflösung gerendert und dann durch Kamera und Band geschickt. */
@@ -407,6 +479,12 @@ export class StylePost {
   private rtScene!: WebGLRenderTarget;
   private rtBloomA: WebGLRenderTarget | null = null;
   private rtBloomB: WebGLRenderTarget | null = null;
+  private rtHaloA: WebGLRenderTarget | null = null;
+  private rtHaloB: WebGLRenderTarget | null = null;
+  private rtLagA: WebGLRenderTarget | null = null;
+  private rtLagB: WebGLRenderTarget | null = null;
+  private rtMeterA!: WebGLRenderTarget;
+  private rtMeterB!: WebGLRenderTarget;
   private rtAoA: WebGLRenderTarget | null = null;
   private rtAoB: WebGLRenderTarget | null = null;
   private rtMix: WebGLRenderTarget | null = null;
@@ -420,6 +498,8 @@ export class StylePost {
   private readonly mix: ShaderMaterial;
   private readonly tmp = new Vector3();
   private readonly bright: ShaderMaterial;
+  private readonly lag: ShaderMaterial;
+  private readonly meter: ShaderMaterial;
   private readonly blur: ShaderMaterial;
   private readonly tape: ShaderMaterial;
   private readonly size = new Vector2(0, 0);
@@ -447,6 +527,16 @@ export class StylePost {
       fragmentShader: BLUR_FRAG,
       uniforms: { tColor: { value: null }, uDir: { value: new Vector2() } },
     });
+    this.lag = new ShaderMaterial({
+      ...base,
+      fragmentShader: LAG_FRAG,
+      uniforms: { tColor: { value: null }, tPrev: { value: null }, uKeep: { value: 0 } },
+    });
+    this.meter = new ShaderMaterial({
+      ...base,
+      fragmentShader: METER_FRAG,
+      uniforms: { tColor: { value: null }, tPrev: { value: null }, uRate: { value: new Vector2(1, 1) }, uGain: { value: 1 } },
+    });
     this.ao = new ShaderMaterial({
       ...base,
       defines: { AO_STEPS: 10 },
@@ -461,6 +551,7 @@ export class StylePost {
         tDepth: { value: null }, tShadow: { value: null }, uHasShadow: { value: 0 }, uTime: { value: 0 }, uDensity: { value: 0 },
         uProj: { value: new Vector2() }, uClip: { value: new Vector2() }, uCamWorld: { value: new Matrix4() }, uShadowMat: { value: new Matrix4() },
         uTorchPos: { value: new Vector3() }, uTorchDir: { value: new Vector3() }, uTorchColor: { value: new Vector3() },
+        tSunShadow: { value: null }, uSunMat: { value: new Matrix4() }, uSunDir: { value: new Vector3() }, uSunColor: { value: new Vector3() },
         uGlow: { value: [0, 1, 2, 3].map(() => new Vector4()) }, uGlowColor: { value: [0, 1, 2, 3].map(() => new Vector3()) },
       },
     });
@@ -481,6 +572,11 @@ export class StylePost {
       uniforms: {
         tColor: { value: null },
         tBloom: { value: null },
+        tHalo: { value: null },
+        tMeter: { value: null },
+        uContrast: { value: 0 },
+        uSplit: { value: 0 },
+        uHalation: { value: 0 },
         tAo: { value: null },
         uUseAo: { value: 0 },
         uRes: { value: new Vector2(1, 1) },
@@ -536,6 +632,9 @@ export class StylePost {
     this.rtBloomB = !q.bloom ? null : new WebGLRenderTarget(1, 1, bloomOpts);
     const pair = (on: boolean): [WebGLRenderTarget | null, WebGLRenderTarget | null] =>
       on ? [new WebGLRenderTarget(1, 1, bloomOpts), new WebGLRenderTarget(1, 1, bloomOpts)] : [null, null];
+    [this.rtHaloA, this.rtHaloB] = pair(q.bloom);
+    [this.rtLagA, this.rtLagB] = pair(q.bloom);
+    [this.rtMeterA, this.rtMeterB] = pair(true) as [WebGLRenderTarget, WebGLRenderTarget];
     [this.rtHazeA, this.rtHazeB] = pair(q.haze > 0);
     [this.rtReflectA, this.rtReflectB] = pair(q.reflect > 0);
     if (q.haze) setDefine(this.haze, 'HAZE_STEPS', q.haze);
@@ -546,6 +645,7 @@ export class StylePost {
     const u = this.tape.uniforms;
     u.tColor.value = (this.rtMix ?? this.rtScene).texture;
     u.tBloom.value = this.rtBloomA?.texture ?? null;
+    u.tHalo.value = this.rtHaloA?.texture ?? null;
     u.uUseBloom.value = this.rtBloomA ? 1 : 0;
     u.tAo.value = this.rtAoA?.texture ?? null;
     u.uUseAo.value = this.rtAoA ? 1 : 0;
@@ -559,7 +659,7 @@ export class StylePost {
     this.rtAoB?.dispose();
     this.rtBloomA?.dispose();
     this.rtBloomB?.dispose();
-    for (const t of [this.rtMix, this.rtHazeA, this.rtHazeB, this.rtReflectA, this.rtReflectB]) t?.dispose();
+    for (const t of [this.rtHaloA, this.rtHaloB, this.rtLagA, this.rtLagB, this.rtMeterA, this.rtMeterB, this.rtMix, this.rtHazeA, this.rtHazeB, this.rtReflectA, this.rtReflectB]) t?.dispose();
   }
 
   setSize(width: number, height: number): void {
@@ -575,6 +675,8 @@ export class StylePost {
     this.rtAoB?.setSize(Math.max(1, iw >> 1), Math.max(1, ih >> 1));
     this.rtBloomA?.setSize(Math.max(1, iw >> 2), Math.max(1, ih >> 2));
     this.rtBloomB?.setSize(Math.max(1, iw >> 2), Math.max(1, ih >> 2));
+    for (const t of [this.rtLagA, this.rtLagB]) t?.setSize(Math.max(1, iw >> 2), Math.max(1, ih >> 2));
+    for (const t of [this.rtHaloA, this.rtHaloB]) t?.setSize(Math.max(1, iw >> 3), Math.max(1, ih >> 3));
     this.rtMix?.setSize(iw, ih);
     for (const t of [this.rtHazeA, this.rtHazeB]) t?.setSize(Math.max(1, Math.round(iw / 2.5)), Math.max(1, Math.round(ih / 2.5)));
     for (const t of [this.rtReflectA, this.rtReflectB]) t?.setSize(Math.max(1, iw >> 1), Math.max(1, ih >> 1));
@@ -582,8 +684,15 @@ export class StylePost {
   }
 
   /** Stellgrößen aus der Verfall-Kurve und den Effekten übernehmen. */
-  apply(time: number, p: DecayParams, fx: PostFx): void {
+  apply(time: number, dt: number, p: DecayParams, fx: PostFx): void {
     const u = this.tape.uniforms;
+    this.lag.uniforms.uKeep.value = Math.exp(-dt / p.lag);
+    // Schnell herunter, langsam wieder hinauf, wie eine alte Kameraautomatik
+    (this.meter.uniforms.uRate.value as Vector2).set(1 - Math.exp(-dt * 3.2), 1 - Math.exp(-dt * 0.9));
+    this.meter.uniforms.uGain.value = p.gain;
+    u.uContrast.value = p.contrast;
+    u.uSplit.value = p.split;
+    u.uHalation.value = p.halation;
     u.uTime.value = time;
     u.uGain.value = p.gain;
     u.uSaturation.value = p.saturation;
@@ -634,19 +743,45 @@ export class StylePost {
 
     if (this.rtMix) this.compose(camera as PerspectiveCamera, haze);
 
+    // Belichtung messen, das Ergebnis vom letzten Bild ist der Ausgangswert
+    const lit = (this.rtMix ?? this.rtScene).texture;
+    this.meter.uniforms.tColor.value = lit;
+    this.meter.uniforms.tPrev.value = this.rtMeterA.texture;
+    this.pass(this.meter, this.rtMeterB);
+    [this.rtMeterA, this.rtMeterB] = [this.rtMeterB, this.rtMeterA];
+    this.tape.uniforms.tMeter.value = this.rtMeterA.texture;
+
     if (this.rtBloomA && this.rtBloomB) {
       const tx = 1 / this.rtBloomA.width;
       const ty = 1 / this.rtBloomA.height;
-      this.bright.uniforms.tColor.value = (this.rtMix ?? this.rtScene).texture;
+      this.bright.uniforms.tColor.value = lit;
       this.bright.uniforms.uTexel.value.set(1 / this.inner.x, 1 / this.inner.y);
       this.pass(this.bright, this.rtBloomA);
+      let source = this.rtBloomA;
+      if (this.rtLagA && this.rtLagB) {
+        this.lag.uniforms.tColor.value = this.rtBloomA.texture;
+        this.lag.uniforms.tPrev.value = this.rtLagA.texture;
+        this.pass(this.lag, this.rtLagB);
+        [this.rtLagA, this.rtLagB] = [this.rtLagB, this.rtLagA];
+        source = this.rtLagA;
+      }
       for (const spread of [1, 2.2]) {
-        this.blur.uniforms.tColor.value = this.rtBloomA.texture;
+        this.blur.uniforms.tColor.value = source.texture;
+        source = this.rtBloomA;
         this.blur.uniforms.uDir.value.set(tx * spread, 0);
         this.pass(this.blur, this.rtBloomB);
         this.blur.uniforms.tColor.value = this.rtBloomB.texture;
         this.blur.uniforms.uDir.value.set(0, ty * spread);
         this.pass(this.blur, this.rtBloomA);
+      }
+      if (this.rtHaloA && this.rtHaloB) {
+        this.blur.uniforms.tColor.value = this.rtBloomA.texture;
+        this.blur.uniforms.uDir.value.set(1 / this.rtHaloA.width, 0);
+        this.pass(this.blur, this.rtHaloB);
+        this.blur.uniforms.tColor.value = this.rtHaloB.texture;
+        this.blur.uniforms.uDir.value.set(0, 1 / this.rtHaloA.height);
+        this.pass(this.blur, this.rtHaloA);
+        this.soften(this.rtHaloA, this.rtHaloB, 2);
       }
     }
     this.pass(this.tape, target);
@@ -685,6 +820,15 @@ export class StylePost {
         u.uTorchDir.value.setFromMatrixPosition(torch.target.matrixWorld).sub(u.uTorchPos.value).normalize();
         u.uShadowMat.value.copy(torch.shadow.matrix);
       }
+      const sun = haze?.sun ?? null, sunMap = sun?.castShadow ? sun.shadow.map?.depthTexture ?? null : null;
+      u.tSunShadow.value = sunMap;
+      u.uSunColor.value.setScalar(0);
+      if (sun && sunMap) {
+        const c = sun.color, k = sun.intensity * haze!.sunDensity * SUN_HAZE;
+        u.uSunColor.value.set(c.r * k, c.g * k * 0.94, c.b * k * 0.8);
+        u.uSunDir.value.copy(sun.position).sub(sun.target.position).normalize();
+        u.uSunMat.value.copy(sun.shadow.matrix);
+      }
       for (let i = 0; i < 4; i++) {
         const l = haze?.lamps[i]?.light, g = u.uGlow.value[i] as Vector4;
         if (!l) { g.w = 0; continue; }
@@ -718,6 +862,8 @@ export class StylePost {
     this.reflect.dispose();
     this.mix.dispose();
     this.bright.dispose();
+    this.lag.dispose();
+    this.meter.dispose();
     this.ao.dispose();
     this.blur.dispose();
     this.tape.dispose();

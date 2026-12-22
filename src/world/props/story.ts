@@ -236,7 +236,8 @@ registerProp('baum', (b) => {
   // Laubbaum: gegabelter Stamm, unregelmäßige Kronenballen und darüber einzelne Blattbüschel
   let seed = 5; for (const c of b.id) seed = (seed * 31 + c.charCodeAt(0)) % 2147483647;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const bark = b.m({ color: 'brown', grime: 1.6, roughness: 1 } as never), dark = b.m({ color: 'petrol', grime: 1.2, roughness: 1 } as never), light = b.m({ color: 'petrol', grime: 0.5, roughness: 0.8, doubleSided: true } as never);
+  const bark = b.m({ color: 'brown', grime: 1.6, roughness: 1 } as never), dark = b.m({ color: 'laub', pattern: 'hecke', patternScale: 0.5, grime: 1.2, roughness: 1 } as never);
+  const leaves = (['laub', 'gras', 'laub'] as const).map((color, i) => b.m({ color, grime: 0.5 + i * 0.4, roughness: 0.8, doubleSided: true } as never));
   const seg = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, r0: number, r1: number) => {
     const d = new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0), m = put(b.group, cyl(r1, r0, d.length() + 0.04, bark, 9), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
@@ -245,13 +246,18 @@ registerProp('baum', (b) => {
   const crown: [number, number, number, number][] = [];
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + rnd() * 0.5, r = 0.45 + rnd() * 0.25, y = 2.05 + rnd() * 0.6; seg(0, 1.35 + i * 0.05, 0, Math.cos(a) * r, y, Math.sin(a) * r, 0.045, 0.018); crown.push([Math.cos(a) * r, y + 0.1, Math.sin(a) * r, 0.42 + rnd() * 0.16]); }
   crown.push([0, 2.85, 0, 0.5]);
-  const g = new THREE.PlaneGeometry(0.11, 0.075, 1, 1);
+  // Blatt: längs geknickte Raute
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-0.05, 0, 0, 0, 0.022, 0.012, 0.055, 0, 0, 0, -0.022, 0.012], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0.5, 0.5, 1, 1, 0.5, 0.5, 0], 2));
+  g.setIndex([0, 3, 2, 0, 2, 1]);
+  g.computeVertexNormals();
   for (const [x, y, z, r] of crown) {
     const geo = new THREE.IcosahedronGeometry(r * 0.86, 2), p = geo.getAttribute('position');
     for (let i = 0; i < p.count; i++) { const k = 1 + 0.16 * Math.sin(p.getX(i) * 13 + x * 9) * Math.cos(p.getY(i) * 11 + p.getZ(i) * 9); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.86, p.getZ(i) * k); }
     geo.computeVertexNormals();
     put(b.group, new THREE.Mesh(geo, dark), x, y, z).castShadow = true;
-    for (let i = 0; i < 80; i++) { const u = rnd() * 2 - 0.85, a = rnd() * Math.PI * 2, q = Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** 2)); const m = put(b.group, new THREE.Mesh(g, light), x + Math.cos(a) * q * r, y + Math.min(1, u) * r * 0.86, z + Math.sin(a) * q * r, rnd() * 3, rnd() * 6, rnd() * 3); m.castShadow = true; }
+    for (let i = 0; i < 150; i++) { const u = rnd() * 2 - 0.85, a = rnd() * Math.PI * 2, q = Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** 2)); const m = put(b.group, new THREE.Mesh(g, leaves[i % 3]), x + Math.cos(a) * q * r, y + Math.min(1, u) * r * 0.86, z + Math.sin(a) * q * r, rnd() * 3, rnd() * 6, rnd() * 3); m.castShadow = true; }
   }
   b.collide(0.3, 0.3, 2.4);
 });

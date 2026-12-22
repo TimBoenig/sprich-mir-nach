@@ -11,7 +11,9 @@ export type PatternName =
   | 'tiles'
   | 'checker'
   | 'dots'
-  | 'ceiling';
+  | 'ceiling'
+  | 'rasen'
+  | 'hecke';
 
 /** Sinnvolle Kachelgröße in Metern je Muster. */
 export const PATTERN_SCALE: Record<PatternName, number> = {
@@ -25,6 +27,8 @@ export const PATTERN_SCALE: Record<PatternName, number> = {
   checker: 1.0,
   dots: 0.3,
   ceiling: 0.6,
+  rasen: 1.6,
+  hecke: 0.9,
 };
 
 type G = CanvasRenderingContext2D;
@@ -268,7 +272,35 @@ const PAINT: Record<PatternName, (g: G, s: number, base: string, accent: string,
     g.lineWidth = Math.max(1, s / 200);
     g.strokeRect(s / 60, s / 60, s - s / 30, s - s / 30);
   },
+  // Rasen von oben: kurze Halme in alle Richtungen
+  rasen(g, s, base, _a, r) {
+    g.lineCap = 'round'; g.lineWidth = Math.max(1, s / 230);
+    foliage(g, s, base, r, 5200, (x, y, a) => {
+      const l = s * 0.028;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.6, y + Math.sin(a) * l * 0.6, x + Math.cos(a + 0.5) * l, y + Math.sin(a + 0.5) * l); g.stroke();
+    });
+  },
+  // Geschnittene Hecke: dichte kleine Blätter
+  hecke(g, s, base, _a, r) {
+    foliage(g, s, base, r, 2600, (x, y, a) => { g.beginPath(); g.ellipse(x, y, s * 0.021, s * 0.011, a, 0, 7); g.fill(); });
+  },
 };
+
+/** Übereinander liegende Halme oder Blätter, unten dunkel, oben hell. Läuft über den Rand hinaus, damit die Kachel passt. */
+function foliage(g: G, s: number, base: string, r: () => number, n: number, draw: (x: number, y: number, k: number) => void): void {
+  fill(g, s, shade(base, 0.42));
+  for (let i = 0; i < n; i++) {
+    const k = i / n, x = r() * s, y = r() * s;
+    // Farbton schwankt: manche Blätter gelblich, manche satt
+    const f = (0.55 + k * 0.6) * (0.85 + r() * 0.3), c = rgbOf(base), y0 = r() * 0.22;
+    g.fillStyle = g.strokeStyle = `rgb(${c.map((v, j) => Math.min(255, Math.round(v * f * (j === 0 ? 1 + y0 : j === 2 ? 1 - y0 : 1)))).join(',')})`;
+    const a = r() * 6.28;
+    for (const ox of [-s, 0, s]) for (const oy of [-s, 0, s]) {
+      if (x + ox < -s * 0.1 || x + ox > s * 1.1 || y + oy < -s * 0.1 || y + oy > s * 1.1) continue;
+      draw(x + ox, y + oy, a);
+    }
+  }
+}
 
 /** Schmale Adern dort, wo das Rauschen durch null geht. */
 function lerpAbs(n: number): number { return Math.max(0, 1 - Math.abs(n) * 5); }
