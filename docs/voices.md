@@ -9,6 +9,7 @@ Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
   (Ring, Lämpchen, Schallwellen, pumpende Membran; `src/world/props/talk.ts`, API `setTalking(on, farbe)` an `lautsprecher` und `radio`).
   Juna: nächster Lautsprecher im Raum. Durchsage und Nachhall: alle Lautsprecher im Raum. Radio: das Radio.
   Der Mann aus dem Film (FILM): Fernseher im Wartezimmer, als Moderator der Sendung (`A3_SHW_*`) alle Lautsprecher im Sendesaal, dort trägt er weiter (`carry` in `speech.ts`).
+  Feste Orte je Zeile stehen in `FROM` (Anrufer aus dem Hörer, Masken an ihrer Wand, das Band im Hallraum). Neue Zeile, die nicht aus dem üblichen Gerät ihres Sprechers kommt: dort eintragen.
   Summt Juna (`story:hum`), leuchtet der nächste Lautsprecher mit.
   Dr. Morgenroth: sein Sessel (EC_*) oder Band (BAND_*). Andenken: die Figur, wenn sie im Raum steht.
   Räume ohne Lautsprecher bekommen beim Start einen (neben einer Tür oder frei an der Wand), das Level bleibt unverändert.
@@ -25,3 +26,13 @@ Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
 - Klang pro Figur (Tiefpass Hz, Rauschen, Eiern) steht in `split.py` (`TAPE`). Änderbar, ohne neu zu erzeugen, wenn man die Rohdateien hat.
 - Nicht nach Gehör geprüft. Der Schnitt wurde nur über Sprechtempo je Zeile kontrolliert; auffällige Zeilen wurden einzeln neu erzeugt.
 - Zusätzlich legt `speech.ts` je Figur noch einen Filter (lo/hi) über die Aufnahmen. Falls es zu dumpf klingt: `PROFILES` für Clips lockern.
+
+## Gekürzte Aufnahmen (22.12.2026)
+
+Diese Zeilen hatten einen falschen Teil. Er ist aus der vorhandenen Aufnahme herausgeschnitten, nichts wurde neu erzeugt, die Schnitte sind nur an der Lautstärkekurve geprüft, nicht nach Gehör:
+DE und EN `A1_LIC_17`, `A1_STI_28`, `A3_STR_05`, `A3_FAL_10`, `BAND_3`, `A3_BLG_10`, `A3_LOC_06`, `EA_02B`; nur EN `A1_STI_16`, `A1_STI_18`, `A4_JUN_C8`.
+
+Wunschliste, sobald wieder Guthaben da ist (nicht nötig, nur schöner):
+
+- EN `A1_STI_16`: “Now my favourite part. The morning song. Three notes, like ‘Mor-gen-rot’: high, middle, low. I'll hum it twice, then you.”
+- EN `A1_STI_18`: “Almost. It goes down twice, like a staircase: Mor, gen, rot. Listen again.”

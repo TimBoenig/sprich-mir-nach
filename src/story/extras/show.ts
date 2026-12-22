@@ -150,7 +150,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
   await flee(s, {
     id: 'saal', start: { room: 'sendesaal', x: 0.7, z: 7.6 }, headStart: 2.4, crowd: 3,
     rooms: ['sendesaal', 'foyer', 'empfang', 'sonnengang'], doors: ['tuer_saal', 'tuer_foyer', 'tuer_empfang'],
-    goal: T('ZIEL_FLU_1'), target: 'zone.hall.end', hint: T('ZIEL_FLU_H'), lookLine: 'A3_FLU_01',
+    goal: T('ZIEL_FLU_1'), target: 'zone.hall.end', hint: T('ZIEL_FLU_H', { taste: s.ctx.input.label('run') }), lookLine: 'A3_FLU_01',
   });
   s.cue('door.unlock:tuer_buehne');
   s.next();

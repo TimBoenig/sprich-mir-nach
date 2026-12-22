@@ -187,7 +187,7 @@ const sonnengang: RoomDef = {
     { id: 'gang_pflanze', type: 'pflanze', x: 0.45, z: 17.4, params: { size: 0.9, pot: 'sun' } },
     { id: 'gang_pflanze2', type: 'pflanze', x: 2.45, z: 0.6, params: { size: 0.9, kind: 'palme', pot: 'orange' } },
     // Wegweiser zwischen Teeküche und Lichtstudio (stand vorher halb in der Teeküchentür)
-    { id: 'gang_wegweiser', type: 'schild', ...wall(gangSize, 'e', 13.4, 1.55), params: { text: tr('← Regie · Stimmkabine 1\nTeeküche · Lichtstudio →\nAbgleich am Gangende ↑'), w: 1.0, aspect: 1.9 } },
+    { id: 'gang_wegweiser', type: 'schild', ...wall(gangSize, 'e', 13.4, 1.55), params: { text: tr('← Lichtstudio · Abgleich\nTeeküche · Empfang →\nGegenüber: Regie · Kabine 1'), w: 1.15, aspect: 1.9 } },
     raumschild('gang_schild_empfang', gangSize, 'e', 17.45, tr('Empfang')),
     raumschild('gang_schild_regie', gangSize, 'w', 15.6, tr('Regie')),
     raumschild('gang_schild_tee', gangSize, 'e', 16.0, tr('Teeküche')),
@@ -500,7 +500,8 @@ const schneideraum: RoomDef = {
     { id: 'schnitt_band_a', type: 'tonband', x: 2.0, z: 0.35 },
     { id: 'schnitt_band_b', type: 'tonband', x: 3.2, z: 0.35, params: { prompt: tr('Band abspielen') } },
     { id: 'schnitt_tisch', type: 'tisch', x: 2.6, z: 3.2, params: { w: 1.6, d: 0.8 } },
-    { id: 'diktat_3', type: 'gegenstand', x: 2.9, z: 3.2, y: 0.74, params: { form: 'band', name: tr('Diktatband 3'), tags: ['band', 'diktat', 'diktat_3'] } },
+    { id: 'schnitt_schrank', type: 'regal', x: 3.6, z: 5.28, rot: 180, params: { w: 0.8, h: 1.2, fill: 'leer' } },
+    { id: 'diktat_3', type: 'gegenstand', x: 3.6, z: 5.25, y: 0.46, params: { form: 'band', name: tr('Diktatband 3'), tags: ['band', 'diktat', 'diktat_3'] } },
     { id: 'schnitt_regal', type: 'regal', x: 1.6, z: 5.3, rot: 180, params: { w: 2.0, fill: 'baender' } },
     { id: 'schnitt_stuhl', type: 'stuhl', x: 1.5, z: 1.92, rot: -90, params: { color: 'orange' } },
     { id: 'schnitt_liste', type: 'schild', ...wall(schnittSize, 'n', 3.9, 1.55), params: { text: tr('0417:\nLachen (0) · Schrei (0)\nName (0) · Atem (fehlt)'), w: 0.8, aspect: 1.8 } },

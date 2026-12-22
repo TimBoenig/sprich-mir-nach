@@ -322,7 +322,7 @@ Die Tür stellt Aufgaben. Das Andenken kann alles, was du dem Haus je gegeben ha
 
 ### A „Morgen"
 Die Tür öffnet sich. Du trittst hinaus, `decay` fällt auf 0, die Farben kommen zurück, Vögel. Hinter dir, hinter dem Glas, steht dein Andenken und hebt langsam die Hand. Es winkt nicht. Es legt sie an die Scheibe.
-- **Fast nichts gegeben** (höchstens 5 Punkte über der Untergrenze, Abschnitt 21): Es lächelt nicht. Es summt die fünf Töne, richtig. Abspann.
+- **Fast nichts gegeben** (höchstens 5 Punkte über der Untergrenze, Abschnitt 21): Es lächelt nicht. Es summt die drei Töne, richtig. Abspann.
 - **Ab 25 %:** Du gehst los, und in der Scheibe des Schaukastens am Vorplatz geht dein Spiegelbild einen halben Schritt später los als du. Abspann.
 
 ### B „Abgleich abgeschlossen"
@@ -336,7 +336,7 @@ Bedingungen: alle fünf Diktatbänder gehört, in Junas Zimmer unter 50 %.
 3. Sie sagt es. Mit deiner Stimme, weil sie keine andere dafür hat: „Auf Wiedersehen."
 4. Dann singt sie das Morgenlied zum letzten Mal, eine Minute lang, und bittet dich, die Augen zu schließen und nichts zu sagen, bis es still ist, denn solange du siehst und sprichst, hält der Nachhall sie fest. Der Nachhall tut alles, damit du öffnest oder antwortest: deine Stimme, die bettelt, dein Schrei, dein Lachen, die Stimme der Tür („Ausgang frei"), sogar ein falscher Spielabsturz-Ton. Juna wird dabei immer leiser.
 5. Hältst du durch: Stille. Wenn du die Augen öffnest, sitzen alle Rohlinge. Die AUFNAHME-Lampen sind aus. Morgenroth hat die Augen offen und weint. Er sagt ein Wort, sein erstes seit 1987: „Danke." Sein Andenken bleibt für immer bei 99 %.
-6. Der Weg zum Ausgang ist frei und hell. Dein Andenken sitzt am Empfang, das Gesicht wieder leer, und macht nichts mehr nach. Die Tür steht einfach offen. Abspann, darunter das Morgenlied, vier Töne. Den fünften summt niemand. Wer ihn selbst summt, bekommt eine letzte Texttafel: „Bis gleich."
+6. Der Weg zum Ausgang ist frei und hell. Dein Andenken sitzt am Empfang, das Gesicht wieder leer, und macht nichts mehr nach. Die Tür steht einfach offen. Abspann, darunter das Morgenlied, zwei Töne. Den dritten summt niemand. Wer ihn selbst summt, bekommt eine letzte Texttafel: „Bis gleich."
 
 Wer in Schritt 4 scheitert: Juna ist fort, aber der Nachhall hat ihr Lied. Ab jetzt summt er fehlerfrei. Der Rückweg ist der härteste im Spiel.
 

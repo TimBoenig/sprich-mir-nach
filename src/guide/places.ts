@@ -52,7 +52,7 @@ export const GO_TO: Record<string, string> = {
 export const WHERE: Record<string, string> = {
   'reception.badge': tr('am Drucker auf dem Empfangstresen'),
   'reception.phone': tr('das Telefon auf dem Empfangstresen'),
-  'booth1.headphones': tr('auf dem Pult in der Kabine'),
+  'booth1.headphones': tr('am Haken neben der Tür'),
   'booth.tape': tr('die Bandmaschine in der Kabine'),
   'light.stool': tr('der Hocker vor der Kamera'),
   'kitchen.cup': tr('die Tasse auf der Arbeitsplatte'),

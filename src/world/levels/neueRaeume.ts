@@ -134,7 +134,8 @@ const maske: RoomDef = {
   lamps: [{ x: 2.6, z: 0.8, y: 2.0, range: 6, fixture: 'none' }, { x: 1.4, z: 2.3, range: 5 }],
   triggers: [{ id: 'maske_betreten', once: true }],
   props: [
-    ...MASKEN.map((nr, i): PropDef => ({ id: `maske_0${nr}`, type: 'gipsmaske', ...wall(maskeSize, 'w', 0.75 + (i % 3) * 0.85, i < 3 ? 1.95 : 1.25, 0), params: { nr } })),
+    // Von links nach rechts gelesen: 0388 oben links, 0417 unten ganz rechts (Ziel und Juna sagen „ganz rechts“).
+    ...MASKEN.map((nr, i): PropDef => ({ id: `maske_0${nr}`, type: 'gipsmaske', ...wall(maskeSize, 'w', 2.45 - (i % 3) * 0.85, i < 3 ? 1.95 : 1.25, 0), params: { nr } })),
     { id: 'maske_platz_1', type: 'schminkplatz', x: 1.75, z: 0 }, { id: 'maske_platz_2', type: 'schminkplatz', x: 3.15, z: 0 }, { id: 'maske_platz_3', type: 'schminkplatz', x: 4.55, z: 0, params: { broken: true } },
     { id: 'maske_stuhl_1', type: 'frisierstuhl', x: 1.85, z: 1.25, rot: 165 }, { id: 'maske_stuhl_2', type: 'frisierstuhl', x: 3.2, z: 1.3, rot: 200, params: { color: 'coral' } },
     { id: 'maske_kopf_1', type: 'perueckenkopf', x: 1.25, z: 0.22, y: 0.785 }, { id: 'maske_kopf_2', type: 'perueckenkopf', x: 2.65, z: 0.2, y: 0.785 }, { id: 'maske_kopf_3', type: 'perueckenkopf', x: 3.65, z: 0.22, y: 0.785, params: { hair: false } }, { id: 'maske_kopf_4', type: 'perueckenkopf', x: 4.95, z: 0.2, y: 0.785 },

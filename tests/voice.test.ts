@@ -5,7 +5,8 @@ import { EventBus } from '../src/core/events';
 import { World } from '../src/world/World';
 import '../src/world/props';
 import { studioMorgenrot } from '../src/world/levels/studioMorgenrot';
-import { attachVoiceSources } from '../src/world/game/voiceSource';
+import { attachVoiceSources, FROM } from '../src/world/game/voiceSource';
+import { lines } from '../docs/story-lines.json';
 import { syllables } from '../src/audio/babble';
 import type { GameContext } from '../src/core/context';
 
@@ -68,6 +69,30 @@ describe('Wer spricht', () => {
     expect(v.at.x).toBeGreaterThan(saal.x); expect(v.at.x).toBeLessThan(saal.x + saal.w);
     expect(world.prop('saal_lautsprecher')!.api.isTalking?.()).toBe(true);
     world.dispose();
+  });
+
+  it.each([
+    ['A3_ANR_H1A', 'VORGAENGER', 'empfang', 'empfang_telefon', 'phone'],
+    ['A3_ANR_H2A', 'RADIO', 'empfang', 'empfang_telefon', 'phone'],
+    ['A3_ANR_T3', 'FILM', 'empfang', 'empfang_telefon', 'phone'],
+    ['A3_HEI_C1', 'DU_CLIP', 'teekueche', 'tee_telefon', 'phone'],
+    ['A3_MAS_M2', 'NACHHALL', 'maske', 'maske_0402', 'figure'],
+    ['A4_HAL_07', 'JUNA', 'hallraum', 'hall_anlage', 'tape'],
+  ])('%s kommt von dort, wo die Szene es zeigt', (id, speaker, room, prop, kind) => {
+    const { world, bus, got } = setup();
+    world.teleportTo(room, 2, 2, 0);
+    world.update(1 / 60, { forward: 0, right: 0, run: false, crouch: false, lookX: 0, lookY: 0, interact: false } as never);
+    bus.emit('story:line' as never, { id, speaker, text: 'Hallo.', seconds: 1 } as never);
+    const v = got[0] as { kind: string; at: THREE.Vector3 };
+    expect(v.kind).toBe(kind);
+    const p = world.prop(prop)!.group.getWorldPosition(new THREE.Vector3());
+    expect(Math.hypot(v.at.x - p.x, v.at.z - p.z)).toBeLessThan(1);
+    world.dispose();
+  });
+
+  it('jede Zeile mit festem Ort gibt es im Skript', () => {
+    const ids = (lines as { id: string }[]).map((l) => l.id);
+    for (const f of FROM) expect(ids.some((id) => f.line.test(id)), String(f.line)).toBe(true);
   });
 
   it('beim Summen leuchtet Junas Lautsprecher', () => {

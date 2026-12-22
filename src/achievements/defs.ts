@@ -45,7 +45,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   a('collectible', ['Sammlerstück', 'Fünfmal geschrien.'], ['Collector\'s Item', 'Screamed five times.'], { story: 'ERF_14' }),
   a('boss_dictates', ['Der Chef diktiert', 'Alle fünf Bänder gehört.'], ['The Boss Dictates', 'Heard all five tapes.'], { story: 'ERF_15' }),
   a('never_room', ['Dafür war hier nie Platz', 'An der Tür mit der ersten Grimasse gewonnen.'], ['No Room for That', 'Won at the door with your first grimace.'], { story: 'ERF_16' }),
-  a('hum_fifth', ['Bis gleich', 'Den fünften Ton gesummt.'], ['See You Soon', 'Hummed the fifth note.'], { story: 'ERF_21', hidden: true }),
+  a('hum_fifth', ['Bis gleich', 'Den dritten Ton gesummt.'], ['See You Soon', 'Hummed the third note.'], { story: 'ERF_21', hidden: true }),
   // ---- Enden
   a('end_a_cold', ['Fast nichts gegeben', 'Ende A, und es hat nicht gelächelt.'], ['Next to Nothing', 'Ending A, and it did not smile.'], { story: 'ERF_17', hidden: true }),
   a('end_b', ['Vollständig', 'Ende B.'], ['Complete', 'Ending B.'], { story: 'ERF_18', hidden: true }),

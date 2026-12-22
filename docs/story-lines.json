@@ -842,7 +842,7 @@
   {
    "id": "A1_STI_28",
    "speaker": "JUNA",
-   "text": "Weiter geht's. Lichtstudio, den Sonnengang runter, zweite Tür. Bis gleich!",
+   "text": "Weiter geht's. Lichtstudio. Bis gleich!",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt wieder, eine Spur zu fröhlich",
    "hum": true
@@ -936,7 +936,7 @@
   {
    "id": "A1_LIC_17",
    "speaker": "JUNA",
-   "text": "Du hast dir eine Pause verdient. Die Teeküche ist gegenüber. Der Kessel müsste gleich pfeifen.",
+   "text": "Du hast dir eine Pause verdient. Der Kessel müsste gleich pfeifen.",
    "section": "A1.5 Lichtstudio (R07)",
    "direction": "summt",
    "hum": true
@@ -2220,22 +2220,24 @@
    "speaker": "JUNA",
    "text": "Richtig. Das war ein Band. Ich habe aufgelegt.",
    "section": "A3.0a Vermittlung (R02)",
-   "hum": false
+   "direction": "summt zwei Töne",
+   "hum": true
   },
   {
    "id": "A3_ANR_06",
    "speaker": "JUNA",
    "text": "Ja. Weg damit. Es wird besser. Hast du gemerkt, wie echt das klang?",
    "section": "A3.0a Vermittlung (R02)",
-   "hum": false
+   "direction": "summt zwei Töne",
+   "hum": true
   },
   {
    "id": "A3_ANR_07",
    "speaker": "JUNA",
    "text": "Das war ein Mensch. … Das war ein echter Mensch, und jetzt ist die Leitung tot.",
    "section": "A3.0a Vermittlung (R02)",
-   "direction": "wenn der Spieler einen Menschen wegdrückt",
-   "hum": false
+   "direction": "summt zwei Töne. Wenn der Spieler einen Menschen wegdrückt",
+   "hum": true
   },
   {
    "id": "A3_ANR_08",
@@ -2257,8 +2259,8 @@
    "speaker": "JUNA",
    "text": "Sag nichts mehr. Schüttel den Kopf. Schnell!",
    "section": "A3.0a Vermittlung (R02)",
-   "direction": "der Hörer antwortet mit der Stimme des Spielers",
-   "hum": false
+   "direction": "summt zwei Töne. Der Hörer antwortet mit der Stimme des Spielers",
+   "hum": true
   },
   {
    "id": "A3_ANR_11",
@@ -2398,7 +2400,7 @@
   {
    "id": "A3_LOC_06",
    "speaker": "JUNA",
-   "text": "Es hat jetzt deine Sätze. Alle sieben. Glaub keinem davon. Auch nicht, wenn du recht hast.",
+   "text": "Es hat jetzt deine Sätze. Glaub keinem davon. Auch nicht, wenn du recht hast.",
    "section": "A3.1 Lockrufe",
    "direction": "summt",
    "hum": true
@@ -2420,7 +2422,7 @@
   {
    "id": "A3_SCH_03",
    "speaker": "SCHILD",
-   "text": "0417: Lachen (1) · Schrei ({n}) · Name (1) · Atem (fehlt)",
+   "text": "0417: Lachen ({l}) · Schrei ({n}) · Name (1) · Atem (fehlt)",
    "section": "A3.2 Schneideraum (R13)",
    "direction": "Liste an der Wand, zählt mit"
   },
@@ -2739,7 +2741,7 @@
   {
    "id": "A3_FAL_10",
    "speaker": "JUNA",
-   "text": "Es kann mich schneiden, bis ich alles sage. Nur summen kann es nicht. Das Lied war nie auf Band. Das war immer live.",
+   "text": "Es kann mich schneiden, bis ich alles sage. Nur summen kann es nicht.",
    "section": "A3.3 Die falsche Juna",
    "direction": "summt. In Stimmkabine 2",
    "hum": true
@@ -3273,7 +3275,7 @@
   {
    "id": "A3_BLG_10",
    "speaker": "JUNA",
-   "text": "Du bist blind durch einen ganzen Gang voll von ihnen gegangen. Das hat sich vor dir keiner getraut.",
+   "text": "Das hat sich vor dir keiner getraut.",
    "section": "A3.3b Der Blick im Sonnengang (R04)",
    "direction": "summt",
    "hum": true
@@ -3368,7 +3370,8 @@
    "speaker": "JUNA",
    "text": "Ich habe nichts gehört, und er auch nicht. Noch einmal.",
    "section": "A3.4a2 Köder (Regie, Stimmkabine 1, Fassung 5)",
-   "hum": false
+   "direction": "summt zwei Töne",
+   "hum": true
   },
   {
    "id": "A3_KOE_04",
@@ -3471,7 +3474,7 @@
   {
    "id": "A3_STR_05",
    "speaker": "ANDENKEN",
-   "text": "Die Sicherungen sind im Lager, an der hinteren Wand. Vier Schalter. Mach Licht. Ich mag das Dunkle auch nicht.",
+   "text": "Die Sicherungen sind im Lager. Vier Schalter. Mach Licht. Ich mag das Dunkle auch nicht.",
    "section": "A3.4b Stromausfall (R04, R11)"
   },
   {
@@ -5145,7 +5148,7 @@
    "speaker": "NACHHALL",
    "text": "Wir / sum-men / jetzt / auch. / Hörst / du?",
    "section": "A4.4 Der Rückweg",
-   "direction": "nur wenn Ende C gescheitert ist. Danach summt der Nachhall fehlerfrei, und es gibt keine echte Juna mehr. Entwarnung ist dann nur noch am Verstummen der Schritte zu erkennen"
+   "direction": "nur wenn Ende C gescheitert ist. Statt `A4_RUE_07`"
   },
   {
    "id": "A4_ERA_01",
@@ -5233,8 +5236,8 @@
    "speaker": "JUNA",
    "text": "Es will dir etwas sagen. Es findet nur kein Wort mehr dafür. … Halt noch einmal die Hand davor. Lass es in Ruhe.",
    "section": "A4.4a Ohne Bild (R07)",
-   "direction": "leise, fast mitleidig",
-   "hum": false
+   "direction": "summt zwei Töne. Leise, fast mitleidig",
+   "hum": true
   },
   {
    "id": "A4_ERA_09",
@@ -5628,6 +5631,14 @@
    "hum": true
   },
   {
+   "id": "EA_02B",
+   "speaker": "JUNA",
+   "text": "Geh. Dreh dich nicht um. Und wenn du morgen früh jemanden summen hörst: Das bin dann wirklich nur ich.",
+   "section": "Ende A „Morgen\"",
+   "direction": "summt. Statt `EA_02`, wenn der Lautsprecher im Hallraum abgeschaltet wurde: „Bis gleich“ gibt es dann auch bei ihr nicht mehr",
+   "hum": true
+  },
+  {
    "id": "EA_03",
    "speaker": "ANDENKEN",
    "text": "(summt das Morgenlied, richtig)",
@@ -5733,7 +5744,14 @@
    "speaker": "UI",
    "text": "Es klingelt bei dem Menschen, für den es gemacht wurde. Jemand macht auf.",
    "section": "Ende B „Abgleich abgeschlossen\"",
-   "direction": "danach Clip `FUER`"
+   "direction": "danach Clip `FUER`. Nur wenn zu Hause niemand gewarnt ist"
+  },
+  {
+   "id": "EB_09B",
+   "speaker": "UI",
+   "text": "Es klingelt bei dem Menschen, für den es gemacht wurde. Die Tür geht auf, so weit die Kette reicht.",
+   "section": "Ende B „Abgleich abgeschlossen\"",
+   "direction": "statt `EB_09`, wenn zu Hause gewarnt ist. Danach Clip `FUER`, dann `EB_10`"
   },
   {
    "id": "EB_08",
@@ -5896,7 +5914,7 @@
   {
    "id": "BAND_3",
    "speaker": "MORGENROTH",
-   "text": "Diktat, neunter Januar sechsundachtzig. Es sind nicht mehr vierhundert Andenken. Es ist eines. Es spricht mit allen Stimmen zugleich und bedankt sich. Es bedankt sich für alles. Absatz. Es hat keine Augen. Ich habe es geprüft: Im Dunkeln findet es mich nicht, solange ich selbst nichts sehe. Es sieht durch uns. Es hört durch uns. Es nimmt nichts. Wir geben. Jedes Mal, wenn einer hinsieht, wenn einer antwortet, wenn einer schreit. Neue Zeile. Juna summt wieder. Das ist das Einzige, was es nicht nachmachen kann. Das Lied war nie auf Band. Ich habe es ihr verboten, im Studio, wegen der Rechte. Gott sei Dank.",
+   "text": "Diktat, neunter Januar sechsundachtzig. Es sind nicht mehr vierhundert Andenken. Es ist eines. Es spricht mit allen Stimmen zugleich und bedankt sich. Es bedankt sich für alles. Absatz. Es hat keine Augen. Ich habe es geprüft: Im Dunkeln findet es mich nicht, solange ich selbst nichts sehe. Es sieht durch uns. Es hört durch uns. Es nimmt nichts. Wir geben. Jedes Mal, wenn einer hinsieht, wenn einer antwortet, wenn einer schreit. Neue Zeile. Juna summt wieder. Das ist das Einzige, was es nicht nachmachen kann. Gott sei Dank.",
    "section": "Diktatbänder (Dr. Morgenroth)",
    "direction": "Fundort: Schneideraum (R13), Akt 3. Die Regeln, von ihm bestätigt"
   },
@@ -6114,7 +6132,7 @@
   {
    "id": "FUND_06_D",
    "speaker": "SCHILD",
-   "text": "Hausordnung für das Personal, 1986. 1. Brennt AUFNAHME: nicht sprechen. 2. Im Lager: die Rohlinge nicht aus den Augen lassen. 3. Sagt Fräulein Juna „Augen zu“: Augen zu. 4. Bei Stromausfall: Sicherungen im Lager, hintere Wand.",
+   "text": "Hausordnung für das Personal, 1986. 1. Brennt AUFNAHME: nicht sprechen. 2. Im Lager: die Rohlinge nicht aus den Augen lassen. 3. Sagt Fräulein Juna „Augen zu“: Augen zu. 4. Bei Stromausfall: Sicherungen im Lager, vom Gang aus rechts.",
    "section": "Fundstücke"
   },
   {
@@ -6128,7 +6146,7 @@
   {
    "id": "FUND_06_N",
    "speaker": "UI",
-   "text": "Hausordnung: Bei AUFNAHME nicht sprechen. Rohlinge im Blick behalten. Augen zu, wenn Juna es sagt. Die Sicherungen sind im Lager, hintere Wand.",
+   "text": "Hausordnung: Bei AUFNAHME nicht sprechen. Rohlinge im Blick behalten. Augen zu, wenn Juna es sagt. Die Sicherungen sind im Lager, vom Gang aus rechts.",
    "section": "Fundstücke"
   },
   {
@@ -6195,7 +6213,7 @@
   {
    "id": "FUND_10_D",
    "speaker": "SCHILD",
-   "text": "16. November 1979. Papa will noch sieben Sätze von mir. Morgen fahre ich hin. Danach sage ich ihm, dass ich ausziehe. Ich habe es geübt: Auf Wiedersehen, Papa. Es klingt komisch. Bei uns sagt das keiner.",
+   "text": "15. November 1979. Papa will noch sieben Sätze von mir. Morgen fahre ich hin. Danach sage ich ihm, dass ich ausziehe. Ich habe es geübt: Auf Wiedersehen, Papa. Es klingt komisch. Bei uns sagt das keiner.",
    "section": "Fundstücke",
    "direction": "Schulheft, Mädchenschrift"
   },
@@ -7231,7 +7249,7 @@
   {
    "id": "ZIEL_STR_1",
    "speaker": "UI",
-   "text": "Geh ins Lager zum Sicherungskasten an der hinteren Wand",
+   "text": "Geh ins Lager zum Sicherungskasten, rechts an der Wand",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
@@ -7250,7 +7268,7 @@
   {
    "id": "ZIEL_STR_2H",
    "speaker": "UI",
-   "text": "Der Kasten hängt an der hinteren Wand. Schalter ansehen und benutzen. Nicht blinzeln, Summen lässt sie schlafen.",
+   "text": "Der Kasten hängt an der Wand rechts, wenn du aus dem Sonnengang kommst. Schalter ansehen und benutzen. Nicht blinzeln, Summen lässt sie schlafen.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
    "direction": "Hinweis"
   },
@@ -7724,7 +7742,7 @@
   {
    "id": "ZIEL_SCL_7",
    "speaker": "UI",
-   "text": "Geh durch die neue Tür zurück in den Sonnengang",
+   "text": "Geh in den Sonnengang",
    "section": "Ziele Fassung 3"
   },
   {
@@ -8872,13 +8890,13 @@
   {
    "id": "HOR_INV_Z0",
    "speaker": "UI",
-   "text": "Geh ins Lager der Schlafenden",
+   "text": "Geh ins Rohlingslager",
    "section": "Horror-Szenen: Überwachungsbild und Inventur"
   },
   {
    "id": "HOR_INV_Z1",
    "speaker": "UI",
-   "text": "Stell dich zwischen die Schlafenden, in die Mitte",
+   "text": "Stell dich zwischen die Rohlinge, in die Mitte",
    "section": "Horror-Szenen: Überwachungsbild und Inventur"
   },
   {
@@ -8966,7 +8984,7 @@
    "speaker": "JUNA",
    "text": "In den Spind, schnell! Steht es vor dir, mach die Augen zu. Sonst sieht es dich durch dich.",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
-   "direction": "summt nicht, hastig",
+   "direction": "summt zwei Töne, hastig",
    "hum": true
   },
   {
@@ -8974,8 +8992,8 @@
    "speaker": "JUNA",
    "text": "Sie sind hinter dir. Lauf! Durchs Foyer, in den Sonnengang, bis ganz ans Ende!",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
-   "direction": "ruft. Ersetzt das leise Weggehen",
-   "hum": false
+   "direction": "summt zwei Töne. Ruft. Ersetzt das leise Weggehen",
+   "hum": true
   },
   {
    "id": "A3_FLU_01",
@@ -8990,8 +9008,8 @@
    "speaker": "JUNA",
    "text": "Es hat ein neues Wort gefunden. Lauf! Vorn stehen sie. Hinten herum, durch den Schneideraum!",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
-   "direction": "ruft. Anfang von `act4.corridor`",
-   "hum": false
+   "direction": "summt zwei Töne. Ruft. Anfang von `act4.corridor`",
+   "hum": true
   },
   {
    "id": "A4_FLU_03",
@@ -9067,7 +9085,7 @@
   {
    "id": "ZIEL_FLU_H",
    "speaker": "UI",
-   "text": "Umschalt halten zum Rennen. Nicht umsehen. Türen hinter dir zumachen hält es auf.",
+   "text": "{taste} halten zum Rennen. Nicht umsehen. Türen hinter dir zumachen hält es auf.",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
    "direction": "Hinweis"
   },

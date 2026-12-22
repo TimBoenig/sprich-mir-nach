@@ -70,7 +70,7 @@ const PLAN: Record<string, Satz> = {
   },
 
   regie: { immer: [R.an('pinnwand', 'n', 0.95, 1.5, { w: 0.8, h: 0.6, text: tr('Nicht mit ihm\nsprechen') }), i('kabeltrasse', at(2.5, 3.1, 0, 2.8), { len: 4.8, haengt: 3 }), i('papiere', at(3.4, 2.2), { n: 5, spread: 0.35 }), i('bandsalat', at(1.2, 1.9), { r: 0.3, n: 5 }), R.an('foto', 'e', 2.85, 1.75, { bild: 'technik', w: 0.3 }), R.webe('w', 0.45)] },
-  stimmkabine_1: { immer: [i('papiere', at(2.6, 3.2), { n: 4, spread: 0.3 }), i('hausschuhe', at(1.25, 0.45, 20)), i('schirmstaender', at(3.75, 3.7))] },
+  stimmkabine_1: { immer: [i('papiere', at(2.6, 3.2), { n: 4, spread: 0.3 }), i('hausschuhe', at(1.25, 0.45, 20))] },
   stimmkabine_2: { immer: [K2.an('gekritzel', 's', 2.1, 1.3, { w: 0.65, h: 1.2, zeilen: 13 }), i('hausschuhe', at(0.4, 1.75, 150), { color: 'petrol' }), i('papiere', at(1.3, 1.4), { n: 8, spread: 0.5 }), K2.webe('w', 0.4)] },
 
   teekueche: {
