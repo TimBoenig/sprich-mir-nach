@@ -15,24 +15,33 @@ import { horror } from '../horror';
 import { blindWalk } from './blind';
 import { T } from './text';
 import { beside, freeSpot, shock } from './util';
+import type { ClipId } from '../../tv/programme';
 
 const mappe = (s: Script) => s.ctx.services.tryGet('mappe');
 const tv = (s: Script, id: string, vars: Record<string, string | number> = {}): void => s.cue('prop.text:warte_fernseher', { text: T(id, vars).toUpperCase() });
+
+/** Sendung auf dem Fernseher (src/tv), dazu die Texttafel `id` als Bauchbinde. Ohne Video bleibt die Tafel stehen. */
+const show = (s: Script, clip: ClipId, id?: string, speed = 1): void => {
+  if (id) tv(s, id);
+  s.cue('tv.play:warte_fernseher', { clip, caption: id ? T(id).toUpperCase() : '', speed });
+};
 
 // ------------------------------------------------------------------ Akt 1: Begrüßungsfilm
 export async function welcomeFilm(s: Script): Promise<void> {
   await s.say('A1_FILM_01');
   s.cue('prop.on:warte_fernseher', { on: true });
-  tv(s, 'A1_FILM_K0');
+  show(s, 'sonnenaufgang', 'A1_FILM_K0');
   s.cue('sfx:static_burst'); s.sub('SUB_42');
   await s.reach('waiting.tv', { radius: 2.8, timeout: 30, fallbackWait: 1, goal: T('ZIEL_FILM') });
   const g = s.goal(T('ZIEL_FILM_2'), { kind: 'do' });
   await s.hum('full');
-  tv(s, 'A1_FILM_K1'); await s.say('A1_FILM_02');
-  tv(s, 'A1_FILM_K2'); await s.sayAll('A1_FILM_03', 'A1_FILM_04', 'A1_FILM_05');
-  tv(s, 'A1_FILM_K3'); await s.say('A1_FILM_06');
-  tv(s, 'A1_FILM_K4'); await s.say('A1_FILM_07');
-  tv(s, 'A1_FILM_K0'); await s.say('A1_FILM_08');
+  show(s, 'fruehstueck', 'A1_FILM_K1'); await s.say('A1_FILM_02');
+  show(s, 'aufnahme', 'A1_FILM_K2'); await s.say('A1_FILM_03');
+  show(s, 'fernsehabend'); await s.say('A1_FILM_04');
+  show(s, 'schlafbild'); await s.say('A1_FILM_05');
+  show(s, 'zeiger', 'A1_FILM_K3'); await s.say('A1_FILM_06');
+  show(s, 'abgleich', 'A1_FILM_K4'); await s.say('A1_FILM_07');
+  show(s, 'sonnenaufgang', 'A1_FILM_K0'); await s.say('A1_FILM_08');
   s.clearGoal(g);
   await s.wait(0.8);
   s.cue('prop.on:warte_fernseher', { on: false });
@@ -195,20 +204,24 @@ export const extraPhases: PhaseDef[] = [
   scene('act3.tv', 'act3', { spawn: 'reception', next: 'act3.lures', decay: 0.71 }, async (s) => {
     const { ctx } = s;
     s.cue('prop.on:warte_fernseher', { on: true });
-    tv(s, 'A1_FILM_K0');
+    show(s, 'sonnenuntergang', 'A1_FILM_K0');
     s.cue('sfx:static_burst'); s.sub('SUB_42');
     await s.reach('waiting.tv', { radius: 3.2, timeout: 45, fallbackWait: 1, goal: T('ZIEL_TV_1') });
-    tv(s, 'A1_FILM_K1');
+    // Derselbe Film. Nur ist der leere Stuhl am Frühstückstisch jetzt besetzt.
+    show(s, 'fruehstueck_417', 'A1_FILM_K1');
     await s.say('A3_TV_01');
     await s.say('A3_TV_02');
-    tv(s, 'A1_FILM_K2');
+    show(s, 'aufnahme_417', 'A1_FILM_K2');
     await s.say('A3_TV_03');
     await s.say('A3_TV_04');
     const photo = ctx.services.get('clips').getImage('FOTO_LAECHELN');
     if (photo) s.cue('prop.image:warte_fernseher', { canvas: photo });
     await s.say('A3_TV_05');
-    await s.say('A3_TV_06');
     s.cue('prop.image:warte_fernseher');
+    show(s, 'unterwegs');
+    await s.say('A3_TV_06');
+    await s.wait(2.6);
+    s.cue('tv.stop:warte_fernseher');
     s.cue('sfx:static_burst');
     s.cue('prop.text:warte_fernseher', { text: T('A3_TV_07', { prozent: Math.round(ctx.completeness.value) }).replace(' · ', '\n') });
     await s.say('A3_TV_08');
