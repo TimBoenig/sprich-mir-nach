@@ -305,7 +305,7 @@ Die Kennungen (zum Beispiel `A1.4`) sind zugleich die Abschnitte im Skript.
 - **A3.1 Lockrufe.** Deine Stimme ruft aus verschiedenen Räumen „Komm her." Der richtige Weg ist der, aus dem das Summen kommt. Hinter den falschen Türen stehen Rohlinge, sehr nah.
 - **A3.2 Schneideraum (R13).** Bandschleifen hängen wie Girlanden. Auf sechs Monitoren dein Gesicht in Teilen: linkes Auge, rechtes Auge, Mund, jeweils live. Lauschen, während der Nachhall dich verhört: „Bist / du / da?" „Bist du / allein?" „Wie / heißt / du?" Dann spielt er, wenn vorhanden, deinen Schrei. Dann dein Lachen. Diktatband 3.
 - **A3.3 Die falsche Juna.** Eine Stimme, die wie Juna klingt, führt dich freundlich zu einem Stimmschloss und bittet: „Sag einfach deinen Namen, dann geht sie auf." Sie hat nicht gesummt. Gehorchst du: „Danke, [dein NAME-Clip]." Plus 15 %. Bleibst du zwanzig Sekunden still, summt die echte Juna hinter der gegenüberliegenden Wand, und dort geht eine Klappe auf. Danach, in Stimmkabine 2 (R12): „Ich sage deinen Namen nie. Namen gehören denen, die sie tragen."
-- **A3.4 Lichtstudio (R07).** Blind-Phase mit drei Entwarnungen. Erst Junas Stimme ohne Summen. Dann deine eigene: „Du kannst die Augen jetzt aufmachen." (Satz S4.) Dann dein Flüstern am Ohr: „Schlaf gut." Erst dann das echte Summen.
+- **A3.4 Lichtstudio (R07).** *Seit Fassung 8 ersetzt durch das Gruppenbild, Abschnitt 28.* Blind-Phase mit drei Entwarnungen. Erst Junas Stimme ohne Summen. Dann deine eigene: „Du kannst die Augen jetzt aufmachen." (Satz S4.) Dann dein Flüstern am Ohr: „Schlaf gut." Erst dann das echte Summen.
 - **A3.5 Sonnengang (R04): Sieh nicht hin.** Am Ende des Flurs steht dein Andenken und will angesehen werden. Solange das Auge-Symbol über der Tür offen ist, musst du den Kopf real wegdrehen und trotzdem vorwärtsgehen. Rechts Teppich, links Fliesen, dazwischen das Geländer. Es spricht dabei freundlich auf dich ein.
 - **A3.6 Lächel-Schleuse (R14).** Ein enger Durchgang, ein Schild, eine Kamera: „Bitte lächeln." Dreißig Sekunden. Licht aus. Ein Rohling direkt vor der Linse. Dein eigener Schrei. Ein Monitor zeigt dich und meldet „LÄCHELN NICHT ERKANNT", obwohl du lächelst, nur um dich zu verunsichern. Die letzten fünf Sekunden: „Augen zu. Weiterlächeln."
 - **A3.7 Hinter der Schleuse.** Dein Andenken wartet. Es spricht zum ersten Mal eigene Sätze: „Warum läufst du vor mir weg? Ich bin doch du." Es geht rückwärts die Treppe hinunter, ohne den Blick von dir zu nehmen.
@@ -436,7 +436,7 @@ Passend zu `docs/architecture.md`. Die Namen sind ein Vorschlag, die Reihenfolge
 | `act3.cutting` | R13 `cutting` | | Verhör, Band 3 (A3.2) | Lampe aus |
 | `act3.fakejuna` | R10 `backhouse` | | falsche Juna (A3.3) | Schloss oder Klappe |
 | `act3.booth2` | R12 `booth2` | ja, sicher | Aufklärung, Band löschen (A3.3) | Tür |
-| `act3.light` | R07 `light` | | drei Entwarnungen (A3.4) | Phase vorbei |
+| `act3.light` | R07 `light` | | Gruppenbild (Abschnitt 28, vorher drei Entwarnungen A3.4) | Phase vorbei |
 | `act3.dontlook` | R04 `hall` | ja | Sieh nicht hin (A3.5) | Gangende |
 | `act3.smilegate` | R14 `gate` | | Lächel-Schleuse (A3.6) | Tür offen |
 | `act3.meet` | R14 `gate_out` | | das Andenken spricht (A3.7) | Zeile `A3_HIN_05` |
@@ -490,7 +490,7 @@ Dazu kommen Fundstücke zum Ansehen (Einladung, Zeitschrift, Kinderfunk-Foto, Ze
 | `act3.tv` Sendeschluss | Wartezimmer | Der Film läuft wieder, das Andenken spricht die Sätze des Spielers. Licht aus, jemand sitzt neben dir | Wiedereinspielen der Stimme |
 | `act3.blindwalk` Der Blick | Sonnengang | Mit offenen Augen durch den Gang voller Rohlinge. Dreimal geht das Licht aus: stehen bleiben, Augen zu, bis der Gong kommt. Danach stehen sie näher, beim dritten Mal lügt eine Stimme | Augen zu |
 | `act3.blackout` Stromausfall | Sonnengang, Lager | Juna bricht mitten im Satz ab. Stille. Das Andenken hilft: vier Sicherungen im Lager, im Dunkeln, zwischen den Rohlingen | erster Ausfall |
-| Die Regale (in `act4.archive`) | Archiv | Dasselbe zwischen den Regalen, bei jedem Mal steht einer mehr da, zwei Stimmen lügen | Augen zu |
+| Die Regale (in `act4.archive`) | Archiv | Seit Fassung 8 ersetzt: fahrende Regale, siehe Abschnitt 28 | |
 
 ### Reihenfolge
 
@@ -617,3 +617,38 @@ Anlass: Tim, 22.12.: Das Spiel ist 6 von 10 und soll 8 von 10 werden, die Story 
 **Gekürzt:** drei Haltungen im Nachabgleich, ein Traum im Schlafsaal.
 
 Reihenfolge: … → `act3.decoy` → **`act3.plan`** → `act3.blackout` → … → `act3.dorm` → **`act3.home`** → `act3.dontlook` → …
+
+## 27. Fassung 8: Die eigene Stimme
+
+Anlass: Tim, 22.12.: originelle, einmalige Szenen statt Wiederholungen, dazu die Frage nach psychologischen Effekten, die Spiele bisher kaum nutzen. Zwei davon passen genau zu diesem Spiel, weil es die Stimme des Spielers hat.
+
+**Die heimliche Veränderung (Akt 2 und 3).** Jedes Mal, wenn das Haus eine Aufnahme des Spielers abspielt, klingt sie ein wenig ängstlicher als beim letzten Mal. In Akt 1 ist sie echt, danach wächst der Wert von Abschnitt zu Abschnitt auf 60 von 100. Nichts im Spiel weist darauf hin. Hintergrund: Menschen bemerken eine langsam veränderte eigene Stimme meist nicht und übernehmen sogar das Gefühl darin.
+
+**`act3.regler` „Der Regler“ (Regie), zwischen `act3.plan` und `act3.blackout`.** Hier kommt es heraus. Ein Gerät auf dem Mischpult spielt den ersten Satz aus Akt 1 und zeigt das Protokoll der Nacht: wo, wann und wie viel Angst dazukam. Dann soll der Spieler den Schieber selbst dahin stellen, wo er sich hört. Danach zeigt es, wie weit er danebenliegt, und spielt das Original. Bis 12 gilt er als wiedererkannt (4 % weniger). Sonst glaubt er etwas über sich, das nicht stimmt, und das Haus spricht von da an mit diesem Wert. Am Ende fährt der Schieber allein auf 100, das Gerät geht aus, und die Stimme kommt noch einmal, hinter ihm.
+
+**`act3.cutting` „Ein Wort“ (Schneideraum), ersetzt das lange Verhör zum Zuhören.** Dem Haus fehlt ein Wort: „ich“. Der Spieler sagt es immer wieder, bis es nach nichts mehr klingt (semantische Sättigung), und die Schrift auf den Monitoren zerfällt mit. Ab dem sechsten Mal fällt seine eigene Aufnahme ein, nach dem sechzehnten zählt das Haus ohne ihn bis 30. Dann beantwortet es seine Fragen selbst: „Bist du allein?“ „Wie heißt du?“ „Ich.“ Schweigen geht: Dann schneidet es das Wort aus einem alten Satz, und es gibt 4 % weniger.
+
+**Folgen.** Das eine Wort kommt nur noch zweimal zurück: am Telefon und im Hallraum. Der eingestellte Wert färbt jede Aufnahme in Akt 4 und den Enden.
+
+**Verworfen:** ein fremdes Gesicht im Spiegel (Spiegel gibt es schon mehrfach, ohne Kamera wirkungslos) und untergeschobene Entscheidungen (das macht die Zeugenprobe).
+
+Reihenfolge: … → `act3.lures` → **`act3.cutting`** → `act3.mask` → … → `act3.plan` → **`act3.regler`** → `act3.blackout` → …
+
+## 28. Fassung 8: Einmalige Szenen
+
+Anlass: Tim, 22.12.: mehr Szenen wie die mit dem Vater. Originell, nichts, was sich wiederholt, denn ein kurzes Spiel darf nicht lahm sein. „Augen zu“ und „nicht blinzeln“ kamen je dreimal in fast gleicher Form vor. Die schwächeren Fassungen sind ersetzt, nicht ergänzt. Keine neuen Aufnahmen.
+
+| Abschnitt | Vorher | Jetzt |
+|---|---|---|
+| `act3.light` | Augen zu, drei Entwarnungen | **Das Gruppenbild** |
+| Ende von `act4.archive` | Blick zwischen den Regalen | **Die Rollregale** |
+| `act4.return`, nach der Inventur | zweiter Blinzel-Raum | **Im Gleichschritt** |
+| `act3.blackout`, Weg zurück | zweiter Blinzel-Raum | **Das leere Lager** |
+
+**Das Gruppenbild (Lichtstudio).** Im Dunkeln steht die große Studiokamera. Der Spieler löst aus und sieht nur im Blitz, was da ist: erst ein leerer Hocker, dann eine nette Gruppe, dann dieselben Leute leer und näher, dann zeigen alle auf den Hocker, dann niemand mehr, nur Atem. Zuletzt löst die Kamera von selbst aus. Danach soll er selbst aufs Bild. Das Band vom Nachmittag bittet, stillzuhalten, der Verschluss bleibt elf Sekunden offen. Wer den echten Kopf schüttelt, ist auf dem Abzug nur ein Strich, wer stillhält, schenkt der Kopie ein scharfes Gesicht. Der Abzug zeigt, was es war.
+
+**Die Rollregale (Archiv).** Die Regale stehen auf Schienen, und es ist immer nur ein Gang offen. Der Spieler kurbelt ihn auf, geht hinein, und hinter ihm dreht jemand das Rad zurück. Rennen, bis ans Ende. Wer stecken bleibt, bezahlt und kommt trotzdem weiter.
+
+**Im Gleichschritt (Rohlingslager).** Das Lager wird geräumt. Die Andenken ziehen in einer Reihe unter der Deckenschiene hinaus, unter dem Schild 0417 ist ein Platz frei. Gehen sie, geh. Stehen sie, steh, dann drehen sich alle Köpfe. Niemand hetzt: Bleibt der Spieler zurück, wartet die ganze Reihe auf ihn.
+
+**Das leere Lager (Stromausfall).** Vier Sicherungen lang standen die Rohlinge um den Kasten herum. Als das Licht angeht, ist der Raum leer. Nasse Fußspuren führen hinaus, dorthin, wo der Spieler jetzt hinmuss.

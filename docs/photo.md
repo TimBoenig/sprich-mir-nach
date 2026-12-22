@@ -25,6 +25,8 @@ const off = ctx.services.get('photo').add({ id: 'x.1', obj: 'waiting.aquarium', 
 
 `obj` ist ein Name aus `src/world/game/names.ts`, `y` die Höhe der Schrift darüber. Wer nah steht und auf den Gegenstand zielt, trifft auch. Ein Motiv zählt nur aus demselben Raum. `off()` meldet es ab. Jede Aufnahme meldet `photo:shot { motifs }` auf dem Bus.
 
+**Gruppenbild.** `photo.group(…)` macht ein einzelnes Bild ohne Sucher, mit Figuren, die nur für diese Aufnahme da sind (`Extra.params`), und zieht eine davon auf Wunsch zu einem Strich (`smear()` in `shot.ts`). Benutzt von `act3.light`.
+
 **Regeln**
 
 - Zahl der Lichter bleibt gleich: Der Blitz ist das vorhandene Taschenlicht, für die eine Aufnahme heller, breiter und an die Kamera gesetzt.

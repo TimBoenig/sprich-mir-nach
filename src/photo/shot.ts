@@ -35,8 +35,32 @@ void main() {
 }`;
 
 /** Wer im Bild steht und dort, wo er steht, sonst nicht zu sehen ist (Weltkoordinaten, rot in Bogenmaß). */
-export interface Extra { x: number; z: number; rot: number; arms?: number; you?: boolean; pose?: 'sitzen' }
+export interface Extra { x: number; z: number; rot: number; arms?: number; you?: boolean; pose?: 'sitzen'; params?: Record<string, unknown> }
 export interface ShotOptions { eye: THREE.Vector3; yaw: number; pitch: number; objects?: THREE.Object3D[]; figures?: Extra[] }
+
+/** Ein Kopf, der sich während der Aufnahme bewegt hat: nur noch ein Strich quer durchs Bild. `at` und `size` in halben Bildbreiten. */
+export function smear(c: HTMLCanvasElement, at: { x: number; y: number }, size: number): void {
+  const g = c.getContext('2d'), half = c.width / 2, r = (size * half) / 2;
+  if (!g || r < 2) return;
+  const cx = half + at.x * half, cy = half - at.y * half;
+  const src = document.createElement('canvas');
+  src.width = src.height = Math.ceil(r * 2.4);
+  const k = src.getContext('2d')!, m = src.width / 2;
+  k.drawImage(c, cx - m, cy - m, src.width, src.height, 0, 0, src.width, src.height);
+  // weiche Kante, sonst sieht man das ausgeschnittene Quadrat
+  const soft = k.createRadialGradient(m, m, r * 0.55, m, m, m);
+  soft.addColorStop(0, '#000'); soft.addColorStop(1, 'transparent');
+  k.globalCompositeOperation = 'destination-in';
+  k.fillStyle = soft; k.fillRect(0, 0, src.width, src.height);
+  const wide = r * 1.5, n = 40;
+  // Reihenfolge gemischt: Sonst liegt das letzte Bild obenauf, und an einem Ende ist das Gesicht wieder scharf.
+  for (let i = 0; i < n; i++) {
+    const t = ((i * 17) % n) / (n - 1) * 2 - 1;
+    g.globalAlpha = 0.13;
+    g.drawImage(src, cx - m + t * wide, cy - m + Math.sin(t * 2.6) * r * 0.12);
+  }
+  g.globalAlpha = 1;
+}
 
 /** Licht und Ziel an Weltpunkte setzen, egal woran sie hängen. */
 function aimLight(light: THREE.SpotLight, at: THREE.Vector3, to: THREE.Vector3): void {
@@ -65,7 +89,7 @@ export function createShooter(ctx: GameContext, stage: () => WorldStage | null):
     const id = `foto_gestalt_${i}`, d = room.def, m = 0.35;
     const x = THREE.MathUtils.clamp(f.x - d.x, m, d.w - m), z = THREE.MathUtils.clamp(f.z - d.z, m, d.d - m);
     s.world.removeProp(id);
-    const p = s.world.spawnProp(room.id, { id, type: 'rohling', x, z, rot: THREE.MathUtils.radToDeg(f.rot), params: { solid: false, pose: f.pose ?? 'gerade', ...(f.you ? { color: 'petrol' } : {}) } });
+    const p = s.world.spawnProp(room.id, { id, type: 'rohling', x, z, rot: THREE.MathUtils.radToDeg(f.rot), params: { solid: false, pose: f.pose ?? 'gerade', ...(f.you ? { color: 'petrol' } : {}), ...f.params } });
     if (!p) return () => {};
     const api = p.api as unknown as Api;
     if (f.arms) api.setArms?.(f.arms, f.arms);

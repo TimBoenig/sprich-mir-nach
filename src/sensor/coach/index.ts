@@ -210,7 +210,8 @@ export default defineModule({
       if (g.clear) { if (g.id === goalId) { goalId = 0; show(null); } return; }
       goalId = g.id;
       skip = g.skip === true;
-      show(g.kind === 'do' && g.sense && (CAMERA_SENSES.includes(g.sense) || MIC_SENSES.includes(g.sense)) ? g.sense : null);
+      // „Ein Wort“ zählt selbst und sichtbar mit. Der Pegel hier hielte ein kurzes Wort für zu leise.
+      show(g.kind === 'do' && g.rule !== 'word' && g.sense && (CAMERA_SENSES.includes(g.sense) || MIC_SENSES.includes(g.sense)) ? g.sense : null);
     });
     ctx.bus.on('coach:progress', (p) => { if (p.value !== null && p.value > (progress ?? 0)) roseAt = ctx.time.realNow; progress = p.value; });
     ctx.bus.on('coach:melody', (m) => {

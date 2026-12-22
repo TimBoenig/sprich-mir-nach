@@ -22,7 +22,7 @@ function write(s: Script, id: string, minute: number): void {
   sfx(s, 'printer', BOARD, 1.2);
 }
 
-export const plan: PhaseDef = scene('act3.plan', 'act3', { spawn: 'hall', next: 'act3.blackout', checkpoint: true, decay: 0.82 }, async (s) => {
+export const plan: PhaseDef = scene('act3.plan', 'act3', { spawn: 'hall', next: 'act3.regler', checkpoint: true, decay: 0.82 }, async (s) => {
   const { ctx } = s, mappe = ctx.services.tryGet('mappe');
   s.cue('door.unlock:tuer_regie');
   s.cue('room.lights:regie', { on: true });
@@ -60,6 +60,5 @@ export const plan: PhaseDef = scene('act3.plan', 'act3', { spawn: 'hall', next: 
     else { ctx.completeness.give('give.looked', 2); shock(s, 'plan_antwort', 0.35); }
     await s.wait(3.6);
   });
-  await s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_KOE_6') });
   s.next();
 });

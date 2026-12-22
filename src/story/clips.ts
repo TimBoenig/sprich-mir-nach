@@ -1,10 +1,13 @@
 /**
  * Everything the game records from the player (story.md §12 "Was das Spiel von dir aufnimmt").
  * MEMORY ONLY: nothing is saved or uploaded; wiped on reload/new game.
- * Audio: NAME, S1..S7, FLUESTERN, LAUT, SUMMEN, LACHEN, SCHREI_1.., LEBWOHL, KOEDER. Images: FOTO_LAECHELN, FOTO_SCHLAF.
+ * Audio: NAME, S1..S7, FLUESTERN, LAUT, SUMMEN, LACHEN, SCHREI_1.., LEBWOHL, KOEDER, ICH. Images: FOTO_LAECHELN, FOTO_SCHLAF.
  * Exposed as service 'clips' so world/audio/horror can use them.
  */
+import type * as THREE from 'three';
 import type { GameContext, SoundHandle } from '@core';
+import { fear } from '../sensor/mic/effects';
+import { fearOn } from './extras/angst';
 
 export interface ClipStore {
   hasAudio(name: string): boolean;
@@ -16,7 +19,13 @@ export interface ClipStore {
    * is never cut off. stop() resolves false without a live mic or when nothing was said.
    */
   take(name: string, maxS?: number): { stop(): Promise<boolean> };
-  play(name: string, opts?: { effect?: string; volume?: number }): SoundHandle | null;
+  /**
+   * Play a clip. The house secretly makes it a little more fearful each time (extras/angst.ts); `fear` (0..1) sets the
+   * amount by hand and is not logged. getAudio() always returns the untouched recording.
+   */
+  play(name: string, opts?: { effect?: string; volume?: number; position?: THREE.Vector3; fear?: number }): SoundHandle | null;
+  /** Store samples cut from other clips (extras/wort.ts). */
+  put(name: string, data: Float32Array, sampleRate: number): void;
   /** Grab the current camera frame into `name` (small canvas). */
   snap(name: string): boolean;
   getImage(name: string): HTMLCanvasElement | null;
@@ -34,6 +43,21 @@ export function createClipStore(ctx: GameContext): ClipStore {
   const audio = new Map<string, AudioBuffer>();
   const images = new Map<string, HTMLCanvasElement>();
   let screamCount = 0;
+  /** Zuletzt gefärbte Fassung je Aufnahme: Dieselbe Stelle klingt innerhalb eines Abschnitts gleich. */
+  const tinted = new Map<string, { from: AudioBuffer; amount: number; buf: AudioBuffer }>();
+  const toBuffer = (data: Float32Array, sampleRate: number): AudioBuffer => {
+    const b = new AudioBuffer({ length: Math.max(1, data.length), numberOfChannels: 1, sampleRate });
+    b.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
+    return b;
+  };
+  const tint = (name: string, from: AudioBuffer, amount: number): AudioBuffer => {
+    if (amount <= 0) return from;
+    const had = tinted.get(name);
+    if (had && had.from === from && had.amount === amount) return had.buf;
+    const buf = toBuffer(fear(from.getChannelData(0), from.sampleRate, amount), from.sampleRate);
+    tinted.set(name, { from, amount, buf });
+    return buf;
+  };
   return {
     hasAudio: (n) => audio.has(n),
     getAudio: (n) => audio.get(n) ?? null,
@@ -69,10 +93,12 @@ export function createClipStore(ctx: GameContext): ClipStore {
       };
     },
     play(name, opts = {}) {
-      const buf = audio.get(name);
+      const amount = opts.fear ?? fearOn(ctx, name);
+      const raw = audio.get(name);
+      const buf = raw ? tint(name, raw, amount) : null;
       const a = ctx.services.tryGet('audio');
       if (!buf || !a) return null;
-      if (a.playBuffer) return a.playBuffer(buf, { bus: 'voice', volume: opts.volume ?? 1, effect: opts.effect });
+      if (a.playBuffer) return a.playBuffer(buf, { bus: 'voice', volume: opts.volume ?? 1, effect: opts.effect, position: opts.position });
       const ac = a.context;
       if (!ac) return null;
       const s = ac.createBufferSource();
@@ -85,6 +111,7 @@ export function createClipStore(ctx: GameContext): ClipStore {
       s.onended = () => (playing = false);
       return { stop: () => { try { s.stop(); } catch { /* */ } }, setVolume: (v) => (g.gain.value = v), get playing() { return playing; } };
     },
+    put(name, data, sampleRate) { audio.set(name, toBuffer(data, sampleRate)); },
     snap(name) {
       const v = ctx.sensors.cameraSource?.getVideo?.();
       if (!v || !v.videoWidth || ctx.settings.streamerMode) return false;
@@ -96,7 +123,7 @@ export function createClipStore(ctx: GameContext): ClipStore {
     },
     getImage: (n) => images.get(n) ?? null,
     screams: () => screamCount,
-    forget(name) { audio.delete(name); images.delete(name); ctx.services.tryGet('horror')?.registerClip?.(name, null); },
-    wipe() { audio.clear(); images.clear(); screamCount = 0; },
+    forget(name) { audio.delete(name); tinted.delete(name); images.delete(name); ctx.services.tryGet('horror')?.registerClip?.(name, null); },
+    wipe() { audio.clear(); tinted.clear(); images.clear(); screamCount = 0; },
   };
 }
