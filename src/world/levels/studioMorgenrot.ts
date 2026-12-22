@@ -1,6 +1,7 @@
 import type { ConnectionDef, PropDef, RoomDef, WorldDef } from '../core/defs';
 import { withClues } from './storyClues';
 import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
+import { hallraum, hallVerbindungen } from './hallraum';
 import { mitEinrichtung } from './einrichtung';
 import { mitKleinigkeiten } from './kleinigkeiten';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
@@ -625,8 +626,8 @@ const connections: ConnectionDef[] = [
 
 export const studioMorgenrot: WorldDef = {
   id: 'studio-morgenrot',
-  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417].map(withClues).map(mitEinrichtung).map(mitKleinigkeiten),
-  connections: [...connections, ...neueVerbindungen, ...platzVerbindungen],
+  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417, hallraum].map(withClues).map(mitEinrichtung).map(mitKleinigkeiten),
+  connections: [...connections, ...neueVerbindungen, ...platzVerbindungen, ...hallVerbindungen],
   spawn: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
   // Namen wie in docs/story.md, Abschnitt 18
   spawns: {

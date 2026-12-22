@@ -36,7 +36,8 @@ if os.path.exists(wf):
         for c in cnt:
             ws.append((W[k]['start'],W[k+c-1]['end'])); k+=c
     else: print('Wortzahl passt nicht',sum(cnt),len(W),file=sys.stderr)
-if ws and n>1:
+if 'cuts' in b: cuts+=b['cuts']  # Schnittstellen von Hand (s)
+elif ws and n>1:
     cuts+=[(ws[i][1]+ws[i+1][0])/2 for i in range(n-1)]
 elif n>1:
     ss=sil(-38,0.3)

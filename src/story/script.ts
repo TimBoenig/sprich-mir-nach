@@ -42,7 +42,7 @@ declare module '@core/events' {
 }
 
 /** Sensor action of a goal: lets the guide add the keyboard key in dry-run mode. */
-export type GoalSense = 'face' | 'speak' | 'whisper' | 'shout' | 'hum' | 'silent' | 'smile' | 'stopSmile' | 'eyes' | 'noBlink' | 'head' | 'grimace' | 'cover';
+export type GoalSense = 'face' | 'speak' | 'whisper' | 'shout' | 'hum' | 'silent' | 'smile' | 'stopSmile' | 'eyes' | 'blink' | 'noBlink' | 'head' | 'grimace' | 'cover';
 
 export interface StoryGoal {
   id: number;

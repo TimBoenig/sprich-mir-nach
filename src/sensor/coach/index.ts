@@ -33,7 +33,7 @@ type Lang = 'de' | 'en';
 const TXT: Record<Lang, Record<string, string>> = {
   de: {
     smile: 'LÄCHELN', stopSmile: 'NEUTRAL', speak: 'SPRECHEN', whisper: 'FLÜSTERN', shout: 'RUFEN', hum: 'SUMMEN',
-    silent: 'STILLE', eyes: 'AUGEN ZU', noBlink: 'NICHT BLINZELN', head: 'KOPF DREHEN', face: 'GESICHT', grimace: 'GRIMASSE', cover: 'HAND VOR DIE KAMERA',
+    silent: 'STILLE', eyes: 'AUGEN ZU', blink: 'BLINZELN', noBlink: 'NICHT BLINZELN', head: 'KOPF DREHEN', face: 'GESICHT', grimace: 'GRIMASSE', cover: 'HAND VOR DIE KAMERA',
     ok: 'erkannt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Ohne Kamera: Die Taste steht beim Ziel (F1 zeigt alle)',
     smileMore: 'Breiter lächeln, ruhig mit Zähnen', smileOk: 'Lächeln erkannt', smileOff: 'Lächeln lockerlassen', neutralOk: 'Neutral',
     louder: 'Etwas lauter, normal sprechen', hear: 'Ich höre dich', muted: 'Mikro stumm oder aus?',
@@ -42,12 +42,12 @@ const TXT: Record<Lang, Record<string, string>> = {
     humTip: 'Mund zu, „Mmm“ summen, Ton halten', humOk: 'Summen gehört',
     quietOk: 'Still', quietTip: 'Zu laut. Ganz still sein',
     eyesOk: 'Augen zu erkannt', eyesTip: 'Augen ganz schließen',
-    blinkTip: 'Augen offen halten', headTip: 'Den echten Kopf drehen', headOk: 'Kopfdrehung erkannt',
+    blinkNow: 'Einmal kurz blinzeln', blinkTip: 'Augen offen halten', headTip: 'Den echten Kopf drehen', headOk: 'Kopfdrehung erkannt',
     faceOk: 'Gesicht erkannt', coverOk: 'Kamera sieht nichts', coverTip: 'Die Kamera sieht dich noch', listen: 'Hör zu …', yourTurn: 'Jetzt du: summ nach',
   },
   en: {
     smile: 'SMILE', stopSmile: 'NEUTRAL', speak: 'SPEAK', whisper: 'WHISPER', shout: 'SHOUT', hum: 'HUM',
-    silent: 'SILENCE', eyes: 'EYES CLOSED', noBlink: "DON'T BLINK", head: 'TURN HEAD', face: 'FACE', grimace: 'GRIMACE', cover: 'HAND OVER CAMERA',
+    silent: 'SILENCE', eyes: 'EYES CLOSED', blink: 'BLINK', noBlink: "DON'T BLINK", head: 'TURN HEAD', face: 'FACE', grimace: 'GRIMACE', cover: 'HAND OVER CAMERA',
     ok: 'detected', noFace: 'Face not in view. Move closer or add light?', camOff: 'No camera: the key is shown next to the goal (F1 lists all)',
     smileMore: 'Smile wider, teeth are fine', smileOk: 'Smile detected', smileOff: 'Let the smile go', neutralOk: 'Neutral',
     louder: 'A bit louder, normal voice', hear: 'I can hear you', muted: 'Mic muted or off?',
@@ -56,7 +56,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     humTip: 'Mouth closed, hum "mmm", hold the tone', humOk: 'Humming heard',
     quietOk: 'Quiet', quietTip: 'Too loud. Be completely still',
     eyesOk: 'Eyes closed detected', eyesTip: 'Close your eyes fully',
-    blinkTip: 'Keep your eyes open', headTip: 'Turn your real head', headOk: 'Head turn detected',
+    blinkNow: 'Blink once', blinkTip: 'Keep your eyes open', headTip: 'Turn your real head', headOk: 'Head turn detected',
     faceOk: 'Face detected', coverOk: 'Camera sees nothing', coverTip: 'The camera can still see you', listen: 'Listen …', yourTurn: 'Your turn: hum it back',
   },
 };
@@ -311,6 +311,7 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
     }
     case 'eyes': return { ok: cam.eyesClosed, bar: null, mark: null, text: cam.eyesClosed ? T('eyesOk') : cam.faceVisible || mock ? T('eyesTip') : T('noFace') };
     case 'cover': { const ok = cameraBlind(ctx); return { ok, bar: null, mark: null, text: ok ? T('coverOk') : T('coverTip') }; }
+    case 'blink': return { ok: cam.eyesClosed, bar: null, mark: null, text: T('blinkNow') };
     case 'noBlink': return { ok: !cam.eyesClosed, bar: null, mark: null, text: T('blinkTip') };
     case 'head': {
       const y = Math.max(-1, Math.min(1, cam.head.yaw / 0.6));
