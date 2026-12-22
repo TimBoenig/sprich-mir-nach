@@ -175,13 +175,6 @@ function zeitungsdruck(g: CanvasRenderingContext2D, W: number, H: number): void 
   for (let y = 0; y < H; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < W; x += 4) g.fillRect(x, y, 1.6, 1.6);
 }
 
-registerProp('kopfhoerer', (b) => {
-  // Hängt am Haken. Als Requisite, das Aufsetzen ist Teil der Mikrofon-Station.
-  put(b.group, torus(0.09, 0.012, b.m({ color: 'ink' })), 0, 0, 0.03).scale.set(1, 1, 1);
-  for (const s of [-1, 1]) put(b.group, cyl(0.045, 0.045, 0.035, b.m({ color: 'sun' }), 12), s * 0.09, -0.02, 0.03, 0, 0, Math.PI / 2);
-  put(b.group, cyl(0.01, 0.01, 0.06, b.m('metal'), 6), 0, 0.09, 0.03, Math.PI / 2);
-});
-
 registerProp('textpult', (b) => {
   // Notenständer mit dem Satz, der nachgesprochen wird. api.setText
   put(b.group, cyl(0.15, 0.17, 0.03, b.m('metal'), 12), 0, 0.015, 0);

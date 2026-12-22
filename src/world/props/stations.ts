@@ -6,7 +6,8 @@ import type { CarryItem } from '../interact/types';
 import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, SwitchStation } from '../stations/kinds';
 import { registerProp, type PropBuild } from './registry';
 import { leaf } from './furniture';
-import { buildCamera, buildMic } from './studio';
+import { buildCamera } from './studio';
+import { buildMic, MIC_LAMP } from './tontechnik';
 import { tr } from '../../i18n/lang';
 
 /** Aufgaben-Stationen und tragbare Gegenstände. */
@@ -30,7 +31,7 @@ registerProp('st_platz', (b) => {
   const visual = b.p<string>('visual', 'marke'), dist = b.p('dist', visual === 'kamera' ? 1.6 : 0.75);
   if (visual === 'stuhl') b.collide(0.3, 0.3, 0.4);
   let lookY = 1.5, lamp: (s: string) => void = () => {};
-  if (visual === 'mikro') { b.anchor('focus', buildMic(b, b.group)); lookY = 1.48; lamp = statusLamp(b, b.group, 0, 1.62, 0.36, 0.025); b.collide(0.3, 0.3, 1.5); }
+  if (visual === 'mikro') { b.anchor('focus', buildMic(b, b.group)); lookY = 1.48; lamp = statusLamp(b, b.group, 0, MIC_LAMP.y, MIC_LAMP.z, MIC_LAMP.r); b.collide(0.3, 0.3, 1.5); }
   else if (visual === 'kamera') { b.anchor('focus', buildCamera(b, b.group)); lookY = 1.36; lamp = statusLamp(b, b.group, -0.1, 1.5, 0.06, 0.025); b.collide(0.5, 0.5, 1.5); }
   else if (visual === 'klingel') {
     put(b.group, cyl(0.07, 0.08, 0.015, b.m({ color: 'ink' }), 14), 0, 0.008, 0);

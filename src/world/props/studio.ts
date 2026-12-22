@@ -146,18 +146,6 @@ registerProp('akustik', (b) => {
   }
 });
 
-/** Mikrofon am Stativ mit Poppschutz. */
-export function buildMic(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
-  put(parent, cyl(0.17, 0.19, 0.03, b.m('metal'), 14), 0, 0.015, 0);
-  put(parent, cyl(0.014, 0.014, 1.35, b.m('metal'), 6), 0, 0.69, 0);
-  put(parent, cyl(0.011, 0.011, 0.45, b.m('metal'), 6), 0, 1.4, 0.16, deg(62));
-  put(parent, capsule(0.04, 0.12, b.m({ color: 'cream' })), 0, 1.47, 0.36);
-  put(parent, torus(0.085, 0.008, b.m('metal')), 0, 1.48, 0.47);
-  put(parent, disc(0.08, b.m({ color: 'ink', opacity: 0.4 }), 14), 0, 1.48, 0.47);
-  const head = new THREE.Object3D(); put(parent, head, 0, 1.48, 0.4);
-  return head;
-}
-
 /** Fotokamera auf Dreibein. */
 export function buildCamera(b: PropBuild, parent: THREE.Object3D): THREE.Object3D {
   // Dreibein: Füße außen am Boden, Spitzen unter dem Gehäuse zusammen (vorher standen die Beine umgekehrt).
@@ -178,7 +166,6 @@ export function buildCamera(b: PropBuild, parent: THREE.Object3D): THREE.Object3
   return lens;
 }
 
-registerProp('mikro', (b) => { b.anchor('head', buildMic(b, b.group)); b.collide(0.3, 0.3, 1.5); });
 registerProp('kamera', (b) => { b.anchor('lens', buildCamera(b, b.group)); b.collide(0.5, 0.5, 1.5); });
 
 registerProp('softbox', (b) => {
