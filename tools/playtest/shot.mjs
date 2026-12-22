@@ -41,10 +41,11 @@ try {
       if (d.y < -1) d.y += 1; // Ursprung liegt meist am Boden
       g.player.yaw = Math.atan2(-d.x, -d.z); g.player.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
     }
-    // Zeit fast anhalten, wieder richtig zeichnen, nach sechs Bildern stehen bleiben
+    // Zeit fast anhalten, wieder richtig zeichnen, nach 24 Bildern stehen bleiben. Der Look bekommt dabei sechs Sekunden:
+    // Beim Vorspulen wurde nicht gezeichnet, Verfall und Blitzlichter wären sonst noch nicht angekommen.
     let n = 0;
     g.time.scale = 0.01;
-    g.render.setPipeline((dt) => { B.pipe(dt); if (++n >= 6) { B.hold = true; B.drawn = true; } });
+    g.render.setPipeline(() => { B.pipe(0.25); if (++n >= 24) { B.hold = true; B.drawn = true; } });
     B.hold = false;
     return null;
   }, opt.look);

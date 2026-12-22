@@ -5,6 +5,7 @@
 import { BoxGeometry, Mesh, PerspectiveCamera, Scene, WebGLRenderer, type Material } from 'three';
 import { createStyle, createTapeOsd, type Quality } from '../index';
 import { createGestalt, POSES, type GestaltVariant } from '../gestalten';
+import { createGestaltMotion, type GestaltFace } from '../gestaltMotion';
 
 const q = new URLSearchParams(location.search);
 const shot = q.get('shot') ?? 'nah';
@@ -49,12 +50,18 @@ for (const z of [1, -4, -9]) {
 }
 
 const pose = POSES[q.get('pose') ?? (variant === 'belegschaft' ? 'blick' : variant === 'maske' ? 'schief' : 'schief')];
-const dist = shot === 'fern' ? 7.5 : shot === 'portrait' ? 1.9 : 2.5;
+const dist = q.has('d') ? Number(q.get('d')) : shot === 'fern' ? 7.5 : shot === 'portrait' ? 1.9 : 2.5;
 const fig = createGestalt(M, { variant, pose: q.has('sit') ? undefined : pose, sit: q.has('sit') });
 if (q.has('sit')) box(0.5, 0.47, 0.5, M.get('wood'), 0.08, 0.235, -dist - 0.12);
 fig.position.set(shot === 'fern' ? 0.25 : 0.08, 0, -dist);
 fig.rotation.y = variant === 'belegschaft' ? -0.75 : 0.12;
 scene.add(fig);
+// &face=zu|offen|schrei  &hang=1 (unter der Decke)  &yaw=<Grad>
+const motion = createGestaltMotion(fig, { seed: 0.4, sit: q.has('sit') });
+if (q.has('pose')) { motion.setPose(q.get('pose')); motion.setHead(0, 0, 0.1); }
+if (q.has('face')) motion.setFace(q.get('face') as GestaltFace);
+if (q.has('hang')) motion.setHang(2.78);
+if (q.has('yaw')) fig.rotation.y = (Number(q.get('yaw')) * Math.PI) / 180;
 if (shot === 'fern') {
   const second = createGestalt(M, { variant, pose: POSES.greifen, number: 198, seed: 0.8 });
   second.position.set(-0.55, 0, -11.6); second.rotation.y = 0.2; scene.add(second);

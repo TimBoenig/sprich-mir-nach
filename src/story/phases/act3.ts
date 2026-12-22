@@ -92,7 +92,7 @@ export const act3: PhaseDef[] = [
     s.next();
   }),
 
-  scene('act3.booth2', 'act3', { spawn: 'booth2', next: 'act3.show', checkpoint: true, decay: 0.74 }, async (s) => {
+  scene('act3.booth2', 'act3', { spawn: 'booth2', next: 'act3.slides', checkpoint: true, decay: 0.74 }, async (s) => {
     safeRoom(s);
     s.sign('A3_FAL_11');
     await s.say('A3_FAL_09');
@@ -118,7 +118,7 @@ export const act3: PhaseDef[] = [
   }),
 
   // A3.5 don't look: physically turn away from the screen and keep walking
-  scene('act3.dontlook', 'act3', { spawn: 'hall', next: 'act3.smilegate', checkpoint: true, decay: 0.83 }, async (s) => {
+  scene('act3.dontlook', 'act3', { spawn: 'hall', next: 'act3.reverse', checkpoint: true, decay: 0.83 }, async (s) => {
     const { ctx } = s;
     await s.say('A3_SIE_01');
     await s.say('A3_SIE_02');

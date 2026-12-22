@@ -15,6 +15,9 @@ import { horror } from './horror';
 import { extraPhases } from './extras/scenes';
 import { foley } from './extras/foley';
 import { mask } from './extras/mask';
+import { slides } from './extras/slides';
+import { reverse } from './extras/reverse';
+import { echo } from './extras/echo';
 import { show } from './extras/show';
 import { boiler } from './extras/boiler';
 import { dorm } from './extras/dorm';
@@ -46,7 +49,7 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, mask, show, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
     installClues(ctx);
 
     const inStory = () => actNum(ctx.director.act) >= 2 && ctx.director.act !== 'ending';

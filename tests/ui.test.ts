@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { keys, t, setLang, formatTime } from '../src/ui/i18n';
 import { sanitize, defaultSettings, applyStreamRules } from '../src/ui/settings';
 import { bucketSamples } from '../src/ui/failcard';
@@ -44,10 +44,12 @@ describe('Replay-Karte', () => {
 });
 
 describe('createUi', () => {
-  beforeEach(() => { document.body.innerHTML = ''; localStorage.clear(); });
+  let open: { destroy(): void } | null = null;
+  beforeEach(() => { open?.destroy(); open = null; document.body.innerHTML = ''; localStorage.clear(); });
   const mk = () => {
     const log: string[] = [];
     const ui = createUi(document.body, { onStart: () => log.push('start'), onResume: () => log.push('resume'), onRestart: () => {}, onQuitToMenu: () => {}, onSettingsChange: () => {}, onConsent: (c) => log.push(`consent:${c.camera}`) });
+    open = ui;
     ui.setSettings({ lang: 'de' });
     return { ui, log };
   };
@@ -90,5 +92,42 @@ describe('createUi', () => {
     ui.startHud();
     ui.applyDamage('distort', 1);
     expect(document.querySelector('.ui-root')!.classList.contains('dmg-distort')).toBe(false);
+  });
+  it('Esc geht in den Einstellungen eine Seite zurück, Pfeile wechseln Reiter und Spalte', () => {
+    mk();
+    const key = (code: string) => (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true }));
+    click('Einstellungen');
+    key('ArrowDown');
+    expect(document.querySelector('.tab.cur')?.textContent).toBe('Ton');
+    key('ArrowRight');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Gesamtlautstärke');
+    key('Escape');
+    expect(document.querySelector('.screen.on .logo')).not.toBeNull();
+  });
+  it('hält den Untertitel in der Pause an', () => {
+    vi.useFakeTimers();
+    try {
+      const { ui } = mk();
+      ui.startHud();
+      const cap = document.querySelector('.caption:not(.preview)')!;
+      ui.subtitle('Bitte lächeln.', { speaker: 'Juna', duration: 2 });
+      vi.advanceTimersByTime(1000);
+      ui.setPaused(true);
+      vi.advanceTimersByTime(60000);
+      expect(cap.classList.contains('on')).toBe(true);
+      ui.setPaused(false);
+      vi.advanceTimersByTime(3000);
+      expect(cap.classList.contains('on')).toBe(false);
+    } finally { vi.useRealTimers(); }
+  });
+  it('nennt Rolle und Quelle nur beim Sprecherwechsel', () => {
+    const { ui } = mk();
+    const cap = document.querySelector('.caption:not(.preview)')!;
+    ui.subtitle('Eins.', { speaker: 'Juna', duration: 1 });
+    expect(cap.classList.contains('again')).toBe(false);
+    ui.subtitle('Zwei.', { speaker: 'Juna', duration: 1 });
+    expect(cap.classList.contains('again')).toBe(true);
+    ui.subtitle('Drei.', { speaker: 'Radio', duration: 1 });
+    expect(cap.classList.contains('again')).toBe(false);
   });
 });

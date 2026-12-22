@@ -50,3 +50,13 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 - Einstellungen, Reiter „Untertitel“: Schriftgröße (Normal, Groß = Standard, Sehr groß), Lesezeit (1 / 1,35 / 1,8), dunkler Hintergrund, mit Probezeile. Liegt im Kern (`subtitleSize`, `subtitlePace`, `subtitleBackdrop`), damit die Story bei längerer Lesezeit auch länger wartet.
 - `captions.ts` teilt lange Zeilen in Seiten von etwa zwei Zeilen (an Satzenden) und wechselt im Tempo der Stimme.
 - Einblendungen unten rechts stehen so lange, wie man zum Lesen braucht (1,8 bis 9 s); „+n %“ verdrängt keinen Satz, den man gerade liest.
+
+## Fassung 4 (22.12.2026): Einstieg und Bedienung
+- Schrift und Tafeln wachsen mit der Bildschirmhöhe (`max(18px, 2.2vh)`), Breiten deshalb in `em` angeben, nicht in `px`.
+- Einstellungen: Reiter als Spalte links. Hoch/runter bleibt in der Spalte, links/rechts wechselt sie. „Zurück“ ist immer zu sehen.
+- Esc geht auf jeder Seite mit `data-back` eine Seite zurück. Nur auf der Pause selbst führt es ins Spiel.
+- Pause: rechts das aktuelle Ziel und die Tasten in der eigenen Belegung (`controls` in `UiCallbacks`).
+- Titel: oben rechts die andere Sprache mit einem Klick.
+- Untertitel: Rolle und „aus dem Lautsprecher“ stehen nur beim Sprecherwechsel (Klasse `again`), die Richtung immer. Hält das Spiel an, wartet die Zeile mit (`setPaused`). Hinter Unterseiten des Menüs sind Untertitel unsichtbar.
+- Der Kasten „Andenken 0417“ kommt erst, wenn die Zahl steigt oder Akt 2 beginnt. Beim ersten Zuwachs erklärt eine Einblendung sie einmal (Flag `ui_percent_told`).
+- Tasten im Text als `<kbd>`.
