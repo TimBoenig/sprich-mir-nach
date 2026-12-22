@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { bake, ball, capsule, cyl, part, picture, put, rbox, torus } from '../build/shapes';
 import { bildnis, kratzer, landschaft } from '../build/gemalt';
 import { bildFlaeche } from '../build/bilder';
+import { lazyTexture } from '../build/lazyTexture';
 import { buildProp, decayOf, registerProp, watched, wechselBild, type PropBuild } from './registry';
 import { rng, rod } from './rooms2';
 import type { PropDef } from '../core/defs';
@@ -31,16 +32,11 @@ registerProp('sammlung', (b) => {
   }
 });
 
-/** Durchsichtiges Bild auf einer Fläche (Abdruck, Fleck, Kreide). Nimmt das Raumlicht an. */
-function decal(b: PropBuild, w: number, h: number, draw: (g: CanvasRenderingContext2D, W: number, H: number) => void, px = 512): THREE.Object3D {
+/** Durchsichtiges Bild auf einer Fläche (Abdruck, Fleck, Kreide). Nimmt das Raumlicht an. Zufall nur aus `r`, sonst ändert sich das Bild beim Neumalen. */
+function decal(b: PropBuild, w: number, h: number, draw: (g: CanvasRenderingContext2D, W: number, H: number, r: () => number) => void, px = 512): THREE.Object3D {
   const holder = new THREE.Group();
   if (typeof document === 'undefined') return holder;
-  const c = document.createElement('canvas');
-  c.width = w >= h ? px : Math.round((px * w) / h); c.height = w >= h ? Math.round((px * h) / w) : px;
-  const g = c.getContext('2d');
-  if (!g) return holder;
-  draw(g, c.width, c.height);
-  const map = new THREE.CanvasTexture(c);
+  const map = lazyTexture(w >= h ? px : Math.round((px * w) / h), w >= h ? Math.round((px * h) / w) : px, (g, W, H) => draw(g, W, H, rng(b.id))).texture;
   map.colorSpace = THREE.SRGBColorSpace;
   const mat = b.ctx.style.materials.make({ color: 'white', map, opacity: 0.98, grime: 0 } as never);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
@@ -464,8 +460,8 @@ registerProp('koffer', (b) => {
 
 registerProp('abdruecke', (b) => {
   // Handabdrücke. params: w, h, n, zieh (Schlieren nach unten), farbe
-  const w = b.p('w', 0.9), h = b.p('h', 0.9), n = b.p('n', 5), pull = b.p('zieh', 0.5), col = b.p('farbe', '30,10,7'), r = rng(b.id);
-  put(b.group, decal(b, w, h, (g, W, H) => {
+  const w = b.p('w', 0.9), h = b.p('h', 0.9), n = b.p('n', 5), pull = b.p('zieh', 0.5), col = b.p('farbe', '30,10,7');
+  put(b.group, decal(b, w, h, (g, W, H, r) => {
     const u = W / w; // Bildpunkte je Meter
     for (let i = 0; i < n; i++) {
       const x = W * (0.15 + r() * 0.7), y = H * (0.12 + r() * 0.45), a = (r() - 0.5) * 0.9, s = u * 0.1 * (0.85 + r() * 0.25), flip = r() > 0.5 ? 1 : -1;
@@ -481,8 +477,8 @@ registerProp('abdruecke', (b) => {
 
 registerProp('gekritzel', (b) => {
   // Immer derselbe Satz, von Hand, immer enger. params: text, w, h, zeilen, farbe
-  const w = b.p('w', 1.2), h = b.p('h', 1.1), rows = b.p('zeilen', 9), text = b.p('text', tr('sprich mir nach')), col = b.p('farbe', '22,8,6'), r = rng(b.id);
-  put(b.group, decal(b, w, h, (g, W, H) => {
+  const w = b.p('w', 1.2), h = b.p('h', 1.1), rows = b.p('zeilen', 9), text = b.p('text', tr('sprich mir nach')), col = b.p('farbe', '22,8,6');
+  put(b.group, decal(b, w, h, (g, W, H, r) => {
     g.lineCap = 'round'; g.textBaseline = 'middle'; g.textAlign = 'center';
     for (let i = 0; i < rows; i++) {
       const size = (H / rows) * 1.12;
@@ -506,8 +502,8 @@ registerProp('gekritzel', (b) => {
 
 registerProp('kinderbild', (b) => {
   // Mit Kreide auf die Wand gemalt: ein Haus, eine Sonne, eine Familie. Eine Figur hat kein Gesicht. params: w, mode
-  const w = b.p('w', 0.9), h = w * 0.62, r = rng(b.id), many = b.p('viele', false);
-  put(b.group, decal(b, w, h, (g, W, H) => {
+  const w = b.p('w', 0.9), h = w * 0.62, many = b.p('viele', false);
+  put(b.group, decal(b, w, h, (g, W, H, r) => {
     g.lineCap = g.lineJoin = 'round';
     const line = (c: string, pts: [number, number][], lw = 0.013): void => { g.strokeStyle = c; for (let k = 0; k < 2; k++) { g.globalAlpha = 0.9; g.lineWidth = W * lw * (0.7 + r() * 0.6); g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo : g.moveTo).call(g, (x + (r() - 0.5) * 0.006) * W, (y + (r() - 0.5) * 0.01) * H)); g.stroke(); } };
     const circ = (c: string, x: number, y: number, q: number): void => line(c, Array.from({ length: 15 }, (_, i) => [x + (Math.cos((i / 14) * PI2) * q * H) / W, y + Math.sin((i / 14) * PI2) * q] as [number, number]));
@@ -530,8 +526,8 @@ registerProp('zeichnung', (b) => {
 
 registerProp('spuren', (b) => {
   // Fußspuren am Boden, barfuß und nass. Laufen entlang +Z. params: len, farbe, zurueck (enden mitten im Raum)
-  const len = b.p('len', 3), w = 0.5, col = b.p('farbe', '12,14,12'), r = rng(b.id);
-  put(b.group, decal(b, w, len, (g, W, H) => {
+  const len = b.p('len', 3), w = 0.5, col = b.p('farbe', '12,14,12');
+  put(b.group, decal(b, w, len, (g, W, H, r) => {
     const u = W / w, n = Math.floor(len / 0.36);
     for (let i = 0; i < n; i++) {
       const s = i % 2 ? 1 : -1, x = W / 2 + s * 0.09 * u, y = (i + 0.5) * (H / n), a = 0.65 * (1 - (i / n) * 0.55);
@@ -545,14 +541,14 @@ registerProp('spuren', (b) => {
 });
 
 registerProp('schleifspur', (b) => {
-  const len = b.p('len', 3), w = b.p('w', 0.6), r = rng(b.id);
-  put(b.group, decal(b, w, len, (g, W, H) => { for (let i = 0; i < 46; i++) { const x = W * (0.12 + r() * 0.76), y0 = H * r() * 0.35, y1 = H * (0.55 + r() * 0.45); g.strokeStyle = `rgba(20,10,7,${0.06 + r() * 0.22})`; g.lineWidth = 1 + r() * W * 0.03; g.beginPath(); g.moveTo(x, y0); g.bezierCurveTo(x + (r() - 0.5) * W * 0.2, H * 0.4, x + (r() - 0.5) * W * 0.2, H * 0.6, x + (r() - 0.5) * W * 0.15, y1); g.stroke(); } }, 1024), 0, 0.005, 0, -Math.PI / 2);
+  const len = b.p('len', 3), w = b.p('w', 0.6);
+  put(b.group, decal(b, w, len, (g, W, H, r) => { for (let i = 0; i < 46; i++) { const x = W * (0.12 + r() * 0.76), y0 = H * r() * 0.35, y1 = H * (0.55 + r() * 0.45); g.strokeStyle = `rgba(20,10,7,${0.06 + r() * 0.22})`; g.lineWidth = 1 + r() * W * 0.03; g.beginPath(); g.moveTo(x, y0); g.bezierCurveTo(x + (r() - 0.5) * W * 0.2, H * 0.4, x + (r() - 0.5) * W * 0.2, H * 0.6, x + (r() - 0.5) * W * 0.15, y1); g.stroke(); } }, 1024), 0, 0.005, 0, -Math.PI / 2);
 });
 
 registerProp('fleck', (b) => {
   // Wasserfleck an Wand oder Decke. params: w, h, flach (liegt an der Decke, Bild nach unten)
-  const w = b.p('w', 1), h = b.p('h', 0.8), r = rng(b.id), flat = b.p('flach', false);
-  put(b.group, decal(b, w, h, (g, W, H) => { for (let i = 0; i < 9; i++) { const x = W * (0.3 + r() * 0.4), y = H * (0.3 + r() * 0.4), q = Math.min(W, H) * (0.12 + r() * 0.2), gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, 'rgba(70,45,18,0.12)'); gr.addColorStop(0.84, 'rgba(70,45,18,0.2)'); gr.addColorStop(0.93, 'rgba(50,30,10,0.5)'); gr.addColorStop(1, 'rgba(50,30,10,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, q, 0, PI2); g.fill(); } }), 0, flat ? -0.004 : 0, flat ? 0 : 0.004, flat ? Math.PI / 2 : 0);
+  const w = b.p('w', 1), h = b.p('h', 0.8), flat = b.p('flach', false);
+  put(b.group, decal(b, w, h, (g, W, H, r) => { for (let i = 0; i < 9; i++) { const x = W * (0.3 + r() * 0.4), y = H * (0.3 + r() * 0.4), q = Math.min(W, H) * (0.12 + r() * 0.2), gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, 'rgba(70,45,18,0.12)'); gr.addColorStop(0.84, 'rgba(70,45,18,0.2)'); gr.addColorStop(0.93, 'rgba(50,30,10,0.5)'); gr.addColorStop(1, 'rgba(50,30,10,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, q, 0, PI2); g.fill(); } }), 0, flat ? -0.004 : 0, flat ? 0 : 0.004, flat ? Math.PI / 2 : 0);
 });
 
 registerProp('bandsalat', (b) => {

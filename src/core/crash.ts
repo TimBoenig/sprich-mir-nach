@@ -3,9 +3,10 @@
  *  - merkt sich die letzten Fehler und den aktuellen Abschnitt (nur Text, nur auf diesem Gerät)
  *  - zeigt bei einem echten Abbruch eine Tafel mit „Weiterspielen“ ab dem letzten Stand
  *  - erkennt beim nächsten Start, dass die letzte Sitzung ohne normales Ende abgerissen ist
- * Hängt bewusst an keinem anderen Modul (eigenes DOM, eigene Stile), damit es auch dann läuft, wenn eines kaputt ist.
+ * Hängt bewusst an keinem anderen Modul außer der Ladeanzeige (eigenes DOM, eigene Stile), damit es auch dann läuft, wenn eines kaputt ist.
  */
 import { tr } from '../i18n/lang';
+import { loadingDone } from './loading';
 
 export type CrashReason = 'graphics' | 'loop' | 'story' | 'session';
 
@@ -155,6 +156,7 @@ export class CrashGuard {
 /** Wenn schon der Start scheitert (z. B. WebGL gesperrt), gibt es noch kein Spiel, nur diesen Hinweis. */
 export function showStartFailure(err: unknown): void {
   console.error('[game] Start fehlgeschlagen', err);
+  loadingDone();
   const d = document.createElement('div');
   d.setAttribute('role', 'alert');
   d.style.cssText = 'position:fixed;inset:0;background:#050403;color:#f3e6c4;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;font:20px/1.5 ui-monospace,monospace';

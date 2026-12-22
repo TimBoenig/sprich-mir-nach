@@ -5,13 +5,15 @@
  */
 import { defineModule } from '@core/types';
 import type { WorldStyle } from './core/styleBridge';
+import { createWarmup } from './game/warmup';
 import { createGameWorld, type FullStyle, type GameWorld } from './game/GameWorld';
 
-type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setQuality?(q: string): void } };
+type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setQuality?(q: string): void; prepare?(): Promise<void> } };
 // Der Stil gehört dem Grafik-Thread. Fehlt er, läuft die Welt mit einem schlichten Ersatz weiter.
 const styles = import.meta.glob<StyleModule>('./style/index.ts', { eager: true });
 
 let game: GameWorld | null = null;
+let warmup: ReturnType<typeof createWarmup> | null = null;
 let style: ReturnType<StyleModule['createStyle']> | undefined;
 
 export default defineModule({
@@ -24,17 +26,23 @@ export default defineModule({
         style = mod.createStyle({ renderer: ctx.render.renderer, scene: ctx.render.scene, camera: ctx.render.camera, reduceFlashing: ctx.settings.reduceFlashes, controlFov: true, quality: ctx.render.quality });
         const s = style;
         ctx.bus.on('graphics:quality', ({ level }) => s.setQuality?.(level));
-        ctx.render.setPipeline((dt) => { s.update(dt); s.render(); });
+        ctx.render.prepare = async () => { await s.prepare?.(); };
+        ctx.render.setPipeline((dt) => {
+          s.update(dt);
+          const show = game?.world.cullRooms();
+          try { s.render(); } finally { show?.(); }
+        });
       } catch (e) { console.error('[world] Stil konnte nicht starten, einfache Darstellung', e); style = undefined; }
     }
     game = createGameWorld(ctx, style as FullStyle | undefined);
+    warmup = createWarmup(game.world, ctx.render.renderer);
     ctx.services.provide('world', game.api);
     // Für Module, die Requisiten bewegen (src/dread): die Welt selbst und ihr Stil.
     ctx.services.provide('worldStage' as never, { world: game.world, style } as never);
     if (ctx.debug) (globalThis as Record<string, unknown>).__world = game.world;
   },
-  update(dt) { game?.update(dt); },
-  dispose() { game?.dispose(); game = null; style?.dispose?.(); style = undefined; },
+  update(dt) { game?.update(dt); warmup?.update(); },
+  dispose() { game?.dispose(); game = warmup = null; style?.dispose?.(); style = undefined; },
 });
 
 export { World, createWorld } from './World';
