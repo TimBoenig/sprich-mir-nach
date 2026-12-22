@@ -22,9 +22,9 @@ const DEKO: Record<string, PropDef[]> = {
     bahn('empfang', S.empfang, 'e', 5.35, { w: 0.7, ab: 0.67, bis: 1.2, inhalt: 'striche' }),
   ],
   wartezimmer: [
-    p('warte_korb', 'papierkorb', { x: 3.95, z: 5.65 }, { color: 'petrol' }),
-    p('warte_ascher', 'standascher', { x: 3.85, z: 4.7 }),
-    p('warte_zeitung', 'heft', { x: 2.78, z: 3.78, y: 0.45, rot: 35 }, { text: tr('TON und BILD\nNovember 1979'), w: 0.2, prompt: null }),
+    p('warte_korb', 'papierkorb', { x: 3.62, z: 5.72 }, { color: 'orange' }),
+    p('warte_ascher', 'standascher', { x: 2.5, z: 5.72 }),
+    p('warte_zeitung', 'heft', { x: 2.0, z: 5.42, y: 0.445, rot: 35 }, { text: tr('TON und BILD\nNovember 1979'), w: 0.2, prompt: null }),
   ],
   sonnengang: [
     p('gang_loescher', 'feuerloescher', wall(S.gang, 'e', 8.38, 1.1)),

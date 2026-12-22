@@ -47,14 +47,14 @@ const PLAN: Record<string, Satz> = {
   wartezimmer: {
     tag: [i('sonnenlicht', wall({ w: 5, d: 6 }, 's', 2.6, 0, 0), { w: 2, schraeg: -0.4 }), ...[1.7, 4.0].map((z) => i('sonnenlicht', wall({ w: 5, d: 6 }, 'e', z, 0, 0), { w: 1.4, schraeg: 0.7, flach: 0.9 }))],
     immer: [
-      i('schaukelpferd', at(3.35, 0.55, 190)), i('teddy', at(3.2, 5.42, 180, 0.56)), i('spielzeug', at(1.45, 0.75)),
+      i('schaukelpferd', at(3.2, 0.6, 200)), i('teddy', at(2.12, 3.72, -45, 0.46)), i('spielzeug', at(1.45, 0.75)),
       // Aus dem Namen wird, was man hier soll
       i('bauklotz', at(2.35, 0.95, 5), { text: 'SONNI', texte: [tr('STILL'), tr('SPRICH'), tr('BLEIB')] }),
       W.an('gardine', 'e', 1.7, 0, { w: 1.6 }), W.an('gardine', 'e', 4.0, 0, { w: 1.6 }),
       // In Kinderhöhe auf dem Holz, deshalb etwas weiter vor der Wand
       ...[0, 1, 4].map((nr, k) => i('zeichnung', wall({ w: 5, d: 6 }, 'n', 1.75 + k * 0.38, 0.6 + (k % 2) * 0.04, 0.035), { nr, schief: k * 3 - 3 })),
     ],
-    nacht: [W.an('kinderbild', 'n', 3.4, 0.62, { w: 1.1, viele: true }), i('papiere', at(2.9, 2.6), { n: 8, spread: 0.6 }), i('deckenloch', at(1.4, 3.2, 90, 2.8)), W.an('abdruecke', 'w', 1.6, 1.4, { w: 0.6, n: 3 }), W.webe('n'), W.webe('w')],
+    nacht: [W.an('kinderbild', 'n', 3.4, 0.62, { w: 1.1, viele: true }), i('papiere', at(1.1, 2.4), { n: 8, spread: 0.6 }), i('deckenloch', at(0.8, 5.0, 90, 2.8)), W.an('abdruecke', 'w', 1.6, 1.4, { w: 0.6, n: 3 }), W.webe('n'), W.webe('w')],
   },
 
   sonnengang: {

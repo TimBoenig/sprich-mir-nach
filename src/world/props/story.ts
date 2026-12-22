@@ -49,35 +49,6 @@ registerProp('portrait', (b) => {
   }) as never);
 });
 
-registerProp('aquarium', (b) => {
-  // Aquarium mit einem Fisch, der nie blinzelt. anchors.fisch, api.setFishVisible
-  put(b.group, rbox(0.9, 0.7, 0.42, b.m('wood'), 0.02), 0, 0.35, 0);
-  put(b.group, rbox(0.86, 0.04, 0.4, b.m({ color: 'sun' }), 0.01), 0, 0.72, 0);
-  put(b.group, rbox(0.8, 0.02, 0.34, b.m({ color: 'cream' }), 0.008), 0, 0.75, 0);
-  for (const [x, hgt] of [[-0.28, 0.18], [-0.22, 0.26], [0.3, 0.2]] as const) put(b.group, capsule(0.018, hgt, b.m({ color: 'mint' })), x, 0.76 + hgt / 2, -0.08);
-  put(b.group, ball(0.06, b.m({ color: 'lilac' }), 8), 0.18, 0.78, 0.05).scale.y = 0.6;
-  const tank = put(b.group, part('glas'), 0, 1.0, 0);
-  put(tank, rbox(0.84, 0.5, 0.38, b.m('glass'), 0.02));
-  put(b.group, rbox(0.86, 0.04, 0.4, b.m({ color: 'sun' }), 0.01), 0, 1.27, 0);
-  const fish = put(b.group, part('fisch'), 0, 1.0, 0);
-  put(fish, ball(0.06, b.m({ color: 'orange' }), 10)).scale.set(1.5, 1, 0.6);
-  put(fish, cyl(0.001, 0.05, 0.07, b.m({ color: 'orange' }), 4), -0.115, 0, 0, 0, 0, -Math.PI / 2).scale.z = 0.3;
-  for (const s of [-1, 1]) { put(fish, ball(0.016, b.m({ color: 'paper' }), 8), 0.05, 0.012, s * 0.03); put(fish, ball(0.008, b.m({ color: 'ink' }), 6), 0.058, 0.012, s * 0.04); }
-  let stare = false;
-  b.onUpdate((_dt, t) => {
-    if (stare) { fish.position.set(0, 1.0, 0.1); fish.rotation.y = -Math.PI / 2; return; }
-    const a = t * 0.5;
-    fish.position.set(Math.sin(a) * 0.28, 1.0 + Math.sin(t * 0.9) * 0.08, Math.cos(a * 2) * 0.06);
-    fish.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI;
-  });
-  // stare(true): Der Fisch bleibt stehen und sieht den Spieler an (Blinzel-Duell).
-  b.api('stare', ((on: boolean) => { stare = on; }) as never);
-  b.api('setFishVisible', ((on: boolean) => { fish.visible = on; }) as never);
-  b.anchor('fisch', fish);
-  b.collide(0.9, 0.42, 1.3);
-  useEvent(b, 'aquarium', b.p('prompt', tr('Fisch ansehen')));
-});
-
 registerProp('radio', (b) => {
   put(b.group, rbox(0.4, 0.24, 0.14, b.m('wood'), 0.03), 0, 0.12, 0);
   const grille = put(b.group, rbox(0.2, 0.16, 0.01, b.m({ color: 'cream' }), 0.005), -0.08, 0.12, 0.071);

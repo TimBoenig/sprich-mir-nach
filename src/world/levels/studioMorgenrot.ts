@@ -1,4 +1,4 @@
-import type { ConnectionDef, PropDef, RoomDef, WorldDef } from '../core/defs';
+import type { ConnectionDef, LampDef, PropDef, RoomDef, WorldDef } from '../core/defs';
 import { withClues } from './storyClues';
 import { dunkelkammer, dunkelSpawns, dunkelVerbindungen } from './dunkelkammer';
 import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
@@ -130,35 +130,51 @@ const portraits = (face: string): PropDef[] => Array.from({ length: 10 }, (_, i)
   ...wall(warteSize, 'n', 0.6 + (i % 5) * 0.95, i < 5 ? 2.05 : 1.4),
   params: { nr: 408 + i, face: i === 9 ? 'ohne' : face },
 }));
+/** Mitte des Raums: Säule, Sofa, Teppichringe und Lichtkranz stehen konzentrisch, in der Achse des Durchgangs vom Empfang. */
+const MITTE = { x: 2.75, z: 3.05 };
+const warteLicht = (wasser: number): LampDef[] => [
+  { x: MITTE.x, z: 1.15, fixture: 'none', intensity: 0.5 }, { x: MITTE.x, z: 4.95, fixture: 'none', intensity: 0.5 },
+  { ...MITTE, y: 1.7, kind: 'point', color: 'sky', range: 5, intensity: wasser, always: true, fixture: 'none' },
+];
 const wartezimmer: RoomDef = {
   id: 'wartezimmer', name: 'Wartezimmer', x: 8.2, z: 0, ...warteSize, surface: 'teppich',
-  floor: 'carpet', wall: { color: 'cream' }, walls: { n: { material: 'wallAccent' } },
+  // Blauer Teppich, orangefarbene Insel: Der Raum liegt „unter Wasser“, in der Mitte steht die Aquariumsäule (props/aquarium.ts)
+  floor: { color: 'petrol', pattern: 'carpet', patternColor: 'black', grime: 1 }, wall: { color: 'cream' }, walls: { n: { material: 'wallAccent' } },
   windows: [{ side: 'e', at: 1.7, width: 1.6 }, { side: 'e', at: 4.0, width: 1.6 }],
-  lamps: [{ x: 2.5, z: 2.8 }],
+  // Das Licht des Kranzes kommt aus zwei Lampen neben der Säule, das Wasser leuchtet selbst und geht nie aus
+  lamps: warteLicht(0.45),
   props: [
     ...portraits('lacht'),
-    { id: 'warte_titel', type: 'schild', ...wall(warteSize, 'n', 2.5, 2.52), params: { text: tr('Unsere Stimmen'), w: 1.3, aspect: 5.5 } },
-    { id: 'warte_sofa', type: 'sofa', x: 2.6, z: 5.45, rot: 180, params: { w: 2.0, color: 'orange' } },
-    { id: 'warte_sessel', type: 'sessel', x: 4.4, z: 3.0, rot: -90, params: { color: 'petrol' } },
-    { id: 'warte_tisch', type: 'couchtisch', x: 2.6, z: 3.6 },
-    { id: 'warte_teppich', type: 'teppich', x: 2.8, z: 3.5, params: { w: 3.2, d: 2.6, color: 'orange' } },
-    { id: 'aquarium', type: 'aquarium', x: 0.32, z: 0.9, rot: 90 },
-    { id: 'warte_radiotisch', type: 'tisch', x: 4.55, z: 0.55, params: { w: 0.6, d: 0.5, h: 0.6 } },
-    { id: 'radio', type: 'radio', x: 4.55, z: 0.55, y: 0.6, rot: -30 },
+    { id: 'warte_titel', type: 'schild', ...wall(warteSize, 'n', 2.5, 2.6), params: { text: tr('Unsere Stimmen'), w: 1.3, aspect: 5.5 } },
+    { id: 'warte_bilderleuchte', type: 'bilderleuchte', ...wall(warteSize, 'n', 2.5, 2.41, 0), params: { w: 4.6 } },
+    { id: 'warte_teppich', type: 'wandsonne', ...MITTE, params: { r: 2.05, ganz: true, liegend: true, farben: ['sun', 'orange', 'brown', 'orange', 'cream'] } },
+    { id: 'aquarium', type: 'aquarium', ...MITTE },
+    { id: 'warte_sofa', type: 'rundsofa', ...MITTE },
+    { id: 'warte_kranz', type: 'lichtkranz', ...MITTE, y: 2.8 },
+    // Die Wasserlinie läuft über West-, Süd- und Ostwand
+    { id: 'warte_welle_w', type: 'wellenband', x: 0, z: 6, y: 2.4, rot: 90, params: { w: 6 } },
+    { id: 'warte_welle_s', type: 'wellenband', x: 5, z: 6, y: 2.4, rot: 180, params: { w: 5 } },
+    { id: 'warte_welle_e', type: 'wellenband', x: 5, z: 0, y: 2.4, rot: -90, params: { w: 6 } },
+    { id: 'warte_sessel', type: 'sessel', x: 2.95, z: 5.45, rot: 180, params: { color: 'petrol' } },
+    { id: 'warte_tisch', type: 'couchtisch', x: 2.05, z: 5.45, params: { r: 0.34 } },
+    { id: 'warte_radiotisch', type: 'tisch', x: 0.42, z: 0.45, params: { w: 0.6, d: 0.5, h: 0.6 } },
+    { id: 'radio', type: 'radio', x: 0.42, z: 0.45, y: 0.6, rot: 40 },
     { id: 'warte_palme', type: 'pflanze', x: 4.25, z: 5.25, params: { kind: 'palme', size: 1.2, pot: 'orange' } },
     { id: 'warte_pflanze', type: 'pflanze', x: 0.5, z: 5.5, params: { size: 1.0, pot: 'sun' } },
-    { id: 'warte_lampe', type: 'stehlampe', x: 1.1, z: 5.6, params: { color: 'orange' } },
-    { id: 'warte_heft', type: 'gegenstand', x: 2.5, z: 3.55, y: 0.45, rot: 20, params: { form: 'zeitschrift', bild: 'titel', titel: tr('Hör zu, bleib da'), name: tr('Broschüre'), tags: ['broschuere'] } },
+    { id: 'warte_lampe', type: 'stehlampe', x: 1.25, z: 5.65, params: { color: 'orange' } },
+    // Liegt auf dem Sofa, zum Eingang hin
+    { id: 'warte_heft', type: 'gegenstand', x: MITTE.x - 0.88, z: MITTE.z - 0.32, y: 0.465, rot: -70, params: { form: 'zeitschrift', bild: 'titel', titel: tr('Hör zu, bleib da'), name: tr('Broschüre'), tags: ['broschuere'] } },
     vu('warte_vu', warteSize, 'w', 4.9),
-    speaker('warte_lautsprecher', warteSize, 's', 4.5),
+    speaker('warte_lautsprecher', warteSize, 's', 4.5, 2.05),
   ],
   variants: {
     // Die Porträts haben keine Gesichter mehr. Das Schlafbild hängt der Horror-Thread über api.setTexture in portrait_0417.
     nachhall: {
-      lightsOn: false,
-      changeProps: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`portrait_${String(408 + i).padStart(4, '0')}`, { params: { face: 'leer' } }])),
+      lightsOn: false, lamps: warteLicht(0.14),
+      changeProps: { aquarium: { params: { starr: true } }, ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`portrait_${String(408 + i).padStart(4, '0')}`, { params: { face: 'leer' } }])) },
       removeProps: ['warte_heft'],
-      addProps: [rohling('warte_r_sofa', 2.2, 5.35, 180, { pose: 'sitzen', solid: false })],
+      // Sitzt hinter der Säule: Vom Empfang aus sieht man nur eine Schulter
+      addProps: [rohling('warte_r_sofa', MITTE.x + 0.55, MITTE.z + 0.68, 39, { pose: 'sitzen', solid: false })],
     },
   },
 };
@@ -652,7 +668,7 @@ export const studioMorgenrot: WorldDef = {
     ...dunkelSpawns,
     forecourt: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
     reception: { room: 'empfang', x: 4.0, z: 4.6, yaw: 0 },
-    waiting: { room: 'wartezimmer', x: 1.2, z: 3.0, yaw: -90 },
+    waiting: { room: 'wartezimmer', x: 0.75, z: 3.0, yaw: -90 },
     hall: { room: 'sonnengang', x: 1.5, z: 16.8, yaw: 0 },
     booth1: { room: 'stimmkabine_1', x: 3.2, z: 1.9, yaw: 90 },
     control: { room: 'regie', x: 4.0, z: 2.2, yaw: 90 },

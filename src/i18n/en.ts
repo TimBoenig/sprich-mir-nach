@@ -531,6 +531,7 @@ export const EN: Record<string, string> = {
   "{w}{a}{s}{d} gehen · Maus schauen · {e} benutzen · {q} Weg zeigen · {m} Mappe · Esc Pause": "{w}{a}{s}{d} walk \u00b7 Mouse look \u00b7 {e} use \u00b7 {q} show the way \u00b7 {m} folder \u00b7 Esc pause",
   // Bilder im Haus
   "Hör zu, bleib da": "Listen, Stay Put",
+  "Bitte sprechen.\nDie Fische hören gern zu.": "Please speak.\nThe fish like to listen.",
   // Köder (act3.decoy)
   "Mitnehmen": "Pick up",
   // Zeugenprobe (act4.memory)
