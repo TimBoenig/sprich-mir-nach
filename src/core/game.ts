@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { getLang, tr } from '../i18n/lang';
 import { Completeness } from './completeness';
+import { isDifficulty } from './difficulty';
 import { Director } from './director';
 import { EventBus } from './events';
 import { FACE_BUTTONS, GamepadDriver } from './gamepad';
@@ -70,6 +71,8 @@ export class Game {
     const save = new SaveManager(bus);
     const params = opts.params ?? new URLSearchParams();
     if (params.has('fresh')) { save.reset(true); }
+    const wanted = params.get('difficulty');
+    if (isDifficulty(wanted)) save.updateSettings({ difficulty: wanted });
     save.load();
     const sensors = new SensorHub(bus, input);
     const time: GameTime = { now: 0, dt: 0, realNow: 0, realDt: 0, scale: 1, paused: false, frame: 0 };
@@ -236,7 +239,7 @@ export class Game {
     if (!this.crash.open) this.syncPointer();
     // P öffnet die Pause auch bei gesperrter Maus (Esc gibt der Browser selbst frei).
     const pauseKeys = ctx.input.getBinding('pause').filter((c) => c !== 'Escape' && ctx.input.wasKeyPressed(c));
-    const film = !!ctx.services.tryGet('film')?.playing; // Filme sperren die Steuerung, anhalten geht trotzdem
+    const film = !!ctx.services.tryGet('film')?.playing || !!ctx.services.tryGet('kino')?.playing; // Filme sperren die Steuerung, anhalten geht trotzdem
     if ((ctx.input.enabled || film) && pauseKeys.length && !this.pointerFree()) {
       if (document.pointerLockElement) ctx.unlockPointer(); // öffnet die Pause über pointerlockchange
       else if (ctx.input.device === 'pad') void this.openPause();

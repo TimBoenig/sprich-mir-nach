@@ -27,23 +27,21 @@ Erzeugt mit LTX 2 Fast, 6 Sekunden, ohne Ton.
 
 # Filmsequenzen (src/film, public/film)
 
-Neun kurze Filme und drei gemalte im Vollbild, nur dort, wo der Spieler etwas sieht, das er im Haus nicht sehen kann (Tims Wunsch, 22.12.2026).
+Sechs kurze Filme und drei gemalte im Vollbild, nur dort, wo der Spieler etwas sieht, das er im Haus nicht sehen kann (Tims Wunsch, 22.12.2026).
 Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort muss alles live bleiben.
 
 | Film | Wo | Was |
 |---|---|---|
-| `vorspann` (18 s) | `act1.start`, vor der Einverständniserklärung, nur beim neuen Spiel | Fahrt durch den Wald, Umschlag und Kassette auf dem Beifahrersitz, Mikrofon unter roter Lampe, Spieltitel |
+| `vorspann` (18 s, im Spiel nach 13,4 s abgeschnitten) | `act1.start`, vor der Einverständniserklärung, nur beim neuen Spiel | Fahrt durch den Wald, Umschlag und Kassette auf dem Beifahrersitz, Mikrofon unter roter Lampe. Danach übernehmen die Kamerafahrten der Einleitung (`docs/kino.md`), dort kommt auch der Spieltitel |
 | `juna` (19 s) | `act4.room`, unter Junas Zeile `A4_JUN_02` | November 1979: Sie winkt und geht, der Wagen verschwindet im Nebel, der Vater wartet am Mischpult. Kein Unfall |
 | `klingel` (7 s) | `ending.b`, vor `EB_09` | Die Kopie klingelt. Schwarz, bevor man ein Gesicht erkennt |
 | `brief` (6 s) | `ending.a` ohne `letter_taken`, vor `EA_13` | Der Umschlag fällt durch den Briefschlitz |
 | `heimweg` (6 s) | `ending.a` mit `letter_taken`, vor `EA_12` | dieselbe Straße, heller, bis ins Weiß |
-| `scheibe` (6 s) | `ending.a`, nach dem Abschied | Hinter der Glastür bleibt jemand stehen, die Hand an der Scheibe |
-| `fortgehen` (7 s) | `ending.b`, nach `EB_03` | Von innen: Die Kopie geht in den Sonnenaufgang, draußen läuft der Motor des Wagens |
 | `ankunft` (7 s) | `ending.c`, vor `EC_05` | Das „Gleich“ aus „Bis gleich“: Juna kommt zu Hause an |
-| `sessel` (7 s) | `ending.d`, vor `ED_04` | Hunderte sitzen mit Kopfhörern, vorn ist ein Platz frei |
-| `wand`, `wand_still` (31 s) | nach jedem Ende, vor dem Abspann | Finale, gemalt: siehe unten |
+| `wand`, `wand_still` (28 s) | nach jedem Ende, vor dem Abspann | Finale, gemalt: siehe unten |
 | `nachspiel` (14 s) | nach jedem Abspann, vor dem Hauptmenü | gemalt: ein Monitor geht noch einmal an |
 
+- Die Enden selbst sind keine Videos mehr, sondern Kamerafahrten im echten Haus: `docs/enden.md`. Den Spieltitel zeigt danach der Abspann, deshalb hört „Die Wand“ kurz nach dem Schwarz auf (`cut`).
 - Story: `await film(s, '<id>')` (`src/story/extras/film.ts`). Liste, Längen, Vorladen: `src/film/list.ts`.
 - Überspringen: Leertaste, Enter, Klick, A am Gamepad. Das Pausenmenü hält den Film an.
 - Lädt ein Film nicht, geht die Story nach 4 Sekunden ohne ihn weiter.

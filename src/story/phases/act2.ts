@@ -11,7 +11,6 @@ import { tr } from '../../i18n/lang';
 /** "Band löschen" in a safe booth: 15 s eyes closed and total silence, −8 %, once per visit. */
 export async function eraseTape(s: Script, okLine: string, failLine: string): Promise<void> {
   const { ctx } = s;
-  if (ctx.settings.difficulty === 'full') return;
   const used = { v: false };
   s.offer('booth.tape', tr('Band löschen'), () => {
     if (used.v) return;
@@ -46,7 +45,7 @@ export const act2: PhaseDef[] = [
     const { ctx } = s;
     ctx.player.movementLocked = true;
     s.cue('sfx:glass_crack');
-    const r = await s.task(tr('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.'), () => horror(ctx).blindPhase({ id: 'act2.blind1', duration: 20, lines: ['A2_BLI_01', 'A2_BLI_02', 'A2_BLI_03'] }), { kind: 'do', sense: 'eyes' });
+    const r = await s.task(tr('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.'), () => horror(ctx).blindPhase({ id: 'act2.blind1', duration: 20, lines: ['A2_BLI_01', 'A2_BLI_02', 'A2_BLI_03'] }), { kind: 'do', sense: 'eyes', rule: 'blindFirst' });
     s.check();
     ctx.player.movementLocked = false;
     if (r.ok) { await s.say('A2_BLI_05'); ctx.bus.emit('story:achievement', { id: 'ERF_06' }); }
@@ -72,6 +71,7 @@ export const act2: PhaseDef[] = [
     const { ctx } = s;
     s.sign('A2_ROH_01'); s.sign('A2_ROH_08'); s.sign('A2_ROH_09');
     s.ui('SYS_BLINK_01');
+    s.brief('blanks');
     await s.sayAll('A2_ROH_02', 'A2_ROH_03', 'A2_ROH_04', 'A2_ROH_05');
     s.ui('SYS_SUMM_01');
     let firstBlink = true;
@@ -81,7 +81,7 @@ export const act2: PhaseDef[] = [
     const startBlinks = ctx.sensors.camera.blinkCount;
     try {
       await s.task(tr('Durchquere das Lager bis zum Ausgang'), () => horror(ctx).blinkRoom({ id: 'blanks', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit') }),
-        { kind: 'go', target: 'zone.blanks.exit', hint: tr('Die Rohlinge rücken nur vor, wenn du blinzelst oder wegsiehst. Summen lässt sie schlafen.') });
+        { kind: 'go', target: 'zone.blanks.exit', rule: 'blanks', hint: tr('Die Rohlinge rücken nur vor, wenn du blinzelst oder wegsiehst. Summen lässt sie schlafen.') });
     } finally { off(); stopMid(); }
     if (ctx.sensors.camera.blinkCount === startBlinks) ctx.bus.emit('story:achievement', { id: 'ERF_07' });
     s.next();
@@ -89,13 +89,14 @@ export const act2: PhaseDef[] = [
 
   scene('act2.listen1', 'act2', { spawn: 'hall', next: 'act2.booth1', decay: 0.64 }, async (s) => {
     const { ctx } = s;
+    s.brief('listen');
     await s.say('A2_SON_01');
     await s.say('A2_SON_02');
     s.sign('A2_SON_03');
     const thanks = ctx.bus.on('completeness:change', (e) => { if (e.kind === 'give.noise' && Math.floor(e.to) !== Math.floor(e.from)) void s.say('A2_SON_07', { wait: false }).catch(() => {}); });
     try {
       await s.task(tr('Sei still, solange die AUFNAHME-Lampe leuchtet'), () => horror(ctx).listen({ id: 'hall', duration: 40, provocations: ['A2_SON_04', 'A2_SON_05', 'A2_SON_08', 'A2_SON_09'], lamps: ['hall.*'] }),
-        { kind: 'do', sense: 'silent', hint: tr('Flüstern bleibt unter der Schwelle. Die Zeiger an der Wand zeigen, wie laut du bist.') });
+        { kind: 'do', sense: 'silent', rule: 'listen', hint: tr('Flüstern bleibt unter der Schwelle. Die Zeiger an der Wand zeigen, wie laut du bist.') });
     } finally { thanks(); }
     if (!ctx.flags.get('act2_noise')) ctx.flags.set('act2_quiet', true);
     await s.say('A2_SON_10');
@@ -126,7 +127,7 @@ export const act2: PhaseDef[] = [
     const off = ctx.bus.on('story:line', (l) => { if (l.id === 'A2_REG_06' && !hinted) { hinted = true; void s.say('A2_REG_07', { wait: false }).catch(() => {}); } });
     try {
       await s.task(tr('Sprich zur Tür, aber nur, wenn die Lampe aus ist'), () => horror(ctx).voiceLock({ id: 'control', door: 'control', seconds: 1.2, listen: true }),
-        { kind: 'do', sense: 'speak', hint: tr('Irgendein Satz reicht. Warte, bis die AUFNAHME-Lampe aus ist, dann sprich deutlich.') });
+        { kind: 'do', sense: 'speak', rule: 'voiceLock', hint: tr('Irgendein Satz reicht. Warte, bis die AUFNAHME-Lampe aus ist, dann sprich deutlich.') });
     } finally { off(); }
     await s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_GANG') });
     s.next();

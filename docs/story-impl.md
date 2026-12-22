@@ -38,7 +38,9 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
 | `extras/order.ts` | Reihenfolge aller Abschnitte, für die Sichtbarkeit der Fundstücke |
 
-Abbruch: Wird ein Abschnitt mitten in `s.wait` verlassen (100 %, Scheitern, Sprung), kehrt das Warten nie zurück, auch ein `finally` läuft dann nicht. Blende (`ui.fade`), Lid und `player.noclip` setzt deshalb `clearView` in `src/story/index.ts` bei jedem Abschnittswechsel zurück. Wer etwas anderes Bleibendes am Bild oder Spieler ändert, trägt es dort ein.
+Abbruch: Wird ein Abschnitt mitten in `s.wait` oder `s.until` verlassen (100 %, Scheitern, Sprung, Hauptmenü), wirft der Aufruf `Abort`, und jedes `finally` läuft. Der neue Abschnitt beginnt erst im nächsten Bild, damit der alte vorher aufgeräumt hat. Wer etwas Bleibendes ändert (Sperre, Licht, Blende, Knopf), nimmt es deshalb in einem `finally` zurück und wartet dort nicht. Als zweites Netz setzt `clearView` in `src/story/index.ts` Blende (`ui.fade`), Lid und `player.noclip` bei jedem Abschnittswechsel zurück. Tests: `tests/story.abbruch.test.ts`.
+
+Nach 100 % (Ende B) zeigen `checkpoint` und `resume` im Spielstand beide auf den Abschnitt, an dem es weitergeht. Nur einen zu setzen, führt „Weiter“ in den verlorenen Abschnitt.
 
 Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, Namen in `names.ts`. Neue Story-Signale (`story:cue`), die `GameWorld.ts` versteht:
 
@@ -96,7 +98,7 @@ Prüfen: `tests/story.v3.test.ts`.
 | Abschnitt | Datei | Regeln |
 |---|---|---|
 | `act3.slides` | `extras/slides.ts` | Liste `SLIDES`: Bild (`public/dia/<name>.webp`, 840 × 560), Beschriftung, Zeile, Gestalt mit Haltezeit. Die Gestalt wird erst im Spiel hineingemalt. Dia wechselt bei `camera.blinkCount`, spätestens nach 12 s. Blinzeln bei Gestalt: +3 %. Gar nicht geblinzelt: 4 % weniger |
-| `act3.reverse` | `extras/reverse.ts` | `makePoses` (acht Haltungen), `PoseReader` erkennt Neigen, Nicken, Wegdrehen. Wer beim Stillhalten mitgeht: +3 % je Bewegung. Ohne Kamera: Komma, Punkt, H, K |
+| `act3.reverse` | `extras/reverse.ts` | `makePoses` mischt acht Haltungen, vorgemacht werden fünf (`SHOWN`), `PoseReader` erkennt Neigen, Nicken, Wegdrehen. Wer beim Stillhalten mitgeht: +3 % je Bewegung. Ohne Kamera: Komma, Punkt, H, K |
 | `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Flag `echo_off` (true, false) für Ende A |
 
 `saal.webp` ist eine Aufnahme aus dem Spiel. Ändert sich der Sendesaal sichtbar, muss sie neu gemacht werden. Tests: `tests/story.v5.test.ts`. Handgriffe des Testspielers: `tools/playtest/hands.js`.
@@ -115,7 +117,16 @@ Prüfen: `tests/story.v3.test.ts`.
 - `Script.clip`: Fehlt der siebte Satz (`no_seventh`), läuft überall `S3`.
 - Testspieler: rennt auf der Flucht. `--mode slow`: geht.
 
+## Fassung 7
+
+- `extras/plan.ts` (`act3.plan`): Das Schild `regie_plan` zeigt je Eintrag neuen Text über `prop.text`. Antwort im Flag `juna_glaube` (`nod`, `shake`, `none`), die Zeugenprobe fragt mit `A4_ZEU_P5` danach. Schweigen: 4 % weniger, sonst 2 % mehr.
+- `extras/home.ts` (`act3.home`): `ROUNDS` sind die drei Runden, in jeder Pause (`GAP_S`) zählt Stimme ab `HEARD_S`. Während eine Stimme aus dem Spiel läuft, zählt nichts. Flag `zuhause_gewarnt` (ab `WARN_AT` Rufen) für Ende A und B. Das andere Ende der Leitung hat nur Untertitel, weil niemand weiß, wie dieser Mensch klingt.
+- `telefon` kennt `layHandset(true)`: Der Hörer liegt neben dem Apparat.
+- `Interaction.add` räumt nur den eigenen Eintrag auf. Vorher konnte ein Abschnitt, der zweimal kurz hintereinander startet, seine erste Aufgabe verlieren.
+- Testspieler: `--mode silent` ruft beim Anruf nicht dazwischen. Tests: `tests/story.v7.test.ts`.
+
 ## Rückblick und Einstiegshilfen
 - Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.
+- Situationen mit eigenen Regeln: `s.brief(rule)` vor der Erklärung, `rule` am Ziel, `s.count(n, max)` bei mehreren Runden (`docs/guide.md`, „Wozu, Regel, Grund“).
 - Ziele mit `skip: true` lassen sich mit Enter überspringen; `s.skipped()`, `hold` und `speech` beachten das. Die Sensor-Anzeige bietet es nach 6 s an.

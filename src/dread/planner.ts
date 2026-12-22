@@ -19,7 +19,9 @@ export type HauntId =
   | 'knock' | 'steps_behind' | 'far_slam' | 'scratch' | 'own_words' | 'breath_sync'
   | 'watcher' | 'torch_fail' | 'doorway' | 'circle' | 'pale'
   // Figuren mit eigenem Verhalten (wesen.ts)
-  | 'follower' | 'peek' | 'mimic' | 'corner' | 'skitter' | 'ceiling';
+  | 'follower' | 'peek' | 'mimic' | 'corner' | 'skitter' | 'ceiling'
+  // Besuch, der auf den Spieler antwortet (besuch.ts)
+  | 'gast' | 'gast_leer' | 'nachsprecher' | 'versammlung' | 'lockvogel';
 
 export interface HauntDef {
   id: HauntId;
@@ -29,6 +31,8 @@ export interface HauntDef {
   weight: number;
   /** Nur im Dunkeln (Hauslicht aus) bzw. nur bei Licht. */
   dark?: boolean;
+  /** Soll wiederkommen: gilt auch beim zweiten Mal noch als neu. */
+  again?: boolean;
 }
 
 export const HAUNTS: readonly HauntDef[] = [
@@ -55,6 +59,12 @@ export const HAUNTS: readonly HauntDef[] = [
   { id: 'mimic', tier: 'apparition', minAct: 3, weight: 3 },
   { id: 'skitter', tier: 'apparition', minAct: 3, weight: 4, dark: true },
   { id: 'ceiling', tier: 'apparition', minAct: 3, weight: 3 },
+  // Der Gast winkt in Akt 1 freundlich, damit man ihn später wiedererkennt.
+  { id: 'gast', tier: 'small', minAct: 1, maxAct: 1, weight: 40 },
+  { id: 'gast_leer', tier: 'apparition', minAct: 2, weight: 5, again: true },
+  { id: 'lockvogel', tier: 'apparition', minAct: 2, weight: 4 },
+  { id: 'nachsprecher', tier: 'apparition', minAct: 3, weight: 4 },
+  { id: 'versammlung', tier: 'apparition', minAct: 3, weight: 5, dark: true },
 ];
 
 interface ActPlan {
@@ -66,21 +76,21 @@ interface ActPlan {
 
 export const PLAN: Record<number, ActPlan> = {
   1: { small: { first: [180, 260], gap: [100, 160], max: 3 } },
-  2: { small: { first: [20, 40], gap: [45, 85] }, sign: { first: [35, 60], gap: [60, 110] }, apparition: { first: [70, 110], gap: [150, 220], max: 7 } },
-  3: { small: { first: [15, 30], gap: [35, 65] }, sign: { first: [25, 45], gap: [45, 85] }, apparition: { first: [50, 90], gap: [110, 170], max: 12 } },
-  4: { small: { first: [10, 25], gap: [25, 50] }, sign: { first: [20, 35], gap: [35, 65] }, apparition: { first: [40, 70], gap: [85, 140], max: 11 } },
+  2: { small: { first: [20, 40], gap: [45, 85] }, sign: { first: [35, 60], gap: [60, 110] }, apparition: { first: [70, 110], gap: [130, 195], max: 8 } },
+  3: { small: { first: [15, 30], gap: [35, 65] }, sign: { first: [25, 45], gap: [45, 85] }, apparition: { first: [50, 90], gap: [95, 150], max: 14 } },
+  4: { small: { first: [10, 25], gap: [25, 50] }, sign: { first: [20, 35], gap: [35, 65] }, apparition: { first: [40, 70], gap: [75, 125], max: 13 } },
 };
 
 /** Ruhe nach einer Erscheinung bzw. nach einem Schock der Regie, Sekunden. */
 export const QUIET_AFTER_APPARITION = 30;
 export const QUIET_AFTER_SHOCK = 25;
-const RETRY = 8;
+const RETRY = 4;
 /**
  * Der größte Teil des Spiels besteht aus Situationen und Gesprächen. Stünden die Uhren dort ganz, käme fast nie eine Erscheinung.
  * Sie laufen dann langsamer weiter, aber nur bis kurz vor die Auslösung: Danach bleiben immer ein paar ruhige Sekunden.
  */
-const BUSY_RATE = 0.5;
-const BUSY_FLOOR = 12;
+const BUSY_RATE = 0.85;
+const BUSY_FLOOR = 5;
 const TIERS: readonly Tier[] = ['apparition', 'sign', 'small'];
 
 export interface PlannerView {
@@ -106,9 +116,12 @@ export class DreadPlanner {
   private used: Partial<Record<HauntId, number>> = {};
   private patience = 0;
 
+  /** Faktor auf alle Pausen (Schwierigkeit). Gilt ab der nächsten Pause. */
+  pace = 1;
+
   constructor(private rng: Rng = Math.random) {}
 
-  private between([a, b]: [number, number]): number { return a + (b - a) * this.rng(); }
+  private between([a, b]: [number, number]): number { return (a + (b - a) * this.rng()) * this.pace; }
 
   /** Akt gewechselt: Uhren und Budgets neu. */
   setAct(act: number): void {
@@ -126,7 +139,8 @@ export class DreadPlanner {
   noteShock(seconds = QUIET_AFTER_SHOCK): void { this.quiet = Math.max(this.quiet, seconds); }
 
   /** Eine Erscheinung kam außer der Reihe (z. B. als Reaktion auf die Webcam): zählt aufs Budget. */
-  noteApparition(): void {
+  noteApparition(id?: HauntId): void {
+    if (id) this.used[id] = (this.used[id] ?? 0) + 1;
     this.counts.apparition++;
     this.quiet = Math.max(this.quiet, QUIET_AFTER_APPARITION);
     const gap = PLAN[this.act]?.apparition?.gap;
@@ -139,6 +153,9 @@ export class DreadPlanner {
     return !!p && this.counts.apparition < p.max && this.quiet <= 0;
   }
 
+  /** Wie oft kam das schon? */
+  timesUsed(id: HauntId): number { return this.used[id] ?? 0; }
+
   get isQuiet(): boolean { return this.quiet > 0; }
 
   /**
@@ -149,7 +166,7 @@ export class DreadPlanner {
     this.setAct(view.act);
     const plan = PLAN[this.act];
     if (!plan) return null;
-    // In Situationen und sicheren Kabinen passiert nichts, die Uhren laufen nur halb so schnell vor. Die Ruhepause läuft weiter.
+    // In Situationen und sicheren Kabinen passiert nichts, die Uhren laufen nur langsamer vor. Die Ruhepause läuft weiter.
     this.quiet = Math.max(0, this.quiet - dt);
     if (view.busy || view.safe) {
       for (const t of TIERS) if (this.timers[t] > BUSY_FLOOR) this.timers[t] = Math.max(BUSY_FLOOR, this.timers[t] - dt * BUSY_RATE);
@@ -167,9 +184,9 @@ export class DreadPlanner {
       // Nichts Passendes (oder nur die Wiederholung): gleich noch einmal versuchen, dann darf auch dasselbe wieder.
       if (!pool.length) { this.timers[t] = RETRY; this.last[t] = undefined; continue; }
       // Hier ginge nur etwas, das er schon kennt: ein paar Mal abwarten, ob gleich etwas Neues möglich ist.
-      if (t === 'apparition' && pool.every((h) => this.used[h.id]) && this.patience < 4) { this.patience++; this.timers[t] = RETRY; continue; }
+      if (t === 'apparition' && pool.every((h) => this.used[h.id] && !h.again) && this.patience < 3) { this.patience++; this.timers[t] = RETRY; continue; }
       if (t === 'apparition') this.patience = 0;
-      const weight = (h: HauntDef): number => h.weight / (1 + (t === 'apparition' ? 2 * (this.used[h.id] ?? 0) : 0));
+      const weight = (h: HauntDef): number => h.weight / (1 + (t === 'apparition' && !h.again ? 2 * (this.used[h.id] ?? 0) : 0));
       let r = this.rng() * pool.reduce((s, h) => s + weight(h), 0);
       const pick = pool.find((h) => (r -= weight(h)) < 0) ?? pool[pool.length - 1];
       this.used[pick.id] = (this.used[pick.id] ?? 0) + 1;

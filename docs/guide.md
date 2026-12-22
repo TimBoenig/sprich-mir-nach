@@ -9,13 +9,26 @@ Der Spieler soll jederzeit wissen, was er als Nächstes tun soll.
 - **Einweisung** (`lessons.ts`): eine Karte über der Bildmitte mit der Taste, die gerade zum ersten Mal gebraucht wird (umsehen, gehen, rennen, ab Akt 2 Taschenlampe und Weg zeigen). Sie erscheint nur, wenn der Spieler es nicht nach kurzer Zeit selbst tut, und geht weg, sobald er die Taste benutzt. Gelerntes steht in den Flags `lesson_<id>`. Während Sensor-Aufgaben, Filmen und Menüs schweigt sie.
 - **„Hör zu“** im Kasten: Akt 1, wenn gerade jemand spricht und nichts zu tun ist (`quiet`, ohne Blinken).
 
+## Wozu, Regel, Grund
+
+Ab Akt 2 beantwortet der Kasten drei Fragen, ohne die Lösung zu verraten:
+
+- **Wozu mache ich das?** (`why.ts`): ein Satz je Abschnitt, kurz nach dem ersten Ziel.
+- **Was hilft, was kostet?** (`rules.ts`): je Situation eine Karte mit `+` und `!`. Mit `s.brief('show')` angekündigt, steht sie schon während Junas Erklärung da und bleibt bis zum Beginn; danach geht sie nach einigen Sekunden weg. **Q** holt Wozu und Regel zurück, die Pause zeigt beides immer.
+- **Warum steigt die Zahl?** (`cause.ts`): Bei jeder Änderung steht der Grund über der Prozentzahl („+3 % Du hast hingesehen“). Schnelle Folgen werden zusammengezählt. Nach einer Situation sagt eine Zeile, wie viel es bekommen hat.
+
+Zeichen der Situation (Lampe an, Auge auf) erklärt der Kasten nur die ersten drei Male (`signText`), danach muss der Spieler sie selbst lesen. Zähler („2 von 3“) kommen aus `s.count(n, max)`.
+
+**Neue Situation:** Karte in `RULES`, `rule` am Ziel, `s.brief` vor der Erklärung. **Neuer Abschnitt:** Satz in `why.ts`. **Neuer `give.*`-Grund:** Text in `cause.ts`. Texte höchstens 110 Zeichen, deutsch und englisch. `tests/guide.klarheit.test.ts` meldet Lücken. Die Karte nennt die Regel, nie die Lösung eines Rätsels.
+
 ## Vertrag mit der Story
 
-Bus-Ereignis `story:goal` (`StoryGoal` in `src/story/script.ts`): `{ id, text?, kind?: 'go'|'use'|'do', target?, sense?, hint?, hiddenWay?, prompt?, clear? }`.
+Bus-Ereignis `story:goal` (`StoryGoal` in `src/story/script.ts`): `{ id, text?, kind?: 'go'|'use'|'do', target?, sense?, hint?, hiddenWay?, rule?, prompt?, clear? }`.
 
 - `s.reach(name)` und `s.interact(name, prompt)` setzen ihr Ziel selbst (Text aus `src/guide/places.ts`, mit `goal: '…'` überschreibbar, `goal: false` = keins) und räumen es danach ab.
 - `s.speech(…, goal, sense)` zeigt „Sprich …“.
 - Für alles andere: `s.task('Text', () => …, { kind: 'do', sense: 'smile' })` oder `s.goal(…)` / `s.clearGoal(id)`.
+- `s.brief(rule)` (Bus `guide:brief`) und `s.count(n, max, text?)` (Bus `guide:count`), siehe oben.
 - Ziele gelten nur in ihrem Story-Abschnitt.
 
 Die Welt kann auf `story:goal` hören (z. B. Türlampen); bei `hiddenWay` bitte nichts anzeigen.

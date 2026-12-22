@@ -7,6 +7,8 @@ import { Shocks } from './shocks';
 import { Stalker } from './stalker';
 import { VoiceEcho } from './voice';
 import { Clock } from './clock';
+import { ScorePlayer } from './scorePlayer';
+import { HouseRadio } from './radio';
 
 export type BusName = 'music' | 'ambience' | 'sfx' | 'voice';
 export type RoomPreset = 'booth' | 'closet' | 'room' | 'tiled' | 'studio' | 'corridor' | 'concrete' | 'hall' | 'basement' | 'outside' | 'void';
@@ -54,6 +56,8 @@ export class AudioEngine {
   private limiter: DynamicsCompressorNode;
   /** Letzter Regler vor dem Ausgang: zu, solange das Pausenmenü offen ist. */
   private gate: GainNode;
+  private meter: AnalyserNode;
+  private meterBuf: Float32Array<ArrayBuffer>;
   /** Wartezeiten, die in der Pause mit anhalten. */
   readonly clock = new Clock();
   held = false;
@@ -69,6 +73,8 @@ export class AudioEngine {
   readonly shocks: Shocks;
   readonly stalker: Stalker;
   readonly voice: VoiceEcho;
+  readonly score: ScorePlayer;
+  readonly radio: HouseRadio;
 
   /** Aktuelle (geglättete) Spannung 0..1. 0 = fröhlich, 1 = Terror. */
   tension = 0;
@@ -124,6 +130,10 @@ export class AudioEngine {
     this.gate = ctx.createGain();
     const sum = ctx.createGain();
     sum.connect(this.muffleFilter).connect(this.duck).connect(comp).connect(this.limiter).connect(this.master).connect(this.gate).connect(ctx.destination);
+    this.meter = ctx.createAnalyser();
+    this.meter.fftSize = 2048;
+    this.meterBuf = new Float32Array(this.meter.fftSize);
+    this.gate.connect(this.meter);
 
     // Hall
     this.reverbIn = ctx.createGain();
@@ -151,6 +161,8 @@ export class AudioEngine {
     this.shocks = new Shocks(this);
     this.stalker = new Stalker(this);
     this.voice = new VoiceEcho(this);
+    this.score = new ScorePlayer(this);
+    this.radio = new HouseRadio(this);
 
     this.lastTick = performance.now();
     this.tickTimer = window.setInterval(() => this.tick(), 40);
@@ -175,6 +187,14 @@ export class AudioEngine {
 
   get targetTension(): number {
     return this.tensionTarget;
+  }
+
+  /** Ein einmaliges Stück läuft: Musik des Spiels weg, Raumton auf `room`. */
+  covered = false;
+  cover(on: boolean, room = 1): void {
+    this.covered = on;
+    this.music.setCover(on);
+    this.ambience.setCover(on ? room : 1);
   }
 
   /** Benannte Stufen für Story-Akte. */
@@ -280,6 +300,15 @@ export class AudioEngine {
     if (s.masterVolume !== undefined) this.setVolume('master', s.masterVolume);
     if (s.musicVolume !== undefined) this.setVolume('music', s.musicVolume);
     if (s.sfxVolume !== undefined) { this.setVolume('sfx', s.sfxVolume); this.setVolume('ambience', s.sfxVolume); }
+  }
+
+  /** Pegel (dBFS), der gerade wirklich ausgegeben wird. Damit erkennt das Mikrofon den Ton des Spiels aus den Lautsprechern wieder. */
+  outputDb(): number {
+    if (this.ctx.state !== 'running') return -100;
+    this.meter.getFloatTimeDomainData(this.meterBuf);
+    let e = 0;
+    for (const v of this.meterBuf) e += v * v;
+    return Math.max(-100, 10 * Math.log10(e / this.meterBuf.length + 1e-12));
   }
 
   dispose(): void {

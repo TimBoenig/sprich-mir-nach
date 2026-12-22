@@ -37,7 +37,7 @@ export function rod(parent: THREE.Object3D, a: [number, number, number], c: [num
  * Leuchtfläche, die mit dem Raumlicht an- und ausgeht. Das Licht selbst steht als Lampe in der Raumbeschreibung.
  * Alle Birnen eines Elternteils werden zu einem Stück verschmolzen.
  */
-function roomGlow(b: PropBuild, parent: THREE.Object3D, make: (mat: THREE.Material) => THREE.Mesh, color = 'sun'): void {
+export function roomGlow(b: PropBuild, parent: THREE.Object3D, make: (mat: THREE.Material) => THREE.Mesh, color = 'sun'): void {
   const on = b.glow(color, 2.2);
   const all = (parent.userData.birnen ??= {}) as Record<string, THREE.Group>;
   let holder = all[color];
@@ -748,8 +748,11 @@ registerProp('kohlen', (b) => {
 
 registerProp('tropfen', (b) => {
   // Tropfende Stelle: Pfütze am Boden, Tropfen fallen. Ursprung am Boden. params: h
-  const h = b.p('h', 2.8), water = b.m({ color: 'black', roughness: 0.04, grime: 0 } as never);
-  const p = put(b.group, disc(b.p('r', 0.45), water, 22), 0, 0.006, 0, -Math.PI / 2); p.scale.y = 0.7;
+  const h = b.p('h', 2.8), water = b.m({ color: 'black', roughness: 0.04, grime: 0, opacity: 0.5 } as never), form = rng(b.id + 'pfuetze');
+  // Unregelmäßiger Rand und durchscheinend, sonst sieht die Pfütze aus wie ein Loch im Boden
+  const rand = [0, 1, 2].map(() => form() * PI2), r = b.p('r', 0.45), umriss = new THREE.Shape();
+  for (let i = 0; i <= 40; i++) { const a = (i / 40) * PI2, q = r * (0.8 + 0.13 * Math.sin(a * 2 + rand[0]) + 0.09 * Math.sin(a * 3 + rand[1]) + 0.05 * Math.sin(a * 7 + rand[2])); umriss[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q * 0.75); }
+  put(b.group, new THREE.Mesh(new THREE.ShapeGeometry(umriss), water), 0, 0.006, 0, -Math.PI / 2).userData.ownGeometry = true;
   const d = put(b.group, part('tropfen'), 0, h, 0); put(d, ball(0.012, b.m({ color: 'sky', roughness: 0.05 } as never), 6)).scale.y = 1.8;
   const ring = put(b.group, part('ring'), 0, 0.01, 0); const rm = put(ring, torus(0.1, 0.004, b.m({ color: 'sky', roughness: 0.1 } as never)), 0, 0, 0, Math.PI / 2);
   const rnd = rng(b.id); let t = rnd() * 2, wait = 1 + rnd() * 2;

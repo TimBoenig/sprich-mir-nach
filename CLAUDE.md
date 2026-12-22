@@ -16,7 +16,11 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run playtest` | spielt das ganze Spiel automatisch durch, meldet Hänger und Fehler | 80 s |
 | `npm run playtest -- --from act3.calls --to act3.tv` | nur ein Stück davon | |
 | `npm run playtest -- --mode pad` | dasselbe über ein nachgemachtes Gamepad | 120 s |
+| `npm run playtest -- --mode wander` | spielt wie ein Mensch: falsche Reihenfolge (`wander`), trödeln (`idle`), 100 % (`full`), sterben (`die`), Hauptmenü (`quit`), wegsehen und starren (`look`) | 5 bis 15 min |
+| `node tools/playtest/reload.mjs` | lädt jeden Abschnitt mittendrin neu und spielt ihn zu Ende | 6 min |
+| `npm run playtest -- --difficulty full` | auf einem anderen Schwierigkeitsgrad (`visit`, `donation`, `full`) | 80 s |
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
+| `npm run fahrt -- act1.start --at 1,5,20` | Bilder aus einer Kamerafahrt | 30 s |
 
 Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
 
@@ -35,12 +39,13 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 
 | Ordner | Inhalt | Doku |
 |---|---|---|
-| `src/core` | Schleife, Bus, Abschnitte (`director`), Spieler, Speichern, Grafikstufen, Absturz-Tafel | `architecture.md`, `stability.md` |
+| `src/core` | Schleife, Bus, Abschnitte (`director`), Spieler, Speichern, Schwierigkeitsgrade (`difficulty.ts`), Grafikstufen, Absturz-Tafel | `architecture.md`, `stability.md` |
 | `src/sensor/camera`, `src/sensor/mic` | Gesicht, Blinzeln, Lächeln; Pegel, Summen, Aufnahme | `camera.md`, `mic.md` |
 | `src/world` | Räume als Daten (`levels/`), Möbel (`props/`), Look (`style/`), Namen und Zustand je Abschnitt (`game/names.ts`) | `world.md`, `art.md`, `bilder.md`, `figuren.md` |
 | `src/story` | Abschnitte (`phases/`, `extras/`), Reihenfolge (`extras/order.ts`), Mappe | `story-impl.md`, `story.md` |
 | `src/horror` | die großen Situationen (Augen zu, Lauschen, Spiegel …) | `horror.md` |
 | `src/tv`, `src/film` | Videos auf den Fernsehern, Filmsequenzen im Vollbild | `tv.md` |
+| `src/kino` | Kamerafahrten durch die Spielwelt (Einleitung, Enden) | `kino.md` |
 | `src/dread` | Grusel zwischen den Situationen | `dread.md` |
 | `src/audio` | Geräusche, Musik, Sprechstimmen | `audio.md`, `voices.md` |
 | `src/ui` | Menüs, Untertitel, Anzeige | `ui.md` |

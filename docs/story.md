@@ -212,9 +212,21 @@ Nach Ende B beginnt man am Anfang des laufenden Akts mit dem Wert, den man beim 
 
 ### Schwierigkeitsgrade
 
-- **Besuch:** halbe Zuwächse, großzügige Schwellen bei Lid und Pegel, Blinzler zählen erst ab dem zweiten.
-- **Spende:** wie oben.
-- **Vollabgleich:** anderthalbfache Zuwächse, kein Band löschen, Ende B wirft an den Anfang von Akt 2 zurück.
+Alle Werte stehen in `src/core/difficulty.ts`, die Strenge der Mechaniken je Akt in `src/horror/tuning.ts`. Im Spiel heißen die Grade „Leicht“, „Normal“ (empfohlen) und „Schwer“. Die Wahl kommt vor jedem neuen Spiel, gehört zur Kassette und lässt sich in den Einstellungen jederzeit ändern.
+
+| | Leicht („Besuch“) | Normal („Spende“) | Schwer („Vollabgleich“) |
+|---|---|---|---|
+| Zuwächse | × 0,5 | wie oben | × 1,5 |
+| Löschen und Belohnungen | wie normal | wie oben | × 0,5 |
+| Untergrenze der Vollständigkeit | × 0,5 | 10 bis 40 % | × 1,2 |
+| Schonfristen (Augen, Spind, blasses Andenken) | × 1,6 | | × 0,75 |
+| Tempo der Verfolger | × 0,85 | | × 1,1, Rennen reicht noch |
+| Pausen zwischen Erscheinungen | × 1,3 | | × 0,75 |
+| Wegweiser und Tipps | nach 60 % der Zeit | | wie normal |
+| Nach Ende B | zweite Hälfte des Akts, höchstens 50 % | ebenso, höchstens 75 % | Anfang des Akts, höchstens 65 % |
+| Lächeln und Wegsehen in der Kamera | großzügiger erkannt | | wie normal |
+
+„Schwer“ heißt weniger erlaubte Fehler, nie mehr Fehlalarme: Kamera und Mikro erkennen dort nicht strenger, und Atmen zählt nie. Die Story ist auf allen Graden dieselbe, deshalb löscht Juna auch auf „Schwer“ Bänder. Die Werte sind geschätzt und nicht mit Menschen getestet.
 
 ### Die sechs Situationen, aus denen alles gebaut ist
 
@@ -322,7 +334,7 @@ Die Tür stellt Aufgaben. Das Andenken kann alles, was du dem Haus je gegeben ha
 
 ### A „Morgen"
 Die Tür öffnet sich. Du trittst hinaus, `decay` fällt auf 0, die Farben kommen zurück, Vögel. Hinter dir, hinter dem Glas, steht dein Andenken und hebt langsam die Hand. Es winkt nicht. Es legt sie an die Scheibe.
-- **Fast nichts gegeben** (höchstens 5 Punkte über der Untergrenze, Abschnitt 21): Es lächelt nicht. Es summt die fünf Töne, richtig. Abspann.
+- **Fast nichts gegeben** (höchstens 5 Punkte über der Untergrenze, Abschnitt 21): Es lächelt nicht. Es summt die drei Töne, richtig. Abspann.
 - **Ab 25 %:** Du gehst los, und in der Scheibe des Schaukastens am Vorplatz geht dein Spiegelbild einen halben Schritt später los als du. Abspann.
 
 ### B „Abgleich abgeschlossen"
@@ -336,7 +348,7 @@ Bedingungen: alle fünf Diktatbänder gehört, in Junas Zimmer unter 50 %.
 3. Sie sagt es. Mit deiner Stimme, weil sie keine andere dafür hat: „Auf Wiedersehen."
 4. Dann singt sie das Morgenlied zum letzten Mal, eine Minute lang, und bittet dich, die Augen zu schließen und nichts zu sagen, bis es still ist, denn solange du siehst und sprichst, hält der Nachhall sie fest. Der Nachhall tut alles, damit du öffnest oder antwortest: deine Stimme, die bettelt, dein Schrei, dein Lachen, die Stimme der Tür („Ausgang frei"), sogar ein falscher Spielabsturz-Ton. Juna wird dabei immer leiser.
 5. Hältst du durch: Stille. Wenn du die Augen öffnest, sitzen alle Rohlinge. Die AUFNAHME-Lampen sind aus. Morgenroth hat die Augen offen und weint. Er sagt ein Wort, sein erstes seit 1987: „Danke." Sein Andenken bleibt für immer bei 99 %.
-6. Der Weg zum Ausgang ist frei und hell. Dein Andenken sitzt am Empfang, das Gesicht wieder leer, und macht nichts mehr nach. Die Tür steht einfach offen. Abspann, darunter das Morgenlied, vier Töne. Den fünften summt niemand. Wer ihn selbst summt, bekommt eine letzte Texttafel: „Bis gleich."
+6. Der Weg zum Ausgang ist frei und hell. Dein Andenken sitzt am Empfang, das Gesicht wieder leer, und macht nichts mehr nach. Die Tür steht einfach offen. Abspann, darunter das Morgenlied, zwei Töne. Den dritten summt niemand. Wer ihn selbst summt, bekommt eine letzte Texttafel: „Bis gleich."
 
 Wer in Schritt 4 scheitert: Juna ist fort, aber der Nachhall hat ihr Lied. Ab jetzt summt er fehlerfrei. Der Rückweg ist der härteste im Spiel.
 
@@ -344,7 +356,7 @@ Wer in Schritt 4 scheitert: Juna ist fort, aber der Nachhall hat ihr Lied. Ab je
 Neben Morgenroth steht ein zweiter, leerer Sessel mit Kopfhörern. Wer sich setzt, die Augen schließt und sechzig Sekunden lang nichts sagt, bleibt. Die Prozentzahl hört auf zu steigen. Das Bild wird nicht schwarz, sondern friedlich dunkel. Texttafel: „Du hast aufgehört, etwas zu geben. Es wartet. Es hat Zeit." Man kann jederzeit wieder aufstehen, solange man will. Das Ende tritt erst ein, wenn man fünf Minuten sitzen bleibt. Streamer werden es als Mutprobe spielen.
 
 ### Finale (alle Enden)
-Kein Ende hört einfach auf (Tims Wunsch, 22.12.2026). Reihenfolge: eigener Film, „Die Wand“, Album, Abspann, Nachspiel, Hauptmenü. Technik: `docs/tv.md`, `src/story/extras/finale.ts`.
+Kein Ende hört einfach auf (Tims Wunsch, 22.12.2026). Reihenfolge: Kamerafahrt mit eigener Musik, Texttafeln, „Die Wand“, Abspann mit Leuchtschrift, Album, Protokoll, Nachspiel, Hauptmenü. Technik: `docs/enden.md`, `docs/tv.md`, `src/story/extras/finale.ts`.
 - **Die Wand:** Ein Monitor zeigt den Durchlauf des Spielers, dann fährt die Kamera zurück, bis alle 417 zu sehen sind. A: Einer nach dem anderen geht aus, bis nur 0417 bleibt, daneben geht 0418 an. B: Alle 417 bekommen das Gesicht und die Stimme des Spielers. C: Alle Bilder werden zu Morgenlicht. D: Die Wand ist nur eine von vielen.
 - **Nachspiel:** A: Auf 0418 rauscht es, Juna fragt „Und für wen ist es?“, geantwortet wird mit dem Namen des Spielers. A mit Einladung: nur Licht und das ganze Lied. B: Der Nachhall setzt „Guten Morgen, ich bin's“ aus Silben zusammen. C: „Bis gleich.“ D: „Bitte lächeln.“, und die Zahl steigt um eins.
 
@@ -587,3 +599,19 @@ Anlass: Tim, 22.12.: „dass es nicht so langweilig wird und dass es halt eben a
 **Die Flucht (`flucht.ts`).** Etwas läuft dem Spieler auf seiner eigenen Spur nach. Wer rennt, entkommt; wer geht, wird eingeholt; wer sich umsieht, macht es schneller; eine geschlossene Tür hält es zwei Sekunden auf. Zweimal: am Ende von `act3.show` das Publikum (Foyer, Empfang, Sonnengang) und in `act4.corridor` die Kopie (Schneideraum, Maske, Sendesaal, Foyer, Empfang, denn vorn im Gang stehen sie). Die zweite Flucht endet im falschen Morgen.
 
 **Gestrichen oder gekürzt:** VU-Meter am Empfang, Lob und zweite Vorführung in der Kabine, Kopfdrehen im Lichtstudio, Reden im Stehen im Hinterhaus (jetzt im Gehen), Übung in der Geräuschkammer, ein Band in der Vermittlung, ein Dia, drei Runden der Sendung, eine Umdrehung je Ventil, ein Traum im Schlafsaal, die Blind-Phase auf dem Rückweg, „Sieh nicht hin“ und Stimmschloss im letzten Gang.
+
+## 26. Fassung 7: Der Plan und der Anruf zu Hause
+
+Anlass: Tim, 22.12.: Das Spiel ist 6 von 10 und soll 8 von 10 werden, die Story soll besser werden. Zwei Schwächen: In Akt 3 folgt Raum auf Raum, ohne dass klar ist, warum. Und Juna ist zu verlässlich, es gibt keinen Zweifel. Dazu wurde die Gefahr für den Menschen zu Hause nur erzählt, nie gezeigt.
+
+**Die Saat (Akt 1).** In Stimmkabine 1 hängt Seite 1 des Aufnahmeplans. Seite 2 ist die Nacht und wird dem Gast bitte nicht gezeigt. Juna: Seite zwei ist langweilig.
+
+**`act3.plan` (Regie), zwischen `act3.decoy` und `act3.blackout`.** Seite 2 listet jede Station der Flucht als Aufnahme auf, die meisten schon abgehakt. Der Gast soll glauben, dass er flieht, dann gibt er mehr. Das ist die Antwort auf „Warum gehe ich durch all diese Räume?“. Das Blatt schreibt mit, was der Spieler gerade tut. Juna gibt zu, dass sie den Plan vorliest, weil das Haus sonst keine Tür öffnet. Sie fragt: Glaubst du mir noch? Nicken und Kopfschütteln stehen schon im Plan, Schweigen nicht.
+
+**`act3.home` (Teeküche), zwischen `act3.dorm` und `act3.dontlook`.** Die Kopie telefoniert mit dem Menschen, für den das Andenken ist, mit den Sätzen aus Akt 1. In drei Pausen kann der Spieler dazwischenrufen. Zwei Rufe warnen den Menschen, jeder kostet 2 %. Die Kopie sagt einen Satz zweimal genau gleich, daran ist sie zu erkennen.
+
+**Folgen.** Nach dem Stromausfall sucht Juna einen Weg, der nicht im Plan steht. In `act4.return` zeigt sie ihn und liest nichts mehr vor. Am Ende der Flucht in `act4.corridor` hält das Haus ihr Band an, dann kommt der falsche Morgen. In Ende A und B entscheidet der Anruf, ob zu Hause die Kette vorliegt.
+
+**Gekürzt:** drei Haltungen im Nachabgleich, ein Traum im Schlafsaal.
+
+Reihenfolge: … → `act3.decoy` → **`act3.plan`** → `act3.blackout` → … → `act3.dorm` → **`act3.home`** → `act3.dontlook` → …

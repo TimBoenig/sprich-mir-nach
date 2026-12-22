@@ -9,7 +9,7 @@
  *   sich die Welt vom Bus.
  */
 import * as THREE from 'three';
-import { defineModule, type GameContext } from '@core';
+import { defineModule, rulesFor, type GameContext } from '@core';
 import { line, SPEAKER_LABEL } from '../story/lines';
 import type { AudioApi, BlindFake, SituationResult } from '@core/types';
 import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Inventory, Listen, MirrorIntrusion, SmileLock, VoiceLock, type FakeStyle, type Mechanic } from './mechanics';
@@ -119,7 +119,7 @@ export default defineModule({
 
     const tune = () => tuningFor(ctx.director.act, ctx.settings.difficulty);
     ctx.services.provide('horror', {
-      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [], quietMarginDb: tune().marginDb })),
+      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [], quietMarginDb: tune().marginDb, mercy: rulesFor(ctx.settings.difficulty).mercy })),
       listen: o => situation(new Listen({ duration: o.until ? 0 : o.duration, provocations: o.provocations ?? ['question', 'bang'], lamps: o.lamps ?? ['record'], marginDb: tune().marginDb }), {
         // `until` beendet früher; ohne `until` läuft die Dauer ab.
         goal: o.until ? (() => { const t0 = ctx.time.now; return () => o.until!() || ctx.time.now - t0 >= o.duration; })() : undefined,
@@ -134,13 +134,13 @@ export default defineModule({
       blankReached: () => sys.director.reached(),
       abortAll: () => sys.abortAll(),
       eraseTape: () => {
-        if (!sys.canErase || ctx.settings.difficulty === 'full') return Promise.resolve({ ok: false, gave: 0 });
+        if (!sys.canErase) return Promise.resolve({ ok: false, gave: 0 });
         return situation(new EraseTape()).then(r => { if (r.ok) sys.markErased(); return r; });
       },
       safeRoom: inside => (inside ? sys.enterSafeRoom() : sys.leaveSafeRoom()),
       mirror: o => situation(new MirrorIntrusion({ figure: o?.figure ?? 'copy' })),
       inventory: async o => {
-        const m = new Inventory({ entityId: o.id, lines: o.lines, arriveAt: o.arriveAt, duration: o.duration, quietMarginDb: tune().marginDb });
+        const m = new Inventory({ entityId: o.id, lines: o.lines, arriveAt: o.arriveAt, duration: o.duration, quietMarginDb: tune().marginDb, mercy: rulesFor(ctx.settings.difficulty).mercy });
         return { ...(await situation(m)), moved: m.moved };
       },
       calibrate: (mode, clip, seconds) => sys.calibrate(mode, clip, seconds),
@@ -222,6 +222,10 @@ function seedFromCalibration(ctx: GameContext, sys: HorrorSystem) {
 
 /** Führt ein HorrorEvent im Spiel aus und legt es auf den Bus. */
 function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuffer>) {
+  // In den Enden und in Kamerafahrten bestimmt die Story den Verfall. Sonst kippte auch das gute Ende langsam zurück ins Dunkle.
+  if (e.type === 'decay' && (ctx.director?.act === 'ending' || ctx.services.tryGet?.('kino')?.playing)) return;
+  // Der falsche Morgen liegt in Akt 4 und ist hell. Die Regie zöge ihn nach ein paar Sekunden ins Dunkle, und die Taschenlampe ist dort aus.
+  if (e.type === 'decay' && ctx.director?.current === 'act4.morning') return;
   ctx.bus.emit('horror:event', e);
   const audio = ctx.services.tryGet('audio') as (AudioApi & {
     setTension?(v: number, r?: number): void; scare?(intensity: number): Promise<void>;
@@ -246,7 +250,7 @@ function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuff
         // Von fern (ambient.ts) kommt es leise aus einer Richtung, sonst direkt am Ohr.
         audio?.play('hum.wrong', e.distance ? { volume: 0.5, position: around(ctx, e.angle ?? 160, e.distance, 1.5) } : undefined);
         // Nach dem schiefen Summen sagt es „Jetzt.“ Nur wer den letzten Ton gehört hat, bleibt zu.
-        if (e.cue === 'morgenlied_wrong_then_now') void ctx.timers.wait(WRONG_HUM_S, ctx.director.current ?? undefined).then(() => speakLine(ctx, WRONG_NOW)).catch(() => {});
+        if (e.cue === 'morgenlied_wrong_then_now') ctx.timers.after(WRONG_HUM_S, () => speakLine(ctx, WRONG_NOW), ctx.director.current); // endet mit dem Abschnitt
         break;
       }
       const id = SFX[e.cue];

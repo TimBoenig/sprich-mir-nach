@@ -78,8 +78,13 @@ export class LiveMic implements CoreMicSource {
     });
   }
 
+  /** Pegel, den das Spiel gerade ausgibt (dBFS). */
+  playback: (() => number | undefined) | null = null;
+
   update(realDt: number) {
     if (!this.started) return;
+    const out = this.playback?.();
+    if (out !== undefined) this.sys.analyzer.setPlayback(out);
     this.keepAlive(realDt);
     const s: MicSignals | null = this.sys.analyzer.tick(performance.now() / 1000) ?? this.sys.signals;
     const st = this.state;
@@ -168,6 +173,7 @@ export default defineModule({
   init(ctx) {
     const live = new LiveMic(LiveMic.profileFrom(ctx.save.data.calibration), ctx.settings.micId);
     ctx.bus.on('settings:change', ({ settings }) => { void live.setDevice(settings.micId ?? ''); });
+    live.playback = () => ctx.services.tryGet('audio')?.outputDb?.();
     ctx.sensors.setMicSource(live);
     ctx.services.provide('mic', {
       live, signals: () => live.sys.signals,

@@ -6,7 +6,7 @@ import { welcomeFilm } from '../extras/scenes';
 import { MORGENLIED, TONE } from '../hum';
 import { tr } from '../../i18n/lang';
 import { askForWhom } from '../extras/forWhom';
-import { film } from '../extras/film';
+import { arrival, introduction } from '../extras/einleitung';
 
 const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
 
@@ -16,15 +16,16 @@ export const act1: PhaseDef[] = [
     const { ctx } = s;
     if (!ctx.flags.get('form_signed')) {
       ctx.input.enabled = false;
-      await film(s, 'vorspann');
+      await introduction(s);
       ctx.unlockPointer();
       const t0 = ctx.time.realNow;
       await ctx.services.get('ui').openMenu('consentForm', { lines: ['A0_FORM_01', 'A0_FORM_02', 'A0_FORM_03', 'A0_FORM_04', 'A0_FORM_05', 'A0_FORM_06', 'A0_FORM_07', 'A0_FORM_08', 'A0_FORM_09', 'A0_FORM_10'] });
       if (ctx.time.realNow - t0 > 20) ctx.flags.set('read_small_print', true);
       ctx.flags.set('form_signed', true);
-      ctx.input.enabled = true;
       ctx.lockPointer();
       s.check();
+      await arrival(s);
+      ctx.input.enabled = true;
     }
     if (ctx.sensors.mode === 'mock') { s.ui('SYS_TROCKEN_01'); }
     s.cue('ambience:forecourt');
@@ -144,7 +145,7 @@ export const act1: PhaseDef[] = [
     await s.say('A1_STI_11');
     await askForWhom(s);
     await s.say('A1_STI_12');
-    await s.takeVoice('FLUESTERN', () => s.speech(0.4, 10, (c) => c === 'whisper' || c === 'speech' || c === 'breath', tr('Flüstere „Schlaf gut“ ins Mikrofon'), 'whisper'));
+    await s.takeVoice('FLUESTERN', () => s.speech(0.4, 10, (c) => c === 'whisper' || c === 'speech', tr('Flüstere „Schlaf gut“ ins Mikrofon'), 'whisper'));
     await s.say('A1_STI_14');
     await s.takeVoice('LAUT', async () => {
       // Mikrofone mit Pegelautomatik machen Rufe leiser: Nach 4 s reicht hörbar lauter als die eigene Sprechstimme.
@@ -153,7 +154,7 @@ export const act1: PhaseDef[] = [
         const an = ctx.services.tryGet('mic')?.live.sys.analyzer;
         return ctx.sensors.mode === 'live' && ctx.time.now - t0 > 4 && ctx.sensors.mic.speaking && !!an && an.voiceLevel !== null && ctx.sensors.mic.db > an.voiceLevel + 5;
       };
-      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.level > 0.7 || louder() || s.skipped(), 10), { kind: 'do', sense: 'shout', skip: true });
+      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || (ctx.sensors.mic.speaking && ctx.sensors.mic.level > 0.7) || louder() || s.skipped(), 10), { kind: 'do', sense: 'shout', skip: true });
       await s.wait(0.6);
       return ok;
     });
@@ -207,7 +208,7 @@ export const act1: PhaseDef[] = [
       let t = 0, noisy = false, breathed = false;
       const stop = s.every((dt) => {
         t += dt;
-        if (!['silent', 'breath'].includes(ctx.sensors.mic.voiceClass)) noisy = true;
+        if (!['silent', 'breath', 'noise'].includes(ctx.sensors.mic.voiceClass)) noisy = true;
         if (t >= 6 && !breathed) { breathed = true; s.cue('sfx:breath_headphones'); s.sub('SUB_05'); }
       });
       await s.until(() => noisy || t >= 7);

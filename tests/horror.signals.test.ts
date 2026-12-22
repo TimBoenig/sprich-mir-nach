@@ -102,8 +102,8 @@ describe('Horror: Kaskade und Vollständigkeit', () => {
     expect(s.add()).toBe('shock');
   });
 
-  it('lokale Vollständigkeit: Schwierigkeit skaliert, Löschen nicht in Vollabgleich', () => {
+  it('lokale Vollständigkeit: Schwierigkeit skaliert, Löschen in Vollabgleich nur halb', () => {
     const a = new LocalCompleteness('visit'); a.give('give.scream', 6); expect(a.value).toBe(3);
-    const b = new LocalCompleteness('full'); b.give('give.scream', 6); expect(b.value).toBe(9); expect(b.erase(8)).toBe(false);
+    const b = new LocalCompleteness('full'); b.give('give.scream', 6); expect(b.value).toBe(9); expect(b.erase(8)).toBe(true); expect(b.value).toBe(5);
   });
 });

@@ -10,6 +10,7 @@
  */
 import type { EventBus } from './events';
 import type { Flags } from './save';
+import { rulesFor } from './difficulty';
 import type { Settings } from './types';
 
 export type GiveKind =
@@ -21,8 +22,6 @@ export interface ProtocolEntry { tMs: number; kindKey: GiveKind; gave: number; }
 
 /** Thresholds from story.md §12. */
 export const COMPLETENESS_THRESHOLDS = { face: 50, freeSpeech: 75, secondCopy: 90, full: 100 } as const;
-
-export const DIFFICULTY_FACTOR: Record<Settings['difficulty'], number> = { visit: 0.5, donation: 1, full: 1.5 };
 
 export class Completeness {
   private protocolLog: ProtocolEntry[] = [];
@@ -56,7 +55,7 @@ export class Completeness {
   /** Add `amount` percentage points (scaled by difficulty). Returns the applied amount. */
   give(kind: GiveKind, amount: number): number {
     if (this.frozen || amount <= 0) return 0;
-    const applied = amount * DIFFICULTY_FACTOR[this.settings().difficulty ?? 'donation'];
+    const applied = amount * rulesFor(this.settings().difficulty).gain;
     const from = this.value;
     const to = Math.min(100, from + applied);
     if (to === from) { if (to >= 100) this.checkThresholds(from, to); return 0; }
@@ -73,11 +72,10 @@ export class Completeness {
     this.give(kind, perSecond * dt);
   }
 
-  /** Lower the value (tape erase), never below `floor`. Not scaled. Disabled on 'full' difficulty. */
+  /** Lower the value (tape erase, rewards), never below `floor`. Scaled by difficulty: 'full' erases only half. */
   erase(amount: number): boolean {
-    if (this.settings().difficulty === 'full') return false;
     const from = this.value;
-    const to = Math.max(Math.min(from, this.floor), from - amount);
+    const to = Math.max(Math.min(from, this.floor), from - amount * rulesFor(this.settings().difficulty).erase);
     this.flags.set('completeness', to);
     this.log('give.erased', to - from);
     this.bus.emit('completeness:change', { from, to, kind: 'give.erased' });

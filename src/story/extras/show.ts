@@ -76,11 +76,13 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
     if (wrong <= 2 || wrong % 3 === 0) await s.say('A3_SHW_X1');
   };
   try {
+    s.brief('show');
     await s.say('A3_SHW_04');
     move(s, 'show.board', 'setChase', false);
     board('A3_SHW_T2');
     const rounds = makeRounds();
     const play = async (r: Round, i: number, window: number): Promise<void> => {
+      s.count(i + 1, rounds.length);
       // Neutral anfangen, damit ein altes Lächeln nicht als Antwort zählt.
       await s.until(() => !cam.smiling && !cam.eyesClosed && !cam.lookingAway, 4);
       await s.say(`A3_SHW_${r.real ? 'J' : 'F'}${r.action + 1}`, { extraWait: 0 });
@@ -94,14 +96,14 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
       await s.wait(0.6);
     };
     await situation(s, 'show', async () => {
-      const g = s.goal(T('ZIEL_SHW_3'), { kind: 'do' });
+      const g = s.goal(T('ZIEL_SHW_3'), { kind: 'do', rule: 'show' });
       for (let i = 0; i < 6; i++) await play(rounds[i], i, 4.5);
       s.clearGoal(g);
 
       // Publikumsrunde: Er hat nicht gesummt. Wer trotzdem spricht, hört sich gleich aus vierzehn Mündern.
       move(s, 'saal_fluegel', 'press', true);
       await s.say('A3_SHW_05');
-      const spoke = await s.task(T('ZIEL_SHW_4'), () => s.takeVoice('SAAL', () => s.speech(0.4, 8, undefined, false)), { kind: 'do' });
+      const spoke = await s.task(T('ZIEL_SHW_4'), () => s.takeVoice('SAAL', () => s.speech(0.4, 8, undefined, false)), { kind: 'do', rule: 'show' });
       if (spoke) {
         ctx.completeness.give('give.noise', 4);
         await s.say('A3_SHW_06');
@@ -117,7 +119,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
       move(s, 'saal_fluegel', 'press', false);
       shock(s, 'saal_chor', 0.6);
       await s.say('A3_SHW_09');
-      const g2 = s.goal(T('ZIEL_SHW_3'), { kind: 'do' });
+      const g2 = s.goal(T('ZIEL_SHW_3'), { kind: 'do', rule: 'show' });
       for (let i = 6; i < rounds.length; i++) await play(rounds[i], i, i < 9 ? 3.2 : 2.6);
       s.clearGoal(g2);
     });
@@ -148,7 +150,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
   await flee(s, {
     id: 'saal', start: { room: 'sendesaal', x: 0.7, z: 7.6 }, headStart: 2.4, crowd: 3,
     rooms: ['sendesaal', 'foyer', 'empfang', 'sonnengang'], doors: ['tuer_saal', 'tuer_foyer', 'tuer_empfang'],
-    goal: T('ZIEL_FLU_1'), target: 'zone.hall.end', hint: T('ZIEL_FLU_H'), lookLine: 'A3_FLU_01',
+    goal: T('ZIEL_FLU_1'), target: 'zone.hall.end', hint: T('ZIEL_FLU_H', { taste: s.ctx.input.label('run') }), lookLine: 'A3_FLU_01',
   });
   s.cue('door.unlock:tuer_buehne');
   s.next();

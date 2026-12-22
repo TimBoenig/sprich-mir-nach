@@ -19,6 +19,7 @@ const de: Dict = {
   'src.radio': 'aus dem Radio',
   'src.figure': '',
   'src.tape': 'vom Tonband',
+  'src.phone': 'aus dem Hörer',
   'dir.front': '▲ vor dir',
   'dir.left': '◀ links',
   'dir.right': 'rechts ▶',
@@ -82,6 +83,8 @@ const de: Dict = {
   'set.renderScale.hint': 'Weniger ist gröber, läuft aber auf schwachen Rechnern flüssiger.',
   'set.fps': 'Bildrate begrenzen',
   'set.fps.none': 'Nein',
+  'set.brightness': 'Helligkeit',
+  'set.brightness.hint': 'In der Mitte so dunkel wie gedacht. Erkennst du trotz Taschenlampe zu wenig, stell es heller.',
   'set.fov': 'Sichtfeld',
   'set.camera': 'Kamera',
   'set.mic': 'Mikrofon',
@@ -107,6 +110,15 @@ const de: Dict = {
   'set.tab.sensors': 'Kamera & Mikro',
   'set.tab.comfort': 'Grusel',
   'set.tab.stream': 'Stream',
+  'set.difficulty': 'Schwierigkeit',
+  'grade.recommended': 'empfohlen',
+  'grade.visit': 'Leicht',
+  'grade.visit.hint': 'Das Haus ist nachsichtig. Für alle, die vor allem die Geschichte erleben wollen. Fehler zählen halb, Tipps kommen früher.',
+  'grade.donation': 'Normal',
+  'grade.donation.hint': 'So ist das Spiel gedacht. Fehler bleiben.',
+  'grade.full': 'Schwer',
+  'grade.full.hint': 'Fehler zählen mehr, Verfolger sind schneller, Löschen hilft nur halb so viel. Wer verliert, beginnt den ganzen Akt neu.',
+  'grade.later': 'Du kannst das jederzeit in den Einstellungen ändern.',
   'menu.start': 'Aufnahmetag beginnen',
   'menu.continue': 'Weiter',
   'menu.settings': 'Einstellungen',
@@ -313,8 +325,7 @@ const de: Dict = {
   'room.mirror': 'Abgleich',
   'room.house': 'Das dunkle Haus',
   'room.archive': 'Archiv',
-  'dmg.flicker': 'BILD INSTABIL',
-  'dmg.up': 'ABGLEICH +{n} %'
+  'dmg.flicker': 'BILD INSTABIL'
 };
 
 const en: Dict = {
@@ -332,6 +343,7 @@ const en: Dict = {
   'src.radio': 'from the radio',
   'src.figure': '',
   'src.tape': 'from the tape',
+  'src.phone': 'from the receiver',
   'dir.front': '▲ ahead',
   'dir.left': '◀ left',
   'dir.right': 'right ▶',
@@ -395,6 +407,8 @@ const en: Dict = {
   'set.renderScale.hint': 'Lower is coarser but runs more smoothly on weak machines.',
   'set.fps': 'Limit frame rate',
   'set.fps.none': 'No',
+  'set.brightness': 'Brightness',
+  'set.brightness.hint': 'The middle is as dark as intended. If you see too little even with the flashlight, turn it up.',
   'set.fov': 'Field of view',
   'set.camera': 'Camera',
   'set.mic': 'Microphone',
@@ -420,6 +434,15 @@ const en: Dict = {
   'set.tab.sensors': 'Camera & mic',
   'set.tab.comfort': 'Scares',
   'set.tab.stream': 'Stream',
+  'set.difficulty': 'Difficulty',
+  'grade.recommended': 'recommended',
+  'grade.visit': 'Easy',
+  'grade.visit.hint': 'The house is lenient. For anyone who mainly wants to experience the story. Mistakes count half, hints come sooner.',
+  'grade.donation': 'Normal',
+  'grade.donation.hint': 'The way the game is meant to be played. Mistakes stay.',
+  'grade.full': 'Hard',
+  'grade.full.hint': 'Mistakes count more, pursuers are faster, erasing only helps half as much. If you lose, you start the whole act again.',
+  'grade.later': 'You can change this in the settings at any time.',
   'menu.start': 'Begin recording day',
   'menu.continue': 'Continue',
   'menu.settings': 'Settings',
@@ -626,8 +649,7 @@ const en: Dict = {
   'room.mirror': 'Matching room',
   'room.house': 'The dark house',
   'room.archive': 'Archive',
-  'dmg.flicker': 'PICTURE UNSTABLE',
-  'dmg.up': 'MATCHING +{n}%'
+  'dmg.flicker': 'PICTURE UNSTABLE'
 };
 
 const dicts: Record<Lang, Dict> = { de: { ...de, ...statsDe }, en: { ...en, ...statsEn } };

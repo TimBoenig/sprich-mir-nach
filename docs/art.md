@@ -75,6 +75,7 @@ Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/fi
 
 ### Filmisches Bild (22.12., zweite Runde)
 - **Streulicht der Taschenlampe:** Der Fleck, den sie trifft, leuchtet den Raum schwach mit aus, in der Farbe der Fläche. Der Treffer wird gegen die Kollisionsquader gerechnet (`world/game/torchHit.ts`), das Licht selbst im Material (`uSbBouncePos`, `uSbBounceColor`). Kein zusätzliches three.js-Licht, die Lichterzahl bleibt gleich.
+- **Finstere Räume:** Dort ist der Kegel enger und das Streulicht schwächer (`docs/world.md`, „Dunkle Stellen“).
 - **Lampe in der Hand:** Der Kegel folgt dem Blick kurz verzögert und steht nie ganz still (`sway` in `style/lights.ts`).
 - **Belichtungsautomatik:** Das Bild regelt helle Szenen träge herunter und dunkle fast nicht hoch (`METER_FRAG` in `style/post.ts`). Dunkel bleibt dunkel.
 - **Röhrenkamera:** Helle Stellen ziehen beim Schwenken nach (`lag` in `decay.ts`) und haben einen roten Saum (`halation`).
@@ -83,6 +84,7 @@ Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/fi
 - **Raumfarbe:** Der Boden färbt das Licht, das von unten kommt (`setRoomTint`).
 - **Gebrauchsspuren:** Feste Flächen haben hellere und dunklere Zonen, ungleichmäßigen Glanz und oben vergilbte Wände (`uSbWear`).
 - **Draußen:** Palettenfarben `gras` und `laub`, Muster `rasen` und `hecke`, Wolken im Shader (`CLOUD_GLSL` in `game/surroundings.ts`). Im Haus bleibt `mint` die Tupferfarbe.
+- **Baustoffe:** Muster `ziegel` (überstrichenes Mauerwerk) und `schalung` (Sichtbeton mit Bretterabdruck) für Hinterhaus und Keller (`docs/world.md`, „Architektur“).
 
 ### Licht von draußen (22.12.)
 
@@ -126,3 +128,6 @@ style.fx.setTape(0..1);         // dauerhafte Bandstörung
 style.fx.setDarkness(0..1);     // Licht aus
 style.setReduceFlashing(true);  // Stream-Modus, Lichtempfindlichkeit
 ```
+
+## Farbstimmung je Raum (22.12.)
+`src/world/style/mood.ts` legt einen Hauch Farbe über das ganze Bild: Keller und Heizung rostig, Archiv und Schneideraum sepia, Schlafsaal und Hof blau, Hinterhaus und Lager krankes Neon, Sendesaal und Maske rosa, Teeküche und Abgleich grünlich. Die Helligkeit bleibt gleich, Aufnahme-Rot bleibt rot, bei heiler Welt ist es kaum zu sehen. Neuer Raum: Eintrag in `ROOM_MOODS`, sonst neutral.

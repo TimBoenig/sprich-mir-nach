@@ -18,8 +18,9 @@ import type { GameContext, PhaseDef, ActId } from '@core';
 import { tr } from '../i18n/lang';
 import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
 import { hum, type HumKind } from './hum';
+import type { RuleId } from '../guide/rules';
 
-export class Abort extends Error { constructor() { super('phase left'); } }
+export class Abort extends Error { constructor() { super('phase left'); this.name = 'Abort'; } }
 
 declare module '@core/events' {
   interface GameEvents {
@@ -38,6 +39,10 @@ declare module '@core/events' {
     'story:ending': { id: 'a' | 'b' | 'c' | 'd'; holds?: Promise<unknown>[] };
     /** What the player should do now (src/guide shows it). clear: goal `id` is done. */
     'story:goal': StoryGoal;
+    /** Explain a situation before its goal starts (rule card in the goal box). */
+    'guide:brief': { rule: RuleId };
+    /** Progress within the current goal. */
+    'guide:count': { text: string };
   }
 }
 
@@ -63,6 +68,8 @@ export interface StoryGoal {
   skip?: boolean;
   /** Interaction prompt (kind 'use'). */
   prompt?: string;
+  /** Rule card of the situation (src/guide/rules.ts). */
+  rule?: RuleId;
 }
 
 let goalSeq = 0;
@@ -85,12 +92,14 @@ export class Script {
 
   // ------------------------------------------------------------------ time
   async wait(seconds: number): Promise<void> {
+    this.check(); // sonst wartet ein abgebrochener Ablauf im neuen Abschnitt weiter und räumt mitten darin auf
     if (seconds > 0) await this.ctx.timers.wait(seconds, this.phaseId);
     this.check();
   }
 
   /** true when pred() became true, false on timeout. */
   async until(pred: () => boolean, timeout: number | null = null): Promise<boolean> {
+    this.check();
     const ok = await this.ctx.timers.waitFor(pred, timeout, this.phaseId);
     this.check();
     return ok;
@@ -154,7 +163,7 @@ export class Script {
       const sub = kind === 'wrong' ? 'SUB_02' : kind === 'full' ? 'SUB_01' : 'SUB_03';
       this.ctx.services.get('ui').subtitle(line(sub).text, { duration: 2 });
     }
-    await hum(this.ctx, kind);
+    await hum(this.ctx, kind, { tag: this.phaseId });
     this.check();
   }
 
@@ -220,6 +229,12 @@ export class Script {
     this.ctx.bus.emit('story:goal', { id: cur, clear: true });
   }
 
+  /** Show the rule card while someone still explains the situation, so it can be read before it counts. */
+  brief(rule: RuleId): void { if (this.alive) this.ctx.bus.emit('guide:brief', { rule }); }
+
+  /** Progress of the current goal ("2 von 3"), without restarting it. */
+  count(n: number, max: number, text = tr('{n} von {max}', { n, max })): void { if (this.alive) this.ctx.bus.emit('guide:count', { text }); }
+
   /** Run `fn` with goal `text` shown, clear it afterwards. */
   async task<T>(text: string, fn: () => Promise<T>, o: Omit<StoryGoal, 'id' | 'text' | 'clear'> = {}): Promise<T> {
     const id = this.goal(text, o);
@@ -242,14 +257,14 @@ export class Script {
    * Wait until the player uses world object `name`. Missing object: continue after `fallbackWait` s
    * (story stays playable without the world). Returns false on timeout.
    */
-  async interact(name: string, prompt: string, o: { timeout?: number; fallbackWait?: number; range?: number; goal?: string | false; hint?: string } = {}): Promise<boolean> {
+  async interact(name: string, prompt: string, o: { timeout?: number; fallbackWait?: number; range?: number; goal?: string | false; hint?: string; rule?: RuleId } = {}): Promise<boolean> {
     this.check();
     const obj = this.obj(name);
     if (!obj) { await this.wait(o.fallbackWait ?? 2); return true; }
     let used = false;
     const id = `${this.phaseId}:${name}`;
     const off = this.ctx.interaction.add({ id, object: obj, prompt, range: o.range, onInteract: () => { used = true; } });
-    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'use', target: name, prompt, hint: o.hint });
+    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'use', target: name, prompt, hint: o.hint, rule: o.rule });
     try {
       return await this.until(() => used, o.timeout ?? null);
     } finally { off(); this.clearGoal(g); }
@@ -278,11 +293,11 @@ export class Script {
   }
 
   /** Wait until the player reaches a zone/object. Missing in the world: continue after fallbackWait. */
-  async reach(name: string, o: { radius?: number; timeout?: number; fallbackWait?: number; goal?: string | false; hint?: string; hiddenWay?: boolean } = {}): Promise<boolean> {
+  async reach(name: string, o: { radius?: number; timeout?: number; fallbackWait?: number; goal?: string | false; hint?: string; hiddenWay?: boolean; rule?: RuleId } = {}): Promise<boolean> {
     this.check();
     if (!this.obj(name)) { await this.wait(o.fallbackWait ?? 2); return true; }
     if (this.near(name, o.radius)) return true;
-    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'go', target: name, hint: o.hint, hiddenWay: o.hiddenWay });
+    const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'go', target: name, hint: o.hint, hiddenWay: o.hiddenWay, rule: o.rule });
     try {
       return await this.until(() => this.near(name, o.radius), o.timeout ?? null);
     } finally { this.clearGoal(g); }
@@ -328,12 +343,14 @@ export class Script {
     const t0 = this.ctx.time.now;
     let skipped = false;
     let acc = 0;
-    let quiet = 0;
+    let quiet = 0, was = false;
     const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense, skip: this.phaseId.startsWith('act1.') });
     const stop = this.every((dt) => {
       const m = this.ctx.sensors.mic;
       const voiced = this.heardVoice(accept) || (this.ctx.time.now - t0 > 3 && this.softVoice());
-      if (voiced) acc += dt;
+      // Bis die Stimme sicher erkannt ist, sind schon ein paar Zehntel gesprochen. Die zählen mit, sonst fehlt ein kurzer Name.
+      if (voiced) acc += was ? dt : Math.max(dt, Math.min(0.3, this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals()?.vocalFor ?? 0 : 0));
+      was = voiced;
       // Mit echtem Mikro zählt die wirkliche Pause: Der Satz ist gleich nach dem letzten Wort zu Ende.
       const pause = this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals()?.pauseFor : undefined;
       quiet = pause !== undefined ? pause - 0.15 : voiced ? 0 : quiet + dt;
@@ -346,24 +363,16 @@ export class Script {
     } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); this.clearGoal(g); }
   }
 
-  /** Quiet voice below the normal threshold: voiced (has a pitch), and above the room noise. */
+  /** Quiet voice below the normal threshold: clearly a voice (moving pitch), and above the room noise. */
   private softVoice(): boolean {
     if (this.ctx.sensors.mode !== 'live') return false;
     const s = this.ctx.services.tryGet('mic')?.signals();
-    return !!s && s.sensor === 'ok' && s.relDb > 5 && s.voicing >= 0.7 && !s.spike && humanPitch(s.f0);
+    return !!s && s.sensor === 'ok' && s.voiceSeen && s.relDb > 5 && s.voicing >= 0.6 && !s.spike;
   }
 
-  /**
-   * Live-Mikro: Eine Stimme zählt nur, wenn sie länger als ein Klick anhält und eine menschliche Tonhöhe hat.
-   * Sonst nimmt das Studio Türen, Knacken, Lüfter oder ein Geräusch aus dem Lautsprecher als Satz des Spielers.
-   * Ohne echtes Mikro (Tastatur) bleibt es beim Schalter.
-   */
+  /** Ob es wirklich eine Stimme ist und kein Geräusch, entscheidet das Mikro-Modul am Klang (src/sensor/mic/evidence.ts). */
   private heardVoice(accept: (c: string) => boolean): boolean {
     const m = this.ctx.sensors.mic;
-    if (this.ctx.sensors.mode !== 'live') return accept(m.voiceClass) || m.speaking;
-    const s = this.ctx.services.tryGet('mic')?.signals();
-    // Flüstern hat oft keinen Grundton: Dann zählt nur die Dauer. Hat der Schall einen Ton, muss er menschlich sein.
-    if (!s || s.sensor !== 'ok' || s.spike || s.vocalFor < 0.25 || (s.f0 !== null && !humanPitch(s.f0))) return false;
     return accept(m.voiceClass) || m.speaking;
   }
 
@@ -422,11 +431,6 @@ export class Script {
   goto(id: string): void { if (this.alive) this.ctx.director.goto(id); }
 }
 
-/** Menschliche Stimme: Grundton zwischen 70 und 700 Hz (kein Ton, der Null ist, und keine Brummfrequenz darüber). */
-function humanPitch(f0: number | null | undefined): boolean {
-  return typeof f0 === 'number' && f0 >= 70 && f0 <= 700;
-}
-
 function defaultHum(l: Line): HumKind {
   const d = l.direction ?? '';
   if (/ganze Lied|ganze Morgenlied|deutlich/.test(d)) return 'full';
@@ -442,11 +446,16 @@ export function scene(id: string, act: ActId, o: SceneOpts, body: (s: Script) =>
       if (o.decay !== undefined) { ctx.flags.set('decay', o.decay); ctx.bus.emit('decay:set', { value: o.decay }); }
       bumpGeneration(); // auch beim erneuten Betreten desselben Abschnitts läuft nur ein Ablauf
       const s = new Script(ctx, id);
-      body(s).catch((e) => {
-        if (e instanceof Abort) return;
-        console.error(`[story] ${id}`, e);
-        ctx.bus.emit('game:stuck', { phase: id, error: e });
-      });
+      // Erst im nächsten Bild beginnen: Der abgebrochene Abschnitt räumt bis dahin in seinen `finally` auf (Sperren, Licht,
+      // Blende). Liefe er danach, nähme er dem neuen Abschnitt die Sperre wieder weg.
+      ctx.timers.after(0, () => {
+        if (!s.alive) return;
+        body(s).catch((e) => {
+          if (e instanceof Abort) return;
+          console.error(`[story] ${id}`, e);
+          ctx.bus.emit('game:stuck', { phase: id, error: e });
+        });
+      }, id);
     },
   };
 }

@@ -62,6 +62,7 @@ export class PlayerController {
     this.velocity.set(0, 0, 0);
     if (yaw !== undefined) this.yaw = yaw;
     this.pitch = pitch;
+    this.lookTarget?.resolve(); // sonst wartet, wer auf die Blickführung wartet, für immer
     this.lookTarget = null;
   }
 

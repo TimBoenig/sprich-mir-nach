@@ -59,6 +59,7 @@ describe('Menü-Verträge des Kerns', () => {
     const q = ui.openMenu('title', { hasSave: false });
     expect([...document.querySelectorAll('button')].some((b) => b.textContent === 'Continue')).toBe(false);
     click('Begin recording day');
+    document.querySelector<HTMLButtonElement>('.screen.on [data-first]')!.click(); // Schwierigkeit: Normal
     expect(await q).toBe('new');
   });
   it('optin → live / mic / back und speichert die Einwilligung über den Kern', async () => {

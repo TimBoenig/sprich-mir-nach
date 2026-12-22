@@ -4,6 +4,69 @@
  "source": "docs/story-skript.md",
  "lines": [
   {
+   "id": "A0_EIN_01",
+   "speaker": "FILM",
+   "text": "Guten Tag! Wenn Sie dieses Band hören, sind Sie schon auf dem Weg zu uns.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "über dem Film `vorspann`, ab der Kassette"
+  },
+  {
+   "id": "A0_EIN_02",
+   "speaker": "FILM",
+   "text": "Studio Morgenrot. Ein ruhiges Haus in einer ruhigen Straße. Jemand, der Sie vermisst, hat Sie empfohlen.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Luftaufnahme der Straße"
+  },
+  {
+   "id": "A0_EIN_03",
+   "speaker": "FILM",
+   "text": "Sie sind heute unser Gast Nummer vierhundertsiebzehn.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "durch das Tor in den Empfang"
+  },
+  {
+   "id": "A0_EIN_04",
+   "speaker": "FILM",
+   "text": "Wir bauen von Ihnen ein Andenken: eine Kopie, die spricht wie Sie und lächelt wie Sie.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Musterfigur"
+  },
+  {
+   "id": "A0_EIN_05",
+   "speaker": "FILM",
+   "text": "Dafür brauchen wir Ihre Stimme. Das Mikrofon ist unser Ohr.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Mikrofon, rote Lampe"
+  },
+  {
+   "id": "A0_EIN_06",
+   "speaker": "FILM",
+   "text": "Und Ihr Gesicht. Die Kamera ist unser Auge.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Fotokamera"
+  },
+  {
+   "id": "A0_EIN_07",
+   "speaker": "FILM",
+   "text": "Juna führt Sie durch das Haus. Sprechen Sie ihr einfach nach. Bis Mittag sind Sie wieder daheim.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Gang"
+  },
+  {
+   "id": "A0_EIN_08",
+   "speaker": "FILM",
+   "text": "Vierhundertsechzehn Gäste waren vor Ihnen hier.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Porträtwand, leerer Rahmen 0417"
+  },
+  {
+   "id": "A0_EIN_09",
+   "speaker": "FILM",
+   "text": "Alle sind noch da.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "leiser, lächelt weiter. Dunkles Lager, alle Köpfe drehen sich zur Kamera"
+  },
+  {
    "id": "A0_REAL_01",
    "speaker": "UI",
    "text": "Bevor wir aufnehmen",
@@ -779,7 +842,7 @@
   {
    "id": "A1_STI_28",
    "speaker": "JUNA",
-   "text": "Weiter geht's. Lichtstudio, den Sonnengang runter, zweite Tür. Bis gleich!",
+   "text": "Weiter geht's. Lichtstudio. Bis gleich!",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt wieder, eine Spur zu fröhlich",
    "hum": true
@@ -873,7 +936,7 @@
   {
    "id": "A1_LIC_17",
    "speaker": "JUNA",
-   "text": "Du hast dir eine Pause verdient. Die Teeküche ist gegenüber. Der Kessel müsste gleich pfeifen.",
+   "text": "Du hast dir eine Pause verdient. Der Kessel müsste gleich pfeifen.",
    "section": "A1.5 Lichtstudio (R07)",
    "direction": "summt",
    "hum": true
@@ -2157,22 +2220,24 @@
    "speaker": "JUNA",
    "text": "Richtig. Das war ein Band. Ich habe aufgelegt.",
    "section": "A3.0a Vermittlung (R02)",
-   "hum": false
+   "direction": "summt zwei Töne",
+   "hum": true
   },
   {
    "id": "A3_ANR_06",
    "speaker": "JUNA",
    "text": "Ja. Weg damit. Es wird besser. Hast du gemerkt, wie echt das klang?",
    "section": "A3.0a Vermittlung (R02)",
-   "hum": false
+   "direction": "summt zwei Töne",
+   "hum": true
   },
   {
    "id": "A3_ANR_07",
    "speaker": "JUNA",
    "text": "Das war ein Mensch. … Das war ein echter Mensch, und jetzt ist die Leitung tot.",
    "section": "A3.0a Vermittlung (R02)",
-   "direction": "wenn der Spieler einen Menschen wegdrückt",
-   "hum": false
+   "direction": "summt zwei Töne. Wenn der Spieler einen Menschen wegdrückt",
+   "hum": true
   },
   {
    "id": "A3_ANR_08",
@@ -2194,8 +2259,8 @@
    "speaker": "JUNA",
    "text": "Sag nichts mehr. Schüttel den Kopf. Schnell!",
    "section": "A3.0a Vermittlung (R02)",
-   "direction": "der Hörer antwortet mit der Stimme des Spielers",
-   "hum": false
+   "direction": "summt zwei Töne. Der Hörer antwortet mit der Stimme des Spielers",
+   "hum": true
   },
   {
    "id": "A3_ANR_11",
@@ -2335,7 +2400,7 @@
   {
    "id": "A3_LOC_06",
    "speaker": "JUNA",
-   "text": "Es hat jetzt deine Sätze. Alle sieben. Glaub keinem davon. Auch nicht, wenn du recht hast.",
+   "text": "Es hat jetzt deine Sätze. Glaub keinem davon. Auch nicht, wenn du recht hast.",
    "section": "A3.1 Lockrufe",
    "direction": "summt",
    "hum": true
@@ -2357,7 +2422,7 @@
   {
    "id": "A3_SCH_03",
    "speaker": "SCHILD",
-   "text": "0417: Lachen (1) · Schrei ({n}) · Name (1) · Atem (fehlt)",
+   "text": "0417: Lachen ({l}) · Schrei ({n}) · Name (1) · Atem (fehlt)",
    "section": "A3.2 Schneideraum (R13)",
    "direction": "Liste an der Wand, zählt mit"
   },
@@ -2676,7 +2741,7 @@
   {
    "id": "A3_FAL_10",
    "speaker": "JUNA",
-   "text": "Es kann mich schneiden, bis ich alles sage. Nur summen kann es nicht. Das Lied war nie auf Band. Das war immer live.",
+   "text": "Es kann mich schneiden, bis ich alles sage. Nur summen kann es nicht.",
    "section": "A3.3 Die falsche Juna",
    "direction": "summt. In Stimmkabine 2",
    "hum": true
@@ -3210,7 +3275,7 @@
   {
    "id": "A3_BLG_10",
    "speaker": "JUNA",
-   "text": "Du bist blind durch einen ganzen Gang voll von ihnen gegangen. Das hat sich vor dir keiner getraut.",
+   "text": "Das hat sich vor dir keiner getraut.",
    "section": "A3.3b Der Blick im Sonnengang (R04)",
    "direction": "summt",
    "hum": true
@@ -3305,7 +3370,8 @@
    "speaker": "JUNA",
    "text": "Ich habe nichts gehört, und er auch nicht. Noch einmal.",
    "section": "A3.4a2 Köder (Regie, Stimmkabine 1, Fassung 5)",
-   "hum": false
+   "direction": "summt zwei Töne",
+   "hum": true
   },
   {
    "id": "A3_KOE_04",
@@ -3380,7 +3446,7 @@
   {
    "id": "A3_STR_01",
    "speaker": "JUNA",
-   "text": "Gut gemacht. Jetzt den Gang hinunter bis zur",
+   "text": "Es gibt einen Weg, der nicht im Plan steht. Geh den Gang hinunter bis zur",
    "section": "A3.4b Stromausfall (R04, R11)",
    "direction": "summt. Bricht mitten im Satz ab. Alle Geräte aus, das Taschenlicht flackert und erlischt",
    "hum": true
@@ -3408,7 +3474,7 @@
   {
    "id": "A3_STR_05",
    "speaker": "ANDENKEN",
-   "text": "Die Sicherungen sind im Lager, an der hinteren Wand. Vier Schalter. Mach Licht. Ich mag das Dunkle auch nicht.",
+   "text": "Die Sicherungen sind im Lager. Vier Schalter. Mach Licht. Ich mag das Dunkle auch nicht.",
    "section": "A3.4b Stromausfall (R04, R11)"
   },
   {
@@ -5082,7 +5148,7 @@
    "speaker": "NACHHALL",
    "text": "Wir / sum-men / jetzt / auch. / Hörst / du?",
    "section": "A4.4 Der Rückweg",
-   "direction": "nur wenn Ende C gescheitert ist. Danach summt der Nachhall fehlerfrei, und es gibt keine echte Juna mehr. Entwarnung ist dann nur noch am Verstummen der Schritte zu erkennen"
+   "direction": "nur wenn Ende C gescheitert ist. Statt `A4_RUE_07`"
   },
   {
    "id": "A4_ERA_01",
@@ -5170,8 +5236,8 @@
    "speaker": "JUNA",
    "text": "Es will dir etwas sagen. Es findet nur kein Wort mehr dafür. … Halt noch einmal die Hand davor. Lass es in Ruhe.",
    "section": "A4.4a Ohne Bild (R07)",
-   "direction": "leise, fast mitleidig",
-   "hum": false
+   "direction": "summt zwei Töne. Leise, fast mitleidig",
+   "hum": true
   },
   {
    "id": "A4_ERA_09",
@@ -5565,6 +5631,14 @@
    "hum": true
   },
   {
+   "id": "EA_02B",
+   "speaker": "JUNA",
+   "text": "Geh. Dreh dich nicht um. Und wenn du morgen früh jemanden summen hörst: Das bin dann wirklich nur ich.",
+   "section": "Ende A „Morgen\"",
+   "direction": "summt. Statt `EA_02`, wenn der Lautsprecher im Hallraum abgeschaltet wurde: „Bis gleich“ gibt es dann auch bei ihr nicht mehr",
+   "hum": true
+  },
+  {
    "id": "EA_03",
    "speaker": "ANDENKEN",
    "text": "(summt das Morgenlied, richtig)",
@@ -5670,7 +5744,14 @@
    "speaker": "UI",
    "text": "Es klingelt bei dem Menschen, für den es gemacht wurde. Jemand macht auf.",
    "section": "Ende B „Abgleich abgeschlossen\"",
-   "direction": "danach Clip `FUER`"
+   "direction": "danach Clip `FUER`. Nur wenn zu Hause niemand gewarnt ist"
+  },
+  {
+   "id": "EB_09B",
+   "speaker": "UI",
+   "text": "Es klingelt bei dem Menschen, für den es gemacht wurde. Die Tür geht auf, so weit die Kette reicht.",
+   "section": "Ende B „Abgleich abgeschlossen\"",
+   "direction": "statt `EB_09`, wenn zu Hause gewarnt ist. Danach Clip `FUER`, dann `EB_10`"
   },
   {
    "id": "EB_08",
@@ -5833,7 +5914,7 @@
   {
    "id": "BAND_3",
    "speaker": "MORGENROTH",
-   "text": "Diktat, neunter Januar sechsundachtzig. Es sind nicht mehr vierhundert Andenken. Es ist eines. Es spricht mit allen Stimmen zugleich und bedankt sich. Es bedankt sich für alles. Absatz. Es hat keine Augen. Ich habe es geprüft: Im Dunkeln findet es mich nicht, solange ich selbst nichts sehe. Es sieht durch uns. Es hört durch uns. Es nimmt nichts. Wir geben. Jedes Mal, wenn einer hinsieht, wenn einer antwortet, wenn einer schreit. Neue Zeile. Juna summt wieder. Das ist das Einzige, was es nicht nachmachen kann. Das Lied war nie auf Band. Ich habe es ihr verboten, im Studio, wegen der Rechte. Gott sei Dank.",
+   "text": "Diktat, neunter Januar sechsundachtzig. Es sind nicht mehr vierhundert Andenken. Es ist eines. Es spricht mit allen Stimmen zugleich und bedankt sich. Es bedankt sich für alles. Absatz. Es hat keine Augen. Ich habe es geprüft: Im Dunkeln findet es mich nicht, solange ich selbst nichts sehe. Es sieht durch uns. Es hört durch uns. Es nimmt nichts. Wir geben. Jedes Mal, wenn einer hinsieht, wenn einer antwortet, wenn einer schreit. Neue Zeile. Juna summt wieder. Das ist das Einzige, was es nicht nachmachen kann. Gott sei Dank.",
    "section": "Diktatbänder (Dr. Morgenroth)",
    "direction": "Fundort: Schneideraum (R13), Akt 3. Die Regeln, von ihm bestätigt"
   },
@@ -6051,7 +6132,7 @@
   {
    "id": "FUND_06_D",
    "speaker": "SCHILD",
-   "text": "Hausordnung für das Personal, 1986. 1. Brennt AUFNAHME: nicht sprechen. 2. Im Lager: die Rohlinge nicht aus den Augen lassen. 3. Sagt Fräulein Juna „Augen zu“: Augen zu. 4. Bei Stromausfall: Sicherungen im Lager, hintere Wand.",
+   "text": "Hausordnung für das Personal, 1986. 1. Brennt AUFNAHME: nicht sprechen. 2. Im Lager: die Rohlinge nicht aus den Augen lassen. 3. Sagt Fräulein Juna „Augen zu“: Augen zu. 4. Bei Stromausfall: Sicherungen im Lager, vom Gang aus rechts.",
    "section": "Fundstücke"
   },
   {
@@ -6065,7 +6146,7 @@
   {
    "id": "FUND_06_N",
    "speaker": "UI",
-   "text": "Hausordnung: Bei AUFNAHME nicht sprechen. Rohlinge im Blick behalten. Augen zu, wenn Juna es sagt. Die Sicherungen sind im Lager, hintere Wand.",
+   "text": "Hausordnung: Bei AUFNAHME nicht sprechen. Rohlinge im Blick behalten. Augen zu, wenn Juna es sagt. Die Sicherungen sind im Lager, vom Gang aus rechts.",
    "section": "Fundstücke"
   },
   {
@@ -6132,7 +6213,7 @@
   {
    "id": "FUND_10_D",
    "speaker": "SCHILD",
-   "text": "16. November 1979. Papa will noch sieben Sätze von mir. Morgen fahre ich hin. Danach sage ich ihm, dass ich ausziehe. Ich habe es geübt: Auf Wiedersehen, Papa. Es klingt komisch. Bei uns sagt das keiner.",
+   "text": "15. November 1979. Papa will noch sieben Sätze von mir. Morgen fahre ich hin. Danach sage ich ihm, dass ich ausziehe. Ich habe es geübt: Auf Wiedersehen, Papa. Es klingt komisch. Bei uns sagt das keiner.",
    "section": "Fundstücke",
    "direction": "Schulheft, Mädchenschrift"
   },
@@ -7168,7 +7249,7 @@
   {
    "id": "ZIEL_STR_1",
    "speaker": "UI",
-   "text": "Geh ins Lager zum Sicherungskasten an der hinteren Wand",
+   "text": "Geh ins Lager zum Sicherungskasten, rechts an der Wand",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
@@ -7185,10 +7266,24 @@
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
+   "id": "ZIEL_STR_2H",
+   "speaker": "UI",
+   "text": "Der Kasten hängt an der Wand rechts, wenn du aus dem Sonnengang kommst. Schalter ansehen und benutzen. Nicht blinzeln, Summen lässt sie schlafen.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
+   "direction": "Hinweis"
+  },
+  {
    "id": "ZIEL_STR_3",
    "speaker": "UI",
    "text": "Geh durch die Kellertür im Lager",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_STR_3H",
+   "speaker": "UI",
+   "text": "Jetzt sind sie wach. Augen auf, nicht wegsehen und zur offenen Kellertür gehen.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
+   "direction": "Hinweis"
   },
   {
    "id": "ZIEL_REG_1",
@@ -7512,6 +7607,13 @@
    "section": "Ziele Fassung 3"
   },
   {
+   "id": "ZIEL_DUN_7H",
+   "speaker": "UI",
+   "text": "Nimm, wen du behalten willst. Jedes Bild hilft dir auf andere Weise, falsch ist keins.",
+   "section": "Ziele Fassung 3",
+   "direction": "Hinweis"
+  },
+  {
    "id": "ZIEL_DUN_8",
    "speaker": "UI",
    "text": "Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 6)",
@@ -7526,7 +7628,7 @@
   {
    "id": "ZIEL_MAS_2",
    "speaker": "UI",
-   "text": "Finde Margits echtes Gesicht. Hör die Masken an und nimm die richtige",
+   "text": "Finde Margits echtes Gesicht. Hör alle Masken an, dann nimm die richtige ab",
    "section": "Ziele Fassung 3"
   },
   {
@@ -7640,7 +7742,7 @@
   {
    "id": "ZIEL_SCL_7",
    "speaker": "UI",
-   "text": "Geh durch die neue Tür zurück in den Sonnengang",
+   "text": "Geh in den Sonnengang",
    "section": "Ziele Fassung 3"
   },
   {
@@ -7704,21 +7806,42 @@
    "section": "Ziele Fassung 3"
   },
   {
+   "id": "ZIEL_ANR_4H",
+   "speaker": "UI",
+   "text": "Was du hörst, ist deine eigene Aufnahme. Kopfschütteln legt auf.",
+   "section": "Ziele Fassung 3",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_RUE_1",
+   "speaker": "UI",
+   "text": "Geh durchs Lager zur Tür mit dem Schild „Studio“",
+   "section": "Ziele Fassung 3",
+   "direction": "`act4.return`"
+  },
+  {
+   "id": "ZIEL_RUE_2",
+   "speaker": "UI",
+   "text": "Geh ins Studio. Dort laufen deine letzten drei Bänder",
+   "section": "Ziele Fassung 3",
+   "direction": "`act4.return`, nach dem Lager"
+  },
+  {
    "id": "ZIEL_ERA_1",
    "speaker": "UI",
-   "text": "Drück an einem der drei Geräte auf Löschen ({n} von 3)",
+   "text": "Nimm deiner Kopie die Stimme: Lösch die drei Bänder im Raum ({n} von 3 gelöscht)",
    "section": "Ziele Fassung 3"
   },
   {
    "id": "ZIEL_ERA_1H",
    "speaker": "UI",
-   "text": "Solange die Kamera dich sieht, kommt es näher. Hand vor die Kamera: Es bleibt stehen, aber du gehst im Dunkeln.",
+   "text": "Geh zu einem Tonbandgerät und drück {taste}. Sieht die Kamera dich, kommt deine Kopie näher. Mit der Hand davor bleibt sie stehen.",
    "section": "Ziele Fassung 3"
   },
   {
    "id": "ZIEL_ERA_2",
    "speaker": "UI",
-   "text": "Hand vor die Kamera, bis das Band leer ist. Sei leise",
+   "text": "Bleib am Gerät, Hand vor die Kamera, bis das Band leer ist. Sei leise",
    "section": "Ziele Fassung 3"
   },
   {
@@ -8781,13 +8904,13 @@
   {
    "id": "HOR_INV_Z0",
    "speaker": "UI",
-   "text": "Geh ins Lager der Schlafenden",
+   "text": "Geh ins Rohlingslager",
    "section": "Horror-Szenen: Überwachungsbild und Inventur"
   },
   {
    "id": "HOR_INV_Z1",
    "speaker": "UI",
-   "text": "Stell dich zwischen die Schlafenden, in die Mitte",
+   "text": "Stell dich zwischen die Rohlinge, in die Mitte",
    "section": "Horror-Szenen: Überwachungsbild und Inventur"
   },
   {
@@ -8875,7 +8998,7 @@
    "speaker": "JUNA",
    "text": "In den Spind, schnell! Steht es vor dir, mach die Augen zu. Sonst sieht es dich durch dich.",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
-   "direction": "summt nicht, hastig",
+   "direction": "summt zwei Töne, hastig",
    "hum": true
   },
   {
@@ -8883,8 +9006,8 @@
    "speaker": "JUNA",
    "text": "Sie sind hinter dir. Lauf! Durchs Foyer, in den Sonnengang, bis ganz ans Ende!",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
-   "direction": "ruft. Ersetzt das leise Weggehen",
-   "hum": false
+   "direction": "summt zwei Töne. Ruft. Ersetzt das leise Weggehen",
+   "hum": true
   },
   {
    "id": "A3_FLU_01",
@@ -8899,8 +9022,8 @@
    "speaker": "JUNA",
    "text": "Es hat ein neues Wort gefunden. Lauf! Vorn stehen sie. Hinten herum, durch den Schneideraum!",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
-   "direction": "ruft. Anfang von `act4.corridor`",
-   "hum": false
+   "direction": "summt zwei Töne. Ruft. Anfang von `act4.corridor`",
+   "hum": true
   },
   {
    "id": "A4_FLU_03",
@@ -8976,9 +9099,438 @@
   {
    "id": "ZIEL_FLU_H",
    "speaker": "UI",
-   "text": "Umschalt halten zum Rennen. Nicht umsehen. Türen hinter dir zumachen hält es auf.",
+   "text": "{taste} halten zum Rennen. Nicht umsehen. Türen hinter dir zumachen hält es auf.",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
    "direction": "Hinweis"
+  },
+  {
+   "id": "FUND_20_T",
+   "speaker": "UI",
+   "text": "Aufnahmeplan 0417, Seite 1: Tag",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Stimmkabine 1"
+  },
+  {
+   "id": "FUND_20_D",
+   "speaker": "SCHILD",
+   "text": "Aufnahmeplan für Gast 0417. Sprecherin: Fräulein Juna. Empfang: Name, Lächeln. Wartezimmer: Blinzeln. Stimmkabine: sieben Sätze, Flüstern, Lachen. Lichtstudio: Schlafbild. Abgleichraum: Hallo sagen. Danach weiter auf Seite 2: NACHT. Seite 2 hängt in der Regie und wird dem Gast bitte nicht gezeigt.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Aushang"
+  },
+  {
+   "id": "FUND_20_N",
+   "speaker": "UI",
+   "text": "Der Aufnahmeplan hat eine zweite Seite, für die Nacht. Ich soll sie nicht sehen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Mappe"
+  },
+  {
+   "id": "FUND_20_J1",
+   "speaker": "JUNA",
+   "text": "Das ist nur die Reihenfolge. Seite zwei ist langweilig.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt. Eine Spur zu schnell",
+   "hum": true
+  },
+  {
+   "id": "FUND_21_T",
+   "speaker": "UI",
+   "text": "Aufnahmeplan 0417, Seite 2: Nacht",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Regie"
+  },
+  {
+   "id": "FUND_21_D",
+   "speaker": "SCHILD",
+   "text": "Sprecherin: Fräulein Juna.\\nRohlingslager: Blick, ohne Blinzeln. ✓\\nEmpfang: viermal „Wie bitte?“ ✓\\nMaske: unterdrücktes Lachen. ✓\\nSendesaal: Gehorsam. ✓\\nSonnengang: Augen zu, ohne nachzusehen. ✓\\nRegie: ein Satz, frei gesprochen. ✓\\n\\nEs fehlen noch:\\nKeller: Angst, leise.\\nSchlafsaal: Ja und Nein.\\nSchleuse: falsches Lächeln.\\nAusgang: Lächeln, Name, Summen.\\n06:00 Zustellung.\\n\\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Aushang, handschriftlich abgehakt"
+  },
+  {
+   "id": "FUND_21_N",
+   "speaker": "UI",
+   "text": "Meine Flucht steht im Aufnahmeplan. Jede Station war eine Aufnahme, und Juna hat mich hindurchgeführt.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Mappe"
+  },
+  {
+   "id": "A3_PLN_T1",
+   "speaker": "SCHILD",
+   "text": "AUFNAHMEPLAN\\n0417\\nSeite 2: NACHT",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Blatt in der Regie"
+  },
+  {
+   "id": "A3_PLN_T2",
+   "speaker": "SCHILD",
+   "text": "Gast liest\\nden Plan. ✓",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "das Blatt schreibt weiter"
+  },
+  {
+   "id": "A3_PLN_T3",
+   "speaker": "SCHILD",
+   "text": "Gast hält\\nden Atem an. ✓",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "das Blatt schreibt weiter"
+  },
+  {
+   "id": "A3_PLN_T4",
+   "speaker": "SCHILD",
+   "text": "Gast nickt.\\nWie alle. ✓",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nach dem Nicken"
+  },
+  {
+   "id": "A3_PLN_T5",
+   "speaker": "SCHILD",
+   "text": "Gast schüttelt\\nden Kopf.\\nWie die meisten. ✓",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nach dem Kopfschütteln"
+  },
+  {
+   "id": "A3_PLN_T6",
+   "speaker": "SCHILD",
+   "text": "Gast schweigt.\\nNicht vorgesehen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "ohne Antwort. Kein Haken"
+  },
+  {
+   "id": "A3_PLN_U1",
+   "speaker": "UI",
+   "text": "Schweigen stand nicht im Plan. Dein Andenken verliert 4 %.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "ohne Antwort"
+  },
+  {
+   "id": "A3_PLN_01",
+   "speaker": "JUNA",
+   "text": "Lies das nicht. … Bitte.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "ohne Summen. Leise, erschrocken",
+   "hum": false
+  },
+  {
+   "id": "A3_PLN_02",
+   "speaker": "JUNA",
+   "text": "Es ist wahr. Das Haus öffnet nur Türen, die im Plan stehen. Ich lese ihn vor, seit vierhundertsechzehn Gästen. Ich wollte es dir sagen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt zwei Töne. Beschämt",
+   "hum": true
+  },
+  {
+   "id": "A3_PLN_03",
+   "speaker": "JUNA",
+   "text": "Glaubst du mir noch?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "leise",
+   "hum": false
+  },
+  {
+   "id": "A4_PLN_04",
+   "speaker": "JUNA",
+   "text": "Der Weg, der nicht im Plan steht: Hier ist er. Durchs Lager, ins Lichtstudio. Ab jetzt lese ich nichts mehr vor.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt. Anfang von `act4.return`",
+   "hum": true
+  },
+  {
+   "id": "A4_PLN_05",
+   "speaker": "HAUS",
+   "text": "Fräulein Juna weicht vom Plan ab. Ihr Band wird angehalten.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Gong. Ende der Flucht in `act4.corridor`"
+  },
+  {
+   "id": "A3_HEI_W",
+   "speaker": "UI",
+   "text": "Am anderen Ende",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Name im Untertitel"
+  },
+  {
+   "id": "A3_HEI_01",
+   "speaker": "DU_CLIP",
+   "text": "Guten Morgen, ich bin's.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S1`, aus dem Hörer. Danach Clip `FUER`",
+   "clip": "S1"
+  },
+  {
+   "id": "A3_HEI_C1",
+   "speaker": "DU_CLIP",
+   "text": "Ich bin gleich bei dir.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S3`, aus dem Hörer",
+   "clip": "S3"
+  },
+  {
+   "id": "A3_HEI_C1B",
+   "speaker": "DU_CLIP",
+   "text": "Ich bin gleich bei dir.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S3`, genau dieselbe Aufnahme noch einmal",
+   "clip": "S3"
+  },
+  {
+   "id": "A3_HEI_C2",
+   "speaker": "DU_CLIP",
+   "text": "Hier ist niemand.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S5`, wenn der Spieler gerufen hat",
+   "clip": "S5"
+  },
+  {
+   "id": "A3_HEI_C2B",
+   "speaker": "DU_CLIP",
+   "text": "Hier ist niemand.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S5`",
+   "clip": "S5"
+  },
+  {
+   "id": "A3_HEI_C3",
+   "speaker": "DU_CLIP",
+   "text": "Ich bin es wirklich.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S7`, aus dem Hörer",
+   "clip": "S7"
+  },
+  {
+   "id": "A3_HEI_C4",
+   "speaker": "DU_CLIP",
+   "text": "Mach dir keine Sorgen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Clip `S2`, wenn der Spieler gerufen hat",
+   "clip": "S2"
+  },
+  {
+   "id": "A3_HEI_N0",
+   "speaker": "UI",
+   "text": "[verschlafen, dann erleichtert] Du? Um diese Zeit?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nur Untertitel, dazu Gemurmel"
+  },
+  {
+   "id": "A3_HEI_N1",
+   "speaker": "UI",
+   "text": "[lacht leise] Dann lasse ich dir das Licht an.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_N2",
+   "speaker": "UI",
+   "text": "Natürlich bist du es. Wer denn sonst?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_N3",
+   "speaker": "UI",
+   "text": "Das hast du eben schon gesagt. … Egal. Beeil dich.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_H1",
+   "speaker": "UI",
+   "text": "Moment. Wer hat da gerade gerufen?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_H2",
+   "speaker": "UI",
+   "text": "Da ist doch noch jemand. Der klingt genau wie du.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_H3",
+   "speaker": "UI",
+   "text": "[flüstert] Welcher von euch ist echt?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_E1",
+   "speaker": "UI",
+   "text": "[legt auf. Vorher fällt eine Türkette ins Schloss.]",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_E2",
+   "speaker": "UI",
+   "text": "[legt auf. Vorher geht ein Lichtschalter.]",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "A3_HEI_J1",
+   "speaker": "JUNA",
+   "text": "Es ruft bei dir zu Hause an. Das steht nicht im Plan. Das war seine eigene Idee.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt zwei Töne, flüstert",
+   "hum": true
+  },
+  {
+   "id": "A3_HEI_J2",
+   "speaker": "JUNA",
+   "text": "Ruf dazwischen, wenn es still ist. Man hört dich dort. Nur das Haus hört dich auch.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "summt zwei Töne, schnell",
+   "hum": true
+  },
+  {
+   "id": "A3_HEI_A1",
+   "speaker": "ANDENKEN",
+   "text": "Jetzt hat da jemand Angst vor mir. Warum machst du so etwas?",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nicht mehr aus dem Hörer, im dunklen Raum. Gewarnt"
+  },
+  {
+   "id": "A3_HEI_A2",
+   "speaker": "ANDENKEN",
+   "text": "Hast du gehört? Da macht jemand Licht an. Für mich.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nicht mehr aus dem Hörer, im dunklen Raum. Nicht gewarnt"
+  },
+  {
+   "id": "ZIEL_PLN_1",
+   "speaker": "UI",
+   "text": "In der Regie ist etwas umgefallen. Sieh nach",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_PLN_2",
+   "speaker": "UI",
+   "text": "Sieh dir das Blatt an der Wand an",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_PLN_3",
+   "speaker": "UI",
+   "text": "Glaubst du Juna noch? Nicken heißt ja, Kopfschütteln heißt nein",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_PLN_3H",
+   "speaker": "UI",
+   "text": "Du musst nicht antworten.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_SCL_8",
+   "speaker": "UI",
+   "text": "Geh durch die neue Tür in die Teeküche",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_HEI_1",
+   "speaker": "UI",
+   "text": "Neben dem Telefon liegt der Hörer. Jemand spricht. Hör zu",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_HEI_1P",
+   "speaker": "UI",
+   "text": "Hörer ans Ohr halten",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_HEI_2",
+   "speaker": "UI",
+   "text": "Jetzt ist es still. Ruf dazwischen, oder schweig ({n} von {max})",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "ZIEL_HEI_2H",
+   "speaker": "UI",
+   "text": "Rufen warnt den Menschen am anderen Ende und kostet jedes Mal 2 %.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "NOTIZ_VERRAT",
+   "speaker": "UI",
+   "text": "Juna hat mich nach einem Aufnahmeplan durch die Nacht geführt. Das Haus öffnet nur Türen, die im Plan stehen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nach `A3_PLN_02`"
+  },
+  {
+   "id": "NOTIZ_ABWEICHEN",
+   "speaker": "UI",
+   "text": "Juna liest den Plan nicht mehr vor. Ab jetzt weiß das Haus nicht, was ich als Nächstes tue.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "nach `A4_PLN_04`"
+  },
+  {
+   "id": "NOTIZ_ZUHAUSE_J",
+   "speaker": "UI",
+   "text": "Meine Kopie hat zu Hause angerufen. Ich habe dazwischengerufen. Dort liegt jetzt die Kette vor.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "`act3.home`"
+  },
+  {
+   "id": "NOTIZ_ZUHAUSE_N",
+   "speaker": "UI",
+   "text": "Meine Kopie hat zu Hause angerufen. Dort brennt jetzt Licht, und jemand wartet auf sie.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "`act3.home`"
+  },
+  {
+   "id": "RUECK_14",
+   "speaker": "UI",
+   "text": "In der Regie hing ein Plan: Die ganze Nacht war eine Aufnahme, auch meine Flucht. Juna hat ihn vorgelesen, weil das Haus sonst keine Tür öffnet.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "ab `act3.blackout`"
+  },
+  {
+   "id": "RUECK_15",
+   "speaker": "UI",
+   "text": "Meine Kopie hat den Menschen angerufen, für den sie gemacht ist. Um sechs Uhr soll sie dort vor der Tür stehen. Ich muss vorher hinaus.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "ab `act3.dontlook`"
+  },
+  {
+   "id": "A4_ZEU_P5",
+   "speaker": "SCHILD",
+   "text": "Als Juna fragte, ob du ihr noch glaubst, hast du genickt.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Flag `juna_glaube`"
+  },
+  {
+   "id": "EA_17",
+   "speaker": "UI",
+   "text": "Zu Hause liegt die Kette vor. „Sag es noch einmal“, sagt jemand. Du sagst es noch einmal, mit anderen Worten. Die Kette geht auf.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Ende A, zu Hause gewarnt"
+  },
+  {
+   "id": "EA_18",
+   "speaker": "UI",
+   "text": "Zu Hause brennt Licht. „Du klingst anders als am Telefon“, sagt jemand.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Ende A, nicht gewarnt"
+  },
+  {
+   "id": "EB_10",
+   "speaker": "UI",
+   "text": "„Sag es noch einmal“, sagt jemand durch den Türspalt. Es sagt genau dasselbe. Die Kette bleibt vor.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Ende B, zu Hause gewarnt"
+  },
+  {
+   "id": "EB_11",
+   "speaker": "UI",
+   "text": "Das Licht brennt schon. Die Tür ist nicht abgeschlossen.",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause",
+   "direction": "Ende B, nicht gewarnt"
+  },
+  {
+   "id": "SUB_84",
+   "speaker": "UI",
+   "text": "[In der Regie fällt etwas um]",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
+  },
+  {
+   "id": "SUB_85",
+   "speaker": "UI",
+   "text": "[Eine Stimme im Telefonhörer. Es ist deine]",
+   "section": "Fassung 7: Der Plan und der Anruf zu Hause"
   }
  ]
 }

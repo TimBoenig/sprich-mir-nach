@@ -1,12 +1,14 @@
 import {
-  BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, NoToneMapping, PlaneGeometry, Sprite, SpriteMaterial, Texture, Vector2, Vector3,
+  Bone, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, NoToneMapping, PlaneGeometry, Skeleton, SkinnedMesh, Sprite, SpriteMaterial, Texture, Uint16BufferAttribute, Vector2, Vector3,
   type Material, type PerspectiveCamera, type Scene, type WebGLRenderTarget, type WebGLRenderer,
 } from 'three';
 import { decayParams, decayStage, type DecayParams } from './decay';
 import { Dust } from './dust';
+import { ladeFiguren } from './figur';
 import { StyleLights, TORCH_CANDELA, type Quality } from './lights';
 import { StyleMaterials } from './materials';
 import { COLOR_NAMES, Palette, type ColorName } from './palette';
+import { moodFor } from './mood';
 import { StylePost, type HazeInput, type PostFx } from './post';
 import { QUALITY } from './quality';
 import { setTextureDetail } from './textures';
@@ -92,8 +94,11 @@ export class Style {
     flash: 0,
     flashColor: new Color(),
     darkness: 0,
+    mood: [1, 1, 1],
+    brightness: 1,
   };
   private flashEnv: Envelope | null = null;
+  private room: string | null = null;
   private lastFlashAt = -10;
   private current: number;
   private target: number;
@@ -157,9 +162,17 @@ export class Style {
     this.appliedDecay = -1;
   }
 
+  /** Bildhelligkeit aus den Einstellungen, 1 normal. */
+  setBrightness(value: number): void {
+    this.state.brightness = Math.min(1.5, Math.max(0.5, value || 1));
+  }
+
   setReduceFlashing(on: boolean): void {
     this.opts.reduceFlashing = on;
   }
+
+  /** Der Spieler ist in einem anderen Raum: Farbstimmung nachziehen. */
+  setRoom(room: string | null): void { this.room = room; }
 
   /** Grafikstufe im laufenden Spiel wechseln. Übersetzt die Shader einmal neu (kurzer Ruckler). */
   setQuality(quality: Quality): void {
@@ -213,6 +226,9 @@ export class Style {
       if (k <= 0) this.flashEnv = null;
     }
 
+    const mood = moodFor(this.room, this.current), ease = 1 - Math.exp(-dt * 1.6);
+    for (const i of [0, 1, 2] as const) this.state.mood[i] += (mood[i] - this.state.mood[i]) * ease;
+
     this.materials.update(this.time, p, changed, this.state.tape + glitch);
     this.lights.update(dt, this.time, p, this.camera);
     this.materials.uniforms.uSbBouncePos.value.copy(this.lights.bouncePos);
@@ -230,13 +246,22 @@ export class Style {
    */
   async prepare(): Promise<void> {
     this.update(0); // legt fest, welche Lampen leuchten; davon hängen die Shader ab
+    // Ohne geladene Formen fehlt den Figuren die Mimik im Shader: Er würde beim ersten Blick auf eine Figur neu übersetzt.
+    await Promise.race([ladeFiguren(), new Promise((ok) => setTimeout(ok, 6000))]);
     const later = this.laterMaterials();
     this.scene.add(later);
     // Three.js liest die Szene schon beim Aufruf; gewartet wird nur auf das Ergebnis.
     const ready = this.post.prepare(this.scene, this.camera);
     this.scene.remove(later);
     await ready;
+    this.keepPrograms();
   }
+
+  /** Räume werden bei Abschnittswechseln neu gebaut. Three.js wirft dabei Shader weg, die kurz niemand nutzt, und übersetzt sie gleich wieder. */
+  private keepPrograms(): void {
+    for (const p of (this.renderer.info.programs ?? []) as { usedTimes: number }[]) if (!this.kept.has(p)) { this.kept.add(p); p.usedTimes++; }
+  }
+  private kept = new WeakSet<object>();
 
   /**
    * Muster der Materialien, die erst im Lauf des Spiels auftauchen: Bildschirm, Schein um sprechende Lautsprecher,
@@ -253,16 +278,34 @@ export class Style {
     add(new MeshBasicMaterial({ ...glow, side: DoubleSide }));
     add(new MeshBasicMaterial({ ...glow, side: DoubleSide, map }), bare);
     add(this.materials.make({ color: 'white', map, opacity: 0.98, grime: 0 })).receiveShadow = true;
+    { // Figuren aus der Ferne: Knochen, aber keine Mimik
+      const g = plane.clone(), n = g.getAttribute('position').count;
+      g.setAttribute('skinIndex', new Uint16BufferAttribute(new Uint16Array(n * 4), 4)).setAttribute('skinWeight', new Float32BufferAttribute(new Float32Array(n * 4), 4));
+      const far = new SkinnedMesh(g, this.materials.make({ color: 'white', map, roughness: 0.82, grime: 0.15 }));
+      far.receiveShadow = true;
+      far.bind(new Skeleton([new Bone()]));
+      group.add(far);
+    }
+    for (const fog of [true, false]) { // Lämpchen und Birnen, einzeln und als Feld
+      const m = new MeshBasicMaterial({ fog }), field = new InstancedMesh(plane, new MeshBasicMaterial({ fog }), 1);
+      field.setColorAt(0, new Color());
+      add(m); group.add(field);
+    }
     group.add(new Sprite(new SpriteMaterial({ ...glow, map })));
     return (this.later = group);
   }
   private later: Group | null = null;
 
-  /** Ersetzt `renderer.render(scene, camera)`. Optional in ein eigenes Ziel. */
-  render(target: WebGLRenderTarget | null = null): void {
+  /** Ersetzt `renderer.render(scene, camera)`. Optional in ein eigenes Ziel. `stage`: fremde Szene mit eigenem Licht, gleiches Bandbild. */
+  render(target: WebGLRenderTarget | null = null, stage: Scene | null = null): void {
     this.renderer.getDrawingBufferSize(this.bufferSize);
     this.post.setSize(this.bufferSize.x, this.bufferSize.y);
     this.camera.getWorldPosition(this.camPos);
+    if (stage) {
+      this.camera.updateWorldMatrix(true, false); // hängt an der Spielwelt, die hier nicht gezeichnet wird
+      this.post.render(stage, this.camera, target, null);
+      return;
+    }
     let torch: HazeInput['torch'] = null;
     for (const f of this.lights.flashlights) if (f.light.intensity > (torch?.intensity ?? 0)) torch = f.light;
     this.haze.torch = torch;

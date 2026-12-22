@@ -22,6 +22,8 @@ export const WAYS: { door: string; rooms: [Room, Room]; at: Spot; into: Record<s
 export const TRAP: Room = 'stimmkabine_1';
 const CELL_DOORS = ['tuer_kabine_1', 'tuer_kabine_regie'];
 
+/** So viel weiter reicht das Band jedes Mal, wenn er es nicht gehört hat (m). Sonst käme er zu einem geflüsterten Satz nie. */
+export const NEARER = 0.7;
 /** Hörweite in Metern. `band` gilt je nachdem, wie laut der Satz war. */
 export const REACH = { walk: 1.7, crouch: 0.8, run: 7, whisper: 3, speech: 8, shout: 16, door: 3.5, flash: 9 } as const;
 export const BAND = { whisper: 5, speech: 9, shout: 15 } as const;
@@ -53,7 +55,7 @@ export function route(from: Room, to: Room, open: (door: string) => boolean): st
 export class Listener {
   at: Spot = { ...PATROL[0] };
   room: Room = 'sonnengang';
-  /** Nach jeder Berührung hört er etwas schlechter, damit niemand hier festhängt. */
+  /** Nach jeder Berührung hört er den Spieler etwas schlechter, damit niemand hier festhängt. Das Band hört er so gut wie vorher. */
   deaf = 1;
   private goal: { room: Room; at: Spot } | null = null;
   private waiting = 0;
@@ -64,9 +66,9 @@ export class Listener {
   get hunting(): boolean { return this.goal !== null; }
 
   /** Ein Geräusch. true, wenn er es gehört hat und einen Weg dorthin kennt. */
-  hear(room: Room, at: Spot, reach: number): boolean {
+  hear(room: Room, at: Spot, reach: number, tape = false): boolean {
     const path = route(this.room, room, this.open);
-    if (!path || dist(this.at, at) > reach * this.deaf) return false;
+    if (!path || dist(this.at, at) > reach * (tape ? 1 : this.deaf)) return false;
     this.goal = { room, at: { ...at } };
     this.waiting = WAIT_S;
     return true;
@@ -115,7 +117,7 @@ function putDevice(s: Script, room: string, x: number, z: number, y = 0): void {
 /** Beim Laden eines Spielstands startet der Abschnitt zweimal kurz hintereinander. Nur der letzte Lauf darf am Ende aufräumen, sonst fehlt das Diktiergerät. */
 let runs = 0;
 
-export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.blackout', checkpoint: true, decay: 0.81 }, async (s) => {
+export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.plan', checkpoint: true, decay: 0.81 }, async (s) => {
   const { ctx } = s;
   const stage = ctx.services.tryGet('worldStage') as Stage | undefined;
   const mic = ctx.sensors.mic, clips = ctx.services.get('clips'), ui = ctx.services.get('ui');
@@ -126,7 +128,7 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
   const me = (): Room | null => { const r = world.currentRoom; return r === 'sonnengang' || r === 'regie' || r === 'stimmkabine_1' ? r : null; };
 
   let active = true, talking = false, caught = 0, loud: Loud = 'speech';
-  let device: { room: Room; at: Spot; next: number } | null = null;
+  let device: { room: Room; at: Spot; next: number } | null = null, unheard = 0;
   let playing: { stop(): void; setVolume(v: number): void } | null = null, playUntil = 0;
   const last = { x: ctx.player.position.x, z: ctx.player.position.z, step: 0 };
   const noise = (reach: number): void => { const room = me(), p = ctx.player.position; if (active && room && enemy.hear(room, p, reach)) warn(); };
@@ -142,7 +144,8 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
     playing = clips.play('KOEDER', { effect: 'tape', volume });
     if (!playing) sfx(s, 'whisper', DEVICE, volume * 1.4);
     playUntil = ctx.time.now + (clips.getAudio('KOEDER')?.duration ?? 2) + 0.4;
-    enemy.hear(device.room, device.at, BAND[loud]);
+    if (enemy.hear(device.room, device.at, BAND[loud] + unheard * NEARER, true)) unheard = 0;
+    else if (route(enemy.room, device.room, isOpen)) unheard++;
   };
 
   const offs = [
@@ -184,10 +187,11 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
     show();
     await situation(s, 'koeder', async () => {
       active = false; // solange Juna erklärt, bleibt er stehen
+      s.brief('decoy');
       await s.say('A3_KOE_01');
       await s.say('A3_KOE_02');
       active = true;
-      await s.interact(DEVICE, tr('Mitnehmen'), { goal: T('ZIEL_KOE_1'), hint: T('ZIEL_KOE_1H') });
+      await s.interact(DEVICE, tr('Mitnehmen'), { goal: T('ZIEL_KOE_1'), rule: 'decoy', hint: T('ZIEL_KOE_1H') });
       sfx(s, 'pickup');
       world.removeProp(DEVICE);
       active = false; talking = true;
@@ -210,7 +214,7 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
         const now = `${id}${JSON.stringify(vars)}`; // jedes Ziel hat seinen eigenen Text, also auch seinen eigenen Wegweiser
         if (now === state) return;
         state = now;
-        goal = s.goal(T(id, vars), { ...o, hint: T(`${id}H`) });
+        goal = s.goal(T(id, vars), { ...o, rule: 'decoy', hint: T(`${id}H`) });
       };
       let pick: (() => void) | null = null, inside = false;
       const lay = (): void => {

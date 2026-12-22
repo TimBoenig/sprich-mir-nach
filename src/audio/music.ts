@@ -1,5 +1,6 @@
 import type { AudioEngine } from './engine';
 import { LoopLayer } from './loops';
+import { type Cue, Presence, cueFor, musicTension } from './score';
 import { chance, clamp, lerp, mtof, noiseBurst, pick, rand, smoothstep, tone } from './synth';
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -15,24 +16,31 @@ const MOTIF: (number | null)[] = [
 const ROOTS = [48, 45, 41, 43];
 const BASE_MIDI = 72; // C5
 
+/** Hebt die Themen auf den Pegel, den die Spieluhr im laufenden Spiel hatte (gemessen, rund -29 dBFS). */
+const THEME_LEVEL = 1.7;
+
 /** Aufgenommene Schichten über der Spieluhr. */
-export interface MusicMix { dread: number; tension: number; terror: number; chase: number; safe: number; box: number }
+export interface MusicMix { dread: number; tension: number; terror: number; chase: number; safe: number; box: number; theme: number }
 /**
  * Welche Schicht wie laut läuft. `box` ist die erzeugte Spieluhr samt Drohne.
  * Im sicheren Raum gibt es nur das Schlaflied, beim Hinhören fast nichts.
+ * `theme`: Pegel des Themas aus score.ts. Mit Thema tritt die Spieluhr zurück. `present`: 0, solange die Musik schweigt.
  */
-export function musicMix(t: number, o: { safe: boolean; driving: boolean; listening: boolean }): MusicMix {
-  if (o.safe) return { dread: 0, tension: 0, terror: 0, chase: 0, safe: o.listening ? 0.12 : 0.75, box: 0 };
+export function musicMix(t: number, o: { safe: boolean; driving: boolean; listening: boolean; theme?: number; present?: number }): MusicMix {
+  if (o.safe) return { dread: 0, tension: 0, terror: 0, chase: 0, safe: o.listening ? 0.12 : 0.75, box: 0, theme: 0 };
   const quiet = o.listening ? 0.25 : 1;
   const chase = o.driving && !o.listening ? smoothstep(0.3, 0.7, t) : 0;
-  const rest = quiet * (1 - 0.6 * chase);
+  const here = o.present ?? 1, theme = o.theme ?? 0;
+  // In den Pausen bleibt nur ein Rest des Grollens, und auch der nur, wenn es ernst ist.
+  const rest = quiet * (1 - 0.6 * chase) * (theme > 0 ? 0.6 : 1) * (here + (1 - here) * 0.35 * smoothstep(0.7, 0.95, t));
   return {
     dread: 0.85 * smoothstep(0.28, 0.5, t) * rest,
     tension: 0.8 * smoothstep(0.55, 0.75, t) * (1 - 0.5 * smoothstep(0.88, 1, t)) * rest,
     terror: 0.65 * smoothstep(0.84, 0.98, t) * rest,
     chase: 0.9 * chase,
     safe: 0,
-    box: quiet * (1 - 0.35 * smoothstep(0.5, 0.8, t)) * (1 - 0.7 * chase),
+    box: quiet * (1 - 0.35 * smoothstep(0.5, 0.8, t)) * (1 - 0.7 * chase) * here * (theme > 0 ? 0.12 : 1),
+    theme: THEME_LEVEL * theme * here * quiet * (1 - 0.8 * chase),
   };
 }
 
@@ -60,7 +68,13 @@ export class Music {
     nodes: AudioScheduledSourceNode[];
     clusterOscs: OscillatorNode[];
   };
-  private layers: Record<Exclude<keyof MusicMix, 'box'>, LoopLayer>;
+  private layers: Record<Exclude<keyof MusicMix, 'box' | 'theme'>, LoopLayer>;
+  private theme: LoopLayer | null = null;
+  /** So lange wird schon auf die Datei des Themas gewartet; danach springt die Spieluhr ein. */
+  private themeWait = 0;
+  private presence = new Presence();
+  private cue: Cue = cueFor(null);
+  private coverGain: GainNode;
   private layerOut: GainNode;
   private box: GainNode;
   private hushGain: GainNode;
@@ -100,7 +114,8 @@ export class Music {
     this.layerOut.gain.value = 0;
     this.hushGain = ctx.createGain();
     this.out.connect(this.box).connect(this.hushGain);
-    this.layerOut.connect(this.hushGain).connect(engine.buses.music.input);
+    this.coverGain = ctx.createGain();
+    this.layerOut.connect(this.hushGain).connect(this.coverGain).connect(engine.buses.music.input);
     const layer = (name: string) => new LoopLayer(engine, name, this.layerOut);
     this.layers = { dread: layer('lay_dread'), tension: layer('mus_dread'), terror: layer('lay_terror'), chase: layer('mus_chase'), safe: layer('mus_safe') };
   }
@@ -126,6 +141,8 @@ export class Music {
     this.out.gain.setTargetAtTime(0, t, Math.max(0.01, fade / 3));
     this.layerOut.gain.setTargetAtTime(0, t, Math.max(0.01, fade / 3));
     for (const l of Object.values(this.layers)) l.set(0, fade);
+    this.theme?.close(fade);
+    this.theme = null;
     const d = this.drone;
     this.drone = undefined;
     if (d) {
@@ -138,6 +155,34 @@ export class Music {
     this.level = clamp(v, 0, 1.2);
     this.out.gain.setTargetAtTime(this.running ? this.level * 0.9 : 0, this.ctx.currentTime, Math.max(0.01, rampSeconds / 3));
     this.layerOut.gain.setTargetAtTime(this.running ? this.level : 0, this.ctx.currentTime, Math.max(0.01, rampSeconds / 3));
+  }
+
+  /** Neuer Abschnitt: Thema wechseln, Einsatz und Pausen nach score.ts. */
+  setPhase(phase: string | null): void {
+    const next = cueFor(phase);
+    if (next === this.cue && this.theme) return;
+    const before = this.cue.theme;
+    this.cue = next;
+    // Läuft dasselbe Thema ohnehin weiter, gibt es keine neue Anlaufpause.
+    if (before !== next.theme || !this.presence.level) this.presence.enter(next);
+    else this.presence.enter({ ...next, wait: 0 });
+  }
+
+  /** Wie gern sich hier der Hausfunk meldet; während Musik spielt gar nicht. */
+  get radioChance(): number { return this.presence.level && this.cue.theme ? 0 : this.cue.radio; }
+
+  setCover(on: boolean): void {
+    this.coverGain.gain.setTargetAtTime(on ? 0 : 1, this.ctx.currentTime, on ? 0.12 : 1.5);
+  }
+
+  private swapTheme(): void {
+    const want = this.cue.theme;
+    if (this.theme?.name === want || (!this.theme && !want)) return;
+    // Aus der heilen Welt in die andere: Das Band bleibt stehen, statt höflich auszublenden.
+    if (this.theme?.name === 'mus_morgen' && this.cue.heat > 0.3) this.theme.wind();
+    this.theme?.close(3);
+    this.themeWait = 0;
+    this.theme = want ? new LoopLayer(this.engine, want, this.layerOut) : null;
   }
 
   /** Atempause des Hauses (ambience.ts). */
@@ -166,7 +211,7 @@ export class Music {
     const ctx = this.ctx;
     const ahead = ctx.currentTime + 0.25;
     while (this.nextTime < ahead) {
-      const t = this.engine.tension;
+      const t = musicTension(this.engine.tension, this.cue.heat);
       const eighth = 60 / this.bpm(t) / 2;
       if (this.nextTime >= this.pausedUntil) this.playStep(this.nextTime, this.step, eighth, t);
       // Bei hoher Spannung stolpert das Timing
@@ -301,16 +346,23 @@ export class Music {
 
   update(dt: number): void {
     if (!this.running) return;
-    const t = this.engine.tension;
+    const t = musicTension(this.engine.tension, this.cue.heat);
     const now = this.ctx.currentTime;
+    this.swapTheme();
+    const present = this.presence.update(dt, this.driving && !this.engine.listening);
     const paused = this.pausedUntil > now;
-    const mix = musicMix(t, { safe: this.safe, driving: this.driving, listening: this.engine.listening });
-    for (const [k, l] of Object.entries(this.layers) as [Exclude<keyof MusicMix, 'box'>, LoopLayer][]) {
+    const mix = musicMix(t, { safe: this.safe, driving: this.driving, listening: this.engine.listening, theme: this.cue.theme ? this.cue.level : 0, present });
+    for (const [k, l] of Object.entries(this.layers) as [Exclude<keyof MusicMix, 'box' | 'theme'>, LoopLayer][]) {
       l.set(paused ? 0 : mix[k], k === 'chase' ? (mix.chase > 0 ? 1.2 : 4) : 4);
       l.update(dt);
     }
+    this.theme?.set(paused ? 0 : mix.theme, present ? 2.5 : 5);
+    this.theme?.update(dt);
+    this.themeWait = this.theme && !this.theme.playing && present ? this.themeWait + dt : 0;
+    // Abschnitte ohne Thema: nur eine leise, zerfallende Spieluhr.
+    const box = this.themeWait > 5 ? Math.max(mix.box, 0.6) : this.cue.theme ? mix.box : mix.box * 0.5;
     // Ohne geladenes Schlaflied bleibt die Spieluhr auch im sicheren Raum.
-    this.box.gain.setTargetAtTime(this.safe && !this.layers.safe.playing ? 0.6 : mix.box, now, 0.8);
+    this.box.gain.setTargetAtTime(this.safe && !this.layers.safe.playing ? 0.6 : box, now, 0.8);
     this.lowpass.frequency.setTargetAtTime(this.pausedUntil > now ? 90 : lerp(9000, 650, Math.pow(t, 0.7)), now, 0.4);
     this.wobbleDepth.gain.setTargetAtTime(smoothstep(0.1, 1, t) * 0.0045, now, 0.5);
     const d = this.drone;

@@ -11,8 +11,8 @@ Menü-Verträge (alle getestet in `tests/ui.module.test.ts`): `title` {hasSave} 
 Einstellungen laufen über `ctx.save.updateSettings` (Sprache, Lautstärke, Untertitel, Stream-Modus, Flash-Reduktion, Sensormodus, Einwilligung). Nur UI-eigene Extras (`dreadScale`, `dmcaSafeAudio`, `showStreamOverlay`, `uiScale`, `micSensitivity`) liegen in `save.data.modules.ui`. Wunsch an den Kern: diese Felder in `Settings` aufnehmen.
 
 Zusätzliche, optionale Methoden auf `ctx.services.get('ui')` für Story/Horror:
-- `setTasks(tasks)` Ablaufliste (harmloser Anfang), `setHud({completeness, decay, promptKey, timer, warningKey})`
-- `applyDamage(kind, intensity)`, `clearDamage()`: `flicker`, `distort` (bleibt bis `clearDamage`), `tapeTear`, `completenessUp`, `blackout`, `taskCorrupt`
+- `setTasks(tasks)` Ablaufliste (harmloser Anfang), `setHud({completeness, decay, promptKey, timer, warningKey, change})`; `change: {n, text}` ist der Grund über der Prozentzahl
+- `applyDamage(kind, intensity)`, `clearDamage()`: `flicker`, `distort` (bleibt bis `clearDamage`), `tapeTear`, `completenessUp` (nur ein Ruck am Zahlenkasten, den Text liefert `change`), `blackout`, `taskCorrupt`
 - `logGive(kindKey, gave)` trägt ins Abgleichsprotokoll ein und erhöht die Vollständigkeit (`give.*`-Schlüssel in `i18n.ts`)
 - `setRoom('room.booth')` für die Anzeige im Protokoll (sonst aus dem Akt abgeleitet)
 Automatisch: `horror:scare` → Flackern/Magnetband-Riss/Blackout je nach Stärke; `sensor:lost|restored` → Warnband `warn.dark`/`warn.mute`; `game:start`/`player:respawn` → HUD an. HUD-Sensorwerte kommen aus `ctx.sensors` (10 Hz); `decay` fällt ohne `setHud` auf Aktwerte zurück (0 / 0,5 / 0,75 / 1).
@@ -55,8 +55,9 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 - Schrift und Tafeln wachsen mit der Bildschirmhöhe (`max(18px, 2.2vh)`), Breiten deshalb in `em` angeben, nicht in `px`.
 - Einstellungen: Reiter als Spalte links. Hoch/runter bleibt in der Spalte, links/rechts wechselt sie. „Zurück“ ist immer zu sehen.
 - Esc geht auf jeder Seite mit `data-back` eine Seite zurück. Nur auf der Pause selbst führt es ins Spiel.
-- Pause: rechts das aktuelle Ziel und die Tasten in der eigenen Belegung (`controls` in `UiCallbacks`).
+- Pause: rechts das aktuelle Ziel mit Wozu und Regel und die Tasten in der eigenen Belegung (`controls` in `UiCallbacks`), links unter der Liste ab Akt 2, was die Prozentzahl bedeutet.
 - Titel: oben rechts die andere Sprache mit einem Klick.
 - Untertitel: Rolle und „aus dem Lautsprecher“ stehen nur beim Sprecherwechsel (Klasse `again`), die Richtung immer. Hält das Spiel an, wartet die Zeile mit (`setPaused`). Hinter Unterseiten des Menüs sind Untertitel unsichtbar.
 - Der Kasten „Andenken 0417“ kommt erst, wenn die Zahl steigt oder Akt 2 beginnt. Beim ersten Zuwachs erklärt eine Einblendung sie einmal (Flag `ui_percent_told`).
 - Tasten im Text als `<kbd>`.
+- Einstellungen, Reiter „Bild“: „Helligkeit“ (`settings.brightness`, 0,5 bis 1,5) hebt oder senkt die Schatten in der Tonwertkurve, noch vor dem Bandrauschen (`uBrightness` in `src/world/style/post.ts`). Schwarz bleibt schwarz, Ausfälle und Lider wirken weiter.

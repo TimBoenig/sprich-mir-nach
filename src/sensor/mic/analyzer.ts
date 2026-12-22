@@ -1,4 +1,5 @@
 import { clamp, decimate, foldOctave, levelStats, percentile, toDb, voicing } from './dsp';
+import { SpeakerLeak, VoiceEvidence } from './evidence';
 import { DEFAULT_PROFILE, MicEvent, MicProfile, MicSignals, SensorState, SourceState, VoiceClass } from './types';
 
 export interface Thresholds { quietRel: number; silentRel: number; breathMaxRel: number; speechMinRel: number; shoutMinRel: number; }
@@ -85,11 +86,16 @@ export class MicAnalyzer {
     this.floorDb = this.floorTarget = this.refFloor = this.profile.floorDb;
   }
 
+  private evidence = new VoiceEvidence();
+  private leak = new SpeakerLeak();
+  /** Pegel (dBFS), den das Spiel gerade selbst ausgibt. Was davon aus den Lautsprechern zurückkommt, zählt nicht als Spieler. */
+  setPlayback(db: number) { this.leak.playing(db); }
+
   /** Lücken aus digitaler Stille, nach denen wieder etwas zu hören war. */
   private gaps = 0;
   private sensitivityDb = 0;
   setSensitivity(db: number) { this.sensitivityDb = db; this.th = thresholdsFor(this.profile, db); }
-  setProfile(p: MicProfile) { this.profile = p; this.th = thresholdsFor(p, this.sensitivityDb); this.floorDb = this.floorTarget = this.refFloor = p.floorDb; this.floorHist = []; this.voiceDb = NaN; this.voiceS = 0; }
+  setProfile(p: MicProfile) { this.profile = p; this.th = thresholdsFor(p, this.sensitivityDb); this.floorDb = this.floorTarget = this.refFloor = p.floorDb; this.evidence.reset(); this.floorHist = []; this.voiceDb = NaN; this.voiceS = 0; }
   /** Room floor in use (dBFS): calibrated, or learned from the last seconds. */
   get floor(): number { return this.profile.confidence > 0 ? this.profile.floorDb : this.floorDb; }
 
@@ -160,7 +166,7 @@ export class MicAnalyzer {
     const n = samples.length, dt = n / sr;
     this.lastFrameT = t;
     const st = levelStats(samples);
-    const rawDb = toDb(st.rms), peakDb = toDb(st.peak);
+    const heardDb = toDb(st.rms), peakDb = toDb(st.peak);
     const th = this.th;
 
     // Mute: digitale Stille
@@ -169,9 +175,13 @@ export class MicAnalyzer {
     if (st.rms >= 1e-5 && this.mutedFor >= 0.4 && !this.source.trackMuted && this.mutedFor < GATE_MAX_S) this.gaps++;
     this.mutedFor = st.rms < 1e-5 ? this.mutedFor + dt : 0;
     const sensor = this.sensorState();
-    this.trackFloor(rawDb, dt, sensor === 'ok');
+    this.trackFloor(heardDb, dt, sensor === 'ok');
     const floor = this.floor;
     this.setSensor(t, sensor);
+
+    // Das Spiel selbst aus den Lautsprechern: für alles Weitere so still wie der Raum. Eine Stimme in üblicher Lautstärke kommt immer durch.
+    const echo = heardDb < this.leak.push(heardDb, floor, dt, (this.voiceLevel ?? floor + 32) - 9);
+    const rawDb = echo ? Math.min(heardDb, floor) : heardDb;
 
     // Pegelglättung
     const tau = rawDb > this.levelDb ? 0.04 : 0.35;
@@ -207,6 +217,9 @@ export class MicAnalyzer {
       humming = percentile(sts, 0.9) - percentile(sts, 0.1) < HUM_SPREAD && fastRel >= th.quietRel;
     }
 
+    this.evidence.push(samples, sr, { dt, rel: sensor === 'ok' ? rawRel : 0, voicing: v.strength, semitone, f0: v.f0 });
+    const { voiced, whispered } = this.evidence;
+
     // Klassifikation pro Frame
     let cand: VoiceClass;
     const shoutRel = this.shoutRel;
@@ -214,7 +227,10 @@ export class MicAnalyzer {
     else if (v.strength >= 0.5) cand = fastRel >= shoutRel ? 'shout' : fastRel >= th.speechMinRel ? 'speech' : fastRel >= th.breathMaxRel ? 'whisper' : 'breath';
     // Zischlaute (s, sch, f) mitten im Satz sind laut und stimmlos: Sie gehören zur Stimme davor.
     else if (this.vocalFor > 0 && fastRel >= th.breathMaxRel) cand = this.cls === 'shout' && fastRel < shoutRel ? 'speech' : this.cls;
-    else cand = fastRel >= th.speechMinRel ? 'noise' : fastRel >= th.breathMaxRel ? 'whisper' : 'breath';
+    else cand = fastRel >= th.breathMaxRel ? 'whisper' : 'breath';
+    // Laut genug heißt noch nicht Stimme: Ohne Beleg in der letzten Sekunde ist es ein Geräusch.
+    if (VOCAL.includes(cand) && !voiced) cand = whispered ? 'whisper' : 'noise';
+    else if (cand === 'breath' && whispered && fastRel >= 6) cand = 'whisper';
 
     // Spike: plötzlich, laut, unstimmhaft
     let spike = false;
@@ -230,9 +246,7 @@ export class MicAnalyzer {
       // Der Anfang eines Satzes springt zwischen Flüstern und Sprechen. Beides ist Stimme, also nicht neu zählen.
       else if (this.pending && VOCAL.includes(cand) && VOCAL.includes(this.pending)) { this.pending = cand; this.pendingN++; }
       else { this.pending = cand; this.pendingN = 1; }
-      const need = cand === 'silent' ? Math.ceil(0.25 / dt) : cand === 'shout' ? 1
-        // Tastenklicks klingen kurz nach und sind stimmlos wie Flüstern: Flüstern muss etwas länger anhalten.
-        : cand === 'whisper' && !voicedNow && this.vocalFor === 0 ? Math.ceil(0.12 / dt) : Math.ceil(0.06 / dt);
+      const need = cand === 'silent' ? Math.ceil(0.25 / dt) : cand === 'shout' ? 1 : Math.ceil(0.06 / dt);
       if (this.pendingN >= need) {
         const from = this.cls;
         this.cls = cand; this.pending = null; this.pendingN = 0;
@@ -245,7 +259,8 @@ export class MicAnalyzer {
     const vocal = VOCAL.includes(this.cls);
     if (vocal) {
       if (this.vocalFor === 0) { this.vocalStartT = t; this.vocalPeak = this.cls; this.emit({ type: 'vocal-start', t, cls: this.cls }); }
-      this.vocalFor += dt;
+      // Der Beleg braucht einen Augenblick. Diese Zeit hat der Spieler schon gesprochen.
+      this.vocalFor += this.vocalFor === 0 ? Math.max(dt, this.evidence.since) : dt;
       if (RANK[this.cls] > RANK[this.vocalPeak]) this.vocalPeak = this.cls;
     } else if (this.vocalFor > 0) {
       this.emit({ type: 'vocal-end', t, durationS: this.vocalFor, peakCls: this.vocalPeak });
@@ -280,7 +295,7 @@ export class MicAnalyzer {
       t, dt, rawDb, levelDb: this.levelDb, peakDb, relDb,
       loudness: clamp(relDb / range, 0, 1),
       voicing: v.strength, f0: v.f0, zcr: st.zcr,
-      cls: this.cls, vocal, quietFor: this.quietFor, silentFor: this.silentFor, vocalFor: this.vocalFor, pauseFor: this.pauseFor,
+      cls: this.cls, vocal, voiceSeen: voiced, quietFor: this.quietFor, silentFor: this.silentFor, vocalFor: this.vocalFor, pauseFor: this.pauseFor,
       humming, semitone, spike, sinceBreath: t - this.lastBreathT, breathsPerMin: bpm && isFinite(bpm) ? bpm : null,
       sensor, mutedFor: this.mutedFor, coveredSuspect: this.covered, clipping: st.peak >= 0.99,
       calibrated: this.profile.confidence > 0, simulated: this.simulated,

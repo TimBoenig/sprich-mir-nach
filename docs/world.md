@@ -14,6 +14,7 @@ Stand: Welt läuft im Spiel mit Kern, Story, Horror und dem Stil „Band 1979“
 | `levels/studioMorgenrot.ts` | Der Schauplatz als Daten: 19 Räume des alten Hauses, Türen, Requisiten, Varianten, Startpunkte |
 | `levels/neueRaeume.ts` | Westflügel und Untergeschoss: acht weitere Räume (siehe „Westflügel und Untergeschoss“) |
 | `levels/einrichtung.ts` | Kleinkram in den alten Räumen (Rohre, Kabel, Plakate, Pfützen), ids beginnen mit `deko_` |
+| `levels/architektur.ts` | Bauliche Gestalt je Raum: Decken, Balken, Bögen, Sockel, Geländer, Tiefenarchiv (siehe „Architektur“) |
 | `levels/bausteine.ts` | Kurzschreibweisen (`wall`, `rohling`, `speaker` …) für beide Raumlisten |
 | `game/setpieces.ts` | Stille Vorfälle in den neuen Räumen, schweigt während `situation.on` |
 | `World.ts` | Baut Räume aus Daten, Sichtbarkeit, Licht, Veränderungen, Speichern |
@@ -125,6 +126,16 @@ Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.e
 - `sonnenlicht` malt Fensterlicht auf den Boden und verschwindet mit dem Verfall.
 - Prüfen: `tests/world.kleinigkeiten.test.ts` und `tests/world.wege.test.ts`.
 
+## Architektur (22.12.)
+- `levels/architektur.ts` legt je Raum in der Tabelle `BAU` Decke, Wandmaterial, Sockel und feste Bauteile fest (Ids `bau_…`, Fabriken in `props/architektur.ts`). Maße, Türen und Namen der Räume bleiben, wie sie sind.
+- **Regel:** Oben ist das Haus aus Holz und Tapete, hinten und unten aus Mauerwerk (`ziegel`) und Sichtbeton (`schalung`). Man soll am Baustoff merken, wo man ist.
+- **Rundbögen im Gang** stehen bei `GANGBOEGEN`. Wer dort etwas an die Wand hängt oder eine Tür verschiebt, hält 10 cm Abstand (`tests/world.architektur.test.ts`).
+- **Balken** (`deckenraster`) laufen zwischen den Lampen durch, nicht darüber. Lage in Raumkoordinaten.
+- **Leuchtschrift** auf dem Dach (`dachschrift`): Mit dem Verfall fallen Buchstaben aus, bis nur noch „ROT“ leuchtet.
+- **Tiefenarchiv:** Raum `tiefenarchiv` hinter dem Durchbruch `fenster_tiefe` im Archiv (Verbindung vom Typ `window` mit `glass: false`: offen, aber kein Durchgang). Neun Meter unter dem Erdgeschoss, dreißig Meter lang, nie zu betreten. Auf dem zweiten Steg steht jemand. Die Lämpchen (`tiefenlichter`) hängen am Archiv und bekommen den Mikro-Pegel: Die eigene Stimme läuft als Lichtwelle nach hinten und kommt leiser zurück.
+- `RoomPatch.wainscotMaterial`: eigenes Material für den Sockel (Fliesen, Ölfarbe).
+- Flache Wandbilder über einem Sockel rückt `vorSockel()` in `levels/kleinigkeiten.ts` von selbst nach vorn.
+
 ## Welt verändern
 
 - Raumvariante: `world.setRoomVariant('wartezimmer', 'nachhall', 'unseen')`. Varianten stehen im Level unter `variants` (Requisiten dazu, weg, verändert, Licht).
@@ -169,3 +180,12 @@ Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `fals
 - Die Bedienung prüft keine Wände. Eigene Dinge der Welt sind deshalb nur im eigenen Raum benutzbar.
 - Helligkeit: Nah an den Leuchtstoffkästen überstrahlen Wände leicht. Raumlampen laufen mit Stärke 0,7.
 - Kollision und Bodenhöhe sind getestet, ein Durchlauf von Hand mit echter Maus steht aus.
+
+## Dunkle Stellen (22.12.)
+
+`game/finster.ts`: In elf Räumen sieht man nachts fast nur, was die Taschenlampe trifft (Hinterhaus, Rohlingslager, Geräuschkammer, Schneideraum, Maske, Kellertreppe, Heizungskeller, Schlafsaal, Hoftreppe, Treppenhaus, Archiv). Der Rest des Hauses wird in Stufen dunkler (`HOUSE`), am deutlichsten nach dem Stromausfall ab `act3.boiler`. Akt 1, der falsche Morgen und Räume mit Tag `sicher` bleiben, wie sie sind.
+
+- **Neuer finsterer Raum:** Eintrag in `FINSTER` und Tag `finster` im Level (`tests/world.finster.test.ts` vergleicht beides). Auf das Tag hört auch `src/dread`.
+- **Brennt das Raumlicht, ist es nicht finster.** Szenen, die Licht brauchen, schalten es über `room.lights:<raum>` ein. Der Blick (`story/extras/blick.ts`) lässt es an, deshalb löschen `act3.light` (Gang) und `act4.room` (Archiv) es wieder.
+- **Ohne Taschenlampe** gewöhnen sich die Augen in drei Sekunden ans Dunkel, dann ist das Restlicht wie früher da. Niemand steht vor einem schwarzen Bild.
+- **Wirkung:** `StyleLights.finster` und `adapted` in `style/lights.ts`: engerer Kegel, kürzere Reichweite, weniger Streulicht, kaum Grundhelligkeit. Die Zahl der Lichter bleibt gleich.

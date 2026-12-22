@@ -19,7 +19,7 @@ declare module '@core/types' {
     /** Ablauf-Liste des Tages (harmloser Anfang). textKey ist ein i18n-Schlüssel oder Klartext. */
     setTasks?(tasks: HudTask[]): void;
     /** Teilweise HUD-Daten setzen (completeness wird ignoriert, es zählt ctx.completeness): decay (0..1), promptKey, timer, warningKey. */
-    setHud?(patch: Partial<Pick<HudState, 'completeness' | 'decay' | 'promptKey' | 'timer' | 'warningKey' | 'act'>>): void;
+    setHud?(patch: Partial<Pick<HudState, 'completeness' | 'decay' | 'promptKey' | 'timer' | 'warningKey' | 'act' | 'change'>>): void;
     /** Schaden an der Anzeige nach Schocks. */
     applyDamage?(kind: DamageKind, intensity: number): void;
     clearDamage?(): void;
@@ -53,6 +53,7 @@ export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Setting
     streamSafe: c.streamerMode,
     reduceFlashes: c.reduceFlashes,
     graphics: c.graphics,
+    difficulty: c.difficulty,
     subtitles: c.subtitles,
     voiceover: c.voiceover,
     dialogSubtitles: c.dialogSubtitles,
@@ -73,6 +74,7 @@ export function toCore(s: Settings): Partial<CoreSettings> {
     streamerMode: s.streamSafe,
     reduceFlashes: s.reduceFlashes,
     graphics: s.graphics,
+    difficulty: s.difficulty,
     subtitles: s.subtitles,
     voiceover: s.voiceover,
     dialogSubtitles: s.dialogSubtitles,
@@ -149,16 +151,16 @@ export default defineModule({
       slots: {
         list: () => ctx.save.slots().map((s) => ({
           slot: s.slot, used: s.used, active: s.slot === ctx.save.slot,
-          where: t('osd.act', { n: s.act === 'ending' ? 4 : ACT_NUM[s.act] }), percent: Math.round(s.completeness), time: tape(s.playTime),
+          where: t('osd.act', { n: s.act === 'ending' ? 4 : ACT_NUM[s.act] }), percent: Math.round(s.completeness), difficulty: s.difficulty, time: tape(s.playTime),
           date: s.updatedAt ? new Date(s.updatedAt).toLocaleDateString(settings.lang === 'en' ? 'en-GB' : 'de-DE') : '',
         })),
-        play: (slot, how) => { ctx.save.selectSlot(slot); settle(how, 'title'); },
+        play: (slot, how, difficulty) => { ctx.save.selectSlot(slot); ctx.save.nextDifficulty = difficulty ?? null; settle(how, 'title'); },
         remove: (slot) => ctx.save.deleteSlot(slot),
       },
       skipConsentGate: true,
       playable: () => typeof matchMedia !== 'function' || matchMedia('(any-pointer: fine)').matches || !matchMedia('(any-pointer: coarse)').matches || ctx.input?.device === 'pad',
       handleEscape: false, // Esc/P gehören dem Kern
-      onStart: () => settle('new', 'title'),
+      onStart: (difficulty) => { ctx.save.nextDifficulty = difficulty ?? null; settle('new', 'title'); },
       onContinue: () => settle('continue', 'title'),
       onResume: () => { ui.hidePause(); settle('resume', 'pause'); },
       onRestart: () => settle('retry', 'death'),
@@ -275,10 +277,9 @@ export default defineModule({
     ctx.bus.on('game:start', ({ newGame }) => { ui.hideAll(); ui.hideFail(); ui.startHud(); if (newGame) { ctx.completeness.clearProtocol(); ctx.save.data.modules.ui = extrasOf(settings); } });
     ctx.bus.on('game:pause', () => ui.setPaused(true));
     ctx.bus.on('game:resume', () => ui.setPaused(false));
-    let lastUp = 0;
     ctx.bus.on('completeness:change', ({ from, to }) => {
-      const now = performance.now();
-      if (to - from >= 1 && now - lastUp > 1200) { lastUp = now; ui.applyDamage('completenessUp', Math.min(1, (to - from) / 10)); }
+      // Betrag und Grund stehen am Kasten selbst (src/guide/cause.ts).
+      if (to - from >= 1) ui.applyDamage('completenessUp', Math.min(1, (to - from) / 10));
       // Beim ersten Zuwachs einmal sagen, was die Zahl bedeutet.
       if (to > from && ctx.director.act !== 'boot' && !ctx.flags.get('ui_percent_told')) {
         ctx.flags.set('ui_percent_told', true);

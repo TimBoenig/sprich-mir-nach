@@ -8,7 +8,9 @@
   window.requestAnimationFrame = (f) => { cbs.push(f); return ++id; };
   const ch = new MessageChannel();
   const B = window.__bot = { log: [], phases: [], stuck: [], assists: [], stop: false, frames: 0, cap: 60, hold: false, lines: [], lowSay: 0 };
-  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); if (B.pad) padFrame(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
+  /** Ein Bild weiter (auch von Hand, wenn `hold` gesetzt ist: spuk.mjs). */
+  B.step = () => { const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; };
+  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); if (B.pad) padFrame(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } B.step(); } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
   ch.port2.postMessage(0);
   let g, w, wired = false, goal = null, goalAt = 0, eyeOpen = false, smileEyes = false, path = null, pathAt = -9, held = new Set(), useT = 0, menuT = 0, lampOn = false, lastPos = [0, 0], still = 0, phaseAt = 0;
   // --mode pad: dieselben Handgriffe über ein nachgemachtes Gamepad (nur das Mikrofon bleibt auf Tasten).
@@ -35,7 +37,7 @@
     g.bus.on('phase:change', (e) => { const p = B.phases.at(-1); if (p) p.dur = +(g.time.now - p.t).toFixed(0); B.phases.push({ id: e.to, t: +g.time.now.toFixed(0), c: Math.round(g.completeness.value) }); phaseAt = g.time.now; goal = null; path = null; eyeOpen = smileEyes = false; });
     g.bus.on('story:goal', (e) => { if (e.clear) { if (goal && goal.id === e.id) { goal = null; path = null; } return; } goal = e; goalAt = g.time.now; path = null; useT = 0; smileEyes = false; });
     let fv = []; g.bus.on('world:station', (e) => { if (e.value && e.value.values) B.fuse = [...e.value.values]; });
-    { const c = g.director.current; B.w = [c, g.director.get(c).spawn, V().x, V().z]; const sp = g.services.get('world').getSpawn(g.director.get(c).spawn); g.player.teleport(sp.position, sp.yaw); g.director.goto(c); B.w.push(sp.position.x, sp.position.z, V().x, V().z); }
+    if (!g.director.current.startsWith('boot')) { const c = g.director.current; B.w = [c, g.director.get(c).spawn, V().x, V().z]; const sp = g.services.get('world').getSpawn(g.director.get(c).spawn); g.player.teleport(sp.position, sp.yaw); g.director.goto(c); B.w.push(sp.position.x, sp.position.z, V().x, V().z); }
     g.bus.on('story:line', (e) => B.lines.push(e.id));
     g.bus.on('story:cue', (e) => { if (e.id.startsWith('actor.place:flucht_')) B.chaseAt = g.time.now; });
     g.bus.on('game:stuck', (e) => B.log.push(`GAME:STUCK ${e.phase} ${e.error && e.error.stack}`));
@@ -81,6 +83,8 @@
     const md = Math.hypot(p.x - lastPos[0], p.z - lastPos[1]); if (md > 0.25) { lastPos = [p.x, p.z]; still = now; }
     if (planKey !== name + reach) { path = null; pathAt = -9; planKey = name + reach; }
     if ((!path && now - pathAt > 3) || (path && now - still > 1.2 && now - pathAt > 1.2) || now - pathAt > 12) { path = plan(t, reach); pathAt = now; }
+    // Zwischen Möbel gequetscht (wander): Das Raster ist gröber als die echte Kollision. Wie ein Mensch reihum in alle Richtungen gehen, bis Platz ist.
+    if (!path && B.planInfo?.startBlocked && now - pathAt < 2.4) { g.player.yaw = Math.floor(now * 1.6) * 2.4; key('KeyW', true); return 'frei'; }
     if (!path) { key('KeyW', false); if (B.holdNo && goal && now - goalAt > 8) B.hold = true; return 'nopath'; }
     while (path.length > 1 && Math.hypot(path[0][0] - p.x, path[0][1] - p.z) < 0.22) path.shift();
     const last = path[path.length - 1];
@@ -96,7 +100,8 @@
     g = window.__game; if (!g || !window.__world || !g.director.current) return; if (!wired) wire();
     B.now = g.time.now; B.phase = g.director.current; B.goal = goal && { text: goal.text, kind: goal.kind, target: goal.target, sense: goal.sense, age: g.time.now - goalAt }; B.pos = [V().x, V().z].map((v) => +v.toFixed(2)); B.room = window.__world.roomAt(V().x, V().z); B.c = g.completeness.value;
     if (B.cap && g.completeness.value > B.cap && !g.completeness.frozen) { B.capped = (B.capped || 0) + g.completeness.value - B.cap; g.completeness.set(B.cap); }
-    if (B.phase === 'boot.title' && B.phases.some((p) => p.id.startsWith('ending'))) { B.done = true; B.stop = true; return; }
+    if (window.__human?.(g, goal, { goalAt, phaseAt, key, tap, aim, walk, held, release: () => { for (const c of [...held]) key(c, false); } })) return; // human.js: Verhalten, das der Testspieler sonst nie zeigt
+    if (B.phase === 'boot.title' && B.phases.at(-2)?.id.startsWith('ending')) { B.done = true; B.stop = true; return; }
     if (B.until && B.phase === B.until) { B.done = true; B.stop = true; return; }
     if (now0() > 4 * 3600) { B.stop = true; }
     // menus
@@ -113,7 +118,7 @@
     if (!goal || goal.kind === 'do') { if (!want.walk && !hands) key('KeyW', false); }
     // stuck handling
     if (goal && now - goalAt > (goal.sense === 'silent' || /listen|smile|eyes/.test(goal.sense || '') ? 260 : 150)) {
-      if (B.holdStuck) { B.hold = true; return; } const rec = { phase: B.phase, goal: goal.text, target: goal.target, kind: goal.kind, sense: goal.sense, pos: B.pos, room: B.room, last: B.last }; B.stuck.push(rec); goalAt = now;
+      if (B.holdStuck) { B.hold = true; return; } const rec = { phase: B.phase, goal: goal.text, target: goal.target, kind: goal.kind, sense: goal.sense, pos: B.pos, room: B.room, last: B.last, focus: g.interaction.focusedId, canUse: g.interaction.enabled, view: !!g.player.view, look: [g.player.yaw, g.player.pitch, g.player.eyePosition().y].map((v) => +v.toFixed(2)) }; B.stuck.push(rec); goalAt = now;
       if (goal.target) { const t = targetPos(goal.target); if (t) { g.player.teleport(g.player.position.clone().set(t.x, V().y, t.z)); B.assists.push(B.phase + ':' + goal.target); path = null; } }
       if (B.stuck.length > 8) B.stop = true;
     }

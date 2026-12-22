@@ -7,10 +7,11 @@
  * Nichts hängt an links oder rechts, an der Tonhöhe oder an Kopfhörern.
  */
 import * as THREE from 'three';
+import { rulesFor } from '@core';
 import type { Script } from '../script';
 import { OpenEyes } from '../../horror/mechanics/openEyes';
 import { T } from './text';
-import { aside, sfx } from './util';
+import { aside, sfx, situation } from './util';
 
 export interface GazeOpts {
   /** Weltname der Stelle, zu der man geht. */
@@ -51,15 +52,18 @@ const GIVE = 5, DRAIN = 3;
 /** Juna: „Augen zu.“ und „Nicht aufmachen. Egal was du hörst.“ */
 const CLOSE = 'A3_SHW_J2', KEEP_CLOSED = 'A2_BLI_01';
 
-export async function gazeWalk(s: Script, o: GazeOpts): Promise<GazeResult> {
+/** Als Situation gemeldet: Solange Licht aus „Augen zu“ heißt, darf src/dread kein Licht ausmachen und niemanden aufstellen. */
+export const gazeWalk = (s: Script, o: GazeOpts): Promise<GazeResult> => situation(s, 'blick', () => walk(s, o));
+
+async function walk(s: Script, o: GazeOpts): Promise<GazeResult> {
   const { ctx } = s;
   const target = s.obj(o.target)?.getWorldPosition(new THREE.Vector3());
   if (!target) { await s.wait(2); return { seen: 0 }; }
   const dist = (): number => Math.hypot(target.x - ctx.player.position.x, target.z - ctx.player.position.z);
   const start = Math.max(1, dist());
-  const eyes = new OpenEyes();
+  const eyes = new OpenEyes(rulesFor(ctx.settings.difficulty).mercy);
   let seen = 0, lied = false;
-  const walkGoal = (): number => s.goal(o.goal, { kind: 'go', target: o.target, hint: o.hint });
+  const walkGoal = (): number => s.goal(o.goal, { kind: 'go', target: o.target, rule: 'gaze', hint: o.hint });
 
   s.cue(`room.lights:${o.room}`, { on: true });
   let goal = walkGoal();
@@ -85,11 +89,13 @@ async function oneLook(s: Script, o: GazeOpts, n: number, look: GazeOpts['looks'
   ctx.player.movementLocked = true;
   s.cue('sfx:power_down');
   s.cue(`room.lights:${o.room}`, { on: false });
+  s.cue('listen.on');
   o.onLook?.(n);
   s.ui('A3_BLG_03');
   void s.say(CLOSE, { wait: false, hum: false }).catch(() => {});
 
   eyes.update({ t: ctx.time.now, eyesClosed: true }); // offene Augen auf dem Weg zählen nicht mit
+  const grace = GRACE_S * rulesFor(ctx.settings.difficulty).mercy;
   let t = 0, shut = 0, black = false, seen = false, lieAt = -Infinity, denied = false;
   const setBlack = (b: boolean): void => { if (b !== black) { black = b; void ui.fade?.(b ? 1 : 0, b ? 0.12 : 0.3); } };
   const stop = s.every((dt) => {
@@ -103,7 +109,7 @@ async function oneLook(s: Script, o: GazeOpts, n: number, look: GazeOpts['looks'
       if (look.lie && lieAt < 0 && shut > look.hold * 0.4) { lieAt = t; aside(s, look.lie); }
       if (look.lie && firstLie && o.notMe && !denied && t - lieAt > LIE_WINDOW_S && lieAt > 0) { denied = true; aside(s, o.notMe); }
     }
-    if (t < GRACE_S || !cam.faceVisible) return;
+    if (t < grace || !cam.faceVisible) return;
     const trap = t - lieAt < LIE_WINDOW_S;
     const v = eyes.update({ t: ctx.time.now, eyesClosed: closed }, trap);
     if (v === 'warn') aside(s, KEEP_CLOSED);
@@ -113,11 +119,12 @@ async function oneLook(s: Script, o: GazeOpts, n: number, look: GazeOpts['looks'
       seen = true;
     } else if (v === 'drain') ctx.completeness.giveRate('give.eyesOpen', DRAIN, dt);
   });
-  await s.until(() => shut >= look.hold, GRACE_S + look.hold + MAX_EXTRA_S);
+  await s.until(() => shut >= look.hold, grace + look.hold + MAX_EXTRA_S);
   stop();
   // Der Gong kommt ohne Richtung und laut: Er ist das einzige Zeichen, das zählt.
   sfx(s, 'gong', undefined, 1.6);
   o.onEnd?.(n);
+  s.cue('listen.off');
   s.cue(`room.lights:${o.room}`, { on: true });
   setBlack(false);
   void ui.fade?.(0, 0.4);

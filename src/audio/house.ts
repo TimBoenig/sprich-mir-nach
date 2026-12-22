@@ -7,6 +7,7 @@ import type { GameContext } from '@core';
 import type { World } from '../world/World';
 import type { AudioService } from './service';
 import type { Vec3 } from './synth';
+import { pickSpeaker, type Speaker } from './radio';
 import { DEFAULT_ROOM, DRIVING, HEAVY_DOORS, LISTENING, PROP_SOUNDS, ROOM_SOUNDS, type Passage, occlusion, surfaceOf, thunderIn } from './rooms';
 
 /** Mehr gleichzeitige Quellen je Raum braucht es nicht. */
@@ -46,8 +47,10 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
     e.ambience.setSpace(ROOM_SOUNDS[id] ?? DEFAULT_ROOM, sources);
   };
 
-  offs.push(ctx.bus.on('phase:change', () => {
+  offs.push(ctx.bus.on('phase:change', ({ to }) => {
     sinceRebuild = 0;
+    svc.listenCue = false;
+    svc.engine?.music.setPhase(to);
     // Der Umbau kann Uhren anhalten oder Räume tauschen: Quellen neu aufnehmen.
     applied = false;
     running.clear();
@@ -102,7 +105,7 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
   const situation = (): void => {
     const e = svc.engine;
     if (!e) return;
-    e.listening = [...running].some((id) => LISTENING.has(id));
+    e.listening = svc.listenCue || [...running].some((id) => LISTENING.has(id));
     e.music.driving = !e.listening && [...running].some((id) => DRIVING.has(id));
   };
   offs.push(ctx.bus.on('horror:event', (ev) => {
@@ -112,6 +115,22 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
     situation();
   }));
 
+  svc.onListenCue = situation;
+
+  /** Alle Deckenlautsprecher des Hauses, für den Hausfunk. */
+  const speakers = (w: World): Speaker[] => [...new Set(passages.flatMap((p) => [p.a, p.b]))].flatMap((id) =>
+    [...(w.room(id)?.props.values() ?? [])].filter((p) => p.def.type === 'lautsprecher').map((p) => {
+      p.group.updateWorldMatrix(true, false);
+      const m = p.group.matrixWorld.elements;
+      return { id: p.def.id ?? '', room: id, at: { x: m[12], y: m[13], z: m[14] } };
+    }));
+  const findSpeaker = (): Speaker | null => {
+    const w = world();
+    if (!w) return null;
+    const next = passages.filter((p) => p.a === room || p.b === room).map((p) => (p.a === room ? p.b : p.a));
+    return pickSpeaker(speakers(w), room, next, ctx.player.position);
+  };
+
   return {
     update(dt) {
       sinceRebuild += dt;
@@ -119,10 +138,16 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
       if (!e || !w) return;
       e.occlusion ??= occluded;
       poll -= dt;
+      e.radio.update(dt, {
+        chance: e.music.radioChance,
+        allowed: !e.listening && !e.speaking && !e.covered && !e.music.driving && !e.music.safe && !(ROOM_SOUNDS[room ?? ''] ?? DEFAULT_ROOM).dead,
+        here: room, find: findSpeaker,
+      });
       const now = w.currentRoom;
       if (now === room && applied && poll > 0) return;
       poll = 0.4;
       passages = w.passages().map((p) => ({ a: p.a, b: p.b, open: p.open && (w.door(p.id)?.isOpen ?? true) }));
+      if (now) e.ambience.setLit(w.roomLightsOn(now));
       svc.setSurface(surfaceOf(w.surfaceHere()));
       if (now && (now !== room || !applied)) { room = now; applied = true; enter(now); }
     },

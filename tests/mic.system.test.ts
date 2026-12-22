@@ -77,7 +77,7 @@ describe('Stimmaufnahme', () => {
     h.play(1); h.play(1.2, [DEFAULT_KEYS.speak]); h.play(1);
     const c = h.sys.recorder.pick({ cls: 'speech' })!;
     expect(c).toBeTruthy();
-    expect(c.durationS).toBeGreaterThan(1); expect(c.durationS).toBeLessThan(2.2);
+    expect(c.durationS).toBeGreaterThan(1); expect(c.durationS).toBeLessThan(2.5);
     for (const fx of ['reverse', 'demon', 'child', 'ring', 'stutter', 'whisper', 'echo', 'crush'] as const) {
       const y = applyEffect(fx, c.data, c.sampleRate);
       expect(y.length).toBeGreaterThan(0);

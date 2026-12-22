@@ -45,6 +45,11 @@ export class LoopLayer {
     this.src = src;
   }
 
+  /** Bandstopp: Die Schleife läuft hörbar aus. Danach `close`. */
+  wind(seconds = 1.6): void {
+    this.src?.playbackRate.setTargetAtTime(0.04, this.engine.ctx.currentTime, seconds / 3);
+  }
+
   update(dt: number): void {
     if (this.level > 0.001 || !this.src) return;
     this.silentFor += dt;

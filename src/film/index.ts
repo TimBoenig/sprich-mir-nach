@@ -162,14 +162,14 @@ export default defineModule({
         ctx.input.enabled = false; // das Pausenmenü schaltet die Steuerung beim Schließen wieder ein
         if (video.paused && !video.ended) start();
         const { masterVolume, musicVolume } = ctx.settings;
-        video.volume = Math.min(1, Math.max(0, masterVolume * musicVolume * film.volume));
+        video.volume = Math.min(1, Math.max(0, masterVolume * musicVolume * film.volume * (film.cut ? Math.min(1, Math.max(0, (film.seconds - video.currentTime) / 1.5)) : 1)));
         ran += passed;
         waited = video.currentTime === last ? waited + passed : 0;
         last = video.currentTime;
         title.classList.toggle('on', film.titleAt !== undefined && last >= film.titleAt && last < film.seconds - 0.5);
         hint.classList.toggle('on', ran > 1200 && ran < 5000);
         const held = ctx.input.device === 'pad' && (navigator.getGamepads?.() ?? []).some((p) => p?.buttons[0]?.pressed);
-        if (video.ended || waited >= STALL || (held && !padHeld)) finish();
+        if (video.ended || (film.cut && last >= film.seconds) || waited >= STALL || (held && !padHeld)) finish();
         else padHeld = held;
       };
       end = finish;

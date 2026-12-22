@@ -30,6 +30,8 @@ export interface BlindPhaseOptions {
   fakes: FakeStyle[];
   /** dB über Raumruhe, ab der es hört. */
   quietMarginDb: number;
+  /** Faktor auf die Schonfrist bei offenen Augen (Schwierigkeit). */
+  mercy: number;
   closeWithinS: number;
   /** Bild nicht ganz schwarz machen, damit Zuschauer den Rohling sehen. */
   viewerReveal: boolean;
@@ -37,7 +39,7 @@ export interface BlindPhaseOptions {
   lines: string[];
 }
 
-const DEFAULTS: BlindPhaseOptions = { entityId: 'blank', passage: 20, fakes: [], quietMarginDb: 8, closeWithinS: 6, viewerReveal: true, lines: [] };
+const DEFAULTS: BlindPhaseOptions = { entityId: 'blank', passage: 20, fakes: [], quietMarginDb: 8, mercy: 1, closeWithinS: 6, viewerReveal: true, lines: [] };
 const HUM_S = 3.6;        // Morgenlied: 5 Töne à 0,6 s, letzter doppelt
 const FAKE_WINDOW_S = 4;  // so lange nach einer Täuschung zählt Öffnen als "geglaubt"
 
@@ -57,7 +59,7 @@ export class BlindPhase implements Mechanic {
   private passageLen = 0;
   private fakes: { at: number; style: FakeStyle; fired: boolean }[] = [];
   private fakeWindowUntil = -1;
-  private eyes = new OpenEyes();
+  private eyes: OpenEyes;
   private lateGiven = false;
   private loudSince = -1;
   private loudGiven = false;
@@ -68,7 +70,7 @@ export class BlindPhase implements Mechanic {
   private hushUntil = -1;
   private lineAt: { at: number; id: string }[] = [];
 
-  constructor(opts: Partial<BlindPhaseOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; }
+  constructor(opts: Partial<BlindPhaseOptions> = {}) { this.o = { ...DEFAULTS, ...opts }; this.eyes = new OpenEyes(this.o.mercy); }
 
   start(ctx: MechanicContext, t: number) {
     this.stageT = t;

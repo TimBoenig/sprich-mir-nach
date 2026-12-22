@@ -223,9 +223,10 @@ export class Director {
 
   /** Band löschen: −8 %. */
   erase(): boolean {
+    const before = this.o.completeness.value;
     const ok = this.o.completeness.erase(ERASE_TAPE);
     if (ok) {
-      this.o.emit({ type: 'completeness', value: this.o.completeness.value, delta: -ERASE_TAPE, kind: 'erase' });
+      this.o.emit({ type: 'completeness', value: this.o.completeness.value, delta: this.o.completeness.value - before, kind: 'erase' });
       this.o.emit({ type: 'sound', cue: 'tape_erase' });
     }
     return ok;

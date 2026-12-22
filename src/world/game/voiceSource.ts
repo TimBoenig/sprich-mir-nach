@@ -12,6 +12,7 @@ import type { PropInstance } from '../props/registry';
  * - Bei jeder Story-Zeile ('story:line') leuchtet die Quelle: Juna aus dem nächsten Lautsprecher,
  *   Durchsagen, der Nachhall und der Moderator im Sendesaal aus allen Lautsprechern des Raums, das Radio aus dem Radio,
  *   Dr. Morgenroth aus seinem Sessel oder vom Band, das Andenken aus der Figur selbst.
+ * - Einzelne Zeilen haben einen festen Ort (FROM): Anrufer kommen aus dem Hörer, Masken von ihrer Wand.
  * - 'voice:source' sagt Ton und Untertiteln, wo die Quelle ist und in welcher Richtung vom Spieler.
  * Die falsche Juna sieht genau aus wie Juna (Story-Regel): gleiche Quelle, gleiche Farbe.
  */
@@ -28,7 +29,28 @@ const COLOR: Record<string, string> = {
 };
 /** Bei diesen Sprechern sprechen alle Lautsprecher im Raum zugleich. */
 const ALL = new Set(['HAUS', 'NACHHALL']);
-const FIGURES: Record<string, string[]> = { ANDENKEN: ['andenken', 'andenken_tuer', 'bett_0417'] };
+const FIGURES: Record<string, string[]> = {
+  ANDENKEN: ['andenken', 'andenken_tuer', 'bett_0417', 'strom_andenken', 'platz_du', 'kopie_studio', 'inv_antwort'],
+  VORGAENGER: ['margit_tuer'],
+};
+/**
+ * Zeilen mit festem Ort, unabhängig vom Sprecher. Ein Sprecher reicht nicht: Dieselbe Stimme (etwa RADIO oder VORGAENGER)
+ * spielt im Skript auch Anrufer, Masken und Leute vor der Tür. `prop: null` heißt: draußen, aus keinem Gerät.
+ */
+export const FROM: { line: RegExp; prop: string | null; kind: Kind }[] = [
+  { line: /^A2_TEL_(08|09|10)$/, prop: 'empfang_telefon', kind: 'phone' },
+  { line: /^A3_ANR_(T\d|H\d.|08)$/, prop: 'empfang_telefon', kind: 'phone' },
+  { line: /^A3_HEI_(01|C\d.?)$/, prop: 'tee_telefon', kind: 'phone' },
+  { line: /^A3_MAS_M1$/, prop: 'maske_0388', kind: 'figure' },
+  { line: /^A3_MAS_M2$/, prop: 'maske_0402', kind: 'figure' },
+  { line: /^A3_MAS_M3$/, prop: 'maske_0411', kind: 'figure' },
+  { line: /^A3_MAS_(M4|05)$/, prop: 'maske_0415', kind: 'figure' },
+  { line: /^A3_MAS_M5$/, prop: 'maske_0416', kind: 'figure' },
+  { line: /^A3_TV_1[01]$/, prop: 'warte_fernseher', kind: 'radio' },
+  { line: /^A4_HAL_0[27]$/, prop: 'hall_anlage', kind: 'tape' },
+  { line: /^EA_(08|10|11)$/, prop: null, kind: 'none' },
+];
+const fixedSource = (line: string): (typeof FROM)[number] | undefined => FROM.find((f) => f.line.test(line));
 
 interface Active { line: string; speaker: string; text: string; seconds: number; props: PropInstance[]; at: THREE.Vector3 | null; kind: Kind; left: number; dir: Dir; tick: number }
 
@@ -93,11 +115,20 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
     let kind: Kind = 'speaker';
 
     const figure = (FIGURES[e.speaker] ?? []).map((id) => world.prop(id)).find((p) => p && p.group.visible && p.roomId === room);
+    // Kamerafahrt: Die Stimme liegt über dem Bild, sie kommt aus keinem Lautsprecher.
+    const offscreen = !!ctx.services.tryGet('kino')?.playing;
     // Der Mann aus dem Film moderiert die Sendung im Saal: dort aus der Saalanlage, sonst aus dem Fernseher im Wartezimmer.
     const onStage = e.speaker === 'FILM' && e.id.startsWith('A3_SHW');
     const isBand = e.speaker === 'MORGENROTH' && e.id.startsWith('BAND');
     const chair = e.speaker === 'MORGENROTH' && !isBand ? world.prop('morgenroth_sessel') : undefined;
-    if (figure) {
+    const fixed = fixedSource(e.id);
+    const fixedProp = fixed?.prop ? world.prop(fixed.prop) : undefined;
+    if (offscreen || fixed?.prop === null) kind = 'none';
+    else if (fixed && fixedProp) {
+      // Auch eine Maske, die der Spieler schon in der Hand hält, spricht noch von dort.
+      kind = fixed.kind; at = fixedProp.anchors.speaker ? posOf(fixedProp) : fixedProp.group.getWorldPosition(new THREE.Vector3());
+      props = [fixedProp];
+    } else if (figure) {
       kind = 'figure'; at = figure.group.getWorldPosition(new THREE.Vector3()); at.y += 1.55;
     } else if (chair && chair.roomId === room) {
       kind = 'figure'; at = chair.group.getWorldPosition(new THREE.Vector3()); at.y += 1.2;

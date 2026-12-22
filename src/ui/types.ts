@@ -34,6 +34,8 @@ export interface Settings {
   subtitlePace: number;
   uiScale: number; // 0.8..1.4
   graphics: 'auto' | 'low' | 'medium' | 'high' | 'ultra';
+  /** Gehört zum Spielstand (core/save.ts), hier nur gespiegelt. */
+  difficulty: 'visit' | 'donation' | 'full';
   /** Störimpuls-Regler (0..1): skaliert Intensität der Schocks, z. B. durch Chat gesteuert. */
   dreadScale: number;
   /** Lizenzfreie Musik erzwingen (Audio-Bereich liest dieses Flag). */
@@ -73,6 +75,8 @@ export interface HudState {
   warningKey?: string;
   /** Was der Spieler jetzt tun soll (src/guide). Klartext, kein i18n-Schlüssel. */
   objective?: HudObjective | null;
+  /** Warum sich die Prozentzahl gerade geändert hat (src/guide/cause.ts). n = 0: nur Text. */
+  change?: { n: number; text: string } | null;
 }
 
 export interface HudObjective {
@@ -85,6 +89,16 @@ export interface HudObjective {
   key?: string;
   /** Tipp, wenn der Spieler feststeckt. */
   hint?: string;
+  /** Zähler innerhalb des Ziels („2 von 3“). */
+  count?: string;
+  /** Lampe oder Auge ist gerade umgeschlagen, und das heißt für den Spieler dies. */
+  sign?: string;
+  /** Regelkarte der Situation (src/guide/rules.ts). Im Kasten nur bei `ruleOn`, in der Pause immer. */
+  rule?: { yes: string; no: string };
+  ruleOn?: boolean;
+  /** Wozu dieser Abschnitt (src/guide/why.ts). Im Kasten nur bei `whyOn`, in der Pause immer. */
+  why?: string;
+  whyOn?: boolean;
   /** Gerade ist nichts zu tun („Hör zu“): ruhig anzeigen, ohne Blinken. */
   quiet?: boolean;
 }
@@ -134,7 +148,7 @@ export interface SettingsTab {
   /** Reiter oder Einstellungen werden verlassen. */
   leave?(): void;
 }
-export interface SlotView { slot: number; used: boolean; active: boolean; where: string; percent: number; time: string; date: string }
+export interface SlotView { slot: number; used: boolean; active: boolean; where: string; percent: number; time: string; date: string; difficulty: Settings['difficulty'] }
 
 export interface UiCallbacks {
   /** Zusätzliche Reiter in den Einstellungen (nach „Allgemein“). */
@@ -142,12 +156,12 @@ export interface UiCallbacks {
   /** Zusätzliche Zeilen unter „Kamera & Mikro“. */
   sensorRows?(w: Widgets): Node[];
   /** Spielstände; ohne sie gibt es nur einen. */
-  slots?: { list(): SlotView[]; play(slot: number, how: 'continue' | 'new'): void; remove(slot: number): void };
+  slots?: { list(): SlotView[]; play(slot: number, how: 'continue' | 'new', difficulty?: Settings['difficulty']): void; remove(slot: number): void };
   /** Tastenübersicht für die Pause: Tasten und was sie tun, in der aktuellen Belegung. */
   controls?(): { keys: string[]; text: string }[];
   /** Womit gerade gespielt wird und wie die Taste einer Aktion heißt. */
   input?: { device(): 'keyboard' | 'pad'; label(action: string): string };
-  onStart(): void; // Neues Spiel nach erfolgter Einwilligung
+  onStart(difficulty?: Settings['difficulty']): void; // Neues Spiel nach erfolgter Einwilligung
   onContinue?(): void;
   onResume(): void;
   onRestart(): void;

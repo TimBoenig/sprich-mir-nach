@@ -4,6 +4,7 @@
  */
 import type { PhaseDef } from '@core';
 import { tr } from '../../i18n/lang';
+import { playTape } from '../phases/act1';
 import { scene, type Script } from '../script';
 import { T } from './text';
 import { move, shock, sfx, situation } from './util';
@@ -19,6 +20,7 @@ async function findMargit(s: Script): Promise<void> {
   const { ctx } = s;
   const heard = new Set<string>();
   let busy = false, done = false, misses = 0;
+  const tell = (): void => s.count(heard.size, MASKS.length, tr('{n} von {max} angehört', { n: heard.size, max: MASKS.length }));
   const use = async (m: (typeof MASKS)[number]): Promise<void> => {
     if (busy || done) return;
     busy = true;
@@ -28,6 +30,7 @@ async function findMargit(s: Script): Promise<void> {
         move(s, m.obj, 'setOpen', true);
         try { await s.say(m.line); } finally { move(s, m.obj, 'setOpen', null); }
         heard.add(m.obj);
+        tell();
         return;
       }
       if (m.real) { done = true; s.cue('prop.show:mask.0415', { on: false }); sfx(s, 'pickup'); return; }
@@ -44,13 +47,15 @@ async function findMargit(s: Script): Promise<void> {
     return object ? [ctx.interaction.add({ id: `act3.mask:${m.obj}`, object, prompt: () => (busy ? null : heard.has(m.obj) ? tr('Maske abnehmen') : tr('Maske anhören')), onInteract: () => { void use(m); } })] : [];
   });
   try {
-    await s.task(T('ZIEL_MAS_2'), () => s.until(() => done), { kind: 'use', hiddenWay: true, target: 'mask.book', hint: T('ZIEL_MAS_2H') });
+    await s.task(T('ZIEL_MAS_2'), () => s.until(() => done), { kind: 'use', hiddenWay: true, rule: 'masks', target: 'mask.book', hint: T('ZIEL_MAS_2H') });
   } finally { for (const off of offs) off(); }
 }
 
 export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', next: 'act3.fakejuna', checkpoint: true, decay: 0.77 }, async (s) => {
   const { ctx } = s;
   const cam = ctx.sensors.camera;
+  // Das Band liegt nebenan im Schneideraum. Angeboten wird es hier, denn act3.cutting endet, sobald Juna davon erzählt hat.
+  s.offer('cutting.tape3', tr('Diktatband 3 anhören'), () => void playTape(s, 3));
   await s.say('A3_MAS_01');
   await s.reach('zone.maske', { fallbackWait: 1, goal: T('ZIEL_MAS_1') });
   await s.say('A3_MAS_02');
@@ -68,6 +73,7 @@ export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', nex
   ctx.player.movementLocked = true;
   let smiles = 0;
   try {
+    s.brief('stoneface');
     await s.say('A3_MAS_07');
     await s.say('A3_MAS_08');
     await situation(s, 'maske', () => s.task(T('ZIEL_MAS_4'), async () => {
@@ -76,6 +82,8 @@ export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', nex
       try {
         for (const joke of JOKES) for (let round = 0; round < 3; round++) {
           broke = false;
+          const nth = JOKES.indexOf(joke) + 1;
+          s.count(nth, JOKES.length, tr('Witz {n} von {max}', { n: nth, max: JOKES.length }));
           await s.say(joke);
           if (joke === 'A3_MAS_W3' && round === 0) sfx(s, 'knock', 'mask.0417');
           if (joke === 'A3_MAS_W4') sfx(s, 'child_laugh', 'mask.0388', 0.8);
@@ -88,7 +96,7 @@ export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', nex
           await s.until(() => !cam.smiling, 6);
         }
       } finally { stop(); }
-    }, { kind: 'do', sense: 'stopSmile' }));
+    }, { kind: 'do', sense: 'stopSmile', rule: 'stoneface' }));
   } finally { ctx.player.movementLocked = false; s.cue('door.unlock:tuer_maske'); }
   s.cue('lamp.off:maske');
   for (const i of [1, 2]) s.cue(`prop.text:maske_platz_${i}`, { text: tr('Lach doch') });

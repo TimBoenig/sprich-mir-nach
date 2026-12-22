@@ -67,7 +67,9 @@ export async function afterCredits(s: Script, ending: EndingKey): Promise<void> 
     if (scene.soft) { await s.hum('full'); return; }
     // Es sitzt schon der Nächste in der Kabine.
     await s.say('A1_FUER_01');
-    if (!over) await s.clip('NAME');
+    // Nicht der Name: Den hat der Spieler am Ofen verbrannt oder im Lichtstudio gelöscht. Hier antwortet der Clip auf genau diese Frage.
+    const answer = ['FUER', 'S1'].find((n) => s.ctx.services.get('clips').hasAudio(n));
+    if (!over && answer) await s.clip(answer);
   };
   void talk().catch(() => { /* Abschnitt verlassen */ });
   // Nicht auf die Stimmen warten: Nach dem Film kommt sofort das Hauptmenü, sonst stünde man noch einmal im Haus.

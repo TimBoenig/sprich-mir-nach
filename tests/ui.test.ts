@@ -17,6 +17,30 @@ describe('i18n', () => {
   it('formatiert Zeit', () => { expect(formatTime(754000)).toBe('12:34'); });
 });
 
+describe('Zielkasten', () => {
+  const state = (o: object): Parameters<ReturnType<typeof createUi>['updateHud']>[0] => ({
+    act: 3, decay: 0, tasks: [], completeness: 30, sensors: { cam: 'ok', mic: 'ok', micLevel: 0, eyesClosed: false }, ...o,
+  } as never);
+  it('zeigt Regel, Wozu, Zähler und den Grund für die Prozentzahl, in der Pause auch ohne Anlass', () => {
+    document.body.innerHTML = '';
+    const root = document.createElement('div'); document.body.append(root);
+    const ui = createUi(root, { onResume() {}, onQuitToMenu() {}, controls: () => [] } as never, defaultSettings());
+    const objective = { id: 1, text: 'Ziel', count: '1 von 3', why: 'Wozu', rule: { yes: 'Hilft', no: 'Kostet' }, ruleOn: true };
+    ui.startHud();
+    ui.updateHud(state({ objective, change: { n: -4, text: 'Gelöscht' } }));
+    expect(root.querySelector('.hud .obj-text')?.textContent).toBe('Ziel (1 von 3)');
+    expect(root.querySelector('.hud .obj-rule')?.textContent).toBe('HilftKostet');
+    expect(root.querySelector('.hud .obj-why')).toBeNull();
+    expect(root.querySelector('.change.down')?.textContent).toBe('−4 %Gelöscht');
+    ui.updateHud(state({ objective: { ...objective, ruleOn: false } }));
+    expect(root.querySelector('.hud .obj-rule')).toBeNull();
+    expect(root.querySelector('.change')).toBeNull();
+    ui.showPause();
+    expect(root.querySelector('.pause-side')?.textContent).toContain('WozuHilftKostet');
+    expect(root.querySelector('.tag.percent')?.textContent).toMatch(/100 ?%/);
+  });
+});
+
 describe('settings', () => {
   it('bereinigt manipulierte Werte', () => {
     const s = sanitize({ masterVolume: 99, uiScale: -4, lang: 'xx', consent: { given: 'yes' }, streamSafe: true });

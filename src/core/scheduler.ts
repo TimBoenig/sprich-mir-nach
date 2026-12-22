@@ -14,6 +14,8 @@ interface Timer {
   tag: string | null;
   cancelled: boolean;
   done: boolean;
+  /** Löst ein wartendes wait() auf, wenn der Zeitgeber über Etikett oder cancelAll abgebrochen wird. */
+  release?: () => void;
 }
 
 interface Waiter {
@@ -39,7 +41,7 @@ export class Scheduler {
   }
 
   wait(seconds: number, tag: string | null = null): Promise<void> {
-    return new Promise((resolve) => this.after(seconds, resolve, tag));
+    return new Promise((resolve) => { this.add({ at: this._now + seconds, interval: null, fn: resolve, tag, cancelled: false, done: false, release: resolve }); });
   }
 
   /** Resolves true when pred() is true (checked each update), false after timeout seconds. */
@@ -50,16 +52,19 @@ export class Scheduler {
     });
   }
 
-  /** Cancels timers with this tag; pending waitFor() with the tag resolve false, wait() never resolves. */
+  /**
+   * Cancels timers with this tag. Pending waitFor() resolve false, pending wait() resolve early: the script checks
+   * whether its phase is still running and unwinds, so every `finally` runs. Nothing may stay pending for ever.
+   */
   cancelTag(tag: string): void {
-    for (const t of this.timers) if (t.tag === tag) t.cancelled = true;
+    for (const t of this.timers) if (t.tag === tag && !t.cancelled && !t.done) { t.cancelled = true; t.release?.(); }
     const keep: Waiter[] = [];
     for (const w of this.waiters) (w.tag === tag ? w.resolve(false) : keep.push(w));
     this.waiters = keep;
   }
 
   cancelAll(): void {
-    for (const t of this.timers) t.cancelled = true;
+    for (const t of this.timers) if (!t.cancelled && !t.done) { t.cancelled = true; t.release?.(); }
     for (const w of this.waiters) w.resolve(false);
     this.waiters = [];
   }

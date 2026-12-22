@@ -11,6 +11,7 @@ import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
 import { DOORS, GUIDE, OBJECTS, PHASES, RECORD_LAMPS, SEATS, STORY_OWNED, ZONES, type ZoneDef } from './names';
 import { surfaceColor, torchHit } from './torchHit';
+import { adaptEyes, finsterAt } from './finster';
 import { attachVoiceSources } from './voiceSource';
 import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
@@ -50,8 +51,9 @@ export type FullStyle = WorldStyle & {
   update?(dt: number): void;
   render?(): void;
   setDecay?(v: number, o?: { instant?: boolean; speed?: number }): void;
+  setRoom?(room: string | null): void;
   setReduceFlashing?(on: boolean): void;
-  lights?: { weather?: { cloud: number; moon: number; flash: number; angle: number; wet: number; dip: number }; sunScale: number; fogScale: number; ambientScale?: number; setRoomTint?(floor: string, outdoors: boolean): void; setTorchHit?(at: { x: number; y: number; z: number } | null, surface?: string): void; createFlashlight?(camera: THREE.Camera): { setOn(on: boolean): void; remove(): void; setBattery?(v: number): void } };
+  lights?: { weather?: { cloud: number; moon: number; flash: number; angle: number; wet: number; dip: number }; sunScale: number; fogScale: number; ambientScale?: number; finster?: number; adapted?: number; setRoomTint?(floor: string, outdoors: boolean): void; setTorchHit?(at: { x: number; y: number; z: number } | null, surface?: string): void; createFlashlight?(camera: THREE.Camera): { setOn(on: boolean): void; remove(): void; setBattery?(v: number): void } };
   fx?: {
     glitch(s?: number, d?: number): void; flash(c?: string, d?: number, s?: number): void;
     setEyelid(a: number): void; setBreath(a: number): void; setDarkness(a: number): void;
@@ -244,7 +246,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   };
   const updateWeather = (dt: number): void => {
     weather.soft = ctx.settings.reduceFlashes;
-    const strike = weather.update(dt, quiet.size > 0);
+    const strike = weather.update(dt, quiet.size > 0, ctx.input?.enabled === false); // Einleitung und Formular zählen nicht als Trödeln
     if (strike) {
       later(strike.delay, () => { if (!quiet.size) ctx.bus.emit('weather:thunder', { far: strike.far, angle: strike.angle }); });
       if (strike.far < 0.35 && !weather.soft) dip = 0.5;
@@ -272,8 +274,19 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   /** Grundhelligkeit aus der Story (`ambient:<0 bis 1>`), gilt bis zum nächsten Abschnitt. */
   let gloom = 1, currentRoom = '';
   const setAmbient = (): void => { if (style?.lights?.ambientScale !== undefined) style.lights.ambientScale = (NO_SUN.has(currentRoom) ? 0.5 : 1) * gloom; };
+  // Dunkle Stellen (finster.ts): gleitet beim Betreten eines Raums und wenn das Licht aus- oder angeht
+  let finster = 0;
+  const updateFinster = (dt: number): void => {
+    const l = style?.lights;
+    if (l?.finster === undefined) return;
+    const goal = finsterAt(world.room(currentRoom)?.def, phaseIndex, phaseOrder, night, world.roomLightsOn(currentRoom));
+    finster += (goal - finster) * (1 - Math.exp(-dt * 3));
+    l.finster = finster;
+    l.adapted = adaptEyes(l.adapted ?? 0, torchOn, dt);
+  };
   const onRoom = (room: string): void => {
     currentRoom = room;
+    style?.setRoom?.(room);
     guideRefresh?.();
     outside.setVisible(!NO_SUN.has(room));
     outsideMode();
@@ -540,6 +553,9 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'juna.song': call('juna_plattenspieler', 'run', true); break;
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
       case 'dawn.outside': case 'ending.b': night = false; dawn = true; weather.set(DAWN, { instant: true, wet: 1 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
+      // Abspann in der Nacht, Ende C am hellen Tag.
+      case 'night.outside': night = true; dawn = false; weather.set(CLEAR, { instant: true, wet: 1 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
+      case 'day.outside': night = dawn = false; weather.set(CLEAR, { instant: true, wet: 0 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'player.sitDown': seat(arg); break;
       case 'player.standUp': standUp(); break;
       // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
@@ -708,6 +724,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     return { setOn(on: boolean) { l.intensity = on ? 9 : 0; }, remove() { camera.remove(l, l.target); } };
   })();
   let torchOn = false;
+  /** Ab Akt 2 geht die Lampe überall, wo das Hauslicht aus ist, auch wenn gerade Tag ist (der falsche Morgen reißt). */
+  const afterDark = (): boolean => phaseIndex >= phaseOrder.indexOf('act2.blind1') && !world.roomLightsOn(currentRoom);
   torch.setOn(false);
   const setTorch = (on: boolean): void => { if (on === torchOn) return; torchOn = on; torch.setOn(on); ctx.bus.emit('world:flashlight', { on }); };
 
@@ -755,6 +773,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     world.update(dt);
     setpieces.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     updateWeather(dt);
+    updateFinster(dt);
     outside.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, camera, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
 
     // Gedrückt halten (Wasserkocher, Gießen)
@@ -771,7 +790,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     }
 
     // Taschenlampe nur im Horror-Modus (ab Akt 2, Hauslicht aus). Im fröhlichen Anfang bleibt sie aus.
-    if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night) setTorch(true); }
+    if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night || afterDark()) setTorch(true); }
     if (world.held() && ctx.input.wasPressed('drop')) world.dropItem();
 
     updateMirror(dt);
@@ -790,7 +809,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       vuTimer = 0.05;
       const level = noise >= 0 ? noise : Math.max(ctx.sensors.mic.level, ctx.sensors.mic.peak * 0.8);
       const rt = world.currentRoom ? world.room(world.currentRoom) : null;
-      if (rt) for (const p of rt.props.values()) if (p.def.type === 'vu') (p.api as unknown as Api).setLevel?.(level);
+      if (rt) for (const p of rt.props.values()) if (p.def.type === 'vu' || p.def.type === 'tiefenlichter') (p.api as unknown as Api).setLevel?.(level);
     }
 
     if (faceFeeds.length) {

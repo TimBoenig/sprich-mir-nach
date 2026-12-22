@@ -5,6 +5,7 @@ import { kulisse0417, platzSpawns, platzVerbindungen } from './deinPlatz';
 import { hallraum, hallVerbindungen } from './hallraum';
 import { mitEinrichtung } from './einrichtung';
 import { mitKleinigkeiten } from './kleinigkeiten';
+import { mitArchitektur, tiefenarchiv, tiefenVerbindungen } from './architektur';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
 import { tr } from '../../i18n/lang';
@@ -175,8 +176,8 @@ const sonnengang: RoomDef = {
   ],
   props: [
     aufnahme('gang_aufnahme_1', gangSize, 'w', 16.2), aufnahme('gang_aufnahme_2', gangSize, 'e', 12.2),
-    aufnahme('gang_aufnahme_3', gangSize, 'w', 8.0), aufnahme('gang_aufnahme_4', gangSize, 'e', 3.4),
-    vu('gang_vu_1', gangSize, 'e', 17.0), vu('gang_vu_2', gangSize, 'w', 12.4), vu('gang_vu_3', gangSize, 'e', 5.4),
+    aufnahme('gang_aufnahme_3', gangSize, 'w', 7.52), aufnahme('gang_aufnahme_4', gangSize, 'e', 3.4),
+    vu('gang_vu_1', gangSize, 'e', 17.1), vu('gang_vu_2', gangSize, 'w', 12.4), vu('gang_vu_3', gangSize, 'e', 5.0),
     speaker('gang_lautsprecher_1', gangSize, 'e', 14.6), speaker('gang_lautsprecher_2', gangSize, 'w', 5.0),
     { id: 'gang_bild1', type: 'bild', ...wall(gangSize, 'w', 14.6, 1.6), params: { motif: 'sonne' } },
     { id: 'gang_bild2', type: 'bild', ...wall(gangSize, 'e', 9.0, 1.6), params: { motif: 'abstrakt' } },
@@ -186,7 +187,7 @@ const sonnengang: RoomDef = {
     { id: 'gang_pflanze', type: 'pflanze', x: 0.45, z: 17.4, params: { size: 0.9, pot: 'sun' } },
     { id: 'gang_pflanze2', type: 'pflanze', x: 2.45, z: 0.6, params: { size: 0.9, kind: 'palme', pot: 'orange' } },
     // Wegweiser zwischen Teeküche und Lichtstudio (stand vorher halb in der Teeküchentür)
-    { id: 'gang_wegweiser', type: 'schild', ...wall(gangSize, 'e', 13.4, 1.55), params: { text: tr('← Regie · Stimmkabine 1\nTeeküche · Lichtstudio →\nAbgleich am Gangende ↑'), w: 1.0, aspect: 1.9 } },
+    { id: 'gang_wegweiser', type: 'schild', ...wall(gangSize, 'e', 13.4, 1.55), params: { text: tr('← Lichtstudio · Abgleich\nTeeküche · Empfang →\nGegenüber: Regie · Kabine 1'), w: 1.15, aspect: 1.9 } },
     raumschild('gang_schild_empfang', gangSize, 'e', 17.45, tr('Empfang')),
     raumschild('gang_schild_regie', gangSize, 'w', 15.6, tr('Regie')),
     raumschild('gang_schild_tee', gangSize, 'e', 16.0, tr('Teeküche')),
@@ -248,7 +249,7 @@ const regie: RoomDef = {
     { id: 'regie_band_0417', type: 'tonband', x: 0.4, z: 1.3, rot: 90, params: { prompt: tr('Band ansehen') } },
     { id: 'regie_band_b', type: 'tonband', x: 0.4, z: 2.5, rot: 90 },
     { id: 'regie_regal', type: 'regal', x: 1.5, z: 4.3, rot: 180, params: { w: 1.6, fill: 'baender' } },
-    { id: 'regie_regal2', type: 'regal', x: 3.2, z: 4.3, rot: 180, params: { w: 1.2, fill: 'akten' } },
+    { id: 'regie_schrank_1', type: 'geraeteschrank', x: 2.92, z: 4.27, rot: 180 }, { id: 'regie_schrank_2', type: 'geraeteschrank', x: 3.54, z: 4.27, rot: 180 },
     { id: 'regie_pegel', type: 'st_regler', ...wall(regieSize, 'w', 3.7, 1.35), params: { prompt: tr('Pegel einstellen') } },
     { id: 'regie_stimmschloss', type: 'st_platz', ...wall(regieSize, 'e', 3.2, 1.35), params: { visual: 'schloss', prompt: tr('Stimmschloss'), dist: 0.7, lookLimit: 60 } },
     aufnahme('regie_aufnahme', regieSize, 's', 2.5), vu('regie_vu', regieSize, 'e', 0.8), speaker('regie_lautsprecher', regieSize, 'w', 0.5),
@@ -431,7 +432,7 @@ const spiegel: RoomDef = {
 const hinterSize = { w: 10, d: 2 };
 const hinterhaus: RoomDef = {
   wainscot: false,
-  id: 'hinterhaus', name: tr('Hinterhaus'), x: 6.0, z: -20.4, ...hinterSize, h: 2.5, surface: 'beton', lightsOn: false,
+  id: 'hinterhaus', name: tr('Hinterhaus'), x: 6.0, z: -20.4, ...hinterSize, h: 2.5, surface: 'beton', tags: ['finster'], lightsOn: false,
   floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
   lamps: [{ x: 1.5, z: 1, range: 5 }, { x: 5, z: 1, range: 5 }, { x: 8.5, z: 1, range: 5 }],
   triggers: [{ id: 'hinterhaus_anfang', x: 0, z: 0, w: 2.5, d: 2 }, { id: 'hinterhaus_mitte', x: 3.8, z: 0, w: 2.5, d: 2 }, { id: 'hinterhaus_ende', x: 7.5, z: 0, w: 2.5, d: 2 }],
@@ -465,7 +466,7 @@ for (let row = 0; row < 5; row++) for (let i = 0; i < 6; i++) {
 }
 const rohlingslager: RoomDef = {
   wainscot: false,
-  id: 'rohlingslager', name: 'Rohlingslager', x: 6.0, z: -18.2, ...lagerSize, h: 3, surface: 'beton', lightsOn: false,
+  id: 'rohlingslager', name: 'Rohlingslager', x: 6.0, z: -18.2, ...lagerSize, h: 3, surface: 'beton', tags: ['finster'], lightsOn: false,
   floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.6 },
   lamps: [{ x: 2.2, z: 1.8, range: 5.5 }, { x: 6.8, z: 1.8, range: 5.5 }, { x: 2.2, z: 5.6, range: 5.5 }, { x: 6.8, z: 5.6, range: 5.5 }],
   triggers: [{ id: 'lager_betreten', once: true }, { id: 'lager_mitte', x: 3, z: 2.5, w: 3, d: 2.4 }, { id: 'lager_ausgang', x: 0, z: 5.2, w: 1.6, d: 2.2 }],
@@ -488,7 +489,7 @@ const schnittMonitore: PropDef[] = Array.from({ length: 6 }, (_, i) => ({
   params: { text: [tr('Auge L'), tr('Mund'), tr('Auge R'), tr('Stirn'), tr('Kinn'), '0417'][i], on: false },
 }));
 const schneideraum: RoomDef = {
-  id: 'schneideraum', name: 'Schneideraum', x: -2.4, z: -14.6, ...schnittSize, surface: 'linoleum', lightsOn: false,
+  id: 'schneideraum', name: 'Schneideraum', x: -2.4, z: -14.6, ...schnittSize, surface: 'linoleum', tags: ['finster'], lightsOn: false,
   floor: { color: 'fog', pattern: 'tiles', patternScale: 0.4 }, wall: { color: 'cream', grime: 1.5 },
   lamps: [{ x: 2.5, z: 2.8, range: 6 }],
   triggers: [{ id: 'schnitt_betreten', once: true }],
@@ -499,7 +500,8 @@ const schneideraum: RoomDef = {
     { id: 'schnitt_band_a', type: 'tonband', x: 2.0, z: 0.35 },
     { id: 'schnitt_band_b', type: 'tonband', x: 3.2, z: 0.35, params: { prompt: tr('Band abspielen') } },
     { id: 'schnitt_tisch', type: 'tisch', x: 2.6, z: 3.2, params: { w: 1.6, d: 0.8 } },
-    { id: 'diktat_3', type: 'gegenstand', x: 2.9, z: 3.2, y: 0.74, params: { form: 'band', name: tr('Diktatband 3'), tags: ['band', 'diktat', 'diktat_3'] } },
+    { id: 'schnitt_schrank', type: 'regal', x: 3.6, z: 5.28, rot: 180, params: { w: 0.8, h: 1.2, fill: 'leer' } },
+    { id: 'diktat_3', type: 'gegenstand', x: 3.6, z: 5.25, y: 0.46, params: { form: 'band', name: tr('Diktatband 3'), tags: ['band', 'diktat', 'diktat_3'] } },
     { id: 'schnitt_regal', type: 'regal', x: 1.6, z: 5.3, rot: 180, params: { w: 2.0, fill: 'baender' } },
     { id: 'schnitt_stuhl', type: 'stuhl', x: 1.5, z: 1.92, rot: -90, params: { color: 'orange' } },
     { id: 'schnitt_liste', type: 'schild', ...wall(schnittSize, 'n', 3.9, 1.55), params: { text: tr('0417:\nLachen (0) · Schrei (0)\nName (0) · Atem (fehlt)'), w: 0.8, aspect: 1.8 } },
@@ -531,7 +533,7 @@ const schleuse: RoomDef = {
 const UNTEN = -3;
 const treppenhaus: RoomDef = {
   wainscot: false,
-  id: 'treppenhaus', name: 'Treppenhaus', x: -4.4, z: -23, w: 2.6, d: 8.2, y: UNTEN, h: 5.7, surface: 'beton',
+  id: 'treppenhaus', name: 'Treppenhaus', x: -4.4, z: -23, w: 2.6, d: 8.2, y: UNTEN, h: 5.7, surface: 'beton', tags: ['finster'],
   // Juna zählt zwölf Stufen. Es sind siebzehn.
   stairs: { high: 's', rise: 3, steps: 17, topLanding: 1.8, bottomLanding: 1.4 },
   floor: { color: 'fog', grime: 1.6 }, wall: { color: 'cream', grime: 1.8 },
@@ -554,7 +556,7 @@ for (let r = 0; r < 5; r++) for (let i = 0; i < 5; i++) {
 }
 const archiv: RoomDef = {
   wainscot: false,
-  id: 'archiv', name: tr('Archiv'), x: -15.8, z: -35.2, ...archivSize, y: UNTEN, h: 3.1, surface: 'beton', tags: ['nebel'],
+  id: 'archiv', name: tr('Archiv'), x: -15.8, z: -35.2, ...archivSize, y: UNTEN, h: 3.1, surface: 'beton', tags: ['nebel', 'finster'],
   floor: { color: 'fog', grime: 1.8 }, wall: { color: 'cream', grime: 2 },
   lamps: [{ x: 12.7, z: 10.6, range: 5 }, { x: 9.5, z: 8.6, range: 5.5, color: 'cream' }, { x: 3.5, z: 4.5, range: 4.5 }],
   triggers: [{ id: 'archiv_betreten', once: true }, { id: 'archiv_morgenroth', x: 8.2, z: 7.4, w: 3, d: 2.6 }, { id: 'archiv_vor_juna', x: 5, z: 0, w: 4, d: 1.6 }],
@@ -636,8 +638,8 @@ const connections: ConnectionDef[] = [
 
 export const studioMorgenrot: WorldDef = {
   id: 'studio-morgenrot',
-  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417, dunkelkammer, hallraum].map(withClues).map(mitEinrichtung).map(mitKleinigkeiten),
-  connections: [...connections, ...neueVerbindungen, ...platzVerbindungen, ...dunkelVerbindungen, ...hallVerbindungen],
+  rooms: [vorplatz, empfang, wartezimmer, sonnengang, regie, stimmkabine1, stimmkabine2, teekueche, innenhof, lichtstudio, abgleich, spiegel, hinterhaus, rohlingslager, schneideraum, schleuse, treppenhaus, archiv, junasZimmer, ...neueRaeume, kulisse0417, dunkelkammer, hallraum, tiefenarchiv].map(mitArchitektur).map(withClues).map(mitEinrichtung).map(mitKleinigkeiten),
+  connections: [...connections, ...neueVerbindungen, ...platzVerbindungen, ...dunkelVerbindungen, ...hallVerbindungen, ...tiefenVerbindungen],
   spawn: { room: 'vorplatz', x: 5.0, z: 3.9, yaw: 0 },
   // Namen wie in docs/story.md, Abschnitt 18
   spawns: {

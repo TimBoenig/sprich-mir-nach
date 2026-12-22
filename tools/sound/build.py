@@ -2,7 +2,7 @@
 """Baut public/sound/ aus den Rohaufnahmen (docs/audio.md, Abschnitt "Aufnahmen").
 
     python3 tools/sound/build.py <ordner-mit-rohaufnahmen>
-    python3 tools/sound/build.py --nur mus_pause      (nur dieses eigene Musikstück neu, ohne Rohaufnahmen)
+    python3 tools/sound/build.py --nur mus_pause      (nur diese eigenen Musikstücke neu, mit Komma getrennt, ohne Rohaufnahmen)
     python3 tools/sound/build.py --dazu bed_rain,thunder_far  (nur diese Aufnahmen neu, der Rest bleibt, wie er ist)
 
 Rohaufnahmen heißen <klang>-<nummer>.mp3. Braucht ffmpeg, numpy und scipy.
@@ -15,6 +15,7 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from musik import OWN
+from stuecke import SCORES
 
 SR = 44100
 RAW = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/project-files/sound-roh'
@@ -153,10 +154,26 @@ def write_manifest(man):
         json.dump(man, fh, separators=(',', ':'), sort_keys=True)
 
 
-def only(name):
+def keep_score(man, name):
+    """Einmaliges Stück: gleicher mittlerer Pegel wie die Schleifen, etwas mehr Luft für den großen Einsatz."""
+    y = SCORES[name]()
+    y = y * 10 ** (-21 / 20) / np.sqrt(np.mean(y ** 2))
+    y = 0.62 * limit(y / 0.62)  # Schläge kurz stauchen: MP3 schwingt sonst über die Vollaussteuerung hinaus
+    save(name, y, 128)
+    man.setdefault('scores', {})[name] = round(len(y) / SR, 3)
+    print(f'{name:16s} Stück, {len(y) / SR:.1f} s')
+
+
+def only(names):
     with open(os.path.join(OUT, 'manifest.json')) as fh:
         man = json.load(fh)
-    keep_loop(man, name, OWN[name](), 112)
+    for name in names:
+        if name in SCORES:
+            keep_score(man, name)
+        else:
+            y = OWN[name]()
+            mono = name == 'mus_hausfunk'  # kommt aus einem Lautsprecher
+            keep_loop(man, name, y[:, :1] if mono else y, 64 if mono else 104)
     write_manifest(man)
 
 
@@ -177,8 +194,10 @@ def main(chosen=None):
         with open(os.path.join(OUT, 'manifest.json')) as fh:
             man = json.load(fh)
     else:
-        for name, make in OWN.items():
-            keep_loop(man, name, make(), 112)
+        write_manifest(man)
+        only([*OWN, *SCORES])
+        with open(os.path.join(OUT, 'manifest.json')) as fh:
+            man = json.load(fh)
     for name, files in groups.items():
         if name in LOOPS or name in PHRASE_LOOPS:
             ch = 2 if name.startswith(STEREO) else 1
@@ -217,7 +236,7 @@ def main(chosen=None):
 
 
 if len(sys.argv) > 2 and sys.argv[1] == '--nur':
-    only(sys.argv[2])
+    only(sys.argv[2].split(','))
 elif len(sys.argv) > 2 and sys.argv[1] == '--dazu':
     main(sys.argv[2].split(','))
 else:

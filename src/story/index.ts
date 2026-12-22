@@ -24,6 +24,8 @@ import { reverse } from './extras/reverse';
 import { echo } from './extras/echo';
 import { show } from './extras/show';
 import { boiler } from './extras/boiler';
+import { plan } from './extras/plan';
+import { home } from './extras/home';
 import { dorm } from './extras/dorm';
 import { morning } from './extras/morning';
 import { margit } from './extras/margit';
@@ -49,8 +51,8 @@ function say(ctx: GameContext, id: string): void {
 }
 
 /**
- * Bricht ein Abschnitt mitten in einer Wartezeit ab (100 %, Scheitern, Sprung), kehrt sein `wait` nie zurück und auch
- * sein `finally` läuft nicht mehr. Schwarze Blende, geschlossenes Lid und Spind würden sonst bis zum Neuladen bleiben.
+ * Zweites Netz beim Abschnittswechsel: Vergisst ein abgebrochener Abschnitt (100 %, Scheitern, Sprung) sein `finally`,
+ * würden schwarze Blende, geschlossenes Lid und Spind sonst bis zum Neuladen bleiben.
  */
 export function clearView(ctx: GameContext): void {
   void ctx.services.tryGet('ui')?.fade?.(0, 0.4);
@@ -65,7 +67,7 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, plan, home, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
     installClues(ctx);
     installShadows(ctx);
 

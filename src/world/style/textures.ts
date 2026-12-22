@@ -14,7 +14,9 @@ export type PatternName =
   | 'dots'
   | 'ceiling'
   | 'rasen'
-  | 'hecke';
+  | 'hecke'
+  | 'ziegel'
+  | 'schalung';
 
 /** Sinnvolle Kachelgröße in Metern je Muster. */
 export const PATTERN_SCALE: Record<PatternName, number> = {
@@ -30,6 +32,8 @@ export const PATTERN_SCALE: Record<PatternName, number> = {
   ceiling: 0.6,
   rasen: 1.6,
   hecke: 0.9,
+  ziegel: 1.0,
+  schalung: 1.5,
 };
 
 type G = CanvasRenderingContext2D;
@@ -272,6 +276,36 @@ const PAINT: Record<PatternName, (g: G, s: number, base: string, accent: string,
     g.strokeStyle = 'rgba(0,0,0,0.3)';
     g.lineWidth = Math.max(1, s / 200);
     g.strokeRect(s / 60, s / 60, s - s / 30, s - s / 30);
+  },
+  // Mauerwerk im Läuferverband, dick überstrichen: Fugen liegen tief, einzelne Steine sind dunkler
+  ziegel(g, s, base, accent, r) {
+    fill(g, s, shade(accent, 0.5));
+    const cols = 4, rows = 12, w = s / cols, h = s / rows, gap = Math.max(1, s / 130), edge = Math.max(1, s / 300);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const px = (x + (y % 2) * 0.5) * w, py = y * h, f = r() > 0.88 ? 0.74 : 0.9 + r() * 0.12;
+      for (const ox of [-s, 0]) {
+        g.fillStyle = shade(base, f); g.fillRect(px + ox + gap / 2, py + gap / 2, w - gap, h - gap);
+        g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(px + ox + gap / 2, py + gap / 2, w - gap, edge);
+        g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(px + ox + gap / 2, py + h - gap / 2 - edge, w - gap, edge);
+      }
+    }
+    const soft = lattice(6, 6, r), rough = lattice(48, 48, r);
+    weather(g, s, r, 0.12, (u, v) => 1 + soft(u, v) * 0.07 + rough(u, v) * 0.07);
+  },
+  // Sichtbeton: Abdruck der Schalbretter, Ankerlöcher, Lunker
+  schalung(g, s, base, _a, r) {
+    fill(g, s, base);
+    const n = 8, tone: number[] = [], shift: number[] = [];
+    for (let i = 0; i < n; i++) { tone.push(0.84 + r() * 0.2); shift.push(r()); }
+    const grain = woodGrain(r), soft = lattice(4, 4, r);
+    weather(g, s, r, 0.12, (u, v) => { const c = Math.min(n - 1, Math.floor(v * n)); return tone[c] * (0.5 + 0.5 * grain((u + shift[c]) % 1, (v + shift[c] * 0.41) % 1)) * (1 + soft(u, v) * 0.08); });
+    for (let i = 0; i < n; i++) {
+      const y = (i * s) / n, x = shift[i] * s;
+      g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(0, y, s, Math.max(1, s / 260)); g.fillRect(x, y, Math.max(1, s / 300), s / n);
+      g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(0, y + Math.max(1, s / 260), s, Math.max(1, s / 420));
+    }
+    for (const [x, y] of [[0.25, 0.31], [0.75, 0.81]]) { g.fillStyle = 'rgba(0,0,0,0.6)'; g.beginPath(); g.arc(x * s, y * s, s * 0.011, 0, 7); g.fill(); }
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(0,0,0,${0.2 + r() * 0.3})`; g.beginPath(); g.arc(r() * s, r() * s, s * (0.0008 + r() * 0.0025), 0, 7); g.fill(); }
   },
   // Rasen von oben: kurze Halme in alle Richtungen
   rasen(g, s, base, _a, r) {

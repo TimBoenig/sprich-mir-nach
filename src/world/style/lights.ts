@@ -66,6 +66,9 @@ const POINT_CANDELA = 14;
 export const TORCH_CANDELA = 26;
 /** So weit darf der Lichtkegel dem Blick höchstens nachhängen (Bogenmaß). */
 const SWAY_MAX = 0.11;
+/** Kegel der Taschenlampe (halber Winkel) und Reichweite: gewöhnlich und in finsteren Räumen. */
+const TORCH_ANGLE = 0.66, TORCH_ANGLE_FINSTER = 0.48;
+const TORCH_RANGE = 24, TORCH_RANGE_FINSTER = 14;
 /** Anteil des Taschenlichts, den der getroffene Fleck in den Raum zurückwirft. */
 const BOUNCE = 0.85;
 
@@ -196,7 +199,7 @@ class FlashlightImpl implements Flashlight {
     private readonly parent: Object3D,
     shadowSize: number,
   ) {
-    this.light = new SpotLight(0xe8f0e4, TORCH_CANDELA, 24, 0.66, 0.25, 1.0);
+    this.light = new SpotLight(0xe8f0e4, TORCH_CANDELA, TORCH_RANGE, TORCH_ANGLE, 0.25, 1.0);
     this.light.map = torchCookie();
     this.light.name = 'style:flashlight';
     // leicht versetzt wie eine Lampe neben dem Objektiv: gibt sichtbare Schatten
@@ -242,8 +245,10 @@ class FlashlightImpl implements Flashlight {
     ).applyQuaternion(this.lag).applyQuaternion(this.now.invert());
   }
 
-  update(dt: number, time: number): void {
+  update(dt: number, time: number, finster = 0): void {
     this.sway(dt, time);
+    this.light.angle = TORCH_ANGLE + (TORCH_ANGLE_FINSTER - TORCH_ANGLE) * finster;
+    this.light.distance = TORCH_RANGE + (TORCH_RANGE_FINSTER - TORCH_RANGE) * finster;
     let f = 1;
     const weak = 1 - this.battery;
     if (weak > 0.3) {
@@ -283,6 +288,13 @@ export class StyleLights {
   fogScale = 1;
   /** 1 normal. Grundhelligkeit ohne Lampen, zum Beispiel 0 für fensterlose Räume. */
   ambientScale = 1;
+  /**
+   * 0 normal, 1 finster: Man sieht fast nur, was die Taschenlampe trifft. Enger Kegel, kaum Streulicht, hinten verschluckt es das Licht.
+   * Welche Räume das sind, steht in world/game/finster.ts.
+   */
+  finster = 0;
+  /** 1: Die Augen haben sich ohne Lampe ans Dunkel gewöhnt, die Umrisse sind wieder da. */
+  adapted = 0;
 
   /**
    * Wetter (world/game/weather.ts): Wolken nehmen der Sonne Kraft, nachts scheint der Mond, Blitze kommen aus `angle`.
@@ -387,7 +399,8 @@ export class StyleLights {
   update(dt: number, time: number, p: DecayParams, camera: Camera): void {
     // Draußen kommt das Licht von Mond und Blitz auch vom ganzen Himmel, drinnen nur als Schimmer durch die Fenster
     const w = this.weather;
-    this.hemi.intensity = p.hemi * this.ambientScale * (this.outdoors ? 1 - 0.3 * w.cloud : 1) + (w.moon * 0.12 + w.flash * 1.1) * (this.outdoors ? 1 : this.shadows ? 0.2 : 0.45);
+    const rest = 1 - 0.86 * this.finster * (1 - this.adapted);
+    this.hemi.intensity = p.hemi * this.ambientScale * rest * (this.outdoors ? 1 - 0.3 * w.cloud : 1) + (w.moon * 0.12 + w.flash * 1.1) * (this.outdoors ? 1 : this.shadows ? 0.2 : 0.45);
     this.hemi.color.copy(this.sky).lerp(COLD, this.palette.decay * 0.6);
 
     const day = p.sun * this.sunScale * (1 - 0.72 * w.cloud);
@@ -419,7 +432,7 @@ export class StyleLights {
     for (const lamp of this.lamps) lamp.update(dt, time, p, 1 - w.dip);
     this.pinLightCount(this.tmp2.setFromMatrixPosition(camera.matrixWorld));
     this.updateLampShadow(dt, this.tmp2);
-    for (const f of this.flashlights) f.update(dt, time);
+    for (const f of this.flashlights) f.update(dt, time, this.finster);
     this.updateIndirect(dt);
   }
 
@@ -463,7 +476,7 @@ export class StyleLights {
     this.bounceLive = torch > 0;
     // Die Farbe folgt dem Treffer weich, die Helligkeit der Lampe sofort (Flackern)
     this.tintNow.lerp(this.bounceTint, fast);
-    this.bounceColor.copy(this.tintNow).multiplyScalar(torch * BOUNCE);
+    this.bounceColor.copy(this.tintNow).multiplyScalar(torch * BOUNCE * (1 - 0.8 * this.finster));
   }
   private readonly tintNow = new Color(0, 0, 0);
 
