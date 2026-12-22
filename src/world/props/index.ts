@@ -1,6 +1,7 @@
 /** Lädt alle Requisiten-Fabriken. */
 import './furniture';
 import './studio';
+import './tontechnik';
 import './stations';
 import './story';
 import './rooms2';
