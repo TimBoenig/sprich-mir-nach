@@ -142,7 +142,7 @@ export function createWesen(env: WesenEnv) {
       return true;
     };
     if (!place('schief')) return false;
-    let noticed = false, lost = 0, door: Door | null = null;
+    let noticed = false, lost = 0, stared = 0, door: Door | null = null;
     run = {
       id: 'follower',
       update(dt) {
@@ -151,6 +151,8 @@ export function createWesen(env: WesenEnv) {
         if (lost > 1) { end('offscreen'); return; }
         const seen = sees(n.pos.x, n.pos.z, [1.7, 1.1]);
         if (seen && !noticed) { noticed = true; env.duck(0.7, 3); env.sound('sub_boom', undefined, 0.35); }
+        stared += seen ? dt : 0;
+        if (stared > 1.7 && breaksRule(n.pos)) return;
         const s = n.update(dt, {
           player: { x: player.position.x, z: player.position.z }, seen, blinked,
           way: (a, b) => {
@@ -192,6 +194,40 @@ export function createWesen(env: WesenEnv) {
           end(watched ? 'now' : 'offscreen');
           env.duck(0.5, 1.4);
         }
+      },
+    };
+    return true;
+  };
+  /**
+   * Einmal im Spiel, in Akt 4, gilt die gelernte Regel nicht mehr: Er lächelt, und dann rennt er los, obwohl man ihn ansieht.
+   * Kostet nichts, der Schreck ist die verlorene Sicherheit. Mit `softShocks` bleibt es bei der Regel.
+   */
+  const breaksRule = (from: Vec): boolean => {
+    const id = world()?.currentRoom, pos = { ...from };
+    if (env.act() < 4 || env.soft() || !id || room !== id || ctx.flags.get('nachgaenger_rennt') || dist(pos.x, pos.z) < 3) return false;
+    for (let k = 0.1; k < 0.85; k += 0.1) if (!env.spotFree(pos.x + (player.position.x - pos.x) * k, pos.z + (player.position.z - pos.z) * k, id, 0.35)) return false;
+    ctx.flags.set('nachgaenger_rennt', true);
+    api()?.setFace?.('offen'); look(85, 0, 26);
+    env.duck(0.9, 1.4);
+    let t = 0;
+    const takt = new Takt(1 / 20);
+    run = {
+      id: 'follower',
+      update(dt) {
+        if ((t += dt) < 1.1 || !takt.tick(dt)) return;
+        const d = dist(pos.x, pos.z), go = 4.4 / 20;
+        if (d > 1.05 && t < 5 && world()?.currentRoom === id) {
+          pos.x += ((player.position.x - pos.x) / d) * go; pos.z += ((player.position.z - pos.z) / d) * go;
+          put(id, pos.x, pos.z, facing(pos.x, pos.z), 'packen', 'gehen');
+          look(85, -8);
+          api()?.setFace?.('schrei');
+          if (takt.n % 5 === 0) env.sound('barefoot_step', vec(pos.x, pos.z, 0.1), 1.3);
+          return;
+        }
+        end();
+        if (d > 1.6) return; // entkommen, durch die Tür oder schneller
+        env.dark(0.7); env.shock(0.95); player.shake(0.05, 0.4); glitch(0.8, 0.3);
+        env.later(1.6, () => breathBehind(1.2));
       },
     };
     return true;

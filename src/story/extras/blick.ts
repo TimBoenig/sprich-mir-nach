@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { Script } from '../script';
 import { OpenEyes } from '../../horror/mechanics/openEyes';
 import { T } from './text';
-import { aside, sfx } from './util';
+import { aside, sfx, situation } from './util';
 
 export interface GazeOpts {
   /** Weltname der Stelle, zu der man geht. */
@@ -51,7 +51,10 @@ const GIVE = 5, DRAIN = 3;
 /** Juna: „Augen zu.“ und „Nicht aufmachen. Egal was du hörst.“ */
 const CLOSE = 'A3_SHW_J2', KEEP_CLOSED = 'A2_BLI_01';
 
-export async function gazeWalk(s: Script, o: GazeOpts): Promise<GazeResult> {
+/** Als Situation gemeldet: Solange Licht aus „Augen zu“ heißt, darf src/dread kein Licht ausmachen und niemanden aufstellen. */
+export const gazeWalk = (s: Script, o: GazeOpts): Promise<GazeResult> => situation(s, 'blick', () => walk(s, o));
+
+async function walk(s: Script, o: GazeOpts): Promise<GazeResult> {
   const { ctx } = s;
   const target = s.obj(o.target)?.getWorldPosition(new THREE.Vector3());
   if (!target) { await s.wait(2); return { seen: 0 }; }

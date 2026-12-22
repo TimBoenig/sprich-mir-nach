@@ -8,7 +8,9 @@
   window.requestAnimationFrame = (f) => { cbs.push(f); return ++id; };
   const ch = new MessageChannel();
   const B = window.__bot = { log: [], phases: [], stuck: [], assists: [], stop: false, frames: 0, cap: 60, hold: false, lines: [], lowSay: 0 };
-  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); if (B.pad) padFrame(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
+  /** Ein Bild weiter (auch von Hand, wenn `hold` gesetzt ist: spuk.mjs). */
+  B.step = () => { const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; };
+  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); if (B.pad) padFrame(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } B.step(); } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
   ch.port2.postMessage(0);
   let g, w, wired = false, goal = null, goalAt = 0, eyeOpen = false, smileEyes = false, path = null, pathAt = -9, held = new Set(), useT = 0, menuT = 0, lampOn = false, lastPos = [0, 0], still = 0, phaseAt = 0;
   // --mode pad: dieselben Handgriffe über ein nachgemachtes Gamepad (nur das Mikrofon bleibt auf Tasten).
