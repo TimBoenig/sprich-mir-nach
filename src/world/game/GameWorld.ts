@@ -246,7 +246,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   };
   const updateWeather = (dt: number): void => {
     weather.soft = ctx.settings.reduceFlashes;
-    const strike = weather.update(dt, quiet.size > 0);
+    const strike = weather.update(dt, quiet.size > 0, ctx.input?.enabled === false); // Einleitung und Formular zählen nicht als Trödeln
     if (strike) {
       later(strike.delay, () => { if (!quiet.size) ctx.bus.emit('weather:thunder', { far: strike.far, angle: strike.angle }); });
       if (strike.far < 0.35 && !weather.soft) dip = 0.5;

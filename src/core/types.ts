@@ -287,6 +287,8 @@ export interface AudioApi {
   voiceBusy?(): boolean;
   /** Etwa so lange (Sekunden) dauert die laufende Zeile in echter Stimme; null = keine echte Stimme. */
   voiceEstimate?(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null;
+  /** Laufende Sprechstimme sofort beenden (Szene übersprungen). */
+  stopVoice?(): void;
   /** Must be called from a user gesture (title screen click). */
   resume(): Promise<void>;
   play(id: string, opts?: SoundOptions): SoundHandle | null;

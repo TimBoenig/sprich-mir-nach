@@ -9,6 +9,8 @@ export interface Film {
   volume: number;
   /** Spieltitel einblenden ab dieser Sekunde. */
   titleAt?: number;
+  /** Endet bei `seconds`, auch wenn die Datei noch weitergeht. */
+  cut?: boolean;
   /** Gemalt statt gefilmt (wand.ts): Die Dateien enthalten nur den Ton, das Bild folgt seiner Uhr. */
   paint?: 'wall' | 'epilogue';
   /** Abschnitte, in denen der Film schon geladen wird. */
@@ -16,7 +18,7 @@ export interface Film {
 }
 
 export const FILM = {
-  vorspann: { seconds: 18, volume: 1.2, titleAt: 13.6, preload: ['boot.optin', 'act1.start'] },
+  vorspann: { seconds: 13.4, cut: true, volume: 1.2, preload: ['boot.optin', 'act1.start'] },
   juna: { seconds: 19.4, volume: 0.7, preload: ['act4.archive', 'act4.room'] },
   klingel: { seconds: 7, volume: 1.2, preload: ['ending.b'] },
   brief: { seconds: 6, volume: 1.3, preload: ['ending.a'] },

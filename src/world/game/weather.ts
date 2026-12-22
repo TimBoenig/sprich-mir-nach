@@ -87,9 +87,9 @@ export class WeatherClock {
     return (this.strike = { far, angle, delay: 0.25 + far * 3.6 });
   }
 
-  /** Gibt einen Blitz zurück, wenn in diesem Moment einer einschlägt. */
-  update(dt: number, quiet = false): Strike | null {
-    if (this.wait > 0) this.wait -= dt;
+  /** Gibt einen Blitz zurück, wenn in diesem Moment einer einschlägt. `held`: Die Frist bis zum Aufziehen läuft nicht. */
+  update(dt: number, quiet = false, held = false): Strike | null {
+    if (this.wait > 0) { if (!held) this.wait -= dt; }
     else for (const k of ['rain', 'cloud', 'storm'] as const) {
       const d = this.goal[k] - this.now[k], step = dt / 22;
       this.now[k] = Math.abs(d) <= step ? this.goal[k] : this.now[k] + Math.sign(d) * step;

@@ -8,8 +8,8 @@ const DEPTH = 2;
  * Malt und lädt die Bilder der Nachbarräume, ein Bild je Durchlauf, damit beim Öffnen einer Tür nicht alle auf einmal kommen.
  * Räume, die man nie betritt, kosten so weder Zeit noch Speicher.
  */
-export function createWarmup(world: World, renderer: THREE.WebGLRenderer): { update(): void } {
-  const rooms: string[] = [], queue: THREE.Texture[] = [], done = new WeakSet<THREE.Texture>();
+export function createWarmup(world: World, renderer: THREE.WebGLRenderer): { update(): void; add(ids: readonly string[]): void } {
+  const rooms: string[] = [], wanted: string[] = [], queue: THREE.Texture[] = [], done = new WeakSet<THREE.Texture>();
   let at: string | null = null;
 
   const plan = (): void => {
@@ -32,9 +32,11 @@ export function createWarmup(world: World, renderer: THREE.WebGLRenderer): { upd
   };
 
   return {
+    /** Diese Räume zuerst: Gleich fährt die Kamera hindurch (src/kino). */
+    add(ids) { wanted.push(...ids); },
     update() {
       if (world.currentRoom !== at) { at = world.currentRoom; if (at) plan(); }
-      while (!queue.length && rooms.length) collect(rooms.shift()!);
+      while (!queue.length && (wanted.length || rooms.length)) collect((wanted.shift() ?? rooms.shift())!);
       const t = queue.shift();
       if (t) renderer.initTexture(t);
     },

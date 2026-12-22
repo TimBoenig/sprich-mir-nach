@@ -4,6 +4,69 @@
  "source": "docs/story-skript.md",
  "lines": [
   {
+   "id": "A0_EIN_01",
+   "speaker": "FILM",
+   "text": "Guten Tag! Wenn Sie dieses Band hören, sind Sie schon auf dem Weg zu uns.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "über dem Film `vorspann`, ab der Kassette"
+  },
+  {
+   "id": "A0_EIN_02",
+   "speaker": "FILM",
+   "text": "Studio Morgenrot. Ein ruhiges Haus in einer ruhigen Straße. Jemand, der Sie vermisst, hat Sie empfohlen.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Luftaufnahme der Straße"
+  },
+  {
+   "id": "A0_EIN_03",
+   "speaker": "FILM",
+   "text": "Sie sind heute unser Gast Nummer vierhundertsiebzehn.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "durch das Tor in den Empfang"
+  },
+  {
+   "id": "A0_EIN_04",
+   "speaker": "FILM",
+   "text": "Wir bauen von Ihnen ein Andenken: eine Kopie, die spricht wie Sie und lächelt wie Sie.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Musterfigur"
+  },
+  {
+   "id": "A0_EIN_05",
+   "speaker": "FILM",
+   "text": "Dafür brauchen wir Ihre Stimme. Das Mikrofon ist unser Ohr.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Mikrofon, rote Lampe"
+  },
+  {
+   "id": "A0_EIN_06",
+   "speaker": "FILM",
+   "text": "Und Ihr Gesicht. Die Kamera ist unser Auge.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Fotokamera"
+  },
+  {
+   "id": "A0_EIN_07",
+   "speaker": "FILM",
+   "text": "Juna führt Sie durch das Haus. Sprechen Sie ihr einfach nach. Bis Mittag sind Sie wieder daheim.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Gang"
+  },
+  {
+   "id": "A0_EIN_08",
+   "speaker": "FILM",
+   "text": "Vierhundertsechzehn Gäste waren vor Ihnen hier.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "Porträtwand, leerer Rahmen 0417"
+  },
+  {
+   "id": "A0_EIN_09",
+   "speaker": "FILM",
+   "text": "Alle sind noch da.",
+   "section": "A0.0 Einleitung: das Band aus dem Umschlag",
+   "direction": "leiser, lächelt weiter. Dunkles Lager, alle Köpfe drehen sich zur Kamera"
+  },
+  {
    "id": "A0_REAL_01",
    "speaker": "UI",
    "text": "Bevor wir aufnehmen",

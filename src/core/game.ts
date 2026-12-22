@@ -236,7 +236,7 @@ export class Game {
     if (!this.crash.open) this.syncPointer();
     // P öffnet die Pause auch bei gesperrter Maus (Esc gibt der Browser selbst frei).
     const pauseKeys = ctx.input.getBinding('pause').filter((c) => c !== 'Escape' && ctx.input.wasKeyPressed(c));
-    const film = !!ctx.services.tryGet('film')?.playing; // Filme sperren die Steuerung, anhalten geht trotzdem
+    const film = !!ctx.services.tryGet('film')?.playing || !!ctx.services.tryGet('kino')?.playing; // Filme sperren die Steuerung, anhalten geht trotzdem
     if ((ctx.input.enabled || film) && pauseKeys.length && !this.pointerFree()) {
       if (document.pointerLockElement) ctx.unlockPointer(); // öffnet die Pause über pointerlockchange
       else if (ctx.input.device === 'pad') void this.openPause();

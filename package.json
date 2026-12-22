@@ -12,6 +12,7 @@
     "check": "npm run typecheck && npm test && node tools/build-story-lines.mjs --check",
     "playtest": "node tools/playtest/play.mjs",
     "shot": "node tools/playtest/shot.mjs",
+    "fahrt": "node tools/playtest/fahrt.mjs",
     "voice": "node tools/voice/generate.mjs",
     "desktop": "npm run desktop:build && npm --prefix desktop run start",
     "desktop:build": "node scripts/build-desktop.mjs",

@@ -697,12 +697,32 @@ export class World implements WorldContext {
     this.runMutations(dt);
   }
 
+  /**
+   * Kamerafahrt (src/kino): Raum, Licht und Sichtbarkeit richten sich nach diesem Punkt statt nach dem Spieler. Gilt sofort,
+   * damit nach einem Schnitt schon das erste Bild stimmt. room: fester Raum (Luftaufnahmen). null: wieder der Spieler.
+   */
+  setEye(at: { x: number; z: number } | null, room?: string): void {
+    if (!at && !this.eye) return;
+    const r = at && (this.rooms.get(room ?? '') ?? (this.eye && this.current && pointInRect(at.x, at.z, this.current.def, WALL_T) ? this.current : null)
+      ?? this.rooms.get(this.roomAt(at.x, at.z) ?? '') ?? this.rooms.get(this.def.spawn.room));
+    this.eye = r ?? null;
+    const before = this.current;
+    this.updateRoomTracking();
+    if (this.current !== before) this.updateVisibility();
+  }
+  private eye: RoomRuntime | null = null;
+
   private updateRoomTracking(): void {
+    if (this.eye) { this.enter(this.eye); return; }
     const p = this.player.position;
     if (this.current && pointInRect(p.x, p.z, this.current.def, WALL_T)) return;
     let next: RoomRuntime | null = null;
     for (const rt of this.rooms.values()) if (pointInRect(p.x, p.z, rt.def, WALL_T)) { next = rt; break; }
-    if (!next || next === this.current) return;
+    if (next) this.enter(next);
+  }
+
+  private enter(next: RoomRuntime): void {
+    if (next === this.current) return;
     const prev = this.current;
     this.current = next;
     if (prev) this.events.emit('room:exit', { room: prev.id, to: next.id });

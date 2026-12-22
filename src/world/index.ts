@@ -3,13 +3,14 @@
  * baut das Studio Morgenrot und zeichnet mit dem Stil aus src/world/style.
  * Alles Weitere: docs/world.md.
  */
+import type { Scene } from 'three';
 import { ladeFiguren } from './style/figur';
 import { defineModule } from '@core/types';
 import type { WorldStyle } from './core/styleBridge';
 import { createWarmup } from './game/warmup';
 import { createGameWorld, type FullStyle, type GameWorld } from './game/GameWorld';
 
-type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setBrightness?(value: number): void; setQuality?(q: string): void; prepare?(): Promise<void> } };
+type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(target?: null, stage?: Scene | null): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setBrightness?(value: number): void; setQuality?(q: string): void; prepare?(): Promise<void> } };
 // Der Stil gehört dem Grafik-Thread. Fehlt er, läuft die Welt mit einem schlichten Ersatz weiter.
 const styles = import.meta.glob<StyleModule>('./style/index.ts', { eager: true });
 
@@ -25,7 +26,7 @@ export default defineModule({
     const mod = Object.values(styles)[0];
     if (mod?.createStyle) {
       try {
-        style = mod.createStyle({ renderer: ctx.render.renderer, scene: ctx.render.scene, camera: ctx.render.camera, reduceFlashing: ctx.settings.reduceFlashes, controlFov: true, quality: ctx.render.quality });
+        style = mod.createStyle({ renderer: ctx.render.renderer, scene: ctx.render.scene, camera: ctx.render.camera, reduceFlashing: ctx.settings.reduceFlashes, controlFov: false, quality: ctx.render.quality });
         const s = style;
         ctx.bus.on('graphics:quality', ({ level }) => s.setQuality?.(level));
         s.setBrightness?.(ctx.settings.brightness);
@@ -33,6 +34,7 @@ export default defineModule({
         ctx.render.prepare = async () => { await s.prepare?.(); };
         ctx.render.setPipeline((dt) => {
           s.update(dt);
+          if (ctx.render.stage) { s.render(null, ctx.render.stage); return; }
           const show = game?.world.cullRooms();
           try { s.render(); } finally { show?.(); }
         });
@@ -42,7 +44,7 @@ export default defineModule({
     warmup = createWarmup(game.world, ctx.render.renderer);
     ctx.services.provide('world', game.api);
     // Für Module, die Requisiten bewegen (src/dread): die Welt selbst und ihr Stil.
-    ctx.services.provide('worldStage' as never, { world: game.world, style } as never);
+    ctx.services.provide('worldStage' as never, { world: game.world, style, warm: warmup.add } as never);
     if (ctx.debug) Object.assign(globalThis, { __world: game.world, __stage: game });
   },
   update(dt) { game?.update(dt); warmup?.update(); },
