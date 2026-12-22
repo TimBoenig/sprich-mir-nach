@@ -92,6 +92,9 @@ export class Ambience {
   private nextBeat = 0;
   private heartbeatOn = true;
   private birdsSilenced = false;
+  private cover: GainNode;
+  /** Brennt im Raum Licht? Dann brummt das Neon. */
+  private lit = true;
   private heartGain: GainNode;
 
   constructor(private engine: AudioEngine) {
@@ -99,7 +102,8 @@ export class Ambience {
     this.out = this.ctx.createGain();
     this.out.gain.value = 0;
     this.room = this.ctx.createGain();
-    this.out.connect(this.room).connect(engine.buses.ambience.input);
+    this.cover = this.ctx.createGain();
+    this.out.connect(this.room).connect(this.cover).connect(engine.buses.ambience.input);
     this.heartGain = this.ctx.createGain();
     this.heartGain.gain.value = 0;
     this.heartGain.connect(engine.buses.voice.input);
@@ -210,6 +214,16 @@ export class Ambience {
   private swell = 1;
   private sourceLevels: number[] = [];
 
+  /** Solange ein einmaliges Stück läuft (engine.cover). */
+  setCover(level: number): void { this.cover.gain.setTargetAtTime(level, this.ctx.currentTime, level < 1 ? 0.2 : 1); }
+
+  /** Licht im Raum an oder aus: Mit dem Licht verstummt das Neon, und man merkt erst dann, dass es gebrummt hat. */
+  setLit(on: boolean): void {
+    if (on === this.lit) return;
+    this.lit = on;
+    if (this.running) this.applyScene(on ? 0.6 : 0.12);
+  }
+
   setRain(rain: number): void { this.rain = clamp(rain); }
 
   /** Hall und Raumton des aktuellen Raums wiederherstellen, z. B. nach dem sicheren Raum. */
@@ -239,7 +253,8 @@ export class Ambience {
     const k = Math.max(0.01, ramp / 3);
     this.toneG.gain.setTargetAtTime(c.tone * share, t, k);
     this.airG.gain.setTargetAtTime(c.air * share, t, k);
-    this.humG.gain.setTargetAtTime(c.hum * share, t, k);
+    // Das Neon ist in keiner Aufnahme drin, es bleibt deshalb neben ihr hörbar.
+    this.humG.gain.setTargetAtTime(this.lit ? c.hum * Math.max(share, 0.6) : 0, t, k);
     this.windG.gain.setTargetAtTime(c.wind * share, t, k);
   }
 

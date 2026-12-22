@@ -168,6 +168,8 @@ export interface Settings {
   keyBindings: Record<string, string>;
   padBindings: Record<string, string>;
   fov: number;
+  /** Bildhelligkeit für dunkle oder helle Bildschirme, 1 = normal (0.5..1.5). */
+  brightness: number;
   /** Browser: play in fullscreen (entered on start and on resume). The desktop app has its own window settings. */
   fullscreen: boolean;
   /** Internal resolution relative to the window (0.5..1). */
@@ -223,6 +225,7 @@ export const DEFAULT_SETTINGS: Settings = {
   keyBindings: {},
   padBindings: {},
   fov: 72,
+  brightness: 1,
   fullscreen: true,
   renderScale: 1,
   fpsLimit: 0,
@@ -284,11 +287,18 @@ export interface AudioApi {
   voiceBusy?(): boolean;
   /** Etwa so lange (Sekunden) dauert die laufende Zeile in echter Stimme; null = keine echte Stimme. */
   voiceEstimate?(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null;
+  /** Laufende Sprechstimme sofort beenden (Szene übersprungen). */
+  stopVoice?(): void;
   /** Must be called from a user gesture (title screen click). */
   resume(): Promise<void>;
   play(id: string, opts?: SoundOptions): SoundHandle | null;
   setAmbience(id: string | null, fade?: number): void;
   setMusic?(id: string | null, fade?: number): void;
+  /** Einmaliges Stück aus tools/sound/stuecke.py: vorladen, abspielen (true, sobald es läuft), stoppen, laufende Sekunde. */
+  prepareScore?(name: string): Promise<boolean>;
+  playScore?(name: string, opts?: { fade?: number; volume?: number; room?: number }): Promise<boolean>;
+  stopScore?(fade?: number): void;
+  readonly scoreTime?: number | null;
   /** Duck everything except 'voice' for `seconds`. */
   duck?(amount: number, seconds: number): void;
   /** Play the player's recorded voice (from MicSource.recordClip) through effects. */

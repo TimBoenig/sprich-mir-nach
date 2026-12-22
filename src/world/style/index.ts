@@ -7,6 +7,7 @@ import { Dust } from './dust';
 import { StyleLights, TORCH_CANDELA, type Quality } from './lights';
 import { StyleMaterials } from './materials';
 import { COLOR_NAMES, Palette, type ColorName } from './palette';
+import { moodFor } from './mood';
 import { StylePost, type HazeInput, type PostFx } from './post';
 import { QUALITY } from './quality';
 import { setTextureDetail } from './textures';
@@ -92,8 +93,11 @@ export class Style {
     flash: 0,
     flashColor: new Color(),
     darkness: 0,
+    mood: [1, 1, 1],
+    brightness: 1,
   };
   private flashEnv: Envelope | null = null;
+  private room: string | null = null;
   private lastFlashAt = -10;
   private current: number;
   private target: number;
@@ -157,9 +161,17 @@ export class Style {
     this.appliedDecay = -1;
   }
 
+  /** Bildhelligkeit aus den Einstellungen, 1 normal. */
+  setBrightness(value: number): void {
+    this.state.brightness = Math.min(1.5, Math.max(0.5, value || 1));
+  }
+
   setReduceFlashing(on: boolean): void {
     this.opts.reduceFlashing = on;
   }
+
+  /** Der Spieler ist in einem anderen Raum: Farbstimmung nachziehen. */
+  setRoom(room: string | null): void { this.room = room; }
 
   /** Grafikstufe im laufenden Spiel wechseln. Übersetzt die Shader einmal neu (kurzer Ruckler). */
   setQuality(quality: Quality): void {
@@ -213,6 +225,9 @@ export class Style {
       if (k <= 0) this.flashEnv = null;
     }
 
+    const mood = moodFor(this.room, this.current), ease = 1 - Math.exp(-dt * 1.6);
+    for (const i of [0, 1, 2] as const) this.state.mood[i] += (mood[i] - this.state.mood[i]) * ease;
+
     this.materials.update(this.time, p, changed, this.state.tape + glitch);
     this.lights.update(dt, this.time, p, this.camera);
     this.materials.uniforms.uSbBouncePos.value.copy(this.lights.bouncePos);
@@ -258,11 +273,16 @@ export class Style {
   }
   private later: Group | null = null;
 
-  /** Ersetzt `renderer.render(scene, camera)`. Optional in ein eigenes Ziel. */
-  render(target: WebGLRenderTarget | null = null): void {
+  /** Ersetzt `renderer.render(scene, camera)`. Optional in ein eigenes Ziel. `stage`: fremde Szene mit eigenem Licht, gleiches Bandbild. */
+  render(target: WebGLRenderTarget | null = null, stage: Scene | null = null): void {
     this.renderer.getDrawingBufferSize(this.bufferSize);
     this.post.setSize(this.bufferSize.x, this.bufferSize.y);
     this.camera.getWorldPosition(this.camPos);
+    if (stage) {
+      this.camera.updateWorldMatrix(true, false); // hängt an der Spielwelt, die hier nicht gezeichnet wird
+      this.post.render(stage, this.camera, target, null);
+      return;
+    }
     let torch: HazeInput['torch'] = null;
     for (const f of this.lights.flashlights) if (f.light.intensity > (torch?.intensity ?? 0)) torch = f.light;
     this.haze.torch = torch;

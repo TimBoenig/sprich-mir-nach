@@ -14,7 +14,7 @@ import { recapFor, whoFor } from './recap';
 import { T } from './text';
 
 /** Alle Fundstücke in der Reihenfolge der Mappe. */
-export const FUNDE = ['01', '02', '03', '05', '06', '07', '13', '09', '10', '14', '15', '16', '17', '18', '19', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'] as const;
+export const FUNDE = ['01', '02', '03', '05', '06', '07', '13', '09', '10', '14', '15', '16', '17', '18', '19', '20', '21', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'] as const;
 
 export interface Mappe {
   /** Notiz NOTIZ_<id> aufnehmen. true, wenn sie neu ist. */
@@ -292,7 +292,7 @@ export function createMappe(ctx: GameContext): Mappe {
       if (!hasDom) return Promise.resolve();
       return new Promise<void>((resolve) => {
         docDone = resolve;
-        show(`<div class="blatt"><div class="kopf"><h2>${esc(title)}</h2></div><div class="inhalt dok">${esc(text).replace(/\. (?=\d\. )/g, '.\n')}</div><div class="fuss">${esc(footer('MAPPE_09'))}</div></div>`);
+        show(`<div class="blatt"><div class="kopf"><h2>${esc(title)}</h2></div><div class="inhalt dok">${esc(text).replace(/\\n/g, '\n').replace(/\. (?=\d\. )/g, '.\n')}</div><div class="fuss">${esc(footer('MAPPE_09'))}</div></div>`);
         const foto = bild ? bildElement(bild, 720) : null;
         if (foto) { foto.className = 'foto'; root?.querySelector('.dok')?.prepend(foto); }
       });

@@ -39,6 +39,7 @@ export async function openPage(browser, viewport, lang, options) {
   const page = await browser.newPage({ viewport, locale: lang === 'en' ? 'en-US' : 'de-DE' });
   await page.addInitScript({ path: join(here, 'bot.js') });
   await page.addInitScript({ path: join(here, 'hands.js') });
+  await page.addInitScript({ path: join(here, 'human.js') });
   await page.addInitScript((o) => Object.assign(window.__bot, o), options);
   return page;
 }

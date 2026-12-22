@@ -29,9 +29,9 @@ export function humSeconds(kind: HumKind): number {
 let ownCtx: AudioContext | null = null;
 
 /** Play the hum. Resolves when finished. */
-export async function hum(ctx: GameContext, kind: HumKind, opts: { volume?: number; baseHz?: number } = {}): Promise<void> {
+export async function hum(ctx: GameContext, kind: HumKind, opts: { volume?: number; baseHz?: number; tag?: string } = {}): Promise<void> {
   playHum(ctx, kind, opts);
-  await ctx.timers.wait(humSeconds(kind));
+  await ctx.timers.wait(humSeconds(kind), opts.tag);
 }
 
 /** Only the sound, without waiting (also works while the game is paused, e.g. in the folder). */

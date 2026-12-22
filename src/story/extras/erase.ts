@@ -58,6 +58,7 @@ export const erase: PhaseDef = scene('act4.erase', 'act4', { spawn: 'light', nex
   copy.home();
   await s.say('A4_ERA_01');
   shock(s, 'kopie_im_studio', 0.35);
+  s.brief('erase');
   await s.say('A4_ERA_02');
   ctx.flags.set(CAMERA_FREE, true);
   await s.say('A4_ERA_03');
@@ -93,7 +94,7 @@ export const erase: PhaseDef = scene('act4.erase', 'act4', { spawn: 'light', nex
         const p = ctx.player.position;
         const next = [...left].map((id) => ({ id, at: s.obj(id)!.getWorldPosition(new THREE.Vector3()) })).sort((a, b) => a.at.distanceTo(p) - b.at.distanceTo(p))[0].id;
         try {
-          await s.task(T('ZIEL_ERA_1', { n }), () => s.until(() => used !== null), { kind: 'use', target: next, prompt: tr('Löschen'), hint: T('ZIEL_ERA_1H') });
+          await s.task(T('ZIEL_ERA_1', { n }), () => s.until(() => used !== null), { kind: 'use', target: next, prompt: tr('Löschen'), rule: 'erase', hint: T('ZIEL_ERA_1H') });
         } finally { offs.forEach((off) => off()); }
         left.delete(used!);
         sfx(s, 'tape_play', used!);
@@ -104,7 +105,7 @@ export const erase: PhaseDef = scene('act4.erase', 'act4', { spawn: 'light', nex
         const id = used!;
         void s.clip(tape.clip).catch(() => { /* Abschnitt verlassen */ });
         try {
-          await s.task(T('ZIEL_ERA_2'), () => s.hold(() => blind() && s.near(id, 2.4), ERASE_S), { kind: 'do', sense: 'cover' });
+          await s.task(T('ZIEL_ERA_2'), () => s.hold(() => blind() && s.near(id, 2.4), ERASE_S), { kind: 'do', sense: 'cover', rule: 'erase' });
         } finally { plea(); s.cue(`prop.call:${id}`, { fn: 'run', args: [false] }); }
         s.sub('SUB_77');
         sfx(s, 'tape_stop', id);

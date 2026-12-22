@@ -24,6 +24,8 @@ import { reverse } from './extras/reverse';
 import { echo } from './extras/echo';
 import { show } from './extras/show';
 import { boiler } from './extras/boiler';
+import { plan } from './extras/plan';
+import { home } from './extras/home';
 import { dorm } from './extras/dorm';
 import { morning } from './extras/morning';
 import { margit } from './extras/margit';
@@ -65,7 +67,7 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, plan, home, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
     installClues(ctx);
     installShadows(ctx);
 

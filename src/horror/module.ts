@@ -246,7 +246,7 @@ function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuff
         // Von fern (ambient.ts) kommt es leise aus einer Richtung, sonst direkt am Ohr.
         audio?.play('hum.wrong', e.distance ? { volume: 0.5, position: around(ctx, e.angle ?? 160, e.distance, 1.5) } : undefined);
         // Nach dem schiefen Summen sagt es „Jetzt.“ Nur wer den letzten Ton gehört hat, bleibt zu.
-        if (e.cue === 'morgenlied_wrong_then_now') void ctx.timers.wait(WRONG_HUM_S, ctx.director.current ?? undefined).then(() => speakLine(ctx, WRONG_NOW)).catch(() => {});
+        if (e.cue === 'morgenlied_wrong_then_now') ctx.timers.after(WRONG_HUM_S, () => speakLine(ctx, WRONG_NOW), ctx.director.current); // endet mit dem Abschnitt
         break;
       }
       const id = SFX[e.cue];

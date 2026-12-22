@@ -89,7 +89,9 @@ describe('Studio Morgenrot', () => {
     const w = makeWorld(studioMorgenrot);
     const reach = new Set(['vorplatz']);
     for (let i = 0; i < 20; i++) for (const c of studioMorgenrot.connections) if (c.type !== 'window') { if (reach.has(c.a)) reach.add(c.b); if (reach.has(c.b)) reach.add(c.a); }
-    for (const r of studioMorgenrot.rooms) if (r.id !== 'abgleich_spiegel' && r.id !== 'innenhof') expect(reach.has(r.id), r.id).toBe(true);
+    // Nur zum Hineinsehen gebaut, nie zu betreten
+    const nurAnsicht = new Set(['abgleich_spiegel', 'innenhof', 'tiefenarchiv']);
+    for (const r of studioMorgenrot.rooms) if (!nurAnsicht.has(r.id)) expect(reach.has(r.id), r.id).toBe(true);
     expect(w.currentRoom).toBe('vorplatz');
     expect(w.colliders().length).toBeGreaterThan(100);
     for (const r of studioMorgenrot.rooms) for (const v of Object.keys(r.variants ?? {})) w.setRoomVariant(r.id, v, 'now');

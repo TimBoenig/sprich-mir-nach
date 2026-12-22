@@ -18,7 +18,7 @@ describe('dread planner', () => {
     expect(got.length).toBeGreaterThan(0);
     expect(got.length).toBeLessThanOrEqual(3);
     expect(got[0].t).toBeGreaterThanOrEqual(PLAN[1].small!.first[0] - 0.2);
-    for (const g of got) { expect(tierOf(g.id)).toBe('small'); expect(['turn_to_you', 'heads_follow']).toContain(g.id); }
+    for (const g of got) { expect(tierOf(g.id)).toBe('small'); expect(['turn_to_you', 'heads_follow', 'gast']).toContain(g.id); }
   });
 
   it('vor und nach dem Spiel passiert nichts', () => {
@@ -56,10 +56,10 @@ describe('dread planner', () => {
     // Danach kommt nicht alles auf einmal
     const p = new DreadPlanner(rng());
     run(900, { act: 3, busy: true }, p);
-    const after = run(10, { act: 3 }, p);
+    const after = run(4, { act: 3 }, p);
     expect(after.length).toBe(0);
     // Die Uhren sind aber vorgelaufen: Eine Erscheinung lässt nicht noch einmal die volle Zeit auf sich warten.
-    expect(run(40, { act: 3 }, p).some((g) => tierOf(g.id) === 'apparition')).toBe(true);
+    expect(run(20, { act: 3 }, p).some((g) => tierOf(g.id) === 'apparition')).toBe(true);
   });
 
   it('nach einem Schock der Regie kommt nichts obendrauf', () => {

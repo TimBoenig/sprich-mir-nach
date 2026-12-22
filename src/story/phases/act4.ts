@@ -92,7 +92,7 @@ export const act4: PhaseDef[] = [
   scene('act4.song', 'act4', { spawn: 'juna', next: 'act4.place', decay: 0.95 }, async (s) => {
     const { ctx } = s;
     ctx.player.movementLocked = true;
-    s.goal(tr('Augen zu und ganz still bleiben, bis das Lied vorbei ist'), { kind: 'do', sense: 'eyes', hint: tr('Summen darfst du. Sprechen und Hinsehen nicht.') });
+    s.goal(tr('Augen zu und ganz still bleiben, bis das Lied vorbei ist'), { kind: 'do', sense: 'eyes', rule: 'song', hint: tr('Summen darfst du. Sprechen und Hinsehen nicht.') });
     await s.until(() => ctx.sensors.camera.eyesClosed, 10);
     await ctx.services.get('ui').fade?.(1, 1);
     let failed = false;
@@ -143,13 +143,13 @@ export const act4: PhaseDef[] = [
     await s.say('A4_UHR_04');
     const songFailed = ctx.flags.get('song_result') === 'failed';
     if (songFailed) await s.say('A4_RUE_08');
-    else await s.say('A4_RUE_07');
+    else { await s.say('A4_PLN_04'); await s.say('A4_RUE_07'); }
     const h = horror(ctx);
     await s.say('A4_RUE_03');
     await s.say('A4_RUE_04');
     await inventory(s);
     await s.task(tr('Durchquere das Lager bis zum Ausgang'), () => h.blinkRoom({ id: 'blanks.return', blanks: ['blanks.*'], goal: () => s.near('zone.blanks.exit'), humAllowed: false, listen: true }),
-      { kind: 'go', target: 'zone.blanks.exit', hint: tr('Diesmal hilft Summen nicht, und es hört zu. Nicht blinzeln, leise bleiben.') });
+      { kind: 'go', target: 'zone.blanks.exit', rule: 'blanksBack', hint: tr('Diesmal hilft Summen nicht, und es hört zu. Nicht blinzeln, leise bleiben.') });
     s.check();
     s.next();
   }),
@@ -163,6 +163,11 @@ export const act4: PhaseDef[] = [
       doors: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'],
       goal: T('ZIEL_FLU_2'), target: 'zone.reception', hint: T('ZIEL_FLU_H'), lookLine: 'A3_FLU_01', call: 'A4_FLU_03',
     });
+    // Juna hat den Plan verlassen. Das Haus hält ihr Band an, und gleich darauf ist es ein schöner Morgen.
+    s.cue('sfx:gong');
+    await s.say('A4_PLN_05');
+    s.cue('sfx:power_down');
+    await s.wait(1);
     s.next();
   }),
 
@@ -170,9 +175,12 @@ export const act4: PhaseDef[] = [
     const { ctx } = s;
     s.cue('memento.standBeside');
     s.cue('dawn.outside');
+    s.brief('door');
     await copyLines(s);
+    let shown = 0;
+    const off = ctx.bus.on('horror:event', (e) => { if (e.type === 'sound' && e.cue === 'door_lock_click') s.count(++shown, 2); });
     const r = await s.task(tr('Zeig der Tür zwei Grimassen, die das Haus noch nie gesehen hat'), () => horror(ctx).exitDoor({ id: 'door' }),
-      { kind: 'do', sense: 'grimace', hint: tr('Zwinkern, Backen aufblasen, Kussmund oder Augenbrauen hoch. Jede kurz halten. Nicht lächeln, das kennt es schon.') });
+      { kind: 'do', sense: 'grimace', rule: 'door', hint: tr('Zwinkern, Backen aufblasen, Kussmund oder Augenbrauen hoch. Jede kurz halten. Nicht lächeln, das kennt es schon.') }).finally(off);
     s.check();
     if (r === 'passed') {
       if (Number(ctx.flags.get('grimaces_used', 0)) <= 1) ctx.bus.emit('story:achievement', { id: 'ERF_16' });

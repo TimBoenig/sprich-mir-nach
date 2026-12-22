@@ -599,3 +599,19 @@ Anlass: Tim, 22.12.: „dass es nicht so langweilig wird und dass es halt eben a
 **Die Flucht (`flucht.ts`).** Etwas läuft dem Spieler auf seiner eigenen Spur nach. Wer rennt, entkommt; wer geht, wird eingeholt; wer sich umsieht, macht es schneller; eine geschlossene Tür hält es zwei Sekunden auf. Zweimal: am Ende von `act3.show` das Publikum (Foyer, Empfang, Sonnengang) und in `act4.corridor` die Kopie (Schneideraum, Maske, Sendesaal, Foyer, Empfang, denn vorn im Gang stehen sie). Die zweite Flucht endet im falschen Morgen.
 
 **Gestrichen oder gekürzt:** VU-Meter am Empfang, Lob und zweite Vorführung in der Kabine, Kopfdrehen im Lichtstudio, Reden im Stehen im Hinterhaus (jetzt im Gehen), Übung in der Geräuschkammer, ein Band in der Vermittlung, ein Dia, drei Runden der Sendung, eine Umdrehung je Ventil, ein Traum im Schlafsaal, die Blind-Phase auf dem Rückweg, „Sieh nicht hin“ und Stimmschloss im letzten Gang.
+
+## 26. Fassung 7: Der Plan und der Anruf zu Hause
+
+Anlass: Tim, 22.12.: Das Spiel ist 6 von 10 und soll 8 von 10 werden, die Story soll besser werden. Zwei Schwächen: In Akt 3 folgt Raum auf Raum, ohne dass klar ist, warum. Und Juna ist zu verlässlich, es gibt keinen Zweifel. Dazu wurde die Gefahr für den Menschen zu Hause nur erzählt, nie gezeigt.
+
+**Die Saat (Akt 1).** In Stimmkabine 1 hängt Seite 1 des Aufnahmeplans. Seite 2 ist die Nacht und wird dem Gast bitte nicht gezeigt. Juna: Seite zwei ist langweilig.
+
+**`act3.plan` (Regie), zwischen `act3.decoy` und `act3.blackout`.** Seite 2 listet jede Station der Flucht als Aufnahme auf, die meisten schon abgehakt. Der Gast soll glauben, dass er flieht, dann gibt er mehr. Das ist die Antwort auf „Warum gehe ich durch all diese Räume?“. Das Blatt schreibt mit, was der Spieler gerade tut. Juna gibt zu, dass sie den Plan vorliest, weil das Haus sonst keine Tür öffnet. Sie fragt: Glaubst du mir noch? Nicken und Kopfschütteln stehen schon im Plan, Schweigen nicht.
+
+**`act3.home` (Teeküche), zwischen `act3.dorm` und `act3.dontlook`.** Die Kopie telefoniert mit dem Menschen, für den das Andenken ist, mit den Sätzen aus Akt 1. In drei Pausen kann der Spieler dazwischenrufen. Zwei Rufe warnen den Menschen, jeder kostet 2 %. Die Kopie sagt einen Satz zweimal genau gleich, daran ist sie zu erkennen.
+
+**Folgen.** Nach dem Stromausfall sucht Juna einen Weg, der nicht im Plan steht. In `act4.return` zeigt sie ihn und liest nichts mehr vor. Am Ende der Flucht in `act4.corridor` hält das Haus ihr Band an, dann kommt der falsche Morgen. In Ende A und B entscheidet der Anruf, ob zu Hause die Kette vorliegt.
+
+**Gekürzt:** drei Haltungen im Nachabgleich, ein Traum im Schlafsaal.
+
+Reihenfolge: … → `act3.decoy` → **`act3.plan`** → `act3.blackout` → … → `act3.dorm` → **`act3.home`** → `act3.dontlook` → …

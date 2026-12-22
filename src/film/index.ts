@@ -169,7 +169,7 @@ export default defineModule({
         title.classList.toggle('on', film.titleAt !== undefined && last >= film.titleAt && last < film.seconds - 0.5);
         hint.classList.toggle('on', ran > 1200 && ran < 5000);
         const held = ctx.input.device === 'pad' && (navigator.getGamepads?.() ?? []).some((p) => p?.buttons[0]?.pressed);
-        if (video.ended || waited >= STALL || (held && !padHeld)) finish();
+        if (video.ended || (film.cut && last >= film.seconds) || waited >= STALL || (held && !padHeld)) finish();
         else padHeld = held;
       };
       end = finish;

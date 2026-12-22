@@ -93,11 +93,14 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
     let kind: Kind = 'speaker';
 
     const figure = (FIGURES[e.speaker] ?? []).map((id) => world.prop(id)).find((p) => p && p.group.visible && p.roomId === room);
+    // Kamerafahrt: Die Stimme liegt über dem Bild, sie kommt aus keinem Lautsprecher.
+    const offscreen = !!ctx.services.tryGet('kino')?.playing;
     // Der Mann aus dem Film moderiert die Sendung im Saal: dort aus der Saalanlage, sonst aus dem Fernseher im Wartezimmer.
     const onStage = e.speaker === 'FILM' && e.id.startsWith('A3_SHW');
     const isBand = e.speaker === 'MORGENROTH' && e.id.startsWith('BAND');
     const chair = e.speaker === 'MORGENROTH' && !isBand ? world.prop('morgenroth_sessel') : undefined;
-    if (figure) {
+    if (offscreen) kind = 'none';
+    else if (figure) {
       kind = 'figure'; at = figure.group.getWorldPosition(new THREE.Vector3()); at.y += 1.55;
     } else if (chair && chair.roomId === room) {
       kind = 'figure'; at = chair.group.getWorldPosition(new THREE.Vector3()); at.y += 1.2;

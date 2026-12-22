@@ -7,18 +7,31 @@
  * - Im Bild eine Markierung in Camcorder-Schrift, die durch die richtigen Türen zum Ziel führt
  *   (world.waypoint). Akt 1 zeigt sie sofort, später erst, wenn man feststeckt oder Q/Tab drückt.
  * - Wer lange nicht weiterkommt, bekommt einen Tipp.
+ * - Jede Situation hat eine Regelkarte (rules.ts), jeder Abschnitt der Nacht ein „Wozu“ (why.ts), und jede Änderung der
+ *   Prozentzahl einen Grund (cause.ts).
  */
 import * as THREE from 'three';
 import { defineModule, rulesFor, type GameContext } from '@core';
 import type { GoalSense, StoryGoal } from '../story/script';
 import { CAMERA_SENSES, WHERE, dryKey, goText } from './places';
-import { hintFor, showWay, StuckMeter } from './logic';
+import { HIDDEN_WAY_S, hintFor, showWay, StuckMeter } from './logic';
 import { agendaFor } from './agenda';
 import { Lessons, type LessonId } from './lessons';
 import { tr } from '../i18n/lang';
+import { ruleText, signText, SIGNS_TOLD, type RuleId, type Sign } from './rules';
+import { whyFor } from './why';
+import { causeText, ChangeLog, JUDGED, verdict } from './cause';
 
 const ACT_NUM: Record<string, number> = { boot: 0, act1: 1, act2: 2, act3: 3, act4: 4, ending: 5 };
 const ASK_SECONDS = 8;
+/** So lange steht eine neue Regelkarte im Kasten, und so lange das Wozu zu Beginn eines Abschnitts (s). */
+const RULE_SECONDS = 16, WHY_SECONDS = 14;
+/** War die Karte schon während der Erklärung zu sehen, bleibt sie nach Beginn nur noch so lange (s). */
+const REMIND_SECONDS = 9;
+/** So lange geht zu Beginn das Wozu vor, auch wenn schon eine Regel angekündigt ist (s). */
+const WHY_FIRST_SECONDS = 7;
+/** Ein erklärter Lampen- oder Augenwechsel bleibt höchstens so lange stehen (s). */
+const SIGN_SECONDS = 7;
 
 let lateTick: ((dt: number) => void) | null = null;
 
@@ -33,22 +46,57 @@ export default defineModule({
     let talkUntil = 0;
     let torch = false;
     const stuck = new StuckMeter();
+    /** Regelkarte: angekündigt oder vom laufenden Ziel. `ruleAt` = wann sie zum ersten Mal zu sehen war. */
+    let briefed: RuleId | null = null;
+    let ruleAt = new Map<RuleId, number>();
+    let phaseAt = 0;
+    let count: string | undefined;
+    let sign: { text: string; at: number } | null = null;
+    let signs = 0;
+    const changes = new ChangeLog();
+    /** Laufende Mechaniken und der Stand der Prozente vor der ersten. */
+    const running = new Set<string>();
+    let before = 0;
     const ui = () => ctx.services.tryGet('ui');
 
     // ---------------------------------------------------------------- Ziele von der Story
     ctx.bus.on('story:goal', (g) => {
-      if (g.clear) { if (goal?.id === g.id) goal = null; return; }
+      if (g.clear) { if (goal?.id === g.id) { goal = null; count = undefined; sign = null; } return; }
+      if (g.rule !== goal?.rule) signs = 0;
+      if (g.rule && briefed === g.rule) ruleAt.set(g.rule, ctx.time.now - RULE_SECONDS + REMIND_SECONDS);
+      count = undefined; sign = null; briefed = null;
       goal = { ...g, phase: ctx.director.current, at: ctx.time.now };
       stuck.reset(ctx.time.now);
     });
     ctx.bus.on('story:line', (l) => { talkUntil = ctx.time.now + l.seconds + 1.5; });
     ctx.bus.on('world:flashlight', ({ on }) => { torch = on; });
-    const reset = () => { goal = null; askedAt = -Infinity; talkUntil = 0; lessons.reset(); };
+    ctx.bus.on('guide:brief', ({ rule }) => { briefed = rule; });
+    ctx.bus.on('guide:count', ({ text }) => { count = text; });
+    ctx.bus.on('completeness:change', ({ from, to, kind }) => {
+      if (ctx.director.act === 'boot' || (kind === null && !(to > from && to === ctx.completeness.floor))) return;
+      changes.add(to - from, causeText(kind, ctx.director.current), ctx.time.now);
+    });
+    ctx.bus.on('horror:event', (e) => {
+      if (e.type === 'lamp' || e.type === 'eye_sign') {
+        const s: Sign = e.type === 'lamp' ? (e.on ? 'lampOn' : 'lampOff') : e.open ? 'eyeOpen' : 'eyeShut';
+        const text = signText(goal?.rule, s);
+        sign = text && signs++ < SIGNS_TOLD ? { text, at: ctx.time.now } : null;
+      } else if (e.type === 'mechanic' && JUDGED.has(e.id)) {
+        if (e.state === 'started') { if (!running.size) before = ctx.completeness.value; running.add(e.id); return; }
+        running.delete(e.id);
+        if (e.state === 'passed' && !running.size) changes.note(verdict(ctx.completeness.value - before), ctx.time.now);
+      }
+    });
+    const reset = () => {
+      briefed = null; ruleAt = new Map(); count = undefined; sign = null; signs = 0; changes.reset(); running.clear(); phaseAt = ctx.time.now;
+      goal = null; askedAt = -Infinity; talkUntil = 0; lessons.reset();
+    };
     ctx.bus.on('game:start', reset);
     ctx.bus.on('player:respawn', reset);
     ctx.bus.on('phase:change', () => {
       // Ziele gehören ihrem Abschnitt. Der neue Abschnitt meldet sein Ziel selbst.
       if (goal && goal.phase !== ctx.director.current) goal = null;
+      briefed = null; ruleAt = new Map(); signs = 0; running.clear(); phaseAt = ctx.time.now;
       const agenda = agendaFor(ctx.director.current ?? '');
       const key = JSON.stringify(agenda);
       if (key !== lastAgenda) { lastAgenda = key; ui()?.setTasks?.(agenda); }
@@ -76,7 +124,7 @@ export default defineModule({
         case 'look': return { keys: [pad ? tr('Rechter Stick') : tr('Maus')], text: tr('Sieh dich um') };
         case 'move': return { keys: pad ? [tr('Linker Stick')] : ['forward', 'left', 'back', 'right'].map(k), text: tr('Geh zur Markierung') };
         case 'run': return { keys: [k('run')], text: pad ? tr('Rennen') : tr('Halten: rennen') };
-        case 'hint': return { keys: [k('hint')], text: tr('Zeigt dir den Weg') };
+        case 'hint': return { keys: [k('hint')], text: tr('Zeigt Weg und Regeln') };
         case 'torch': return { keys: [k('flashlight')], text: tr('Taschenlampe an und aus') };
       }
     };
@@ -117,7 +165,29 @@ export default defineModule({
       if (acc >= 0.1) {
         acc = 0;
         // Akt 1: Zwischen zwei Aufgaben sagt der Kasten, dass gerade nur zugehört wird.
-        const view = g ? describe(ctx, g, timing) : act === 1 && now < talkUntil ? { id: -1, text: tr('Hör zu'), quiet: true } : null;
+        const night = act >= 2 && act <= 4;
+        const rule = g?.rule ?? briefed ?? undefined;
+        if (g?.rule && !ruleAt.has(g.rule)) ruleAt.set(g.rule, now);
+        // Mit geschlossenen Augen liest niemand: Die Frist der Karte läuft erst weiter, wenn sie zu sehen ist.
+        else if (g?.rule && ctx.sensors.camera.eyesClosed) ruleAt.set(g.rule, ruleAt.get(g.rule)! + 0.1);
+        const why = night ? whyFor(ctx.director.current) : undefined;
+        const young = now - phaseAt;
+        // Eine angekündigte Regel bleibt stehen, bis die Situation beginnt.
+        const announced = !g && !!briefed && !(why && young < WHY_FIRST_SECONDS);
+        const ruleOn = !!rule && (asked || announced || (!!g?.rule && now - ruleAt.get(g.rule)! < RULE_SECONDS));
+        const whyOn = !!why && (asked || (!ruleOn && young < WHY_SECONDS));
+        const quiet = now < talkUntil && (act === 1 || ruleOn || whyOn);
+        const base = g ? describe(ctx, g, timing, ruleOn) : quiet ? { id: -1, text: tr('Hör zu'), quiet: true } : null;
+        const view = base && {
+          ...base,
+          count,
+          sign: sign && now - sign.at < SIGN_SECONDS ? sign.text : undefined,
+          rule: rule && ruleText(rule), ruleOn,
+          why, whyOn,
+          // Regel und Tipp zugleich wären eine Textwand.
+          hint: ruleOn && !asked && 'hint' in base ? undefined : (base as { hint?: string }).hint,
+        };
+        u?.setHud?.({ change: changes.view(now) });
         const key = JSON.stringify(view);
         if (key !== lastPushed) { lastPushed = key; u?.setObjective?.(view); }
       }
@@ -179,16 +249,18 @@ function fallbackPoint(ctx: GameContext, name: string): { point: THREE.Vector3; 
   return { point, final: true };
 }
 
-function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[1]) {
+function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[1], ruleOn: boolean) {
   const byKey = (s: GoalSense) => ctx.sensors.mode === 'mock' || (CAMERA_SENSES.includes(s) && !ctx.sensors.cameraLive);
   let text = g.text ?? '';
   let detail: string | undefined;
-  if (g.kind === 'use') {
+  if (g.kind === 'use' && g.hiddenWay) text = g.text ?? text; // ein Rätsel: nicht verraten, wo
+  else if (g.kind === 'use') {
     text = g.text ?? g.prompt ?? tr('Benutzen');
     const where = g.target ? WHERE[g.target] : undefined;
     detail = `${where ? `${cap(where)} · ` : ''}${tr('hinsehen und {key} drücken', { key: ctx.input.label('interact') })}`;
   } else if (g.kind === 'go' && !g.text && g.target) text = goText(g.target);
-  if (g.target && g.kind !== 'do' && !showWay(g, t) && t.act >= 2) detail = `${detail ? `${detail} · ` : ''}${tr('{key} zeigt den Weg', { key: ctx.input.label('hint') })}`;
+  if (g.target && g.kind !== 'do' && !showWay(g, t) && t.act >= 2 && !(g.hiddenWay && t.age < HIDDEN_WAY_S / 2)) detail = `${detail ? `${detail} · ` : ''}${tr('{key} zeigt den Weg', { key: ctx.input.label('hint') })}`;
+  else if (g.rule && !ruleOn && t.act >= 2) detail = `${detail ? `${detail} · ` : ''}${tr('{key} zeigt die Regel', { key: ctx.input.label('hint') })}`;
   return {
     id: g.id,
     text,

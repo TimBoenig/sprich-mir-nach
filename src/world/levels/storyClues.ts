@@ -27,9 +27,15 @@ export const CLUE_PROPS: Record<string, PropDef[]> = {
     { id: 'fund_hausordnung', type: 'schild', x: 6.4, z: 1.98, y: 1.45, rot: 180, params: { text: tr('Hausordnung\nfür das Personal\n1986'), w: 0.46, aspect: 1.3 } },
   ],
   regie: [
+    // Seite 2 des Aufnahmeplans. Bis act3.plan zugeklappt.
+    { id: 'regie_plan', type: 'schild', x: 0.004, z: 2.85, y: 1.62, rot: 90, params: { text: tr('Nur für\nFräulein Juna'), w: 0.62, aspect: 1.5 } },
     { id: 'fund_akte_0416', type: 'aushang', x: 0.004, z: 1.9, y: 1.75, rot: 90, params: { text: tr('Akte 0416\nSander, M.'), w: 0.34, ratio: 1.4, bild: 'stimmen:8', bildH: 0.52 } },
   ],
-  teekueche: [band('fund_m1', 2.92, 2.9, 0.74, 15)],
+  stimmkabine_1: [{ id: 'fund_plan_1', type: 'schild', x: 3.996, z: 3.4, y: 1.5, rot: -90, params: { text: tr('Aufnahmeplan 0417\nSeite 1: Tag'), w: 0.44, aspect: 1.5 } }],
+  teekueche: [
+    band('fund_m1', 2.92, 2.9, 0.74, 15),
+    { id: 'tee_telefon', type: 'telefon', x: 1.72, z: 0.36, y: 0.9, params: { color: 'coral', prompt: null } },
+  ],
   lichtstudio: [
     { id: 'fund_kontaktbogen', type: 'aushang', x: 2.7, z: 0.004, y: 1.5, rot: 0, params: { text: tr('Schlafbilder\n0409 bis 0417'), w: 0.42, ratio: 1.45, bild: 'kontaktbogen', bildH: 0.74 } },
     band('fund_m3', 4.5, 5.35, 0, 40),

@@ -8,7 +8,9 @@
   window.requestAnimationFrame = (f) => { cbs.push(f); return ++id; };
   const ch = new MessageChannel();
   const B = window.__bot = { log: [], phases: [], stuck: [], assists: [], stop: false, frames: 0, cap: 60, hold: false, lines: [], lowSay: 0 };
-  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); if (B.pad) padFrame(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
+  /** Ein Bild weiter (auch von Hand, wenn `hold` gesetzt ist: spuk.mjs). */
+  B.step = () => { const l = cbs; cbs = []; vt += STEP; for (const f of l) { try { f(vt); } catch (e) { console.error('raf', e); } } B.frames++; };
+  ch.port1.onmessage = () => { if (!B.stop && !B.hold) { try { before(); if (B.pad) padFrame(); } catch (e) { B.log.push('BOT ' + e.stack); if (B.log.length > 200) B.stop = true; } B.step(); } B.hold ? rT(() => ch.port2.postMessage(0), 20) : ch.port2.postMessage(0); };
   ch.port2.postMessage(0);
   let g, w, wired = false, goal = null, goalAt = 0, eyeOpen = false, smileEyes = false, path = null, pathAt = -9, held = new Set(), useT = 0, menuT = 0, lampOn = false, lastPos = [0, 0], still = 0, phaseAt = 0;
   // --mode pad: dieselben Handgriffe über ein nachgemachtes Gamepad (nur das Mikrofon bleibt auf Tasten).
@@ -96,6 +98,7 @@
     g = window.__game; if (!g || !window.__world || !g.director.current) return; if (!wired) wire();
     B.now = g.time.now; B.phase = g.director.current; B.goal = goal && { text: goal.text, kind: goal.kind, target: goal.target, sense: goal.sense, age: g.time.now - goalAt }; B.pos = [V().x, V().z].map((v) => +v.toFixed(2)); B.room = window.__world.roomAt(V().x, V().z); B.c = g.completeness.value;
     if (B.cap && g.completeness.value > B.cap && !g.completeness.frozen) { B.capped = (B.capped || 0) + g.completeness.value - B.cap; g.completeness.set(B.cap); }
+    if (window.__human?.(g, goal, { goalAt, phaseAt, key, tap, aim, walk, held, release: () => { for (const c of [...held]) key(c, false); } })) return; // human.js: Verhalten, das der Testspieler sonst nie zeigt
     if (B.phase === 'boot.title' && B.phases.some((p) => p.id.startsWith('ending'))) { B.done = true; B.stop = true; return; }
     if (B.until && B.phase === B.until) { B.done = true; B.stop = true; return; }
     if (now0() > 4 * 3600) { B.stop = true; }

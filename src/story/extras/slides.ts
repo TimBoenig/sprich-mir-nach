@@ -129,6 +129,7 @@ export const slides = scene('act3.slides', 'act3', { spawn: 'booth2', next: 'act
   try {
     project(s, images, SLIDES[0], false);
     click();
+    s.brief('slides');
     await s.say('A3_DIA_03');
     await situation(s, 'dias', async () => {
       for (const [n, d] of SLIDES.entries()) {
@@ -138,14 +139,14 @@ export const slides = scene('act3.slides', 'act3', { spawn: 'booth2', next: 'act
           if (n > 0 && !d.line) await s.wait(1.2);
           // Ein Lidschlag schaltet weiter. Wer nie blinzelt, wartet höchstens zwölf Sekunden.
           const done = blinked();
-          await s.task(T('ZIEL_DIA_3'), () => s.until(done, 12), { kind: 'do', sense: 'blink' });
+          await s.task(T('ZIEL_DIA_3'), () => s.until(done, 12), { kind: 'do', sense: 'blink', rule: 'slides' });
           arrive(false);
           continue;
         }
         if (n === 2) await s.say('A3_DIA_06');
         else await s.wait(1.5);
         const slip = blinked();
-        const lost = await s.task(T('ZIEL_DIA_4'), () => s.until(slip, d.hold), { kind: 'do', sense: 'noBlink' });
+        const lost = await s.task(T('ZIEL_DIA_4'), () => s.until(slip, d.hold), { kind: 'do', sense: 'noBlink', rule: 'slides' });
         if (lost) {
           escaped++;
           project(s, images, d, false);
@@ -167,7 +168,7 @@ export const slides = scene('act3.slides', 'act3', { spawn: 'booth2', next: 'act
       await s.wait(1.2);
       await s.say('A3_DIA_12');
       const slip = blinked();
-      await s.task(T('ZIEL_DIA_4'), () => s.until(slip, 6), { kind: 'do', sense: 'noBlink' });
+      await s.task(T('ZIEL_DIA_4'), () => s.until(slip, 6), { kind: 'do', sense: 'noBlink', rule: 'slides' });
       // Lampe durchgebrannt. Als das Licht kommt, ist kein Platz mehr frei.
       s.cue(`prop.image:${SCREEN}`);
       s.cue('prop.on:saal_projektor', { on: false });

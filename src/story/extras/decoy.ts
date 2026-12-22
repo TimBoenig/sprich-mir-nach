@@ -115,7 +115,7 @@ function putDevice(s: Script, room: string, x: number, z: number, y = 0): void {
 /** Beim Laden eines Spielstands startet der Abschnitt zweimal kurz hintereinander. Nur der letzte Lauf darf am Ende aufräumen, sonst fehlt das Diktiergerät. */
 let runs = 0;
 
-export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.blackout', checkpoint: true, decay: 0.81 }, async (s) => {
+export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.plan', checkpoint: true, decay: 0.81 }, async (s) => {
   const { ctx } = s;
   const stage = ctx.services.tryGet('worldStage') as Stage | undefined;
   const mic = ctx.sensors.mic, clips = ctx.services.get('clips'), ui = ctx.services.get('ui');
@@ -184,10 +184,11 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
     show();
     await situation(s, 'koeder', async () => {
       active = false; // solange Juna erklärt, bleibt er stehen
+      s.brief('decoy');
       await s.say('A3_KOE_01');
       await s.say('A3_KOE_02');
       active = true;
-      await s.interact(DEVICE, tr('Mitnehmen'), { goal: T('ZIEL_KOE_1'), hint: T('ZIEL_KOE_1H') });
+      await s.interact(DEVICE, tr('Mitnehmen'), { goal: T('ZIEL_KOE_1'), rule: 'decoy', hint: T('ZIEL_KOE_1H') });
       sfx(s, 'pickup');
       world.removeProp(DEVICE);
       active = false; talking = true;
@@ -210,7 +211,7 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.b
         const now = `${id}${JSON.stringify(vars)}`; // jedes Ziel hat seinen eigenen Text, also auch seinen eigenen Wegweiser
         if (now === state) return;
         state = now;
-        goal = s.goal(T(id, vars), { ...o, hint: T(`${id}H`) });
+        goal = s.goal(T(id, vars), { ...o, rule: 'decoy', hint: T(`${id}H`) });
       };
       let pick: (() => void) | null = null, inside = false;
       const lay = (): void => {

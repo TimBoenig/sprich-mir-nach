@@ -106,6 +106,7 @@ export function displayTab(ctx: GameContext): SettingsTab {
       out.push(w.select(t('set.renderScale'), String(s.renderScale), [['1', '100 %'], ['0.85', '85 %'], ['0.7', '70 %'], ['0.5', '50 %']], (v) => set({ renderScale: Number(v) })));
       out.push(el('p', 'hint', t('set.renderScale.hint')));
       out.push(w.select(t('set.fps'), String(s.fpsLimit), [['0', t('set.fps.none')], ['30', '30'], ['60', '60'], ['120', '120'], ['144', '144']], (v) => set({ fpsLimit: Number(v) })));
+      out.push(...w.slider(t('set.brightness'), s.brightness, 0.5, 1.5, 0.05, (v) => set({ brightness: v }), t('set.brightness.hint')));
       out.push(...w.slider(t('set.fov'), s.fov, 60, 100, 1, (v) => set({ fov: v })));
       return out;
     },

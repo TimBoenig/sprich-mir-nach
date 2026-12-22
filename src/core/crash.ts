@@ -41,7 +41,11 @@ export class CrashGuard {
 
   constructor() {
     window.addEventListener('error', (e) => this.note('window', e.error ?? e.message));
-    window.addEventListener('unhandledrejection', (e) => this.note('promise', e.reason));
+    window.addEventListener('unhandledrejection', (e) => {
+      // `Abort` (story/script.ts): ein Nebenablauf eines verlassenen Abschnitts endet, das ist kein Fehler.
+      if ((e.reason as Error | undefined)?.name === 'Abort') { e.preventDefault(); return; }
+      this.note('promise', e.reason);
+    });
     // Normales Schließen oder Neuladen ist kein Abbruch.
     window.addEventListener('pagehide', () => write(local, SESSION_KEY, null));
     window.addEventListener('pageshow', (e) => { if (e.persisted) this.mark(); });

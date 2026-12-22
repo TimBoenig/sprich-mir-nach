@@ -82,6 +82,8 @@ const de: Dict = {
   'set.renderScale.hint': 'Weniger ist gröber, läuft aber auf schwachen Rechnern flüssiger.',
   'set.fps': 'Bildrate begrenzen',
   'set.fps.none': 'Nein',
+  'set.brightness': 'Helligkeit',
+  'set.brightness.hint': 'In der Mitte so dunkel wie gedacht. Erkennst du trotz Taschenlampe zu wenig, stell es heller.',
   'set.fov': 'Sichtfeld',
   'set.camera': 'Kamera',
   'set.mic': 'Mikrofon',
@@ -322,8 +324,7 @@ const de: Dict = {
   'room.mirror': 'Abgleich',
   'room.house': 'Das dunkle Haus',
   'room.archive': 'Archiv',
-  'dmg.flicker': 'BILD INSTABIL',
-  'dmg.up': 'ABGLEICH +{n} %'
+  'dmg.flicker': 'BILD INSTABIL'
 };
 
 const en: Dict = {
@@ -404,6 +405,8 @@ const en: Dict = {
   'set.renderScale.hint': 'Lower is coarser but runs more smoothly on weak machines.',
   'set.fps': 'Limit frame rate',
   'set.fps.none': 'No',
+  'set.brightness': 'Brightness',
+  'set.brightness.hint': 'The middle is as dark as intended. If you see too little even with the flashlight, turn it up.',
   'set.fov': 'Field of view',
   'set.camera': 'Camera',
   'set.mic': 'Microphone',
@@ -644,8 +647,7 @@ const en: Dict = {
   'room.mirror': 'Matching room',
   'room.house': 'The dark house',
   'room.archive': 'Archive',
-  'dmg.flicker': 'PICTURE UNSTABLE',
-  'dmg.up': 'MATCHING +{n}%'
+  'dmg.flicker': 'PICTURE UNSTABLE'
 };
 
 const dicts: Record<Lang, Dict> = { de: { ...de, ...statsDe }, en: { ...en, ...statsEn } };
