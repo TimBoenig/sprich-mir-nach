@@ -549,3 +549,14 @@ Drei Abschnitte, die Lücken schließen: Wer war Juna, bevor sie eine Regel im R
 **`act4.echo`, Hallraum (hinter dem Archiv, nach dem Spielerplatz).** Kein Licht außer der eigenen Stimme: Flüstern macht für ein paar Schritte hell, Lautes zeigt alles und lockt etwas an, langes Dunkel auch. Drei Filzvorhänge schlucken den Hall. Übrig bleibt Junas letzter Satz am Telefon, „Bis gleich, Papa.“, seit 1979 in der Schleife. Daraus ist der Nachhall entstanden. Der Spieler darf abschalten (8 % weniger, Juna verliert den Satz) oder gehen und es laufen lassen. Beides ist richtig, Ende A erinnert daran (`EA_14`, `EA_15`).
 
 **Reihenfolge:** `act3.booth2` → **`act3.slides`** → `act3.show`, `act3.dontlook` → **`act3.reverse`** → `act3.smilegate`, `act4.place` → **`act4.echo`** → `act4.return`.
+
+## 23. Fassung 5, zweiter Teil: Was nur auf dem Foto zu sehen ist
+
+**`act2.darkroom` (Foyer, Dunkelkammer), zwischen `act2.foley` und `act2.phone`.** Margit hat eine Sofortbildkamera im Foyer gelassen. Das erste Bild zeigt eine Schrift, die im Raum nicht zu sehen ist. Ihr Zettel beschreibt vier Orte, dort steht je eine Zahl fürs Schloss der Dunkelkammer. Auf jedem Bild steht eine Gestalt, und auf jedem steht sie näher. Die Zahlen sind in jedem Durchlauf andere.
+
+**Die Wahl.** Auf der Leine hängen drei Bilder: Juna, Margit und der Spieler. Das Bad reicht für eines. Die Schale wird gewiegt, indem man den Kopf langsam neigt (oder mit A und D). Die anderen zwei werden schwarz. Danach löst die Kamera von selbst aus, und auf dem Bild steht jemand hinter dem Spieler.
+
+- Flag `fixed`: `juna` (im letzten Lied wird ein Ausrutscher verziehen, Zeile in Ende A), `margit` (sie erkennt sich in `act4.margit`, 12 % statt 8 % weniger), `du` (sofort 8 % weniger).
+- Die Kamera bleibt beim Spieler. Ab Akt 3 stehen in sechs Räumen Schatten, die nur sie sieht (Flag `shadows`, Erfolg `ERF_24`).
+
+Reihenfolge: … → `act2.foley` → **`act2.darkroom`** → `act2.phone` → …

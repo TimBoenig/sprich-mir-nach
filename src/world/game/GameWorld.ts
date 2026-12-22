@@ -58,7 +58,7 @@ const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
 /** Räume ohne Tageslicht. */
 const NO_SUN = new Set(['regie', 'stimmkabine_1', 'stimmkabine_2', 'abgleich', 'abgleich_spiegel', 'hinterhaus', 'rohlingslager', 'schneideraum', 'schleuse', 'treppenhaus', 'archiv', 'junas_zimmer', 'kulisse_0417', 'sonnengang', 'lichtstudio',
-  'foyer', 'geraeuschkammer', 'sendesaal', 'maske', 'kellertreppe', 'heizungskeller', 'schlafsaal', 'hoftreppe', 'hallraum']);
+  'foyer', 'geraeuschkammer', 'sendesaal', 'maske', 'kellertreppe', 'heizungskeller', 'schlafsaal', 'hoftreppe', 'dunkelkammer', 'hallraum']);
 
 export interface GameWorld {
   world: World;

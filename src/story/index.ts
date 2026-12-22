@@ -13,7 +13,9 @@ import { createClipStore } from './clips';
 import { Script, bumpGeneration } from './script';
 import { horror } from './horror';
 import { extraPhases } from './extras/scenes';
+import { darkroom } from './extras/darkroom';
 import { foley } from './extras/foley';
+import { installShadows } from './extras/shadows';
 import { mask } from './extras/mask';
 import { slides } from './extras/slides';
 import { reverse } from './extras/reverse';
@@ -49,8 +51,9 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
     installClues(ctx);
+    installShadows(ctx);
 
     const inStory = () => actNum(ctx.director.act) >= 2 && ctx.director.act !== 'ending';
     /** src/horror present: it runs the house's senses (sensor loss, screams, two faces) itself. */

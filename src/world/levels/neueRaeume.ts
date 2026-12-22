@@ -1,5 +1,6 @@
 import type { ConnectionDef, PropDef, RoomDef, SpawnDef } from '../core/defs';
 import { tr } from '../../i18n/lang';
+import { foyerDunkel } from './dunkelkammer';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 
 /**
@@ -26,8 +27,8 @@ const foyer: RoomDef = {
     { id: 'foyer_ascher', type: 'standascher', x: 3.45, z: 3.1 },
     { id: 'foyer_automat', type: 'getraenkeautomat', x: 4.7, z: 3.04, rot: 180 },
     { id: 'foyer_palme', type: 'pflanze', x: 5.6, z: 2.95, params: { kind: 'palme', size: 1.25, pot: 'orange' } },
-    { id: 'foyer_pflanze', type: 'pflanze', x: 0.4, z: 3.0, params: { size: 1.0, pot: 'sun' } },
-    plakat('foyer_plakat_1', foyerSize, 's', 1.35, 'konzert', 0.66), plakat('foyer_plakat_2', foyerSize, 's', 2.3, 'stimme', 0.66), plakat('foyer_plakat_3', foyerSize, 's', 3.25, 'sonni', 0.66),
+    plakat('foyer_plakat_1', foyerSize, 's', 1.64, 'konzert', 0.66), plakat('foyer_plakat_2', foyerSize, 's', 2.3, 'stimme', 0.66), plakat('foyer_plakat_3', foyerSize, 's', 3.25, 'sonni', 0.66),
+    ...foyerDunkel,
     { id: 'foyer_lampen_1', type: 'kugellampen', x: 1.8, z: 1.8, y: 3.2, params: { n: 5, drop: 0.55, r: 0.42 } },
     { id: 'foyer_lampen_2', type: 'kugellampen', x: 4.6, z: 1.9, y: 3.2, params: { n: 5, drop: 0.55, r: 0.42 } },
     { id: 'foyer_vorhang_l', type: 'samtvorhang', ...wall(foyerSize, 'n', 0.85, 0, 0.1), params: { w: 0.5, h: 2.5, rail: false } },

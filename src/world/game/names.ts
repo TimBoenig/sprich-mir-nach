@@ -102,6 +102,15 @@ export const OBJECTS: Record<string, string> = {
   'place.screen': 'prop:platz_bildschirm',
   'place.monitor': 'prop:platz_monitor',
   'reception.printer': 'prop:empfang_drucker',
+  // Dunkelkammer (src/world/levels/dunkelkammer.ts, act2.darkroom)
+  'dark.camera': 'prop:foyer_sofortbild',
+  'dark.note': 'prop:dunkel_zettel',
+  'dark.lock': 'prop:dunkel_schloss',
+  'dark.door': 'door:tuer_dunkel',
+  'dark.tray': 'prop:dunkel_bank',
+  'dark.photo_juna': 'prop:dunkel_foto_juna',
+  'dark.photo_margit': 'prop:dunkel_foto_margit',
+  'dark.photo_du': 'prop:dunkel_foto_du',
 };
 
 /** Requisiten, deren eigene Bedienung im Spiel schweigt, weil die Story sie führt. */
@@ -146,6 +155,7 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.archive.shelves': { room: 'archiv', rect: [0, 1.7, 14, 5.2] },
   // Westflügel und Untergeschoss
   'zone.foyer': { room: 'foyer' },
+  'zone.dunkelkammer': { room: 'dunkelkammer' },
   'zone.geraeuschkammer': { room: 'geraeuschkammer' },
   'zone.maske': { room: 'maske' },
   'zone.sendesaal': { room: 'sendesaal' },
@@ -247,7 +257,9 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act2.control' },
   { phase: 'act2.kitchen', unlock: ['tuer_regie'] },
   { phase: 'act2.foley', unlock: ['tuer_foyer', 'tuer_geraeusch'] },
-  { phase: 'act2.phone', unlock: ['tuer_regie'], variants: { empfang: 'nachhall' } },
+  // Die Tür zur Dunkelkammer öffnet erst das Zahlenschloss, danach bleibt sie offen.
+  { phase: 'act2.darkroom' },
+  { phase: 'act2.phone', unlock: ['tuer_regie', 'tuer_dunkel'], variants: { empfang: 'nachhall' } },
   { phase: 'act3.calls' },
   { phase: 'act3.tv' },
   { phase: 'act3.lures', unlock: ['tuer_schnitt'] },
@@ -312,6 +324,7 @@ export const GUIDE: Record<string, { sign: string; door: string | null }[]> = {
   abgleich: [{ sign: 'gang_schild_abgleich', door: 'tuer_abgleich' }],
   stimmkabine_2: [{ sign: 'hinterhaus_schild_kabine2', door: 'tuer_kabine_2' }],
   foyer: [{ sign: 'empfang_schild_foyer', door: 'tuer_foyer' }],
+  dunkelkammer: [{ sign: 'foyer_schild_dunkel', door: 'tuer_dunkel' }],
   geraeuschkammer: [{ sign: 'foyer_schild_geraeusch', door: 'tuer_geraeusch' }],
   sendesaal: [{ sign: 'foyer_schild_saal', door: 'tuer_saal' }, { sign: 'maske_schild_buehne', door: 'tuer_buehne' }],
   maske: [{ sign: 'schnitt_schild_maske', door: 'tuer_maske' }],

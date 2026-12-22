@@ -5,7 +5,7 @@
  * ctx.input.bind('flashlight', ['KeyF']).
  */
 export type ActionName =
-  | 'forward' | 'back' | 'left' | 'right' | 'run' | 'crouch' | 'interact' | 'pause' | 'flashlight' | 'hint' | 'folder' | 'drop'
+  | 'forward' | 'back' | 'left' | 'right' | 'run' | 'crouch' | 'interact' | 'pause' | 'flashlight' | 'hint' | 'folder' | 'drop' | 'photo'
   | (string & {});
 
 /** First keyboard code = the one shown and rebound; the others stay as alternatives as long as nothing else claims them. */
@@ -22,12 +22,13 @@ export const DEFAULT_BINDINGS: Record<string, string[]> = {
   hint: ['KeyQ', 'Tab', 'Pad12'],
   folder: ['KeyM', 'Pad2'],
   drop: ['KeyQ', 'Pad13'],
+  photo: ['KeyR', 'Pad6'],
 };
 
 /** What the settings menu offers, in this order. */
-export const REBINDABLE: ActionName[] = ['forward', 'back', 'left', 'right', 'run', 'crouch', 'interact', 'flashlight', 'hint', 'folder', 'drop', 'pause'];
+export const REBINDABLE: ActionName[] = ['forward', 'back', 'left', 'right', 'run', 'crouch', 'interact', 'flashlight', 'hint', 'folder', 'drop', 'photo', 'pause'];
 /** On a gamepad the left stick walks; only these actions have buttons. */
-export const PAD_REBINDABLE: ActionName[] = ['run', 'crouch', 'interact', 'flashlight', 'hint', 'folder', 'drop', 'pause'];
+export const PAD_REBINDABLE: ActionName[] = ['run', 'crouch', 'interact', 'flashlight', 'hint', 'folder', 'drop', 'photo', 'pause'];
 /** Actions that share a key by default on purpose. */
 const MAY_SHARE = [['hint', 'drop']];
 const mayShare = (a: string, b: string): boolean => MAY_SHARE.some((p) => p.includes(a) && p.includes(b));

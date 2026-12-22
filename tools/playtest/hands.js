@@ -22,7 +22,7 @@
   window.__botExtra = (g, goal, api) => {
     if (wiredG !== g) wire(g);
     const ph = g.director.current, now = api.now;
-    if (!/^act2\.foley|^act3\.(calls|mask|slides|reverse|show|boiler|dorm)|^act4\.(morning|erase|place|door|echo)/.test(ph)) return false;
+    if (!/^act2\.(foley|darkroom)|^act3\.(calls|mask|slides|reverse|show|boiler|dorm)|^act4\.(morning|erase|place|door|echo)/.test(ph)) return false;
     const only = (o) => { window.__bot.own = true; for (const c of HANDS) api.key(c, !!o[c]); };
     const press = (id) => { // hingehen, ansehen, E
       const it = g.interaction.get(`${ph}:${id}`); if (!it) return false;
@@ -61,6 +61,27 @@
       const o = {}; if (m) { const k = HANDS[m[1] - 1]; o[k] = k === 'KeyH' ? Math.floor(now * 2) % 2 : 1; }
       if (goal && goal.kind === 'go') return false;
       only(o); return true;
+    }
+    if (ph === 'act2.darkroom') { // Fotos: hingehen, zielen, Taste halten und loslassen. Schloss: Pfeiltasten. Danach ein Bild wählen und wiegen.
+      const lock = document.querySelector('#photo-lock');
+      if (lock) {
+        if ((st.tick = (st.tick || 0) + 1) % 2) return true;
+        const code = g.flags.get('dark_code'), cells = [...lock.querySelectorAll('.walze')], at = cells.findIndex((c) => c.classList.contains('an')), have = cells.map((c) => c.querySelector('b').textContent).join('');
+        const bad = [0, 1, 2, 3].find((i) => have[i] !== code[i]);
+        const k = bad === undefined ? 'Enter' : at < bad ? 'ArrowRight' : at > bad ? 'ArrowLeft' : 'ArrowUp';
+        for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: k, key: k })); return true;
+      }
+      if (goal?.kind !== 'do') { for (const c of ['KeyR', 'KeyA', 'KeyD']) api.key(c, false); return false; } // sonst läuft er nach dem Wiegen seitwärts weiter
+      if (g.player.movementLocked) { only({}); const right = Math.floor(now / 0.8) % 2; api.key('KeyD', !!right); api.key('KeyA', !right); return true; }
+      api.key('KeyA', false); api.key('KeyD', false);
+      const pick = 'dark.photo_' + (window.__bot.fixed || 'margit');
+      if (g.interaction.get(`${ph}:${pick}`)) return press(pick);
+      const found = String(g.flags.get('dark_found') || '').split(','), spot = goal.target || ['foley.door', 'waiting.aquarium', 'kitchen.calendar', 'reception.phone'].find((_, i) => !found.includes(`dark.${i + 1}`));
+      if (!spot) return true;
+      const zone = { 'waiting.aquarium': ['wartezimmer', 'zone.waiting'], 'kitchen.calendar': ['teekueche', 'zone.kitchen'], 'reception.phone': ['empfang', 'zone.reception'] }[spot]; // erst in den Raum, sonst bleibt er hinter der Wand stehen
+      const w = api.walk(zone && window.__world.roomAt(g.player.position.x, g.player.position.z) !== zone[0] ? zone[1] : spot, 0.9 + (Math.floor((now - st.goalAt) / 15) % 4) * 0.4);
+      if (w === 'walk' || w === 'door') { api.key('KeyR', false); return true; }
+      api.key('KeyW', false); api.aim(g.services.get('world').getObject(spot), 0); api.key('KeyR', (now - st.goalAt) % 4 < 1); return true;
     }
     if (ph === 'act2.foley') {
       const t = goal?.text || '', m = /(\d)\D+(\d)\D*$/.exec(t);

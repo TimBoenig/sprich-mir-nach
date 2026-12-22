@@ -43,6 +43,7 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 | `src/dread` | Grusel zwischen den Situationen | `dread.md` |
 | `src/audio` | Geräusche, Musik, Sprechstimmen | `audio.md`, `voices.md` |
 | `src/ui` | Menüs, Untertitel, Anzeige | `ui.md` |
+| `src/photo` | Sofortbildkamera: Verborgenes, das nur auf Fotos zu sehen ist | `photo.md` |
 | `src/guide` | Ziele und Wegweiser | `guide.md` |
 | `src/i18n` | Englisch | `desktop.md` |
 | `src/achievements`, `src/extras`, `src/eggs`, `src/stats` | Erfolge, Andenken-Album, Easter Eggs, Statistik | gleichnamig |

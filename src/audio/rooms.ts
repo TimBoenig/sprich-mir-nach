@@ -30,6 +30,7 @@ export const ROOM_SOUNDS: Record<string, RoomSound> = {
   regie: R('bed_office', 0.45, 'closet', ['drinnen', 'technik']),
   lichtstudio: R('bed_office', 0.45, 'studio', ['drinnen', 'technik', 'holz', 'oben'], { dark: 'bed_corridor' }),
   geraeuschkammer: R('bed_office', 0.25, 'closet', ['holz', 'technik']),
+  dunkelkammer: R('bed_corridor', 0.3, 'tiled', ['wasser', 'rohre', 'oben']),
   sendesaal: R('bed_hall', 0.6, 'studio', ['drinnen', 'holz', 'oben', 'technik']),
   maske: R('bed_office', 0.35, 'room', ['drinnen', 'rohre']),
   sonnengang: R('bed_corridor', 0.45, 'corridor', ['drinnen', 'holz', 'oben']),

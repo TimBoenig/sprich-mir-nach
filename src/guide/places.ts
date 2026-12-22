@@ -30,6 +30,7 @@ export const GO_TO: Record<string, string> = {
   'zone.juna': tr('in Junas Zimmer'),
   'zone.place': tr('durch die neue Tür neben Junas Zimmer'),
   'zone.geraeuschkammer': tr('in die Geräuschkammer'),
+  'zone.dunkelkammer': tr('in die Dunkelkammer'),
   'zone.maske': tr('in den Maskenraum'),
   'zone.sendesaal': tr('in den Sendesaal'),
   'zone.hallraum': tr('in den Hallraum neben dem Archiv'),

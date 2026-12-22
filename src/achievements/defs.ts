@@ -53,6 +53,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   a('end_d', ['Platz frei', 'Ende D.'], ['Space Available', 'Ending D.'], { story: 'ERF_20', hidden: true }),
   a('prime', ['Kein Prozent zu viel', 'Mit der kleinsten Zahl aus dem Haus, die es zulässt.'], ['Not One Percent Too Many', 'Left the house with the lowest number it allows.'], { story: 'ERF_22', hidden: true }),
   a('undeliverable', ['Unzustellbar', 'Die Einladung 0418 ist nie angekommen.'], ['Undeliverable', 'Invitation 0418 never arrived.'], { story: 'ERF_23', hidden: true }),
+  a('dark_side', ['Schattenseite', 'Alle sechs Schattenbilder fotografiert.'], ['Dark Side', 'Photographed all six shadow pictures.'], { story: 'ERF_24' }),
   // ---- Vom Spiel selbst erkannt
   a('hands_over_eyes', ['Hände vor die Augen', 'Die Kamera abgedeckt. Das hilft nichts.'], ['Hands Over Your Eyes', 'Covered the camera. It doesn\'t help.']),
   a('we_hear_anyway', ['Wir hören trotzdem', 'Das Mikrofon stummgeschaltet.'], ['We Hear You Anyway', 'Muted the microphone.']),

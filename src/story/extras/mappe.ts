@@ -14,7 +14,7 @@ import { recapFor, whoFor } from './recap';
 import { T } from './text';
 
 /** Alle Fundstücke in der Reihenfolge der Mappe. */
-export const FUNDE = ['01', '02', '03', '05', '06', '07', '13', '09', '10', '14', '15', '16', '17', '18', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'] as const;
+export const FUNDE = ['01', '02', '03', '05', '06', '07', '13', '09', '10', '14', '15', '16', '17', '18', '19', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'] as const;
 
 export interface Mappe {
   /** Notiz NOTIZ_<id> aufnehmen. true, wenn sie neu ist. */
