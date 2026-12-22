@@ -20,7 +20,11 @@ export interface Interactable {
   onFocus?(focused: boolean): void;
 }
 
+/** Kleines (Karten, Schilder, Schlüssel) gilt auch als getroffen, wenn der Blick so knapp daneben oder von hinten darauf geht. */
+const NEAR_MISS = 0.3, SMALL = 0.7;
+
 export class InteractionSystem {
+  private sizes = new WeakMap<THREE.Object3D, { centre: THREE.Vector3; small: boolean }>();
   private items = new Map<string, Interactable>();
   private ray = new THREE.Raycaster();
   private centre = new THREE.Vector2(0, 0);
@@ -64,6 +68,7 @@ export class InteractionSystem {
         if (h.distance <= (it.range ?? 2.2)) hit = it;
         break;
       }
+      hit ??= this.nearMiss(owner);
     }
     if (hit !== this.focused) {
       this.focused?.onFocus?.(false);
@@ -76,6 +81,27 @@ export class InteractionSystem {
       ctx.bus.emit('interact:use', { id: hit.id });
       try { hit.onInteract(ctx); } catch (e) { console.error(`[interaction] ${hit.id}`, e); }
     }
+  }
+
+  /** Das Kleine, an dem der Blick am knappsten vorbeigeht. Zählt nur, wenn nichts genau getroffen ist. */
+  private nearMiss(items: Map<THREE.Object3D, Interactable>): Interactable | null {
+    const at = new THREE.Vector3(), { origin, direction } = this.ray.ray;
+    let best: Interactable | null = null, off = NEAR_MISS;
+    for (const [object, it] of items) {
+      const range = it.range ?? 2.2;
+      if (at.setFromMatrixPosition(object.matrixWorld).distanceTo(origin) > range + SMALL) continue;
+      let size = this.sizes.get(object);
+      if (!size) {
+        const box = new THREE.Box3().setFromObject(object), d = box.getSize(new THREE.Vector3());
+        size = { centre: object.worldToLocal(box.getCenter(new THREE.Vector3())), small: !box.isEmpty() && Math.max(d.x, d.y, d.z) < SMALL };
+        this.sizes.set(object, size);
+      }
+      if (!size.small || object.localToWorld(at.copy(size.centre)).distanceTo(origin) > range) continue;
+      if (at.clone().sub(origin).dot(direction) <= 0) continue;
+      const miss = this.ray.ray.distanceToPoint(at);
+      if (miss < off) { off = miss; best = it; }
+    }
+    return best;
   }
 }
 
