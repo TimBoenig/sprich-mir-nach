@@ -103,8 +103,13 @@ export const endings: PhaseDef[] = [
     const { ctx } = s;
     prepareScores(s, 'mus_ende_c');
     s.cue('morgenroth.eyesOpen');
-    await s.say('EC_01');
-    if (await s.reach('archive.chair', { radius: 2, timeout: 15, fallbackWait: 1 })) await s.say('EC_02');
+    // Sein erstes Wort seit 1987, diesmal mit Stimme
+    const erSagt = async (id: string): Promise<void> => {
+      s.cue('prop.call:morgenroth', { fn: 'mitsprechen', args: [true] });
+      try { await s.say(id); } finally { s.cue('prop.call:morgenroth', { fn: 'mitsprechen', args: [false] }); }
+    };
+    await erSagt('EC_01');
+    if (await s.reach('archive.chair', { radius: 2, timeout: 15, fallbackWait: 1 })) await erSagt('EC_02');
     s.sign('EC_03'); s.sign('EC_04');
     s.decay(0);
     await endingDrive(s, 'c');

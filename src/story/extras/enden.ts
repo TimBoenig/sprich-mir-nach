@@ -20,8 +20,8 @@ const score = (s: Script): Score => s.ctx.services.get('audio') as unknown as Sc
 /** Musik schon laden, solange noch gespielt wird. */
 export function prepareScores(s: Script, ...names: string[]): void { for (const n of names) void score(s).prepareScore?.(n); }
 
-/** Eine Folge mit ihrer Musik spielen. Kehrt immer zurück, auch übersprungen oder ohne Kamera-Dienst. */
-export async function drive(s: Script, music: string | null, shots: readonly Shot[], o: { hold?: 'black' | 'white' } = {}): Promise<void> {
+/** Eine Folge mit ihrer Musik spielen, danach Schwarz (`hold: null`: gleich zurück zum Spieler). Kehrt immer zurück, auch übersprungen oder ohne Kamera-Dienst. */
+export async function drive(s: Script, music: string | null, shots: readonly Shot[], o: { hold?: 'black' | 'white' | null } = {}): Promise<void> {
   const kino = s.ctx.services.tryGet('kino'), audio = score(s);
   if (!kino) return;
   const total = shots.reduce((n, x) => n + x.seconds, 0);
@@ -29,7 +29,7 @@ export async function drive(s: Script, music: string | null, shots: readonly Sho
   s.cue('situation.on:film');
   try {
     if (music) void audio.playScore?.(music, { fade: 0.05, room: 0.15 })?.catch?.(() => false);
-    void kino.play(shots, { hold: o.hold ?? 'black', follow: () => (music ? audio.scoreTime ?? 0 : 0) }).then((how) => {
+    void kino.play(shots, { hold: o.hold === null ? undefined : o.hold ?? 'black', follow: () => (music ? audio.scoreTime ?? 0 : 0) }).then((how) => {
       over = true;
       if (music && how !== 'end') audio.stopScore?.(0.5);
     });
@@ -219,7 +219,10 @@ function endingC(s: Script, b: Buehne): Shot[] {
       onStart: () => {
         decay(s, 0); b.light('archiv', true);
         b.cue('actor.hide:morgenroth'); b.cue('prop.show:morgenroth', { on: false });
-        b.put('ende_vater', 'archiv', -6.2, -26.58, 200, { pose: 'sitzen', wer: 'herr' });
+        // Das Band ist von ihm abgefallen, der Blick und das Wort sind da
+        b.cue('prop.show:archiv_gespinst', { on: false });
+        b.cue('prop.on:archiv_monitor', { on: true }); b.cue('prop.text:archiv_monitor', { text: '0001\n100 %' });
+        b.put('ende_vater', 'archiv', -6.2, -26.58, 200, { pose: 'sitzen', wer: 'morgenroth' });
         b.call('ende_vater', 'setHead', 0, 24, 0);
       },
       onFrame: (t) => {

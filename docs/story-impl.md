@@ -85,7 +85,8 @@ Prüfen: `tests/story.v3.test.ts`.
 
 | Datei | Inhalt |
 | --- | --- |
-| `extras/forWhom.ts` | Clip `FUER` (Akt 1), Fernseher, Kopfhörer, Einladung 0418, Brief am Ausgang, Nachspiel der Enden |
+| `extras/vater.ts` | `act4.archive`: Kamerafahrt um Morgenroth, Kopfhörer, Junas Lied und die 99,9 % |
+| `extras/forWhom.ts` | Clip `FUER` (Akt 1), Fernseher, Einladung 0418, Brief am Ausgang, Nachspiel der Enden |
 | `extras/place.ts` | Abschnitt `act4.place` (Raum `kulisse_0417`, `src/world/levels/deinPlatz.ts`), läuft ohne Kamera mit der Maus |
 | `extras/folder.ts` | falsche Notizen `F1` bis `F3`, Prüfblatt über `mappe.audit()`, Regel zum blassen Andenken |
 | `extras/floor.ts` | Untergrenze der Vollständigkeit je Abschnitt (`completeness.setFloor`) |

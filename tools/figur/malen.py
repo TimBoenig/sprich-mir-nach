@@ -98,6 +98,7 @@ def oberflaeche(fig, P, T, N, sp):
         return c
 
     m = who('hand'); C[m] = haut(m)
+    if sp.get('alt'): q = p[m]; C[m] = mix(mix(C[m], (96, 66, 46), .55 * smooth(.25, .4, fbm(q, 55, 17))), (74, 62, 74), .4 * smooth(.05, .0, np.abs(fbm(q, 22, 9, 3))))
     for l in ('L', 'R'):
         q = p[m]; tip = smooth(fig.J['tip' + l][1], fig.J['tip' + l][1] - 0.05, q[:, 1])
         C[m] = mix(C[m], (52, 40, 34) if leer else (206, 140, 116), tip * (0.75 if leer else 0.3) * ((q[:, 0] > 0) == (l == 'R')))
@@ -109,8 +110,19 @@ def oberflaeche(fig, P, T, N, sp):
     front = smooth(0, .5, nn[:, 2]); x, y = q[:, 0], q[:, 1]
     mouth = np.array(fig.parts[names.index('helper-upper-teeth')]['P']).mean(0); my = mouth[1] - 0.004
     G = lambda cx, cy, sx, sy: np.exp(-((np.abs(x) - cx) / sx) ** 2 - ((y - cy) / sy) ** 2) * front
+    if sp.get('alt'):
+        # Alte Haut: Furchen in Stirn, Wange und Augenwinkel, Tränensäcke, Altersflecken. Gemalt, weil das Taschenlicht echtes Relief flach macht
+        w = .0022 * np.sin(x * 60 + 1) + .0015 * noise(q, 40, 31); F = (70, 48, 38)
+        for h, k in ((.040, .55), (.052, .7), (.064, .6), (.077, .4)): c = mix(c, F, k * np.exp(-((y - ey - h - w + 1.2 * x ** 2) / .0013) ** 2) * smooth(.052, .035, np.abs(x)) * front)
+        for sx in (.006, -.007): c = mix(c, F, .6 * np.exp(-((x - sx) / .0012) ** 2) * smooth(ey + .004, ey + .012, y) * smooth(ey + .034, ey + .024, y) * front)
+        for k, (dy, dx) in enumerate(((.004, .5), (-.002, .1), (-.008, -.35))): c = mix(c, F, .55 * np.exp(-((y - ey - dy - dx * (np.abs(x) - ex * 1.5)) / .0011) ** 2) * smooth(ex + .017, ex + .022, np.abs(x)) * smooth(ex + .040, ex + .030, np.abs(x)))
+        for dy, k in ((-.017, .8), (-.024, .5)): c = mix(c, F, k * np.exp(-((y - ey - dy - 26 * (np.abs(x) - ex) ** 2) / .0016) ** 2) * smooth(.019, .013, np.abs(np.abs(x) - ex)) * front)
+        c = mix(c, (92, 62, 56), .55 * G(ex, ey - .011, .017, .008) + .4 * G(ex * .7, ey + .004, .010, .010))
+        c = mix(c, (84, 60, 48), .55 * G(ex * 1.5, ey - .052, .011, .022))
+        c = mix(c, (104, 70, 46), .5 * smooth(.28, .42, fbm(q, 60, 17)) * smooth(ey - .01, ey + .05, y))
+        c = mix(c, F, .5 * smooth(.08, .0, np.abs(noise(q * np.array([1, 2.6, 1]), 60, 23))) * smooth(ey - .03, ey - .08, y))
     if not leer:
-        c = mix(c, (206, 122, 98), 0.34 * G(ex * 1.45, ey - .036, .018, .016) + 0.25 * G(0, ey - .042, .012, .012) + .3 * ohr)
+        c = mix(c, (206, 122, 98), (0.34 - .2 * sp.get('alt', False)) * G(ex * 1.45, ey - .036, .018, .016) + 0.25 * G(0, ey - .042, .012, .012) + .3 * ohr)
         c = mix(c, (150, 104, 84), 0.42 * G(ex, ey + .001, .022, .014))
         if sp['gender'] > .5: c = mix(c, (132, 112, 100), 0.34 * smooth(ey - .05, ey - .07, y) * smooth(ey - .135, ey - .11, y) * (0.8 + .3 * noise(q, 500, 4)) * smooth(.02, .06, q[:, 2] - fig.cz))
         lc = sp.get('lippen', (164, 104, 88)); c = mix(c, lc, .85 * smooth(.3, .7, lip))
@@ -172,11 +184,21 @@ def oberflaeche(fig, P, T, N, sp):
         v = fr & (y > tief) & (np.abs(x) < w); c = mix(c, np.array(sp['hemd']) * (1 + .04 * noise(q, 60, 3))[:, None], v * 1.)
         tw = .012 + np.clip((ny - .03 - y) / .24, 0, 1) * .022; c = mix(c, np.array(sp['schlips']) * (1 + .3 * (np.sin((x + y) * 330) > .55))[:, None], v & (np.abs(x) < tw) & (y < ny - .02)); c = mix(c, np.array(sp['schlips']) * .75, v & (np.hypot(x / .017, (y - ny + .022) / .014) < 1))
         c = mix(c, np.array(sp['hemd']) * .55, v * ln(np.abs(x) - tw, .004) * .8)
-        lw = w + .012 + .042 * smooth(tief, ny - .1, y) * smooth(ny + .02, ny - .085, y); rev = fr & (y > tief) & (np.abs(x) >= w) & (np.abs(x) < lw)
-        c = mix(c, np.array(sp['stoff']) * 1.13, rev * .8); c = mix(c, np.array(sp['stoff']) * .3, .9 * fr * (y > tief) * (ln(np.abs(x) - lw, .0035) + ln(np.abs(x) - w, .0035)))
-        c = mix(c, np.array(sp['stoff']) * .3, .9 * fr * ln(x + .006 + (tief - y) * .06, .003) * (y < tief)); c = mix(c, np.array(sp['stoff']) * .3, .8 * fr * ln(y - (ny - .115) - (np.abs(x) - .06) * .5, .0025) * (np.abs(x) > w + .015) * (np.abs(x) < lw))
-        for i in range(2): r = np.hypot(x - .004, y - tief + .02 + i * .095); c = mix(c, (30, 18, 12), smooth(.0115, .008, r) * fr); c = mix(c, (120, 86, 50), smooth(.008, .006, r) * fr)
-        for sx in (-1, 1): c = mix(c, np.array(sp['stoff']) * .35, .9 * (z > 0) * ln(y - (fig.saumlage[0] - .01) - .02 * (np.abs(x) - .1), .004) * (np.abs(np.abs(x) - .115) < .05)); c = mix(c, sp['hemd'], .9 * fr * (np.abs(x - .098) < .026) * (np.abs(y - (ny - .165) - .012 * np.sin(x * 120)) < .009))
+        if sp.get('strick'):
+            # Strickjacke: Rippen, breite Blende mit Knöpfen, statt Revers und Taschenklappen
+            am = np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')]); rp = np.where(am, np.arctan2(z, np.abs(x) - .2) * .05, np.arctan2(x, z + .02) * .14)
+            hemd = v & (y > tief); c = mix(c, np.array(sp['stoff']) * .45, .75 * smooth(.1, .8, np.cos(rp * 1150)) * ~hemd); c = mix(c, np.array(sp['stoff']) * 1.4, .4 * smooth(.55, 1, -np.cos(rp * 1150)) * ~hemd)
+            bl = fr & (np.abs(np.abs(x) - np.where(y > tief, w + .009, 0)) < .011); c = mix(c, np.array(sp['stoff']) * 1.25 * (1 + .25 * np.sin(y * 900))[:, None], bl * .9)
+            c = mix(c, np.array(sp['stoff']) * .25, .9 * fr * (y > tief) * ln(np.abs(x) - w - .021, .003))
+            for i in range(6): r = np.hypot(x, y - (tief - .03 - i * .062)); c = mix(c, (18, 14, 12), smooth(.0095, .008, r) * fr); c = mix(c, (92, 70, 48), smooth(.0075, .006, r) * fr)
+            # Staub und Mottenlöcher
+            c = mix(c, (96, 86, 74), .22 * smooth(.0, .5, fbm(q, 7, 41)) + .25 * smooth(.5, 1, n[m][:, 1])); c = mix(c, (12, 9, 8), smooth(.66, .7, noise(q, 62, 44)) * ~hemd * .9)
+        else:
+            lw = w + .012 + .042 * smooth(tief, ny - .1, y) * smooth(ny + .02, ny - .085, y); rev = fr & (y > tief) & (np.abs(x) >= w) & (np.abs(x) < lw)
+            c = mix(c, np.array(sp['stoff']) * 1.13, rev * .8); c = mix(c, np.array(sp['stoff']) * .3, .9 * fr * (y > tief) * (ln(np.abs(x) - lw, .0035) + ln(np.abs(x) - w, .0035)))
+            c = mix(c, np.array(sp['stoff']) * .3, .9 * fr * ln(x + .006 + (tief - y) * .06, .003) * (y < tief)); c = mix(c, np.array(sp['stoff']) * .3, .8 * fr * ln(y - (ny - .115) - (np.abs(x) - .06) * .5, .0025) * (np.abs(x) > w + .015) * (np.abs(x) < lw))
+            for i in range(2): r = np.hypot(x - .004, y - tief + .02 + i * .095); c = mix(c, (30, 18, 12), smooth(.0115, .008, r) * fr); c = mix(c, (120, 86, 50), smooth(.008, .006, r) * fr)
+            for sx in (-1, 1): c = mix(c, np.array(sp['stoff']) * .35, .9 * (z > 0) * ln(y - (fig.saumlage[0] - .01) - .02 * (np.abs(x) - .1), .004) * (np.abs(np.abs(x) - .115) < .05)); c = mix(c, sp['hemd'], .9 * fr * (np.abs(x - .098) < .026) * (np.abs(y - (ny - .165) - .012 * np.sin(x * 120)) < .009))
         c = mix(c, np.array(sp['hemd']), 1. * smooth(fig.J['handL'][1] + .026, fig.J['handL'][1] + .023, y) * np.isin(pt[m], [i for i, s in enumerate(names) if s.startswith('arm')]))
     C[m] = c
     m = who('bein'); C[m] = stoff(m, sp['hose'], 0) if not rock else haut(m) * .0 + np.array(sp['hose'], float) * (1 + .05 * noise(p[m], 300, 2))[:, None]
@@ -184,7 +206,7 @@ def oberflaeche(fig, P, T, N, sp):
     m = who('schuh'); C[m] = np.array(sp['schuh'], float) * (1 + .15 * fbm(p[m], 30, 4))[:, None]; C[m] = mix(C[m], (16, 11, 8), smooth(.02, .014, p[m][:, 1]))
 
     # ------------------------------------------------ Haar
-    m = who('haar', 'str'); q = p[m]; a = np.arctan2(q[:, 0], q[:, 2] - fig.cz); s = np.sin(a * 60 + 6 * noise(q, 12, 4)) * .5 + np.sin(a * 151 + 4 * noise(q, 20, 5)) * .5 + noise(np.stack([a * 40, q[:, 1] * 2, a * 0], 1), 3, 6)
+    m = who('haar', 'str', 'bart'); q = p[m]; a = np.arctan2(q[:, 0], q[:, 2] - fig.cz); s = np.sin(a * 60 + 6 * noise(q, 12, 4)) * .5 + np.sin(a * 151 + 4 * noise(q, 20, 5)) * .5 + noise(np.stack([a * 40, q[:, 1] * 2, a * 0], 1), 3, 6)
     C[m] = np.array(sp['haarfarbe'], float) * np.clip(1 + .3 * s, .3, 2)[:, None]
 
     # ------------------------------------------------ Verfall

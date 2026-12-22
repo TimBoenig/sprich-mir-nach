@@ -1,0 +1,185 @@
+/**
+ * Junas Vater (act4.archive). Dr. Morgenroth sitzt seit 1987 im Archiv: Augen zu, Mund zu, Kopfhörer auf, vom eigenen Tonband eingesponnen.
+ *
+ *  1. Eine einzige Lampe brennt über ihm. Von hinten sieht man nur den Sessel und die Bänder, die aus ihm zur Decke wachsen.
+ *  2. Kamerafahrt um den Sessel herum bis zu seinem Gesicht, dazu Juna: „Das ist mein Vater.“ Danach steht der Spieler vor ihm.
+ *  3. Kopfhörer: Er tastet nach dem, was fehlt, und spricht jeden von Junas Sätzen stumm mit. Er kann sie alle auswendig.
+ *  4. Juna summt, und er hört es zum ersten Mal nicht vom Band. Kopf und Hand heben sich, er weint, fast sagt er ein Wort.
+ *     Seine Anzeige steigt über 99 %, dann presst er den Mund zu und sinkt zurück. „Es fehlt ein Blick und ein Wort“ (Diktatband 4).
+ */
+import * as THREE from 'three';
+import type { Shot } from '../../kino';
+import type { P3 } from '../../kino/path';
+import type { Script } from '../script';
+import { tr } from '../../i18n/lang';
+import { Buehne } from './buehne';
+import { drive } from './enden';
+import { T } from './text';
+import { move, sfx, shock, situation } from './util';
+
+const ER = 'morgenroth', RAUM = 'archiv', LAMPE = 1, HELL = 0.4;
+/** Junas Sätze von drei Bändern, dreimal derselbe Wortlaut. */
+const JEDES_BAND: [band: string, id: string][] = [['0414', 'A2_BLI_05'], ['0415', 'A2_BLI_05'], ['0416', 'A2_BLI_05']];
+/** Sessel in der Welt, Blickrichtung 200 Grad. Der Spieler steht nach der Fahrt vor ihm. */
+const SESSEL: P3 = [-6.2, -3, -26.5], VOR = { x: -6.68, z: -27.82 }, AUGE = 1.6;
+const GESICHT: P3 = [-6.27, -1.8, -26.68];
+
+export class Vater {
+  private readonly b: Buehne;
+  constructor(private readonly s: Script) { this.b = new Buehne(s.ctx); }
+
+  private ruf(fn: string, ...args: unknown[]): void { move(this.s, ER, fn, ...args); }
+  private anzeige(text: string): void { this.s.cue('prop.on:archiv_monitor', { on: true }); this.s.cue('prop.text:archiv_monitor', { text: `0001\n${text}` }); }
+  private gesicht(): THREE.Vector3 { return new THREE.Vector3(...GESICHT); }
+  private nah(m: number): boolean { const p = this.s.ctx.player.position; return Math.hypot(p.x - SESSEL[0], p.z - SESSEL[2]) < m; }
+
+  /** Im dunklen Archiv geht eine Lampe an. */
+  anfang(): void {
+    this.b.lamp(RAUM, LAMPE, true, { level: HELL });
+    sfx(this.s, 'switch', 'archive.chair', 1);
+    this.ruf('wach', false); this.ruf('kopf', 6, 8, 5);
+    this.s.cue('prop.call:archiv_band', { fn: 'run', args: [true, 0.5] });
+    this.anzeige(tr('99 %'));
+  }
+
+  /** Vor dem Regalgang geht seine Lampe wieder aus. */
+  ende(): void {
+    this.b.lamp(RAUM, LAMPE, false, { level: 1, fade: 1.5 });
+    this.s.cue('prop.call:archiv_band', { fn: 'run', args: [false] });
+  }
+
+  /** Einmal um den Sessel herum. Kostet nichts, wenn man überspringt: Danach steht man in jedem Fall vor ihm. */
+  async begegnung(): Promise<void> {
+    const { s } = this, p = s.ctx.player;
+    const vorn = (): void => {
+      p.teleport(new THREE.Vector3(VOR.x, p.position.y, VOR.z), 0, 0);
+      const d = this.gesicht().sub(p.eyePosition());
+      p.yaw = Math.atan2(-d.x, -d.z); p.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
+    };
+    const shots: Shot[] = [
+      {
+        // Von der Decke, wo die Bänder herkommen, am Stamm hinunter auf den Sessel
+        seconds: 5.5, path: [[-5.5, -0.75, -24.2], [-5.6, -1.35, -24.3]], look: [[-6.2, -0.35, -26.4], [-6.15, -1.9, -26.4]], fov: [58, 48], shake: 0.3, room: RAUM, fadeIn: { seconds: 0.5 },
+        onStart: () => sfx(s, 'creak', 'archive.chair', 0.5),
+      },
+      {
+        // Seitlich herum: erst Haar und Kopfhörer, dann das Gesicht
+        seconds: 7.5, path: [[-4.9, -1.75, -25.9], [-4.95, -1.75, -26.9], [-5.6, -1.75, -27.6], [-6.45, -1.75, -27.75]], look: [[-6.2, -1.85, -26.5], GESICHT], fov: [40, 34], shake: 0.35, room: RAUM,
+        onStart: () => sfx(s, 'breath', 'archive.chair', 0.9),
+      },
+      {
+        // Die Hand auf der Lehne klopft drei Töne
+        seconds: 3.2, path: [[-5.72, -1.86, -27.62], [-5.78, -1.92, -27.54]], look: [-6.04, -2.3, -26.94], fov: 27, shake: 0.2, room: RAUM,
+        onStart: () => this.ruf('finger'),
+      },
+      {
+        // Zurück in die Augen des Spielers
+        seconds: 4, path: [[-6.42, -1.82, -27.3], [VOR.x, SESSEL[1] + AUGE, VOR.z]], look: GESICHT, fov: [30, 70], shake: 0.25, room: RAUM,
+      },
+    ];
+    let da = false;
+    const fahrt = drive(s, null, shots.map((x, i) => (i === shots.length - 1 ? { ...x, onEnd: () => { da = true; vorn(); } } : x)), { hold: null });
+    // Juna spricht über dem Bild und zu Ende, auch wenn jemand überspringt
+    const satz = (async () => { await s.wait(1.2); await s.say('A4_ARC_07'); })();
+    await Promise.all([fahrt, satz]);
+    if (!da) vorn();
+  }
+
+  /** Was er den ganzen Tag hört. */
+  async kopfhoerer(): Promise<void> {
+    const { s } = this, { ctx } = s;
+    if (ctx.flags.get('kopfhoerer')) return;
+    await s.say('A4_KOP_01');
+    await s.interact('archive.chair', T('A4_KOP_P'), { fallbackWait: 1, range: 2.6, goal: T('A4_KOP_Z1') });
+    await situation(s, 'vater', async () => {
+      ctx.player.movementLocked = true;
+      try {
+        void ctx.player.lookAt(this.gesicht(), 0.9);
+        await this.abnehmen();
+        ctx.services.get('audio').duck?.(0.8, 30);
+        for (const [n, id] of JEDES_BAND) await this.band(n, id);
+        // 0416 hat es gemerkt und nachgefragt. Er horcht auf. Zur Antwort kommt der nächste Satz vom Band.
+        this.ruf('kopf', -4, -10, 9, 1.6);
+        await s.say('A4_KOP_G1', { hum: false });
+        await s.wait(1.2);
+        this.ruf('kopf', 6, 6, 5, 1);
+        await this.band('0416', 'A3_BLG_10');
+        await this.band('0417', 'A3_BLG_10');
+        // Das Band steht, sein Mund nicht
+        this.ruf('mitsprechen', true);
+        await s.wait(1.7);
+        this.ruf('mitsprechen', false);
+      } finally { ctx.player.movementLocked = false; }
+      await s.sayAll('A4_KOP_02', 'A4_KOP_03');
+      await this.lied();
+    });
+    ctx.flags.set('kopfhoerer', true);
+  }
+
+  /** Zum ersten Mal seit Jahrzehnten ist es still um ihn. Seine Hand sucht. */
+  private async abnehmen(): Promise<void> {
+    const { s } = this;
+    await s.wait(0.6);
+    sfx(s, 'creak', 'archive.chair', 1);
+    this.ruf('kopfhoerer', false); this.ruf('kopf', -10, 12, -4, 2.2); this.ruf('hand', 'tasten');
+    sfx(s, 'gasp', 'archive.chair', 0.9);
+    shock(s, 'vater_hand', 0.25);
+    await s.wait(3.2);
+    this.ruf('hand', 'ruhe'); this.ruf('kopf', 6, 6, 5, 0.8);
+    await s.wait(1);
+  }
+
+  private async band(n: string, id: string): Promise<void> {
+    const { s } = this;
+    sfx(s, 'tape_play', undefined, 0.7);
+    await s.wait(0.5);
+    this.ruf('mitsprechen', true);
+    try { await s.say(id, { label: T('A4_KOP_B', { n }), hum: false, extraWait: 0 }); } finally { this.ruf('mitsprechen', false); }
+    sfx(s, 'tape_stop', undefined, 0.6);
+    await s.wait(0.6);
+  }
+
+  /**
+   * Eine Einstellung, die so lange steht, wie der Moment dauert: Ton und Spiel geben den Schnitt vor, nicht die Kamera.
+   * Wer überspringt, sieht den Rest mit eigenen Augen.
+   */
+  private nahaufnahme(): { zeige(shot: Shot): void; ende(): void } {
+    const kino = this.s.ctx.services.tryGet('kino');
+    let weg = !kino || !this.nah(4);
+    return {
+      zeige: (shot) => { if (!weg) void kino?.play([{ room: RAUM, shake: 0.25, ...shot }], { hold: 'last' }).then((wie) => { if (wie === 'skip') { weg = true; kino.release(0); } }); },
+      ende: () => { if (!weg) { weg = true; kino?.stop(); kino?.release(0); } },
+    };
+  }
+
+  /** Das Summen ist echt, und er weiß es. */
+  private async lied(): Promise<void> {
+    const { s } = this, { player } = s.ctx, dabei = this.nah(4), bild = this.nahaufnahme();
+    if (dabei) { player.movementLocked = true; void player.lookAt(this.gesicht(), 1.2); }
+    try {
+      bild.zeige({ seconds: 10, path: [[VOR.x, SESSEL[1] + AUGE, VOR.z], [-6.42, -1.72, -27.25]], look: [GESICHT, [-6.25, -1.76, -26.65]], fov: [44, 26], ease: 'linear' });
+      this.ruf('kopf', -34, 14, 0, 0.75); this.ruf('traene');
+      await s.hum('full'); // erst nur das Lied, ohne Worte
+      bild.zeige({ seconds: 14, path: [[-6.6, -1.62, -27.65], [-6.5, -1.7, -27.45]], look: [-6.18, -1.99, -26.65], fov: [60, 54], ease: 'linear' });
+      this.ruf('finger'); this.ruf('hand', 'heben');
+      await s.say('A4_KOP_04');
+      // Fast. Ein Blick und ein Wort fehlen, und beides liegt ihm auf der Zunge.
+      bild.zeige({ seconds: 9, path: [[-6.42, -1.82, -27.3], [-6.4, -1.81, -27.22]], look: [-6.25, -1.76, -26.65], fov: [30, 24], ease: 'linear' });
+      this.ruf('mitsprechen', true);
+      sfx(s, 'riser', undefined, 0.35);
+      for (const w of [tr('99,3 %'), tr('99,6 %'), tr('99,9 %')]) { this.anzeige(w); sfx(s, 'cam_blip', 'archiv_monitor', 1); await s.wait(0.9); }
+      this.ruf('mitsprechen', false); this.ruf('hand', 'ruhe'); this.ruf('kopf', 14, 0, 4, 2.6);
+      this.b.lamp(RAUM, LAMPE, false); sfx(s, 'flicker', 'archive.chair', 0.8);
+      await s.wait(0.5);
+      this.b.lamp(RAUM, LAMPE, true, { level: HELL });
+      this.anzeige(tr('99 %'));
+      sfx(s, 'breath', 'archive.chair', 1);
+      await s.wait(2.2);
+      bild.ende();
+      // Der Spieler setzt ihm den Kopfhörer wieder auf
+      this.ruf('kopfhoerer', true); sfx(s, 'tape_play', 'archive.chair', 0.5);
+      this.ruf('kopf', 6, 8, 5, 0.6);
+      await s.wait(1.2);
+    } finally { bild.ende(); if (dabei) player.movementLocked = false; }
+  }
+}

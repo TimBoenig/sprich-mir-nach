@@ -16,11 +16,11 @@ import {
 } from 'three';
 
 /**
- * Die menschlichen Figuren: Herr und Dame, je einmal heil (Gast von 1979) und einmal leer (Rohling).
+ * Die menschlichen Figuren: Herr und Dame, je einmal heil (Gast von 1979) und einmal leer (Rohling), dazu Dr. Morgenroth, den es nur einmal gibt.
  * Form, Gewichte, Gesichtsformen und Oberfläche liegen fertig in `public/figur/` und kommen aus `tools/figur/` (docs/figuren.md).
  * Eine Figur ist ein einziges Netz mit Gelenken. Aus der Ferne wird ein grobes Netz über denselben Punkten gezeichnet.
  */
-export const FIGUREN = ['herr', 'dame', 'herr_leer', 'dame_leer'] as const;
+export const FIGUREN = ['herr', 'dame', 'herr_leer', 'dame_leer', 'morgenroth'] as const;
 export type FigurName = (typeof FIGUREN)[number];
 /** Gesichtsformen, in dieser Reihenfolge gespeichert. */
 export const GESICHTER = ['zu', 'offen', 'laecheln', 'schrei'] as const;
@@ -134,7 +134,7 @@ export function ladeFiguren(): Promise<void> {
   return (geladen ??= Promise.all(FIGUREN.map(holen)).then(() => { for (const f of [...wartend]) f(); wartend.clear(); }));
 }
 
-/** Oberfläche einer Figur. `blass`: ausgeblichen und hell, für Morgenroth und die Kopie des Spielers. */
+/** Oberfläche einer Figur. `blass`: ausgeblichen und hell, für die Kopie des Spielers. */
 function bild(name: FigurName, blass: boolean): Texture {
   const key = `${name}:${blass}`;
   let t = bilder.get(key);

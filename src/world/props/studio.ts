@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
-import { createGestalt, type GestaltVariant } from '../style/gestalten';
+import { createGestalt, type GestaltVariant, type Wer } from '../style/gestalten';
 import { createGestaltMotion, type GestaltFace } from '../style/gestaltMotion';
 import type { Gangart } from '../style/gang';
 import { tr } from '../../i18n/lang';
@@ -196,7 +196,7 @@ registerProp('rohling', (b) => {
   /**
    * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
    * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts.
-   * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame'), color/bare (ausgeblichen), solid.
+   * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame' | 'morgenroth'), color/bare (ausgeblichen), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
    * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn').
@@ -208,7 +208,7 @@ registerProp('rohling', (b) => {
   let hash = 7;
   for (let i = 0; i < b.id.length; i++) hash = (hash * 31 + b.id.charCodeAt(i)) % 100003;
   const fig = createGestalt(b.ctx.style.materials, {
-    variant: b.p<GestaltVariant>('variant', 'gast'), wer: b.p<'herr' | 'dame' | undefined>('wer', undefined), sit, height: 1.8 * scale, seed: (hash % 1000) / 1000, number: 100 + (hash % 880),
+    variant: b.p<GestaltVariant>('variant', 'gast'), wer: b.p<Wer | undefined>('wer', undefined), sit, height: 1.8 * scale, seed: (hash % 1000) / 1000, number: 100 + (hash % 880),
     pale: b.p('bare', false) || !!b.p<string | null>('color', null),
   });
   fig.userData.keep = true; // nicht zu einem Stück verschmelzen, die Gelenke bewegen sich

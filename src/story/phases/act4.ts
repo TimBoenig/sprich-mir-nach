@@ -7,7 +7,8 @@ import { playTape } from './act1';
 import { safeRoom } from './act2';
 import { shelves } from '../extras/scenes';
 import { inventory } from '../extras/night';
-import { headphones, invitation, theLetter } from '../extras/forWhom';
+import { invitation, theLetter } from '../extras/forWhom';
+import { Vater } from '../extras/vater';
 import { place } from '../extras/place';
 import { film } from '../extras/film';
 import { flee } from '../extras/flucht';
@@ -33,14 +34,19 @@ export const act4: PhaseDef[] = [
   scene('act4.archive', 'act4', { spawn: 'archive', next: 'act4.room', decay: 0.93 }, async (s) => {
     const { ctx } = s;
     s.sign('A4_ARC_01'); s.sign('A4_ARC_06'); s.sign('A4_ARC_11');
+    const vater = new Vater(s);
+    vater.anfang();
+    let da = false; // vor dem Sessel schweigen die Bänder
     const whispers = ['A4_ARC_02', 'A4_ARC_03', 'A4_ARC_04', 'A4_ARC_05'];
-    void (async () => { try { for (const w of whispers) { await s.wait(5); await s.say(w); } } catch { /* */ } })();
+    void (async () => { try { for (const w of whispers) { await s.wait(5); if (da) return; await s.say(w); } } catch { /* */ } })();
     await s.reach('archive.chair', { radius: 2.5, fallbackWait: 3, goal: tr('Geh zum besetzten Sessel im Archiv') });
-    await s.say('A4_ARC_07');
+    da = true;
+    await vater.begegnung();
     await s.say('A4_ARC_08');
     s.offer('archive.tape4', tr('Diktatband 4 anhören'), () => void playTape(s, 4));
-    await headphones(s);
+    await vater.kopfhoerer();
     await invitation(s);
+    vater.ende();
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
     await shelves(s);
     s.next();

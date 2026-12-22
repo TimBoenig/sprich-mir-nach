@@ -6,7 +6,6 @@ import { BoxGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import type { GameContext } from '@core';
 import type { World } from '../../world';
 
-type Lamp = { handle: { setOn?(on: boolean): void }; fixture?: { getObjectByName(n: string): { visible: boolean } | undefined } };
 type Params = Record<string, unknown>;
 
 export class Buehne {
@@ -61,13 +60,8 @@ export class Buehne {
     this.world?.door(id)?.object.traverse((o) => { if (o.userData.setText) o.visible = on; });
   }
   light(room: string, on: boolean): void { this.world?.setRoomLights(room, on); }
-  /** Eine einzelne Deckenlampe. Vorher muss das Raumlicht an sein. */
-  lamp(room: string, index: number, on: boolean): void {
-    const l = (this.world?.room(room)?.lamps as Lamp[] | undefined)?.[index];
-    l?.handle.setOn?.(on);
-    const bulb = l?.fixture?.getObjectByName('bulb');
-    if (bulb) bulb.visible = on;
-  }
+  /** Eine einzelne Deckenlampe. Bei ausgeschaltetem Raumlicht brennt sie allein, bis das Raumlicht wechselt; der Raum bleibt finster. */
+  lamp(room: string, index: number, on: boolean, o: { level?: number; fade?: number } = {}): void { this.world?.setLamp(room, index, on, o); }
   variant(room: string, name: string | null): void { this.world?.setRoomVariant(room, name, 'now'); }
 
   /** Dunkles Flachdach: Im Spiel sieht niemand das Haus von oben, dort liegt nur die helle Rückseite der Decken. */

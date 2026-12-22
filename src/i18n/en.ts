@@ -721,4 +721,5 @@ export const EN: Record<string, string> = {
   "Dröhnt der Kessel, ist es taub: Dreh jedes Ventil zweimal.": "While the boiler roars, it is deaf: turn each valve twice.",
   "Ist es still, quietscht das Ventil. Das kostet, und die Drehung zählt nicht.": "When it is quiet, the valve squeals. That costs you, and the turn doesn't count.",
   "Das Ventil hat in der Stille gequietscht": "The valve squealed in the silence",
+  "99 %": "99 %", "99,3 %": "99.3 %", "99,6 %": "99.6 %", "99,9 %": "99.9 %",
 };

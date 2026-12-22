@@ -79,7 +79,7 @@ export interface RoomRuntime {
   group: THREE.Group;
   shellColliders: Box[];
   props: Map<string, PropInstance>;
-  lamps: { def: LampDef; handle: LampHandle; fixture?: THREE.Object3D }[];
+  lamps: { def: LampDef; handle: LampHandle; fixture?: THREE.Object3D; /** Einzeln geschaltet (setLamp), gilt bis zum nächsten Wechsel des Raumlichts. */ solo?: boolean }[];
   lightsOn: boolean;
   overrides: Map<string, PropOverride>;
   extraProps: PropDef[];
@@ -404,9 +404,9 @@ export class World implements WorldContext {
 
   private applyLights(rt: RoomRuntime): void {
     for (const l of rt.lamps) {
-      l.handle.setOn?.(rt.visible && (rt.lightsOn || !!l.def.always));
+      l.handle.setOn?.(rt.visible && (l.solo ?? (rt.lightsOn || !!l.def.always)));
       const bulb = l.fixture?.getObjectByName('bulb');
-      if (bulb) bulb.visible = rt.lightsOn;
+      if (bulb) bulb.visible = l.solo ?? rt.lightsOn;
     }
   }
 
@@ -661,8 +661,20 @@ export class World implements WorldContext {
     const rt = this.rooms.get(roomId);
     if (!rt || rt.lightsOn === on) return;
     rt.lightsOn = on;
+    for (const l of rt.lamps) l.solo = undefined;
     this.applyLights(rt);
     this.events.emit('light:switch', { room: roomId, on, by });
+  }
+
+  /** Eine einzelne Lampe, unabhängig vom Raumlicht: Der Raum gilt weiter als dunkel. Hält, bis das Raumlicht wechselt. */
+  setLamp(roomId: string, index: number, on: boolean, o: { level?: number; fade?: number } = {}): void {
+    const rt = this.rooms.get(roomId), l = rt?.lamps[index];
+    if (!rt || !l) return;
+    l.solo = on;
+    if (o.level !== undefined) l.handle.setIntensity?.(o.level);
+    l.handle.setOn?.(rt.visible && on, o.fade);
+    const bulb = l.fixture?.getObjectByName('bulb');
+    if (bulb) bulb.visible = on;
   }
 
   roomLightsOn(roomId: string): boolean { return this.rooms.get(roomId)?.lightsOn ?? false; }
