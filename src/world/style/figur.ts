@@ -26,9 +26,9 @@ export type FigurName = (typeof FIGUREN)[number];
 export const GESICHTER = ['zu', 'offen', 'laecheln', 'schrei'] as const;
 
 export const GELENKE = ['pelvis', 'spine', 'neck', 'head', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'hipL', 'hipR', 'kneeL', 'kneeR',
-  'handL', 'handR', 'fingerL', 'fingerR', 'tipL', 'tipR'] as const;
+  'handL', 'handR', 'fingerL', 'fingerR', 'tipL', 'tipR', 'footL', 'footR'] as const;
 export type Gelenk = (typeof GELENKE)[number];
-const ELTERN = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15];
+const ELTERN = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15, 10, 11];
 
 export interface FigurKopf {
   vertices: number; triangles: number; far: number;
@@ -208,13 +208,16 @@ export class Figur {
     };
     parent.add(this.mesh);
     // Grobe Lage der Gelenke, bis die Form geladen ist
-    const y = [0.94, 1.08, 1.5, 1.6, 1.44, 1.44, 1.15, 1.15, 0.9, 0.9, 0.5, 0.5, 0.88, 0.88, 0.8, 0.8, 0.77, 0.77];
-    this.lage(GELENKE.map((g, i) => [g.endsWith('L') ? (i > 7 && i < 12 ? -0.09 : -0.2) : g.endsWith('R') ? (i > 7 && i < 12 ? 0.09 : 0.2) : 0, y[i], 0]));
+    const y = [0.94, 1.08, 1.5, 1.6, 1.44, 1.44, 1.15, 1.15, 0.9, 0.9, 0.5, 0.5, 0.88, 0.88, 0.8, 0.8, 0.77, 0.77, 0.08, 0.08];
+    this.lage(GELENKE.map((g, i) => [g.endsWith('L') ? ((i > 7 && i < 12) || i > 17 ? -0.09 : -0.2) : g.endsWith('R') ? ((i > 7 && i < 12) || i > 17 ? 0.09 : 0.2) : 0, y[i], 0]));
     this.gesicht.position.set(0, 0.07, 0.11);
     this.setze(name);
   }
 
+  /** Lage der Gelenke in Ruhe (Meter, Figur steht auf 0). */
+  ruhe: number[][] = [];
   private lage(j: number[][]): void {
+    this.ruhe = j;
     ELTERN.forEach((e, i) => this.bones[i].position.set(j[i][0] - (e < 0 ? 0 : j[e][0]), j[i][1] - (e < 0 ? 0 : j[e][1]), j[i][2] - (e < 0 ? 0 : j[e][2])));
   }
 

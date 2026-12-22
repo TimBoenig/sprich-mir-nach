@@ -29,7 +29,7 @@ Dazu drei Reaktionen auf Mikro und Webcam (ab Akt 2):
 
 ## Figuren mit eigenem Verhalten (`wesen.ts`, 22.12.)
 
-Bewegt wird in ruckenden Einzelbildern (7 bis 14 je Sekunde), nie weich. Immer nur eine Figur zugleich, Requisite `dread_wesen`. Solange sie da ist, schweigt der Rest des Moduls.
+Hier wird nur der Ort in kleinen Schritten versetzt, Gang und Übergänge macht der Körper selbst (`docs/figuren.md`, Bewegung). Immer nur eine Figur zugleich, Requisite `dread_wesen`. Solange sie da ist, schweigt der Rest des Moduls.
 
 | Id | Was | Ab Akt | Preis |
 |---|---|---|---|

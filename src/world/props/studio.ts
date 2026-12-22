@@ -4,6 +4,7 @@ import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { createGestalt, type GestaltVariant } from '../style/gestalten';
 import { createGestaltMotion, type GestaltFace } from '../style/gestaltMotion';
+import type { Gangart } from '../style/gang';
 import { tr } from '../../i18n/lang';
 import { openScreenView } from './screenView';
 
@@ -207,11 +208,12 @@ registerProp('hintergrund', (b) => {
 registerProp('rohling', (b) => {
   /**
    * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
-   * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts (still, solange man hinsieht).
+   * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts.
    * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer ('herr' | 'dame'), color/bare (ausgeblichen), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
-   * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null), releaseHead(),
-   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null).
+   * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
+   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'kinn').
+   * Wird die Requisite um weniger als 1,7 m versetzt, läuft der Körper sichtbar nach.
    */
   const pose = b.p<string>('pose', 'stehen');
   const sit = pose === 'sitzen';
@@ -243,7 +245,9 @@ registerProp('rohling', (b) => {
   b.api('setArms', ((leftDeg: number, rightDeg: number) => { motion.setArms(deg(leftDeg), deg(rightDeg)); }) as never);
   b.api('setFace', ((f: GestaltFace | null) => motion.setFace(f)) as never);
   b.api('setHang', ((h: number | null) => motion.setHang(h)) as never);
-  b.api('setPose', ((name: string | null) => motion.setPose(name)) as never);
+  b.api('setPose', ((name: string | null, seconds?: number) => motion.setPose(name, seconds)) as never);
+  b.api('setGang', ((art: Gangart | null) => motion.setGang(art)) as never);
+  b.api('setGeste', ((name: string) => motion.setGeste(name)) as never);
   /** Kopf dreht sich zu einem Weltpunkt (nur um die Hochachse, höchstens limit Grad). */
   b.api('lookAt', ((x: number, z: number, limit = 80, pitch = 0, roll = 0) => {
     const p = new THREE.Vector3(); b.group.getWorldPosition(p);

@@ -33,7 +33,7 @@ describe('Figuren aus tools/figur', () => {
 
   it('die Fühler finden den tiefsten Punkt in jeder Haltung', () => {
     const f = lade('herr'), bones = GELENKE.map(() => new THREE.Bone());
-    const eltern = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15], root = new THREE.Group();
+    const eltern = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15, 10, 11], root = new THREE.Group();
     eltern.forEach((e, i) => { const a = f.kopf.joints[i], b = e < 0 ? [0, 0, 0] : f.kopf.joints[e]; bones[i].position.set(a[0] - b[0], a[1] - b[1], a[2] - b[2]); (e < 0 ? root : bones[e]).add(bones[i]); });
     const mesh = new THREE.SkinnedMesh(f.nah, new THREE.MeshBasicMaterial());
     root.add(mesh); mesh.bind(new THREE.Skeleton(bones, f.inverses), new THREE.Matrix4());
@@ -72,5 +72,23 @@ describe('Vorher normal, nachher unheimlich', () => {
     m.update(0.05, 1, sense(0, true));
     m.update(0.05, 60, sense(1, true));
     expect(m.leer).toBe(true);
+  });
+
+  it('versetzt man eine Figur ein Stück, läuft der Körper nach, und alles bleibt endlich', () => {
+    const fig = createGestalt(materials, { seed: 0.4 }), m = createGestaltMotion(fig, { seed: 0.4 }), body = fig.userData.body as THREE.Group;
+    let t = lauf(m, 1, 1, false, 0);
+    t = lauf(m, 0.2, 1, true, t);
+    fig.position.z += 0.6;
+    m.update(0.02, t += 0.02, sense(1, true));
+    expect(body.position.z).toBeLessThan(-0.3);
+    t = lauf(m, 2, 1, true, t);
+    expect(Math.abs(body.position.z)).toBeLessThan(0.02);
+    // Ein weiter Sprung gilt sofort
+    fig.position.z -= 5;
+    m.update(0.02, t += 0.02, sense(1, true));
+    expect(body.position.z).toBeCloseTo(0);
+    for (const p of [...Object.keys(POSES), null]) { m.setPose(p); m.setHang(p === 'kriechen' ? 2.7 : null); t = lauf(m, 0.5, 1, true, t); }
+    fig.updateWorldMatrix(true, true);
+    fig.traverse((o) => { for (const e of o.matrixWorld.elements) if (!Number.isFinite(e)) throw new Error(o.name); });
   });
 });
