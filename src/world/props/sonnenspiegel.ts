@@ -160,11 +160,13 @@ registerProp('spiegelreihe', (b) => {
     const g = put(b.group, new THREE.Group(), r.x, 0, r.z, 0, k ? ((r.rot - 3.25) * PI) / 180 : 0);
     lichter.push(k ? rahmen(b, g, petrol, -1.95, 1.95, ZELLE.h) : rahmen(b, g, petrol, -r.x, w - r.x, ZELLE.h));
     // Raum dahinter, nur von innen zu sehen
-    const z = put(b.group, new THREE.Group(), r.stuhl.x, 0, r.stuhl.z, 0, (r.rot * PI) / 180), l = ZELLE.l + 0.5;
+    const z = put(b.group, new THREE.Group(), r.stuhl.x, 0, r.stuhl.z, 0, (r.rot * PI) / 180), l = ZELLE.l + 0.2;
+    // Übersteht nur nach hinten, hinter den nächsten Rahmen. Vorn stünde sonst eine Kante im Bild
+    z.translateZ(-0.1);
     const flaeche = (fw: number, fh: number, m: THREE.Material, x: number, y: number, rx: number, ry: number): void => { const p = eigen(z, new THREE.PlaneGeometry(fw, fh), m, x, y, 0); p.rotation.set(rx, ry, 0); };
     flaeche(ZELLE.w, l, matt(b, 'orange', 'carpet'), 0, -0.002 - k * 0.001, -PI / 2, 0); flaeche(ZELLE.w, l, decke, 0, ZELLE.h, PI / 2, 0);
     for (const s of [-1, 1]) { flaeche(l, ZELLE.h, petrol, (s * ZELLE.w) / 2, ZELLE.h / 2, 0, -s * PI / 2); flaeche(l, 0.9, sockel, s * (ZELLE.w / 2 - 0.02), 0.45, 0, -s * PI / 2); }
-    ['sun', 'coral', 'cream', 'petrol'].forEach((c, i) => { eigen(z, new THREE.CircleGeometry(1.2 - i * 0.2, 24), matt(b, c, 'carpet'), 0, 0.006 + i * 0.002, 0).rotation.x = -PI / 2; });
+    ['sun', 'coral', 'cream', 'petrol'].forEach((c, i) => { eigen(z, new THREE.CircleGeometry(1.2 - i * 0.2, 24), matt(b, c, 'carpet'), 0, 0.006 + i * 0.002, 0.1).rotation.x = -PI / 2; });
   });
   put(b.group, rbox(w - 3.02, 0.9, 0.03, sockel, 0), (w + 3.02) / 2, 0.45, 0.01);
   // Spiegelbilder der beiden Türen, sonst sähe man, dass das kein Spiegel ist
