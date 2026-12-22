@@ -84,7 +84,7 @@ registerProp('monitor', (b) => {
     mat.map = next;
     mat.needsUpdate = true;
   }) as never);
-  // E am Bildschirm: Vollbild-Ansicht. Hat die Story einen eigenen Prompt gesetzt, hat der Vorrang.
+  // E am Bildschirm: nah heran (screenView.ts). Hat die Story einen eigenen Prompt gesetzt, hat der Vorrang.
   let storyText: string | null | undefined = b.p('prompt', undefined as string | null | undefined);
   b.interact({
     id: b.id, kind: 'monitor', object: b.group, enabled: true,

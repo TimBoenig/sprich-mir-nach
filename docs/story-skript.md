@@ -108,8 +108,8 @@ Ton: Juna ist hinreißend. Wer ihr zuhört, mag sie. Jede Zeile beginnt mit Summ
 | A1_WAR_09 | JUNA | Auf die Plätze. Augen auf. Los! | summt. Start Blinzel-Kalibrierung |
 | A1_WAR_10 | JUNA | Ha! Geblinzelt! Eins zu null für Herrn Schuppe. | summt. Erster Blinzler |
 | A1_WAR_11 | JUNA | Nochmal? Er nimmt jede Revanche an. | summt |
-| A1_WAR_12 | JUNA | Schon wieder! Das waren {n} Sekunden. Er hat übrigens keine Augenlider. Es ist ein bisschen gemein von mir. | summt. Zweiter Blinzler |
-| A1_WAR_13 | JUNA | {n} Sekunden ohne Blinzeln. Das hat hier noch niemand geschafft. Merk dir, wie das geht. | summt. Nur wenn länger als 20 Sekunden |
+| A1_WAR_12 | JUNA | Schon wieder! Er hat übrigens keine Augenlider. Es ist ein bisschen gemein von mir. [{n} Sekunden] | summt. Zweiter Blinzler |
+| A1_WAR_13 | JUNA | So lange ohne Blinzeln! Das hat hier noch niemand geschafft. Merk dir, wie das geht. [{n} Sekunden] | summt. Nur wenn länger als 20 Sekunden |
 | A1_WAR_14 | HAUS | Nummer vier-eins-sieben, bitte in die Stimmkabine. Nummer vier-eins-sieben. | Gong, Durchsage |
 
 ### A1.3b Begrüßungsfilm (R03)
@@ -442,7 +442,7 @@ Neu in Fassung 2. Nach `A2_TEL_05`, bevor das Telefon klingelt. Die Tür verglei
 | A2_ZWI_04 | HAUS | Probe A: Bitte sagen Sie Ihren Namen. | wartet acht Sekunden |
 | A2_ZWI_05 | HAUS | Probe B. | danach Clip `NAME` |
 | A2_ZWI_06 | HAUS | Übereinstimmung. |  |
-| A2_ZWI_07 | HAUS | Andenken null-vier-eins-sieben ist zu {prozent} Prozent vollständig. Der Abgleich ist nicht abgeschlossen. Die Tür bleibt geschlossen. |  |
+| A2_ZWI_07 | HAUS | Andenken null-vier-eins-sieben ist noch nicht vollständig. Der Abgleich ist nicht abgeschlossen. Die Tür bleibt geschlossen. [{prozent} %] |  |
 | A2_ZWI_08 | JUNA | Hast du es gemerkt? Du hast ihm gerade wieder etwas gegeben. Die Tür fragt so höflich. Sie will nur wissen, ob es schon alles kann, was du kannst. Bei hundert macht sie auf. Für es, nicht für dich. | summt. Wenn der Spieler mitgemacht hat |
 | A2_ZWI_09 | JUNA | Du hast nicht mitgemacht. Gut. Genau so. Was du nicht gibst, kann es nicht. Bei hundert macht die Tür auf. Für es, nicht für dich. | summt. Wenn der Spieler beides verweigert hat |
 | A2_ZWI_10 | HAUS | Probe A fehlt. Es wird die vorhandene Aufnahme verwendet. | wenn der Spieler eine Probe verweigert |

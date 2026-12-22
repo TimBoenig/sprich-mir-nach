@@ -17,7 +17,7 @@ Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
 
 ## Echte Sprechstimmen (ElevenLabs, eleven_v4)
 
-- Alle Sprechzeilen DE und EN liegen als `public/voice/<de|en>/<id>.mp3` mit `public/voice/manifest.json` (Dauer `s`, Hash `h`). Zeilen mit `{platzhalter}` bleiben System-Stimme.
+- Alle Sprechzeilen DE und EN liegen als `public/voice/<de|en>/<id>.mp3` mit `public/voice/manifest.json` (Dauer `s`, Hash `h`). Die Stimme des Betriebssystems wird nie benutzt (Tim, 22.12.2026). Was sich ändert (`{n}`, `{prozent}`), steht in eckigen Klammern am Ende der Zeile: im Untertitel zu lesen, aber nicht gesprochen. Auch „Das Spiel kennt dich“ (`src/extras/lines.ts`) hat Aufnahmen: `extra.<id>.mp3`. `tests/speech.test.ts` meldet jede gesprochene Zeile ohne Aufnahme.
 - Stimmen (in ElevenLabs gespeichert, IDs in `tools/voice/voices.json`): SMN Juna (auch falsche Juna), Haus Durchsage, Nachhall, Morgenroth, Andenken, Film, Margit (Vorgänger), Radio.
 - Erzeugung: pro Sprache und Figur ein langer Text (≤ ~25 Zeilen) mit Spielanweisungen wie `[softly]`, Zeilen durch `[long pause]` getrennt; danach in Stücke geschnitten (Stille-Erkennung) und mit Tonband-Klang versehen (Hochpass, Tiefpass, leichtes Eiern, 12-Bit, Rauschen). Werkzeuge: `tools/voice/elevenlabs-batch/` (`plan.py`, `split.py`, `fetch.py`, `qa.py`, `mkfix.py`; Pfade dort sind die der Sandbox und müssen angepasst werden).
 - Klang pro Figur (Tiefpass Hz, Rauschen, Eiern) steht in `split.py` (`TAPE`). Änderbar, ohne neu zu erzeugen, wenn man die Rohdateien hat.

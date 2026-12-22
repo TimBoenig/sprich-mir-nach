@@ -129,7 +129,7 @@ export class Music {
     const d = this.drone;
     this.drone = undefined;
     if (d) {
-      window.setTimeout(() => d.nodes.forEach((n) => { try { n.stop(); } catch { /* schon gestoppt */ } }), fade * 1000 + 300);
+      this.engine.clock.after(fade * 1000 + 300, () => d.nodes.forEach((n) => { try { n.stop(); } catch { /* schon gestoppt */ } }));
     }
   }
 
@@ -243,7 +243,7 @@ export class Music {
         tone(this.ctx, f, { type: 'triangle', freq: mtof(root + iv), t: time, dur: dur * 1.2, gain: (0.2 * vol) / Math.sqrt(ivs.length / 4), attack: 0.3, release: 0.4, detune: dt + rand(-4, 4) * t });
       }
     }
-    window.setTimeout(() => { f.disconnect(); g.disconnect(); }, (dur * 1.3 + 1) * 1000);
+    this.engine.clock.after((dur * 1.3 + 1) * 1000, () => { f.disconnect(); g.disconnect(); });
   }
 
   private buildDrone(): void {

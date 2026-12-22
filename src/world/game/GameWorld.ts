@@ -665,23 +665,19 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   torch.setOn(false);
   const setTorch = (on: boolean): void => { if (on === torchOn) return; torchOn = on; torch.setOn(on); ctx.bus.emit('world:flashlight', { on }); };
 
-  // Vollbild-Ansicht der Bildschirme (E): Spiel pausiert, Steuerung aus, danach alles zurück
-  configureScreenView({
-    start() { ctx.input.enabled = false; screenPaused = !ctx.time.paused; if (screenPaused) ctx.pause('screen'); },
-    end() { ctx.input.enabled = true; if (screenPaused) ctx.resume(); screenPaused = false; ctx.lockPointer(); },
-  });
-  let screenPaused = false;
+  // E am Bildschirm: Kamera fährt gerade davor (screenView.ts). Beginnt eine Situation, geht es zurück in den Raum.
+  configureScreenView({ player: core, input: ctx.input });
 
   // ---------------------------------------------------------------- Bus
   const offBus = [
-    ctx.bus.on('story:cue' as never, ((e: { id: string; data?: unknown }) => cue(e.id, e.data)) as never),
+    ctx.bus.on('story:cue' as never, ((e: { id: string; data?: unknown }) => { if (e.id.startsWith('situation.on')) closeScreenView(); cue(e.id, e.data); }) as never),
     ctx.bus.on('story:sign' as never, ((e: { id: string; text: string }) => SIGNS[e.id]?.(e.text)) as never),
     ctx.bus.on('horror:event' as never, ((e: { type: string }) => horror(e)) as never),
     ctx.bus.on('decay:set', (e) => style?.setDecay?.(e.value, { instant: !!e.instant })),
-    ctx.bus.on('phase:change', (e) => applyPhase(e.to)),
+    ctx.bus.on('phase:change', (e) => { closeScreenView(true); applyPhase(e.to); }),
     ctx.bus.on('story:goal', (e) => onGoal(e)),
     ctx.bus.on('completeness:change', () => { if (monitorsOn) showCompleteness(); }),
-    ctx.bus.on('player:respawn', () => standUp(false)),
+    ctx.bus.on('player:respawn', () => { closeScreenView(true); standUp(false); }),
     ctx.bus.on('interact:use', (e) => {
       const name = e.id.slice(e.id.indexOf(':') + 1);
       if (e.id.startsWith('world:')) return;
@@ -764,7 +760,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     sleepPhoto?.dispose();
     torch.remove();
     void ownTorch;
-    closeScreenView();
+    closeScreenView(true);
     scene.remove(markers);
     outside.dispose();
     setLabelMaterial(null);

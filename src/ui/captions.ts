@@ -3,8 +3,8 @@
  * lange Zeilen in Seiten teilen und jeder Seite genug Lesezeit geben.
  */
 
-/** Höchstens so viele Zeichen je Seite (etwa zwei Zeilen), je nach Schriftgröße. */
-export const PAGE_CHARS = { m: 110, l: 92, xl: 76 } as const;
+/** Höchstens so viele Zeichen je Seite (etwa zwei Zeilen), je nach Schriftgröße (1 = normal). */
+export const pageChars = (scale: number): number => Math.round(Math.min(125, Math.max(76, 120 - (scale - 1) * 45)));
 /** Angenehmes Lesetempo in Zeichen pro Sekunde. */
 const READ_CPS = 16;
 

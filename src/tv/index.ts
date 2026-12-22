@@ -11,7 +11,6 @@
 import * as THREE from 'three';
 import { defineModule, type GameContext } from '@core';
 import type {} from '../dread'; // Dienst worldStage
-import { screenViewOpen } from '../world/props/screenView';
 import { FILMS, INTRUDED, INTRUSIONS, LOOPS, isClip, waitingRoomClip, type ClipId } from './programme';
 
 const W = 416, H = 320; // Bildfläche des Monitors: 1,3 zu 1
@@ -137,11 +136,6 @@ export default defineModule({
     };
 
     const refresh = (s: Show): void => { if (s.shown && s.video.readyState >= 2 && s.video.currentTime !== s.frame) { s.frame = s.video.currentTime; draw(s); } };
-    const keepDrawing = (): void => {
-      if (!ctx.time.paused || !screenViewOpen()) return;
-      for (const s of shows.values()) refresh(s);
-      requestAnimationFrame(keepDrawing);
-    };
 
     const off = [
       ctx.bus.on('story:cue', ({ id, data }) => {
@@ -155,8 +149,7 @@ export default defineModule({
       }),
       ctx.bus.on('phase:change', (e) => { for (const p of [...shows.keys()]) { if (shows.get(p)!.owner === 'house' && p === WAITING) call(p, 'setOn', false); stop(p); } phase = e.to; busy = 0; intruding = 0; preload(FILMS[phase] ?? []); }),
       ctx.bus.on('world:room', (e) => onRoom(e.room)),
-      // In der Vollbild-Ansicht (E) steht das Spiel, die Sendung läuft aber weiter.
-      ctx.bus.on('game:pause', () => { if (screenViewOpen()) requestAnimationFrame(keepDrawing); else for (const s of shows.values()) s.video.pause(); }),
+      ctx.bus.on('game:pause', () => { for (const s of shows.values()) s.video.pause(); }),
       ctx.bus.on('game:resume', () => { for (const s of shows.values()) if (!s.video.ended) start(s.video); }),
     ];
 

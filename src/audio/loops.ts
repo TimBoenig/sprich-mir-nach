@@ -61,6 +61,6 @@ export class LoopLayer {
     if (this.closed) return;
     this.gain.gain.setTargetAtTime(0, this.engine.ctx.currentTime, Math.max(0.02, fade / 3));
     this.closed = true;
-    window.setTimeout(() => { this.release(); this.gain.disconnect(); }, fade * 1500 + 100);
+    this.engine.clock.after(fade * 1500 + 100, () => { this.release(); this.gain.disconnect(); });
   }
 }
