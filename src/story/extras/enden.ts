@@ -70,7 +70,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
     {
       // Mit eigenen Augen: hinaus in den Morgen
       seconds: 7, path: [[4, 1.62, 3.4], [4, 1.6, 6.4], [4, 1.62, 10.6]], look: [[4, 1.5, 24], [4.4, 1.9, 34], [5.4, 3.4, 44]], fov: [72, 60], shake: 1.1, ease: 'linear', fadeIn: { seconds: 1.4 },
-      onStart: () => { s.cue('dawn.outside'); decay(s, 0); lights(true); b.roof(); b.door('glastuer', true); b.door('tuer_empfang', false); },
+      onStart: () => { s.cue('dawn.outside'); decay(s, 0); lights(true); b.door('glastuer', true); b.door('tuer_empfang', false); },
       onFrame: cues([[4.6, () => { b.door('glastuer', false); b.sfx('door_close', 0.8, [4, 1.2, 6]); }]]),
     },
     {
@@ -246,7 +246,7 @@ function endingC(s: Script, b: Buehne): Shot[] {
       // Hinaus, die Straße hinauf und hinunter
       seconds: 14, path: [[4.6, 1.3, 13.4], [4.5, 1.9, 17], [3.4, 3.8, 21], [2.2, 6.6, 25]], look: [[4, 1.45, 6], [4.2, 1.5, 7], [5.4, 1.6, 8]], fov: [48, 62], room: 'vorplatz',
       onStart: () => {
-        s.cue('day.outside'); b.door('glastuer', true); b.roof();
+        s.cue('day.outside'); b.door('glastuer', true);
         for (let i = 0; i < 8; i++) { b.put(`ende_w${i}`, 'empfang', 4, 2.2, SOUTH, { wer: i % 2 ? 'herr' : 'dame' }); b.call(`ende_w${i}`, 'setGang', 'gehen'); }
       },
       onFrame: (t) => { for (let i = 0; i < 8; i++) b.walk(`ende_w${i}`, [[4 + (i % 2 ? 0.2 : -0.2), 2.2], ...homes[i % 4].slice(1)], t + 2.6 - i * 1.35, 1.2 + (i % 3) * 0.08); },

@@ -3,6 +3,7 @@
  * Standbilder aus einer Kamerafahrt (src/kino), mit Balken, Schrift und Untertitel:
  *   npm run fahrt -- act1.start --at 1,5,12 --out playtest-out/fahrt
  * --at: Sekunden der Folge, --nr 2: erst die zweite Folge des Abschnitts, --lang en, --graphics high, --size 1280x720. Filme davor werden übersprungen.
+ * Gibt je Bild die Zeichenaufrufe und Dreiecke aus.
  */
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -37,7 +38,7 @@ try {
             g.render.scene.updateMatrixWorld();
             if (!kino.playing || seen !== nr || next >= times.length) return;
             const left = times[next] - kino.clock;
-            if (left < 0.35) B.pipe(0.12);
+            if (left < 0.35) { const i = g.render.renderer.info; i.autoReset = false; i.reset(); B.pipe(0.12); B.stats = { calls: i.render.calls, tris: i.render.triangles }; }
             if (left <= 0) { B.hold = true; B.shot = next++; }
           });
         }
@@ -52,7 +53,7 @@ try {
     await page.waitForTimeout(700); // Schrift blendet in echter Zeit ein
     const file = join(out, `${String(times[i]).padStart(4, '0')}.jpg`);
     await page.screenshot({ path: file, type: 'jpeg', quality: 88 });
-    console.log(file);
+    console.log(file, JSON.stringify(await page.evaluate(() => window.__bot.stats)));
     await page.evaluate(() => { window.__bot.hold = false; });
   }
 } catch (e) { console.error(e.message); code = 1; }

@@ -24,6 +24,7 @@ import './rollregale';
 import './bandwerk';
 import './architektur';
 import './huelle';
+import './fassade';
 import './morgenroth';
 import './haus';
 import './nachhall';

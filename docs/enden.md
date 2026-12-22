@@ -28,6 +28,6 @@ Das Bild folgt der Musikuhr (`scoreTime`). Fehlt der Ton, läuft es nach Spielze
 - Im Abspann nur echte Angaben. Neue Zeilen in `sheets`, Englisch in `src/i18n/en.ts`.
 - Keine echten Lichter hinzufügen: Die Leuchtschrift leuchtet nur als Bild (`docs/world.md`).
 - Verfall unter 0,3 zeigt normale Leute, darüber leere. In den Fahrten höchstens rund 0,55, sonst sind Gang und Archiv schwarz.
-- Was eine Fahrt verstellt, stellt sie in `onEnd` zurück (läuft auch beim Überspringen). Haus von oben: vorher `b.roof()`.
+- Was eine Fahrt verstellt, stellt sie in `onEnd` zurück (läuft auch beim Überspringen). Das Haus hat von außen ein eigenes Dach (`src/world/draussen/studio.ts`), Fahrten von oben brauchen nichts weiter.
 - „Weniger Lichtblitze“ schaltet das Flackern der Leuchtschrift und der Lampen in Ende D ab.
 - `controlFov` des Stils bleibt aus: Er überschrieb sonst den Zoom der Fahrten, solange der Verfall wandert.
