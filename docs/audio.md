@@ -16,12 +16,13 @@ Stand 22.12.2026: Aufnahmen (ElevenLabs, `public/sound/`, 6 MB) über erzeugten 
 Neuer Raum: Eintrag in `ROOM_SOUNDS`, sonst schlägt `tests/audio.rooms.test.mjs` fehl.
 
 ## Was der Spieler hört
-- **Räume:** eigener Raumton, Hall und Bodenbelag. Uhren ticken (stehengebliebene nicht), Kühlschrank, Ofen und Bandschleifen brummen am richtigen Ort. Stimmkabinen und Junas Zimmer sind schalltot, dort gibt es keine Zufallsgeräusche.
+- **Räume:** eigener Raumton, Hall und Bodenbelag. Uhren ticken (stehengebliebene nicht), Kühlschrank, Ofen und Bandschleifen brummen am richtigen Ort. Stimmkabinen und Junas Zimmer sind schalltot, dort gibt es keine Zufallsgeräusche. Im Heizungskeller dämpfen die Cues `boiler:quiet`, `boiler:loud`, `boiler:off` Raumton, Ofen und Musik in den stillen Pausen auf ein Fünftel: Aufkochen gegen Stille gut 20 dB, vorher war beides etwa gleich laut (gemessen am Ausgang, nicht gehört).
 - **Wände:** Geräusche aus anderen Räumen klingen dumpf, durch eine offene Tür weniger. Ausnahmen: Stimmen, alles unter 2,5 m, Augen zu, `LISTENING`.
 - **Türen und Schalter** klingen an ihrer Stelle. Was das Spiel in den ersten 1,2 s eines Abschnitts umbaut, bleibt stumm. `world:door` trägt dafür `slam`.
 - **Atempausen:** Ab Spannung 0,42 fallen Raumton und Musik alle ein bis zwei Minuten für 3 bis 6 s weg, danach kommt manchmal ein Geräusch.
 - **Hinhören:** Bei `blind_phase`, `listen`, `voice_lock`, `inventory` geht die Musik auf ein Viertel und nichts Zufälliges kommt nah heran. Das ist auch nötig, weil Lautsprecher ins Mikro streuen.
 - **Sprache:** Spricht jemand, gehen Musik (7 dB) und Raumton (4 dB) zurück.
+- **Summen:** Junas Morgenlied ist eine Spielregel und liegt deshalb auf dem Stimmen-Bus. Jeder Ton ist gleich laut (`humTone` in `sfx.ts`, rund -20 LUFS, wie die Sprechstimmen), Musik und Raumton treten so lange noch weiter zurück (`engine.attend`). Aus der Ferne trägt es weiter als Geräusche (8 m: rund 6 dB leiser). Das falsche Summen schwebt und fällt am Ende zu tief. Nur `src/story/hum.ts` spielt es, das Ereignis `story:hum` ist nur eine Meldung (Lautsprecher leuchtet).
 - **Schrecken der Horror-Schicht:** `scare(intensity)` wechselt zwischen passenden Schlägen und lässt nur 0,09 s Stille davor, damit Ton und Bild zusammen treffen. „Sanftere Schrecken“ gilt für jeden Schock.
 
 ## Aufnahmen
@@ -61,7 +62,7 @@ Eigene Musik einzeln neu rechnen: `python3 tools/sound/build.py --nur mus_pause`
 - `silence(sekunden)`: lange unangenehme Stille, löst danach auf.
 - `setEyesClosed(true)`: Blind-Phase. Höhen gedämpft, Räumliches 1,6x lauter, mehr Detailgeräusche, Herzschlag lauter.
 - `play(id, {position, volume})` für Effekte. IDs siehe `SfxName` in `sfx.ts` (rund 70, u. a. `ui_*`, `task_ok`, `door_*`, `footstep`, `breath`, `whisper`, `child_laugh`, `lullaby`, `cam_*`, `scan`, `sensor_fail`, `lockdown`, `gesture_ok/fail`, `flicker`, `power_down`, `glitch`, `static_burst`).
-- **`play('morgenlied', {variant: 'real'|'fake'})`**: Junas Summen (Sol Mi Sol La Sol) bzw. die Fälschung des Nachhalls (letzter Ton einen Halbton zu tief, kühler, hauchiger). Story: Juna summt immer zuerst.
+- **`play('hum.full'|'hum.two'|'hum.wrong'|'hum.broken')`**: Junas Summen (Sol Mi Do) bzw. die Fälschung des Nachhalls (letzter Ton zu tief, schwebend, hauchiger). Story: Juna summt immer zuerst.
 - `setAmbience('outdoor'|'interior'|'corridor'|'basement'|'void')` setzt Raumton, Hall und Zufallsgeräusche. `setMusic(null)` = Musik aus. `duck(amount, s)`.
 - `engine.music.tapeStop(s)`, `engine.stalker.start({distance, approach})` (Schritte folgen im Takt, brechen bei `freeze(true)` sofort ab, ein bis zwei Nachschritte nach dem Stehenbleiben), `engine.behind(m)` / `engine.around(grad, m)` liefern Positionen für Stimmen hinter dem Spieler, `engine.createEmitter(pos)` für eigene räumliche Quellen (HRTF).
 
@@ -79,6 +80,6 @@ Eigene Musik einzeln neu rechnen: `python3 tools/sound/build.py --nur mus_pause`
 - Schritte des Spielers nutzen den Stride 1,7 m (gehen), 2,3 m (rennen), 1,2 m (ducken).
 
 ## Story-Anbindung (Ergänzung)
-- Das Modul hört auf `story:cue` (Ids wie `sfx:gong`, `phone.ring`, `radio.on:waiting`, `headphones.on/off`, `safe.enter/leave` = toter Raumklang, Herzschlag aus) und `story:hum` (`full|two|wrong|broken`, `fake` bei `full` = falsches Ende). `play('hum.full')` usw. liefert ein Handle, die Story nutzt dann dieses Summen.
+- Das Modul hört auf `story:cue` (Ids wie `sfx:gong`, `phone.ring`, `radio.on:waiting`, `headphones.on/off`, `safe.enter/leave` = toter Raumklang, Herzschlag aus). `play('hum.full')` usw. liefert ein Handle, die Story nutzt dann dieses Summen.
 - Neue Effekte: gong, kettle, camera_flash, printer, breath_headphones, barefoot_circle, glass_crack, dial_tone, tape_play, phone_ring. `playBuffer` kennt zusätzlich `tape` und `whisper-left`.
 - Gesprochene Zeilen (`story:line`) vertont Audio nicht; dafür fehlt noch eine Platzhalterstimme.

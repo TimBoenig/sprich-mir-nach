@@ -163,10 +163,11 @@ export const act1: PhaseDef[] = [
     // Only the direction counts (twice downwards), a dot shows the player's own pitch, R plays it again.
     // Learn the Morgenlied: three tones like "Mor-gen-rot", shown as a staircase that lights up with
     // Juna's hum. Then the player hums it back; each tone lights up green when it is hit.
-    const demo = async () => { ctx.bus.emit('coach:melody', { mode: 'demo', toneS: TONE }); await s.hum('full'); await s.wait(0.5); };
+    const melody = () => ctx.services.tryGet('mic')?.live.sys.melody;
+    // reset: Was aus den Lautsprechern ins Mikro streut, zählt nicht als Nachsummen.
+    const demo = async () => { ctx.bus.emit('coach:melody', { mode: 'demo', toneS: TONE }); await s.hum('full'); await s.wait(0.5); melody()?.reset(); };
     await demo();
     s.ui('A1_STI_17');
-    const melody = () => ctx.services.tryGet('mic')?.live.sys.melody;
     const hitAll = () => ctx.sensors.mode !== 'live' ? ctx.sensors.mic.humming : (melody()?.contour(MORGENLIED) ?? 0) >= MORGENLIED.length;
     let learned = false;
     const gHum = s.goal(tr('Summ die drei Töne nach: Mor – gen – rot'), { kind: 'do', sense: 'hum', skip: true, hint: tr('Mund zu, „Mmm“. Hoch, Mitte, tief, wie eine Treppe abwärts.') });

@@ -3220,68 +3220,53 @@
   {
    "id": "A3_BLG_01",
    "speaker": "JUNA",
-   "text": "Im Gang stehen sie jetzt. Auf beiden Seiten. Mit offenen Augen kommst du da nicht durch: Es sieht sie durch dich, und dann greifen sie zu.",
-   "section": "A3.3b Blindgang (R04)",
+   "text": "Im Gang stehen sie jetzt. Auf beiden Seiten.",
+   "section": "A3.3b Der Blick im Sonnengang (R04)",
    "direction": "summt",
    "hum": true
   },
   {
    "id": "A3_BLG_02",
    "speaker": "JUNA",
-   "text": "Also machen wir es anders. Augen zu, und geh. Ich summe am anderen Ende. Geh immer auf mein Summen zu.",
-   "section": "A3.3b Blindgang (R04)",
+   "text": "Augen zu, wenn ich es sage.",
+   "section": "A3.3b Der Blick im Sonnengang (R04)",
    "direction": "summt",
    "hum": true
   },
   {
    "id": "A3_BLG_03",
    "speaker": "UI",
-   "text": "Augen zu und gehen. Folge dem Summen.",
-   "section": "A3.3b Blindgang (R04)"
-  },
-  {
-   "id": "A3_BLG_04",
-   "speaker": "JUNA",
-   "text": "Gut so. Geradeaus. Du streifst sie nur. Sie merken es nicht.",
-   "section": "A3.3b Blindgang (R04)",
-   "direction": "summt zwei Töne. Nach dem ersten Drittel",
-   "hum": true
+   "text": "AUGEN ZU! Erst beim Gong wieder auf.",
+   "section": "A3.3b Der Blick im Sonnengang (R04)",
+   "direction": "bei jedem Blick"
   },
   {
    "id": "A3_BLG_05",
    "speaker": "FALSCHE_JUNA",
    "text": "Hier bin ich. Du bist an mir vorbeigelaufen. Dreh dich um.",
-   "section": "A3.3b Blindgang (R04)",
-   "direction": "summt, letzter Ton zu tief. Von hinten, nachdem Junas Band stehen geblieben ist"
+   "section": "A3.3b Der Blick im Sonnengang (R04)",
+   "direction": "kein Summen. Lüge, während die Augen zu sind"
   },
   {
    "id": "A3_BLG_06",
    "speaker": "JUNA",
-   "text": "Nicht umdrehen! Das war ich nicht. Weiter nach vorn.",
-   "section": "A3.3b Blindgang (R04)",
-   "direction": "summt zwei Töne",
-   "hum": true
-  },
-  {
-   "id": "A3_BLG_07",
-   "speaker": "DU_CLIP",
-   "text": "Schlaf gut.",
-   "section": "A3.3b Blindgang (R04)",
-   "direction": "Clip `FLUESTERN`. Ganz nah, kurz vor dem Ziel",
-   "clip": "FLUESTERN"
+   "text": "Nicht umdrehen! Das war ich nicht.",
+   "section": "A3.3b Der Blick im Sonnengang (R04)",
+   "direction": "nach der ersten Lüge",
+   "hum": false
   },
   {
    "id": "A3_BLG_08",
    "speaker": "NACHHALL",
    "text": "Da / bist / du / ja.",
-   "section": "A3.3b Blindgang (R04)",
-   "direction": "wenn der Spieler im Gang die Augen öffnet. Die Rohlinge haben die Arme gehoben"
+   "section": "A3.3b Der Blick im Sonnengang (R04)",
+   "direction": "wenn die Augen beim Blick offen bleiben. Die Rohlinge heben die Arme"
   },
   {
    "id": "A3_BLG_09",
    "speaker": "JUNA",
-   "text": "Jetzt. Du bist durch. Mach auf.",
-   "section": "A3.3b Blindgang (R04)",
+   "text": "Du bist durch.",
+   "section": "A3.3b Der Blick im Sonnengang (R04)",
    "direction": "summt das ganze Lied",
    "hum": true
   },
@@ -3289,40 +3274,8 @@
    "id": "A3_BLG_10",
    "speaker": "JUNA",
    "text": "Du bist blind durch einen ganzen Gang voll von ihnen gegangen. Das hat sich vor dir keiner getraut.",
-   "section": "A3.3b Blindgang (R04)",
+   "section": "A3.3b Der Blick im Sonnengang (R04)",
    "direction": "summt",
-   "hum": true
-  },
-  {
-   "id": "A3_BLG_L",
-   "speaker": "JUNA",
-   "text": "Weiter links.",
-   "section": "A3.3b Blindgang (R04)",
-   "direction": "summt zwei Töne. Richtungshilfe, wenn der Spieler nicht vorankommt",
-   "hum": true
-  },
-  {
-   "id": "A3_BLG_R",
-   "speaker": "JUNA",
-   "text": "Weiter rechts.",
-   "section": "A3.3b Blindgang (R04)",
-   "direction": "summt zwei Töne. Richtungshilfe",
-   "hum": true
-  },
-  {
-   "id": "A3_BLG_U",
-   "speaker": "JUNA",
-   "text": "Du läufst von mir weg. Dreh dich um.",
-   "section": "A3.3b Blindgang (R04)",
-   "direction": "summt zwei Töne. Richtungshilfe",
-   "hum": true
-  },
-  {
-   "id": "A3_BLG_V",
-   "speaker": "JUNA",
-   "text": "Geradeaus. Auf mich zu.",
-   "section": "A3.3b Blindgang (R04)",
-   "direction": "summt zwei Töne. Richtungshilfe",
    "hum": true
   },
   {
@@ -3669,6 +3622,27 @@
    "text": "Spule „Schlafbild“ verbrennen",
    "section": "A3.4c Heizungskeller",
    "direction": "Bedienhinweis"
+  },
+  {
+   "id": "A3_KEL_S1",
+   "speaker": "SCHILD",
+   "text": "NAME",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Schild an der Spule"
+  },
+  {
+   "id": "A3_KEL_S2",
+   "speaker": "SCHILD",
+   "text": "LACHEN",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Schild an der Spule"
+  },
+  {
+   "id": "A3_KEL_S3",
+   "speaker": "SCHILD",
+   "text": "SCHLAFBILD",
+   "section": "A3.4c Heizungskeller",
+   "direction": "Schild an der Spule"
   },
   {
    "id": "A3_KEL_10",
@@ -4655,7 +4629,7 @@
   {
    "id": "A4_REG_01",
    "speaker": "JUNA",
-   "text": "Mein Zimmer ist hinter den Regalen. Dazwischen stehen sie, in jedem Gang. Mit offenen Augen kommst du nicht durch.",
+   "text": "Mein Zimmer ist hinter den Regalen. Dazwischen stehen sie, in jedem Gang.",
    "section": "A4.2b Die Regale (R16)",
    "direction": "summt",
    "hum": true
@@ -4663,38 +4637,24 @@
   {
    "id": "A4_REG_02",
    "speaker": "JUNA",
-   "text": "Du kennst das schon. Augen zu, und auf mein Summen zu. Nur summt es jetzt mit. Mein letzter Ton klingt sauber. Seiner rutscht zu tief und klingt schief.",
+   "text": "Du kennst das schon.",
    "section": "A4.2b Die Regale (R16)",
    "direction": "summt",
    "hum": true
-  },
-  {
-   "id": "A4_REG_03",
-   "speaker": "UI",
-   "text": "Augen zu. Geh auf das richtige Summen zu.",
-   "section": "A4.2b Die Regale (R16)"
   },
   {
    "id": "A4_REG_04",
    "speaker": "FALSCHE_JUNA",
    "text": "Hier. Hier bin ich.",
    "section": "A4.2b Die Regale (R16)",
-   "direction": "summt, letzter Ton zu tief. Aus der falschen Richtung"
-  },
-  {
-   "id": "A4_REG_05",
-   "speaker": "JUNA",
-   "text": "Hier.",
-   "section": "A4.2b Die Regale (R16)",
-   "direction": "summt das ganze Lied. Aus der richtigen Richtung",
-   "hum": true
+   "direction": "kein Summen. Lüge, während die Augen zu sind"
   },
   {
    "id": "A4_REG_06",
    "speaker": "NACHHALL",
    "text": "Fast / rich-tig. / Dan-ke.",
    "section": "A4.2b Die Regale (R16)",
-   "direction": "wenn der Spieler beim falschen Summen ankommt. Ein Rohling steht direkt vor ihm"
+   "direction": "wenn der Spieler der Lüge glaubt und aufmacht"
   },
   {
    "id": "A4_REG_07",
@@ -6931,7 +6891,7 @@
   {
    "id": "NOTIZ_BLIND",
    "speaker": "UI",
-   "text": "Mit geschlossenen Augen kann ich an ihnen vorbeigehen. Juna summt mir den Weg.",
+   "text": "Geht das Licht aus, schaut es durch meine Augen. Stehen bleiben, Augen zu, bis der Gong kommt. Stimmen zählen nicht.",
    "section": "Mappe 0417: Notizen",
    "direction": "nach `A3_BLG_09`"
   },
@@ -7149,13 +7109,26 @@
   {
    "id": "ZIEL_BLG_1",
    "speaker": "UI",
-   "text": "Augen zu und durch den Gang gehen. Folge Junas Summen",
+   "text": "Geh durch den Gang. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
    "id": "ZIEL_BLG_1H",
    "speaker": "UI",
-   "text": "Mit offenen Augen steigt die Zahl. Augen zu, vorwärts gehen, auf das Summen zu. Juna sagt dir, wenn du abkommst.",
+   "text": "Solange das Licht brennt, passiert dir nichts. Geh einfach weiter.",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_BLICK",
+   "speaker": "UI",
+   "text": "Augen zu! Zu lassen, bis der Gong kommt",
+   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
+  },
+  {
+   "id": "ZIEL_BLICK_H",
+   "speaker": "UI",
+   "text": "Mach die Augen zu. Mit offenen Augen steigt die Zahl.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
    "direction": "Hinweis"
   },
@@ -7283,13 +7256,13 @@
   {
    "id": "ZIEL_REG_1",
    "speaker": "UI",
-   "text": "Augen zu und zum richtigen Summen gehen",
+   "text": "Geh zwischen den Regalen zu Junas Zimmer. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
    "id": "ZIEL_REG_1H",
    "speaker": "UI",
-   "text": "Das falsche Lied fällt am Ende zu tief und klingt schief. Mit offenen Augen steigt die Zahl.",
+   "text": "Der Wegweiser zeigt dir Junas Tür. Stimmen können lügen, der Gong nicht.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
    "direction": "Hinweis"
   },
@@ -7676,13 +7649,13 @@
   {
    "id": "ZIEL_KEL_2H",
    "speaker": "UI",
-   "text": "Jedes Ventil braucht drei Drehungen. Warte auf das Dröhnen, dann {taste} drücken. Ist es still, hört es dich.",
+   "text": "Jedes Ventil braucht zwei Drehungen. Warte auf das Dröhnen, dann {taste} drücken. Ist es still, hört es dich.",
    "section": "Ziele Fassung 3"
   },
   {
    "id": "ZIEL_KEL_3",
    "speaker": "UI",
-   "text": "Verbrenne eine deiner drei Spulen am Ofen",
+   "text": "Such dir auf dem Tisch neben dem Ofen eine deiner drei Spulen aus. Sie wird verbrannt",
    "section": "Ziele Fassung 3"
   },
   {
@@ -7833,55 +7806,6 @@
    "id": "SUB_31",
    "speaker": "UI",
    "text": "[Das Licht fällt aus]",
-   "section": "Untertitel für Geräusche, Fassung 2"
-  },
-  {
-   "id": "SUB_32",
-   "speaker": "UI",
-   "text": "[Summen von links]",
-   "section": "Untertitel für Geräusche, Fassung 2",
-   "direction": "Blindgang, Richtung des Summens für Gehörlose"
-  },
-  {
-   "id": "SUB_33",
-   "speaker": "UI",
-   "text": "[Summen von rechts]",
-   "section": "Untertitel für Geräusche, Fassung 2"
-  },
-  {
-   "id": "SUB_34",
-   "speaker": "UI",
-   "text": "[Summen von vorn]",
-   "section": "Untertitel für Geräusche, Fassung 2"
-  },
-  {
-   "id": "SUB_35",
-   "speaker": "UI",
-   "text": "[Summen von hinten]",
-   "section": "Untertitel für Geräusche, Fassung 2"
-  },
-  {
-   "id": "SUB_36",
-   "speaker": "UI",
-   "text": "[Summen, letzter Ton zu tief, von links]",
-   "section": "Untertitel für Geräusche, Fassung 2"
-  },
-  {
-   "id": "SUB_37",
-   "speaker": "UI",
-   "text": "[Summen, letzter Ton zu tief, von rechts]",
-   "section": "Untertitel für Geräusche, Fassung 2"
-  },
-  {
-   "id": "SUB_38",
-   "speaker": "UI",
-   "text": "[Summen, letzter Ton zu tief, von vorn]",
-   "section": "Untertitel für Geräusche, Fassung 2"
-  },
-  {
-   "id": "SUB_39",
-   "speaker": "UI",
-   "text": "[Summen, letzter Ton zu tief, von hinten]",
    "section": "Untertitel für Geräusche, Fassung 2"
   },
   {

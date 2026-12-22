@@ -33,10 +33,12 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 | Datei | Inhalt |
 |---|---|
 | `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `shelves`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
-| `extras/blind.ts` | `blindWalk`: Gehen mit geschlossenen Augen auf ein Summen zu (Richtung als Ton und Untertitel, Hilfe-Zeilen, falsches Summen, Lockpunkte) |
+| `extras/blick.ts` | `gazeWalk`: Weg mit offenen Augen, dazwischen Licht aus, Augen zu bis zum Gong, falsche Stimmen. Nichts hängt an Richtung oder Tonhöhe, weil das mit Lautsprechern nicht zu hören ist (Tim, 22.12.2026) |
 | `extras/mappe.ts` | Mappe 0417 (Taste M): Notizen und Fundstücke, Dienst `mappe` |
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
 | `extras/order.ts` | Reihenfolge aller Abschnitte, für die Sichtbarkeit der Fundstücke |
+
+Abbruch: Wird ein Abschnitt mitten in `s.wait` verlassen (100 %, Scheitern, Sprung), kehrt das Warten nie zurück, auch ein `finally` läuft dann nicht. Blende (`ui.fade`), Lid und `player.noclip` setzt deshalb `clearView` in `src/story/index.ts` bei jedem Abschnittswechsel zurück. Wer etwas anderes Bleibendes am Bild oder Spieler ändert, trägt es dort ein.
 
 Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, Namen in `names.ts`. Neue Story-Signale (`story:cue`), die `GameWorld.ts` versteht:
 
