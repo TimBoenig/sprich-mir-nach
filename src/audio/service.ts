@@ -6,6 +6,7 @@ import type { ShockKind, ShockOpts } from './shocks';
 import type { VoiceMode } from './voice';
 import type { Speech } from './speech';
 import { PauseMusic } from './pauseMusic';
+import type { ScoreOpts } from './scorePlayer';
 
 const SCENES: readonly string[] = ['outdoor', 'interior', 'corridor', 'basement', 'void'];
 const STAGE_BY_ACT = { boot: 0, act1: 0, act2: 0.45, act3: 0.7, act4: 0.88, ending: 0.1 } as const;
@@ -125,6 +126,8 @@ export class AudioService implements AudioApi {
     if (id === 'headphones.on') { e.sfx.play('breath_headphones'); return true; }
     if (id === 'headphones.off') { e.setMuffle(0, 0.2); return true; }
     if (id.startsWith('boiler:')) { e.ambience.setSwell(id === 'boiler:quiet' ? 0.2 : 1); return true; }
+    // Die Story lässt den Spieler auf ein Zeichen hören (Der Blick: Gong). Musik und Zufall treten zurück.
+    if (id === 'listen.on' || id === 'listen.off') { this.listenCue = id === 'listen.on'; this.onListenCue?.(); return true; }
     if (id.startsWith('ambience:')) return true; // Szene setzt die Story über setAmbience
     if (id.startsWith('radio.on')) { e.sfx.play('static_burst', { gain: 0.5 }); return true; }
     this.play(id);
@@ -146,6 +149,22 @@ export class AudioService implements AudioApi {
     this.pendingMusic = id !== null;
     this.engine?.music.setLevel(id === null ? 0 : 1, fade);
   }
+
+  /** Hört der Spieler gerade auf ein Zeichen der Story? */
+  listenCue = false;
+  onListenCue?: () => void;
+
+  /** Einmaliges Stück (mus_einleitung, mus_ende_*, mus_abspann*) vorladen. */
+  prepareScore(name: string): Promise<boolean> {
+    return this.engine?.score.prepare(name) ?? Promise.resolve(false);
+  }
+  /** Spielt es ab. Löst auf, sobald es wirklich läuft; false: nicht abspielbar, dann mit eigener Uhr weitermachen. */
+  playScore(name: string, opts?: ScoreOpts): Promise<boolean> {
+    return this.engine?.score.play(name, opts) ?? Promise.resolve(false);
+  }
+  stopScore(fade?: number): void { this.engine?.score.stop(fade); }
+  /** Laufende Sekunde des Stücks, null ohne Stück. Steht in der Pause. */
+  get scoreTime(): number | null { return this.engine?.score.time ?? null; }
 
   duck(amount: number, seconds: number): void {
     this.engine?.duckBuses(amount, seconds);

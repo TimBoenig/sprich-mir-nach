@@ -289,6 +289,11 @@ export interface AudioApi {
   play(id: string, opts?: SoundOptions): SoundHandle | null;
   setAmbience(id: string | null, fade?: number): void;
   setMusic?(id: string | null, fade?: number): void;
+  /** Einmaliges Stück aus tools/sound/stuecke.py: vorladen, abspielen (true, sobald es läuft), stoppen, laufende Sekunde. */
+  prepareScore?(name: string): Promise<boolean>;
+  playScore?(name: string, opts?: { fade?: number; volume?: number; room?: number }): Promise<boolean>;
+  stopScore?(fade?: number): void;
+  readonly scoreTime?: number | null;
   /** Duck everything except 'voice' for `seconds`. */
   duck?(amount: number, seconds: number): void;
   /** Play the player's recorded voice (from MicSource.recordClip) through effects. */

@@ -7,6 +7,8 @@ import { Shocks } from './shocks';
 import { Stalker } from './stalker';
 import { VoiceEcho } from './voice';
 import { Clock } from './clock';
+import { ScorePlayer } from './scorePlayer';
+import { HouseRadio } from './radio';
 
 export type BusName = 'music' | 'ambience' | 'sfx' | 'voice';
 export type RoomPreset = 'booth' | 'closet' | 'room' | 'tiled' | 'studio' | 'corridor' | 'concrete' | 'hall' | 'basement' | 'outside' | 'void';
@@ -69,6 +71,8 @@ export class AudioEngine {
   readonly shocks: Shocks;
   readonly stalker: Stalker;
   readonly voice: VoiceEcho;
+  readonly score: ScorePlayer;
+  readonly radio: HouseRadio;
 
   /** Aktuelle (geglättete) Spannung 0..1. 0 = fröhlich, 1 = Terror. */
   tension = 0;
@@ -151,6 +155,8 @@ export class AudioEngine {
     this.shocks = new Shocks(this);
     this.stalker = new Stalker(this);
     this.voice = new VoiceEcho(this);
+    this.score = new ScorePlayer(this);
+    this.radio = new HouseRadio(this);
 
     this.lastTick = performance.now();
     this.tickTimer = window.setInterval(() => this.tick(), 40);
@@ -175,6 +181,14 @@ export class AudioEngine {
 
   get targetTension(): number {
     return this.tensionTarget;
+  }
+
+  /** Ein einmaliges Stück läuft: Musik des Spiels weg, Raumton auf `room`. */
+  covered = false;
+  cover(on: boolean, room = 1): void {
+    this.covered = on;
+    this.music.setCover(on);
+    this.ambience.setCover(on ? room : 1);
   }
 
   /** Benannte Stufen für Story-Akte. */

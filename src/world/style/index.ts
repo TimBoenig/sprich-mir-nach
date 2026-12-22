@@ -7,6 +7,7 @@ import { Dust } from './dust';
 import { StyleLights, TORCH_CANDELA, type Quality } from './lights';
 import { StyleMaterials } from './materials';
 import { COLOR_NAMES, Palette, type ColorName } from './palette';
+import { moodFor } from './mood';
 import { StylePost, type HazeInput, type PostFx } from './post';
 import { QUALITY } from './quality';
 import { setTextureDetail } from './textures';
@@ -92,8 +93,10 @@ export class Style {
     flash: 0,
     flashColor: new Color(),
     darkness: 0,
+    mood: [1, 1, 1],
   };
   private flashEnv: Envelope | null = null;
+  private room: string | null = null;
   private lastFlashAt = -10;
   private current: number;
   private target: number;
@@ -161,6 +164,9 @@ export class Style {
     this.opts.reduceFlashing = on;
   }
 
+  /** Der Spieler ist in einem anderen Raum: Farbstimmung nachziehen. */
+  setRoom(room: string | null): void { this.room = room; }
+
   /** Grafikstufe im laufenden Spiel wechseln. Übersetzt die Shader einmal neu (kurzer Ruckler). */
   setQuality(quality: Quality): void {
     this.lights.setQuality(quality);
@@ -212,6 +218,9 @@ export class Style {
       this.state.flash = k > 0 ? this.flashEnv.strength * k * k : 0;
       if (k <= 0) this.flashEnv = null;
     }
+
+    const mood = moodFor(this.room, this.current), ease = 1 - Math.exp(-dt * 1.6);
+    for (const i of [0, 1, 2] as const) this.state.mood[i] += (mood[i] - this.state.mood[i]) * ease;
 
     this.materials.update(this.time, p, changed, this.state.tape + glitch);
     this.lights.update(dt, this.time, p, this.camera);

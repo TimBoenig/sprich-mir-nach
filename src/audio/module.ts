@@ -31,7 +31,7 @@ export default defineModule({
       svc.setSoftShocks(!!s.softShocks);
     };
     applySettings();
-    svc.onReady = applySettings;
+    svc.onReady = (e) => { applySettings(); e.music.setPhase(ctx.director.current); };
     ctx.bus.on('settings:change', applySettings);
 
     // Safari hält den Ton nach Anruf, Kopfhörerwechsel oder Ruhezustand an ('interrupted'), Chrome ohne Klick ('suspended').
