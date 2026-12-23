@@ -59,6 +59,7 @@ export const plan: PhaseDef = scene('act3.plan', 'act3', { spawn: 'hall', next: 
     if (belief === 'none') { ctx.completeness.erase(4); ctx.services.get('ui').notice(T('A3_PLN_U1'), 'info'); }
     else { ctx.completeness.give('give.looked', 2); shock(s, 'plan_antwort', 0.35); }
     await s.wait(3.6);
+    await s.say('A3_PLN_05');
   });
   s.next();
 });

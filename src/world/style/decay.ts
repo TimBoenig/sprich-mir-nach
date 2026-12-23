@@ -16,9 +16,9 @@ const CURVES = {
   /** Verstärkung der Kamera. Im Dunkeln dreht sie auf, das Bild wird heller und rauscht. */
   gain: [1.0, 1.0, 1.05, 1.25, 1.5],
   /** Farbsättigung des Bandes. */
-  saturation: [1.2, 1.16, 0.95, 0.72, 0.5],
+  saturation: [1.2, 1.16, 1.04, 0.92, 0.8],
   /** Filmkurve: tiefere Schatten, weichere Lichter. */
-  contrast: [0.5, 0.52, 0.45, 0.3, 0.22],
+  contrast: [0.5, 0.52, 0.47, 0.36, 0.3],
   /** Schatten kippen ins Blaugrüne, Lichter ins Warme. */
   split: [0.55, 0.6, 0.7, 0.55, 0.4],
   /** Wie stark Aufnahme-Rot von der Entsättigung ausgenommen wird. */
@@ -26,7 +26,7 @@ const CURVES = {
   /** Warmes, vergilbtes Band. */
   warm: [0.5, 0.45, 0.25, 0.08, 0.0],
   /** Grünstich wie bei Restlicht-Aufnahmen. */
-  night: [0.0, 0.0, 0.25, 0.7, 1.0],
+  night: [0.0, 0.0, 0.18, 0.42, 0.55],
   /** Bildrauschen. */
   noise: [0.035, 0.045, 0.07, 0.1, 0.135],
   /** Farbe verschmiert nach rechts (in Bildpunkten des Bandes). */
@@ -59,7 +59,7 @@ const CURVES = {
   /** Rußschatten in Menschenform an den Wänden. */
   ghosts: [0.0, 0.0, 0.0, 0.55, 1.0],
   /** Flächen vergrauen. */
-  fade: [0.0, 0.05, 0.3, 0.5, 0.6],
+  fade: [0.0, 0.05, 0.22, 0.34, 0.42],
 
   // Licht
   sun: [2.2, 2.0, 0.9, 0.1, 0.0],

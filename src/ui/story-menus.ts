@@ -33,7 +33,8 @@ export function buildConsentForm(ids: string[], onDone: () => void): HTMLElement
       const lab = el('label', 'check', cb, ' ' + txt.replace(/^☐\s*/, '')); lab.htmlFor = cb.id;
       p.append(lab);
     } else if (id.endsWith('08')) {
-      p.append(el('div', 'row', el('span', '', txt), el('span', 'blank', '')));
+      const [feld, wert = ''] = txt.split(/:\s*/);
+      p.append(el('div', 'row', el('span', '', `${feld}:`), el('span', 'blank', wert)));
     } else if (id.endsWith('07')) {
       p.append(el('div', 'stamp', txt));
     } else p.append(el(id.endsWith('01') ? 'div' : id.endsWith('02') ? 'h2' : 'p', id.endsWith('01') ? 'brand' : '', txt));

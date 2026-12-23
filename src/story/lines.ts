@@ -36,7 +36,7 @@ export function fill(text: string, vars: Record<string, string | number> = {}): 
 
 /** What the subtitle shows as speaker. The false Juna must look exactly like Juna. */
 export const SPEAKER_LABEL: Record<Speaker, string | undefined> = {
-  JUNA: 'Juna', FALSCHE_JUNA: 'Juna', NACHHALL: '???', HAUS: tr('Durchsage'), ANDENKEN: '0417',
+  JUNA: 'Juna', FALSCHE_JUNA: 'Juna', NACHHALL: tr('Nachhall'), HAUS: tr('Durchsage'), ANDENKEN: tr('Deine Kopie'),
   DU_CLIP: tr('Du'), MORGENROTH: 'Dr. Morgenroth', RADIO: 'Radio', UI: undefined, SCHILD: undefined,
   FILM: tr('Werbefilm'), VORGAENGER: 'Margit (0416)',
 };

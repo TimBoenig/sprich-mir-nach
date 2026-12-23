@@ -136,7 +136,7 @@ registerProp('frisierstuhl', (b) => {
   for (let i = 0; i < 4; i++) put(g, kissen(0.137, 0.115, 0.5, col, { r: 0.04, bauch: 0.012, fein: 2 }), -0.2055 + i * 0.137, 0.505, 0.02);
   const l = put(g, new THREE.Group(), 0, 0.88, -0.25, grad(-10));
   for (let i = 0; i < 4; i++) put(l, kissen(0.13, 0.62, 0.1, col, { r: 0.04, bauch: 0.012, fein: 2 }), -0.195 + i * 0.13, 0, 0);
-  put(l, rbox(0.5, 0.58, 0.02, weiss, 0), 0, 0, -0.055); put(l, keder(0.54, 0.64, 0.05, 0.008, m), 0, 0, -0.04).rotation.x = PI / 2;
+  put(l, rbox(0.5, 0.58, 0.02, dunkel, 0), 0, 0, -0.055); put(l, keder(0.54, 0.64, 0.05, 0.008, m), 0, 0, -0.04).rotation.x = PI / 2;
   for (const s of [-1, 1]) stab(l, [s * 0.07, 0.3, -0.03], [s * 0.07, 0.42, -0.02], 0.008, m); put(l, kissen(0.3, 0.14, 0.09, col, { r: 0.035, bauch: 0.01 }), 0, 0.43, 0.0);
   for (const s of [-1, 1]) {
     rohr(g, [[s * 0.29, 0.44, -0.16], [s * 0.315, 0.735, -0.18], [s * 0.315, 0.735, 0.22], [s * 0.29, 0.44, 0.16]], 0.013, m, 0.07);
