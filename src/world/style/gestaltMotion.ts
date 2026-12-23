@@ -295,8 +295,8 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       schrei: f === 'schrei' ? 1 : frei_ ? (leer ? 0.55 : 0.42) * mund.auf : 0,
       rund: frei_ ? 0.9 * mund.rund : 0,
       brauen: f === null || f === 'offen' ? 0.75 * weich(staunen) + 0.7 * weich((betont - 0.45) * 2) + (huelle() ? 0 : 0.25 * hinhoeren) : 0,
-      // Lächeln mit traurigen Brauen: bei den Leeren erst, wenn man sie anstarrt. Den Gästen wird mulmig, je dunkler das Haus wird
-      sorge: f === 'schrei' ? 0.9 : f === null || (kopie && f === 'offen') ? (kopie && leer ? (fremd ? 0.35 + 0.65 * grinst : 0.3) : leer ? dauerblick : weich((belebt - 0.05) / 0.3) * 0.7 * (1 - freude)) : 0,
+      // Lächeln mit traurigen Brauen: bei den Leeren erst, wenn man sie anstarrt. Die Kopie zieht sie stattdessen zusammen (negativ), sonst sieht ihr Starren mitleidig aus. Den Gästen wird mulmig, je dunkler das Haus wird
+      sorge: f === 'schrei' ? 0.9 : f === null || (kopie && f === 'offen') ? (kopie && leer ? (fremd ? -0.15 - 0.4 * grinst : 0.3) : leer ? dauerblick : weich((belebt - 0.05) / 0.3) * 0.7 * (1 - freude)) : 0,
     };
     for (const g of MIENEN) {
       const T = dt <= 0 ? 0 : g === 'zu' ? 0.018 : g === 'schrei' ? (f === 'schrei' ? 0.07 : 0.03) : g === 'rund' ? 0.03 : g === 'offen' ? 0.06 : f === 'offen' || spricht > 0.1 ? 0.1 : g === 'brauen' ? 0.09 : 0.35;
@@ -311,8 +311,8 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
   const augen = (dt: number, cam: Vector3): void => {
     if (figur.grob || !figur.form) return;
     const b = blick, n = b.nachbar;
-    // Auch ein ruhiger Blick springt: vom einen Auge zum andern, zum Mund, zurück
-    if ((b.zuckIn -= dt) <= 0) { b.zuckIn = 0.25 + rnd() * (huelle() ? 3 : 1.1); const k = b.spieler ? 0.022 : 0.05; b.dx = huelle() ? 0 : (rnd() - 0.5) * 2 * k; b.dy = huelle() ? 0 : (rnd() - 0.6) * 1.6 * k; }
+    // Auch ein ruhiger Blick springt: vom einen Auge zum andern, zum Mund, zurück. Der Blick der Kopie nicht, er lässt den Spieler nicht los
+    if ((b.zuckIn -= dt) <= 0) { const starr = b.spieler && kopie && leer && !zubehoer?.ganz; b.zuckIn = 0.25 + rnd() * (huelle() ? 3 : 1.1); const k = b.spieler ? 0.022 : 0.05; b.dx = huelle() || starr ? 0 : (rnd() - 0.5) * 2 * k; b.dy = huelle() || starr ? 0 : (rnd() - 0.6) * 1.6 * k; }
     if (b.spieler) auge.copy(cam);
     else if (n) auge.copy(n.ort);
     else { const w = gier + b.yaw, c = Math.cos(b.pitch); auge.set(headPos.x + Math.sin(w) * c * 4, headPos.y - Math.sin(b.pitch) * 4, headPos.z + Math.cos(w) * c * 4); }
@@ -685,7 +685,8 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     const nah = dist < 9 ? 1 : 0, still = 0.09; // kleine Zuckungen der Maus macht sie nicht nach
     const y = nachY[NACH - 1], p = nachP[NACH - 1];
     macht.y = Math.sign(y) * Math.max(0, Math.abs(y) - still) * nah; macht.p = Math.sign(p) * Math.max(0, Math.abs(p) - still) * nah;
-    if (!manualHead) { cur.yaw = clamp(want.yaw, -1.25, 1.25) + macht.y; cur.pitch = want.pitch * 0.8 + macht.p; cur.roll = -macht.y * 0.16 + (!leer || zubehoer?.ganz ? 0 : 0.42 * weich((angestarrt - 3) / 7)); }
+    if (!manualHead) { cur.yaw = clamp(want.yaw, -1.25, 1.25) + macht.y; cur.pitch = want.pitch * 0.8 + macht.p + (!leer || zubehoer?.ganz ? 0 : 0.11 * weich((angestarrt - 1.2) / 3)); // das Kinn sinkt, sie sieht unter den Brauen hervor
+      cur.roll = -macht.y * 0.16 + (!leer || zubehoer?.ganz ? 0 : 0.42 * weich((angestarrt - 3) / 7)); }
     const lider = zubehoer?.lider;
     gesehen = clamp(gesehen + (seen && dist < 9 ? dt : -dt * 0.35), 0, 2.6);
     const auf = lider === 'blind' ? 0 : lider === 'auf' || eyesOpen || pose === 'packen' || pose === 'greifen' || stille < 0.3 ? 1 : gesehen > 1.9 ? 1 : gesehen > 0.9 ? 0.1 + 0.08 * Math.sin(finger * 23) * Math.sin(finger * 7) : 0;

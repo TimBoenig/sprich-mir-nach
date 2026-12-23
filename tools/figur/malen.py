@@ -169,7 +169,13 @@ def nach_vorbild(fig, sp, C, stufe, who, p, n, D, ao, ex, ey, my):
     # Scharfe Brauenhaare bleiben gemalt, die Vorlage ist dort zu grob
     braue = np.clip(C[m].mean(1) / med.mean(), .3, 1)[:, None] ** .7; band = (smooth(ey + .009, ey + .014, q[:, 1]) * smooth(ey + .032, ey + .027, q[:, 1]))[:, None]
     w = vorbild.maske(q, nn, ey)[:, None]; c[m] = C[m] + (glatt * zug * (1 + (braue - 1) * band) - C[m]) * w
+    for L in ('L', 'R') if not stufe else ():   # Ruhig ist die Iris matter, erst die Kopie starrt
+        e = fig.eye[0 if L == 'R' else 1]; a = who('auge' + L); c[a] *= (1 - .42 * smooth(.0066, .0056, np.hypot(p[a][:, 0] - e[0], p[a][:, 1] - e[1])))[:, None]
     if stufe:
+        # Die Augen: Das Weiß versinkt zu den Lidern hin im Dunkeln, der Lidrand ist schwarz. So trifft die helle Iris den Spieler
+        for s, L in ((1, 'R'), (-1, 'L')):
+            e = fig.eye[0 if s > 0 else 1]; a = who('auge' + L); d = p[a] - e; am = smooth(.35, 1.05, np.hypot(d[:, 0] / .0125, d[:, 1] / .0078)); c[a] = c[a] * (1 - wie * am[:, None] * np.array((.52, .64, .68))) * (1 - .06 * wie)
+            d = p - (e + [0, 0, .0017]); lid = m & (d[:, 2] > 0) & (np.hypot(d[:, 0], d[:, 1]) < .02); c = mix(c, (20, 12, 11), .9 * wie * lid * smooth(.0188, .0166, np.linalg.norm(d, axis=1)))
         z = who('helper'); bild, _ = vorbild.abnehmen('kopie_grinst', p[z] + D[z], ey, grund); c[z] = np.clip(med * bild * 1.15, 6, 235)
         blass = {'_blass': .62, '_halb': .38, '_voll': .12}[stufe]; g = c @ np.array([.3, .59, .11]); c[haut] = mix(c, g[:, None] * np.array((1.03, 1.02, .95)), blass * haut)[haut]
     return c
@@ -305,9 +311,12 @@ def oberflaeche(fig, P, T, N, sp):
             ir = np.array(sp.get('iris', (74, 52, 34)), float); c = mix(c, (196, 120, 104), .5 * smooth(.0085, .0125, np.abs(dx)) + .30 * smooth(.35, .6, fbm(np.stack([w * 2.2, r * 30, 0 * r], 1), 2, 8)) * smooth(.007, .011, r)); c = mix(c, (190, 104, 92), .8 * smooth(.0118, .0135, -s * dx))
             i_ = ir[None] * (1.18 - .55 * smooth(.0040, .0061, r) + .30 * np.sin(w * 23 + 4 * noise(q, 900, 5)) * smooth(.0024, .004, r))[:, None]; i_ = i_ * (1 + .35 * smooth(0, -.004, dy))[:, None]; i_ = mix(i_, ir * (1.3, 1.0, .7), .45 * np.exp(-((r - .0032) / .0008) ** 2))
             c = c + (i_ - c) * (smooth(.0063, .0056, r) * fr)[:, None]; c = mix(c, (12, 9, 9), smooth(.0027, .0021, r) * fr)
+            if sp.get('starr'):
+                # Starrer Blick: helle Iris mit dunklem Ring und enger Pupille
+                i_ = ir * (1.05 - .30 * smooth(.0016, .0050, r) + .22 * np.sin(w * 31 + 5 * noise(q, 900, 5)) * smooth(.0018, .003, r))[:, None]; i_ = i_ * (1 + .25 * smooth(.001, -.004, dy))[:, None]; i_ = mix(i_, ir * .16, .92 * smooth(.0044, .0055, r)); i_ = mix(i_, (7, 6, 6), smooth(.0021, .0016, r)); c = c + (i_ - c) * (smooth(.0064, .0057, r) * fr)[:, None]
             # Schatten des Oberlids, sonst starrt das Auge
-            c *= (1 - .55 * smooth(.0005, .0068, dy))[:, None]
-        c = mix(c, (250, 246, 232), smooth(.0011, .0006, np.hypot(dx + .0018, dy - .0021)) * fr * (.75 if not leer else .4)); C[m] = c
+            c *= (1 - (.30 if sp.get('starr') else .55) * smooth(.0005, .0068, dy))[:, None]
+        c = mix(c, (250, 246, 232), smooth(.0011, .0006, np.hypot(dx + (.0014 if sp.get('starr') else .0018), dy - (.0016 if sp.get('starr') else .0021))) * fr * (.75 if not leer else .4)); C[m] = c
     m = who('rachen', 'stulpe'); C[m] = sp.get('rachen', (16, 7, 6))
     m = who('helper-'); q = p[m]; z = np.abs(np.sin(q[:, 0] * 420)); c = np.tile(np.array((222, 210, 180) if not leer else (142, 122, 84), float), (len(q), 1)); C[m] = mix(c, (60, 34, 24), .8 * smooth(.25, .0, z))
 
@@ -410,7 +419,7 @@ def oberflaeche(fig, P, T, N, sp):
     A[m & fk] -= (.018 * np.exp(-((np.abs(p[:, 0]) / .016) ** 2 + ((p[:, 1] - ey + .036) / .016) ** 2)) + .005 * smooth(ey + .03, ey + .055, p[:, 1]))[m & fk]
     if hasattr(fig, 'dekollete'): A[fig.dekollete] = .838
     lp = np.zeros(len(p)); lp[who('kopf')] = lip; A = np.where(lp > .5, .77 if 'lippen' in sp or leer else .785, A)
-    A[who('auge')] = .70; A[who('helper')] = .75; A[who('rachen')] = .77; A[who('schuh')] = .875; A[who('haar', 'str', 'bart')] = .58
+    A[who('auge')] = .66 if sp.get('starr') else .70; A[who('helper')] = .75; A[who('rachen')] = .77; A[who('schuh')] = .875; A[who('haar', 'str', 'bart')] = .58
     for i, x in enumerate(names):
         if x.startswith('x_') and fig.anstrich[x[2:]][0] in ('metall', 'horn', 'leder', 'perle', 'knopf'): A[pt == i] = {'metall': .765, 'horn': .77, 'leder': .90, 'perle': .77, 'knopf': .88}[fig.anstrich[x[2:]][0]]
     def fertig(C):
