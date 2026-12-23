@@ -5336,14 +5336,14 @@
    "speaker": "FALSCHE_JUNA",
    "text": "Guten Morgen! Lauf nicht so schnell. Der Tag ist doch so schön.",
    "section": "A4.4b Der Morgen, der nicht aufhört",
-   "direction": "kein Summen. Zwischenruf ab dem dritten Durchgang"
+   "direction": "kein Summen. Zwischenruf nach dem dritten Durchgang"
   },
   {
    "id": "A4_MOR_13",
    "speaker": "ANDENKEN",
    "text": "Ich bin den Gang auch gegangen. Hundertmal. Für mich war immer alles richtig.",
    "section": "A4.4b Der Morgen, der nicht aufhört",
-   "direction": "nach dem vierten richtigen Durchgang. Ratlos"
+   "direction": "nach dem vierten richtigen Durchgang, danach reißt der Morgen. Ratlos"
   },
   {
    "id": "A4_MOR_14",
@@ -10022,6 +10022,62 @@
    "text": "Juna ist noch im Haus. Zum Gehen fehlt ihr ein Wort.",
    "section": "Fassung 9: Ein Ziel, ein Grund",
    "direction": "Ende A, ohne „Auf Wiedersehen“"
+  },
+  {
+   "id": "EA_20",
+   "speaker": "UI",
+   "text": "Auf Margit wartet niemand. Sie steht am Tor und weiß noch nicht, in welche Richtung.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Ende A, vor dem Tor. Nur wenn Helga nicht verbunden wurde"
+  },
+  {
+   "id": "EA_21",
+   "speaker": "UI",
+   "text": "In deiner Jackentasche steckt ein Foto. Margit lacht darauf. Jetzt weiß sie wieder, wie das geht.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "nur, wenn Margits Bild fixiert wurde"
+  },
+  {
+   "id": "EA_22",
+   "speaker": "UI",
+   "text": "In deiner Jackentasche steckt ein Foto. Du bist darauf. Das Haus hat keines von dir.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "nur, wenn das eigene Bild fixiert wurde"
+  },
+  {
+   "id": "EA_23",
+   "speaker": "UI",
+   "text": "Es kann alles, was du ihm gegeben hast. Nur deinen Namen weiß es nicht mehr.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "statt `EA_07`, wenn der Name verbrannt wurde"
+  },
+  {
+   "id": "EA_24",
+   "speaker": "UI",
+   "text": "Es kann alles, was du ihm gegeben hast. Nur lachen kann es nicht mehr.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "statt `EA_07`, wenn das Lachen verbrannt wurde"
+  },
+  {
+   "id": "EA_25",
+   "speaker": "UI",
+   "text": "Es kann alles, was du ihm gegeben hast. Nur schlafen kann es nicht mehr.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "statt `EA_07`, wenn das Schlaffoto verbrannt wurde"
+  },
+  {
+   "id": "EC_09",
+   "speaker": "UI",
+   "text": "Deine Kopie konnte nur, was du ihr gegeben hast. Zuletzt war das ein Abschied.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Ende C, die Kopie verblasst nach dem Clip `LEBWOHL`"
+  },
+  {
+   "id": "ED_07",
+   "speaker": "UI",
+   "text": "Deine Kopie steht auf der Bühne. Sie sagt, was du gesagt hast.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Ende D, im Saal"
   },
   {
    "id": "WER_VATER",

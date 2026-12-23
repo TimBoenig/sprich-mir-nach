@@ -1,6 +1,7 @@
 /**
  * act4.morning: der Morgen, der nicht aufhört (docs/story.md, Abschnitt 20). Falsches Ende, dann derselbe helle Sonnengang immer
- * wieder. Stimmt alles, bis ans Ende gehen; ist etwas falsch, umkehren. Nach sieben richtigen Durchgängen reißt der Morgen.
+ * wieder. Stimmt alles, bis ans Ende gehen; ist etwas falsch, umkehren. Juna rechnet mit sieben
+ * richtigen Durchgängen, aber so lange hält der Morgen nicht: Nach dem vierten reißt er, mitten im Zählen.
  */
 import * as THREE from 'three';
 import type { PhaseDef } from '@core';
@@ -11,8 +12,10 @@ import { T } from './text';
 import { around, aside, move, sfx, shock, shuffle } from './util';
 
 export const NEEDED = 7;
+/** Hier reißt er wirklich. */
+export const REISST = 4;
 /** Bei diesem Stand hängen einmal die eigenen Schreckbilder im Gang. */
-const EIGENE_BEI = 5;
+const EIGENE_BEI = 2;
 const RAHMEN = ['gang_bild1', 'gang_bild2', 'gang_bild3'] as const;
 
 interface Change { x?: number; z?: number; rot?: number; hidden?: boolean; params?: Record<string, unknown> }
@@ -164,12 +167,12 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
     const seen = new Set<string>();
     let score = 0, clean = 0, missed = 0, firstDone = false, told = 0, eigene = false;
     const count = (): void => ui.notice(T('A4_MOR_T1', { n: score, max: NEEDED }), 'info');
-    while (score < NEEDED) {
+    while (score < REISST) {
       const selbst = score >= EIGENE_BEI && !eigene ? eigeneBilder(s) : null;
       if (selbst) eigene = true;
       const a = selbst ?? nextPass({ seen, clean, firstDone, pool });
       place(a);
-      s.decay(Math.min(0.4, score * 0.06));
+      s.decay(Math.min(0.4, score * 0.1));
       await fade(0, 0.35);
       if (told === 0) { told = 1; s.brief('morning'); await s.say('A4_MOR_06'); }
       const ahead = await walk(T('ZIEL_MOR_3', { n: score, max: NEEDED }), 'morning');
@@ -180,12 +183,11 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
         score++;
         count();
         if (score === 1) await s.say('A4_MOR_07');
-        else if (score === 3) await s.say('A4_MOR_08');
-        else if (score === 4) await s.say('A4_MOR_12');
-        else if (score === 5) await s.say('A4_MOR_13');
-        else sfx(s, 'chime_happy', undefined, 0.5);
+        else if (score === 2) await s.say('A4_MOR_08');
+        else if (score === 3) await s.say('A4_MOR_12');
+        else if (score === REISST) await s.say('A4_MOR_13');
       } else {
-        score = Math.max(0, score - 2);
+        score = Math.max(0, score - 1);
         count();
         ctx.completeness.give('give.looked', 2);
         await s.say(a ? 'A4_MOR_10' : 'A4_MOR_09');

@@ -16,7 +16,7 @@ await h.blinkRoom({ id: 'A2_3', blanks: ['blank_1', 'blank_2'], goal: () => atEx
 await h.voiceLock({ id: 'A2_6', door: 'regie', seconds: 1.5, listen: true });
 await h.dontLook({ id: 'A3_5', goal: () => atDoor });
 await h.smileGate({ id: 'A3_6', duration: 30, eyesClosedLast: 5 });
-await h.exitDoor({ id: 'A4_5' });           // 'passed' | 'failed'
+await h.exitDoor({ id: 'A4_5', need: 2 });         // 'passed' | 'failed'
 // Extras (optional im Vertrag, per Declaration Merging):
 h.safeRoom?.(true); await h.eraseTape?.(); h.safeRoom?.(false);
 await h.mirror?.({ figure: 'copy' });

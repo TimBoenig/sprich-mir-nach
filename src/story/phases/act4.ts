@@ -1,5 +1,6 @@
 /** Akt 4: Archiv und Ausgang (story.md §13, A4.1–A4.5) + the secret song (Ende C path). decay 0.9 → 1. */
 import { copyLines } from '../extras/margit';
+import { duell } from '../extras/duell';
 import type { PhaseDef } from '@core';
 import { scene } from '../script';
 import { horror } from '../horror';
@@ -208,13 +209,8 @@ export const act4: PhaseDef[] = [
     const { ctx } = s;
     s.cue('memento.standBeside');
     s.cue('dawn.outside');
-    s.brief('door');
     await copyLines(s);
-    let shown = 0;
-    const off = ctx.bus.on('horror:event', (e) => { if (e.type === 'sound' && e.cue === 'door_lock_click') s.count(++shown, 2); });
-    const r = await s.task(tr('Zeig der Tür zwei Grimassen, die das Haus noch nie gesehen hat'), () => horror(ctx).exitDoor({ id: 'door' }),
-      { kind: 'do', sense: 'grimace', rule: 'door', hint: tr('Zwinkern, Backen aufblasen, Kussmund oder Augenbrauen hoch. Jede kurz halten. Nicht lächeln, das kennt es schon.') }).finally(off);
-    s.check();
+    const r = await duell(s);
     if (r === 'passed') {
       if (Number(ctx.flags.get('grimaces_used', 0)) <= 1) ctx.bus.emit('story:achievement', { id: 'ERF_16' });
       await theLetter(s);

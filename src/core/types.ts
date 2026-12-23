@@ -383,7 +383,7 @@ export interface HorrorApi {
   /** Hold a smile for `duration`; last `eyesClosedLast` seconds with eyes closed. Drop = give.smile + restart. */
   smileGate(o: { id: string; duration: number; eyesClosedLast?: number }): Promise<SituationResult>;
   /** Exit door (A4.5): grimace duel against the copy. */
-  exitDoor(o: { id: string }): Promise<'passed' | 'failed'>;
+  exitDoor(o: { id: string; /** Wie viele neue Gesichter, Standard 2. */ need?: number }): Promise<'passed' | 'failed'>;
   /** Blank reaches the player: give.reached +12 and back to checkpoint (horror may call this itself). */
   blankReached?(id: string): void;
   /** Cancel whatever runs (respawn, ending). */

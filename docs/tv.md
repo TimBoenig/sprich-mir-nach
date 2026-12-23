@@ -27,14 +27,13 @@ Erzeugt mit LTX 2 Fast, 6 Sekunden, ohne Ton.
 
 # Filmsequenzen (src/film, public/film)
 
-Sechs kurze Filme und drei gemalte im Vollbild, nur dort, wo der Spieler etwas sieht, das er im Haus nicht sehen kann (Tims Wunsch, 22.12.2026).
+Fünf kurze Filme und drei gemalte im Vollbild, nur dort, wo der Spieler etwas sieht, das er im Haus nicht sehen kann (Tims Wunsch, 22.12.2026).
 Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort muss alles live bleiben.
 
 | Film | Wo | Was |
 |---|---|---|
 | `vorspann` (18 s, im Spiel nach 10 s abgeschnitten) | `act1.start`, vor der Einverständniserklärung, nur beim neuen Spiel | Fahrt durch den Wald, Umschlag und Kassette auf dem Beifahrersitz, Mikrofon unter roter Lampe. Danach übernehmen die Kamerafahrten der Einleitung (`docs/kino.md`), dort kommt auch der Spieltitel |
 | `juna` (19 s) | `act4.room`, unter Junas Zeile `A4_JUN_02` | November 1979: Sie winkt und geht, der Wagen verschwindet im Nebel, der Vater wartet am Mischpult. Kein Unfall |
-| `klingel` (7 s) | `ending.b`, vor `EB_09` | Die Kopie klingelt. Schwarz, bevor man ein Gesicht erkennt |
 | `brief` (6 s) | `ending.a` ohne `letter_taken`, vor `EA_13` | Der Umschlag fällt durch den Briefschlitz |
 | `heimweg` (6 s) | `ending.a` mit `letter_taken`, vor `EA_12` | dieselbe Straße, heller, bis ins Weiß |
 | `ankunft` (7 s) | `ending.c`, vor `EC_05` | Das „Gleich“ aus „Bis gleich“: Juna kommt zu Hause an |
@@ -47,7 +46,7 @@ Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort mus
 - Lädt ein Film nicht, geht die Story nach 4 Sekunden ohne ihn weiter.
 - Schrift steht nie im Video. Titel (deutsch und englisch), Korn, Bildzeilen und Rand legt `src/film/index.ts` darüber.
 - Je Film WebM (VP9, Opus) und MP4 (H.264, AAC), 960×408, mit Ton. Lautstärke folgt Gesamt- und Musikregler.
-- Prüfen: `?debug=1&mock=1&fresh=1&phase=act4.room`, Konsole `__game.services.get('film').play('klingel')`.
+- Prüfen: `?debug=1&mock=1&fresh=1&phase=act4.room`, Konsole `__game.services.get('film').play('ankunft')`.
 - Musik (`vorspann`, `juna`, `wand`, `wand_still`, `nachspiel`, unter `ankunft`) ist selbst gerechnet und auf die Schnitte komponiert: `python3 tools/sound/musik.py <Ordner>`, danach schneiden. ElevenLabs-Musik darf im jetzigen Tarif nicht in Spiele (`docs/audio.md`). Die übrigen Filme haben keine Musik, nur Geräusche und Originalton der Videos.
 - **Gemalte Filme** (`paint` in `list.ts`, Bild in `src/film/wand.ts`): Der Spieler kommt selbst darin vor, deshalb zeichnet das Spiel das Bild auf eine Leinwand. Die Dateien enthalten nur den Ton, seine Uhr treibt das Bild. Zeitpunkte stehen in `CUT` und in `film_wand` (`tools/sound/musik.py`), beides zusammen ändern.
 - „Die Wand“: erst der eigene Monitor mit den heimlichen Standbildern (Dienst `andenken`, ohne Kamera ein Umriss) und den eigenen Sätzen, dann Rückfahrt auf 417 Monitore. Danach je Ende anders: A alle gehen aus und 0418 geht an (mit der Einladung in der Tasche nicht), B alle zeigen das Gesicht des Spielers, C alle werden Licht, D die Wand hört nicht auf. Gesichter der Gäste: `public/bilder/gaeste_wand.webp`, erfundene Personen.

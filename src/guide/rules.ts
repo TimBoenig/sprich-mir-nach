@@ -169,7 +169,7 @@ const RULES = {
   }),
   morning: () => ({
     yes: tr('Alles wie beim ersten Mal: weiter bis ans Ende. Etwas anders, auch ein Geräusch: umkehren.'),
-    no: tr('Falsch entschieden wirft dich zwei Durchgänge zurück.'),
+    no: tr('Falsch entschieden wirft dich einen Durchgang zurück.'),
   }),
   door: () => ({
     yes: tr('Zwinkern, Backen aufblasen, Kussmund oder Augenbrauen hoch. Jedes Gesicht kurz halten.'),

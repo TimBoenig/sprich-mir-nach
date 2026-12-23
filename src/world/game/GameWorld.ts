@@ -587,6 +587,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       // Abspann in der Nacht, Ende C am hellen Tag.
       case 'night.outside': night = true; dawn = false; weather.set(CLEAR, { instant: true, wet: 1 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'day.outside': night = dawn = false; weather.set(CLEAR, { instant: true, wet: 0 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
+      // Taxi Krüger vor dem Tor. data: { x } Stelle auf der Straße, ohne: weg
+      case 'outside.taxi': outside.setTaxi((data as { x?: number } | undefined)?.x ?? null); break;
       case 'player.sitDown': seat(arg); break;
       case 'player.standUp': standUp(); break;
       // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
