@@ -9,7 +9,6 @@ import { tr } from '../../i18n/lang';
 
 /** Requisiten mit Bedeutung für die Geschichte (docs/story.md, Abschnitt 11). */
 
-const deg = THREE.MathUtils.degToRad;
 
 function useEvent(b: PropBuild, kind: string, prompt: string | null): void {
   if (!prompt) return;
@@ -114,15 +113,6 @@ registerProp('baum', (b) => {
   }
   istGruen(b.group, 0.15);
   b.collide(0.3, 0.3, 2.4);
-});
-
-registerProp('kulissenwand', (b) => {
-  // Bemalte Stellwand mit Stützen dahinter: von vorn ein Zimmer, von hinten Sperrholz.
-  const w = b.p('w', 3), h = b.p('h', 2.4);
-  put(b.group, rbox(w, h, 0.04, b.m({ color: b.p('color', 'lilac'), pattern: b.p('pattern', 'dots') }), 0.01), 0, h / 2, 0.02);
-  put(b.group, rbox(w, h, 0.02, b.m('wood'), 0.005), 0, h / 2, -0.012);
-  for (const s of [-1, 1]) put(b.group, rbox(0.05, h * 0.9, 0.05, b.m('wood'), 0.01), s * (w / 2 - 0.3), h * 0.42, -0.35, deg(-22));
-  b.collide(w, 0.1, h);
 });
 
 registerProp('auge', (b) => {
