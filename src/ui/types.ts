@@ -35,6 +35,8 @@ export interface Settings {
   uiScale: number; // 0.8..1.4
   /** Kleiner Punkt in der Bildmitte. */
   crosshair: boolean;
+  /** Ziel und Prozentzahl immer zeigen, statt nur bei Änderungen und auf Q. */
+  hudPinned: boolean;
   /** Schlichte Schrift statt der Bildschirmschrift. */
   plainFont: boolean;
   graphics: 'auto' | 'low' | 'medium' | 'high' | 'ultra';
@@ -81,6 +83,14 @@ export interface HudState {
   objective?: HudObjective | null;
   /** Warum sich die Prozentzahl gerade geändert hat (src/guide/cause.ts). n = 0: nur Text. */
   change?: { n: number; text: string } | null;
+  /** Gerade ist etwas Schlimmes passiert: Das Bild bleibt kurz leer. */
+  hush?: boolean;
+  /** Tagesplan zeigen. */
+  planOn?: boolean;
+  /** Prozentzahl zeigen. Fehlt der Wert, ist sie zu sehen. */
+  percentOn?: boolean;
+  /** Die Sensor-Anzeige (src/sensor/coach) zeigt den Mikrofonpegel schon. */
+  coached?: boolean;
 }
 
 export interface HudObjective {
@@ -105,6 +115,12 @@ export interface HudObjective {
   whyOn?: boolean;
   /** Gerade ist nichts zu tun („Hör zu“): ruhig anzeigen, ohne Blinken. */
   quiet?: boolean;
+  /** false: Der Text ist gelesen und blendet aus. In der Pause steht er trotzdem. */
+  on?: boolean;
+  /** Der Spieler hat Q gedrückt. */
+  asked?: boolean;
+  /** Welche Zusätze gerade darunter stehen (src/guide/logic.ts: pickExtras). */
+  extras?: ('sign' | 'rule' | 'hint' | 'why' | 'detail')[];
 }
 
 /** Ein Messpunkt für die Fail-Replay-Karte. Der Kern liefert ca. 10 pro Sekunde. */

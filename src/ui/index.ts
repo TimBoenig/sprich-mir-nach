@@ -20,7 +20,7 @@ declare module '@core/types' {
     /** Ablauf-Liste des Tages (harmloser Anfang). textKey ist ein i18n-Schlüssel oder Klartext. */
     setTasks?(tasks: HudTask[]): void;
     /** Teilweise HUD-Daten setzen (completeness wird ignoriert, es zählt ctx.completeness): decay (0..1), promptKey, timer, warningKey. */
-    setHud?(patch: Partial<Pick<HudState, 'completeness' | 'decay' | 'promptKey' | 'timer' | 'warningKey' | 'act' | 'change'>>): void;
+    setHud?(patch: Partial<Pick<HudState, 'completeness' | 'decay' | 'promptKey' | 'timer' | 'warningKey' | 'act' | 'change' | 'hush' | 'planOn' | 'percentOn' | 'coached'>>): void;
     /** Schaden an der Anzeige nach Schocks. */
     applyDamage?(kind: DamageKind, intensity: number): void;
     clearDamage?(): void;
@@ -62,6 +62,7 @@ export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Setting
     subtitleBackdrop: c.subtitleBackdrop,
     subtitlePace: c.subtitlePace,
     crosshair: c.crosshair,
+    hudPinned: c.hudPinned,
     plainFont: c.plainFont,
     consent: { given: c.sensorConsent, camera: c.sensorConsent && c.useCamera, mic: c.sensorConsent, at: null },
   });
@@ -85,6 +86,7 @@ export function toCore(s: Settings): Partial<CoreSettings> {
     subtitleBackdrop: s.subtitleBackdrop,
     subtitlePace: s.subtitlePace,
     crosshair: s.crosshair,
+    hudPinned: s.hudPinned,
     plainFont: s.plainFont,
     sensorConsent: s.consent.given,
   };

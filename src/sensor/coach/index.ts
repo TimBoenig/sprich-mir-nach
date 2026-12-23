@@ -32,8 +32,6 @@ declare module '@core/events' {
 type Lang = 'de' | 'en';
 const TXT: Record<Lang, Record<string, string>> = {
   de: {
-    smile: 'LÄCHELN', stopSmile: 'NEUTRAL', speak: 'SPRECHEN', whisper: 'FLÜSTERN', shout: 'RUFEN', hum: 'SUMMEN',
-    silent: 'STILLE', eyes: 'AUGEN ZU', blink: 'BLINZELN', noBlink: 'NICHT BLINZELN', head: 'KOPF DREHEN', face: 'GESICHT', grimace: 'GRIMASSE', cover: 'HAND VOR DIE KAMERA',
     ok: 'erkannt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Ohne Kamera: Die Taste steht beim Ziel ({key} zeigt alle)', assist: 'Die Kamera tut sich schwer. Ab jetzt gilt auch die Taste beim Ziel.',
     smileMore: 'Breiter lächeln, ruhig mit Zähnen', smileOk: 'Lächeln erkannt', smileOff: 'Lächeln lockerlassen', neutralOk: 'Neutral',
     louder: 'Etwas lauter, normal sprechen', hear: 'Ich höre dich', muted: 'Mikro stumm oder aus?',
@@ -46,8 +44,6 @@ const TXT: Record<Lang, Record<string, string>> = {
     faceOk: 'Gesicht erkannt', coverOk: 'Kamera sieht nichts', coverTip: 'Die Kamera sieht dich noch', listen: 'Hör zu …', yourTurn: 'Jetzt du: summ nach', lampWait: 'Lampe an: warten', grimaceTip: 'Deutlich übertreiben und kurz halten',
   },
   en: {
-    smile: 'SMILE', stopSmile: 'NEUTRAL', speak: 'SPEAK', whisper: 'WHISPER', shout: 'SHOUT', hum: 'HUM',
-    silent: 'SILENCE', eyes: 'EYES CLOSED', blink: 'BLINK', noBlink: "DON'T BLINK", head: 'TURN HEAD', face: 'FACE', grimace: 'GRIMACE', cover: 'HAND OVER CAMERA',
     ok: 'detected', noFace: 'Face not in view. Move closer or add light?', camOff: 'No camera: the key is shown next to the goal ({key} lists all)', assist: 'The camera is struggling. From now on the key next to the goal counts too.',
     smileMore: 'Smile wider, teeth are fine', smileOk: 'Smile detected', smileOff: 'Let the smile go', neutralOk: 'Neutral',
     louder: 'A bit louder, normal voice', hear: 'I can hear you', muted: 'Mic muted or off?',
@@ -96,33 +92,32 @@ const SYLL: Record<Lang, string[]> = { de: ['Mor', 'gen', 'rot'], en: ['Mor', 'n
 const MIC_SENSES: GoalSense[] = ['speak', 'whisper', 'shout', 'hum', 'silent'];
 
 const CSS = `
-.coach { position: absolute; right: 22px; top: 34%; width: min(340px, 32vw); padding: 10px 12px 12px; display: none;
-  font: 700 max(16px, 1.75vh) 'Courier New', ui-monospace, monospace; color: #f4f0e0; background: rgba(18,16,14,.78);
-  border: 2px solid rgba(244,240,224,.55); border-radius: 6px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 6px 18px rgba(0,0,0,.45);
-  text-shadow: 0 0 3px rgba(0,0,0,.8); pointer-events: none; }
+.coach { position: relative; isolation: isolate; width: min(15em, 100%); margin-top: .7em; display: none; font: inherit; font-size: .9em; line-height: 1.15; color: #f4f0e0;
+  text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 10px rgba(0,0,0,.85); pointer-events: none; transition: opacity .8s; }
+.coach::before { content: ''; position: absolute; z-index: -1; inset: -.8em -2em -1em -1.6em; background: radial-gradient(closest-side, rgba(8,7,10,.62), rgba(8,7,10,.42) 55%, transparent); }
+/* Stillhalten klappt gerade: Dann stört die Anzeige nur. */
+.coach.calm { opacity: .3; }
 .coach.on { display: block; }
 body.menu-open .coach { visibility: hidden !important; }
-.coach .c-how { margin: 8px 0 0; padding: 0 0 0 1.5em; font-weight: 400; font-size: .92em; line-height: 1.3; }
+.coach .c-how { margin: 0 0 .4em; padding: 0 0 0 1.4em; }
 .coach .c-how:empty, .coach .c-tip:empty, .coach .c-keys:empty { display: none; }
-.coach .c-tip { margin-top: 8px; padding: 5px 8px; font-size: .88em; font-weight: 400; line-height: 1.3; background: rgba(255,178,74,.18); border-left: 3px solid #ffb24a; }
-.coach .c-keys { margin-top: 8px; font-size: .88em; color: #ffd166; }
+.coach .c-tip { margin-top: .4em; color: #ffcb85; }
+.coach .c-keys { margin-top: .4em; color: #ffd166; }
 .coach .c-dot2 { position: absolute; width: 12px; height: 12px; margin: 2px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #fff; display: none; transition: top .08s linear, left .15s linear; }
-.coach .c-head { display: flex; align-items: center; gap: 10px; }
-.coach .c-cam { width: 64px; height: 48px; object-fit: cover; border-radius: 4px; border: 2px solid rgba(244,240,224,.5); display: none; transform: scaleX(-1); filter: saturate(.6) contrast(1.1); }
+.coach .c-cam { width: 64px; height: 48px; object-fit: cover; margin-bottom: .3em; border: 1px solid rgba(244,240,224,.5); display: none; transform: scaleX(-1); filter: saturate(.6) contrast(1.1); }
 .coach.cam .c-cam { display: block; }
 .coach.cam.ok .c-cam { border-color: #8fe3a8; }
-.coach .c-title { font-size: 1.05em; letter-spacing: .16em; }
 .coach .c-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e44; margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 6px #e44; }
 .coach.ok .c-dot { background: #8fe3a8; box-shadow: 0 0 6px #8fe3a8; }
-.coach .c-bar { position: relative; height: 12px; margin-top: 9px; background: rgba(244,240,224,.14); border: 1px solid rgba(244,240,224,.4); }
+.coach .c-bar { position: relative; height: 7px; margin: 4px 0; background: rgba(244,240,224,.22); }
 .coach .c-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #e9c46a; transition: width .08s linear; }
 .coach.ok .c-fill { background: #8fe3a8; }
 .coach .c-mark { position: absolute; top: -4px; bottom: -4px; width: 3px; background: #fff; box-shadow: 0 0 4px #000; }
-.coach .c-status { margin-top: 7px; font-size: .9em; line-height: 1.25; }
+.coach .c-status { margin-top: .2em; }
 .coach.ok .c-status { color: #8fe3a8; }
 .coach .c-status::before { content: '✗ '; color: #ff8a7a; }
 .coach.ok .c-status::before { content: '✓ '; color: #8fe3a8; }
-.coach .c-prog { height: 6px; margin-top: 8px; background: rgba(244,240,224,.14); display: none; }
+.coach .c-prog { height: 4px; margin-top: 6px; background: rgba(244,240,224,.14); display: none; }
 .coach .c-prog.on { display: block; }
 .coach .c-prog i { display: block; height: 100%; width: 0; background: #f4f0e0; }
 .coach .c-mel { display: none; height: 70px; margin-top: 10px; position: relative; }
@@ -146,13 +141,11 @@ export default defineModule({
     const style = document.createElement('style');
     style.textContent = CSS;
     document.head.append(style);
-    const host = document.getElementById('ui-root') ?? document.querySelector('.ui-root') ?? document.body;
+    // In der Spalte unter dem Ziel (src/ui): eine Stelle zum Hinsehen statt eines zweiten Kastens.
+    const host = document.querySelector('.coach-slot') ?? document.getElementById('ui-root') ?? document.querySelector('.ui-root') ?? document.body;
     const box = div('coach');
-    const head = div('c-head');
     const video = document.createElement('video');
     video.className = 'c-cam'; video.muted = true; video.playsInline = true;
-    const title = div('c-title');
-    head.append(video, title);
     const bar = div('c-bar'); const fill = div('c-fill'); const mark = div('c-mark'); bar.append(fill, mark);
     const status = div('c-status');
     const prog = div('c-prog'); const progI = document.createElement('i'); prog.append(progI);
@@ -169,7 +162,7 @@ export default defineModule({
     const pitch = div('c-dot2'); mel.append(pitch);
     const how = document.createElement('ol'); how.className = 'c-how';
     const tip = div('c-tip'); const keys = div('c-keys');
-    box.append(head, how, bar, status, prog, mel, tip, keys);
+    box.append(video, how, bar, status, prog, mel, tip, keys);
     host.append(box);
 
     let sense: GoalSense | null = null;
@@ -205,7 +198,6 @@ export default defineModule({
       sense = s;
       progress = null;
       box.classList.toggle('on', !!s || !!melody);
-      if (s) title.textContent = T(s);
       struggle = failing = 0;
       const guide = s && !byKey(s) ? HOWTO[lang()][s] : undefined;
       // Anleitung beim ersten Mal; das Spiegelzimmer zeigt sie noch einmal, dort zählt jeder Schritt.
@@ -229,7 +221,6 @@ export default defineModule({
       melody = m.mode === 'off' ? null : { mode: m.mode, t0: ctx.time.realNow, toneS: m.toneS ?? 0.7 };
       if (m.mode === 'you') ctx.services.tryGet('mic')?.live.sys.melody.reset();
       SYLL[lang()].forEach((t, i) => { notes[i].lastChild!.textContent = t; });
-      if (melody && !sense) title.textContent = T('hum');
       box.classList.toggle('on', !!sense || !!melody);
     });
     ctx.bus.on('horror:event' as never, (e: { type: string; id?: string; value?: number; visible?: boolean; on?: boolean }) => {
@@ -272,6 +263,7 @@ export default defineModule({
         setText(keys, k);
       } else setText(keys, '');
       box.classList.toggle('ok', v.ok);
+      box.classList.toggle('calm', v.ok && (sense === 'silent' || sense === 'noBlink'));
       if (v.bar === null) bar.style.display = 'none';
       else {
         bar.style.display = '';

@@ -33,7 +33,7 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 - Einstellungen in Reitern (Allgemein, Ton, Kamera & Mikro, Grusel, Stream). `menuInfo` liefert Zusatzangaben (Spielstand, Erfolge-Zähler, Bandzeit), `onExit` zeigt „Beenden“ in der Desktop-App.
 - Solange ein Menü offen ist, trägt `.ui-root` und `body` die Klasse `menu-open`; HUD, Wegweiser und Tastenhilfe sind dann unsichtbar.
 - Mauszeiger: zentral im Kern (`Game.syncPointer`, jedes Bild). Offen ist ein Menü, wenn `time.paused`, Akt `boot` oder `ui.isMenuOpen()`. Dann wird die Zeigersperre gelöst, beim Schließen wieder geholt. Kein Menü muss selbst `lockPointer`/`unlockPointer` rufen.
-- Anzeige im Spiel (Ablauf, Sensoren, Vollständigkeit, Hinweise) im selben Look: dunkle Streifen mit Kameraschrift, Balken in Segmenten (Block „Anzeige im Spiel (Fassung 2)“ am Ende von `styles.css`).
+- Anzeige im Spiel: siehe Fassung 6.
 - Lautstärke getrennt: Gesamt, Stimmen (`voiceVolume`, neu im Kern), Musik, Geräusche. Der Audio-Bereich setzt sie über `engine.applySettings`.
 
 ## Stil
@@ -58,7 +58,7 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 - Pause: rechts das aktuelle Ziel mit Wozu und Regel und die Tasten in der eigenen Belegung (`controls` in `UiCallbacks`), links unter der Liste ab Akt 2, was die Prozentzahl bedeutet.
 - Titel: oben rechts die andere Sprache mit einem Klick.
 - Untertitel: Rolle und „aus dem Lautsprecher“ stehen nur beim Sprecherwechsel (Klasse `again`), die Richtung immer. Hält das Spiel an, wartet die Zeile mit (`setPaused`). Hinter Unterseiten des Menüs sind Untertitel unsichtbar.
-- Der Kasten „Andenken 0417“ kommt erst, wenn die Zahl steigt oder Akt 2 beginnt. Beim ersten Zuwachs erklärt eine Einblendung sie einmal (Flag `ui_percent_told`).
+- Beim ersten Zuwachs erklärt eine Einblendung sie einmal (Flag `ui_percent_told`).
 - Tasten im Text als `<kbd>`.
 - Einstellungen, Reiter „Bild“: „Helligkeit“ (`settings.brightness`, 0,5 bis 1,5) hebt oder senkt die Schatten in der Tonwertkurve, noch vor dem Bandrauschen (`uBrightness` in `src/world/style/post.ts`). Schwarz bleibt schwarz, Ausfälle und Lider wirken weiter.
 
@@ -72,3 +72,11 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 - „Mitwirkende“ (`src/ui/about.ts`): Namen, Werkzeuge, Lizenzen, Fassung aus `package.json`. Neue Bibliothek oder Schrift: dort eintragen.
 - Abgleichsprotokoll und die Karte zum Teilen im Look der Kassette, zweispaltig.
 - Zahlen mit Prozent über `percent()`: deutsch „50 %“, englisch „50%“.
+
+## Fassung 6 (23.12.2026): Das Bild gehört dem Haus
+Tim: Zu viel Text auf einmal nimmt dem Spiel den Grusel. Seitdem gilt: **Im Normalfall steht nichts im Bild.** Neues kommt, wird gelesen und geht. Wer eine neue Anzeige baut, hält sich daran.
+- Keine Kästen mehr, nur Schrift mit weichem Schatten. Ziel, Tagesplan und Sensor-Anzeige (`.coach-slot`) stehen in einer Spalte oben links, die Prozentzahl unten links, Hinweise unten rechts.
+- Wann etwas zu sehen ist, entscheidet `src/guide` (siehe `guide.md`) und meldet es mit `objective.on/extras` und `setHud({ percentOn, planOn, hush, coached })`. Die Oberfläche blendet nur ein und aus; beim Ausblenden bleibt der alte Text stehen.
+- Der Kasten mit Kamera, Mikro und Augen ist weg. Der Zustand steht in der Pause, Ausfälle meldet das Warnband. Nachts erscheint der Pegel kurz, wenn man zu laut war (`.loud`). Dauerhaft gibt es ihn über das Stream-Overlay.
+- Die Meldung „Bild instabil“ gibt es nicht mehr: Das Bild zeigt es selbst.
+- `node tools/playtest/neuling.mjs` misst je Akt, wie viel Text im Bild steht und wie oft es ganz leer ist.

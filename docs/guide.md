@@ -2,12 +2,16 @@
 
 Der Spieler soll jederzeit wissen, was er als Nächstes tun soll.
 
-- **Kasten oben links „Heutiger Ablauf“:** in Akt 1 der Tagesplan (zuletzt erledigt, jetzt, als Nächstes, Feierabend), ab Akt 2 nur noch „Abgleich ✓ / Feierabend“ (das Haus verfälscht ihn bei Schocks). Darunter **▶ JETZT** mit dem aktuellen Ziel, einer zweiten Zeile (wo, wie), im Trockenlauf der Taste und nach Feststecken einem Tipp.
+- **Ziel oben links:** eine Zeile ohne Kasten, im Trockenlauf mit der Taste. In Akt 1 bleibt sie stehen. Nachts blendet sie nach dem Lesen aus (`Attention` in `logic.ts`) und kommt wieder: bei neuem Ziel oder Zähler, beim Feststecken und auf **Q / Tab**. Ziele, die sofort eine Handlung brauchen (sprechen, lächeln, summen …, `staysOpen`), bleiben immer stehen.
+- **Darunter höchstens ein Zusatz** (`pickExtras`): Zeichen, Regel, Tipp, Wozu, Ort, in dieser Reihenfolge. Nur auf Q stehen Tipp und Regel (sonst Wozu) zusammen da.
+- **Tagesplan „Heutiger Ablauf“:** in Akt 1 die ersten 6 s jedes Abschnitts und auf Q. Nachts nur, wenn das Haus ihn bei einem Schock verfälscht.
+- **Schreck** (`horror:scare` ab 0,6): 2,5 s lang verschwindet alles, die Lesezeit wird danach nachgeholt.
+- **Einstellung** „Ziel und Prozente immer zeigen“ (`hudPinned`, Standard aus) für alle, die das dauernd sehen wollen.
 - **Markierung im Bild** (Camcorder-Schrift): zeigt durch die richtigen Türen zum Ziel (`world.waypoint`, Breitensuche über Räume und Durchgänge in `src/world/game/route.ts`). Akt 1 sofort, ab Akt 2 erst nach 20 s ohne Annäherung oder auf **Q / Tab** (8 s). Rätselwege (`hiddenWay`, Akt 3 „Folge dem Summen“) erst nach 60 s.
-- **Tipp** nach 35 s ohne Fortschritt (Rätselwege 60 s): der `hint` des Ziels oder ein allgemeiner.
+- **Tipp** (12 s, dann alle 45 s wieder) nach 35 s ohne Fortschritt (Rätselwege 60 s): der `hint` des Ziels oder ein allgemeiner.
 
 - **Einweisung** (`lessons.ts`): eine Karte über der Bildmitte mit der Taste, die gerade zum ersten Mal gebraucht wird (umsehen, gehen, rennen, ab Akt 2 Taschenlampe und Weg zeigen). Sie erscheint nur, wenn der Spieler es nicht nach kurzer Zeit selbst tut, und geht weg, sobald er die Taste benutzt. Gelerntes steht in den Flags `lesson_<id>`. Während Sensor-Aufgaben, Filmen und Menüs schweigt sie.
-- **„Hör zu“** im Kasten: wenn gerade jemand spricht und nichts zu tun ist (`quiet`, ohne Blinken). Bis zum 23.12. nur in Akt 1; nachts war der Kasten dann leer, und man suchte eine Aufgabe, die es noch nicht gab.
+- **„Hör zu“** (nur auf Q zu sehen, denn ein leeres Bild ist jetzt normal): wenn gerade jemand spricht und nichts zu tun ist (`quiet`, ohne Blinken). Bis zum 23.12. nur in Akt 1; nachts war der Kasten dann leer, und man suchte eine Aufgabe, die es noch nicht gab.
 - **Fundstücke** (`clues.ts`) sind nicht bedienbar, solange ein Ziel mit `sense` läuft: Ihr Band würde ins Mikro reden, und ihr „Anhören“ sähe aus wie die Aufgabe.
 
 ## Wozu, Regel, Grund
@@ -15,8 +19,8 @@ Der Spieler soll jederzeit wissen, was er als Nächstes tun soll.
 Ab Akt 2 beantwortet der Kasten drei Fragen, ohne die Lösung zu verraten:
 
 - **Wozu mache ich das?** (`why.ts`): ein Satz je Abschnitt, kurz nach dem ersten Ziel.
-- **Was hilft, was kostet?** (`rules.ts`): je Situation eine Karte mit `+` und `!`. Mit `s.brief('show')` angekündigt, steht sie schon während Junas Erklärung da und bleibt bis zum Beginn; danach geht sie nach einigen Sekunden weg. **Q** holt Wozu und Regel zurück, die Pause zeigt beides immer.
-- **Warum steigt die Zahl?** (`cause.ts`): Bei jeder Änderung steht der Grund über der Prozentzahl („+3 % Du hast hingesehen“). Schnelle Folgen werden zusammengezählt. Nach einer Situation sagt eine Zeile, wie viel es bekommen hat.
+- **Was hilft, was kostet?** (`rules.ts`): je Situation eine Karte mit `+` und `!`. Mit `s.brief('show')` angekündigt, steht sie schon während Junas Erklärung da (höchstens 21 s) und zu Beginn noch einmal 9 s. **Q** holt Wozu und Regel zurück, die Pause zeigt beides immer.
+- **Warum steigt die Zahl?** (`cause.ts`): Bei jeder Änderung erscheint die Zahl für einige Sekunden mit ihrem Grund („+3 % Du hast hingesehen“). Sonst ist sie unsichtbar, ab 90 % bleibt sie stehen. Dass die Untergrenze mit der Zeit steigt, steht nur beim ersten Mal da. Schnelle Folgen werden zusammengezählt. Nach einer Situation sagt eine Zeile, wie viel es bekommen hat.
 
 Zeichen der Situation (Lampe an, Auge auf) erklärt der Kasten nur die ersten drei Male (`signText`), danach muss der Spieler sie selbst lesen. Zähler („2 von 3“) kommen aus `s.count(n, max)`.
 
