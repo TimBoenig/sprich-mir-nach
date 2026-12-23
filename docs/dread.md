@@ -84,6 +84,7 @@ Tests: `tests/dread.besuch.test.ts`.
 
 - `softShocks`: Figuren bleiben weiter weg und länger stehen, kein Schlag, kein Gesicht am Bildschirm.
 - `reduceFlashes`: kein Lichtflackern, Schwärze blendet weich.
+- Taschenlampe und Deckenlampe antworten auf Zeichen und Figuren von selbst (`src/grusellicht`, `docs/grusellicht.md`). Hier muss dafür nichts ausgelöst werden.
 
 ## Andocken
 

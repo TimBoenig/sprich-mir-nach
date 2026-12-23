@@ -102,6 +102,8 @@ export interface SharedMaterialUniforms {
   /** Streulicht der Taschenlampe: Fleck, den sie trifft, und was er zurück in den Raum wirft (lights.ts). */
   uSbBouncePos: IUniform<Vector3>;
   uSbBounceColor: IUniform<Color>;
+  /** 0 bis 1: Wie wenig das Taschenlicht von einer Figur zeigt (figurShader.ts). */
+  uSbScheu: IUniform<number>;
   /** Nässe unter freiem Himmel, 0 trocken bis 1. */
   uSbRain: IUniform<number>;
 }
@@ -297,7 +299,7 @@ if (uSbRim > 0.0) {
 const TORCH_FALLOFF_FROM = 'float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );';
 const LIGHTS_PARS = ShaderChunk.lights_pars_begin.replace(
   TORCH_FALLOFF_FROM,
-  'float distanceFalloff = decayExponent == 1.0 ? 1.75 / ( lightDistance + 3.0 ) * mix( 0.3, 1.0, smoothstep( 0.2, 2.4, lightDistance ) ) : 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );',
+  'float distanceFalloff = decayExponent == 1.0 ? 1.75 / ( lightDistance + 3.0 ) * mix( 0.3, 1.0, smoothstep( 0.2, 2.4, lightDistance ) ) : 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );\n#ifdef SB_FIGUR\nif (decayExponent == 1.0) sbFackel = lightDistance;\n#endif',
 );
 
 /**
@@ -362,6 +364,7 @@ export class StyleMaterials {
       uSbGloss: { value: 0 },
       uSbBouncePos: { value: new Vector3() },
       uSbBounceColor: { value: new Color(0, 0, 0) },
+      uSbScheu: { value: 0 },
       uSbRain: { value: 0 },
     };
   }
@@ -400,6 +403,7 @@ export class StyleMaterials {
       material.emissiveIntensity = spec.emissiveIntensity ?? 1;
     }
     if (spec.patternInObjectSpace) material.defines = { ...(material.defines ?? {}), SB_PATTERN_OBJECT: '' };
+    if (spec.figur) material.defines = { ...(material.defines ?? {}), SB_FIGUR: '' };
     if (spec.map) material.defines = { ...(material.defines ?? {}), SB_PATTERN_UV: '' };
 
     const own = {

@@ -164,6 +164,10 @@ Anlass: Manches spiegelte grell, die Taschenlampe machte aus jeder nahen Wand ei
 - **Bäume der Umgebung:** `world/game/baeume.ts`, je Art eine nahe und eine ferne Krone als InstancedMesh, im November zum Teil gelb und rostig.
 - **Prüfen:** `node tools/playtest/rundgang.mjs --torch --near --lights off` macht Bilder aus allen Räumen und nennt den Anteil ausgebrannter Bildpunkte. Über 1 Prozent im Taschenlicht ist zu hell.
 
+### Figuren im Halbschatten (23.12.)
+
+Nachts steht keine Figur voll im Licht. Von Weitem ist sie ein Umriss vor der hellen Wand, aus der Nähe liegt eine Gesichtshälfte im Dunkeln, und wenn sie auftaucht, springt hinter ihr kurz die tote Deckenlampe an. Alles dazu in `docs/grusellicht.md`.
+
 ### Aus einem Guss (23.12.)
 
 Maßstab für jedes Bild sind Heizungskeller und Vater-Szene: tiefe Schatten, ein klar sichtbarer Ursprung des Lichts, Petrol gegen Orange und Nussbaum.
