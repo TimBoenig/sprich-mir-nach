@@ -14,6 +14,7 @@ import { line, SPEAKER_LABEL } from '../story/lines';
 import type { AudioApi, BlindFake, SituationResult } from '@core/types';
 import { BlindPhase, BlinkRoom, DontLook, EraseTape, ExitDoor, Inventory, Listen, MirrorIntrusion, SmileLock, VoiceLock, type FakeStyle, type Mechanic } from './mechanics';
 import type { Act } from './director';
+import { stufe } from './bogen';
 import { HorrorSystem } from './system';
 import type { HorrorEvent, SensorSnapshot } from './types';
 import type { CalibrationMode } from './calibration';
@@ -151,6 +152,8 @@ export default defineModule({
     });
 
     ctx.bus.on('act:change', ({ to }) => sys.setAct(ACT_MAP[to] ?? 1));
+    ctx.bus.on('phase:change', ({ to }) => { sys.director.stufe = stufe(to); });
+    sys.director.stufe = stufe(ctx.director.current);
     ctx.bus.on('player:respawn', () => sys.abortAll());
     ctx.bus.on('game:start', () => sys.abortAll());
     ctx.bus.on('settings:change', ({ settings }) => { sys.director.intensityScale = (settings as { dreadScale?: number }).dreadScale ?? 1; });
@@ -236,6 +239,8 @@ function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuff
   switch (e.type) {
     case 'tension': audio?.setTension?.(e.value, 2); break;
     case 'shock':
+      // Loch: kein Schlag, der Raum hört nur auf zu klingen.
+      if (e.art === 'loch') { audio?.duck?.(0.85, 2); audio?.play('sub_boom', { volume: 0.3 }); break; }
       ctx.bus.emit('horror:scare', { id: e.id, intensity: e.intensity });
       void audio?.scare?.(e.intensity);
       break;

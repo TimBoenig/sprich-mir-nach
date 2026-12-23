@@ -78,9 +78,12 @@ Alle Sätze sind Skript-IDs aus `story-lines.json`, gesendet als `line` mit leer
 
 - **Spannungsbogen** ruhig → Aufbau → Höhepunkt → Entspannung, Längen je Akt in `ACTS`. Spannung steigt schnell und fällt langsam, geht an `audio.setTension`.
 - **Akt 1 ist fröhlich:** null Schocks (getestet über 15 Minuten), nur kaum merkliche Risse (Juna lacht zu lang, Radio verstimmt, Lampe klickt). Der Kipp-Moment kommt als `scriptedShock`.
-- **Große Schocks sind selten und verdient:** Budget je Akt (2/3/4), Mindestabstand (120/90/70 s), nie dieselbe Art kurz hintereinander, nie in der Pause. Erlaubt sind nur: Story-Stelle, verdienter Schock (zweiter Patzer kurz nach dem ersten) oder die angekündigte Auflösung eines langen Aufbaus (2 bis 5 s Vorzeichen; 40 % aller Aufbauten verpuffen bewusst).
+- **Spannungsbogen** (`bogen.ts`): `BOGEN` gibt jedem Abschnitt eine Stufe (`ruhe`, `aufbau`, `spitze`, `erholung`). Sie verschiebt die Grundspannung und damit die Musik, schaltet Zufallsgeräusche in Ruhe und Spitze ab und sagt `src/dread`, wo Figuren auftreten dürfen. Ein Test achtet darauf, dass spätestens nach fünf Abschnitten Luft kommt.
+- **Kein Knall aus dem Nichts:** Es gibt nur Story-Schrecks und verdiente (zweiter Patzer kurz nach dem ersten). Die zufälligen Auflösungen (`payoff_*`) und die gebrochene Pause sind seit 23.12. gestrichen, sie hatten kein Bild.
+- **Wie ein Story-Schreck klingt, steht in `bogen.ts`, nicht in der Szene.** `schlag`: Stille, harter Schnitt, Blitz. Den bekommt jeder Spieler nur siebenmal (`SCHLAEGE`), dazu nach eigenen Fehlern (`VERDIENT`). `stich`: halb so laut, kein Blitz (Standard für neue ids). `loch`: gar kein Schlag, der Raumton sackt weg. Alles mit eigenem Bild, eigener Stimme und alles, was in Stille wirken soll, ist ein Loch. `horror:event` `shock` trägt die Art in `art`, `horror:scare` kommt nur bei Schlag und Stich.
+- **Die eigene Stimme ist kein Zufallsgeräusch.** Sie kommt nur in Szenen vor, dazu einmal im Spiel aus dem Nebenraum (`own_words`) und beim Nachsprecher.
 - **Kaskade statt Zufall:** erster Patzer = Quittung (Flackern, "ABGLEICH +n %"), zweiter innerhalb von 20 s = verdienter Schock mit UI-Schaden (`tapeTear`, `distort`, `taskCorrupt`).
-- **Pause nach jedem Höhepunkt.** Ab Akt 3 wird genau eine Pause pro Akt gebrochen ("nichts ist sicher"), aber erst wenn der Spieler wirklich entspannt (6 s ruhig, schaut hin).
+- **Pause nach jedem Höhepunkt.** Sie wird nicht gebrochen.
 - **Verfall** wandert im Akt-Rahmen aus story.md (0→0,2 / 0,55→0,7 / 0,7→0,9 / 0,9→1), jeder Schock legt dauerhaft etwas drauf, sichere Kabinen ziehen 0,25 ab.
 - **Störimpuls-Regler** (`dreadScale` der UI) skaliert nur die Wucht, nie die Regeln.
 - **Gewohnheiten gegen den Spieler:** Schritte und Flüstern kommen von der Seite, auf die er sonst wegsieht; Stimmen-Echos aus seinen Clips (NAME, S1..S7, FLUESTERN, LACHEN, SUMMEN, SCHREI_n) in Akt 3 und 4.

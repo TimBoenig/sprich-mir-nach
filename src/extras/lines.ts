@@ -20,7 +20,6 @@ const DE = {
   'away.2': 'Wo warst du? Ich hab so lange auf deinem Platz gesessen.',
   'away.3': 'Nicht schon wieder weggehen.',
   'back': 'Du bist einfach gegangen. Mitten im Satz. So lange war es hier dunkel. [{dur}]',
-  'ownvoice': '[deine Stimme, hinter dir]',
   // Woher weiß er das?
   'fact.offline': 'Kein Internet. Niemand weiß, dass du hier bist.',
   'fact.headphones.brand': 'Du trägst Kopfhörer. Gut. Dann bin ich ganz nah an deinem Ohr. [{name}]',
@@ -79,7 +78,6 @@ const EN: Record<ExtraKey, string> = {
   'away.2': 'Where were you? I sat in your seat for so long.',
   'away.3': 'Don\'t leave again.',
   'back': 'You just left. In the middle of a sentence. It was dark in here for so long. [{dur}]',
-  'ownvoice': '[your voice, behind you]',
   'fact.offline': 'No internet. Nobody knows you\'re here.',
   'fact.headphones.brand': 'You\'re wearing headphones. Good. Then I\'m right inside your ear. [{name}]',
   'fact.headphones': 'You\'re wearing headphones. Good. Then I\'m right inside your ear.',
