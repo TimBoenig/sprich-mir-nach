@@ -5,8 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { AUGE_AB, FIGUREN, GAESTE, GELENKE, MIENEN, WESEN, gastFuer, leseFigur, type Figur } from '../src/world/style/figur';
 import { applyPose, createGestalt, festerZustand, formName, ohneSchild, POSES } from '../src/world/style/gestalten';
 import { KOERPER } from '../src/dread/wesen';
-import { kopieStufe } from '../src/world/style/zubehoer';
+import { kopieStand, kopieStufe, type Zubehoer } from '../src/world/style/zubehoer';
 import { createGestaltMotion } from '../src/world/style/gestaltMotion';
+import { gesichtshaut } from '../src/world/game/mirrorFace';
 
 const lade = (name: string): ReturnType<typeof leseFigur> => { const b = readFileSync(`public/figur/${name}.bin`); return leseFigur(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
 const materials = { make: () => new THREE.MeshStandardMaterial() };
@@ -124,8 +125,8 @@ describe('Zehn Gäste', () => {
 
 describe('Einmalige Figuren', () => {
   it('die Kopie wird mit jedem Prozent fertiger, und jede Stufe hat ihr Bild', () => {
-    expect([0, 29, 30, 49, 50, 100].map(kopieStufe)).toEqual(['_band', '_band', '_halb', '_halb', '', '']);
-    for (const stufe of ['', '_halb', '_band']) expect(readFileSync(`public/figur/kopie${stufe}.webp`).length).toBeGreaterThan(1000);
+    expect([0, 29, 30, 49, 50, 100].map(kopieStufe)).toEqual(['_blass', '_blass', '_halb', '_halb', '', '']);
+    for (const stufe of ['', '_halb', '_blass']) expect(readFileSync(`public/figur/kopie${stufe}.webp`).length).toBeGreaterThan(1000);
   });
 
   it('Kopie und Lauscher sind nie heil, Margit wechselt', () => {
@@ -143,6 +144,28 @@ describe('Einmalige Figuren', () => {
       const fig = createGestalt(materials, { seed: 0.4, wer }), netze = (): number => { let n = 0; fig.traverse((o: THREE.Object3D) => { if ((o as THREE.Mesh).isMesh) n++; if ((o as THREE.Light).isLight) throw new Error(`${wer} bringt ein Licht mit`); }); return n; };
       expect(netze(), wer).toBeGreaterThan(wer === 'blindekuh' ? 5 : 1);
     }
+  });
+
+  it('die weiße Kopie öffnet die Augen erst, wenn man sie ansieht, und nie mit verdeckter Kamera', () => {
+    kopieStand.prozent = 0;
+    const lauf = (blind: boolean, seen: boolean): number => {
+      const fig = createGestalt(materials, { seed: 0.4, wer: 'kopie' }), m = createGestaltMotion(fig, { seed: 0.4 }), zub = fig.userData.zubehoer as Zubehoer;
+      const sense = { camPos: new THREE.Vector3(0, 1.6, 2), camDir: new THREE.Vector3(0, 0, seen ? -1 : 1), eyesClosed: false, liveliness: 1 };
+      (zub.api!.setBlind as (an: boolean) => void)(blind);
+      let zu = 1;
+      for (let t = 0; t < 5; t += 0.05) { zub.update!(0.05, t, true); m.update(0.05, t, sense); if (t > 4) zu = Math.min(zu, (fig.userData.figur as Figur).mesh.morphTargetInfluences![MIENEN.indexOf('zu')]); }
+      return zu;
+    };
+    expect(lauf(false, false)).toBeGreaterThan(0.9);
+    expect(lauf(false, true)).toBeLessThan(0.1);
+    expect(lauf(true, true)).toBeGreaterThan(0.9);
+  });
+
+  it('das Webcam-Gesicht liegt gewölbt vor der Haut der Kopie', () => {
+    const form = lade('kopie'), g = gesichtshaut(form), p = g.getAttribute('position'), z = (x: number, y: number): number => { let b = 9, r = 0; for (let i = 0; i < p.count; i++) { const d = Math.hypot(p.getX(i) - x, p.getY(i) - y); if (d < b) { b = d; r = p.getZ(i); } } return r; };
+    expect(z(0, -0.035) - z(0.06, -0.035)).toBeGreaterThan(0.03); // Nase vor den Wangen
+    expect(z(0, -0.035)).toBeLessThan(0.04);
+    expect(Array.from(p.array as Float32Array).every(Number.isFinite)).toBe(true);
   });
 
   it('setZustand hält Margit fest, auch wenn es heller wird', () => {

@@ -54,7 +54,7 @@ class Teile(Haar):
 
     def tuch_fertig(self, B):
         """Nach der Kleidung: Stoffflächen abtasten, damit Teile darauf liegen können."""
-        self.B = B; self.regale = [[524, 1036, 0, 524, 1012, 1272], [636, 380, 0, 636, 1012, 472]]; self.anstrich = {}; self.fernteil = {}
+        self.B = B; self.regale = [[524, 1036, 0, 524, 1012, 1132 if self.spec.get('barfuss') else 1272], [636, 380, 0, 636, 1012, 472]]; self.anstrich = {}; self.fernteil = {}
         S, N, V, W = [], [], [], []
         for p in self.parts:
             if p['name'] not in ('rumpf', 'saum'): continue

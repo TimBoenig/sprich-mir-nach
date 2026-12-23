@@ -43,6 +43,10 @@ const SZENEN = {
   umdrehen: { q: 'decay=0.05&d=3&pose=locker&frei=1', s: 6, bild: (d, t) => { d.halter.rotation.y = 0.12 + (t > 1 ? 1.6 : 0) + (t > 3.5 ? 1.5 : 0); } },
   /** Gesichter der Erscheinungen: still, offen, Schrei. */
   gesichter: { q: 'decay=0.82&d=1.4&shot=portrait', s: 6, bild: (d, t) => { const n = t < 1.5 ? null : t < 3.5 ? 'offen' : t < 5 ? 'schrei' : null; if (n !== d.n) { d.n = n; d.motion.setFace(n); } } },
+  /** Die Kopie, weiß wie Papier: steht mit geschlossenen Augen da und öffnet sie erst, wenn man sie ansieht. */
+  aufwachen: { q: 'decay=0.82&d=1.2&shot=portrait&pose=gerade&frei=1&nach=0.2', s: 6 },
+  /** Die Kopie macht nach, wohin der Spieler schaut: rechts, links, zu Boden, zurück. */
+  nachmachen: { q: 'decay=0.82&d=1.7&pose=gerade&frei=1&prozent=60', s: 9, bild: (d, t) => { d.camera.rotation.set(t > 5.4 && t < 7 ? -0.3 : 0, t < 1.5 ? 0 : t < 3.2 ? 0.45 : t < 5 ? -0.45 : 0, 0, 'YXZ'); } },
   sitzen: { q: 'decay=0.05&d=2.1&sit=1', s: 4 },
 };
 

@@ -39,8 +39,8 @@ export const WESEN = ['pfoertner', 'kameramann', 'tapetenmann', 'blindekuh', 'ka
 export type Wesen = (typeof WESEN)[number];
 export const FIGUREN = [...GAESTE, ...GAESTE.map((g) => `${g}_leer` as const), 'morgenroth', 'margit', 'margit_leer', 'kopie', 'lauscher', ...WESEN] as const;
 export type FigurName = (typeof FIGUREN)[number];
-/** Wie fertig die Kopie des Spielers ist: aus Tonband gewickelt, halb Haut, ganz. Nur `kopie` hat mehrere Oberflächen. */
-export type Stufe = '' | '_halb' | '_band';
+/** Wie weit die Kopie des Spielers entwickelt ist: weiß wie Fotopapier, halb, ganz. Nur `kopie` hat mehrere Oberflächen. */
+export type Stufe = '' | '_halb' | '_blass';
 /** Gesichtsformen, in dieser Reihenfolge gespeichert. */
 export const GESICHTER = ['zu', 'offen', 'laecheln', 'schrei'] as const;
 /** Alle Gesichtsformen des Netzes: die gespeicherten und die beim Laden gerechneten (mimik.ts). Wer selbst ein Netz baut, braucht so viele Werte. */
@@ -192,7 +192,7 @@ async function holen(name: FigurName): Promise<void> {
 export function ladeFiguren(): Promise<void> {
   if (typeof document === 'undefined' || typeof Image === 'undefined') return Promise.resolve();
   // Auch die Bilder gleich holen, sonst wäre eine Figur beim Kippen einen Moment lang schwarz
-  if (!geladen) { for (const n of FIGUREN) bild(n, ''); bild('kopie', '_halb'); bild('kopie', '_band'); }
+  if (!geladen) { for (const n of FIGUREN) bild(n, ''); bild('kopie', '_halb'); bild('kopie', '_blass'); }
   return (geladen ??= Promise.all(FIGUREN.map(holen)).then(() => { wartend.clear(); }));
 }
 
@@ -249,7 +249,7 @@ export function figurMaterial(materials: FigurMaterials, name: FigurName, stufe:
   const key = `${name}${stufe}:${hell}`;
   let mat = m.get(key);
   if (!mat) {
-    m.set(key, (mat = materials.make({ color: 'white', figur: true, doubleSided: true, map: bild(name, stufe), roughness: stufe ? 0.55 : 0.82, grime: hell !== 1 ? 0.3 : name.endsWith('leer') || name === 'lauscher' || (WESEN as readonly string[]).includes(name) ? 0.5 : 0.15 } as never)));
+    m.set(key, (mat = materials.make({ color: 'white', figur: true, doubleSided: true, map: bild(name, stufe), roughness: 0.82, grime: hell !== 1 ? 0.3 : name.endsWith('leer') || name === 'lauscher' || (WESEN as readonly string[]).includes(name) ? 0.5 : 0.15 } as never)));
     if (hell !== 1) (mat as unknown as { color: { multiplyScalar(k: number): void } }).color.multiplyScalar(hell);
   }
   return mat;

@@ -53,14 +53,17 @@ Tims Wunsch vom 22.12. nach der Vater-Szene: viel mehr davon, nichts, was sich w
 | Figur | Aussehen | Was es erzählt | Im Code |
 |---|---|---|---|
 | **Margit** (0416) | leer: über Augen und Nase ist glatte Haut gewachsen, ein halber Mund ist übrig, am Rand Gips, die Brille hängt an der Kette. heil: Lehrerin um die 60 mit Dutt, Brille, Strickjacke, Karorock | Das Haus hat ihr Gesicht. Wer ihr Maske und Namen gibt, bekommt sie zurück | `wer: 'margit'`, api `maske(an)`, Geste `mahnen` |
-| **Die Kopie** (0417) | Kapuzenpullover wie jemand von heute, unter 30 % aus Vorspannband und Tonband gewickelt, unter 50 % halb fertig, darüber ganz. Ab 50 % trägt sie das Webcam-Bild des Spielers | Man sieht, wie viel man schon hergegeben hat | `wer: 'kopie'` oder `color: 'paper'`, `kopieStand.prozent` in `zubehoer.ts` |
+| **Die Kopie** (0417) | Ein Mensch von heute, der sich entwickelt wie ein Foto: unter 30 % weiß wie Papier mit geschlossenen Augen, unter 50 % halb da, darüber ganz. Barfuß (man hört es: `barefoot_step`), nasses Haar wie aus dem Entwicklerbad, die Sachen des Spielers auf links angezogen. Ab 50 % trägt sie das Webcam-Bild des Spielers | Man sieht, wie viel man schon hergegeben hat | `wer: 'kopie'` oder `color: 'paper'`, `kopieStand.prozent` in `zubehoer.ts` |
 | **Der Lauscher** (`act3.decoy`) | glatte Haut statt Augen, vernähter Mund, vier Hörtrichter aus Messing | Er ist blind. Die Trichter klappen dorthin, wo es laut war, auf ihn selbst schaut er nie | `wer: 'lauscher'`, api `horche(x, z, sekunden)` |
 | **Der Nachhall** (`act4.echo`) | Stamm aus Tonband, 2,4 m, elf Gesichter und sechs Arme stecken darin. Er gleitet | Was von allen übrig ist. Auf jeden lauten Ton gehen die Münder nacheinander auf, wie ein Echo | Requisite `nachhall`, api `rufe(stärke)` |
 
 - Fester Zustand (`EIGEN` in `gestalten.ts`): Lauscher und Kopie sind immer `leer`, Morgenroth immer `heil`. Margit wechselt wie die Gäste, in ihren Szenen bestimmt `setZustand('heil' | 'leer' | null)`.
 - Juna sagt über die Kopie „blass wie Papier“, und im Spiel darf man genau sie nicht ansehen. Sie muss deshalb in jeder Stufe hell bleiben.
 - Das Webcam-Bild auf der Kopie läuft über `MirrorFace` wie im Spiegel: nur im Grafikspeicher, nie gespeichert, nicht im Streamer-Modus, ohne Kamera gemaltes Gesicht.
-- Bauen: `zugewachsen` (Haut über dem Gesicht), `dutt`, `kapuze`, `band` (Stufen, je ein Bild `_band`, `_halb`) in `vorlagen.py`. Zubehör wie Brille, lose Bänder und Trichter entsteht in `src/world/style/zubehoer.ts`.
+- Bauen: `zugewachsen` (Haut über dem Gesicht), `dutt`, `barfuss` (Füße mit eigenem Platz im Bild), `stufen` (je ein Bild, `_blass` und `_halb` malt `entwickeln` in `malen.py` aus dem fertigen) in `vorlagen.py`. Zubehör wie Brille und Trichter entsteht in `src/world/style/zubehoer.ts`.
+- **Bewegung der Kopie** (`gestaltMotion.ts`, `kopie`): Sie ist `leer`, bewegt sich aber wie ein verängstigter Mensch: aufrechte Haltung, normaler Gang, schneller flacher Atem, Sorge im Gesicht, kein Zucken, so groß wie der Spieler. `nachmachen` spiegelt mit 0,6 s Verspätung, wohin der Spieler schaut. Das geht ohne Kamera.
+- **Ihre Augen:** Unter 30 % sind sie zu und gehen erst auf, wenn man sie knapp zwei Sekunden ansieht. In `act4.erase` fallen sie zu, sobald die Kamera verdeckt ist (`setBlind`). Im Spiegel sieht sie immer fertig aus (`setGanz`).
+- **Ihr Webcam-Gesicht** (`mirrorFace.ts`, `gesichtshaut`): eine dünne Haut, die der Form ihres Kopfs folgt, statt einer flachen Scheibe. Außerhalb des Spiegels fällt das Licht im Raum darauf, `belichten` gleicht helle und dunkle Webcams an. Sie benutzt absichtlich dasselbe Material wie andere durchscheinende Flächen, sonst ruckelt es beim ersten Mal.
 
 ## Die Erscheinungen
 
@@ -89,7 +92,7 @@ Seit 23.12.: Vorher war jede Frisur eine geschlossene Schale und sah aus wie ein
 - **Normalen des Haars** zeigen vom Kopf weg (`rund`), nicht von der Karte. Sonst liegt der Haaransatz im Schatten und wirkt wie eine Hutkrempe.
 - **Alphakanal der Bilder** ist kein Durchscheinen, sondern sagt dem Material (`src/world/style/figurShader.ts`), was es ist: unter 0,25 Loch, 0,58 Haar, 0,70 nasses Auge, um 0,77 Lippen und Metall, um 0,83 Haut, 1 Stoff. Haut bekommt am Schattenrand einen roten Saum. Rückseiten zeichnet nur das Haar. Wer Bilder neu speichert, muss den Alphakanal behalten.
 - **Gesicht** (`gesicht` in `malen.py`): Farbzonen, Lidränder, Lippen entlang des echten Mundspalts, Falten, weicher Haaransatz. Die Brauen sind gemalt, Karten sahen dort aufgeklebt aus.
-- Margit läuft seither über `tracht` und `teile` wie die Gäste, nur Morgenroth, Kopie und Lauscher noch über den alten Kleiderweg.
+- Margit läuft seither über `tracht` und `teile` wie die Gäste, auch die Kopie, nur Morgenroth und Lauscher noch über den alten Kleiderweg.
 - Vergleichen: `demo/gaeste.html?wer=herr,dame&shot=kopf&yaw=70` (neutrales Licht, `yaw` dreht, `leer=1`).
 
 ## Bewegung

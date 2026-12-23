@@ -1,16 +1,54 @@
 /**
  * Live-Gesicht im Spiegel (Skript A1_ABG_03: „Im Spiegel: Rohling mit Live-Gesicht“).
  *
- * Das Andenken im Spiegel trägt das eigene Webcam-Gesicht, oval ausgeschnitten, blass und leicht
- * verzögert. So versteht man sofort: das da bin ich. Bei `freezeSmile()` bleibt das letzte Bild
+ * Das Andenken im Spiegel trägt das eigene Webcam-Gesicht, blass und leicht verzögert. Es liegt als dünne Haut
+ * auf dem Gesicht der Kopie: gewölbt wie ihr Kopf, mit auslaufendem Rand. So versteht man sofort: das da bin ich. Bei `freezeSmile()` bleibt das letzte Bild
  * stehen, auf dem man gelächelt hat; das Andenken lächelt weiter, obwohl man selbst aufgehört hat.
  *
  * Bild bleibt im Browser (Canvas-Textur), nie im Streamer-Modus, ohne Kamera passiert nichts.
  */
 import * as THREE from 'three';
 import type { GameContext } from '@core/context';
+import { figurForm, type FigurForm } from '../style/figur';
 
 const W = 96, H = 120, FPS = 15, KEEP_S = 2.2;
+
+/** Größe der Gesichtshaut in Metern, Mitte unter der Augenhöhe, Abstand zur Haut darunter. */
+const BREIT = 0.17, HOCH = 0.212, MITTE = -0.012, LUFT = 0.0025;
+const NX = 20, NY = 24;
+
+/** Eine Haut über dem Gesicht der Kopie: je Rasterpunkt die vorderste Stelle des Kopfs, geglättet, damit Lider und Lippen darunter nicht durchdrücken. */
+export function gesichtshaut(form: FigurForm | undefined): THREE.BufferGeometry {
+  const g = new THREE.PlaneGeometry(BREIT, HOCH, NX, NY).translate(0, MITTE, 0.012);
+  if (!form) return g;
+  const pos = form.nah.getAttribute('position'), idx = form.nah.getIndex()!, teile = ['kopf', 'augeL', 'augeR', 'haar_wL', 'haar_wR'].flatMap((n) => (form.kopf.parts[n] ? [form.kopf.parts[n]] : [])), face = form.kopf.face;
+  const spalten = NX + 1, zeilen = NY + 1, tief = new Float32Array(spalten * zeilen).fill(-1);
+  const gx = (i: number): number => ((pos.getX(i) - face[0]) / BREIT + 0.5) * NX, gy = (i: number): number => (0.5 - (pos.getY(i) - face[1] - MITTE) / HOCH) * NY;
+  // Dreiecke des Kopfs samt Augen und Wimpern von vorn auf das Raster legen
+  for (let t = 0; t < idx.count; t += 3) {
+    const a = idx.getX(t), b = idx.getX(t + 1), c = idx.getX(t + 2);
+    if (!teile.some(([von, zahl]) => a >= von && a < von + zahl) || pos.getZ(a) < face[2] - 0.14) continue;
+    const ax = gx(a), ay = gy(a), bx = gx(b), by = gy(b), cx = gx(c), cy = gy(c), det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+    if (Math.abs(det) < 1e-9) continue;
+    for (let y = Math.max(0, Math.ceil(Math.min(ay, by, cy))); y <= Math.min(NY, Math.max(ay, by, cy)); y++) {
+      for (let x = Math.max(0, Math.ceil(Math.min(ax, bx, cx))); x <= Math.min(NX, Math.max(ax, bx, cx)); x++) {
+        const u = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / det, v = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / det;
+        if (u < -0.01 || v < -0.01 || u + v > 1.01) continue;
+        const z = u * pos.getZ(a) + v * pos.getZ(b) + (1 - u - v) * pos.getZ(c) - face[2], k = y * spalten + x;
+        if (z > tief[k]) tief[k] = z;
+      }
+    }
+  }
+  // Neben dem Kopf ist nichts: dort fällt die Haut weiter nach hinten ab. Der Rand ist ohnehin durchsichtig
+  const nachbarn = (k: number, f: (n: number) => void): void => { const x = k % spalten, y = (k - x) / spalten; if (x) f(k - 1); if (x < NX) f(k + 1); if (y) f(k - spalten); if (y < NY) f(k + spalten); };
+  for (let i = 0; i < NX && tief.includes(-1); i++) tief.slice().forEach((z, k, alt) => { if (z === -1) nachbarn(k, (n) => { if (alt[n] > -1) tief[k] = Math.max(tief[k], alt[n] - 0.008); }); });
+  let glatt = tief.slice();
+  for (let i = 0; i < 2; i++) glatt = glatt.map((z, k, alt) => { let s = z * 2, n = 2; nachbarn(k, (m) => { s += alt[m]; n++; }); return Math.max(s / n, tief[k]); });
+  const p = g.getAttribute('position');
+  for (let k = 0; k < p.count; k++) p.setZ(k, glatt[k] + LUFT);
+  g.computeVertexNormals();
+  return g;
+}
 
 interface Frame { t: number; c: HTMLCanvasElement; smiling: boolean }
 
@@ -25,9 +63,13 @@ export class MirrorFace {
   private acc = 0;
   private frozen: HTMLCanvasElement | null = null;
   delay = 0.5;
+  /** Belichtung: gleicht helle und dunkle Webcams an die blasse Haut der Kopie an. Gemessen wird nur ein Mittelwert. */
+  private hell = 1.08;
+  private messer: CanvasRenderingContext2D | null = null;
+  private messIn = 0;
 
-  /** `hell`: 1 im beleuchteten Spiegel, weniger, wo es dunkel ist und das Gesicht nicht leuchten soll. `weich`: ohne harten Rand. */
-  constructor(private ctx: GameContext, private hell = 1, private weich = false) {}
+  /** `stoff`: Fläche, die vom Licht im Raum beschienen wird. Ohne leuchtet das Gesicht von selbst, wie im beleuchteten Spiegel. */
+  constructor(private ctx: GameContext, private stoff?: (map: THREE.Texture) => THREE.Material) {}
 
   private video(): HTMLVideoElement | null {
     if (this.ctx.settings.streamerMode) return null;
@@ -55,17 +97,12 @@ export class MirrorFace {
     if (show && this.out) {
       const g = this.out.getContext('2d')!;
       g.clearRect(0, 0, W, H);
-      g.save();
-      g.beginPath(); g.ellipse(W / 2, H / 2, W / 2 - 2, H / 2 - 2, 0, 0, Math.PI * 2); g.clip();
       g.drawImage(show, 0, 0);
-      g.restore();
-      if (this.weich) {
-        // Rand auslaufen lassen, sonst klebt das Gesicht wie ein Foto in der Kapuze
-        g.save(); g.globalCompositeOperation = 'destination-in'; g.scale(W / H, 1);
-        const m = g.createRadialGradient(H / 2, H / 2, H * 0.3, H / 2, H / 2, H * 0.49);
-        m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = m; g.fillRect(0, 0, H, H); g.restore();
-      }
+      // Rand auslaufen lassen, sonst klebt das Gesicht wie ein Foto auf dem Kopf
+      g.save(); g.globalCompositeOperation = 'destination-in'; g.scale(W / H, 1);
+      const m = g.createRadialGradient(H / 2, H / 2, H * 0.3, H / 2, H / 2, H * 0.49);
+      m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = m; g.fillRect(0, 0, H, H); g.restore();
       this.tex!.needsUpdate = true;
     }
   }
@@ -92,10 +129,9 @@ export class MirrorFace {
     this.out = document.createElement('canvas'); this.out.width = W; this.out.height = H;
     this.tex = new THREE.CanvasTexture(this.out);
     this.tex.colorSpace = THREE.SRGBColorSpace;
-    const mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, toneMapped: false });
-    mat.color.setScalar(this.hell);
-    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.212), mat);
-    this.mesh.position.set(0, 0.004, 0.012);
+    const mat = this.stoff?.(this.tex) ?? new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, toneMapped: false });
+    this.mesh = new THREE.Mesh(gesichtshaut(figurForm('kopie')), mat);
+    this.mesh.receiveShadow = !!this.stoff;
     this.mesh.renderOrder = 2;
     anchor.add(this.mesh);
   }
@@ -113,10 +149,22 @@ export class MirrorFace {
     const fh = Math.min(vh, fw * (H / W));
     const sx = Math.min(vw - fw, Math.max(0, fx * vw - fw / 2)), sy = Math.min(vh - fh, Math.max(0, fy * vh - fh * 0.48));
     g.save();
-    g.filter = 'grayscale(0.55) sepia(0.25) contrast(1.15) brightness(1.08)';
+    if (this.stoff && (this.messIn -= 1 / FPS) <= 0) { this.messIn = 0.5; this.belichten(v, sx, sy, fw, fh); }
+    g.filter = `grayscale(0.55) sepia(0.25) contrast(1.15) brightness(${this.hell.toFixed(2)})`;
     g.translate(W, 0); g.scale(-1, 1); // a mirror
     g.drawImage(v, sx, sy, fw, fh, 0, 0, W, H);
     g.restore();
     this.frames.push({ t: now, c, smiling: !!this.ctx.sensors.camera.smiling });
+  }
+
+  private belichten(v: HTMLVideoElement, x: number, y: number, w: number, h: number): void {
+    const m = (this.messer ??= Object.assign(document.createElement('canvas'), { width: 4, height: 4 }).getContext('2d', { willReadFrequently: true }));
+    if (!m) return;
+    m.drawImage(v, x + w * 0.25, y + h * 0.25, w * 0.5, h * 0.5, 0, 0, 4, 4); // nur die Mitte des Gesichts
+    const d = m.getImageData(0, 0, 4, 4).data;
+    let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+    const ziel = THREE.MathUtils.clamp(178 / Math.max(20, s / 16), 0.8, 2.2);
+    this.hell += (ziel - this.hell) * (this.frames.length < 2 ? 1 : 0.3);
   }
 }

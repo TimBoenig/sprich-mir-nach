@@ -583,7 +583,7 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
   const rig: GestaltRig = figur.gelenke;
 
   // Schild mit Nummer
-  const SCHILD: Partial<Record<Wer, [number, number]>> = { margit: [0.17, 0.2], kopie: [0.2, 0.15] };
+  const SCHILD: Partial<Record<Wer, [number, number]>> = { margit: [0.17, 0.2] };
   const nr = String(options.number ?? 231).padStart(4, '0');
   const tag = mesh(geo('tag', () => new PlaneGeometry(0.085, 0.042)),
     materialFor(materials, `tag:${nr}`, () => ({ color: 'paper', map: tex(`tag:${nr}`, () => tagTexture(['ANDENKEN', `NR. ${nr}`])), grime: 1, doubleSided: true })), verhuellt ? rig.kneeR : rig.spine);
