@@ -9,33 +9,33 @@ import { auditFolder } from '../extras/folder';
 import { gruppenbild } from '../extras/gruppenbild';
 
 export const act3: PhaseDef[] = [
-  // A3.1 lures: your voice calls from the wrong doors, the right way is where the hum comes from
+  // A3.1 lures: your voice calls from the wrong doors while you walk past them
   scene('act3.lures', 'act3', { spawn: 'hall', next: 'act3.cutting', checkpoint: true, decay: 0.72 }, async (s) => {
     const { ctx } = s;
-    await s.say('A3_LOC_06');
-    s.cue('lure:wrong1'); await s.say('A3_LOC_01');
-    s.cue('lure:wrong2'); await s.say('A3_LOC_02');
-    s.cue('lure:behind'); await s.say('A3_LOC_03');
-    s.cue('lure:right'); await s.say('A3_LOC_04');
-    let wrong = 0;
-    const offers = ['lure.door1', 'lure.door2'].map((d) => s.offer(d, tr('Öffnen'), () => {
-      wrong++;
+    for (const d of ['lure.door1', 'lure.door2']) s.offer(d, tr('Öffnen'), () => {
       s.cue(`door.open:${d}`); s.cue('blank.behindDoor');
       ctx.bus.emit('horror:scare', { id: 'lure.wrong', intensity: 0.8 });
       void s.say('A3_LOC_05').catch(() => {});
       horror(ctx).blankReached?.('lure');
-    }));
-    void offers; void wrong;
-    let humAgain = 0;
-    const follow = { goal: tr('Folge dem Summen, nicht deiner Stimme'), hiddenWay: true, rule: 'lures' as const, hint: tr('Junas Summen kommt aus dem Schneideraum. Die Türen, hinter denen du dich selbst hörst, sind falsch.') };
-    const ok = await s.reach('zone.cutting', { fallbackWait: 2, timeout: 120, ...follow });
-    while (!ok && humAgain++ < 3) { s.cue('lure:right'); await s.say('A3_LOC_04'); if (await s.reach('zone.cutting', { timeout: 60, ...follow })) break; }
+    });
+    // Unangekündigt und im Gehen: Aus jeder Tür, an der er vorbeikommt, ruft der Spieler sich selbst. Wohin es geht, steht die ganze Zeit da.
+    const inside = (): boolean => s.near('zone.cutting');
+    const voices = async (): Promise<void> => {
+      const calls = [['lure:wrong1', 'A3_LOC_01', 'lure.door1'], ['lure:right', 'A3_LOC_04', ''], ['lure:wrong2', 'A3_LOC_02', 'lure.door2'], ['lure:behind', 'A3_LOC_03', '']] as const;
+      for (const [cue, id, door] of calls) {
+        if (door) await s.until(() => inside() || s.near(door, 3.2), 9);
+        if (inside()) break;
+        s.cue(cue); await s.say(id);
+      }
+      await s.say('A3_LOC_06');
+    };
+    await Promise.all([voices(), s.reach('zone.cutting', { fallbackWait: 2, goal: tr('Geh in den Schneideraum. Hör nicht auf deine eigene Stimme'), rule: 'lures', hint: tr('Die Türen, hinter denen du dich selbst hörst, sind falsch. Juna summt im Schneideraum.') })]);
     s.next();
   }),
 
   // A3.2 cutting room: extras/wort.ts
 
-  // A3.3 the false Juna: doesn't hum. Obey = +15 %. Stay silent 20 s = real Juna hums behind the wall.
+  // A3.3 the false Juna: doesn't hum. Obey = +15 %. Stay silent 16 s = real Juna hums behind the wall.
   scene('act3.fakejuna', 'act3', { spawn: 'backhouse', next: 'act3.booth2', decay: 0.78 }, async (s) => {
     const { ctx } = s;
     await s.lead('fakejuna.lock', tr('Geh zur Tür von Stimmkabine 2'), () => s.sayAll('A3_FAL_01', 'A3_FAL_02'), { radius: 2 });
@@ -46,10 +46,10 @@ export const act3: PhaseDef[] = [
     const gFake = s.goal(tr('Die Stimme will deinen Namen. Sag ihn, oder schweig'), { kind: 'do', rule: 'fakeJuna', hint: tr('Die echte Juna summt immer, bevor sie spricht.') });
     const obeyed = await s.until(() => {
       const t = ctx.time.now - t0;
-      if (t > 8 && !said8) { said8 = true; void s.say('A3_FAL_04', { wait: false }).catch(() => {}); }
-      if (t > 16 && !said16) { said16 = true; void s.say('A3_FAL_05', { wait: false }).catch(() => {}); }
+      if (t > 5.5 && !said8) { said8 = true; void s.say('A3_FAL_04', { wait: false }).catch(() => {}); }
+      if (t > 11 && !said16) { said16 = true; void s.say('A3_FAL_05', { wait: false }).catch(() => {}); }
       return spoke();
-    }, 20);
+    }, 16);
     s.clearGoal(gFake);
     if (obeyed) {
       ctx.flags.set('obeyed_fake_juna', true);
@@ -75,8 +75,8 @@ export const act3: PhaseDef[] = [
     await s.say('A3_FAL_10');
     const checked = await auditFolder(s);
     reelRuns(s, true);
-    await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
-    await s.lead('zone.backhouse', tr('Geh zurück ins Hinterhaus'), async () => { if (checked) await s.sayAll('A3_BLK_01', 'A3_BLK_02'); }, { hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
+    eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
+    await s.lead('zone.backhouse', tr('Geh zurück ins Hinterhaus'), async () => { if (checked) await s.sayAll('A3_BLK_01', 'A3_BLK_02'); }, { hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 8 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
     s.next();
   }),
 

@@ -60,5 +60,5 @@ export const REASONS: Record<GiveKind, { reason: (c: C) => string; hint: string 
   copied: { reason: () => tr('Es hat deinen Ausdruck schon gekannt.'), hint: tr('Zeig ihm etwas, das du ihm nie gegeben hast.') },
   left: { reason: () => tr('Du warst nicht mehr da. Es hat deinen Platz eingenommen.'), hint: tr('Bleib vor der Kamera sitzen.') },
   moved: { reason: () => tr('Du hast dich bewegt, als es zählte.'), hint: tr('Setz dich bequem hin, bevor du die Augen schließt. Atmen darfst du.') },
-  full: { reason: () => tr('Der Abgleich ist abgeschlossen. Es geht statt dir.'), hint: tr('Band löschen in den Kabinen: 15 Sekunden Augen zu und völlige Stille.') },
+  full: { reason: () => tr('Der Abgleich ist abgeschlossen. Es geht statt dir.'), hint: tr('Band löschen in den Kabinen: 8 Sekunden Augen zu und völlige Stille.') },
 };

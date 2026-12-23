@@ -76,12 +76,17 @@ export default defineModule({
     let device: DeviceProbe | null = null;
 
     // ------------------------------------------------------------ speaking
-    let storyBusyUntil = 0;
+    let storyBusyUntil = 0, mechanics = 0;
     ctx.bus.on('story:line', ({ seconds }) => { storyBusyUntil = Math.max(storyBusyUntil, realNow() + seconds * 1000 + 600); });
 
-    /** Eine Story-Szene läuft gerade und will Ruhe ('situation.on' / 'situation.off'). */
+    /** Eine Story-Szene läuft gerade und will Ruhe. Die Cues tragen den Namen der Szene: 'situation.on:platz' / 'situation.off:platz'. */
     let situation = false;
-    const busy = () => situation || realNow() < storyBusyUntil || ctx.time.paused || ctx.services.tryGet('ui')?.isMenuOpen();
+    /** Nachts nur, wenn der Spieler einfach irgendwohin geht und seit ein paar Sekunden niemand geredet hat. Sonst platzt der Satz in eine Szene. */
+    let strolling = false;
+    ctx.bus.on('story:goal', (g) => { strolling = !g.clear && g.kind === 'go' && !g.sense && !g.rule; });
+    const CALM_MS = 3000;
+    const interrupts = () => DARK_ACTS.has(ctx.director.act) && (!strolling || mechanics > 0 || realNow() < storyBusyUntil + CALM_MS);
+    const busy = () => situation || interrupts() || realNow() < storyBusyUntil || ctx.time.paused || ctx.services.tryGet('ui')?.isMenuOpen();
 
     function speakNow(key: ExtraKey, vars: Record<string, string | number> = {}): void {
       const text = tx(lang(), key, vars);
@@ -118,7 +123,7 @@ export default defineModule({
         tracker.s = loadStats();
       }
       if (!newGame && left) {
-        say('back', { dur: duration(lang(), realNow() - left.at) }, 6, 40);
+        say('back', { dur: duration(lang(), realNow() - left.at) }, 6, 120);
       }
       meta.touch(realNow());
     });
@@ -135,7 +140,7 @@ export default defineModule({
       if (to === 'act2' && !ctx.flags.get('x_time_said')) {
         ctx.flags.set('x_time_said', true);
         const d = new Date();
-        say(timeKey(d.getHours()), { time: clock(lang(), d) }, 45, 60, () => ctx.director.act === 'act2');
+        say(timeKey(d.getHours()), { time: clock(lang(), d) }, 45, 180, () => ctx.director.act === 'act2');
       }
       if (to === 'act1') scheduleBefore();
       if (to === 'act2') void probeDevice().then((d) => { device = d; }).catch(() => {});
@@ -182,11 +187,11 @@ export default defineModule({
       };
       setTimeout(tryIt, 15000);
     }
-    let mechanics = 0;
-    ctx.bus.on('phase:change', () => { mechanics = 0; situation = false; });
+    ctx.bus.on('phase:change', () => { mechanics = 0; situation = false; strolling = false; });
     ctx.bus.on('story:cue', ({ id }) => {
-      if (id === 'situation.on') situation = true;
-      else if (id === 'situation.off') situation = false;
+      const name = id.split(':')[0];
+      if (name === 'situation.on') situation = true;
+      else if (name === 'situation.off') situation = false;
     });
     ctx.bus.on('horror:event' as never, ((e: { type: string; id?: string; state?: string; intensity?: number; active?: boolean; reason?: string }) => {
       if (e.type === 'mechanic') mechanics = Math.max(0, mechanics + (e.state === 'started' ? 1 : -1));
@@ -243,7 +248,7 @@ export default defineModule({
         if (factIn <= 0) {
           const n = Number(ctx.flags.get('x_facts', 0));
           if (n < 7 && sayFact()) { ctx.flags.set('x_facts', n + 1); factIn = 150 + Math.random() * 120; }
-          else factIn = 15;
+          else factIn = 3; // auf den nächsten ruhigen Moment warten
         }
       }
       if (touchAcc > 60) { touchAcc = 0; if (PLAY_ACTS.has(ctx.director.act)) meta.touch(realNow()); }

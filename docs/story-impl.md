@@ -154,6 +154,16 @@ Konzept: `story.md`, Abschnitt 29. Keine neuen Abschnitte und keine neuen Flags.
 - Tafel `EA_19` in Ende A nur, wenn Juna weder das Wort bekommen hat noch der Nachhall abgeschaltet ist.
 - Sprechernamen: `SPEAKER_LABEL` (`lines.ts`) und `SPEAKERS` (`src/ui/ui.ts`) gehören zusammen, auch die englischen Namen. Zeilen des Sprechers ANDENKEN, die nicht die eigene Kopie sind, brauchen ein eigenes `label` (Schlafsaal, Anrufe).
 
+## Fassung 10
+
+Inhalt: `story.md`, Abschnitt 30. Keine neuen Abschnitte, Flags oder Aufnahmen. `dorm_q1` und `dorm_q3` werden nicht mehr gesetzt (niemand las sie).
+
+- Zahlen stehen als Konstanten oben in den Dateien: `CALLS`, `MASKS`, `JOKES`, `BEFORE`/`AFTER` (Sendung), `QUESTIONS`, `SHOWN`/`LED`, `ROUNDS` (Zeugenprobe), `NEED`/`TOTAL`/`JOIN` (Ein Wort). Wer eine ändert, prüft die Regelkarte in `src/guide/rules.ts` und den Zieltext.
+- `eraseTape()` gibt `{ started, done }` zurück. `act2.booth1` wartet darauf, `act3.booth2` nicht.
+- `horror.listen` mit `until`: `act2.listen1` endet, wenn der Spieler in der Kabine ist, frühestens nach 22 s, spätestens nach 45 s.
+- `act4.room`: `juna.poster`, `juna.mic`, `juna.record`. Die Platte ist danach noch einmal benutzbar und spielt dann Diktatband 5. `params.griff` an `st_platz` legt eine unsichtbare Fläche zum Anvisieren um ein dünnes Mikrofon.
+- Weggelassene Zeilen bleiben im Skript und in `public/voice`: A2_ROH_04, A2_HIN_04, A2_KAB_R1, A2_KAB_05, A2_SON_05, A2_KUE_10, A2_TEL_05, HOR_KAM_03, HOR_INV_04, A3_ANR_05, A3_ANR_06, A3_MAS_M1, A3_MAS_M3, A3_MAS_W1, A3_MAS_11, A3_DIA_04, A3_DIA_11, A3_KEL_01, A3_SCL_Q1, A3_SCL_Q3, A3_UMK_03, A4_HAL_08, A4_RUE_04.
+
 ## Rückblick und Einstiegshilfen
 - Mappe (M) ist ein Buch mit Registerblättern: Überblick, Was bisher geschah, Wer ist wer, Was ich weiß, Fundstücke, Zuletzt gesagt. Überall steht das Neueste oben, Neues ist mit Textmarker angestrichen. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. M öffnet immer den Überblick. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - Bedienung: Klick auf eine Seite, A / D oder Mausrad blättert, W / S oder ein Registerblatt springt zum Kapitel, Einträge im Überblick und im Verzeichnis führen auf ihre Seite. Gerollt wird nirgends: `umbrechen` verteilt die Blöcke auf Seiten, gemessen wird im unsichtbaren `.messe`. Neue Inhalte als weitere HTML-Blöcke in `kapitel()` (`mappe.ts`).

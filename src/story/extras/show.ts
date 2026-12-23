@@ -17,9 +17,11 @@ export const SEATS = 14;
 const ACTIONS = 5;
 export interface Round { action: number; real: boolean }
 
-/** 11 Runden: die ersten zwei echt, die dritte eine Falle, danach gemischt; keine Aktion zweimal hintereinander. */
+/** Runden vor und nach der Publikumsrunde. */
+export const BEFORE = 4, AFTER = 3;
+/** Sieben Runden: die ersten zwei echt, die dritte eine Falle, danach gemischt; keine Aktion zweimal hintereinander. */
 export function makeRounds(rnd: () => number = Math.random): Round[] {
-  const kinds = [true, true, false, ...shuffle([true, true, true, true, false, false, false, false], rnd)];
+  const kinds = [true, true, false, ...shuffle([true, true, false, false], rnd)];
   let last = -1;
   return kinds.map((real) => {
     let action = Math.floor(rnd() * ACTIONS);
@@ -111,20 +113,20 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
       // Neutral anfangen, damit ein altes Lächeln nicht als Antwort zählt.
       await s.until(() => !cam.smiling && !cam.eyesClosed && !cam.lookingAway, 4);
       // Junas Pfeife über dem Mikrofon leuchtet, wenn sie summt. Nach der Publikumsrunde ist sie tot, dann zählt nur noch das Ohr.
-      if (r.real && i < 6) move(s, 'saal_pfeifen', 'summ');
+      if (r.real && i < BEFORE) move(s, 'saal_pfeifen', 'summ');
       await s.say(`A3_SHW_${r.real ? 'J' : 'F'}${r.action + 1}`, { extraWait: 0 });
       const yes = await did(s, r.action, window);
       if (yes === r.real) {
         right++;
         board('A3_SHW_T1', { n: right, f: wrong });
         sfx(s, 'task_ok', undefined, 0.6);
-        if (i % 5 === 1) await s.say(i % 2 ? 'A3_SHW_R1' : 'A3_SHW_R2');
+        if (i % 3 === 1) await s.say(i % 2 ? 'A3_SHW_R1' : 'A3_SHW_R2');
       } else await miss(r.real ? 'A3_SHW_X3' : 'A3_SHW_X2', 3);
       await s.wait(0.6);
     };
     await situation(s, 'show', async () => {
       const g = s.goal(T('ZIEL_SHW_3'), { kind: 'do', rule: 'show' });
-      for (let i = 0; i < 6; i++) await play(rounds[i], i, 4.5);
+      for (let i = 0; i < BEFORE; i++) await play(rounds[i], i, 4.5);
       s.clearGoal(g);
 
       // Publikumsrunde: Er hat nicht gesummt. Wer trotzdem spricht, hört sich gleich aus vierzehn Mündern.
@@ -153,15 +155,15 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
       shock(s, 'saal_chor', 0.6);
       await s.say('A3_SHW_09');
       const g2 = s.goal(T('ZIEL_SHW_3'), { kind: 'do', rule: 'show' });
-      for (let i = 6; i < rounds.length; i++) await play(rounds[i], i, i < 9 ? 3.2 : 2.6);
+      for (let i = BEFORE; i < BEFORE + AFTER; i++) await play(rounds[i], i, i === BEFORE ? 3.2 : 2.6);
       s.clearGoal(g2);
     });
     board('A3_SHW_T3');
     await s.say('A3_SHW_10');
-    await s.wait(2.5);
+    await s.wait(1.4);
     sfx(s, 'clap', 'saal_r_13');
     s.sub('SUB_75');
-    await s.wait(2);
+    await s.wait(1.4);
     if (wrong === 0) ctx.completeness.erase(5);
     // Licht aus. Als es wiederkommt, ist kein Stuhl mehr besetzt.
     s.cue('sfx:power_down');
@@ -170,11 +172,11 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
     await s.wait(1.2);
     s.sub('SUB_70');
     sfx(s, 'barefoot_circle');
-    await s.wait(3.5);
+    await s.wait(2.2);
     await s.say('A3_SHW_11');
     for (let i = 0; i < SEATS; i++) s.cue(`prop.show:saal_r_${i}`, { on: false });
     walls(s, 'setBesetzt', false);
-    await s.wait(3);
+    await s.wait(2);
     // Die Wände stehen offen, und dahinter ist niemand mehr.
     walls(s, 'setZwang', 1);
     sfx(s, 'creak', 'saal_schweller_s', 1);

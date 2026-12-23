@@ -629,7 +629,7 @@ const junasZimmer: RoomDef = {
     { id: 'juna_poster2', type: 'bild', ...wall(junaSize, 'e', 1.2, 1.6), params: { motif: 'abstrakt', w: 0.5, h: 0.7 } },
     { id: 'juna_tisch', type: 'tisch', x: 3.6, z: 0.5, params: { w: 1.2, d: 0.6, h: 0.6 } },
     { id: 'juna_plattenspieler', type: 'plattenspieler', x: 3.6, z: 0.5, y: 0.6, params: { prompt: tr('Platte auflegen') } },
-    { id: 'juna_mikro', type: 'st_platz', x: 2.3, z: 1.0, params: { visual: 'mikro', prompt: tr('Ans Mikrofon treten'), dist: 0.8 } },
+    { id: 'juna_mikro', type: 'st_platz', x: 2.3, z: 1.0, params: { visual: 'mikro', griff: true, prompt: tr('Ans Mikrofon treten'), dist: 0.8 } },
     { id: 'juna_teppich', type: 'teppich', x: 2.4, z: 2.0, params: { w: 2.0, round: true, color: 'orange' } },
     { id: 'juna_lampe', type: 'stehlampe', x: 4.0, z: 3.1, params: { color: 'sun' } },
     { id: 'juna_pflanze', type: 'pflanze', x: 0.45, z: 3.15, params: { size: 0.8, pot: 'sun' } },

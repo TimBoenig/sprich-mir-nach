@@ -31,13 +31,14 @@ export interface Slide {
 
 export const SLIDES: Slide[] = [
   { img: null, caption: 'A3_DIA_K1' },
-  { img: 'garten', caption: 'A3_DIA_K2', line: 'A3_DIA_04' },
   { img: 'kueche', caption: 'A3_DIA_K3', line: 'A3_DIA_05', figure: { x: 0.93, y: 0.16, size: 0.95, alpha: 0.8, cut: 0.36 }, hold: 5 },
   { img: 'meer', caption: 'A3_DIA_K4', line: 'A3_DIA_07' },
   { img: 'auto', caption: 'A3_DIA_K6', line: 'A3_DIA_08' },
   { img: 'weihnacht', caption: 'A3_DIA_K7', line: 'A3_DIA_09', figure: { x: 0.165, y: 0.16, size: 0.6, alpha: 0.6, cut: 0.78 }, hold: 7 },
   { img: 'vierzig', caption: 'A3_DIA_K8', line: 'A3_DIA_10' },
 ];
+/** Beim ersten Bild mit Gestalt erklärt Juna die Regel. */
+const LEARN = SLIDES.findIndex((d) => d.figure);
 
 /** Blasse, unscharfe Gestalt: klein gemalt und groß gezogen, damit sie so weich ist wie das Foto. */
 function paintFigure(g: CanvasRenderingContext2D, f: Shape): void {
@@ -139,14 +140,14 @@ export const slides = scene('act3.slides', 'act3', { spawn: 'booth2', next: 'act
         if (d.line) await s.say(d.line);
         if (!d.figure) {
           if (n > 0 && !d.line) await s.wait(1.2);
-          // Ein Lidschlag schaltet weiter. Wer nie blinzelt, wartet höchstens zwölf Sekunden.
+          // Ein Lidschlag schaltet weiter. Wer nie blinzelt, wartet höchstens acht Sekunden.
           const done = blinked();
-          await s.task(T('ZIEL_DIA_3'), () => s.until(done, 12), { kind: 'do', sense: 'blink', rule: 'slides' });
+          await s.task(T('ZIEL_DIA_3'), () => s.until(done, 8), { kind: 'do', sense: 'blink', rule: 'slides' });
           arrive(false);
           continue;
         }
-        if (n === 2) await s.say('A3_DIA_06');
-        else await s.wait(1.5);
+        if (n === LEARN) await s.say('A3_DIA_06');
+        else await s.wait(0.8);
         const slip = blinked();
         const lost = await s.task(T('ZIEL_DIA_4'), () => s.until(slip, d.hold), { kind: 'do', sense: 'noBlink', rule: 'slides' });
         if (lost) {
@@ -158,11 +159,10 @@ export const slides = scene('act3.slides', 'act3', { spawn: 'booth2', next: 'act
         } else {
           sfx(s, 'task_ok', undefined, 0.5);
           arrive(false);
-          await s.say(n === 2 ? 'A3_DIA_R1' : 'A3_DIA_R2');
+          await s.say(n === LEARN ? 'A3_DIA_R1' : 'A3_DIA_R2');
         }
       }
       // Das letzte Dia: dieser Saal, von hinten, jetzt.
-      await s.say('A3_DIA_11');
       // Der Platz direkt vor dem Spieler bleibt bis zum Dunkel frei, sonst verdeckt er das Bild.
       while (queue.length > 1) arrive(false);
       project(s, images, { img: 'saal', caption: 'A3_DIA_K9' }, false);

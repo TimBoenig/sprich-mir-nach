@@ -14,13 +14,13 @@ import { T } from './text';
 import { around, sfx, shock, situation } from './util';
 
 /** So oft sagt es der Spieler, dann macht das Haus bis TOTAL allein weiter. */
-export const NEED = 16, TOTAL = 30;
+export const NEED = 10, TOTAL = 20;
 /** Ab diesem Wort spielt das Haus mit. */
-const JOIN = 6;
+const JOIN = 4;
 /** So lange wartet es auf das erste Wort und, wenn einmal angefangen, auf das nächste. */
 const WAIT_FIRST = 14, WAIT_NEXT = 7;
 /** Spätestens so lange nach dem ersten Wort übernimmt das Haus, auch wenn das Mikrofon nur jedes dritte Wort mitbekommt. */
-const WAIT_ALL = 28;
+const WAIT_ALL = 20;
 const SCREENS = 6;
 
 /** Was der Zähler je Tonstück braucht (Auszug aus MicSignals). */
@@ -28,7 +28,7 @@ export interface Heard { dt: number; pauseFor: number; voicing: number; f0: numb
 
 /**
  * Zählt einzelne kurze Wörter. `mic.speaking` reicht hier nicht: Es will eine bewegte Tonhöhe über mehrere Laute, ein einzelnes „ich“ hat das
- * nicht (gemessen: 0 bis 5 von 16). Hier zählt jeder kurze Laut mit Grundton und Pause davor. Klicks, Atem, Rauschen und das Spiel
+ * nicht (gemessen: 0 bis 5 von 16 Malen). Hier zählt jeder kurze Laut mit Grundton und Pause davor. Klicks, Atem, Rauschen und das Spiel
  * selbst aus den Lautsprechern zählen nicht. Leise Wörter unter einem lauten Lüfter meldet das Mikrofon als `buried`. Ein Brummen mit Pausen (Handy auf dem Tisch) kann mitzählen, das ist nur hier hinnehmbar.
  */
 export class WordCounter {

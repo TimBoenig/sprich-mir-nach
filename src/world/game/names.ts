@@ -39,6 +39,8 @@ export const OBJECTS: Record<string, string> = {
   'archive.card': 'prop:archiv_kartei',
   'archive.tape4': 'prop:diktat_4',
   'juna.record': 'prop:juna_plattenspieler',
+  'juna.poster': 'prop:juna_poster',
+  'juna.mic': 'prop:juna_mikro',
   // Fassung 2 (docs/story.md, Abschnitt 19): Fundstücke, Fernseher, Ziele der Blindgänge
   'waiting.tv': 'point:wartezimmer,4.42,1.2,1.05',
   'fund.einladung': 'prop:fund_einladung',

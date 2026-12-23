@@ -13,8 +13,10 @@ import { move, sfx, shock, shuffle, situation } from './util';
 
 export type Pose = 'left' | 'right' | 'turn' | 'nod';
 /** So viele Haltungen macht es vor. Mehr zieht sich. */
-const SHOWN = 5;
+const SHOWN = 3;
 export const POSES: Pose[] = ['left', 'right', 'turn', 'nod'];
+/** So viele verschiedene Bewegungen muss es dem Spieler nachmachen. */
+const LED = 2;
 const COPY = 'spiegelbild';
 /** Wer am Ende hinter ihm am Glas steht: Id, Versatz zur Seite und nach hinten. */
 const DICHT = [['spiegel_nah_2', -0.72, 0.35], ['spiegel_nah_3', 0.68, 0.45], ['spiegel_nah_4', -1.3, 0.95], ['spiegel_nah_5', 1.25, 1.05]] as const;
@@ -77,7 +79,6 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
   if (mirror) void ctx.player.lookAt(mirror.getWorldPosition(mirror.position.clone()), 1.2);
   try {
     s.brief('mirrorCopy');
-    await s.say('A3_UMK_03');
     await situation(s, 'nachabgleich', async () => {
       // 1. Es macht vor, der Spieler macht nach
       let wrong = 0;
@@ -90,22 +91,21 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
         const reader = new PoseReader();
         let ok = false;
         const watch = s.every((dt) => { if (seen() && reader.update(cam.head, cam.lookingAway, dt) === pose) ok = true; });
-        await s.until(() => ok, i < 4 ? 6 : 4);
+        await s.until(() => ok, 6);
         watch();
         if (ok) sfx(s, 'task_ok', undefined, 0.5);
         else { wrong++; ctx.completeness.give('give.looked', 2); sfx(s, 'ui_error', undefined, 0.6); }
-        if (i === 1 || (i === SHOWN - 1 && ok)) await s.say(wrong ? 'A3_UMK_05' : 'A3_UMK_04');
+        if (i === SHOWN - 1) await s.say(wrong ? 'A3_UMK_05' : 'A3_UMK_04');
         stop();
         await s.wait(0.9);
       }
       s.clearGoal(goal);
 
       // 2. Nicht mehr mitmachen: Es versucht es weiter, der Spieler bleibt still
-      s.brief('mirrorStill');
       await s.say('A3_UMK_06');
       let broke = 0;
       await s.task(T('ZIEL_UMK_3'), async () => {
-        for (const pose of ['left', 'nod', 'turn'] as Pose[]) {
+        for (const pose of ['nod', 'left'] as Pose[]) {
           const stop = perform(s, pose);
           const reader = new PoseReader(base(), 0.35);
           let moved = false;
@@ -119,7 +119,6 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
       if (broke) await s.say('A3_UMK_07');
 
       // 3. Andersherum: Es muss dem Spieler folgen, mit Verspätung
-      s.brief('mirrorLead');
       await s.say('A3_UMK_08');
       s.cue('mirror.copy:on', { delay: 1.3 });
       const led = new Set<Pose>();
@@ -128,9 +127,9 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
         const p = seen() ? reader.update(cam.head, cam.lookingAway, dt) : null;
         if (!p) return;
         reader = new PoseReader();
-        if (!led.has(p)) { led.add(p); s.count(led.size, 3); sfx(s, 'task_ok', undefined, 0.5); }
+        if (!led.has(p)) { led.add(p); s.count(led.size, LED); sfx(s, 'task_ok', undefined, 0.5); }
       });
-      await s.task(T('ZIEL_UMK_4'), () => s.until(() => led.size >= 3, 30), { kind: 'do', sense: 'head', rule: 'mirrorLead' });
+      await s.task(T('ZIEL_UMK_4'), () => s.until(() => led.size >= LED, 30), { kind: 'do', sense: 'head', rule: 'mirrorLead' });
       watch();
       await s.wait(1.5);
 

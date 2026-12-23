@@ -277,11 +277,11 @@ describe('Situation 6: Lächel-Schleuse', () => {
 });
 
 describe('Band löschen und Ausgangstür', () => {
-  it('15 s Augen zu und Stille = −8 %', async () => {
+  it('8 s Augen zu und Stille = −8 %', async () => {
     const sim = act(2);
     sim.sys.completeness.give('give.noise', 20);
     const p = sim.sys.run(new EraseTape());
-    sim.run(16, { eyesClosed: 0.95 });
+    sim.run(9, { eyesClosed: 0.95 });
     await expect(p).resolves.toBe('passed');
     expect(sim.pct).toBe(12);
   });
