@@ -2,7 +2,8 @@
 /**
  * Was sieht jemand ohne Vorwissen? Spielt mit dem Testspieler durch und schreibt mit, was auf dem Bildschirm steht: Untertitel, Ziel, Regel, Tipp,
  * Meldungen. Findet dabei Stellen, an denen man frei herumlaufen kann und der Zielkasten leer ist („ziellos“). „Hör zu“ gilt nicht als leer.
- *   node tools/playtest/neuling.mjs                         Bericht über alles: playtest-out/neuling/<abschnitt>.txt, Übersicht im Terminal
+ *   node tools/playtest/neuling.mjs                         Bericht über alles: playtest-out/neuling/<abschnitt>.txt, Übersicht im Terminal,
+ *                                                           dazu je Akt, wie viel Text im Bild steht
  *   node tools/playtest/neuling.mjs --from act3.decoy --to act3.regler --bilder   dazu je Ziel ein Bild, 1,5 s nach Beginn
  *   Weitere: --lang en, --no-build, --minutes 12 (Höchstdauer je Stück)
  */
@@ -27,7 +28,7 @@ mkdirSync(out, { recursive: true });
 
 /** Läuft in der Seite: hängt sich an die Anzeige und schreibt mit. */
 function record({ bilder }) {
-  const B = window.__bot, L = B.neu = { log: [], idle: [], want: null };
+  const B = window.__bot, L = B.neu = { log: [], idle: [], want: null, full: {} };
   const seen = new Set();
   let wired = false, last = '', idleAt = null, idleSaid = '', empty = true;
   const strip = (h) => String(h ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -58,6 +59,14 @@ function record({ bilder }) {
       let tick = 0;
       g.timers.every(0.25, () => {
         tick++;
+        // Wie voll ist das Bild? Textblöcke ohne Untertitel, nur während gespielt wird.
+        if (!g.time.paused && !document.body.classList.contains('film-on') && /^act/.test(g.director.current) && !g.services.get('ui').isMenuOpen?.()) {
+          const hush = !!document.querySelector('.ui-root.hush');
+          const on = ['.hud .plan.on', '.hud .tasks.on', '.hud .complete.on', '.hud .loud.on', '.toast.on', '.lesson.on', '.coach.on'].flatMap((q) => [...document.querySelectorAll(q)]).filter((n) => !(hush && n.matches('.plan, .complete, .loud, .toast')));
+          const act = g.director.current.slice(0, 4), f = L.full[act] ??= { ticks: 0, none: 0, blocks: 0, chars: 0, many: 0 };
+          f.ticks++; f.blocks += on.length; f.none += on.length === 0; f.many += on.length > 2;
+          f.chars += on.reduce((n, x) => n + x.innerText.trim().length, 0);
+        }
         const free = g.input.enabled && !g.player.movementLocked && !g.time.paused && !document.body.classList.contains('film-on') && /^act/.test(g.director.current) && !g.services.get('ui').isMenuOpen?.();
         const aimless = free && empty;
         if (aimless && idleAt === null) idleAt = { t: g.time.now, phase: g.director.current, said: idleSaid };
@@ -108,6 +117,10 @@ await Promise.all(Array.from({ length: Math.min(parts.length, availableParalleli
 }));
 await browser.close();
 await server.close();
+const full = {};
+for (const { full: f } of results.values()) for (const [act, v] of Object.entries(f)) for (const [k, n] of Object.entries(v)) (full[act] ??= {})[k] = (full[act][k] ?? 0) + n;
+console.log('Text im Bild ohne Untertitel: Zeichen und Blöcke im Schnitt, Anteil ganz leer, Anteil mit mehr als zwei Blöcken');
+for (const [act, f] of Object.entries(full).sort()) console.log(`  ${act}  ${(f.chars / f.ticks).toFixed(0).padStart(4)} Zeichen  ${(f.blocks / f.ticks).toFixed(1)} Blöcke  leer ${(f.none / f.ticks * 100).toFixed(0)} %  voll ${(f.many / f.ticks * 100).toFixed(0)} %`);
 for (const p of parts) {
   const r = results.get(p);
   console.log(`\n${r.done ? 'fertig' : 'NICHT FERTIG'} ${p.from} bis ${p.to || 'Ende'}${r.stuck.length ? ` Hänger: ${JSON.stringify(r.stuck)}` : ''}${r.errors.length ? ` Fehler: ${r.errors.join(' | ')}` : ''}`);

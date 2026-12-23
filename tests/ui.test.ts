@@ -39,6 +39,27 @@ describe('Zielkasten', () => {
     expect(root.querySelector('.pause-side')?.textContent).toContain('WozuHilftKostet');
     expect(root.querySelector('.tag.percent')?.textContent).toMatch(/100 ?%/);
   });
+  it('blendet Gelesenes aus, zeigt es in der Pause weiter und leert das Bild bei einem Schreck', () => {
+    document.body.innerHTML = '';
+    const root = document.createElement('div'); document.body.append(root);
+    const ui = createUi(root, { onResume() {}, onQuitToMenu() {}, controls: () => [] } as never, defaultSettings());
+    const on = (q: string): boolean => root.querySelector(q)!.classList.contains('on');
+    const objective = { id: 1, text: 'Ziel', on: true, extras: ['why'], why: 'Wozu', rule: { yes: 'Hilft', no: 'Kostet' }, hint: 'Tipp' };
+    ui.startHud();
+    ui.updateHud(state({ objective, percentOn: true }));
+    expect([on('.hud .tasks'), on('.hud .complete'), on('.hud .plan'), on('.hud .loud')]).toEqual([true, true, false, false]);
+    expect(root.querySelector('.hud .obj')!.textContent).toBe('ZielWozu');
+    ui.updateHud(state({ objective: { ...objective, on: false }, percentOn: false, hush: true }));
+    expect([on('.hud .tasks'), on('.hud .complete'), root.querySelector('.ui-root')!.classList.contains('hush')]).toEqual([false, false, true]);
+    ui.showPause();
+    expect(root.querySelector('.pause-side')?.textContent).toContain('ZielWozuHilftKostetTipp');
+    // Wer nachts zu laut ist, sieht kurz den Pegel, außer eine Mikro-Aufgabe zeigt ihn schon.
+    const loud = { cam: 'ok', mic: 'ok', micLevel: 0.9, eyesClosed: false };
+    ui.updateHud(state({ sensors: loud, coached: true }));
+    expect(on('.hud .loud')).toBe(false);
+    ui.updateHud(state({ sensors: loud }));
+    expect(on('.hud .loud')).toBe(true);
+  });
 });
 
 describe('settings', () => {

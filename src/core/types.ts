@@ -179,6 +179,8 @@ export interface Settings {
   cameraMotion: number;
   /** Small dot in the middle of the view. */
   crosshair: boolean;
+  /** Ziel und Prozentzahl immer zeigen, statt nur bei Änderungen und auf Q. */
+  hudPinned: boolean;
   /** Plain, easy to read typeface instead of the video recorder one. */
   plainFont: boolean;
   /** Player's own keys / buttons: action -> code. Missing = default (core/input.ts). */
@@ -248,6 +250,7 @@ export const DEFAULT_SETTINGS: Settings = {
   toggleCrouch: false,
   cameraMotion: 1,
   crosshair: true,
+  hudPinned: false,
   plainFont: false,
   keyBindings: {},
   padBindings: {},
