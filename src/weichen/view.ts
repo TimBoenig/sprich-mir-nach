@@ -114,8 +114,9 @@ export function tafel(titel: string, text: string, sekunden: number): Promise<vo
   document.body.append(n);
   return new Promise((r) => {
     const ab = performance.now() + 1200;
-    const zu = (): void => { clearTimeout(uhr); removeEventListener('keydown', frueh); removeEventListener('pointerdown', frueh); n.remove(); r(); };
-    const frueh = (): void => { if (performance.now() > ab) zu(); };
+    const zu = (): void => { clearTimeout(uhr); removeEventListener('keydown', frueh); removeEventListener('pointerdown', frueh); setTimeout(() => { n.remove(); r(); }, 400); };
+    // Derselbe Tastendruck darf nicht auch noch den ersten Knopf der nächsten Seite auslösen, deshalb die kurze Pause.
+    const frueh = (e: Event): void => { if (performance.now() > ab) { e.preventDefault(); zu(); } };
     const uhr = setTimeout(zu, sekunden * 1000);
     addEventListener('keydown', frueh); addEventListener('pointerdown', frueh);
   });
