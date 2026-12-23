@@ -34,7 +34,7 @@ function werkzeug({ fps, hud, zeilen }) {
   T.stehen = () => { for (const c of [...g.input.down]) g.input.down.delete(c); };
   const style = document.createElement('style');
   // Nur Hinweise für Testmodus und Einsteiger ausblenden, die eigentliche Anzeige ist Teil des Spiels. Im Trailer (zeilen: false) bleibt davon nur die Anzeige für Kamera und Mikro.
-  style.textContent = `.mock-keys, .obj-key, .lesson, .coach, .guide-mark, .kino { display: none !important } ${hud ? '' : '#ui-root, #ui-root * { visibility: hidden !important }'} ${zeilen ? '' : '#ui-root .caption, #ui-root .tasks, #ui-root .complete { display: none !important }'}`;
+  style.textContent = `.mock-keys, .obj-key, .lesson, .coach, .guide-mark, .kino { display: none !important } ${hud ? '' : '#ui-root, #ui-root * { visibility: hidden !important }'} ${zeilen ? '' : '#ui-root .caption, #ui-root .tasks, #ui-root .complete, #ui-root .toast { display: none !important }'}`;
   document.head.append(style);
   const SIM = { Tasten: 'an', keys: 'on' };
   B.dt = 1000 / fps;
