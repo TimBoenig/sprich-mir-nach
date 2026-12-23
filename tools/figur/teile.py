@@ -155,6 +155,25 @@ class Teile(Haar):
             Q.append(np.stack([np.sin(A) * r, y, np.cos(A) * r + self.hz], 1))
         self.platte('rolli', np.array(Q)[::-1], .001, anstrich, W=self._w(neck=.6, spine=.4))
 
+    def rundkragen(self, anstrich, breit=.026, dick=.0065, rippen=66):
+        """Rundes Strickbündchen am Halsausschnitt: Rippen rundum, vorn etwas tiefer als hinten."""
+        ny = self.J['neck'][1]; A = np.linspace(-np.pi, np.pi, 4 * rippen + 1); self.halsring(0., ny); r_ = next(p for p in self.parts if p['name'] == 'rumpf')['P']
+        # Rand des Ausschnitts je Richtung: der höchste Stoffpunkt nahe am Hals
+        v = r_[(r_[:, 1] > ny - .10) & (np.hypot(r_[:, 0], r_[:, 2] - self.hz) < .13)]; w = np.arctan2(v[:, 0], v[:, 2] - self.hz); rad = np.hypot(v[:, 0], v[:, 2] - self.hz); G = np.linspace(-np.pi, np.pi, 41)[:-1]; E = []
+        for g in G: n_ = np.abs((w - g + np.pi) % (2 * np.pi) - np.pi) < .14; k = np.where(n_)[0]; k = k[np.argsort(rad[k])[:3]]; E.append((rad[k].mean(), v[k, 1].mean()))
+        E = np.array(E)
+        # Ein sauberes Rund: nur Mittelwert und die ersten beiden Schwingungen, Falten des Stoffs bleiben draußen
+        B_ = np.stack([1 + 0 * G, np.cos(G), np.cos(2 * G)], 1); E = B_ @ np.linalg.lstsq(B_, E, rcond=None)[0]
+        E[:, 1] += .0045; re, ye = (np.interp(A, np.r_[G, np.pi], np.r_[E[:, i], E[0, i]]) for i in (0, 1)); d = np.stack([np.sin(A), 0 * A, np.cos(A)], 1); mitte = np.array([0, 0, self.hz]); rib = .0010 * np.cos(A * rippen); hoch = np.array([0, 1., 0])
+        an = lambda r, y: d * r[:, None] + hoch * y[:, None] + mitte
+        Q = [an(re - .007, ye - .010), an(re - .006, ye + .002), an(re - .003 + rib, ye + .006), an(re + .001 + rib, ye + .007)]; p = an(re + .005, ye + .003); schritte = 6
+        for k in range(schritte + 1):
+            s, n = self.nah(p)
+            for _ in range(24): s, n = ((np.roll(a[:-1], 2, 0) + a[:-1] + np.roll(a[:-1], -2, 0))[np.r_[0:len(A) - 1, 0]] / 3 for a in (s, n))
+            n /= np.linalg.norm(n, axis=1, keepdims=True); s1, n1 = self.nah(s); tief = np.maximum(((s1 - s) * n1).sum(1), 0); tief = np.max([np.roll(tief[:-1], j) for j in range(-6, 7)], 0)[np.r_[0:len(A) - 1, 0]]; s = s + n * tief[:, None]; hebt = dick * (1 if k < schritte else -.4); Q.append(s + n * (hebt + rib * (k < schritte))[:, None])
+            tal = -hoch + n * n[:, 1:2]; tal /= np.linalg.norm(tal, axis=1, keepdims=True); p = s + (tal * .6 + d * .4) * breit / schritte
+        self.platte('kragen', np.array(Q), .001, anstrich, W=self._w(neck=.15, spine=.85))
+
     def _w(self, **k):
         w = np.zeros(len(self.B)); 
         for n, x in k.items(): w[self.B[n]] = x
@@ -272,12 +291,14 @@ class Teile(Haar):
         linie, dicke: Höhe über den Augen und Haardicke je Winkel. hoch: Turm auf dem Scheitel. locken: (Größe, Höhe). glatze: Höhe, ab der oben nichts wächst.
         bueschel: Zahl der Strähnen auf der Schale, ueber: wie weit sie über den Rand reichen. straehnen: einzeln hängende, wie bei haare()."""
         P, J = self.P, self.J; fs = [f for f in self.G['body'] if min(P[f][:, 1]) > J['neck'][1] and max(abs(P[f][:, 0])) < .2]; tr = np.array([[f[0], f[i], f[i + 1]] for f in fs for i in range(1, len(f) - 1)]); skull = trimesh.Trimesh(P, tr, process=False)
-        ey, cz, top = self.eye[0][1], self.cz, self.top; lock = art.get('locken'); NA, NT = (56, 15) if lock else (52, 14); th = (np.arange(NA) / NA * 2 - 1) * np.pi; deg = np.degrees(np.abs(th)); L = np.interp(deg, *zip(*art['linie'])) + ey; dick = np.interp(deg, *zip(*art['dicke'])); gl = art.get('glatze')
+        ey, cz, top = self.eye[0][1], self.cz, self.top; lock = art.get('locken'); NA, NT = (56, 15) if lock else (52, 14); th = (np.arange(NA) / NA * 2 - 1) * np.pi; deg = np.degrees(np.abs(th)); L = np.where(th < 0, np.interp(deg, *zip(*art.get('linie_l', art['linie']))), np.interp(deg, *zip(*art['linie']))) + ey; dick = np.interp(deg, *zip(*art['dicke'])); gl = art.get('glatze')
         for z in (L, dick): z[:] = (np.roll(z, 1) + 2 * z + np.roll(z, -1)) / 4
         d = np.stack([np.sin(th), 0 * th, np.cos(th)], 1); t = np.linspace(0, 1, NT + 1)[:, None]; o0 = (ey + gl) if gl else top
         Y = o0 + (L[None] - o0) * np.sin(t * np.pi / 2) ** 1.7; R = np.full(Y.shape, .02)
         for k in range(0 if gl else 1, NT + 1): loc, ri, _ = skull.ray.intersects_location(np.stack([0 * th, np.minimum(Y[k], top - .004), 0 * th + cz], 1) + d * .4, -d, multiple_hits=False); R[k, ri] = np.hypot(loc[:, 0], loc[:, 2] - cz)
         if not gl: R[0] = 0
+        if art.get('ohren_frei'):   # Ohren sind kein Schädel: sonst steht die Frisur über ihnen ab wie eine Mütze
+            for k in range(2, NT + 1): R[k] = np.where(Y[k] < ey + .035, np.minimum(R[k], R[k - 1] + .0008), R[k])
         for _ in range(5): R[1:] = np.minimum(R[1:], (np.roll(R[1:], 1, 1) + np.roll(R[1:], -1, 1)) / 2 + .001)
         for k in range(1, NT + 1): R[k] = np.maximum(R[k], R[k - 1] * art.get('halt', 0.))
         rand = smooth(1., art.get('rand', .72), t); ka = art.get('kante', .25); str_ = np.sin(th * 23 + 2 * np.sin(th * 5)) * .5 + np.sin(th * 47 + 1.7) * .3; D = dick[None] * (ka + (1 - ka) * rand) + str_[None] * art.get('straehne', .0012) * smooth(.3, .7, t)
@@ -305,7 +326,7 @@ class Teile(Haar):
         # Nirgends unter dem Schädel: Strahlen aus der Kopfmitte, sonst wird der Hinterkopf ein Kegel, aus dem der Schädel ragt
         kern = np.array([0, ey + .02, cz - .012]); f = Q.reshape(-1, 3) - kern; ab = np.linalg.norm(f, axis=1); f /= ab[:, None]; loc, ri, _ = skull.ray.intersects_location(kern + f * .4, -f, multiple_hits=False); s_ = np.zeros(len(f)); s_[ri] = np.linalg.norm(loc - kern, axis=1); s_ = s_.reshape(Q.shape[:2])
         for _ in range(3): s_[1:] = np.maximum(s_[1:], (np.roll(s_[1:], 1, 1) + np.roll(s_[1:], -1, 1)) / 2)
-        soll = s_ + np.maximum(np.minimum(D if D.shape == s_.shape else dick[None], dick[None]), .3 * dick[None]) * (1 if gl else 1 - .5 * smooth(.8, 1, t)); hebt = np.maximum(soll - ab.reshape(s_.shape), 0) * (gl is None) * smooth(1., .8, t); Q = Q + (f * hebt.ravel()[:, None]).reshape(Q.shape)
+        soll = s_ + np.maximum(np.minimum(D if D.shape == s_.shape else dick[None], dick[None]), .3 * dick[None]) * (1 if gl else 1 - .5 * smooth(.8, 1, t)); hebt = np.maximum(soll - ab.reshape(s_.shape), 0) * (gl is None) * smooth(1., .8, t); hebt = hebt * (Q[..., 1] > ey + .035) if art.get('ohren_frei') else hebt; Q = Q + (f * hebt.ravel()[:, None]).reshape(Q.shape)
         # Die Kappe liegt etwas tiefer und endet vor dem Rand, darüber wachsen die Karten
         K = Q.copy(); kern = np.array([0, ey + .03, cz]); nn = Q - kern; nn /= np.linalg.norm(nn, axis=2, keepdims=True); K -= nn * np.minimum(art.get('kappe', .0025), dick * .6)[None, :, None]; tt = np.clip(t, 0, 1); ku = art.get('kurz', .010); eng = np.clip((K[1, :, 1] - K[-1, :, 1]) / .12, .05, 1); K[..., 1] += (ku * eng[None] * smooth(.55, 1, tt))
         inn = np.stack([np.sin(th) * (R[-1] - .004), K[-1, :, 1] + .012 * eng, np.cos(th) * (R[-1] - .004) + cz], 1); V = np.concatenate([K, inn[None]]).reshape(-1, 3); T = []

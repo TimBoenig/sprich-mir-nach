@@ -285,13 +285,13 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     mund.auf += (soll.auf - mund.auf) * mT; mund.rund += (soll.rund - mund.rund) * mT * 0.8; mund.breit += (soll.breit - mund.breit) * mT * 0.8;
     betont += ((redet ? wort : 0) - betont) * (1 - Math.exp(-dt / 0.16));
     freude = Math.max(0, freude - dt / 5); staunen = Math.max(0, staunen - dt / 0.9);
-    const spricht = Math.min(1, mund.auf * 3 + mund.rund + mund.breit), dauerblick = weich((angestarrt - 3.5) / 7), fremd = kopie && leer && !zubehoer?.ganz, grinst = weich((angestarrt - 2.4) / 4.5);
+    const spricht = Math.min(1, mund.auf * 3 + mund.rund + mund.breit), dauerblick = weich((angestarrt - 3.5) / 7), fremd = kopie && leer && !zubehoer?.ganz, grinst = weich((angestarrt - 1.2) / 3);
     const ziel: Record<(typeof MIENEN)[number], number> = {
       // Das obere Lid folgt dem Auge nach unten
       zu: f === 'zu' ? 1 : kopie && leer ? (f === 'schrei' && zubehoer?.lider !== 'blind' ? 0 : 1 - 1.28 * wach * (1 - (f === null && !fremd ? Math.max(lid, lidBlick) : 0))) : f === null && !leer ? Math.max(lid, lidBlick) : 0,
       offen: f === 'offen' ? 1 : 0,
       // Wer eine leere Figur lange ansieht, sieht ihr Grinsen wachsen
-      laecheln: (f === 'offen' ? 1 : f === null ? (leer ? (fremd ? 0.08 + 0.92 * grinst : kopie ? 0 : dauerblick * 0.85) : 0.22 + 0.28 * nah * (blickF.an ? 1 : 0.4) + 0.4 * freude) : 0) * (1 - 0.75 * spricht) + (frei_ ? 0.45 * mund.breit : 0),
+      laecheln: (f === 'offen' ? 1 : f === null ? (leer ? (fremd ? 0.12 + 0.88 * grinst : kopie ? 0 : dauerblick * 0.85) : 0.22 + 0.28 * nah * (blickF.an ? 1 : 0.4) + 0.4 * freude) : 0) * (1 - 0.75 * spricht) + (frei_ ? 0.45 * mund.breit : 0),
       schrei: f === 'schrei' ? 1 : frei_ ? (leer ? 0.55 : 0.42) * mund.auf : 0,
       rund: frei_ ? 0.9 * mund.rund : 0,
       brauen: f === null || f === 'offen' ? 0.75 * weich(staunen) + 0.7 * weich((betont - 0.45) * 2) + (huelle() ? 0 : 0.25 * hinhoeren) : 0,

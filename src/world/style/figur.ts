@@ -39,7 +39,7 @@ export const WESEN = ['pfoertner', 'kameramann', 'tapetenmann', 'blindekuh', 'ka
 export type Wesen = (typeof WESEN)[number];
 export const FIGUREN = [...GAESTE, ...GAESTE.map((g) => `${g}_leer` as const), 'morgenroth', 'margit', 'margit_leer', 'kopie', 'lauscher', ...WESEN] as const;
 export type FigurName = (typeof FIGUREN)[number];
-/** Wie weit die Kopie des Spielers entwickelt ist: weiß wie Fotopapier, halb, ganz (`_voll`). `''` ist der Spieler selbst, ohne Spuren (Spiegel, Enden). Nur `kopie` hat mehrere Oberflächen. */
+/** Wie weit die Kopie des Spielers entwickelt ist: weiß wie Fotopapier, halb, ganz (`_voll`). `''` ist der Spieler selbst, ohne dunkle Augenhöhlen (Spiegel, Enden). Nur `kopie` hat mehrere Oberflächen. */
 export type Stufe = '' | '_voll' | '_halb' | '_blass';
 /** Gesichtsformen, in dieser Reihenfolge gespeichert. */
 export const GESICHTER = ['zu', 'offen', 'laecheln', 'schrei'] as const;
