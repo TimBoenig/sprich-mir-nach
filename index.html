@@ -33,7 +33,7 @@
         var box = document.getElementById('laden'), de = /^de/i.test(navigator.language || 'de');
         try { var l = JSON.parse(localStorage.getItem('horrorgame.settings.v1') || '{}').language; if (l) de = l === 'de'; } catch (e) {}
         function say(text) { box.querySelector('span').textContent = text; }
-        box.querySelector('b').textContent = de ? 'SPRICH MIR NACH' : 'REPEAT AFTER ME';
+        box.querySelector('b').textContent = de ? 'SPRICH MIR NACH' : 'SAY IT BACK';
         say(de ? 'Das Band wird eingelegt …' : 'Loading the tape …');
         function fail() {
           if (!document.getElementById('laden') || window.__game) return;
