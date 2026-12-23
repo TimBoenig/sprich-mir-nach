@@ -5,19 +5,22 @@
  * Drei Stufen:
  *  - small:      Kleinigkeiten, die sich verändern, wenn niemand hinsieht (Stuhl dreht sich, Tür steht einen Spalt offen)
  *  - sign:       Zeichen, dass jemand da ist (Klopfen, Schritte hinter dir, Kratzen in der Wand)
- *  - apparition: Erscheinungen (Gestalt am Ende des Raums, Lampe fällt aus). Selten, mit Budget je Akt.
+ *  - apparition: Auftritte. Kein Zufall, sondern eine feste Liste (AUFTRITTE): jeder einmal, an seiner Stelle im Spiel.
  *
- * Regeln: nie während einer Situation, nie in sicheren Kabinen, nie zweimal dasselbe hintereinander,
- * nach jeder Erscheinung und nach jedem Schock der Regie eine Ruhepause. Akt 1 bleibt fröhlich:
- * dort gibt es höchstens drei kaum merkliche Kleinigkeiten und sonst nichts.
+ * Regeln: Kleinigkeiten und Zeichen kommen nach Uhr, aber nur, wo der Spannungsbogen es zulässt (src/horror/bogen.ts):
+ * Zeichen und Auftritte nur im Aufbau, in Ruhe und Spitze gar nichts. Nie während einer Situation, nie in sicheren Kabinen,
+ * nie zweimal dasselbe hintereinander, nach jedem Auftritt und jedem Schreck der Story eine Ruhepause.
+ * Akt 1 bleibt fröhlich: dort gibt es höchstens zwei Kleinigkeiten und den Gast.
  */
+import { stufe, type PhaseId } from '../horror/bogen';
+import { PHASE_ORDER } from '../story/extras/order';
 
 export type Tier = 'small' | 'sign' | 'apparition';
 
 export type HauntId =
   | 'turn_to_you' | 'heads_follow' | 'moved_closer' | 'door_ajar' | 'light_flick'
   | 'knock' | 'steps_behind' | 'far_slam' | 'scratch' | 'own_words' | 'breath_sync'
-  | 'watcher' | 'torch_fail' | 'doorway' | 'circle' | 'pale'
+  | 'pale'
   // Figuren mit eigenem Verhalten (wesen.ts)
   | 'follower' | 'peek' | 'mimic' | 'corner' | 'skitter' | 'ceiling'
   // Besuch, der auf den Spieler antwortet (besuch.ts)
@@ -31,8 +34,8 @@ export interface HauntDef {
   weight: number;
   /** Nur im Dunkeln (Hauslicht aus) bzw. nur bei Licht. */
   dark?: boolean;
-  /** Soll wiederkommen: gilt auch beim zweiten Mal noch als neu. */
-  again?: boolean;
+  /** Höchstens einmal im ganzen Spiel. */
+  once?: boolean;
 }
 
 export const HAUNTS: readonly HauntDef[] = [
@@ -45,57 +48,85 @@ export const HAUNTS: readonly HauntDef[] = [
   { id: 'steps_behind', tier: 'sign', minAct: 2, weight: 3 },
   { id: 'far_slam', tier: 'sign', minAct: 2, weight: 1 },
   { id: 'scratch', tier: 'sign', minAct: 3, weight: 2 },
-  { id: 'own_words', tier: 'sign', minAct: 3, weight: 3 },
-  { id: 'breath_sync', tier: 'sign', minAct: 3, weight: 2 },
-  { id: 'watcher', tier: 'apparition', minAct: 2, weight: 3 },
-  { id: 'torch_fail', tier: 'apparition', minAct: 2, weight: 3, dark: true },
-  { id: 'doorway', tier: 'apparition', minAct: 2, weight: 3 },
-  { id: 'circle', tier: 'apparition', minAct: 3, weight: 3, dark: true },
-  // Das blasse Andenken: einzige Erscheinung, die etwas kostet. Erst, nachdem Juna die Regel erklärt hat (Prüfung in index.ts).
-  { id: 'pale', tier: 'apparition', minAct: 3, weight: 5 },
-  { id: 'follower', tier: 'apparition', minAct: 2, weight: 5 },
-  { id: 'peek', tier: 'apparition', minAct: 2, weight: 4 },
-  { id: 'corner', tier: 'apparition', minAct: 2, weight: 3 },
-  { id: 'mimic', tier: 'apparition', minAct: 3, weight: 3 },
-  { id: 'skitter', tier: 'apparition', minAct: 3, weight: 4, dark: true },
-  { id: 'ceiling', tier: 'apparition', minAct: 3, weight: 3 },
-  // Der Gast winkt in Akt 1 freundlich, damit man ihn später wiedererkennt.
-  { id: 'gast', tier: 'small', minAct: 1, maxAct: 1, weight: 40 },
-  { id: 'gast_leer', tier: 'apparition', minAct: 2, weight: 5, again: true },
-  { id: 'lockvogel', tier: 'apparition', minAct: 2, weight: 4 },
-  { id: 'nachsprecher', tier: 'apparition', minAct: 3, weight: 4 },
-  { id: 'versammlung', tier: 'apparition', minAct: 3, weight: 5, dark: true },
+  { id: 'own_words', tier: 'sign', minAct: 3, weight: 3, once: true },
+  { id: 'breath_sync', tier: 'sign', minAct: 3, weight: 2, once: true },
 ];
 
+export interface Auftritt {
+  /** Merker im Spielstand: `auftritt_<key>`. */
+  key: string;
+  /** Wer kommt. Mehrere: einer davon, der hier geht und noch nicht da war. So ist nicht jeder Durchgang gleich. */
+  ids: readonly HauntId[];
+  /** Von welchem bis zu welchem Abschnitt. Kommt es darin zu keiner ruhigen Gelegenheit, entfällt er. */
+  von: PhaseId;
+  bis: PhaseId;
+  /** Nur im Dunkeln. */
+  dark?: boolean;
+}
+
+/**
+ * Die Auftritte in ihrer Reihenfolge. Lieber zwölf, an die man sich erinnert, als dreißig nach demselben Muster:
+ * Es gibt nur noch einen, bei dem das Licht ausgeht und danach jemand dasteht (Versammlung).
+ * Der Gast ist der rote Faden: winkt in Akt 1, steht in Akt 2 leer da und in Akt 4 direkt vor einem.
+ */
+export const AUFTRITTE: readonly Auftritt[] = [
+  { key: 'gast', ids: ['gast'], von: 'act1.waiting', bis: 'act1.tea' },
+  { key: 'ecke', ids: ['corner', 'peek'], von: 'act2.blanks', bis: 'act2.control' },
+  { key: 'gast_leer', ids: ['gast_leer'], von: 'act2.control', bis: 'act2.darkroom' },
+  { key: 'folger', ids: ['follower'], von: 'act2.foley', bis: 'act2.darkroom' },
+  { key: 'rahmen', ids: ['peek', 'lockvogel'], von: 'act3.calls', bis: 'act3.lures' },
+  { key: 'ruecken', ids: ['lockvogel', 'mimic'], von: 'act3.mask', bis: 'act3.fakejuna' },
+  // Kostet als einziger etwas. Erst, nachdem Juna in Stimmkabine 2 die Regel erklärt hat (Prüfung in index.ts).
+  { key: 'blass', ids: ['pale'], von: 'act3.decoy', bis: 'act3.regler' },
+  { key: 'kreis', ids: ['versammlung', 'skitter'], von: 'act3.decoy', bis: 'act3.boiler', dark: true },
+  { key: 'decke', ids: ['ceiling', 'skitter'], von: 'act3.boiler', bis: 'act3.dontlook' },
+  { key: 'nachahmer', ids: ['mimic', 'corner'], von: 'act3.home', bis: 'act3.smilegate' },
+  { key: 'nachsprecher', ids: ['nachsprecher'], von: 'act4.memory', bis: 'act4.archive' },
+  // Bis hierhin hielt Ansehen ihn an. Einmal nicht mehr (wesen.ts, breaksRule).
+  { key: 'folger_rennt', ids: ['follower'], von: 'act4.memory', bis: 'act4.return' },
+  { key: 'gast_nah', ids: ['gast_leer'], von: 'act4.archive', bis: 'act4.return' },
+];
+
+type Zeit = [number, number];
 interface ActPlan {
-  /** Erste Auslösung nach Aktbeginn [min, max] und Abstand danach [min, max], Sekunden. Fehlt die Stufe, passiert in dem Akt nichts davon. */
-  small?: { first: [number, number]; gap: [number, number]; max?: number };
-  sign?: { first: [number, number]; gap: [number, number] };
-  apparition?: { first: [number, number]; gap: [number, number]; max: number };
+  /** Erste Auslösung nach Aktbeginn und Abstand danach, Sekunden [min, max]. Fehlt die Stufe, passiert in dem Akt nichts davon. */
+  small?: { first: Zeit; gap: Zeit; max?: number };
+  sign?: { first: Zeit; gap: Zeit; max?: number };
 }
 
 export const PLAN: Record<number, ActPlan> = {
-  1: { small: { first: [180, 260], gap: [100, 160], max: 3 } },
-  2: { small: { first: [20, 40], gap: [45, 85] }, sign: { first: [35, 60], gap: [60, 110] }, apparition: { first: [70, 110], gap: [130, 195], max: 8 } },
-  3: { small: { first: [15, 30], gap: [35, 65] }, sign: { first: [25, 45], gap: [45, 85] }, apparition: { first: [50, 90], gap: [95, 150], max: 14 } },
-  4: { small: { first: [10, 25], gap: [25, 50] }, sign: { first: [20, 35], gap: [35, 65] }, apparition: { first: [40, 70], gap: [75, 125], max: 13 } },
+  1: { small: { first: [180, 260], gap: [140, 200], max: 2 } },
+  2: { small: { first: [30, 50], gap: [70, 110] }, sign: { first: [40, 70], gap: [90, 140] } },
+  3: { small: { first: [25, 40], gap: [60, 95] }, sign: { first: [35, 60], gap: [80, 125] } },
+  4: { small: { first: [20, 35], gap: [50, 85] }, sign: { first: [30, 50], gap: [70, 110] } },
 };
 
-/** Ruhe nach einer Erscheinung bzw. nach einem Schock der Regie, Sekunden. */
-export const QUIET_AFTER_APPARITION = 30;
-export const QUIET_AFTER_SHOCK = 25;
+/** Ruhe nach einem Auftritt bzw. nach einem Schreck der Story, Sekunden. */
+export const QUIET_AFTER_APPARITION = 45;
+export const QUIET_AFTER_SHOCK = 40;
+/** Mindestabstand zweier Auftritte und wie lange der Spieler in Ruhe umhergehen muss, bevor einer kommt. */
+export const AUFTRITT_GAP = 90;
+export const AUFTRITT_RUHIG: Zeit = [5, 11];
 const RETRY = 4;
 /**
- * Der größte Teil des Spiels besteht aus Situationen und Gesprächen. Stünden die Uhren dort ganz, käme fast nie eine Erscheinung.
+ * Der größte Teil des Spiels besteht aus Situationen und Gesprächen. Stünden die Uhren dort ganz, käme fast nie ein Zeichen.
  * Sie laufen dann langsamer weiter, aber nur bis kurz vor die Auslösung: Danach bleiben immer ein paar ruhige Sekunden.
  */
 const BUSY_RATE = 0.85;
 const BUSY_FLOOR = 5;
-const TIERS: readonly Tier[] = ['apparition', 'sign', 'small'];
+type Takt = 'sign' | 'small';
+const TAKTE: readonly Takt[] = ['sign', 'small'];
+const platz = (p: string): number => (PHASE_ORDER as readonly string[]).indexOf(p);
+const tierOf = new Map<HauntId, Tier>(HAUNTS.map((h) => [h.id, h.tier]));
+
+/** Stufe eines Spuks. Was nicht in HAUNTS steht, ist ein Auftritt. */
+export const hauntTier = (id: HauntId): Tier => tierOf.get(id) ?? 'apparition';
 
 export interface PlannerView {
   /** 1 bis 4; 0 = Start/Ende, dort passiert nichts. */
   act: number;
+  /** Laufender Abschnitt, z. B. `act3.calls`. */
+  phase: string;
   /** Situation läuft, Story hält den Spieler fest, Menü offen. */
   busy: boolean;
   /** Sichere Kabine. */
@@ -106,57 +137,73 @@ export interface PlannerView {
 
 export type Rng = () => number;
 
+/** Merkt sich, welche Auftritte schon waren. Im Spiel der Spielstand, sonst nur der Arbeitsspeicher. */
+export interface Gedaechtnis { has(key: string): boolean; add(key: string): void; delete(key: string): unknown }
+
 export class DreadPlanner {
   private act = 0;
-  private timers: Record<Tier, number> = { small: Infinity, sign: Infinity, apparition: Infinity };
-  private counts: Record<Tier, number> = { small: 0, sign: 0, apparition: 0 };
-  private last: Partial<Record<Tier, HauntId>> = {};
+  private timers: Record<Takt, number> = { small: Infinity, sign: Infinity };
+  private counts: Record<Takt, number> = { small: 0, sign: 0 };
+  private last: Partial<Record<Takt, HauntId>> = {};
   private quiet = 0;
-  /** Wie oft etwas schon vorkam: Neues wird bevorzugt, damit man im ganzen Spiel möglichst alles einmal trifft. */
-  private used: Partial<Record<HauntId, number>> = {};
-  private patience = 0;
+  /** Zeit seit dem letzten Auftritt, und wie lange noch ungestört gegangen werden muss. */
+  private since = AUFTRITT_GAP;
+  private ruhig = 8;
+  private letzter: string[] = [];
 
   /** Faktor auf alle Pausen (Schwierigkeit). Gilt ab der nächsten Pause. */
   pace = 1;
 
-  constructor(private rng: Rng = Math.random) {}
+  constructor(private rng: Rng = Math.random, private memory: Gedaechtnis = new Set<string>()) {}
 
-  private between([a, b]: [number, number]): number { return (a + (b - a) * this.rng()) * this.pace; }
+  private between([a, b]: Zeit): number { return (a + (b - a) * this.rng()) * this.pace; }
 
-  /** Akt gewechselt: Uhren und Budgets neu. */
+  /** Akt gewechselt: Uhren neu. */
   setAct(act: number): void {
     if (act === this.act) return;
     this.act = act;
     const plan = PLAN[act];
-    for (const t of TIERS) {
+    for (const t of TAKTE) {
       this.counts[t] = 0;
       this.timers[t] = plan?.[t] ? this.between(plan[t]!.first) : Infinity;
     }
     this.quiet = 0;
   }
 
-  /** Die Regie (src/horror) hat gerade einen Schock gesetzt oder eine Situation ist zu Ende: kurz nichts obendrauf. */
+  /** Die Story hat gerade erschreckt oder eine Situation ist zu Ende: kurz nichts obendrauf. */
   noteShock(seconds = QUIET_AFTER_SHOCK): void { this.quiet = Math.max(this.quiet, seconds); }
 
-  /** Eine Erscheinung kam außer der Reihe (z. B. als Reaktion auf die Webcam): zählt aufs Budget. */
-  noteApparition(id?: HauntId): void {
-    if (id) this.used[id] = (this.used[id] ?? 0) + 1;
-    this.counts.apparition++;
-    this.quiet = Math.max(this.quiet, QUIET_AFTER_APPARITION);
-    const gap = PLAN[this.act]?.apparition?.gap;
-    if (gap) this.timers.apparition = Math.max(this.timers.apparition, this.between(gap));
-  }
+  /** Ein Auftritt kam außer der Reihe (als Reaktion auf die Webcam): Danach ist genauso Ruhe. */
+  noteApparition(): void { this.since = 0; this.quiet = Math.max(this.quiet, QUIET_AFTER_APPARITION); }
 
-  /** Ist noch eine Erscheinung im Budget und gerade keine Ruhepause? */
-  apparitionAllowed(): boolean {
-    const p = PLAN[this.act]?.apparition;
-    return !!p && this.counts.apparition < p.max && this.quiet <= 0;
+  /** Darf gerade etwas außer der Reihe auftreten? */
+  apparitionAllowed(phase: string): boolean {
+    return this.act >= 2 && stufe(phase) === 'aufbau' && this.quiet <= 0 && this.since >= AUFTRITT_GAP;
   }
-
-  /** Wie oft kam das schon? */
-  timesUsed(id: HauntId): number { return this.used[id] ?? 0; }
 
   get isQuiet(): boolean { return this.quiet > 0; }
+
+  /** Der eben gewählte Auftritt fand doch keinen Platz: Er bleibt offen und kommt bei nächster Gelegenheit. */
+  misslungen(): void {
+    for (const k of this.letzter) this.memory.delete(k);
+    if (this.letzter.length) { this.since = AUFTRITT_GAP * this.pace; this.quiet = 0; this.ruhig = 4; }
+    this.letzter = [];
+  }
+
+  /** Der erste Auftritt, der hier an der Reihe ist und gerade geht. */
+  private auftritt(view: PlannerView, can: (id: HauntId) => boolean): HauntId | null {
+    const at = platz(view.phase);
+    for (const a of AUFTRITTE) {
+      if (at < platz(a.von) || at > platz(a.bis) || this.memory.has(a.key) || (a.dark && !view.dark)) continue;
+      const pool = a.ids.filter((id) => (a.ids.length === 1 || !this.memory.has('war_' + id)) && can(id));
+      if (!pool.length) continue;
+      const id = pool[Math.min(pool.length - 1, Math.floor(this.rng() * pool.length))];
+      this.letzter = [a.key, 'war_' + id];
+      for (const k of this.letzter) this.memory.add(k);
+      return id;
+    }
+    return null;
+  }
 
   /**
    * Einmal pro Bild. `can` sagt, ob ein Spuk hier gerade überhaupt geht (passende Möbel, Tür in der Nähe …).
@@ -164,38 +211,43 @@ export class DreadPlanner {
    */
   update(dt: number, view: PlannerView, can: (id: HauntId) => boolean = () => true): HauntId | null {
     this.setAct(view.act);
+    this.letzter = [];
     const plan = PLAN[this.act];
     if (!plan) return null;
-    // In Situationen und sicheren Kabinen passiert nichts, die Uhren laufen nur langsamer vor. Die Ruhepause läuft weiter.
     this.quiet = Math.max(0, this.quiet - dt);
+    this.since += dt;
+    // In Situationen und sicheren Kabinen passiert nichts, die Uhren laufen nur langsamer vor. Die Ruhepause läuft weiter.
     if (view.busy || view.safe) {
-      for (const t of TIERS) if (this.timers[t] > BUSY_FLOOR) this.timers[t] = Math.max(BUSY_FLOOR, this.timers[t] - dt * BUSY_RATE);
+      for (const t of TAKTE) if (this.timers[t] > BUSY_FLOOR) this.timers[t] = Math.max(BUSY_FLOOR, this.timers[t] - dt * BUSY_RATE);
       return null;
     }
-    for (const t of TIERS) this.timers[t] -= dt;
+    const st = stufe(view.phase), heiter = this.act === 1;
+    if (!heiter && (st === 'ruhe' || st === 'spitze')) return null; // hier steht die Zeit
+    for (const t of TAKTE) this.timers[t] -= dt;
     if (this.quiet > 0) return null;
 
-    for (const t of TIERS) {
-      const p: { gap: [number, number]; max?: number } | undefined = plan[t];
-      if (!p || this.timers[t] > 0) continue;
+    if ((st === 'aufbau' || heiter) && this.since >= AUFTRITT_GAP * this.pace && (this.ruhig -= dt) <= 0) {
+      const id = this.auftritt(view, can);
+      this.ruhig = id ? this.between(AUFTRITT_RUHIG) : 1;
+      if (id) { this.since = 0; if (!heiter) this.quiet = QUIET_AFTER_APPARITION; return id; }
+    }
+
+    for (const t of TAKTE) {
+      const p = plan[t];
+      if (!p || this.timers[t] > 0 || (t === 'sign' && st !== 'aufbau')) continue;
       if (p.max !== undefined && this.counts[t] >= p.max) { this.timers[t] = Infinity; continue; }
       const pool = HAUNTS.filter((h) => h.tier === t && h.minAct <= this.act && (h.maxAct ?? 9) >= this.act
-        && (h.dark === undefined || h.dark === view.dark) && h.id !== this.last[t] && can(h.id));
+        && (h.dark === undefined || h.dark === view.dark) && h.id !== this.last[t] && !(h.once && this.memory.has('war_' + h.id)) && can(h.id));
       // Nichts Passendes (oder nur die Wiederholung): gleich noch einmal versuchen, dann darf auch dasselbe wieder.
       if (!pool.length) { this.timers[t] = RETRY; this.last[t] = undefined; continue; }
-      // Hier ginge nur etwas, das er schon kennt: ein paar Mal abwarten, ob gleich etwas Neues möglich ist.
-      if (t === 'apparition' && pool.every((h) => this.used[h.id] && !h.again) && this.patience < 3) { this.patience++; this.timers[t] = RETRY; continue; }
-      if (t === 'apparition') this.patience = 0;
-      const weight = (h: HauntDef): number => h.weight / (1 + (t === 'apparition' && !h.again ? 2 * (this.used[h.id] ?? 0) : 0));
-      let r = this.rng() * pool.reduce((s, h) => s + weight(h), 0);
-      const pick = pool.find((h) => (r -= weight(h)) < 0) ?? pool[pool.length - 1];
-      this.used[pick.id] = (this.used[pick.id] ?? 0) + 1;
+      let r = this.rng() * pool.reduce((s, h) => s + h.weight, 0);
+      const pick = pool.find((h) => (r -= h.weight) < 0) ?? pool[pool.length - 1];
+      if (pick.once) this.memory.add('war_' + pick.id);
       this.last[t] = pick.id;
       this.counts[t]++;
       this.timers[t] = this.between(p.gap);
-      if (t === 'apparition') this.quiet = QUIET_AFTER_APPARITION;
       // Nach einem Zeichen nicht sofort noch eine Kleinigkeit hinterher: jedes Ding braucht seinen Moment.
-      else for (const o of TIERS) if (o !== t) this.timers[o] = Math.max(this.timers[o], 6);
+      for (const o of TAKTE) if (o !== t) this.timers[o] = Math.max(this.timers[o], 12);
       return pick.id;
     }
     return null;

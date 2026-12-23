@@ -16,8 +16,8 @@ const MOTIF: (number | null)[] = [
 const ROOTS = [48, 45, 41, 43];
 const BASE_MIDI = 72; // C5
 
-/** Hebt die Themen auf den Pegel, den die Spieluhr im laufenden Spiel hatte (gemessen, rund -29 dBFS). */
-const THEME_LEVEL = 1.7;
+/** Hebt die Themen auf den Pegel, den die Spieluhr im laufenden Spiel hatte (gemessen, rund 10 dB unter den Stimmen). */
+const THEME_LEVEL = 1.3;
 
 /** Aufgenommene Schichten über der Spieluhr. */
 export interface MusicMix { dread: number; tension: number; terror: number; chase: number; safe: number; box: number; theme: number }
@@ -34,9 +34,9 @@ export function musicMix(t: number, o: { safe: boolean; driving: boolean; listen
   // In den Pausen bleibt nur ein Rest des Grollens, und auch der nur, wenn es ernst ist.
   const rest = quiet * (1 - 0.6 * chase) * (theme > 0 ? 0.6 : 1) * (here + (1 - here) * 0.35 * smoothstep(0.7, 0.95, t));
   return {
-    dread: 0.85 * smoothstep(0.28, 0.5, t) * rest,
-    tension: 0.8 * smoothstep(0.55, 0.75, t) * (1 - 0.5 * smoothstep(0.88, 1, t)) * rest,
-    terror: 0.65 * smoothstep(0.84, 0.98, t) * rest,
+    dread: 0.6 * smoothstep(0.28, 0.5, t) * rest,
+    tension: 0.65 * smoothstep(0.55, 0.75, t) * (1 - 0.5 * smoothstep(0.88, 1, t)) * rest,
+    terror: 0.6 * smoothstep(0.84, 0.98, t) * rest,
     chase: 0.9 * chase,
     safe: 0,
     box: quiet * (1 - 0.35 * smoothstep(0.5, 0.8, t)) * (1 - 0.7 * chase) * here * (theme > 0 ? 0.12 : 1),

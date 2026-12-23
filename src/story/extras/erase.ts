@@ -31,12 +31,15 @@ export function stepTowards(from: { x: number; z: number }, to: { x: number; z: 
 
 class Copy {
   private acc = 0;
+  private blind = false;
   private at = new THREE.Vector3();
   constructor(private s: Script) {}
   home(): void { this.s.cue(`actor.place:${COPY}`, { room: 'lichtstudio', ...HOME, face: true, params: { color: 'paper', pose: 'gerade' } }); this.sync(); }
   put(p: { x: number; z: number }): void { this.s.cue(`actor.place:${COPY}`, { room: 'lichtstudio', wx: p.x, wz: p.z, face: true }); this.sync(); }
   hide(): void { this.s.cue(`actor.hide:${COPY}`); }
-  private sync(): void { this.s.obj(COPY)?.getWorldPosition(this.at); }
+  /** Sie sieht durch die Kamera des Spielers: verdeckt fallen ihr die Augen zu. */
+  setBlind(an: boolean): void { this.blind = an; this.s.cue(`prop.call:${COPY}`, { fn: 'setBlind', args: [an] }); }
+  private sync(): void { this.s.obj(COPY)?.getWorldPosition(this.at); if (this.blind) this.setBlind(true); }
   distance(): number { const p = this.s.ctx.player.position; return Math.hypot(p.x - this.at.x, p.z - this.at.z); }
   /** Ein Bild weiter. true, wenn sie den Spieler berührt. */
   update(dt: number, awake: boolean): boolean {
@@ -69,7 +72,7 @@ export const erase: PhaseDef = scene('act4.erase', 'act4', { spawn: 'light', nex
   let dark = false, chase = false, talk = 0, caught = 0, heard = 0;
   const stop = s.every((dt) => {
     const b = blind();
-    if (b !== dark) { dark = b; s.cue(`torch:${b ? 'off' : 'on'}`); s.cue('room.lights:lichtstudio', { on: !b }); }
+    if (b !== dark) { dark = b; copy.setBlind(b); s.cue(`torch:${b ? 'off' : 'on'}`); s.cue('room.lights:lichtstudio', { on: !b }); }
     if (!chase) return;
     talk = b && (mic.voiceClass === 'speech' || mic.voiceClass === 'shout') ? talk + dt : 0;
     if (talk > 0.3) { if (heard === 0) s.sub('SUB_76'); heard = 1; } else heard = Math.max(0, heard - dt);

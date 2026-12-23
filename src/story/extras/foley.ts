@@ -42,8 +42,7 @@ async function repeat(s: Script, order: readonly Sound[], pressed: Sound[], goal
 
 export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next: 'act2.darkroom', checkpoint: true, decay: 0.66 }, async (s) => {
   const { ctx } = s;
-  await s.say('A2_FOL_01');
-  await s.reach('zone.geraeuschkammer', { fallbackWait: 1, goal: T('ZIEL_FOL_1') });
+  await s.lead('zone.geraeuschkammer', T('ZIEL_FOL_1'), () => s.say('A2_FOL_01'));
   await s.say('A2_FOL_02');
   const pressed: Sound[] = [];
   const world = ALL.every((k) => s.obj(SOUNDS[k].obj));
@@ -51,7 +50,7 @@ export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next
 
   // Das Hörspiel: Die Reihenfolge steht in der Geschichte, nicht in der Satzfolge.
   s.cue('lamp.on:geraeuschkammer');
-  await s.say('A2_FOL_05');
+  await s.lead('foley.script', T('ZIEL_FOL_3'), () => s.say('A2_FOL_05'), { kind: 'use' });
   if (s.obj('foley.script')) {
     await s.task(T('ZIEL_FOL_3'), () => s.until(() => !!ctx.services.tryGet('mappe')?.hasFund('14')), { kind: 'use', target: 'foley.script' });
   }

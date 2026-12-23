@@ -49,6 +49,8 @@ export interface Lamp {
   /** An oder aus, weich über `fade` Sekunden. */
   setOn(on: boolean, fade?: number): void;
   setIntensity(value: number): void;
+  /** Zucken einer eigentlich toten Lampe, 0 bis 1: übergeht Schalter und Verfall. Für Lichtmomente (src/grusellicht). */
+  setZucken(level: number): void;
   /** Aktuelle sichtbare Helligkeit 0 bis 1 inklusive Flackern und Verfall. Für Leuchtflächen und Ton. */
   readonly level: number;
   remove(): void;
@@ -64,6 +66,8 @@ export interface Flashlight {
 }
 
 const CEILING_CANDELA = 60;
+/** Helligkeit einer zuckenden Deckenlampe, gemessen an einer normalen Raumleuchte. */
+const ZUCK_STAERKE = 0.36;
 const POINT_CANDELA = 14;
 export const TORCH_CANDELA = 26;
 /** So weit darf der Lichtkegel dem Blick höchstens nachhängen (Bogenmaß). */
@@ -126,6 +130,11 @@ class LampImpl implements Lamp {
     this.base = value;
   }
 
+  setZucken(level: number): void {
+    this.zucken = level;
+  }
+  private zucken = 0;
+
   remove(): void {
     this.owner.removeLamp(this);
   }
@@ -140,15 +149,20 @@ class LampImpl implements Lamp {
     if (amount > 0) {
       // Leuchtstoffröhre: Brummen, Aussetzer, kurzes Aufzucken
       const t = time + this.seed;
-      const hum = 1 - amount * 0.15 * (0.5 + 0.5 * Math.sin(t * 43));
+      const hum = 1 - amount * (this.owner.ruhig ? 0 : 0.15) * (0.5 + 0.5 * Math.sin(t * 43));
       const r = fract(Math.sin(Math.floor(t * 11) * 12.9898 + this.seed * 78.233) * 43758.5453);
       const slow = fract(Math.sin(Math.floor(t * 0.7) * 3.17 + this.seed) * 9871.3);
-      const drop = r < amount * (0.05 + 0.4 * slow) ? 0.12 : 1;
+      // Mit „Flackern und Blitze reduzieren“ bleibt nur das Brummen, und das kaum sichtbar
+      const drop = !this.owner.ruhig && r < amount * (0.05 + 0.4 * slow) ? 0.12 : 1;
       f = hum * drop;
     }
     const decayMul = this.opts.immune ? 1 : p.lamp * power;
     this.level = this.on * f * decayMul;
     this.light.intensity = this.base * this.candela * this.level;
+    if (this.zucken > 0) {
+      this.level = Math.max(this.level, this.zucken);
+      this.light.intensity = Math.max(this.light.intensity, ZUCK_STAERKE * this.candela * this.zucken);
+    }
     this.light.visible = this.light.intensity > 0.001;
     if (this.opts.immune) this.palette.at(this.opts.color, 0, this.light.color);
     else {
@@ -253,11 +267,11 @@ class FlashlightImpl implements Flashlight {
     this.light.distance = TORCH_RANGE + (TORCH_RANGE_FINSTER - TORCH_RANGE) * finster;
     let f = 1;
     const weak = 1 - this.battery;
-    if (weak > 0.3) {
+    if (weak > 0.3 && !this.owner.ruhig) {
       const r = fract(Math.sin(Math.floor((time + this.seed) * 14) * 12.9898) * 43758.5453);
       if (r < (weak - 0.3) * 0.5) f = 0.2;
     }
-    this.light.intensity = this.on ? TORCH_CANDELA * (0.25 + 0.75 * this.battery) * f : 0;
+    this.light.intensity = this.on ? TORCH_CANDELA * (0.25 + 0.75 * this.battery) * f * this.owner.fackel : 0;
     // Bleibt auch ausgeschaltet angemeldet: Ändert sich die Zahl der Lichter, übersetzt three.js alle Shader neu,
     // und das Spiel steht beim ersten Einschalten sekundenlang. Nur der Schatten wird dann nicht gerechnet.
     this.light.shadow.autoUpdate = this.on;
@@ -297,6 +311,13 @@ export class StyleLights {
   finster = 0;
   /** 1: Die Augen haben sich ohne Lampe ans Dunkel gewöhnt, die Umrisse sind wieder da. */
   adapted = 0;
+  /** Lichtregie (src/grusellicht): Anteil des Taschenlichts und des Hauslichts, 1 normal. */
+  fackel = 1;
+  hauslicht = 1;
+  /** Wie wenig das Taschenlicht von Figuren zeigt, 0 alles, 1 fast nur den Umriss (figurShader.ts). */
+  scheu = 0;
+  /** Kein schnelles Flackern (Einstellung „Flackern und Blitze reduzieren“). */
+  ruhig = false;
 
   /**
    * Wetter (world/game/weather.ts): Wolken nehmen der Sonne Kraft, nachts scheint der Mond, Blitze kommen aus `angle`.
@@ -432,7 +453,7 @@ export class StyleLights {
     this.sun.target.updateMatrixWorld();
 
     this.fog.density = p.fogDensity * this.fogScale;
-    for (const lamp of this.lamps) lamp.update(dt, time, p, 1 - w.dip);
+    for (const lamp of this.lamps) lamp.update(dt, time, p, (1 - w.dip) * this.hauslicht);
     this.pinLightCount(this.tmp2.setFromMatrixPosition(camera.matrixWorld));
     this.updateLampShadow(dt, this.tmp2);
     for (const f of this.flashlights) f.update(dt, time, this.finster);

@@ -40,18 +40,17 @@ describe('Das Haus spricht nach', () => {
     expect(new Set(alle).size).toBe(alle.length);
   });
 
-  it('jede Stelle lässt sich sofort abbrechen und hinterlässt nichts', () => {
-    for (const def of STELLEN) {
-      const { world, u, steh } = bau(), raeume = ['sonnengang', 'empfang', 'wartezimmer', 'hinterhaus'];
-      const vorher = raeume.map((r) => abdruck(world, r));
-      const s = def.start(u);
-      steh('sonnengang', 1.5, 12.5);
-      s.cue?.('door.unlock:tuer_empfang'); s.cue?.('lights.out:all');
-      for (let i = 0; i < 12; i++) if (!s.update(0.1)) break;
-      s.ende();
-      raeume.forEach((r, i) => expect(abdruck(world, r), `${def.id} in ${r}`).toBe(vorher[i]));
-      world.dispose();
-    }
+  // Je Stelle ein eigener Test: Jede baut die ganze Welt neu, zusammen reißt das auf langsamen Rechnern die Zeitgrenze.
+  it.each(STELLEN.map((def) => [def.id, def] as const))('%s lässt sich sofort abbrechen und hinterlässt nichts', (id, def) => {
+    const { world, u, steh } = bau(), raeume = ['sonnengang', 'empfang', 'wartezimmer', 'hinterhaus'];
+    const vorher = raeume.map((r) => abdruck(world, r));
+    const s = def.start(u);
+    steh('sonnengang', 1.5, 12.5);
+    s.cue?.('door.unlock:tuer_empfang'); s.cue?.('lights.out:all');
+    for (let i = 0; i < 12; i++) if (!s.update(0.1)) break;
+    s.ende();
+    raeume.forEach((r, i) => expect(abdruck(world, r), `${id} in ${r}`).toBe(vorher[i]));
+    world.dispose();
   });
 
   it('Empfang steht kopf, sperrt nicht und steht wieder richtig, sobald man weg ist', () => {

@@ -1,6 +1,6 @@
 /**
  * Was eine Figur unverwechselbar macht und nicht zum Körper gehört (docs/figuren.md, „Einmalige Figuren“):
- * Margits Brille und Gipsmaske, die losen Bänder der Kopie, die Hörtrichter des Lauschers.
+ * Margits Brille und Gipsmaske, die Hörtrichter des Lauschers.
  */
 import { Group, LatheGeometry, MathUtils, Mesh, TorusGeometry, Vector2, Vector3, type BufferGeometry, type Material, type Object3D } from 'three';
 import { capsule, put } from '../build/shapes';
@@ -11,13 +11,16 @@ import { gipsmaske, type GestaltMaterials, type GestaltRig, type Wer } from './g
 
 import { wesenteile } from './wesenteile';
 
-export interface Zubehoer { /** cam: Ort des Spielers in der Welt. */ update?(dt: number, time: number, leer: boolean, cam?: Vector3): void; api?: Record<string, (...a: never[]) => void> }
+export interface Zubehoer {
+  /** Nur die Kopie: `zu` öffnet sie erst, wenn man sie ansieht, `blind` gar nicht. */
+  lider?: 'auf' | 'zu' | 'blind';
+  /** cam: Ort des Spielers in der Welt. */ update?(dt: number, time: number, leer: boolean, cam?: Vector3): void; api?: Record<string, (...a: never[]) => void> }
 
 /** Wie fertig die Kopie ist (Prozent). Die Welt schreibt es, alle Kopien lesen es (src/world/game/GameWorld.ts). */
 export const kopieStand = { prozent: 0 };
-/** Ab hier trägt sie Haut statt Band, ganz fertig mit dem Gesicht des Spielers (docs/story.md, Abschnitt 12: ab 50 %). */
+/** Weiß wie Fotopapier, dann halb entwickelt, ab hier ganz und mit dem Gesicht des Spielers (docs/story.md, Abschnitt 12: ab 50 %). */
 export const KOPIE_HALB = 30, KOPIE_GANZ = 50;
-export const kopieStufe = (prozent: number): Stufe => (prozent >= KOPIE_GANZ ? '' : prozent >= KOPIE_HALB ? '_halb' : '_band');
+export const kopieStufe = (prozent: number): Stufe => (prozent >= KOPIE_GANZ ? '' : prozent >= KOPIE_HALB ? '_halb' : '_blass');
 
 const formen = new Map<string, BufferGeometry>();
 const form = (key: string, bau: () => BufferGeometry): BufferGeometry => { let g = formen.get(key); if (!g) formen.set(key, (g = bau())); return g; };
@@ -27,7 +30,7 @@ const zu = (x: number, ziel: number, tempo: number, dt: number): number => x + (
 export function zubehoer(wer: Wer, rig: GestaltRig, figur: Figur, materials: GestaltMaterials): Zubehoer | undefined {
   const mat = (spec: Record<string, unknown>): Material => materials.make(spec as never);
   if (wer === 'margit') return margit(rig, figur, materials, mat);
-  if (wer === 'kopie') return kopie(rig, figur, mat);
+  if (wer === 'kopie') return kopie(figur);
   if (wer === 'lauscher') return lauscher(rig, figur, mat);
   return wesenteile(wer, rig, figur, materials);
 }
@@ -68,36 +71,25 @@ function margit(rig: GestaltRig, figur: Figur, materials: GestaltMaterials, mat:
   };
 }
 
-function kopie(rig: GestaltRig, figur: Figur, mat: (s: Record<string, unknown>) => Material): Zubehoer {
-  // Lose Enden: aus den Ärmeln, vom Kinn und über den Rücken. Sie schwingen nach, solange noch Band fehlt
-  const band = mat({ color: 'brown', roughness: 0.2, metalness: 0.3, grime: 0.7, doubleSided: true }), enden: { g: Group; p: number; ab: 0 | 1 }[] = [];
-  let s = 77;
-  const rnd = (a: number, b: number): number => { s = (s * 16807) % 2147483647; return a + (s / 2147483647) * (b - a); };
-  const haengen = (an: Object3D, x: number, y: number, z: number, n: number, lang: number, ab: 0 | 1): void => {
-    const g = put(an, new Group(), x, y, z), st = new Streifen();
-    for (let i = 0; i < n; i++) {
-      const l = lang * rnd(0.55, 1), dx = rnd(-0.025, 0.025), dz = rnd(-0.025, 0.025), pts: Vector3[] = [];
-      for (let k = 0; k <= 6; k++) pts.push(new Vector3(dx + rnd(-0.014, 0.014) * k * 0.7, (-l * k) / 6, dz + rnd(-0.014, 0.014) * k * 0.7));
-      st.band(new CatmullRomCurve3(pts), 30, 0.007, rnd(0, 3), rnd(-7, 7));
-    }
-    const m = st.netz(band); m.castShadow = true; g.add(m); enden.push({ g, p: rnd(0, 6), ab });
-  };
+/** Die Kopie trägt nichts Fremdes an sich, sie entwickelt sich nur: Hier wechselt ihre Oberfläche, und hier steht, ob sie gerade sehen kann. */
+function kopie(figur: Figur): Zubehoer {
   let ganz = false;
-  haengen(rig.handL, 0, 0.01, 0, 7, 0.75, 0); haengen(rig.handR, 0, 0.01, 0, 4, 0.5, 1);
-  haengen(rig.head, 0.02, -0.02, 0.05, 5, 0.42, 1); haengen(rig.spine, -0.07, 0.1, 0.13, 4, 0.5, 0); haengen(rig.pelvis, 0.1, 0.02, -0.12, 5, 0.85, 0);
-  return {
-    // Im Spiegel sieht sie schon aus wie der Spieler, egal wie viel ihr noch fehlt
-    api: { setGanz: ((an: boolean) => { ganz = an; }) as never },
-    update(_dt, time, leer) {
+  const z: Zubehoer = {
+    lider: 'zu',
+    api: {
+      // Im Spiegel sieht sie schon aus wie der Spieler, egal wie viel ihr noch fehlt
+      setGanz: ((an: boolean) => { ganz = an; }) as never,
+      // Sie sieht durch die Kamera des Spielers. Hand davor: Ihre Augen fallen zu
+      setBlind: ((an: boolean) => { blind = an; }) as never,
+    },
+    update(_dt, _time, leer) {
       const stufe = leer && !ganz ? kopieStufe(kopieStand.prozent) : '';
       figur.setzeStufe(stufe);
-      for (const e of enden) {
-        e.g.visible = stufe === '_band' || (stufe === '_halb' && e.ab === 1);
-        // Hängt immer nach unten, egal wie die Hand gerade gedreht ist
-        if (e.g.visible) { e.g.parent!.getWorldQuaternion(e.g.quaternion).invert(); e.g.rotateX(0.06 * Math.sin(time * 1.1 + e.p)); e.g.rotateZ(0.06 * Math.sin(time * 0.8 + e.p * 2)); }
-      }
+      z.lider = blind ? 'blind' : stufe === '_blass' ? 'zu' : 'auf';
     },
   };
+  let blind = false;
+  return z;
 }
 
 function lauscher(rig: GestaltRig, figur: Figur, mat: (s: Record<string, unknown>) => Material): Zubehoer {

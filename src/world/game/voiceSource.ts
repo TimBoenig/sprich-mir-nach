@@ -3,6 +3,7 @@ import type { GameContext } from '@core/context';
 import type { GameEvents } from '@core/events';
 import type { World } from '../World';
 import type { ConnectionDef, PropDef, RoomDef, Side } from '../core/defs';
+import { speakable } from '../../audio/speech';
 import type { PropInstance } from '../props/registry';
 
 /**
@@ -30,7 +31,7 @@ const COLOR: Record<string, string> = {
 /** Bei diesen Sprechern sprechen alle Lautsprecher im Raum zugleich. */
 const ALL = new Set(['HAUS', 'NACHHALL']);
 const FIGURES: Record<string, string[]> = {
-  ANDENKEN: ['andenken', 'andenken_tuer', 'bett_0417', 'strom_andenken', 'platz_du', 'kopie_studio', 'inv_antwort'],
+  ANDENKEN: ['andenken', 'andenken_tuer', 'bett_0417', 'strom_andenken', 'platz_du', 'kopie_studio', 'inv_antwort', 'ende_glas', 'ende_ich'],
   VORGAENGER: ['margit_tuer'],
 };
 /**
@@ -52,7 +53,9 @@ export const FROM: { line: RegExp; prop: string | null; kind: Kind }[] = [
 ];
 const fixedSource = (line: string): (typeof FROM)[number] | undefined => FROM.find((f) => f.line.test(line));
 
-interface Active { line: string; speaker: string; text: string; seconds: number; props: PropInstance[]; at: THREE.Vector3 | null; kind: Kind; left: number; dir: Dir; tick: number }
+interface Active { line: string; speaker: string; text: string; seconds: number; props: PropInstance[]; at: THREE.Vector3 | null; kind: Kind; left: number; dir: Dir; tick: number;
+  /** Wer dabei die Lippen bewegt. `lief`: Die Aufnahme war schon zu hören. */
+  mund: PropInstance | undefined; lief: boolean }
 
 export interface VoiceSources { update(dt: number): void; dispose(): void }
 
@@ -158,7 +161,9 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
     }
     const color = COLOR[e.speaker] ?? 'sun';
     for (const p of props) p.api.setTalking?.(true as never, color as never);
-    active = { line: e.id, speaker: e.speaker, text: e.text, seconds: e.seconds, props, at, kind, left: e.seconds + 0.4, dir: dirTo(at), tick: 0 };
+    // Der Vater spricht auch zu seinem eigenen Band mit, aus dem Nachhall sprechen alle Gesichter
+    const mund = !speakable(e.text) ? undefined : figure ?? (e.speaker === 'MORGENROTH' ? world.prop('morgenroth_sessel') : e.speaker === 'NACHHALL' ? [...(world.rooms.get(room ?? '')?.props.values() ?? [])].find((p) => p.def.type === 'nachhall' && p.group.visible) : undefined);
+    active = { mund, lief: false, line: e.id, speaker: e.speaker, text: e.text, seconds: e.seconds, props, at, kind, left: e.seconds + 0.4, dir: dirTo(at), tick: 0 };
     emit(active, false);
   };
 
@@ -170,7 +175,7 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
     if (!n) return;
     n.api.setTalking?.(true as never, COLOR.JUNA as never);
     const seconds = e.kind === 'two' || e.kind === 'broken' ? 1.1 : 2.8;
-    active = { line: '', speaker: 'JUNA', text: '', seconds, props: [n], at: null, kind: 'speaker', left: seconds, dir: null, tick: Infinity };
+    active = { mund: undefined, lief: false, line: '', speaker: 'JUNA', text: '', seconds, props: [n], at: null, kind: 'speaker', left: seconds, dir: null, tick: Infinity };
   };
 
   const offs = [
@@ -184,7 +189,15 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
     update(dt) {
       if (!active) return;
       active.left -= dt;
-      if (active.left <= 0) { stop(); return; }
+      const audio = ctx.services.tryGet('audio'), spricht = !!active.line && audio?.voiceBusy?.() === true;
+      if (active.mund) {
+        const l = audio?.voiceLips?.();
+        if (l) { active.lief = true; active.mund.api.lippen?.(active.text as never, l.u as never, l.pegel as never); }
+        // Keine Aufnahme (Ton aus, Zeile ohne Stimme): Lippen nach der geschätzten Länge
+        else if (!spricht && !active.lief && active.left > 0.4) { const u = 1 - (active.left - 0.4) / Math.max(0.3, active.seconds); active.mund.api.lippen?.(active.text as never, u as never, (0.7 + 0.3 * Math.sin(u * active.seconds * 9)) as never); }
+      }
+      // Die Aufnahme darf länger dauern als geschätzt
+      if (active.left <= 0 && !spricht) { stop(); return; }
       active.tick -= dt;
       if (active.tick > 0) return;
       active.tick = 0.2;

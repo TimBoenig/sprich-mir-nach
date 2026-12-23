@@ -7,6 +7,7 @@
  */
 import { tr } from '../i18n/lang';
 import { loadingDone } from './loading';
+import { copyText } from './report';
 
 export type CrashReason = 'graphics' | 'loop' | 'story' | 'session';
 
@@ -38,6 +39,8 @@ export class CrashGuard {
   private panel: HTMLElement | null = null;
   /** Technische Angaben für den Bericht (Grafikkarte, Stufe). Setzt der Kern. */
   info: () => string = () => '';
+  /** Der ganze Technik-Bericht (report.ts), hängt am Fehlerbericht. Setzt der Kern. */
+  tech: () => string = () => '';
 
   constructor() {
     window.addEventListener('error', (e) => this.note('window', e.error ?? e.message));
@@ -92,6 +95,8 @@ export class CrashGuard {
   }
 
   report(): string { return read<string>(local, REPORT_KEY) ?? ''; }
+  /** Die letzten Fehler dieser Sitzung. */
+  get errors(): readonly string[] { return this.log; }
 
   /** Echter Abbruch: Tafel zeigen. `resume` lädt neu, außer der Aufrufer kann ohne Neuladen weitermachen. */
   fatal(reason: CrashReason, err: unknown, resume?: () => void): void {
@@ -135,8 +140,9 @@ export class CrashGuard {
     row.append(main);
     if (toTitle) row.append(button(tr('Zum Titel'), false, () => { this.close(); toTitle(); }));
     const copy = button(tr('Fehlerbericht kopieren'), false, () => {
-      const done = (ok: boolean): void => { copy.textContent = ok ? tr('Kopiert') : tr('Kopieren ging nicht'); };
-      navigator.clipboard?.writeText(this.report()).then(() => done(true), () => done(false)) ?? done(false);
+      let tech = '';
+      try { tech = this.tech(); } catch { /* der Fehlerbericht allein reicht */ }
+      void copyText([this.report(), tech].filter(Boolean).join('\n\n')).then((ok) => { copy.textContent = ok ? tr('Kopiert') : tr('Kopieren ging nicht'); });
     });
     row.append(copy);
     root.append(h, p, row);

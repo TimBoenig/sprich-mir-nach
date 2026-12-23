@@ -399,7 +399,78 @@ def ende_d():
     return take(lifted(L), 38, 1.8)
 
 
+def hummed(notes, seconds):
+    """Eine Frau summt mit geschlossenem Mund, nah am Mikrofon: `notes` als (Beginn, Ton, Dauer), Töne gleiten ineinander."""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    midi, amp = np.zeros(n), np.zeros(n)
+    last = notes[0][1]
+    for at, m, d in notes:
+        i, j = int(at * SR), min(n, int((at + d) * SR))
+        k = np.arange(n - i) / SR
+        midi[i:] = m + (last - m) * np.exp(-k / 0.045)
+        w = np.arange(j - i) / SR
+        amp[i:j] = np.minimum(1, w / 0.14) * np.minimum(1, (d - w) / 0.22) * (0.86 + 0.14 * np.sin(np.pi * w / d))
+        last = m
+    midi[:int(notes[0][0] * SR)] = notes[0][1]
+    wobble = 0.16 * np.sin(2 * np.pi * 5.1 * t + 0.8 * np.sin(2 * np.pi * 0.37 * t)) + 0.05 * filt(rng.standard_normal(n), 3) * 30
+    ph = 2 * np.pi * np.cumsum(440 * 2 ** ((midi + wobble - 69) / 12)) / SR
+    s = sum(g * np.sin(k * ph + 0.4 * k) for k, g in ((1, 1), (2, 0.42), (3, 0.16), (4, 0.09), (5, 0.04)))
+    breath = filt(rng.standard_normal(n), [1500, 5200], 'bandpass')
+    air = np.zeros(n)
+    for a, b in zip(notes, notes[1:]):  # Luft holen, wo Platz ist
+        gap = b[0] - a[0] - a[2]
+        if gap > 0.5:
+            i, w = int((b[0] - 0.42) * SR), int(0.36 * SR)
+            air[i:i + w] = np.sin(np.linspace(0, np.pi, w)) ** 2
+    return s * amp + breath * (0.05 * amp + 0.16 * air)
+
+
+def lied():
+    """
+    Junas Lied in ihrem Zimmer (act4.song): zum ersten Mal die ganze Strophe, vom Plattenspieler begleitet, stetig leiser.
+    Bei 42 s reißt der falsche Absturz den Ton ab, genau vor dem Schlusston (service.ts, `fake.crash`). Ab 54 s kommt sie
+    noch einmal wieder und bringt Mor-gen-rot zu Ende: Sol Mi Do, das Do bei 58 s, wo sie „Bis gleich“ sagt.
+    """
+    bar = 3.0
+    L = Loop(72)
+    tune = [(0, 67, 1.8), (2, 64, .9), (3, 67, 2.6), (6, 69, 1.8), (8, 67, 2.8), (12, 65, 1.8), (14, 62, .9), (15, 65, 2.6), (18, 64, 1.8), (20, 60, 2.8),
+            (24, 67, 1.8), (26, 64, .9), (27, 67, 2.6), (30, 69, 1.8), (32, 72, .9), (33, 71, 2.6), (36, 69, 1.8), (38, 65, .9), (39, 62, 1.7), (41, 67, 1.0)]
+    L.add(hummed([(at, m, d) for at, m, d in tune], 43), 0, 0.4, 0.05)
+    chords = [(48, 64, 67), (48, 64, 67), (53, 60, 69), (48, 64, 67), (50, 65, 69), (55, 62, 65), (48, 64, 67), (55, 62, 67),
+              (48, 64, 67), (45, 60, 64), (53, 60, 69), (55, 62, 67), (53, 65, 69), (55, 62, 65)]
+    for b, (root, a, c) in enumerate(chords):
+        at = b * bar
+        L.add(felt(root, 5, 700), at, 0.3, -0.25)
+        for q, m in ((1, a), (2, c)):
+            L.add(felt(m, 4, 900), at + q + rng.normal(0, 0.012), 0.13, -0.1 + 0.2 * q)
+        if b >= 4:
+            for m in (root, a, c):
+                L.add(strings(m, bar + 1.8, 750, 1.2, 1.6, 4), at - 0.3, 0.045, rng.uniform(-0.6, 0.6))
+        if b >= 8:
+            L.add(cello(root + 7, bar + 0.4), at, 0.05, 0.4)
+    for at, m in ((8, 91), (20, 84), (32, 96), (39, 86)):
+        L.add(bell(m, 3.4), at + 0.5, 0.06, 0.45)
+    # Der Schluss, allein und leise
+    L.add(hummed([(0.2, 67, 1.35), (1.8, 64, 1.5), (3.6, 60, 4.2)], 8.2), 54.4, 0.3, 0.05)
+    L.add(felt(48, 7, 600), 58, 0.22, -0.2)
+    L.add(felt(55, 7, 600), 58.03, 0.12, 0)
+    L.wow(0.0012, 23)
+    L.room(1.5, 0.28, 3000)
+    n = L.n
+    x = L.x
+    t = np.arange(n) / SR
+    x *= (10 ** (-np.minimum(t, 60) / 60 * 7 / 20))[:, None]
+    # Rille: Knistern und das Rumpeln des Tellers
+    crackle = filt(rng.standard_normal(n) * (rng.random(n) < 0.00035) * rng.exponential(1, n), 5200) * 1.6
+    rumble = filt(rng.standard_normal(n), [30, 90], 'bandpass') * (1 + 0.5 * np.sin(2 * np.pi * t / 1.8))
+    x += (0.35 * crackle + 0.012 * rumble)[:, None]
+    L.x = x
+    return take(L, 64, 3)
+
+
 SCORES = {
+    'mus_lied': lied,
     'mus_einleitung': einleitung, 'mus_abspann': abspann, 'mus_abspann_hell': abspann_hell,
     'mus_ende_a': ende_a, 'mus_ende_a_hell': ende_a_hell, 'mus_ende_b': ende_b, 'mus_ende_c': ende_c, 'mus_ende_d': ende_d,
 }

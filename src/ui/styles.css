@@ -51,6 +51,10 @@ h2.pause-title { font: 400 clamp(1.8em, 5vw, 3em)/1 'Alfa Slab One', Georgia, se
 .btn.sel::before { content: '▶'; position: absolute; left: .45em; top: 50%; transform: translateY(-50%); font-size: .62em; }
 .btn:active { transform: translateX(3px); }
 .menu-list { width: min(23em, 100%); }
+/* Ab sechs Einträgen (nach dem ersten Ende) rückt alles etwas zusammen, sonst ragt der Titel in die Anzeige oben. */
+.menu-col:has(.menu-list .btn:nth-child(6)) h1.logo { font-size: clamp(2.2em, 6vw, 3.5em); }
+.menu-col:has(.menu-list .btn:nth-child(6)) p.tag { margin-bottom: .6em; }
+.menu-col:has(.menu-list .btn:nth-child(6)) .btn { margin: .08em 0; }
 .menu-list .btn { animation: item-in .32s ease-out both; }
 .menu-list .btn:nth-child(2) { animation-delay: .05s; } .menu-list .btn:nth-child(3) { animation-delay: .1s; } .menu-list .btn:nth-child(4) { animation-delay: .15s; } .menu-list .btn:nth-child(5) { animation-delay: .2s; }
 @keyframes item-in { from { opacity: 0; transform: translateX(-18px); } }
@@ -97,6 +101,17 @@ ul.facts { padding-left: 1.2em; margin: .6em 0; line-height: 1.25; }
 .mic-meter { height: 1.3em; margin: .5em 0 .8em; border: 2px solid var(--osd); background: repeating-linear-gradient(90deg, rgba(242,234,216,.16) 0 6px, transparent 6px 10px); }
 .mic-meter i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--osd-hot) 0 6px, transparent 6px 10px); transition: width .08s linear; }
 .hint.warn { color: var(--osd-red); font-size: 1em; }
+
+/* Gerätetest (device-check.ts) */
+.chk-tip { color: var(--osd-hot); font-size: 1em; border-left: 6px solid var(--osd-hot); padding-left: .6em; }
+.chk-cam { display: flex; gap: .9em; align-items: center; margin: .5em 0; }
+.chk-cam video { width: 7em; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--osd); transform: scaleX(-1); filter: saturate(.7) contrast(1.1); flex: none; }
+.chk-cam p { margin: .15em 0; }
+.chk-state.good { color: var(--mint); }
+.chk-marks span { margin-right: 1.1em; color: var(--osd-dim); }
+.chk-marks span::before { content: '○ '; }
+.chk-marks span.on { color: var(--mint); }
+.chk-marks span.on::before { content: '✓ '; }
 
 /* HUD */
 .hud { position: absolute; inset: 0; display: none; pointer-events: none; }
@@ -255,6 +270,13 @@ input.text.sel, input.text:focus { box-shadow: 0 0 0 2px var(--osd-hot); }
 .hud .obj-hint { margin-top: .35em; padding: .15em .5em; font-size: .85em; background: rgba(255,178,74,.16); border-left: 3px solid var(--osd-hot); }
 /* Wozu, Regel und umgeschlagenes Zeichen (src/guide/why.ts, rules.ts) */
 .hud .obj-why { font-size: .88em; line-height: 1.12; margin-top: .25em; color: var(--osd-hot); }
+/* Die Regelkarte braucht den Platz bis zur Prozentzahl. Der Tagesplan steht nachts ohnehin still. */
+.hud .tasks:has(.obj-rule) h3, .hud .tasks:has(.obj-rule) .task { display: none; }
+.hud .tasks:has(.obj-rule) .obj { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Reicht der Platz doch nicht, liegt das Ziel mit seiner Taste oben. */
+.hud .tasks:has(.obj-rule) { z-index: 1; }
+/* Mit Hilfe-Satz würde die Karte zu lang: Dann zählt der, das Wozu stand vorher schon da. */
+.hud .tasks:has(.obj-rule):has(.obj-hint) :is(.obj-why, .obj-detail) { display: none; }
 .obj-rule { margin-top: .4em; font-size: .9em; line-height: 1.12; text-transform: none; }
 .obj-rule div { position: relative; padding: .1em 0 .15em 1.3em; }
 .obj-rule div::before { position: absolute; left: .1em; }
@@ -343,7 +365,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; font: inherit; 
 .hud .obj-key kbd { background: var(--osd-hot); border-color: #9c6418; }
 .ipt kbd { margin-right: .25em; }
 /* Eine Taste, wenn sie zum ersten Mal gebraucht wird (src/guide/lessons.ts) */
-.lesson { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); display: none; align-items: center; gap: .3em; padding: .4em .9em .45em; pointer-events: none; white-space: nowrap;
+.lesson { position: absolute; left: 50%; top: 69%; transform: translateX(-50%); display: none; align-items: center; gap: .3em; padding: .4em .9em .45em; pointer-events: none; white-space: nowrap; /* unter der Mitte, damit es weder Zielkasten noch Regelkarte verdeckt */
   font: 400 calc(max(27px, 3.4vh) * var(--scale, 1)) 'VT323', 'Courier New', ui-monospace, monospace; letter-spacing: .05em; color: #fff; background: rgba(8,7,10,.78); border-bottom: 4px solid #ffb24a; }
 .lesson.on { display: flex; animation: lesson-in .3s ease-out; }
 .lesson span { margin-left: .5em; text-transform: uppercase; }
@@ -367,6 +389,8 @@ body.menu-open .lesson, body.film-on .lesson { visibility: hidden; }
 .pause-side.full .side-head { margin-top: .4em; }
 .pause-side.full .side-keys { font-size: .84em; gap: .1em .8em; }
 .menu-col .tag.percent { max-width: 34em; margin-top: 1.2em; }
+.menu-col > .btn.leise { font-size: 0.72em; opacity: 0.75; margin-top: 1.2em; }
+.menu-col > .btn.leise:is(:hover, :focus-visible) { opacity: 1; }
 .pause-side .side-head { margin: .7em 0 .25em; letter-spacing: .2em; text-transform: uppercase; color: var(--osd-hot); }
 .pause-side .side-head:first-child { margin-top: 0; }
 .side-keys { display: grid; grid-template-columns: auto 1fr; gap: .22em .8em; align-items: center; font-size: .92em; }
@@ -394,3 +418,67 @@ body.menu-open .lesson, body.film-on .lesson { visibility: hidden; }
 /* Papierformular: Der gesperrte Knopf war auf dem Papier nicht zu sehen */
 .panel.form > .btn:first-of-type:not(.ghost):not(.danger):not(.sel) { color: #33241a; }
 .panel.form .btn:disabled { opacity: .55; }
+
+/* ---------- Fassung 5 (23.12.2026): Feinschliff ---------- */
+/* Listen zum Blättern statt Aufklappfenster des Betriebssystems */
+.row .step { flex: 1.1; display: flex; align-items: stretch; justify-content: space-between; min-width: 0; border: 2px solid rgba(242,234,216,.45); background: rgba(18,14,12,.8); cursor: pointer; }
+.row .step i { flex: none; padding: .1em .45em; font-style: normal; font-size: .8em; align-self: center; color: var(--osd-hot); }
+.row .step i:hover { color: #fff; }
+.row.sel .step { border-color: var(--osd-hot); }
+.row .step select { flex: 1; min-width: 0; max-width: none; padding: .05em 0; border: 0; background: none; color: inherit; text-align: center; text-align-last: center; text-overflow: ellipsis; }
+.row .step select option { color: var(--osd); background: #120e0c; }
+.row .val { width: 3.1em; }
+/* Regler: gefüllter Teil in Orange */
+.row input[type=range] { height: 1.25em; background: linear-gradient(90deg, var(--osd-hot) var(--fill, 50%), transparent var(--fill, 50%)) center / 100% 22% no-repeat, repeating-linear-gradient(90deg, rgba(242,234,216,.4) 0 3px, transparent 3px 9px) center / 100% 45% no-repeat; }
+.panel h3 { margin: 1em 0 .3em; padding-bottom: .1em; font-size: 1.05em; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; color: var(--osd-hot); border-bottom: 1px dashed rgba(242,234,216,.35); }
+.panel.settings .tabbody { padding-bottom: 1.4em; -webkit-mask-image: linear-gradient(#000 calc(100% - 1.6em), transparent); mask-image: linear-gradient(#000 calc(100% - 1.6em), transparent); }
+.panel .btn.reset { width: auto; margin-top: 1.4em; font-size: 1em; }
+/* Helligkeit einstellen: drei Türen im Dunkeln */
+.bright-test { display: flex; justify-content: space-evenly; gap: 1em; margin: .2em 0 .8em; padding: .7em 0; background: #000; border: 1px solid rgba(242,234,216,.3); }
+.bright-test i { width: 3.1em; height: 4.3em; }
+/* Punkt in der Bildmitte: ruhig, wird zum Rahmen, wenn man etwas benutzen kann */
+.crosshair { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(255,248,230,.6); box-shadow: 0 0 3px #000; opacity: 0; transition: opacity .2s, transform .12s ease-out, background .12s; }
+.crosshair.on { opacity: 1; }
+.crosshair::after { content: ''; position: absolute; inset: -9px; opacity: 0; transform: scale(1.6); transition: opacity .12s, transform .16s ease-out; background: linear-gradient(#fff3d6 0 0) 0 0, linear-gradient(#fff3d6 0 0) 0 0, linear-gradient(#fff3d6 0 0) 100% 0, linear-gradient(#fff3d6 0 0) 100% 0, linear-gradient(#fff3d6 0 0) 0 100%, linear-gradient(#fff3d6 0 0) 0 100%, linear-gradient(#fff3d6 0 0) 100% 100%, linear-gradient(#fff3d6 0 0) 100% 100%; background-size: 6px 2px, 2px 6px; background-repeat: no-repeat; filter: drop-shadow(0 0 2px #000); }
+.crosshair.on.hot { background: #ffb24a; }
+.crosshair.on.hot::after { opacity: 1; transform: none; }
+.no-crosshair .crosshair, .ui-root.menu-open .crosshair { display: none; }
+.ipt { top: 56%; opacity: 0; transition: opacity .1s; white-space: nowrap; }
+.ipt.on { opacity: 1; }
+/* Pause */
+.menu-col .hint.saved { margin-top: 1.1em; }
+/* Scheitern: links Grund und Knöpfe, rechts die Karte. Alles ohne Rollen zu sehen. */
+.fail .panel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 1.8em; width: min(52em, 100%); padding: 1.1em 1.5em 1em; align-items: center; }
+.fail h2 { margin: 0; font-size: 1.15em; letter-spacing: .2em; }
+.fail .cause { margin: .15em 0 .4em; font: 400 1.75em/1.05 'Alfa Slab One', Georgia, serif; color: #fff3d6; text-shadow: var(--chroma); text-wrap: balance; overflow-wrap: anywhere; }
+.fail .fail-tip { margin: 0 0 .8em; font-size: 1.1em; line-height: 1.2; }
+.fail ol { list-style: none; margin: 0 0 .7em; padding: 0; font: inherit; }
+.fail li { display: flex; gap: .8em; }
+.fail li span:first-child { color: var(--osd-dim); }
+.fail li b { margin-left: auto; font-weight: 400; color: #9fe08a; }
+.fail li b.up { color: #ff8a7f; }
+.fail .fail-sum { text-transform: uppercase; }
+.fail .meter { height: .5em; margin: .2em 0 .9em; background: repeating-linear-gradient(90deg, rgba(242,234,216,.22) 0 5px, transparent 5px 8px); }
+.fail .meter i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--osd-red) 0 5px, transparent 5px 8px); }
+.fail .btnrow.main .btn { font-size: 1.35em; white-space: nowrap; flex: 1 0 auto; min-width: 0; }
+.fail .btnrow.main .btn:first-child:not(.sel) { border-color: var(--osd-hot); color: var(--osd-hot); }
+.fail .fail-card canvas { display: block; margin: 0 0 .5em; transform: rotate(1deg); box-shadow: 0 10px 30px rgba(0,0,0,.7); }
+.fail .fail-card .btn { font-size: 1em; min-width: 0; white-space: nowrap; }
+@media (max-width: 860px) { .fail .panel { grid-template-columns: minmax(0, 1fr); } .fail .fail-card canvas { max-width: 60%; } }
+/* Mitwirkende */
+.panel.about { display: flex; flex-direction: column; }
+.about-by { display: flex; flex-direction: column; margin-bottom: .4em; }
+.about-by b { font: 400 2.1em/1 'Alfa Slab One', Georgia, serif; color: #fff3d6; text-shadow: var(--chroma); }
+.about-scroll { min-height: 0; overflow: auto; }
+.about dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: .1em 1em; margin: 0; }
+.about dt { color: var(--osd-dim); } .about dd { margin: 0; }
+.about .hint { margin: 1em 0 0; } .about .hint + .hint { margin-top: .2em; }
+.panel.about > .btn { flex: none; }
+/* Einfache Schrift (Einstellungen, Allgemein) */
+body.plain-font .screen:not(:has(.form)), body.plain-font .hud, body.plain-font .toast, body.plain-font .ipt, body.plain-font .overlay, body.plain-font .caption .cap-head { font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .01em; }
+body.plain-font .screen { font-size: 1.08em; line-height: 1.3; }
+body.plain-font .hud, body.plain-font .toast, body.plain-font .overlay { font-size: 1em; line-height: 1.3; }
+body.plain-font .ipt { font-size: 1.2em; }
+body.plain-font .caption .cap-head { font-size: .8em; }
+body.plain-font .lesson, body.plain-font .guide-mark { font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif; }
+body.plain-font .screen, body.plain-font .hud .tasks, body.plain-font .hud .sens, body.plain-font .hud .complete { --chroma: none; text-shadow: none; }

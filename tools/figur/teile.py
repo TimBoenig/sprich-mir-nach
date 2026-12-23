@@ -7,6 +7,7 @@ import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 from vereinfachen import vereinfachen
+from haar import Haar
 
 DICHTE = 800  # Bildpunkte je Meter
 
@@ -48,12 +49,12 @@ def teilen(T, *A):
     return [np.concatenate([np.stack(x, 1) for x in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))]), *[np.concatenate([x, (x[u[:, 0]] + x[u[:, 1]]) / 2]) for x in A]]
 
 
-class Teile:
+class Teile(Haar):
     """Zusatz für bauen.Figur."""
 
     def tuch_fertig(self, B):
         """Nach der Kleidung: Stoffflächen abtasten, damit Teile darauf liegen können."""
-        self.B = B; self.regale = [[524, 1036, 0, 524, 1012, 1272], [636, 380, 0, 636, 1012, 472]]; self.anstrich = {}; self.fernteil = {}
+        self.B = B; self.regale = [[524, 1036, 0, 524, 1012, 1132 if self.spec.get('barfuss') else 1272], [636, 380, 0, 636, 1012, 472]]; self.anstrich = {}; self.fernteil = {}
         S, N, V, W = [], [], [], []
         for p in self.parts:
             if p['name'] not in ('rumpf', 'saum'): continue
@@ -176,7 +177,7 @@ class Teile:
         self.platte(name, P + N * d, .004, anstrich, paar)
 
     def krawatte(self, anstrich, ende, breit=.040, d=.009, knoten=.020):
-        ny = self.J['neck'][1]; y0 = ny - .012; n = 22; t = np.linspace(0, 1, n); y = y0 + (ende - y0) * t
+        ny = self.J['neck'][1]; y0 = ny + .010; n = 22; t = np.linspace(0, 1, n); y = y0 + (ende - y0) * t
         w = np.where(t < .1, knoten * (1 - .30 * t / .1), knoten * .62 + (breit - knoten * .62) * smooth(.1, .75, t)); w = w * (1 - .85 * smooth(.76, 1., t)); s = np.linspace(-1, 1, 7); X = w[:, None] * s[None]; P, N = self.vorn(X * .9, np.repeat(y[:, None], 7, 1))
         knubbel = .009 * np.exp(-((t - .045) / .05) ** 2); P[..., 0] = X; P[..., 2] = np.maximum(P[..., 2], P[:, 3:4, 2]) + (d + knubbel[:, None]) * (1 - .45 * s[None] ** 2) - .003
         self.platte('schlips', P, .004, anstrich, N=np.broadcast_to([0, 0, 1.], P.shape))
@@ -233,8 +234,11 @@ class Teile:
         """Gestell ohne Gläser, die Bügel reichen bis zu den Ohren."""
         e = self.eye[1] if self.eye[1][0] < 0 else self.eye[0]; ex, ey, ez = -abs(e[0]), e[1] - tiefer, e[2] + vor; a = np.linspace(0, 2 * np.pi, 28, False); p = 1 / eckig
         x, y = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** p * breit, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** p * hoch; aussen = smooth(0, 1, -x / breit); y = y + katze * aussen * (y > -.005)
-        nase = max(0., breit - (abs(ex) - .0085)); z = ez + .002 - .10 * np.maximum(0, -(x) - .006) ** 1.0 * 1.0; self.rohr('glas', np.stack([ex + x - nase * .5, ey + y, z], 1), r * np.where(y > hoch * .3, 1.25, 1), anstrich, True, paar=True)
-        k = np.linspace(-1, 1, 7); w = abs(ex) + nase * .5 - breit; self.rohr('steg', np.stack([k * (w + .001), ey + .004 + .004 * (1 - k ** 2), ez + .003 + .002 * (1 - k ** 2)], 1), r, anstrich)
+        # Zur Nase hin schmaler, und so weit vor, dass der Rand nirgends in Braue oder Nase steckt
+        nase = 0.; bi = min(breit, abs(ex) - .0098); x = np.where(x > 0, x * bi / breit, x); z = ez + .002 - .10 * np.maximum(0, -x - .006); k = next(p for p in self.parts if p['name'] == 'kopf'); haut = trimesh.Trimesh(k['P'], k['T'], process=False)
+        loc, i, _ = haut.ray.intersects_location(np.stack([ex + x, ey + y, 0 * x + .5], 1), np.tile([0, 0, -1.], (len(x), 1)), multiple_hits=False); fehlt = np.zeros(len(x)); fehlt[i] = loc[:, 2] + r + .0008 - z[i]; schub = np.clip(np.max(fehlt), 0, .010); z = np.maximum(z + schub, z + np.minimum(fehlt, .016)); z = (np.roll(z, 1) + 2 * z + np.roll(z, -1)) / 4; ez += schub
+        self.rohr('glas', np.stack([ex + x, ey + y, z], 1), r * np.where(y > hoch * .3, 1.25, 1), anstrich, True, paar=True)
+        k = np.linspace(-1, 1, 7); w = .0098; zi = z[np.argmax(x)]; self.rohr('steg', np.stack([k * (w + .001), ey + .004 + .004 * (1 - k ** 2), np.maximum(zi, ez + .001) + .003 * (1 - k ** 2)], 1), r, anstrich)
         ohr = self.P[:13380]; ohr = ohr[(ohr[:, 1] > ey - .012) & (ohr[:, 1] < ey + .012)]; bx = np.abs(ohr[:, 0]).max(); t = np.linspace(0, 1, 12); x0 = ex - nase * .5 - breit
         z = ez - .002 + (self.cz - .012 - ez) * t; bx2 = np.array([max(np.abs(ohr[np.abs(ohr[:, 2] - q) < .009][:, 0]).max() if (np.abs(ohr[:, 2] - q) < .009).any() else 0, 0) for q in z]); self.rohr('buegel', np.stack([-np.maximum(np.abs(x0) * (1 - smooth(0, .3, t)) + smooth(0, .3, t) * (np.minimum(bx2, bx - .008) + .003), bx2 * (t < .7) + .002), ey + katze * .8 + .005 - .010 * smooth(.8, 1, t), z], 1), r, anstrich, paar=True)
 
@@ -268,7 +272,7 @@ class Teile:
         linie, dicke: Höhe über den Augen und Haardicke je Winkel. hoch: Turm auf dem Scheitel. locken: (Größe, Höhe). glatze: Höhe, ab der oben nichts wächst.
         bueschel: Zahl der Strähnen auf der Schale, ueber: wie weit sie über den Rand reichen. straehnen: einzeln hängende, wie bei haare()."""
         P, J = self.P, self.J; fs = [f for f in self.G['body'] if min(P[f][:, 1]) > J['neck'][1] and max(abs(P[f][:, 0])) < .2]; tr = np.array([[f[0], f[i], f[i + 1]] for f in fs for i in range(1, len(f) - 1)]); skull = trimesh.Trimesh(P, tr, process=False)
-        ey, cz, top = self.eye[0][1], self.cz, self.top; lock = art.get('locken'); NA, NT = (92, 26) if lock else (68, 18); th = (np.arange(NA) / NA * 2 - 1) * np.pi; deg = np.degrees(np.abs(th)); L = np.interp(deg, *zip(*art['linie'])) + ey; dick = np.interp(deg, *zip(*art['dicke'])); gl = art.get('glatze')
+        ey, cz, top = self.eye[0][1], self.cz, self.top; lock = art.get('locken'); NA, NT = (56, 15) if lock else (52, 14); th = (np.arange(NA) / NA * 2 - 1) * np.pi; deg = np.degrees(np.abs(th)); L = np.interp(deg, *zip(*art['linie'])) + ey; dick = np.interp(deg, *zip(*art['dicke'])); gl = art.get('glatze')
         for z in (L, dick): z[:] = (np.roll(z, 1) + 2 * z + np.roll(z, -1)) / 4
         d = np.stack([np.sin(th), 0 * th, np.cos(th)], 1); t = np.linspace(0, 1, NT + 1)[:, None]; o0 = (ey + gl) if gl else top
         Y = o0 + (L[None] - o0) * np.sin(t * np.pi / 2) ** 1.7; R = np.full(Y.shape, .02)
@@ -296,46 +300,29 @@ class Teile:
             # Kuppe: zwei Ringe mehr und eine Wölbung, sonst ist der Scheitel platt
             m = Q[0].mean(0); Q = np.concatenate([Q[:1], m + (Q[1:2] - m) * .33, m + (Q[1:2] - m) * .67, Q[1:]]); tal = np.concatenate([tal[:1], tal[1:2], tal[1:2], tal[1:]]); t = np.concatenate([t[:1], t[1:2] / 3, t[1:2] / 1.5, t[1:]]); NT += 2
             rad = np.hypot(Q[..., 0], Q[..., 2] - cz); Q[..., 1] += (art.get('kuppe', .013) + .22 * art.get('hoch', 0.)) * np.clip(1 - (rad / .082) ** 2, 0, 1)
-        inn = np.stack([np.sin(th) * (R[-1] - .004), Q[-1, :, 1] + .012, np.cos(th) * (R[-1] - .004) + cz], 1); V = np.concatenate([Q, inn[None]]).reshape(-1, 3); T = []
+        if not gl:
+            rad = np.hypot(Q[..., 0], Q[..., 2] - cz); k = max(3, int(np.argmin(np.abs(rad.mean(1) - .068)))); h = Q[0, :, 1].mean() - Q[k, :, 1]; f = np.clip(rad[:k] / rad[k], 0, 1); Q[:k, :, 1] = Q[k, :, 1] * f + (Q[k, :, 1].mean()) * (1 - f) + h.mean() * (1 - f ** 2) * .92
+        # Nirgends unter dem Schädel: Strahlen aus der Kopfmitte, sonst wird der Hinterkopf ein Kegel, aus dem der Schädel ragt
+        kern = np.array([0, ey + .02, cz - .012]); f = Q.reshape(-1, 3) - kern; ab = np.linalg.norm(f, axis=1); f /= ab[:, None]; loc, ri, _ = skull.ray.intersects_location(kern + f * .4, -f, multiple_hits=False); s_ = np.zeros(len(f)); s_[ri] = np.linalg.norm(loc - kern, axis=1); s_ = s_.reshape(Q.shape[:2])
+        for _ in range(3): s_[1:] = np.maximum(s_[1:], (np.roll(s_[1:], 1, 1) + np.roll(s_[1:], -1, 1)) / 2)
+        soll = s_ + np.maximum(np.minimum(D if D.shape == s_.shape else dick[None], dick[None]), .3 * dick[None]) * (1 if gl else 1 - .5 * smooth(.8, 1, t)); hebt = np.maximum(soll - ab.reshape(s_.shape), 0) * (gl is None) * smooth(1., .8, t); Q = Q + (f * hebt.ravel()[:, None]).reshape(Q.shape)
+        # Die Kappe liegt etwas tiefer und endet vor dem Rand, darüber wachsen die Karten
+        K = Q.copy(); kern = np.array([0, ey + .03, cz]); nn = Q - kern; nn /= np.linalg.norm(nn, axis=2, keepdims=True); K -= nn * np.minimum(art.get('kappe', .0025), dick * .6)[None, :, None]; tt = np.clip(t, 0, 1); ku = art.get('kurz', .010); eng = np.clip((K[1, :, 1] - K[-1, :, 1]) / .12, .05, 1); K[..., 1] += (ku * eng[None] * smooth(.55, 1, tt))
+        inn = np.stack([np.sin(th) * (R[-1] - .004), K[-1, :, 1] + .012 * eng, np.cos(th) * (R[-1] - .004) + cz], 1); V = np.concatenate([K, inn[None]]).reshape(-1, 3); T = []
         for a in range(NT + 1):
-            for b in range(NA): e = (b + 1) % NA; f = [[a * NA + b, (a + 1) * NA + b, a * NA + e], [a * NA + e, (a + 1) * NA + b, (a + 1) * NA + e]]; T += f[1:] if a == 0 and not gl else f if min(dick[b], dick[e]) > .001 else []
-        def gew(V): low = smooth(J['neck'][1] + .09, J['neck'][1] - .06, V[:, 1]); W = self.kopfgewicht(len(V)) * (1 - .7 * low)[:, None]; W[:, self.B['spine']] = .7 * low; return W
-        uv = np.stack([np.tile(np.arange(NA) / NA, NT + 2), np.repeat(np.minimum(np.arange(NT + 2) / NT, 1), NA)], 1); self.add('haar', 'haar', V, T, gew(V), uv, None, tal=np.concatenate([tal.ravel(), np.ones(NA)])); self.haarlinie = (np.degrees(th), L); self.schaedel_weg()
-        # Büschel: schmale, gewölbte Strähnen auf der Schale. Sie brechen den glatten Umriss
-        rng = np.random.default_rng(art.get('wurf', 9)); hol = lambda a, s: (lambda i, j, fi, fj: (Q[i, j % NA] * (1 - fi) + Q[min(i + 1, NT), j % NA] * fi) * (1 - fj) + (Q[i, (j + 1) % NA] * (1 - fi) + Q[min(i + 1, NT), (j + 1) % NA] * fi) * fj)(int(min(s, .9999) * NT), int((a / np.pi + 1) / 2 * NA) % NA, min(s, .9999) * NT % 1, ((a / np.pi + 1) / 2 * NA) % 1)
-        n = 5; VV, TT, UU, o = [], [], [], 0
-        for _ in range(art.get('bueschel', 0)):
-            a0 = rng.uniform(-np.pi, np.pi)
-            if np.interp(abs(np.degrees(a0)), *zip(*art['dicke'])) < .003: continue
-            s0 = rng.uniform(.12, .6); ue = rng.uniform(.2, 1) * art.get('ueber', .02); w = rng.uniform(.004, .009) * art.get('breit', 1.); dreh = rng.uniform(-.10, .10) + art.get('zug', 0.) * np.sign(a0 or 1); uu = rng.uniform(.05, .9); lift = rng.uniform(.0008, .003)
-            for k in range(n + 1):
-                q = k / n; s = s0 + (1 - s0) * min(1, q * 1.18); a = a0 + dreh * q; a = np.clip(a, -3.1, 3.1); p = hol(a, s); aus = max(0, q - 1 / 1.18) / (1 - 1 / 1.18); r = np.array([np.sin(a), 0, np.cos(a)]); p = p + r * (lift * np.sin(np.pi * min(1, q * 1.1 + .1)) - (.004 if q == 0 else 0) + aus * art.get('ab', .0)) - np.array([0, ue * aus, 0]); sd = np.array([np.cos(a), 0, -np.sin(a)]) * w * (1 - .8 * q ** 3) * (.5 + .5 * min(1, q * 4)); VV += [p - sd - r * .0015, p + r * .0012, p + sd - r * .0015]; UU += [(uu, s), (uu + .012, s), (uu + .024, s)]
-            for k in range(n):
-                b = o + 3 * k
-                for j in (0, 1): TT += [[b + j, b + j + 3, b + j + 1], [b + j + 1, b + j + 3, b + j + 4]]
-            o += 3 * (n + 1)
-        if VV: VV = np.array(VV); self.add('haar_b', 'haar', VV, np.array(TT), gew(VV), UU, None, tal=np.zeros(len(VV)))
-        if art.get('straehnen'): self.haengend(art, skull)
+            for b in range(NA): e = (b + 1) % NA; f = [[a * NA + b, (a + 1) * NA + b, a * NA + e], [a * NA + e, (a + 1) * NA + b, (a + 1) * NA + e]]; T += [] if art.get('nackt') else f[1:] if a == 0 and not gl else f if min(dick[b], dick[e]) > .001 else []
+        uv = np.stack([np.tile(np.arange(NA) / NA, NT + 2), np.repeat(np.minimum(np.arange(NT + 2) / NT, 1), NA)], 1); T and self.add('haar', 'haar', V, T, self.kopfgew(V), uv, None, tal=np.concatenate([tal.ravel(), np.ones(NA)]), N=self.rund(V, np.array(trimesh.Trimesh(V, T, process=False).vertex_normals), .7)); self.haarlinie = (np.degrees(th), L); self.schaedel_weg()
+        if art.get('rollen'): self.rollen(art, Q)
+        elif art.get('kraus_'): self.kraus(art, Q)
+        else: self.schopf(art, Q)
 
     def schaedel_weg(self):
         """Was ganz unter der Frisur liegt, wird nicht gezeichnet."""
         k = next(p for p in self.parts if p['name'] == 'kopf'); P = k['P']; L = np.interp(np.degrees(np.arctan2(P[:, 0], P[:, 2] - self.cz)), *self.haarlinie, period=360); g = self.spec['haar'].get('glatze')
-        if max(h for _, h in self.spec['haar']['linie']) > .09 and not g: return   # hohe Stirn: Der Schädel scheint durch das dünne Haar
+        if (max(h for _, h in self.spec['haar']['linie']) > .09 or 'zugewachsen' in self.spec) and not g or self.spec['haar'].get('nackt'): return   # hohe Stirn: Der Schädel scheint durch das dünne Haar
         unter = (P[:, 1] > L + .045) & (P[:, 1] < (self.eye[0][1] + g - .02 if g else 9)); T = k['T'][~unter[k['T']].all(1)]; ids, inv = np.unique(T, return_inverse=True); k['T'] = inv.reshape(-1, 3)
         for a in ('P', 'W', 'uv', 'src'): k[a] = k[a][ids]
         k['morph'] = {n: m[ids] for n, m in k['morph'].items()}; k['attr'] = {n: m[ids] for n, m in k['attr'].items()}
-
-    def haengend(self, art, skull):
-        """Nasse Strähnen, die frei hängen, einige davon vor dem Gesicht."""
-        rng = np.random.default_rng(art.get('wurf', 5)); ey, cz, top = self.eye[0][1], self.cz, art.get('ansatz', 0) + self.top; J = self.J; hoch = art.get('hoch', 0) + .004 + min(.012, float(np.mean([d for _, d in art['dicke']])))
-        for s in range(art['straehnen']):
-            a = rng.uniform(-np.pi, np.pi) if s >= art.get('gesicht', 0) else rng.uniform(*art.get('wo', (-1., .12)))
-            if art.get('frei') and abs(a) < art['frei'] and s >= art.get('gesicht', 0): a = np.sign(a) * (art['frei'] + abs(a) * .6)
-            front = abs(a) < 1.; ln = rng.uniform(*art['laenge']); w0 = rng.uniform(.003, .0075); n = 10; V = []; ph = rng.uniform(0, 6); last = 0
-            for k in range(n + 1):
-                t = k / n; y = top + hoch - .05 * t - t ** 1.25 * ln; d = np.array([np.sin(a), 0, np.cos(a)]); loc, _, _ = skull.ray.intersects_location([np.array([0, min(y, self.top - .004), cz]) + d * .4], [-d], multiple_hits=False)
-                r = np.hypot(loc[0, 0], loc[0, 2] - cz) if len(loc) and y > ey - .1 else 0; last = max(r + (art.get('steh', .012)) * min(1, 4 * t), last * (1. if y > ey - .13 or front else .985)); aa = a + .06 * np.sin(t * 6 + ph) + art.get('kraus', 0.) * np.sin(t * 34 + ph); tw = aa + .5 * np.sin(t * 4 + ph); w = w0 * (1 - .75 * t * t); p = np.array([np.sin(aa) * last, y, np.cos(aa) * last + cz]); sd = np.array([np.cos(tw), 0, -np.sin(tw)]) * w; V += [p - sd, p + sd]
-            V = np.array(V); T = np.array([x for k in range(n) for x in ([2 * k, 2 * k + 2, 2 * k + 1], [2 * k + 1, 2 * k + 2, 2 * k + 3])]); W = self.kopfgewicht(len(V)); low = smooth(J['neck'][1] + .03, J['neck'][1] - .15, V[:, 1]); W *= (1 - .6 * low)[:, None]; W[:, self.B['spine']] = .6 * low; uu = rng.uniform(.1, .9); self.zweiseitig(f'str{s}', 'haar', V, T, W, np.stack([np.tile([uu, uu + .03], n + 1), np.repeat(np.linspace(0, 1, n + 1), 2)], 1))
 
     def schildlage(self):
         """Wo das Nummernschild hängt: Lage und Drehung am Rumpfgelenk."""

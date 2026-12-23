@@ -14,8 +14,9 @@ import { horror } from '../horror';
 import { gazeWalk } from './blick';
 import { T } from './text';
 import { lager } from './marsch';
-import { around, aside, beside, freeSpot, move, sfx, shock } from './util';
+import { around, beside, freeSpot, move, sfx, shock } from './util';
 import type { ClipId } from '../../tv/programme';
+import { spiegelung } from './spiegelung';
 import { forWhomOnTv } from './forWhom';
 
 const mappe = (s: Script) => s.ctx.services.tryGet('mappe');
@@ -93,8 +94,7 @@ export const extraPhases: PhaseDef[] = [
     const cam = ctx.sensors.camera;
     const again = !!ctx.flags.get('kue_seen');
     s.cue('prop.show:tee_r_tisch', { on: true });
-    if (!again) await s.say('A2_KUE_01');
-    await s.reach('zone.kitchen', { fallbackWait: 1, goal: T('ZIEL_KUE_1') });
+    await s.lead('zone.kitchen', T('ZIEL_KUE_1'), async () => { if (!again) await s.say('A2_KUE_01'); });
     if (!again) await s.say('A2_KUE_02');
     s.sign('A2_KUE_03');
     await s.interact('fund.m1', T('MAPPE_11'), { fallbackWait: 1, goal: T('ZIEL_KUE_2') });
@@ -170,9 +170,7 @@ export const extraPhases: PhaseDef[] = [
       return;
     }
     s.cue('actor.hide:margit');
-    await s.say('A2_KUE_08');
-    await s.say('A2_KUE_09');
-    await s.say('A2_KUE_10');
+    await s.lead('zone.reception', T('ZIEL_KUE_5'), () => s.sayAll('A2_KUE_08', 'A2_KUE_09', 'A2_KUE_10', 'A2_KUE_11'), { soft: true });
     mappe(s)?.fund('M1');
     s.next();
   }),
@@ -210,11 +208,13 @@ export const extraPhases: PhaseDef[] = [
     s.cue('prop.text:warte_fernseher', { text: T('A3_TV_07', { prozent: Math.round(ctx.completeness.value) }).replace(' · ', '\n') });
     await forWhomOnTv(s);
     await s.say('A3_TV_08');
-    // Fernseher aus. Als das Taschenlicht wiederkommt, sitzt jemand neben dem Spieler.
+    // Fernseher aus. Im toten Glas sitzt der Spieler selbst, und hinter ihm jemand (spiegelung.ts).
     s.cue('sfx:power_down');
     s.cue('prop.on:warte_fernseher', { on: false });
     s.cue('torch:off');
-    await s.wait(1.6);
+    await s.wait(0.8);
+    await spiegelung(s);
+    await s.wait(1.1);
     const g = freeSpot(s, beside(s), 1.0);
     s.cue('actor.place:tv_gast', { room: 'wartezimmer', wx: g.x, wz: g.z, face: true });
     s.cue('torch:on');
@@ -224,8 +224,8 @@ export const extraPhases: PhaseDef[] = [
     s.cue('sfx:gong');
     await s.say('A3_UHR_01');
     ctx.bus.emit('uhr:start' as never, {} as never);
-    aside(s, 'A3_UHR_02');
-    await s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_TV_2') });
+    // Was auf dem Spiel steht und wohin es geht. Beides hört jeder ganz, auch wer schon losläuft.
+    await Promise.all([s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_TV_2') }), s.sayAll('A3_UHR_02', 'A3_ZIE_01')]);
     s.cue('actor.hide:tv_gast');
     s.next();
   }),
@@ -250,8 +250,7 @@ export const extraPhases: PhaseDef[] = [
     });
     await s.say('A3_BLG_09');
     hallFigures(s, false);
-    if (r.seen === 0) await s.say('A3_BLG_10');
-    await s.reach('zone.light', { fallbackWait: 1, goal: T('ZIEL_BLG_2') });
+    await s.lead('zone.light', T('ZIEL_BLG_2'), async () => { if (r.seen === 0) await s.say('A3_BLG_10'); });
     s.next();
   }),
 

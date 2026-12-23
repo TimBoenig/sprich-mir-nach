@@ -47,7 +47,7 @@ Flächen werden mit dem Verfall nur etwas grauer und schmutziger. Dunkel wird es
 | 0.00 | **Heil** | Schulungsfilm. Warm, satt, leicht vergilbt, alle Leuchten an, Einblendung „PLAY“, Datum und Bandzähler. Kaum Störungen. |
 | 0.25 | **Schief** | Fast gleich. Die Tapete ist minimal verzogen, das Band zittert einen Hauch mehr. Ganz hinten im Flur steht jemand. |
 | 0.50 | **Kränklich** | Licht wird schwächer und grünlich, Röhren flackern, Farben verlieren Kraft, Flecken an Wänden. Die Einblendung springt auf „REC“, das Datum verliert Stellen. |
-| 0.75 | **Verfall** | Hauslicht fast tot. Taschenlicht, Restlicht-Grün, starkes Rauschen, Laufstreifen, Schatten in Menschenform an den Wänden. Nur Aufnahme-Rot hat noch Farbe. |
+| 0.75 | **Verfall** | Hauslicht fast tot. Taschenlicht, Restlicht-Grün, starkes Rauschen, Laufstreifen, Schatten in Menschenform an den Wänden. Die Flächen behalten ihre Farbe (seit 23.12.). |
 | 1.00 | **Verstörend** | Schwarz bis auf den Lichtkegel, Monitore und rote Lampen. Schweres Rauschen, Bandrisse, die Dunkelheit greift vom Rand ins Bild. |
 
 Der Wert soll langsam wandern (über Minuten) und nur bei Schocks springen. Vorschlag: Der Kern leitet ihn aus Akt und Vollständigkeit ab (Akt 1 bei 0 bis 0.2, Kipp-Moment Sprung auf 0.7, danach 0.6 bis 1) und gibt denselben Wert an `HudState.decay`.
@@ -163,6 +163,20 @@ Anlass: Manches spiegelte grell, die Taschenlampe machte aus jeder nahen Wand ei
 - **Muster `estrich`:** gegossener Kellerboden mit Fugen, Rissen und Wasserrändern.
 - **Bäume der Umgebung:** `world/game/baeume.ts`, je Art eine nahe und eine ferne Krone als InstancedMesh, im November zum Teil gelb und rostig.
 - **Prüfen:** `node tools/playtest/rundgang.mjs --torch --near --lights off` macht Bilder aus allen Räumen und nennt den Anteil ausgebrannter Bildpunkte. Über 1 Prozent im Taschenlicht ist zu hell.
+
+### Figuren im Halbschatten (23.12.)
+
+Nachts steht keine Figur voll im Licht. Von Weitem ist sie ein Umriss vor der hellen Wand, aus der Nähe liegt eine Gesichtshälfte im Dunkeln, und wenn sie auftaucht, springt hinter ihr kurz die tote Deckenlampe an. Alles dazu in `docs/grusellicht.md`.
+
+### Aus einem Guss (23.12.)
+
+Maßstab für jedes Bild sind Heizungskeller und Vater-Szene: tiefe Schatten, ein klar sichtbarer Ursprung des Lichts, Petrol gegen Orange und Nussbaum.
+- **Farbe auch im Verfall:** `saturation`, `night`, `fade` und `contrast` in `decay.ts` lassen die Nacht dunkel, aber nicht mehr grau und grün werden. Dunkel macht das fehlende Licht, nicht fehlende Farbe.
+- **Große Flächen dunkel und satt** (`tinte`, `petrol`, `brown`, Nussbaum, Tapete). Pastell (`lilac`, `sky`, `clay`) und `cream` ohne Muster wirken auf ganzen Wänden wie unfertig, sie gehören auf Türen und Kleinteile. Böden unter Lampen wirken viel heller, als die Palette sagt: `brown` wird tags orange, `tinte` wird petrol.
+- **Licht kommt aus einem Ding, das man sieht:** Pendelleuchte in der Teeküche, Kegel über dem Mikrofon in Kabine 1, Stehlampe in Kabine 2.
+- **Lichtinseln bei Nacht:** eine schwache Lampe mit `always` je Raum, wo ohnehin etwas leuchtet (Getränkeautomat im Foyer, Zeiger am Regiepult, die rote Sonne am Empfang). Höchstens Stärke 0,2 und nur in Räumen, die nicht `finster` sind. Die Zahl der gleichzeitig sichtbaren Lichter bleibt durch `pinLightCount` gleich.
+- **Keilschaum** (`akustik` in `props/studio.ts`): Platten mit Rippen, `color` und `color2` frei wählbar.
+- **Prüfen:** `rundgang.mjs --torch --lights spiel` zeigt die Räume mit dem Licht, das sie im Abschnitt wirklich haben.
 
 ## Menüs und Oberfläche (für `src/ui`)
 

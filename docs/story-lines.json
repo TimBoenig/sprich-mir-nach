@@ -187,9 +187,9 @@
   {
    "id": "A0_FORM_08",
    "speaker": "SCHILD",
-   "text": "Empfohlen von:",
+   "text": "Empfohlen von: M. S.",
    "section": "A0.2 Das Formular (Fiktion)",
-   "direction": "Feld ist leer. In A4.2 steht hier „0417\""
+   "direction": "Von Hand eingetragen. M. S. ist Margit Sander: `A2_KUE_11`, `FUND_23_D`"
   },
   {
    "id": "A0_FORM_09",
@@ -4480,16 +4480,16 @@
   {
    "id": "A4_ARC_09",
    "speaker": "SCHILD",
-   "text": "Spenderkartei 0417. Empfohlen von: 0417.",
+   "text": "Spenderkartei 0417. Empfohlen von: 0416.",
    "section": "A4.2 Archiv (R16)",
    "direction": "Karteikarte auf dem Tisch"
   },
   {
    "id": "A4_ARC_10",
    "speaker": "JUNA",
-   "text": "Die Einladungen schreibt es selbst. Es schneidet sie aus dem, was es schon hat. Deine war fast leer. Sie hat auf dich gewartet.",
+   "text": "Die Einladungen schreibt es selbst. Es schneidet sie aus dem, was es schon hat.",
    "section": "A4.2 Archiv (R16)",
-   "direction": "summt. Wenn man die Karte liest",
+   "direction": "summt. Nach der Karte 0417",
    "hum": true
   },
   {
@@ -5674,7 +5674,7 @@
   {
    "id": "EA_09",
    "speaker": "UI",
-   "text": "Margit Sander ist mit dir gegangen.",
+   "text": "Margit Sander ist mit dir gegangen. Dritte Reihe, am Fenster. Sie hat es nicht vergessen.",
    "section": "Ende A, Zusatz Fassung 3",
    "direction": "nach `EA_07`"
   },
@@ -5729,7 +5729,7 @@
   {
    "id": "EB_06",
    "speaker": "UI",
-   "text": "Es geht statt dir.",
+   "text": "Bei 100 % gab es nichts mehr, was nur du konntest. Deshalb geht es, und du bleibst.",
    "section": "Ende B „Abgleich abgeschlossen\"",
    "direction": "`cause.full`"
   },
@@ -5797,7 +5797,7 @@
   {
    "id": "EC_06",
    "speaker": "UI",
-   "text": "Du hast etwas gegeben, und es war das Richtige.",
+   "text": "Juna hat ein einziges Wort gefehlt. Du hast es ihr gegeben, und sie konnte gehen.",
    "section": "Ende C „Auf Wiedersehen\""
   },
   {
@@ -5858,7 +5858,7 @@
   {
    "id": "EA_07",
    "speaker": "UI",
-   "text": "Du bist das Original. Deine Kopie blieb bei {prozent} % stehen und im Haus.",
+   "text": "Deine Kopie konnte alles, was du ihr gegeben hast. Etwas Neues konntest nur du.",
    "section": "Ende A, Zusatz Fassung 2",
    "direction": "nach `EA_05`"
   },
@@ -6006,7 +6006,7 @@
   {
    "id": "FUND_01_D",
    "speaker": "SCHILD",
-   "text": "STUDIO MORGENROT lädt Sie ein. Jemand, der Sie vermisst, hat Sie empfohlen. Aufnahmetag: heute. Bringen Sie nichts mit außer sich selbst.",
+   "text": "STUDIO MORGENROT lädt Sie ein. Jemand, der Sie vermisst, hat Sie empfohlen: M. S. Aufnahmetag: heute. Bringen Sie nichts mit außer sich selbst.",
    "section": "Fundstücke",
    "direction": "Karte mit Sonnenlogo"
   },
@@ -6021,7 +6021,7 @@
   {
    "id": "FUND_01_J2",
    "speaker": "JUNA",
-   "text": "Niemand hat dich empfohlen. Die Einladungen schreibt das Haus selbst. Es sucht sich aus, wer ihm noch fehlt.",
+   "text": "Die Einladungen schreibt das Haus selbst. Es sucht sich aus, wer ihm noch fehlt.",
    "section": "Fundstücke",
    "direction": "summt",
    "hum": true
@@ -6029,7 +6029,7 @@
   {
    "id": "FUND_01_N",
    "speaker": "UI",
-   "text": "Einladung: „Jemand, der Sie vermisst, hat Sie empfohlen.“ Wer das war, steht in der Kartei im Archiv.",
+   "text": "Jemand hat mich hierher empfohlen. Auf der Einladung stehen nur zwei Buchstaben: M. S. Wer das ist, steht in der Kartei im Archiv.",
    "section": "Fundstücke"
   },
   {
@@ -6268,7 +6268,7 @@
   {
    "id": "FUND_M1_N",
    "speaker": "UI",
-   "text": "Margit Sander (0416) war gestern hier. Sie hat Sprachnotizen für mich versteckt. Ihr Rat: Augen zulassen, wenn Juna es sagt.",
+   "text": "Margit Sander (0416) war gestern hier. Sie ist das M. S. auf meiner Einladung. Sie hat Sprachnotizen für mich versteckt. Ihr Rat: Augen zulassen, wenn Juna es sagt.",
    "section": "Fundstücke"
   },
   {
@@ -6470,7 +6470,7 @@
   {
    "id": "FUND_18_N",
    "speaker": "UI",
-   "text": "Der nächste Gast steht schon fest. Empfohlen habe ich ihn, mit meiner eigenen Stimme.",
+   "text": "Der nächste Gast ist der Mensch, an den ich in der Kabine gedacht habe. Eingeladen mit meiner Stimme, so wie ich mit Margits.",
    "section": "Fundstücke, Fassung 3",
    "direction": "Mappe"
   },
@@ -6748,7 +6748,7 @@
   {
    "id": "RUECK_5",
    "speaker": "UI",
-   "text": "Juna hilft mir heimlich hinaus. Margit, der Gast vor mir, hat es nicht geschafft: Bei 100 % ist ihre Kopie nach Hause gegangen, und sie selbst blieb als Rohling hier.",
+   "text": "Juna hilft mir heimlich hinaus. Margit Sander, der Gast vor mir und das M. S. auf meiner Einladung, hat es nicht geschafft: Bei 100 % ist ihre Kopie nach Hause gegangen, und sie selbst blieb als Rohling hier.",
    "section": "Mappe 0417: Notizen",
    "direction": "ab `act2.phone`"
   },
@@ -6804,14 +6804,14 @@
   {
    "id": "WER_NACHHALL",
    "speaker": "UI",
-   "text": "Der Nachhall (???): der Rest aller Gäste vor mir. Er will meine Kopie fertigstellen.",
+   "text": "Der Nachhall: der Rest aller Gäste vor mir. Er spricht mit vielen Stimmen und will meine Kopie fertigstellen.",
    "section": "Mappe 0417: Notizen",
    "direction": "ab `act2.blanks`"
   },
   {
    "id": "WER_MARGIT",
    "speaker": "UI",
-   "text": "Margit Sander (0416): der Gast vor mir. Sie hat mir Sprachnotizen versteckt.",
+   "text": "Margit Sander (0416): der Gast vor mir und das M. S. auf meiner Einladung. Sie hat mir Sprachnotizen versteckt.",
    "section": "Mappe 0417: Notizen",
    "direction": "ab `act2.phone`"
   },
@@ -7535,9 +7535,15 @@
    "section": "Ziele Fassung 3"
   },
   {
+   "id": "ZIEL_DUN_L",
+   "speaker": "UI",
+   "text": "Geh zur Tür mit dem Zahlenschloss, neben den Plakaten",
+   "section": "Ziele Fassung 3"
+  },
+  {
    "id": "ZIEL_DUN_4",
    "speaker": "UI",
-   "text": "Fotografier die vier Orte von Margits Zettel ({n} von 4). Es fehlt: {offen}",
+   "text": "Fotografier die Orte von Margits Zettel ({n} von 4): {offen}",
    "section": "Ziele Fassung 3"
   },
   {
@@ -9143,7 +9149,7 @@
   {
    "id": "FUND_21_D",
    "speaker": "SCHILD",
-   "text": "Sprecherin: Fräulein Juna.\\nRohlingslager: Blick, ohne Blinzeln. ✓\\nEmpfang: viermal „Wie bitte?“ ✓\\nMaske: unterdrücktes Lachen. ✓\\nSendesaal: Gehorsam. ✓\\nSonnengang: Augen zu, ohne nachzusehen. ✓\\nRegie: ein Satz, frei gesprochen. ✓\\n\\nEs fehlen noch:\\nKeller: Angst, leise.\\nSchlafsaal: Ja und Nein.\\nSchleuse: falsches Lächeln.\\nAusgang: Lächeln, Name, Summen.\\n06:00 Zustellung.\\n\\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr.",
+   "text": "Sprecherin: Fräulein Juna.\\nRohlingslager: Blick, ohne Blinzeln. ✓\\nEmpfang: viermal „Wie bitte?“ ✓\\nMaske: unterdrücktes Lachen. ✓\\nSendesaal: Gehorsam. ✓\\nSonnengang: Augen zu, ohne nachzusehen. ✓\\nRegie: ein Satz, frei gesprochen. ✓\\n\\nEs fehlen noch:\\nKeller: Angst, leise.\\nSchlafsaal: Ja und Nein.\\nSchleuse: falsches Lächeln. Danach zurück zum Ausgang, NICHT ins Archiv.\\nAusgang: Lächeln, Name, Summen.\\n06:00 Zustellung.\\n\\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr.",
    "section": "Fassung 7: Der Plan und der Anruf zu Hause",
    "direction": "Aushang, handschriftlich abgehakt"
   },
@@ -9832,6 +9838,189 @@
    "text": "Am Mischpult habe ich gehört, dass das Haus meine Aufnahmen die ganze Nacht ängstlicher gemacht hat, Raum für Raum.",
    "section": "Fassung 8: Die eigene Stimme",
    "direction": "ab `act3.blackout`"
+  },
+  {
+   "id": "A2_KUE_11",
+   "speaker": "JUNA",
+   "text": "Du kennst die Buchstaben. M. S. Sie stehen auf deiner Einladung. Margit Sander.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "summt. Nach `A2_KUE_10`",
+   "hum": true
+  },
+  {
+   "id": "A3_ZIE_01",
+   "speaker": "JUNA",
+   "text": "Unten im Archiv sitzt mein Vater. Er hat die Tür gebaut. Wenn einer weiß, wie man an ihr vorbeikommt, dann er.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "summt. Nach `A3_UHR_02`. Das Ziel für den ganzen Akt 3",
+   "hum": true
+  },
+  {
+   "id": "A3_PLN_05",
+   "speaker": "JUNA",
+   "text": "Mein Vater steht nicht im Plan. Zu ihm soll dich niemand bringen. Genau da gehen wir hin.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "summt zwei Töne. Nach der Antwort in der Regie",
+   "hum": true
+  },
+  {
+   "id": "A4_VAT_01",
+   "speaker": "JUNA",
+   "text": "Er hat seit Jahren niemandem etwas gegeben. Nur dir.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "summt. Nach Morgenroths Zettel",
+   "hum": true
+  },
+  {
+   "id": "A4_ARC_12",
+   "speaker": "JUNA",
+   "text": "Margit hat dich nicht eingeladen. Sie hat nur an dich gedacht. Das hat gereicht.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "summt. Nach `A4_ARC_10`",
+   "hum": true
+  },
+  {
+   "id": "A4_MAR_08",
+   "speaker": "VORGAENGER",
+   "text": "Moment. … Dich kenne ich doch. Dritte Reihe, am Fenster. … Ich habe ihnen deinen Namen gesagt. Verzeihen Sie mir.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Erkennt den Spieler. Sie siezt sonst jeden, hier rutscht ihr das Du von damals heraus"
+  },
+  {
+   "id": "FUND_22_T",
+   "speaker": "UI",
+   "text": "Morgenroths Zettel",
+   "section": "Fassung 9: Ein Ziel, ein Grund"
+  },
+  {
+   "id": "FUND_22_D",
+   "speaker": "SCHILD",
+   "text": "Die Tür ist einfach gebaut. Sie vergleicht zwei Menschen und lässt den hinaus, der mehr er selbst ist.\\n\\nEine Kopie kann alles, was man ihr gegeben hat. Sonst nichts.\\n\\nIch habe meiner fast alles gegeben. Darum sitze ich hier.\\n\\nHeben Sie sich etwas auf.\\n\\nA. M.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Zettel aus seiner Hand, nach dem Lied"
+  },
+  {
+   "id": "FUND_22_N",
+   "speaker": "UI",
+   "text": "Morgenroth: Eine Kopie kann nur, was man ihr gegeben hat. Ich muss mir für die Tür etwas aufheben, das hier noch niemand von mir gesehen hat.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Mappe"
+  },
+  {
+   "id": "FUND_23_T",
+   "speaker": "UI",
+   "text": "Karteikarte 0417",
+   "section": "Fassung 9: Ein Ziel, ein Grund"
+  },
+  {
+   "id": "FUND_23_D",
+   "speaker": "SCHILD",
+   "text": "Spenderkartei 0417. Empfohlen von: 0416, Sander, Margit, Lehrerin.\\n\\nIn Stimmkabine 1 befragt: „Für wen ist es?“\\nAntwort: „Kinder habe ich keine. Nur Klassen. Aber an eines denke ich noch oft.“ Dann nannte sie einen Namen. Er steht heute auf Ihrem Namensschild.\\n\\nEinladung gesprochen von: 0416. Die Spenderin weiß davon nichts.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Karte im Archiv, vor 0418"
+  },
+  {
+   "id": "FUND_23_N",
+   "speaker": "UI",
+   "text": "Margit war Lehrerin. In der Kabine hat sie an mich gedacht und meinen Namen gesagt. Mehr brauchte das Haus nicht. So holt jeder Gast den nächsten.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Mappe"
+  },
+  {
+   "id": "ZIEL_VAT_1",
+   "speaker": "UI",
+   "text": "Dr. Morgenroth hält dir einen Zettel hin. Nimm ihn",
+   "section": "Fassung 9: Ein Ziel, ein Grund"
+  },
+  {
+   "id": "ZIEL_VAT_1P",
+   "speaker": "UI",
+   "text": "Zettel nehmen",
+   "section": "Fassung 9: Ein Ziel, ein Grund"
+  },
+  {
+   "id": "NOTIZ_ZIEL",
+   "speaker": "UI",
+   "text": "Um sechs öffnet die Ausgangstür für einen von uns, für mich oder für meine Kopie. Dr. Morgenroth hat sie gebaut. Er sitzt unten im Archiv, hinter der Lächel-Schleuse. Zu ihm muss ich.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "nach `A3_ZIE_01`"
+  },
+  {
+   "id": "NOTIZ_VATER",
+   "speaker": "UI",
+   "text": "Im Plan steht: nicht ins Archiv. Juna bringt mich trotzdem zu ihrem Vater.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "nach `A3_PLN_05`"
+  },
+  {
+   "id": "RUECK_17",
+   "speaker": "UI",
+   "text": "Um sechs Uhr öffnet die Tür nach draußen für einen von uns beiden. Dr. Morgenroth, Junas Vater, hat sie gebaut. Er sitzt unten im Archiv. Von ihm will ich wissen, wie ich an ihr vorbeikomme.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "ab `act3.lures`"
+  },
+  {
+   "id": "RUECK_18",
+   "speaker": "UI",
+   "text": "Dr. Morgenroth hat mir einen Zettel gegeben: Eine Kopie kann nur, was man ihr gegeben hat. An der Tür muss ich etwas tun, das hier noch niemand von mir kennt. Und ich weiß jetzt, warum ich hier bin: Margit hat in der Kabine meinen Namen gesagt.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "ab `act4.room`"
+  },
+  {
+   "id": "MAPPE_23",
+   "speaker": "UI",
+   "text": "Worum es geht",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Überschrift im Überblick"
+  },
+  {
+   "id": "ZWECK_1",
+   "speaker": "UI",
+   "text": "Ich bin zu einem Aufnahmetag eingeladen. Bis Mittag bin ich wieder daheim.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Überblick, Akt 1"
+  },
+  {
+   "id": "ZWECK_2",
+   "speaker": "UI",
+   "text": "Ich will hinaus, bevor meine Kopie fertig ist. Bei 100 % geht sie nach Hause, und ich bleibe.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "ab `act2.blanks`"
+  },
+  {
+   "id": "ZWECK_3",
+   "speaker": "UI",
+   "text": "Um sechs öffnet die Tür für einen von uns. Ich will zu Dr. Morgenroth ins Archiv. Er hat sie gebaut.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "ab `act3.lures`"
+  },
+  {
+   "id": "ZWECK_4",
+   "speaker": "UI",
+   "text": "Ich muss vor sechs zur Tür und ihr etwas zeigen, das meine Kopie nicht kann.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "ab `act4.room`"
+  },
+  {
+   "id": "A4_ZEU_W9",
+   "speaker": "SCHILD",
+   "text": "Auf deiner Einladung stand M. S.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "wahr"
+  },
+  {
+   "id": "EA_19",
+   "speaker": "UI",
+   "text": "Juna ist noch im Haus. Zum Gehen fehlt ihr ein Wort.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "Ende A, ohne „Auf Wiedersehen“"
+  },
+  {
+   "id": "WER_VATER",
+   "speaker": "UI",
+   "text": "Junas Vater: Das ist Dr. Morgenroth. Er hat die Ausgangstür gebaut und sitzt unten im Archiv.",
+   "section": "Fassung 9: Ein Ziel, ein Grund",
+   "direction": "ab `act3.lures`"
   }
  ]
 }

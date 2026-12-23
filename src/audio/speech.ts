@@ -1,5 +1,7 @@
 import type { AudioEngine } from './engine';
+import { levelTo, loudness } from './loudness';
 import type { Vec3 } from './synth';
+import { huelle, huelleBei, type Huelle, type Lippen } from '../world/style/lippen';
 
 /**
  * Sprechstimmen aller Figuren: fertige Aufnahmen `public/voice/<sprache>/<zeilen-id>.mp3` (Liste in
@@ -17,30 +19,31 @@ export interface SpeakRequest {
   seconds: number;
   lang: Lang;
   at: Vec3 | null;
-  /** 0..1 */
+  /** 1 = so laut wie die Figur spricht. Die Regler aus den Einstellungen wirken erst auf dem Bus. */
   volume: number;
-  /** Bis zu diesem Abstand (Meter) bleibt die Stimme voll laut. Standard 1.6; größer für eine Saalanlage. */
+  /** Bis zu diesem Abstand (Meter) bleibt die Stimme voll laut. Standard 2.5; größer für eine Saalanlage. */
   carry?: number;
 }
 
 interface Profile {
-  vol: number;
+  /** Ziel-Lautheit in LUFS, auf die jede Aufnahme der Figur gebracht wird (loudness.ts). */
+  loud: number;
   /** Klangfarbe bei fertigen Aufnahmen */
   lo: number; hi: number; echo: number; double: number;
 }
 
 /** Eine Stimme je Figur. Die falsche Juna klingt absichtlich genau wie Juna. */
 export const PROFILES: Record<string, Profile> = {
-  JUNA: { vol: 1, lo: 120, hi: 9000, echo: 0, double: 0 },
-  FALSCHE_JUNA: { vol: 1, lo: 120, hi: 9000, echo: 0, double: 0 },
-  HAUS: { vol: 1, lo: 380, hi: 3400, echo: 0.12, double: 0 },
-  NACHHALL: { vol: 0.9, lo: 200, hi: 5000, echo: 0.25, double: 0.5 },
-  MORGENROTH: { vol: 1, lo: 100, hi: 4200, echo: 0, double: 0 },
-  ANDENKEN: { vol: 0.85, lo: 250, hi: 6000, echo: 0.1, double: 0 },
-  RADIO: { vol: 0.9, lo: 600, hi: 2600, echo: 0, double: 0 },
+  JUNA: { loud: -20, lo: 120, hi: 9000, echo: 0, double: 0 },
+  FALSCHE_JUNA: { loud: -20, lo: 120, hi: 9000, echo: 0, double: 0 },
+  HAUS: { loud: -20.5, lo: 380, hi: 3400, echo: 0.12, double: 0 },
+  NACHHALL: { loud: -21.5, lo: 200, hi: 5000, echo: 0.25, double: 0.5 },
+  MORGENROTH: { loud: -20, lo: 100, hi: 4200, echo: 0, double: 0 },
+  ANDENKEN: { loud: -21.5, lo: 250, hi: 6000, echo: 0.1, double: 0 },
+  RADIO: { loud: -22, lo: 600, hi: 2600, echo: 0, double: 0 },
   // Story Fassung 2: Sprecher des Begrüßungsfilms (Fernseher) und Margit Sander (Diktiergerät)
-  FILM: { vol: 0.9, lo: 500, hi: 3000, echo: 0, double: 0 },
-  VORGAENGER: { vol: 0.9, lo: 400, hi: 3200, echo: 0, double: 0 },
+  FILM: { loud: -19, lo: 500, hi: 3000, echo: 0, double: 0 },
+  VORGAENGER: { loud: -21, lo: 400, hi: 3200, echo: 0, double: 0 },
 };
 PROFILES.juna = PROFILES.JUNA;
 PROFILES.nachhall = PROFILES.NACHHALL;
@@ -69,6 +72,8 @@ export class Speech {
   /** Bricht das Sicherheitsnetz ab, das eine hängende Aufnahme beendet. */
   private safety: (() => void) | null = null;
   private _busy = false;
+  /** Eine Zeile ist bis zum Ende gesprochen (nicht abgebrochen). */
+  onSpoken: ((id: string) => void) | null = null;
   private base: string;
   constructor(private getEngine: () => AudioEngine | null, base = '/') {
     this.base = base.endsWith('/') ? base : `${base}/`;
@@ -130,6 +135,23 @@ export class Speech {
     return p;
   }
 
+  private huellen = new WeakMap<AudioBuffer, Huelle>();
+  private laeuft: { h: Huelle; ab: number } | null = null;
+  /** Wo die Aufnahme gerade ist, null solange nichts zu hören ist. */
+  lippen(): Lippen | null {
+    const e = this.getEngine(), l = this.laeuft;
+    return e && l ? huelleBei(l.h, e.ctx.currentTime - l.ab) : null;
+  }
+
+  private measured = new WeakMap<AudioBuffer, Map<string, number>>();
+  private measure(buf: AudioBuffer, speaker: string, prof: Profile): number {
+    let m = this.measured.get(buf);
+    if (!m) this.measured.set(buf, (m = new Map()));
+    let l = m.get(speaker);
+    if (l === undefined) m.set(speaker, (l = loudness(buf.getChannelData(0), buf.sampleRate, prof)));
+    return l;
+  }
+
   private async playClip(req: SpeakRequest, prof: Profile): Promise<void> {
     const token = {};
     this.token = token;
@@ -143,12 +165,14 @@ export class Speech {
     const src = ctx.createBufferSource(); src.buffer = buf;
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = prof.lo;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = prof.hi;
-    const out = ctx.createGain(); out.gain.value = Math.min(1.4, req.volume * prof.vol * 1.1);
-    src.connect(hp).connect(lp).connect(out);
-    const nodes: AudioNode[] = [src, hp, lp, out];
+    // Konsonanten etwas nach vorn: Daran erkennt man Wörter, auch leise und über Laptop-Lautsprecher.
+    const near = ctx.createBiquadFilter(); near.type = 'peaking'; near.frequency.value = 2700; near.Q.value = 0.8; near.gain.value = 3;
+    const out = ctx.createGain(); out.gain.value = req.volume * levelTo(prof.loud, this.measure(buf, req.speaker, prof));
+    src.connect(hp).connect(lp).connect(near).connect(out);
+    const nodes: AudioNode[] = [src, hp, lp, near, out];
     let sink: AudioNode = e.buses.voice.input;
     let emitter: ReturnType<AudioEngine['createEmitter']> | null = null;
-    if (req.at) { emitter = e.createEmitter(req.at, { bus: 'voice', refDistance: req.carry ?? 1.6, rolloff: 0.9 }); sink = emitter.input; }
+    if (req.at) { emitter = e.createEmitter(req.at, { bus: 'voice', refDistance: req.carry ?? 2.5, rolloff: 0.35 }); sink = emitter.input; }
     out.connect(sink);
     const stops: AudioBufferSourceNode[] = [src];
     if (prof.double > 0) {
@@ -164,7 +188,10 @@ export class Speech {
       out.connect(d).connect(g).connect(sink); nodes.push(d, g);
     }
     src.start(ctx.currentTime + 0.05);
-    src.onended = () => { if (this.token === token) this.finish(); };
+    let h = this.huellen.get(buf);
+    if (!h) this.huellen.set(buf, (h = huelle(buf.getChannelData(0), buf.sampleRate)));
+    this.laeuft = { h, ab: ctx.currentTime + 0.05 };
+    src.onended = () => { if (this.token !== token) return; this.finish(); this.onSpoken?.(req.id); };
     this.stopClip = () => {
       for (const s of stops) { try { s.stop(); } catch { /* schon beendet */ } }
       for (const n of nodes) { try { n.disconnect(); } catch { /* schon getrennt */ } }
@@ -177,7 +204,7 @@ export class Speech {
   private finish(): void {
     this.safety?.(); this.safety = null;
     this.stopClip?.(); this.stopClip = null;
-    this.token = null;
+    this.token = null; this.laeuft = null;
     this.setBusy(false);
   }
 

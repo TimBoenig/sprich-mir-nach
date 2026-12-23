@@ -7,7 +7,8 @@ Der Spieler soll jederzeit wissen, was er als Nächstes tun soll.
 - **Tipp** nach 35 s ohne Fortschritt (Rätselwege 60 s): der `hint` des Ziels oder ein allgemeiner.
 
 - **Einweisung** (`lessons.ts`): eine Karte über der Bildmitte mit der Taste, die gerade zum ersten Mal gebraucht wird (umsehen, gehen, rennen, ab Akt 2 Taschenlampe und Weg zeigen). Sie erscheint nur, wenn der Spieler es nicht nach kurzer Zeit selbst tut, und geht weg, sobald er die Taste benutzt. Gelerntes steht in den Flags `lesson_<id>`. Während Sensor-Aufgaben, Filmen und Menüs schweigt sie.
-- **„Hör zu“** im Kasten: Akt 1, wenn gerade jemand spricht und nichts zu tun ist (`quiet`, ohne Blinken).
+- **„Hör zu“** im Kasten: wenn gerade jemand spricht und nichts zu tun ist (`quiet`, ohne Blinken). Bis zum 23.12. nur in Akt 1; nachts war der Kasten dann leer, und man suchte eine Aufgabe, die es noch nicht gab.
+- **Fundstücke** (`clues.ts`) sind nicht bedienbar, solange ein Ziel mit `sense` läuft: Ihr Band würde ins Mikro reden, und ihr „Anhören“ sähe aus wie die Aufgabe.
 
 ## Wozu, Regel, Grund
 
@@ -26,9 +27,18 @@ Zeichen der Situation (Lampe an, Auge auf) erklärt der Kasten nur die ersten dr
 Bus-Ereignis `story:goal` (`StoryGoal` in `src/story/script.ts`): `{ id, text?, kind?: 'go'|'use'|'do', target?, sense?, hint?, hiddenWay?, rule?, prompt?, clear? }`.
 
 - `s.reach(name)` und `s.interact(name, prompt)` setzen ihr Ziel selbst (Text aus `src/guide/places.ts`, mit `goal: '…'` überschreibbar, `goal: false` = keins) und räumen es danach ab.
+- `s.lead(name, 'Text', () => s.say(…))` zeigt das Ziel schon, während noch jemand spricht: Wer will, geht los und hört im Gehen zu. Es kommt erst zurück, wenn beides fertig ist. Mit `kind: 'use'` oder `soft` kündigt es nur an, der nächste Schritt wartet selbst. **Für jedes Gespräch vor einem Weg nehmen**, außer die Tür ist noch zu oder am Ziel beginnt etwas, das man ohne die Erklärung nicht versteht.
 - `s.speech(…, goal, sense)` zeigt „Sprich …“.
 - Für alles andere: `s.task('Text', () => …, { kind: 'do', sense: 'smile' })` oder `s.goal(…)` / `s.clearGoal(id)`.
 - `s.brief(rule)` (Bus `guide:brief`) und `s.count(n, max, text?)` (Bus `guide:count`), siehe oben.
 - Ziele gelten nur in ihrem Story-Abschnitt.
+
+## Mit den Augen eines Neulings prüfen
+
+`node tools/playtest/neuling.mjs` spielt alles durch und schreibt je Stück mit, was auf dem Bildschirm steht (`playtest-out/neuling/*.txt`: Untertitel, Kasten, Regel, Tipp, Grund der Prozente). Im Terminal steht, wo man sechs Sekunden oder länger frei herumläuft und der Kasten leer ist. `--bilder` legt je Ziel ein Bild dazu. Nach Änderungen an Texten und Zielen einmal lesen, als kennte man das Spiel nicht.
+
+Zeichen im Raum gehen vor Text: Das Schild über der richtigen Tür leuchtet, die Bandmaschine der Kabine dreht sich und ihre Lampe brennt, solange man dort löschen kann.
+
+Der Kasten darf mitlügen: Bis der falsche Morgen auffliegt (`morning_seen`), sagt „Wozu“ dort nur, dass es hell wird.
 
 Die Welt kann auf `story:goal` hören (z. B. Türlampen); bei `hiddenWay` bitte nichts anzeigen.

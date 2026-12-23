@@ -164,19 +164,19 @@ export default defineModule({
       acc += dt;
       if (acc >= 0.1) {
         acc = 0;
-        // Akt 1: Zwischen zwei Aufgaben sagt der Kasten, dass gerade nur zugehört wird.
         const night = act >= 2 && act <= 4;
         const rule = g?.rule ?? briefed ?? undefined;
         if (g?.rule && !ruleAt.has(g.rule)) ruleAt.set(g.rule, now);
         // Mit geschlossenen Augen liest niemand: Die Frist der Karte läuft erst weiter, wenn sie zu sehen ist.
         else if (g?.rule && ctx.sensors.camera.eyesClosed) ruleAt.set(g.rule, ruleAt.get(g.rule)! + 0.1);
-        const why = night ? whyFor(ctx.director.current) : undefined;
+        const why = night ? whyFor(ctx.director.current, !ctx.flags.get('morning_seen')) : undefined;
         const young = now - phaseAt;
         // Eine angekündigte Regel bleibt stehen, bis die Situation beginnt.
         const announced = !g && !!briefed && !(why && young < WHY_FIRST_SECONDS);
         const ruleOn = !!rule && (asked || announced || (!!g?.rule && now - ruleAt.get(g.rule)! < RULE_SECONDS));
         const whyOn = !!why && (asked || (!ruleOn && young < WHY_SECONDS));
-        const quiet = now < talkUntil && (act === 1 || ruleOn || whyOn);
+        // Zwischen zwei Aufgaben sagt der Kasten, dass gerade nur zugehört wird. Sonst sucht man in der Nacht nach einer Aufgabe, die es noch nicht gibt.
+        const quiet = act >= 1 && act <= 4 && now < talkUntil;
         const base = g ? describe(ctx, g, timing, ruleOn) : quiet ? { id: -1, text: tr('Hör zu'), quiet: true } : null;
         const view = base && {
           ...base,
@@ -250,7 +250,7 @@ function fallbackPoint(ctx: GameContext, name: string): { point: THREE.Vector3; 
 }
 
 function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[1], ruleOn: boolean) {
-  const byKey = (s: GoalSense) => ctx.sensors.mode === 'mock' || (CAMERA_SENSES.includes(s) && !ctx.sensors.cameraLive);
+  const byKey = (s: GoalSense) => ctx.sensors.mode === 'mock' || (CAMERA_SENSES.includes(s) && ctx.sensors.faceKeys);
   let text = g.text ?? '';
   let detail: string | undefined;
   if (g.kind === 'use' && g.hiddenWay) text = g.text ?? text; // ein Rätsel: nicht verraten, wo

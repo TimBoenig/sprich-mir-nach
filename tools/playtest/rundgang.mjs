@@ -4,7 +4,7 @@
  *   node tools/playtest/rundgang.mjs --phase act2.crew --graphics high [--rooms empfang,flur] [--torch] [--lights off] [--views 3] [--out playtest-out/rundgang]
  * --cam "raum:x,z>x,z@neigung;…": feste Blicke statt der Ecken (Standort > Ziel in Raumkoordinaten), sechs Blicke je Reihe zu --views Bildern. Gut für Flure und Treppen.
  * --tun "js": läuft vor jedem Bild, bekommt g (Spiel), w (Welt), step(n) und die Nummer i, etwa um etwas auszulösen.
- * --stat: Dreiecke und Zeichenaufrufe je Blick. --torch: Taschenlampe an, --lights off: Raumlicht aus, --near: Wand aus 1,2 m Abstand anleuchten. Findet grelle Flächen und tote Ecken im ganzen Haus.
+ * --stat: Dreiecke und Zeichenaufrufe je Blick. --torch: Taschenlampe an, --lights off: Raumlicht aus, --lights spiel: Raumlicht wie im Abschnitt, --near: Wand aus 1,2 m Abstand anleuchten. Findet grelle Flächen und tote Ecken im ganzen Haus.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -54,7 +54,7 @@ try {
         g.player.teleport(V, Math.atan2(-(tx - x), -(tz - z)));
         g.player.pitch = blicke?.[i][4] ?? -0.12;
         B.step(); B.step();
-        w.setRoomLights(room, lights === 'on');
+        if (lights !== 'spiel') w.setRoomLights(room, lights === 'on');
         const on = window.__dread.state().torchOn;
         if (on !== torch) { g.input.pressed.add('KeyF'); B.step(); B.step(); }
         B.step();

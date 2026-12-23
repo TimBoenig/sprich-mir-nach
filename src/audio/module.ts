@@ -3,13 +3,13 @@ import { AudioService } from './service';
 import { Babble, BABBLE_BY_SPEAKER } from './babble';
 import { Speech, speakable } from './speech';
 import { attachHouse } from './house';
+import { STILL_AFTER } from './score';
 
 /** Gründe für eine Pause, in der auch der Ton steht (Pausenmenü, Mikrofon weg, Grafik weg, Absturz-Tafel). */
 const HOLDS = new Set(['menu', 'mic', 'graphics', 'crash']);
-const STRIDE = { walk: 1.7, run: 2.3, crouch: 1.2 };
 
 const svc = new AudioService();
-let nextStep = 0;
+let lastStep = 0;
 let wasMoving = false;
 let house: ReturnType<typeof attachHouse> | null = null;
 
@@ -60,6 +60,7 @@ export default defineModule({
     let babble: Babble | null = null;
     const speech = new Speech(() => svc.engine, import.meta.env?.BASE_URL ?? './');
     svc.speech = speech;
+    speech.onSpoken = (id) => { const s = STILL_AFTER[id]; if (s) svc.engine?.still(s); };
     ctx.bus.on('voice:source', (v) => {
       if (v.update) return;
       const e = svc.engine;
@@ -67,9 +68,9 @@ export default defineModule({
       speech.enabled = ctx.settings.voiceover !== false;
       const spoken = speech.speak({
         id: v.line, speaker: v.speaker, text: v.text, seconds: v.seconds, lang: ctx.settings.language,
-        at: v.at, volume: ctx.settings.masterVolume,
+        at: v.at, volume: 1,
         // Moderator im Sendesaal: Die Saalanlage trägt bis auf die Bühne.
-        carry: v.speaker === 'FILM' && v.kind === 'all' ? 3.2 : undefined,
+        carry: v.speaker === 'FILM' && v.kind === 'all' ? 5 : undefined,
       });
       if (spoken) { babble?.stop(); return; }
       const voice = BABBLE_BY_SPEAKER[v.speaker];
@@ -77,13 +78,13 @@ export default defineModule({
       babble ??= new Babble(e);
       babble.speak(voice, v.text, v.seconds, v.at);
     });
-    ctx.bus.on('phase:change', () => { babble?.stop(); speech.stop(); });
+    ctx.bus.on('phase:change', () => { babble?.stop(); speech.stop(); if (svc.engine?.score.name === 'mus_lied') svc.engine.score.stop(0.8); });
     // Mappe, Album und Minispiele halten nur das Spiel an, nicht den Ton: Dort hört man Bänder ab.
     ctx.bus.on('game:pause', ({ reason }) => { if (HOLDS.has(reason)) svc.hold(true, reason === 'menu' || reason === 'mic'); });
     ctx.bus.on('game:resume', () => { if (svc.held) svc.hold(false); });
 
     ctx.bus.on('game:start', () => {
-      nextStep = ctx.player.stepDistance;
+      lastStep = ctx.player.steps;
     });
   },
 
@@ -97,12 +98,10 @@ export default defineModule({
 
     // Schritte des Spielers
     const p = ctx.player;
-    const stride = p.isCrouching ? STRIDE.crouch : p.isRunning ? STRIDE.run : STRIDE.walk;
-    if (p.isMoving && p.stepDistance >= nextStep) {
+    if (p.steps !== lastStep) {
+      lastStep = p.steps;
       e.sfx.play('footstep', { surface: svc.surface, gain: p.isCrouching ? 0.45 : p.isRunning ? 1.15 : 0.8 });
-      nextStep = p.stepDistance + stride;
     }
-    if (!p.isMoving) nextStep = p.stepDistance + stride * 0.5;
     if (p.isMoving !== wasMoving) {
       wasMoving = p.isMoving;
       e.stalker.setPlayerMoving(p.isMoving);

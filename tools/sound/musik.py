@@ -586,6 +586,71 @@ def erinnerung():
     return L.x
 
 
+def sog():
+    """Akt 3, der Zug hinab: Ein Ton fällt und fällt und kommt nie unten an. Das Morgenlied landet jedes Mal zu tief."""
+    L = Loop(66)
+    n = L.n
+    u = np.arange(n) / n
+    # Endloses Fallen: Oktavtöne sinken je Schleife genau eine Oktave, oben kommt leise der nächste nach
+    for c, det in ((0, 1.0), (1, 1.0035)):
+        s = np.zeros(n)
+        for o in range(7):
+            pos = o + 1 - u
+            f = 27.5 * 2 ** pos * det
+            g = np.exp(-((pos - 3.1) / 1.35) ** 2)
+            # auf ganze Schwingungen bringen, damit die Naht aufgeht
+            ph = np.cumsum(f) / SR
+            s += g * np.sin(2 * np.pi * ph * np.round(ph[-1]) / ph[-1])
+        s *= 0.55 + 0.45 * np.sin(2 * np.pi * 11 * u + c * 0.7) ** 2
+        L.x[:, c] += 0.16 * s
+    beat = 66 / 60  # schwerer Schritt, der vierte fehlt
+    for b in range(60):
+        if b % 4 != 3:
+            L.add(drum(39, 1.5, 1.5, 0.06), b * beat, 0.7 if b % 4 == 0 else 0.4)
+    for at, r in ((0, 33), (16.5, 32), (33, 30), (49.5, 28)):
+        for m, g in ((r, 0.34), (r + 12, 0.16), (r + 13, 0.07)):
+            L.add(strings(m, 19, 360, 3.5, 4), at, g, rng.uniform(-0.5, 0.5))
+        L.add(cello(r + 19, 9, 2.5, 3.5), at + 5.5, 0.07, -0.4)
+    for start, notes in ((8.8, (67, 64, 59)), (28.6, (67, 64, 58)), (41.8, (79, 76, 70)), (57.2, (55, 52, 46))):
+        for i, m in enumerate(notes):
+            L.add(felt(m, 6.5, 1100), start + i * beat, 0.3, 0.25)
+            if i == 2:
+                L.add(choir(m, 5, (380, 800), 0.6, 3.4, 4), start + i * beat, 0.35, 0.4)
+    for at in (14.3, 36.3, 53.9):
+        s = metal(5, rng.uniform(150, 260))[::-1]
+        L.add(s * env(len(s), 0.5, 0.05), at, 0.045, rng.uniform(-0.8, 0.8))
+    L.room(4.2, 0.5, 1700)
+    return lift(L.x)
+
+
+def fremd():
+    """Nachgebautes Zuhause, Köder, der Platz: Die Kopie spielt die Musik vom Morgen nach. Jeder Schlag sitzt genau, und kein Schluss stimmt."""
+    beat = 60 / 76
+    L = Loop(16 * 4 * beat)
+    form = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 5, 2, 9)
+    for bar in range(16):
+        at = bar * 4 * beat
+        root, notes = MORGEN_CHORDS[form[bar]]
+        for q in (0, 1, 2, 3):  # stur auf jeden Schlag, die Lockerheit hat sie nicht begriffen
+            for i, m in enumerate(notes):
+                L.add(epiano(m - (1 if bar % 4 == 3 and i == 1 else 0), 0.8), at + q * beat, 0.07, -0.35)
+        L.add(bass(root - 12, 1.2), at, 0.4)
+        L.add(strings(notes[0], 4 * beat + 1, 800, 1, 1.2, 4), at, 0.05, 0.5)
+    # Sol Mi Do, gesungen von etwas, das den Mund noch übt; der letzte Ton ist immer ein anderer Fehler
+    for bar, notes in ((0, (67, 64, 59)), (4, (67, 64, 61)), (8, (69, 65, 59)), (12, (67, 64, 58))):
+        for i, m in enumerate(notes):
+            d = beat * (0.95 if i < 2 else 3.6)
+            L.add(choir(m, d + 0.25, (430, 820) if i < 2 else (560, 980), 0.09, 0.25 if i < 2 else 1.4, 2), (bar * 4 + i) * beat, 0.55, 0.1)
+            L.add(vibes(m + 12, 2.4), (bar * 4 + i) * beat, 0.09, 0.3)
+    for bar in (3, 10, 14):  # Sie pfeift. Es ist keine Luft drin.
+        for i, m in enumerate((79, 76, 71)):
+            t = np.arange(int(0.8 * beat * SR)) / SR
+            L.add(np.sin(2 * np.pi * hz(m) * t) * env(len(t), 0.03, 0.1), (bar * 4 + 1 + i * 0.5) * beat, 0.03, -0.3)
+    L.wow(0.0035, 10)
+    L.room(1.6, 0.3, 2600)
+    return tape_colour(L.x, 90, 4800)
+
+
 def finale():
     """Akt 4, der Weg hinaus: ein Achtelmuster, das nie loslässt, darüber das Morgenlied als Warnung."""
     beat = 60 / 96
@@ -616,7 +681,7 @@ def finale():
     return lift(L.x)
 
 
-OWN.update({'mus_morgen': morgen, 'mus_hausfunk': hausfunk, 'mus_gang': gang, 'mus_keller': keller, 'mus_show': show, 'mus_erinnerung': erinnerung, 'mus_finale': finale})
+OWN.update({'mus_morgen': morgen, 'mus_hausfunk': hausfunk, 'mus_gang': gang, 'mus_keller': keller, 'mus_show': show, 'mus_erinnerung': erinnerung, 'mus_finale': finale, 'mus_sog': sog, 'mus_fremd': fremd})
 
 
 if __name__ == '__main__':

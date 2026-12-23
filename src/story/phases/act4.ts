@@ -20,15 +20,17 @@ import { tr } from '../../i18n/lang';
 
 export const act4: PhaseDef[] = [
   scene('act4.stairs', 'act4', { spawn: 'stairs', next: 'act4.memory', checkpoint: true, decay: 0.9 }, async (s) => {
-    await s.say('A4_TRE_01');
-    await s.wait(3);
-    await s.say('A4_TRE_02');
-    await s.wait(3);
-    await s.say('A4_TRE_03');
-    await s.wait(2.5);
-    await s.say('A4_TRE_04');
-    await s.say('A4_TRE_05');
-    await s.reach('zone.archive', { fallbackWait: 2, goal: tr('Geh die Treppe hinunter ins Archiv') });
+    // Sie zählt die Stufen mit, während der Spieler sie geht.
+    await s.lead('zone.archive', tr('Geh die Treppe hinunter ins Archiv'), async () => {
+      await s.say('A4_TRE_01');
+      await s.wait(3);
+      await s.say('A4_TRE_02');
+      await s.wait(3);
+      await s.say('A4_TRE_03');
+      await s.wait(2.5);
+      await s.say('A4_TRE_04');
+      await s.say('A4_TRE_05');
+    });
     s.next();
   }),
 
@@ -47,6 +49,7 @@ export const act4: PhaseDef[] = [
     await s.say('A4_ARC_08');
     s.offer('archive.tape4', tr('Diktatband 4 anhören'), () => void playTape(s, 4));
     await vater.kopfhoerer();
+    await vater.zettel();
     await invitation(s);
     vater.ende();
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
@@ -69,7 +72,9 @@ export const act4: PhaseDef[] = [
     // Ende C offer only when all five tapes were heard
     // Ende C: alle fünf Bänder, oder Band 5 und Junas Tagebuch (Fassung 2, damit der Weg auffindbar ist)
     const cReady = (): boolean => Number(ctx.flags.get('tapes_heard', 0)) >= 5 || (!!ctx.flags.get('tape_5') && !!ctx.services.tryGet('mappe')?.hasFund('10'));
-    if (cReady() || (await s.until(cReady, 40))) {
+    // Der Weg hinaus steht sofort da. Solange der Spieler sich noch umsieht, kann er die fehlenden Stücke finden.
+    if (!cReady()) await s.task(tr('Sieh dich in Junas Zimmer um. Zurück geht es durchs Archiv'), () => s.until(() => cReady() || !s.obj('zone.archive') || s.near('zone.archive')), { kind: 'go', target: 'zone.archive' });
+    if (cReady()) {
       await s.sayAll('A4_JUN_C1', 'A4_JUN_C2', 'A4_JUN_C3', 'A4_JUN_C4');
       s.ui('A4_JUN_C5');
       s.cue('juna.mic:on');
@@ -148,15 +153,17 @@ export const act4: PhaseDef[] = [
     ctx.services.tryGet('mappe')?.forge('F4'); // noch eine fremde Notiz, diesmal ohne Prüfblatt
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
     s.cue('sfx:gong');
+    lager(s, true);
     await s.say('A4_UHR_04');
     const songFailed = ctx.flags.get('song_result') === 'failed';
     if (songFailed) await s.say('A4_RUE_08');
-    // Immer: Ohne diesen Satz käme die Durchsage A4_PLN_05 („weicht vom Plan ab“) aus dem Nichts.
-    await s.say('A4_PLN_04');
-    if (!songFailed) await s.say('A4_RUE_07');
-    lager(s, true);
-    await s.say('A4_RUE_03');
-    await s.say('A4_RUE_04');
+    await s.lead('zone.blanks', T('HOR_INV_Z0'), async () => {
+      // Immer: Ohne diesen Satz käme die Durchsage A4_PLN_05 („weicht vom Plan ab“) aus dem Nichts.
+      await s.say('A4_PLN_04');
+      if (!songFailed) await s.say('A4_RUE_07');
+      await s.say('A4_RUE_03');
+      await s.say('A4_RUE_04');
+    }, { soft: true });
     await inventory(s);
     await marsch(s);
     // act4.erase schließt die Tür hinter dem Spieler ab. Bis dahin muss er hindurch sein, sonst sitzt er im Lager fest.

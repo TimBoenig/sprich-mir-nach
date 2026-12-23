@@ -156,8 +156,7 @@ export const boiler: PhaseDef = scene('act3.boiler', 'act3', { spawn: 'heizungsk
   aside(s, 'A3_KEL_15');
   if (!await hide(s)) return;
   mood(s, 'idle');
-  await s.say('A3_KEL_14');
   s.cue('door.unlock:tuer_schlafsaal');
-  await s.reach('zone.schlafsaal', { fallbackWait: 1, goal: T('ZIEL_KEL_4') });
+  await s.lead('zone.schlafsaal', T('ZIEL_KEL_4'), () => s.say('A3_KEL_14'));
   s.next();
 });

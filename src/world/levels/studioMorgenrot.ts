@@ -75,12 +75,17 @@ const empfangSize = { w: 8, d: 6 };
 export const EMPFANG_MITTE = 2.45;
 /** Platz auf dem runden Tresen: Winkel in Grad (positiv nach Süden), Abstand vom Mittelpunkt. */
 const tresen = (winkel: number, r = 1.4): { x: number; z: number; y: number; rot: number } => ({ x: 0.15 + Math.cos(winkel * Math.PI / 180) * r, z: EMPFANG_MITTE + Math.sin(winkel * Math.PI / 180) * r, y: 1.06, rot: 90 - winkel });
+/** Zwei Deckenlampen und der Schein der Sonne hinter dem Tresen. Nachts ist nur sie noch da: rot und schwach, sie geht nie aus. */
+const empfangLicht = (nacht: boolean): LampDef[] => [
+  { x: 2.6, z: EMPFANG_MITTE, fixture: 'none' }, { x: 5.9, z: EMPFANG_MITTE, fixture: 'none' },
+  { x: 0.75, z: EMPFANG_MITTE, y: 1.9, kind: 'point', range: 5, fixture: 'none', ...(nacht ? { color: 'coral', intensity: 0.2, always: true } : { color: 'sun', intensity: 0.45 }) },
+];
 const empfang: RoomDef = {
   id: 'empfang', name: tr('Empfang'), x: 0, z: 0, ...empfangSize, surface: 'teppich',
   floor: { color: 'tinte', pattern: 'carpet', grime: 1.4, roughness: 1 }, wall: 'wall',
   windows: [{ side: 'w', at: 4.7, width: 1.6 }],
   // Leuchten in den Balken (strahlendecke), dazu der Schein der Sonne
-  lamps: [{ x: 2.6, z: EMPFANG_MITTE, fixture: 'none' }, { x: 5.9, z: EMPFANG_MITTE, fixture: 'none' }, { x: 0.75, z: EMPFANG_MITTE, y: 1.9, kind: 'point', color: 'sun', range: 5, intensity: 0.45, fixture: 'none' }],
+  lamps: empfangLicht(false),
   triggers: [{ id: 'empfang_theke', x: 2, z: 1.2, w: 1.8, d: 2.8 }, { id: 'empfang_ausgang', x: 2.8, z: 4.2, w: 2.4, d: 1.8 }],
   props: [
     { id: 'empfang_theke', type: 'rundtresen', x: 0.15, z: EMPFANG_MITTE, rot: 90 },
@@ -110,7 +115,7 @@ const empfang: RoomDef = {
   variants: {
     // Der Empfang ab dem Telefonanruf: draußen Nacht, niemand am Tresen, aber jemand war da.
     nachhall: {
-      lightsOn: false,
+      lightsOn: false, lamps: empfangLicht(true),
       changeProps: {
         empfang_theke: { params: { text: tr('STUDIO MORGEN') } },
         empfang_abschied: { params: { text: tr('WIEDERHÖREN') } },
@@ -123,7 +128,7 @@ const empfang: RoomDef = {
     falsch: { changeProps: { empfang_sonne: { params: { mund: true, fest: true } } } },
     // Finale an der Tür: Das Haus hat sich versammelt.
     finale: {
-      lightsOn: false,
+      lightsOn: false, lamps: empfangLicht(true),
       changeProps: { empfang_theke: { params: { text: tr('MORGEN') } }, empfang_abschied: { params: { text: tr('HÖREN') } }, empfang_sonne: { params: { mund: true } }, empfang_spruch: { params: { text: tr('Wer von euch ist 0417?'), w: 2.4 } }, empfang_uhr: { params: { running: false, time: 3 * 60 + 7 } } },
       addProps: [
         rohling('empfang_r_theke', 0.62, 3.3, 90), rohling('empfang_r_1', 6.9, 4.6, 215), rohling('empfang_r_2', 7.3, 2.8, 250),
@@ -267,12 +272,14 @@ const sonnengang: RoomDef = {
 const regieSize = { w: 5, d: 4.5 };
 const regie: RoomDef = {
   id: 'regie', name: tr('Regie'), x: -2.4, z: -4.7, ...regieSize, surface: 'teppich',
-  floor: { color: 'petrol', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.14 }, wall: 'wall',
-  lamps: [{ x: 2.5, z: 2.6 }],
+  floor: { color: 'tinte', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.14 }, wall: 'wall',
+  // Lampe 1: Zeiger und Lämpchen des Pults leuchten weiter, wenn das Raumlicht aus ist
+  lamps: [{ x: 2.5, z: 2.6 }, { x: 2.6, z: 1.15, y: 1.25, kind: 'point', color: 'cream', range: 3.2, intensity: 0.14, always: true, fixture: 'none' }],
   props: [
     { id: 'regie_pult', type: 'mischpult', x: 2.6, z: 0.85, params: { w: 1.7 } },
     // Nachträglich aufs Pult geschraubt. Der Schieber steht dort, wo die Stimme des Spielers gerade steht (story/extras/regler.ts).
     { id: 'regie_stimmregler', type: 'stimmregler', x: 2.6, z: 0.8, y: 0.84 },
+    { id: 'regie_teppich', type: 'teppich', x: 2.6, z: 2.15, params: { w: 2.2, d: 1.5, color: 'brown', inner: 'orange' } },
     { id: 'regie_stuhl', type: 'stuhl', x: 2.6, z: 1.75, rot: 180, params: { color: 'orange' } },
     // Die große Maschine: Hier läuft ab Akt 2 die Spule 0417.
     { id: 'regie_band_0417', type: 'tonband', x: 0.4, z: 1.3, rot: 90, params: { prompt: tr('Band ansehen') } },
@@ -293,15 +300,17 @@ const kabineSize = { w: 4, d: 4 };
 const stimmkabine1: RoomDef = {
   wainscot: false,
   id: 'stimmkabine_1', name: 'Stimmkabine 1', x: -1.4, z: -8.9, ...kabineSize, h: 2.6, surface: 'teppich', tags: ['sicher'],
-  floor: { color: 'orange', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.14 }, wall: { color: 'lilac' },
-  lamps: [{ x: 2, z: 2 }],
+  // Nussbaum und dunkler Schaum: Hell ist nur der Platz am Mikrofon
+  floor: { color: 'brown', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.14 }, wall: { color: 'wood', pattern: 'panel', patternColor: 'black', roughness: 0.6 },
+  lamps: [{ x: 1.7, z: 2.1, angle: 0.85, intensity: 0.8 }, { x: 2.4, z: 2, intensity: 0.32, fixture: 'none' }],
   props: [
     // Spieler steht nördlich vom Mikro und schaut nach Süden durch das Fenster in die Regie.
     { id: 'kabine1_mikro', type: 'st_platz', x: 1.6, z: 2.6, rot: 180, params: { visual: 'mikro', prompt: tr('Ans Mikrofon treten'), dist: 0.8 } },
+    { id: 'kabine1_teppich', type: 'wandsonne', x: 1.6, z: 1.95, params: { r: 1.05, ganz: true, liegend: true, farben: ['tinte', 'orange', 'sun', 'orange'] } },
     { id: 'kabine1_pult', type: 'textpult', x: 2.35, z: 2.75, rot: 165 },
     { id: 'kabine1_kopfhoerer', type: 'kopfhoerer', ...wall(kabineSize, 'e', 2.9, 1.5) },
-    { id: 'kabine1_akustik_n', type: 'akustik', ...wall(kabineSize, 'n', 2, 1.4), params: { w: 3.3, h: 1.8 } },
-    { id: 'kabine1_akustik_w', type: 'akustik', ...wall(kabineSize, 'w', 2, 1.4), params: { w: 3.3, h: 1.8 } },
+    { id: 'kabine1_akustik_n', type: 'akustik', ...wall(kabineSize, 'n', 2, 1.4), params: { w: 3.3, h: 1.8, color2: 'brown' } },
+    { id: 'kabine1_akustik_w', type: 'akustik', ...wall(kabineSize, 'w', 2, 1.4), params: { w: 3.3, h: 1.8, color2: 'brown' } },
     aufnahme('kabine1_aufnahme', kabineSize, 's', 1.7, 2.35), vu('kabine1_vu', kabineSize, 's', 0.45, 1.5), speaker('kabine1_lautsprecher', kabineSize, 'e', 0.5, 2.05),
     { id: 'kabine1_hocker', type: 'hocker', x: 0.6, z: 0.7, params: { color: 'sun' } },
     { id: 'kabine1_band', type: 'tonband', x: 3.55, z: 0.4, params: { prompt: null } },
@@ -314,12 +323,13 @@ const booth2Size = { w: 2.5, d: 2.5 };
 const stimmkabine2: RoomDef = {
   wainscot: false,
   id: 'stimmkabine_2', name: 'Stimmkabine 2', x: 9.5, z: -23.1, ...booth2Size, h: 2.4, surface: 'teppich', tags: ['sicher'],
-  floor: { color: 'lilac' }, wall: { color: 'sky' },
-  lamps: [{ x: 1.25, z: 1.25, range: 4, fixture: 'none', y: 1.6 }],
+  // Rot und eng wie ein Rachen, Licht kommt nur von der Stehlampe
+  floor: { color: 'tinte', pattern: 'carpet' }, wall: { color: 'brown', grime: 1.4 },
+  lamps: [{ x: 1.85, z: 0.62, y: 1.45, range: 4, kind: 'point', color: 'sun', intensity: 0.5, fixture: 'none' }],
   props: [
-    { id: 'kabine2_akustik_n', type: 'akustik', ...wall(booth2Size, 'n', 1.25, 1.3), params: { w: 2.3, h: 2.0, color: 'sky', color2: 'mint' } },
-    { id: 'kabine2_akustik_w', type: 'akustik', ...wall(booth2Size, 'w', 1.25, 1.3), params: { w: 2.3, h: 2.0, color: 'sky', color2: 'mint' } },
-    { id: 'kabine2_akustik_e', type: 'akustik', ...wall(booth2Size, 'e', 1.25, 1.3), params: { w: 2.3, h: 2.0, color: 'sky', color2: 'mint' } },
+    { id: 'kabine2_akustik_n', type: 'akustik', ...wall(booth2Size, 'n', 1.25, 1.3), params: { w: 2.3, h: 2.0, color: 'coral', color2: 'brown' } },
+    { id: 'kabine2_akustik_w', type: 'akustik', ...wall(booth2Size, 'w', 1.25, 1.3), params: { w: 2.3, h: 2.0, color: 'coral', color2: 'brown' } },
+    { id: 'kabine2_akustik_e', type: 'akustik', ...wall(booth2Size, 'e', 1.25, 1.3), params: { w: 2.3, h: 2.0, color: 'coral', color2: 'brown' } },
     { id: 'kabine2_hocker', type: 'hocker', x: 0.7, z: 0.7, params: { color: 'sun' } },
     { id: 'kabine2_lampe', type: 'stehlampe', x: 2.1, z: 0.4 },
     { id: 'kabine2_mikro', type: 'mikro', x: 1.9, z: 1.7, rot: -120 },
@@ -334,8 +344,9 @@ const teeSize = { w: 4.5, d: 4 };
 const teekueche: RoomDef = {
   wainscot: false,
   id: 'teekueche', name: tr('Teeküche'), x: 6.0, z: -4.2, ...teeSize, surface: 'fliese',
-  floor: 'tiles', wall: { color: 'sun' },
-  lamps: [{ x: 2.2, z: 2 }],
+  floor: 'tiles', wall: { color: 'sun', pattern: 'wallpaper', patternColor: 'orange', patternScale: 0.6 },
+  // Die Pendelleuchte über dem Tisch macht das Licht, die Decke hilft nur
+  lamps: [{ x: 2.6, z: 2.7, y: 1.66, angle: 1.2, intensity: 0.2, fixture: 'none' }, { x: 1.9, z: 1.7, intensity: 0.36 }],
   props: [
     { id: 'tee_zeile', type: 'kuechenzeile', x: 1.7, z: 0.33, params: { w: 2.4, color: 'petrol' } },
     { id: 'tee_kessel', type: 'st_halten', x: 2.5, z: 0.38, y: 0.9, params: { visual: 'kocher', seconds: 4, prompt: tr('Wasser kochen') } },
@@ -395,8 +406,9 @@ const lichtstudio: RoomDef = {
     { id: 'studio_kamera', type: 'st_platz', x: 3.3, z: 3.1, rot: 90, params: { visual: 'atelier', prompt: tr('Auf den Hocker setzen'), dist: 2.2, seated: true, lookLimit: 80 } },
     // Nach dem Schlafbild steht er einen halben Meter näher: world.changeProp('studio_hocker', { x: 5.25 }, 'eyesClosed')
     { id: 'studio_hocker', type: 'hocker', x: 5.75, z: 3.1, params: { h: 0.5, color: 'sun' } },
-    { id: 'studio_blitz_l', type: 'blitzfluegel', x: 3.6, z: 0.95, rot: 50 },
-    { id: 'studio_blitz_r', type: 'blitzfluegel', x: 3.6, z: 5.15, rot: 130 },
+    // Beide Schirme stehen dicht an der Wand: In einer Lücke dahinter klemmte man fest
+    { id: 'studio_blitz_l', type: 'blitzfluegel', x: 3.6, z: 0.65, rot: 50 },
+    { id: 'studio_blitz_r', type: 'blitzfluegel', x: 3.6, z: 5.55, rot: 130 },
     { id: 'studio_monitor', type: 'monitor', x: 2.35, z: 0.85, rot: 48, params: { stand: 0.95, text: tr('Bitte lächeln') } },
     { id: 'studio_puppe', type: 'rohling', x: 0.82, z: 5.47, rot: 140 },
     { id: 'studio_puppe_schild', type: 'schild', ...wall(studioSize, 's', 1.9, 1.5), params: { text: tr('Musterfigur\nBitte nicht berühren'), w: 0.6, aspect: 2.4 } },

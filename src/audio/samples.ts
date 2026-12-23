@@ -39,6 +39,8 @@ export class Samples {
   private loops = new Map<string, Promise<LoopClip | null>>();
   private scores = new Map<string, Promise<AudioBuffer | null>>();
   private decks = new Map<string, Deck>();
+  /** Bleibt bestehen: Räumt der Browser den Kontext weg, während er noch entpackt, kommt nie eine Antwort. */
+  private decoder: OfflineAudioContext | null = null;
   private index: Promise<void> | null = null;
   private ready: Promise<void> | null = null;
   /** Zum Messen und als Notausgang: nur erzeugte Klänge. */
@@ -78,7 +80,7 @@ export class Samples {
       if (!r.ok) return null;
       const data = await r.arrayBuffer();
       try {
-        return await new OfflineAudioContext(1, 1, RATE).decodeAudioData(data.slice(0));
+        return await (this.decoder ??= new OfflineAudioContext(1, 1, RATE)).decodeAudioData(data.slice(0));
       } catch {
         return await this.ctx.decodeAudioData(data);
       }

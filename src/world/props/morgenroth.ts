@@ -6,9 +6,11 @@ import * as THREE from 'three';
 import { ball, capsule, put } from '../build/shapes';
 import { createGestalt } from '../style/gestalten';
 import type { Figur } from '../style/figur';
+import { mundBei, mundfolge, type Laut, type Mundbild } from '../style/lippen';
 import { createGestaltMotion } from '../style/gestaltMotion';
 import { Streifen } from '../build/streifen';
 import { SCHACHT } from './bandwerk';
+import { blatt, seite } from './druck';
 import { registerProp } from './registry';
 import { buildHeadphones } from './tontechnik';
 
@@ -19,7 +21,7 @@ const zu = (x: number, ziel: number, tempo: number, dt: number): number => x + (
 registerProp('morgenroth', (b) => {
   /**
    * api: kopf(nicken, gier, roll in Grad, tempo) führt den Kopf langsam, 0 Nicken heißt gesenkt wie in der Haltung.
-   * kopfhoerer(an), mitsprechen(an): der Kiefer spricht stumm mit, hand('ruhe' | 'tasten' | 'heben'), finger(an): klopft das Morgenlied,
+   * kopfhoerer(an), mitsprechen(an): der Kiefer spricht stumm mit, hand('ruhe' | 'tasten' | 'heben'), finger(an): klopft das Morgenlied, zettel(an): Papier in der rechten Hand,
    * traene(): eine Träne läuft in den Bart, wach(an): Augen auf (Ende C).
    */
   const fig = createGestalt(b.ctx.style.materials, { wer: 'morgenroth', sit: true, height: 1.8, seed: 0.31 });
@@ -33,6 +35,11 @@ registerProp('morgenroth', (b) => {
   const hoerer = put(g.head, new THREE.Group(), 0, 0.062, 0.012, deg(-8));
   buildHeadphones(b, hoerer);
   hoerer.scale.set(1.26, 1.12, 1.2);
+
+  // Der Zettel für den Spieler, zwischen den Fingern der rechten Hand
+  const zettel = put(g.handR, new THREE.Group(), 0, -0.13, 0.03, deg(75), 0, deg(8));
+  blatt(zettel, 0.11, 0.15, seite(b, 3), 0, 0.004, 7);
+  zettel.visible = false;
 
   // Tränen: Spur auf jeder Wange und ein Tropfen, der sie zieht
   const nass = b.m({ color: 'white', roughness: 0.05, grime: 0, opacity: 0.75 } as never);
@@ -55,6 +62,9 @@ registerProp('morgenroth', (b) => {
     return out.length > 2 ? out : null;
   };
 
+  /** Lippen zur Aufnahme (voiceSource.ts). Ohne Ton bewegt er den Kiefer nach Gefühl. */
+  const mund: Mundbild = { auf: 0, rund: 0, breit: 0 };
+  let zeile = '', folge: Laut[] = [], stille = 9, rund = 0;
   let wach = false, mit = false, hand: 'ruhe' | 'tasten' | 'heben' = 'ruhe', klopf = -1;
   const kopf = { n: 0, y: 0, r: 0, tempo: 1.2 }, ist = { n: 0, y: 0, r: 0, kiefer: 0, tast: 0, heb: 0 };
   const dir = new THREE.Vector3(), pos = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
@@ -66,9 +76,11 @@ registerProp('morgenroth', (b) => {
     motion.setHead(deg(ist.y), deg(ist.n) + 0.012 * Math.sin(time * 0.5), deg(ist.r + 1.2 * Math.sin(time * 0.23)));
     motion.update(dt, time, sense);
     // Kiefer: Silben, dazwischen kurze Pausen. Man sieht es nur am Bart
-    const silbe = mit ? Math.max(0, Math.sin(time * 15.5) * 0.6 + Math.sin(time * 9.1 + 1) * 0.5) * (Math.sin(time * 2.3) > -0.75 ? 1 : 0) : 0;
+    stille += dt;
+    const silbe = mit && stille < 0.15 ? mund.auf : mit ? Math.max(0, Math.sin(time * 15.5) * 0.6 + Math.sin(time * 9.1 + 1) * 0.5) * (Math.sin(time * 2.3) > -0.75 ? 1 : 0) : 0;
     ist.kiefer = zu(ist.kiefer, silbe * 0.34, 22, dt);
     figur.gesichtsform('schrei', ist.kiefer);
+    rund = zu(rund, mit && stille < 0.15 ? mund.rund * 0.8 : 0, 22, dt); figur.gesichtsform('rund', rund);
     figur.gesichtsform('laecheln', 0);
     // Handflächen liegen auf den Lehnen
     g.handL.rotation.x -= 0.42; g.handR.rotation.x -= 0.42;
@@ -107,7 +119,12 @@ registerProp('morgenroth', (b) => {
   b.api('kopf', ((nicken: number, gier = 0, roll = 0, tempo = 1.2) => { Object.assign(kopf, { n: nicken, y: gier, r: roll, tempo }); }) as never);
   b.api('kopfhoerer', ((an: boolean) => { hoerer.visible = an; }) as never);
   b.api('mitsprechen', ((an: boolean) => { mit = an; }) as never);
+  b.api('lippen', ((text: string, u: number, pegel: number) => {
+    if (text !== zeile) { zeile = text; folge = mundfolge(text); }
+    mundBei(folge, u, mund); mund.auf *= 0.35 + 0.65 * pegel; stille = 0;
+  }) as never);
   b.api('hand', ((was: typeof hand) => { hand = was; }) as never);
+  b.api('zettel', ((an: boolean) => { zettel.visible = an; }) as never);
   b.api('finger', (() => { klopf = 0; }) as never);
   b.api('traene', (() => { for (const t of traenen) { t.t = 0; t.verz = t.s > 0 ? 1.4 : 0; } }) as never);
   b.api('wach', ((an: boolean) => {

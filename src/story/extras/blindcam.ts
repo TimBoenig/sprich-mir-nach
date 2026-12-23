@@ -6,6 +6,6 @@ export const CAMERA_FREE = 'camera_free';
 
 /** Sieht die Kamera den Spieler nicht? Ohne Kamera zählt auch die Taste für geschlossene Augen. */
 export function cameraBlind(ctx: GameContext): boolean {
-  const { camera: cam, cameraLive } = ctx.sensors;
-  return cam.covered || !cam.faceVisible || (!cameraLive && cam.eyesClosed);
+  const { camera: cam, faceKeys } = ctx.sensors;
+  return cam.covered || !cam.faceVisible || (faceKeys && cam.eyesClosed);
 }

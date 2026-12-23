@@ -26,9 +26,11 @@ B = {n: i for i, n in enumerate(BONES)}
 S = 1024
 # Felder auf der Oberfläche: x, y, Breite, Höhe in Bildpunkten
 ISLAND = {
-    'kopf': (12, 12, 600, 460), 'haar': (636, 12, 376, 250), 'auge': (636, 276, 90, 90), 'mund': (740, 276, 90, 90), 'schuh': (846, 276, 166, 90),
+    'kopf': (12, 12, 600, 460), 'haar': (636, 12, 376, 92), 'schale': (524, 1036, 480, 200), 'auge': (636, 276, 90, 90), 'mund': (740, 276, 90, 90), 'schuh': (846, 276, 166, 90),
     'hand': (12, 1036, 500, 232), 'rumpf': (12, 486, 600, 380), 'arm': (636, 486, 180, 526), 'bein': (832, 486, 180, 526), 'saum': (12, 880, 600, 132),
 }
+
+FUSS = (524, 1140, 480, 132)  # nur bei Barfüßigen, die Kragenteile bekommen dann weniger Platz
 
 
 def smooth(a, b, x):
@@ -230,14 +232,15 @@ class Figur(Teile):
         if 'zugewachsen' in sp: self.zugewachsen(**sp['zugewachsen'])
         if 'tuer' in sp: self.gesichtstuer(**sp['tuer'])
         self.kleidung(kleid)
+        self.B = B
         if 'tracht' in sp:
             self.tuch_fertig(B)
             for name, k in sp.get('fell', ()): self.fell(name, **k)
             self.anziehen(sp)
-            if 'haar' in sp: self.frisur(sp['haar'])
-        elif 'haar' in sp: self.haare(sp['haar'])
+            if sp.get('fell'): self.bartkarten()
+        if 'haar' in sp: self.frisur(sp['haar'])
+        if 'zugewachsen' not in sp and 'tapete' not in sp: self.wimpern(.0085 if sp['gender'] < .5 else .0058)
         if 'dutt' in sp: self.dutt(**sp['dutt'])
-        if 'kapuze' in sp: self.haare(sp['kapuze'], 'kapuze')
         if 'bart' in sp: self.bart(**sp['bart'])
 
     def kleidung(self, kleid):
@@ -350,7 +353,7 @@ class Figur(Teile):
         for l, L, s in SIDES:
             fs = [f for f in ti if min(self.w['thigh_' + l][f] + self.w['calf_' + l][f] + self.w['foot_' + l][f] + self.w['ball_' + l][f] + self.w['pelvis'][f]) > 0.5 and max(P[f][:, 1]) < hipy + 0.08 and min(P[f][:, 0] * s) > -0.012 and min(P[f][:, 1]) > ((.02 if "tracht" in sp else 0.075) if kleid == 'rock' else 0.05 if 'tracht' not in sp else -1)]
             i, T = self.sub(fs); q = P[i]; Wb = W[i]
-            if 'tracht' in sp and kleid != 'rock': q, T, Wb = beschneiden(q, T, q[:, 1] - .036, Wb)
+            if 'tracht' in sp and kleid != 'rock': q, T, Wb = beschneiden(q, T, q[:, 1] - sp.get('hosensaum', .036), Wb)
             n = self.normals(q, T)
             if kleid == 'rock': r = q + n * 0.0015
             else:
@@ -361,9 +364,10 @@ class Figur(Teile):
                 ax = np.interp(q[:, 1], [0.08, J['knee' + L][1], hipy], [0, 0, 0])
                 y = q[:, 1]
                 r += n * (0.0045 * np.sin(y * 70 + 2 * np.sin(np.arctan2(q[:, 2] - kz, q[:, 0] - kx))) * (np.exp(-((y - J['knee' + L][1]) / 0.08) ** 2) + 0.8 * np.exp(-((y - 0.1) / 0.07) ** 2)))[:, None]
-            if 'tracht' in sp and kleid != 'rock': r[q[:, 1] < .0385, 1] = .022
+            if 'tracht' in sp and kleid != 'rock': r[q[:, 1] < sp.get('hosensaum', .036) + .0025, 1] = sp.get('hosensaum', .036) - .014
             m = r.copy(); m[:, 0] = (r[:, 0] - J['knee' + L][0]) * s; m[:, 2] -= J['knee' + L][2]
             self.add('bein' + L, 'bein', r, T, Wb, self.cyl(m, 0, 0, hipy + 0.09, 0.04))
+            if sp.get('barfuss'): self.fuss(l, L, s); continue
             # Schuhe aus der Fußhülle: Zehen verschmelzen, gerade Sohle, Absatz
             fs = [f for f in ti if min(self.w['calf_' + l][f] + self.w['foot_' + l][f] + self.w['ball_' + l][f]) > 0.6 and max(P[f][:, 1]) < (0.085 if kleid == 'rock' else 0.115)]
             i, T = self.sub(fs); q = self.relax(P[i], T, 5, 0.5); n = self.normals(q, T)
@@ -371,6 +375,15 @@ class Figur(Teile):
             Wk = np.zeros((len(i), len(BONES))); Wk[:, B['knee' + L]] = 1
             lo, hi = r.min(0), r.max(0)
             self.add('schuh' + L, 'schuh', r, T, Wk, np.stack([(r[:, 2] - lo[2]) / (hi[2] - lo[2]) * 0.96 + 0.02, 0.96 - (r[:, 1] - lo[1]) / (hi[1] - lo[1]) * 0.92], 1))
+
+    def fuss(self, l, L, s):
+        """Nackter Fuß: die Haut des Körpers bis unter den Hosensaum. Oberseite und Sohle liegen nebeneinander, die Zehen rechts."""
+        P = self.P; fw = self.w['calf_' + l] + self.w['foot_' + l] + self.w['ball_' + l]
+        i, T = self.sub([f for f in self.G['body'] if min(fw[f]) > .6 and max(P[f][:, 1]) < self.spec.get('hosensaum', .036) + .075]); q = P[i]; lo, hi = q.min(0), q.max(0)
+        oben = (self.normals(q, T)[T][:, :, 1].mean(1) > -.35)
+        for half, sel in enumerate((T[oben], T[~oben])):
+            a, t = np.unique(sel, return_inverse=True); x = (q[a, 0] - lo[0]) / (hi[0] - lo[0]); x = x if s < 0 else 1 - x
+            self.add(f'fuss{L}{half}', FUSS, q[a], t.reshape(-1, 3), self.W[i][a], np.stack([(q[a, 2] - lo[2]) / (hi[2] - lo[2]) * .97 + .015, x * .47 + .015 + .5 * half], 1))
 
     def stulpe(self, r, rim, sel, W, L):
         e = [x for x in rim if sel[x[0]] and sel[x[1]] and r[x[0], 1] < self.J['elbow' + L][1]]
@@ -474,7 +487,7 @@ class Figur(Teile):
         W = np.zeros((len(Q), len(BONES))); W[:, B['head']] = 1; self.add('haar_dutt', 'haar', Q, T, W, U)
 
     def haare(self, art, name='haar'):
-        """Frisur als Schale über dem Schädel. Der Rand folgt einer Haarlinie je Richtung. Auch die Kapuze ist so eine Schale, nur dicker."""
+        """Frisur als Schale über dem Schädel. Der Rand folgt einer Haarlinie je Richtung. """
         P, J = self.P, self.J
         fs = [f for f in self.G['body'] if min(P[f][:, 1]) > J['neck'][1] and max(abs(P[f][:, 0])) < 0.2]
         skull = trimesh.Trimesh(P, tri(fs), process=False)
@@ -523,7 +536,7 @@ class Figur(Teile):
         Wq = np.zeros((len(Q), len(BONES))); low = smooth(J['neck'][1] + 0.09, J['neck'][1] - 0.02, Q[:, 1])
         Wq[:, B['head']] = 1 - 0.7 * low; Wq[:, B['spine']] = 0.7 * low
         uv = np.stack([np.tile(np.arange(NA) / NA, nr), np.repeat(np.minimum(np.arange(nr) / NT, 1), NA)], 1)
-        self.add(name, 'haar', Q, T, Wq, uv)
+        self.add(name, 'schale', Q, T, Wq, uv)
         rng = np.random.default_rng(5)
         for s in range(art.get('straehnen', 0)):
             # einzelne nasse Strähnen, die über die Frisur hinaus hängen, auch vor dem Gesicht
@@ -627,14 +640,18 @@ def schreiben(fig, out, name):
     UV = np.clip(np.stack([UV[:, 0], 1 - UV[:, 1]], 1), 0, 1)
     # Normalen über Nähte hinweg glätten: gleiche Punkte desselben Teils zusammen, sonst sieht man die Naht
     N = np.zeros_like(P); q = np.concatenate([np.full(len(p['P']), i) for i, p in enumerate(fig.parts)])
-    grp = {'handL1': 'handL0', 'handR1': 'handR0', 'armL': 'rumpf', 'armR': 'rumpf'}
+    grp = {'handL1': 'handL0', 'handR1': 'handR0', 'fussL1': 'fussL0', 'fussR1': 'fussR0', 'armL': 'rumpf', 'armR': 'rumpf'}
     ix = {p['name']: i for i, p in enumerate(fig.parts)}
     q = np.array([ix[grp.get(p['name'], p['name'])] for p in fig.parts])[q]
     fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
     key = np.concatenate([q[:, None], np.round(P * 2e4)], 1).astype(np.int64)
     _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); acc = np.zeros((inv.max() + 1, 3))
     for k in range(3): np.add.at(acc, inv[T[:, k]], fn)
-    N = acc[inv]; N[np.linalg.norm(N, axis=1) < 1e-12] = (0, 0, 1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    N = acc[inv]; o_ = 0
+    for p in fig.parts:
+        if 'N' in p['attr']: N[o_:o_ + len(p['P'])] = p['attr']['N']   # Haare: weiche Normalen der Frisur statt der Karte
+        o_ += len(p['P'])
+    N[np.linalg.norm(N, axis=1) < 1e-12] = (0, 0, 1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
     o = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, o, 1); w4 /= w4.sum(1, keepdims=True)
     w4 = np.round(w4 * 255).astype(int); w4[:, 0] += 255 - w4.sum(1)
     lo, hi = P.min(0), P.max(0)
@@ -646,8 +663,9 @@ def schreiben(fig, out, name):
     # Grobes Netz für die Ferne: dieselben Punkte, weniger Dreiecke
     G = []; n = 0
     for p in fig.parts:
-        k = {'glatt': .15, 'tuer': .12, 'innen': 0, 'kapuze': .4, 'kopf': .13, 'rachen': 0, 'haar_i': 0, 'haar_b': 0, 'haar': .28 if 'tracht' in fig.spec else .4, 'bart': .12 if 'tracht' in fig.spec else .4, 'hand': .11 if 'tracht' in fig.spec else .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'saum': .5 if 'tracht' in fig.spec else 1, 'bein': .25 if 'tracht' in fig.spec else .3, 'schuh': .12, 'str': .25 if 'tracht' in fig.spec else .5}
+        k = {'glatt': .15, 'tuer': .12, 'innen': 0, 'kopf': .13, 'rachen': 0, 'haar_i': 0, 'haar_b': 0, 'haar': .28 if 'tracht' in fig.spec else .4, 'bart': .12 if 'tracht' in fig.spec else .4, 'hand': .11 if 'tracht' in fig.spec else .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'saum': .5 if 'tracht' in fig.spec else 1, 'bein': .25 if 'tracht' in fig.spec else .3, 'schuh': .12, 'fuss': .14, 'str': .25 if 'tracht' in fig.spec else .5}
         f = getattr(fig, 'fernteil', {}).get(p['name'][2:]) if p['name'].startswith('x_') else next((x for a, x in k.items() if p['name'].startswith(a)), 1)
+        if 'fern' in p: G.append(p['T'][p['fern']] + n); f = 0
         if f: G.append((vereinfachen(p['P'], p['T'], int(len(p['T']) * f)) if f < 1 else p['T']) + n)
         n += len(p['P'])
     G = np.concatenate(G); head['far'] = len(G); blk('far', G.astype('<u2'))
@@ -666,12 +684,19 @@ def main():
     from vorlagen import FIGUREN
     src, out, *names = sys.argv[1:]
     os.makedirs(out, exist_ok=True)
+    alle = names or list(FIGUREN)
+    if len(alle) > 1:
+        # Vier auf einmal, jede in einem eigenen Prozess
+        from concurrent.futures import ThreadPoolExecutor
+        import subprocess
+        with ThreadPoolExecutor(4) as ex: r = list(ex.map(lambda n: subprocess.run([sys.executable, __file__, src, out, n]).returncode, alle))
+        sys.exit(max(r))
     mh = MH(src)
-    for name in names or FIGUREN:
+    for name in alle:
         fig = Figur(mh, FIGUREN[name]); fig.bauen()
         P, T, N = schreiben(fig, out, name)
         im = malen.oberflaeche(fig, P, T, N, FIGUREN[name])
-        for stufe, bild in im.items() if isinstance(im, dict) else (('', im),): bild.save(f'{out}/{name}{stufe}.webp', quality=86, method=6)
+        for stufe, bild in im.items() if isinstance(im, dict) else (('', im),): bild.save(f'{out}/{name}{stufe}.webp', quality=86, method=6, exact=True)
 
 
 if __name__ == '__main__': main()

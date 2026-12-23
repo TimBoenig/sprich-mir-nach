@@ -17,6 +17,8 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run playtest -- --from act3.calls --to act3.tv` | nur ein Stück davon | |
 | `npm run playtest -- --mode pad` | dasselbe über ein nachgemachtes Gamepad | 120 s |
 | `npm run playtest -- --mode wander` | spielt wie ein Mensch: falsche Reihenfolge (`wander`), trödeln (`idle`), 100 % (`full`), sterben (`die`), Hauptmenü (`quit`), wegsehen und starren (`look`) | 5 bis 15 min |
+| `node tools/playtest/neuling.mjs` | schreibt mit, was ein Neuling liest, und meldet Stellen ohne Ziel (`--from`, `--to`, `--bilder`, `--lang en`) | 6 min |
+| `npm run playtest -- --mode zweit` | zweiter Durchgang, mit den Auftritten der ersten Aufnahme | 5 min |
 | `node tools/playtest/reload.mjs` | lädt jeden Abschnitt mittendrin neu und spielt ihn zu Ende | 6 min |
 | `npm run playtest -- --difficulty full` | auf einem anderen Schwierigkeitsgrad (`visit`, `donation`, `full`) | 80 s |
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
@@ -25,7 +27,12 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `node tools/playtest/tisch.mjs spule koffer=1.2,25,0.5 --dunkel` | Requisiten einzeln auf einem Tisch, mit Dreieckszahl (`--wand` für Hängendes) | 30 s |
 | `node tools/playtest/schau.mjs sofa 'tisch={"params":{"w":2}}'` | Möbel und Lampen im leeren Zimmer, hell und im Taschenlicht, mit Dreiecken und Zeichenaufrufen | 15 s |
 | `node tools/playtest/draussen.mjs --view haus,strasse --mode nacht` | Bilder von draußen mit freier Kamera (`tag`, `nacht`, `morgen`, `--cam`, `--stat`) | 20 s |
-| `node tools/playtest/rundgang.mjs --phase act2.control --rooms regie,maske` | Bilder aus Räumen und wie viel davon ausbrennt (`--torch`, `--near`, `--lights off`), feste Blicke mit `--cam`, Dreiecke mit `--stat` | 10 s je Raum |
+| `node tools/sound/mischung.mjs` | misst, ob Stimmen über Musik und Raumton verständlich sind (`--nur saal`, `--wav ordner`) | 90 s |
+| `node tools/playtest/licht.mjs sonnengang:1.5,6,0:4 --moment auftritt --times 0.2,0.9,2.5` | stellt eine Figur ins Taschenlicht, löst einen Lichtmoment aus, macht Bilder | 15 s |
+| `node tools/playtest/rundgang.mjs --phase act2.control --rooms regie,maske` | Bilder aus Räumen und wie viel davon ausbrennt (`--torch`, `--near`, `--lights off`, `--lights spiel` wie im Abschnitt), feste Blicke mit `--cam`, Dreiecke mit `--stat` | 10 s je Raum |
+| `node tools/sensortest/spielton.mjs /tmp/mischung` | misst, ob das Mikrofon den Spielton aus Boxen für den Spieler hält (vorher `mischung.mjs --wav /tmp/mischung`) | 15 s |
+| `node tools/sensortest/ton.mjs`, `node tools/sensortest/bild.mjs` | misst die Erkennung an nachgebildeten Mikrofonen und Webcams (`--only`), nach jeder Änderung an Schwellen | je 60 s |
+| `node tools/steam/bilder.mjs`, `trailer.mjs`, `texte.mjs` | Steam-Seite frisch aus dem Spiel: Werbebilder, Screenshots, Trailer, Texte (`docs/steam.md`) | 5 bis 30 min |
 
 Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
 
@@ -48,15 +55,17 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 | `src/sensor/camera`, `src/sensor/mic` | Gesicht, Blinzeln, Lächeln; Pegel, Summen, Aufnahme | `camera.md`, `mic.md` |
 | `src/world` | Räume als Daten (`levels/`), Möbel (`props/`), Look (`style/`), Namen und Zustand je Abschnitt (`game/names.ts`) | `world.md`, `art.md`, `bilder.md`, `figuren.md` |
 | `src/story` | Abschnitte (`phases/`, `extras/`), Reihenfolge (`extras/order.ts`), Mappe | `story-impl.md`, `story.md` |
-| `src/horror` | die großen Situationen (Augen zu, Lauschen, Spiegel …) | `horror.md` |
+| `src/horror` | die großen Situationen (Augen zu, Lauschen, Spiegel …), Spannungsbogen und Wucht der Schrecks (`bogen.ts`) | `horror.md`, `spannungsbogen.md` |
 | `src/tv`, `src/film` | Videos auf den Fernsehern, Filmsequenzen im Vollbild | `tv.md` |
 | `src/kino` | Kamerafahrten durch die Spielwelt (Einleitung, Enden) | `kino.md` |
 | `src/dread` | Grusel zwischen den Situationen | `dread.md` |
 | `src/haus` | das Haus selbst ist falsch: sieben einmalige Stellen, gelöste Tapete | `haus.md` |
+| `src/grusellicht` | Licht in gruseligen Momenten: Taschenlampe gibt nach, Figuren im Halbschatten | `grusellicht.md` |
 | `src/audio` | Geräusche, Musik, Sprechstimmen | `audio.md`, `voices.md` |
 | `src/ui` | Menüs, Untertitel, Anzeige | `ui.md` |
 | `src/photo` | Sofortbildkamera: Verborgenes, das nur auf Fotos zu sehen ist | `photo.md` |
 | `src/guide` | Ziele und Wegweiser | `guide.md` |
+| `src/weichen` | Entscheidungen, Zurückspulen, die erste Aufnahme im zweiten Durchgang | `weichen.md` |
 | `src/i18n` | Englisch | `desktop.md` |
 | `src/achievements`, `src/extras`, `src/eggs`, `src/stats` | Erfolge, Andenken-Album, Easter Eggs, Statistik | gleichnamig |
 | `desktop/`, `src/platform` | Electron-Hülle, Steam-Schicht | `desktop.md` |

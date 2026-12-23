@@ -11,6 +11,7 @@ import {
   type Texture,
 } from 'three';
 import type { DecayParams } from './decay';
+import { FIGUR_LOCH, figurShader, hautShader } from './figurShader';
 import type { ColorName, Palette } from './palette';
 import { disposeTextures, paintTexture, PATTERN_SCALE, type PatternName } from './textures';
 
@@ -50,6 +51,8 @@ export interface MaterialSpec {
   rim?: number;
   /** Eigenes Bild (Schild, Plakat, Türschild) statt eines gemalten Musters. Liegt nach den UVs der Geometrie. */
   map?: Texture;
+  /** Bild einer Figur: Der Alphakanal trägt Löcher und Glanz (figurShader.ts). */
+  figur?: boolean;
   /** Nur noch aus Rücksicht auf alten Code vorhanden, ohne Wirkung. */
   patternStrength?: number;
   noJitter?: boolean;
@@ -99,6 +102,8 @@ export interface SharedMaterialUniforms {
   /** Streulicht der Taschenlampe: Fleck, den sie trifft, und was er zurück in den Raum wirft (lights.ts). */
   uSbBouncePos: IUniform<Vector3>;
   uSbBounceColor: IUniform<Color>;
+  /** 0 bis 1: Wie wenig das Taschenlicht von einer Figur zeigt (figurShader.ts). */
+  uSbScheu: IUniform<number>;
   /** Nässe unter freiem Himmel, 0 trocken bis 1. */
   uSbRain: IUniform<number>;
 }
@@ -294,7 +299,7 @@ if (uSbRim > 0.0) {
 const TORCH_FALLOFF_FROM = 'float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );';
 const LIGHTS_PARS = ShaderChunk.lights_pars_begin.replace(
   TORCH_FALLOFF_FROM,
-  'float distanceFalloff = decayExponent == 1.0 ? 1.75 / ( lightDistance + 3.0 ) * mix( 0.3, 1.0, smoothstep( 0.2, 2.4, lightDistance ) ) : 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );',
+  'float distanceFalloff = decayExponent == 1.0 ? 1.75 / ( lightDistance + 3.0 ) * mix( 0.3, 1.0, smoothstep( 0.2, 2.4, lightDistance ) ) : 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );\n#ifdef SB_FIGUR\nif (decayExponent == 1.0) sbFackel = lightDistance;\n#endif',
 );
 
 /**
@@ -359,6 +364,7 @@ export class StyleMaterials {
       uSbGloss: { value: 0 },
       uSbBouncePos: { value: new Vector3() },
       uSbBounceColor: { value: new Color(0, 0, 0) },
+      uSbScheu: { value: 0 },
       uSbRain: { value: 0 },
     };
   }
@@ -390,12 +396,14 @@ export class StyleMaterials {
       depthWrite: opacity >= 1,
       side,
       flatShading: spec.flat ?? false,
+      alphaTest: spec.figur && opacity >= 1 ? FIGUR_LOCH : 0,
     });
     if (spec.emissive) {
       material.emissive.copy(this.palette.at(spec.emissive, 0));
       material.emissiveIntensity = spec.emissiveIntensity ?? 1;
     }
     if (spec.patternInObjectSpace) material.defines = { ...(material.defines ?? {}), SB_PATTERN_OBJECT: '' };
+    if (spec.figur) material.defines = { ...(material.defines ?? {}), SB_FIGUR: '' };
     if (spec.map) material.defines = { ...(material.defines ?? {}), SB_PATTERN_UV: '' };
 
     const own = {
@@ -411,6 +419,7 @@ export class StyleMaterials {
     const shared = this.uniforms;
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, shared, own);
+      if (spec.figur) (opacity < 1 ? hautShader : figurShader)(shader);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${VERTEX_PARS}`)
         .replace('#include <project_vertex>', `#include <project_vertex>\n${VERTEX_MAIN}`);
@@ -424,7 +433,7 @@ export class StyleMaterials {
         .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${GLOSS_MAIN}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${RIM_MAIN}`);
     };
-    material.customProgramCacheKey = () => `band79:${spec.patternInObjectSpace ? 1 : 0}:${spec.map ? 1 : 0}`;
+    material.customProgramCacheKey = () => `band79:${spec.patternInObjectSpace ? 1 : 0}:${spec.map ? 1 : 0}${spec.figur ? (opacity < 1 ? ':haut' : ':figur') : ''}`;
 
     const entry: Managed = { material, spec };
     this.managed.add(entry);

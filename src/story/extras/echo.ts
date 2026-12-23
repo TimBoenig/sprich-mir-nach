@@ -69,8 +69,7 @@ function placeGuest(s: Script, dist: number): { x: number; z: number } {
 export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.return', checkpoint: true, decay: 0.94 }, async (s) => {
   const { ctx } = s;
   const mic = ctx.sensors.mic;
-  await s.say('A4_HAL_01');
-  await s.reach('zone.hallraum', { fallbackWait: 1, goal: T('ZIEL_HAL_1') });
+  await s.lead('zone.hallraum', T('ZIEL_HAL_1'), () => s.say('A4_HAL_01'));
   if (!s.obj('zone.hallraum')) { s.next(); return; }
   // Erst mitten in der Kammer fällt die Tür zu und das Licht aus: Das erste Flüstern soll den ganzen Raum zeigen, nicht den Vorraum
   await s.reach('hall.machine', { radius: 3.3, fallbackWait: 1, goal: T('ZIEL_HAL_1') });
@@ -177,8 +176,8 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
       sfx(s, 'tape_stop', 'hall_anlage', 1);
       ctx.completeness.erase(8);
       await s.wait(2.5);
-      await s.say('A4_HAL_11');
-    } else await s.say('A4_HAL_12');
+    }
+    await s.lead('zone.archive', T('ZIEL_HAL_6'), () => s.say(off ? 'A4_HAL_11' : 'A4_HAL_12'));
     ctx.flags.set('echo_off', off);
   } finally {
     active = false;
@@ -187,6 +186,5 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     s.cue('ambient:1');
     s.cue(`actor.hide:${GUEST}`);
   }
-  await s.reach('zone.archive', { fallbackWait: 1, goal: T('ZIEL_HAL_6') });
   s.next();
 });

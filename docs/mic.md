@@ -92,3 +92,29 @@ Tim wurde gehört, obwohl er schwieg. Ursache: Alles, was 0,12 s lang mehr als 9
 
 ## Einzelne kurze Wörter („Ein Wort“, Fassung 8)
 Ein wiederholtes „ich“ belegt die Stimmerkennung nicht: Von 16 wurden je nach Stimme 0 bis 5 erkannt, meist als `breath` oder `noise`. `WordCounter` in `src/story/extras/wort.ts` zählt deshalb jeden kurzen Laut mit Grundton. Gemessen mit Ausschnitten aus zehn Aufnahmen des Spiels: bei sieben 15 oder 16 von 16, bei einer 9 bis 12, bei einer zu viele (22 bis 27, das Wort zerfällt in zwei Laute), bei einer gehauchten 0. Stille, Atem, Rauschen, Tippen: 0. Ein Handy, das auf dem Tisch brummt, zählt mit.
+
+## Änderungen 23.12.2026: fremde Mikrofone und Räume
+Prüfstand `node tools/sensortest/ton.mjs` (braucht ffmpeg; `--only`, `--teil sprechen,summen,geraeusche`, `--schnell`): 19 nachgebildete Mikrofone und Räume, 26 Sätze aus dem Spiel, Flüstern daraus nachgebildet.
+- **Ergebnis**: Sprechen beim ersten Satz 96 bis 100 %, bei lautem Lüfter (6 dB Abstand) 77 % (vorher 27), bei Netzbrummen so laut wie die Stimme 81 %. Flüstern spätestens beim zweiten Satz 65 bis 100 %, aber fast nie bei Lüfterrauschen, starkem Eigenrauschen oder Rauschunterdrückung: Dort liegt es unter dem Rauschen.
+- Ein **Hochpass** (110 Hz) nimmt Brummen und Trittschall weg, Maschinentöne wandern sofort in den Raumpegel.
+- **Unruhe des Raums** (`overRoom` statt `relDb`): Wer an der Straße wohnt, zahlt fürs Stillsein nicht mehr als andere (43 % der Zeit zu laut, jetzt 0). Alles, was Lautstärke bestraft, nimmt `overRoom`.
+- **Leise Stimmen weit unter der eigenen** (Fernseher nebenan) zählen höchstens als Flüstern oder Geräusch.
+- **`SpeechMeter`** zählt Sprechzeit, solange das Spiel darum bittet, und wird nach 3 und 5 s nachsichtiger. `toneish` lässt einzelne kurze Wörter gelten („Ja“, ein Name): von 60 sehr kurzen Aufnahmen 51 statt 46 beim ersten Mal. Nur benutzen, wenn das Spiel gerade um die Stimme gebeten hat.
+- **Schrei** erst, wenn die eigene Stimme bekannt ist. Rufen klappt mit Pegelautomatik und übersteuerten Mikrofonen nicht, Rufen und Summen brauchen deshalb immer Überspringen oder ein Zeitlimit.
+- Das **Stimmschloss** nimmt nach 25 s jeden anhaltenden Laut und geht nach 75 s auch so auf.
+- Gespeichert werden nur die eigene Sprechlautstärke und eine Prüfzahl des Geräts, nie sein Name.
+- Ungeprüft: echte Mikrofone, echte Lautsprecher, echtes Flüstern.
+
+## Spielton aus den Boxen (23.12.2026)
+Prüfstand: `node tools/sound/mischung.mjs --wav /tmp/mischung`, dann `node tools/sensortest/spielton.mjs /tmp/mischung`. Er spielt 17 gerechnete Stellen (11 Minuten) 80 ms später und leiser ins nachgebildete Mikrofon. Niemand spricht, jede Sekunde Stimme ist ein Fehler. Nach Änderungen an Mischung oder Schwellen laufen lassen.
+
+| eigene Stimme | Boxen am Mikro | alle Stellen | nur Junas Lied (act4.song, wer spricht, verliert) |
+|---|---|---|---|
+| unbekannt | -10 / -14 / -22 / -30 dB | 1,5 / 1,2 / 0,5 / 0 s | 7,3 / 0 / 0 / 0 s |
+| -36 dB | -10 / -14 / -22 / -30 dB | 113 / 85 / 8,6 / 1,3 s | 37 / 31 / 3,5 / 0 s |
+
+- `SpeakerLeak` vergisst den Weg nicht mehr, wenn das Mikrofon den Dauerton des Spiels für den Raum hält. Vorher zählten so 8 bis 9 s statt höchstens 1,5 s.
+- Was das Spiel selbst sein kann (`reach`), ist keine Stimmprobe des Spielers.
+- `AudioEngine.outputDb` misst ohne Rumpeln wie das Mikrofon.
+- **Grenze**: Kommen die Boxen so laut an wie der Spieler selbst (weniger als 9 dB leiser), zählt das Spiel als Spieler, weil er sonst nicht mehr dazwischenreden könnte. Hier hilft nur die Echounterdrückung des Browsers, die der Prüfstand nicht nachbildet, oder ein Kopfhörer.
+- Ungeprüft: echte Lautsprecher und echtes Mikro.

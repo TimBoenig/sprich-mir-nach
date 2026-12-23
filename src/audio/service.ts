@@ -5,6 +5,7 @@ import type { Surface, SfxName } from './sfx';
 import type { ShockKind, ShockOpts } from './shocks';
 import type { VoiceMode } from './voice';
 import type { Speech } from './speech';
+import type { Lippen } from '../world/style/lippen';
 import { PauseMusic } from './pauseMusic';
 import type { ScoreOpts } from './scorePlayer';
 
@@ -85,6 +86,8 @@ export class AudioService implements AudioApi {
 
   /** Spricht gerade eine Figur (Aufnahme)? Die Story wartet darauf. */
   voiceBusy(): boolean { return !!this.speech?.busy; }
+  voiceLips(): Lippen | null { return this.speech?.lippen() ?? null; }
+  echoLips(): Lippen | null { return this.engine?.voice.lippen() ?? null; }
   stopVoice(): void { this.speech?.stop(); }
   /** Wie lange die Stimme für diese Zeile etwa braucht, oder null ohne echte Stimme. */
   voiceEstimate(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null {
@@ -132,6 +135,9 @@ export class AudioService implements AudioApi {
     if (id.startsWith('boiler:')) { e.ambience.setSwell(id === 'boiler:quiet' ? 0.2 : 1); return true; }
     // Die Story lässt den Spieler auf ein Zeichen hören (Der Blick: Gong). Musik und Zufall treten zurück.
     if (id === 'listen.on' || id === 'listen.off') { this.listenCue = id === 'listen.on'; this.onListenCue?.(); return true; }
+    // Junas Lied (tools/sound/stuecke.py, `lied`). Der falsche Absturz reißt es vor dem Schlusston ab, danach bringt sie es leise zu Ende.
+    if (id === 'juna.song:start') { void e.score.play('mus_lied', { room: 0.15, fade: 0.8 }); return true; }
+    if (id === 'fake.crash') { e.score.jam(53.8, 0.15); e.sfx.play('system_error', { delay: 0.95 }); return true; }
     if (id.startsWith('ambience:')) return true; // Szene setzt die Story über setAmbience
     if (id.startsWith('radio.on')) { e.sfx.play('static_burst', { gain: 0.5 }); return true; }
     this.play(id);

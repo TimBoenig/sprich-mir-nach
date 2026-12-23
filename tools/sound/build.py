@@ -15,7 +15,10 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from musik import OWN
+from raeume import ROOMS
 from stuecke import SCORES
+
+OWN = {**OWN, **ROOMS}
 
 SR = 44100
 RAW = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/project-files/sound-roh'
@@ -172,7 +175,7 @@ def only(names):
             keep_score(man, name)
         else:
             y = OWN[name]()
-            mono = name == 'mus_hausfunk'  # kommt aus einem Lautsprecher
+            mono = name == 'mus_hausfunk' or name in ROOMS  # kommt von einer Stelle im Raum
             keep_loop(man, name, y[:, :1] if mono else y, 64 if mono else 104)
     write_manifest(man)
 

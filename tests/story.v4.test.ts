@@ -7,7 +7,7 @@ import { FORGED, REAL } from '../src/story/extras/folder';
 import { FUNDE } from '../src/story/extras/mappe';
 import { STEAL_FIRST, STEAL_SECOND } from '../src/horror/mechanics/exitDoor';
 import { tuningFor } from '../src/horror/tuning';
-import { DreadPlanner, HAUNTS } from '../src/dread/planner';
+import { DreadPlanner, AUFTRITTE } from '../src/dread/planner';
 import { OBJECTS, PHASES, ZONES } from '../src/world/game/names';
 import { studioMorgenrot } from '../src/world/levels/studioMorgenrot';
 import { Completeness } from '../src/core/completeness';
@@ -92,9 +92,10 @@ describe('Strenge der Mechaniken', () => {
 
 describe('Das blasse Andenken', () => {
   it('kommt erst ab Akt 3 und nur, wenn die Regel bekannt ist', () => {
-    expect(HAUNTS.find((h) => h.id === 'pale')?.minAct).toBe(3);
+    const nach = (p: string) => (PHASE_ORDER as readonly string[]).indexOf(p);
+    for (const a of AUFTRITTE.filter((x) => x.ids.includes('pale'))) expect(nach(a.von)).toBeGreaterThan(nach('act3.booth2'));
     const p = new DreadPlanner(() => 0.99), seen = new Set<string>();
-    for (let t = 0; t < 3000; t++) { const id = p.update(1, { act: 3, busy: false, safe: false, dark: true }, (h) => h !== 'pale'); if (id) seen.add(id); }
+    for (let t = 0; t < 3000; t++) { const id = p.update(1, { act: 3, phase: 'act3.regler', busy: false, safe: false, dark: true }, (h) => h !== 'pale'); if (id) seen.add(id); }
     expect(seen.has('pale')).toBe(false);
   });
 });

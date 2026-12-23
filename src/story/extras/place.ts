@@ -127,13 +127,11 @@ async function itTurns(s: Script): Promise<void> {
 export const place = scene('act4.place', 'act4', { spawn: 'juna', next: 'act4.echo', checkpoint: true, decay: 0.92 }, async (s) => {
   const { ctx } = s;
   const cctv = ctx.services.tryGet('cctv');
-  await s.say('A4_PLA_01');
-  await s.say('A4_PLA_02');
-  if (!s.obj('zone.place')) { s.next(); return; }
+  if (!s.obj('zone.place')) { await s.sayAll('A4_PLA_01', 'A4_PLA_02'); s.next(); return; }
   s.cue(`actor.place:${YOU}`, { room: ROOM, x: 2.2, z: 1.24, rot: 180, params: { pose: 'sitzen', color: 'paper' } });
   const screens = deskScreen(s);
   const stopMimic = mimic(s);
-  await s.reach('zone.place', { goal: T('A4_PLA_Z1') });
+  await s.lead('zone.place', T('A4_PLA_Z1'), () => s.sayAll('A4_PLA_01', 'A4_PLA_02'));
   await situation(s, 'platz', async () => {
     s.cue('door.lock:tuer_platz');
     sfx(s, 'door_close', around(s, 180, 1.2));
@@ -165,7 +163,6 @@ export const place = scene('act4.place', 'act4', { spawn: 'juna', next: 'act4.ec
   });
   s.cue('door.unlock:tuer_platz');
   s.cue('door.open:tuer_platz');
-  await s.say('A4_PLA_10');
-  await s.reach('zone.archive', { fallbackWait: 1, goal: T('A4_PLA_Z4') });
+  await s.lead('zone.archive', T('A4_PLA_Z4'), () => s.say('A4_PLA_10'));
   s.next();
 });

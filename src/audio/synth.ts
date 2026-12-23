@@ -157,21 +157,32 @@ export function noiseBurst(ctx: BaseAudioContext, dest: AudioNode, o: NoiseOpts)
   };
 }
 
-/** Synthetischer Raumhall (exponentiell abklingendes, nach oben gedämpftes Rauschen). */
-export function makeImpulse(ctx: BaseAudioContext, seconds: number, damping = 0.5, preDelay = 0.01): AudioBuffer {
-  const sr = ctx.sampleRate;
-  const n = Math.floor(sr * (seconds + preDelay));
+/**
+ * Synthetischer Raumhall: erst einzelne Rückwürfe der Wände (`size` = Weg zur nächsten in Metern), dann dichter Nachhall,
+ * der von oben her stumpf wird. Links und rechts sind verschieden, damit der Raum um einen herum steht.
+ */
+export function makeImpulse(ctx: BaseAudioContext, o: { seconds: number; damping: number; size: number }): AudioBuffer {
+  const { seconds, damping, size } = o, sr = ctx.sampleRate;
+  const first = (2 * size) / 343, n = Math.floor(sr * (seconds + first));
   const buf = ctx.createBuffer(2, n, sr);
   for (let c = 0; c < 2; c++) {
     const d = buf.getChannelData(c);
     let lp = 0;
-    const pd = Math.floor(preDelay * sr);
+    const pd = Math.floor(first * sr);
     for (let i = pd; i < n; i++) {
-      const t = (i - pd) / sr;
-      const env = Math.pow(1 - t / seconds, 3) * Math.exp(-t * 2);
-      const k = clamp(0.95 - damping * 0.9 * (t / seconds + 0.2), 0.05, 0.95);
+      const t = (i - pd) / sr, u = t / seconds;
+      // Der Nachhall baut sich auf, statt sofort voll da zu sein
+      const env = Math.pow(1 - u, 3) * Math.exp(-t * 2) * Math.min(1, 0.25 + t / (first * 3 + 0.004));
+      const k = clamp(0.95 - damping * 0.9 * (u + 0.2), 0.05, 0.95);
       lp = lp * k + (Math.random() * 2 - 1) * (1 - k);
       d[i] = lp * env * 2.2;
+    }
+    // Wände, Decke, Boden, Ecken: je Rückwurf ein kurzer, mit jedem Meter stumpferer Stoß
+    for (let r = 0; r < 9; r++) {
+      const at = Math.floor(first * (1 + r * 0.43 + 0.21 * Math.random()) * sr);
+      const w = 2 + Math.floor((1.2 - damping) < 0.5 ? 14 : 5) + r * 2;
+      const g = (r % 2 ? -1 : 1) * 1.1 * Math.pow(1 - damping * 0.35, r) / (1 + r * 0.6);
+      for (let j = 0; j < w && at + j < n; j++) d[at + j] += (g * Math.sin((Math.PI * (j + 0.5)) / w)) / Math.sqrt(w);
     }
   }
   return buf;

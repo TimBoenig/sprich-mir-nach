@@ -9,24 +9,22 @@ describe('Horror: Regie', () => {
     expect(sim.of('shock').length).toBe(0);
   });
 
-  it('Akt 2: Schocks im Budget und jeder ungezwungene vorher angekündigt', () => {
-    for (const seed of [1, 2, 3, 4, 5, 6]) {
-      const sim = new Sim(seed); sim.sys.setAct(2);
-      sim.run(900, {}, 10);
-      const shocks = sim.of('shock');
-      expect(shocks.length).toBeLessThanOrEqual(2);
-      for (const s of shocks) expect(sim.of('sound').some(e => e.cue === 'telegraph_' + s.id)).toBe(true);
+  it('kein Knall aus dem Nichts: Ohne Fehler und ohne Story-Stelle erschreckt die Regie nie', () => {
+    for (const act of [2, 3, 4] as const) for (const seed of [1, 2, 3]) {
+      const sim = new Sim(seed); sim.sys.setAct(act);
+      sim.run(1200, {}, 10);
+      expect(sim.of('shock').length).toBe(0);
     }
   });
 
-  it('nach einer Situation echte Pause; ab Akt 3 wird genau eine gebrochen', () => {
+  it('nach einer Situation echte Pause, und sie wird nicht gebrochen', () => {
     const sim = new Sim(9); sim.sys.setAct(3);
     sim.run(5, {});
     void sim.sys.run(new Listen({ duration: 10, provocations: [] }));
     sim.run(11, {});
     expect(sim.sys.director.phase).toBe('relax');
-    sim.run(40, {});
-    expect(sim.of('shock').filter(s => s.id === 'false_relax').length).toBe(1);
+    sim.run(60, {});
+    expect(sim.of('shock').length).toBe(0);
   });
 
   it('zwei Patzer kurz hintereinander = verdienter Schock, einer allein nicht', () => {

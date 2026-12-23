@@ -29,7 +29,7 @@ export const margit: PhaseDef = scene('act4.margit', 'act4', { spawn: 'hall', ne
   shock(s, 'margit_steht', 0.4);
   s.cue('sfx:gong');
   await s.say('A4_UHR_05');
-  await s.say('A4_MAR_01');
+  await s.lead('margit_tuer', T('ZIEL_MAR_1'), () => s.say('A4_MAR_01'), { kind: 'use', prompt: T('A4_MAR_02') });
   await s.interact('margit_tuer', T('A4_MAR_02'), { fallbackWait: 1, goal: T('ZIEL_MAR_1') });
   sfx(s, 'pickup');
   s.cue('actor.arms:margit_tuer', { l: 0 });
@@ -50,6 +50,7 @@ export const margit: PhaseDef = scene('act4.margit', 'act4', { spawn: 'hall', ne
   await s.say('A4_MAR_04');
   if (ctx.flags.get('fixed') === 'margit') await s.say('A4_MAR_F');
   await s.say('A4_MAR_05');
+  await s.say('A4_MAR_08'); // Warum der Spieler hier ist: Sie hat in der Kabine an ihn gedacht
   // „Setzen, alle miteinander!“: Sie dreht sich zur Klasse, hebt den Finger, und einer nach dem anderen geht in die Knie
   const lesson = s.say('A4_MAR_06');
   await s.wait(3.6);

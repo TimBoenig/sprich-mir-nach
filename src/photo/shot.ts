@@ -12,7 +12,7 @@ import { FOV } from './frame';
 const SIZE = 640, GRAIN = 384;
 const FLASH = 5;
 type Api = Record<string, ((...a: unknown[]) => unknown) | undefined>;
-type Lights = { lights?: { flashlights?: Set<{ light: THREE.SpotLight }> } };
+type Lights = { materials?: { uniforms?: { uSbScheu?: { value: number } } }; lights?: { flashlights?: Set<{ light: THREE.SpotLight }> } };
 
 const FRAG = /* glsl */ `
 uniform sampler2D tScene;
@@ -109,6 +109,9 @@ export function createShooter(ctx: GameContext, stage: () => WorldStage | null):
       k.cam.position.copy(o.eye); k.cam.rotation.set(o.pitch, o.yaw, 0); k.cam.updateMatrixWorld(true);
       for (const obj of o.objects ?? []) { obj.visible = true; obj.updateMatrixWorld(true); }
       const lamps = [...((stage()?.style as Lights | undefined)?.lights?.flashlights ?? [])].map((f) => ({ light: f.light, was: f.light.intensity, angle: f.light.angle, soft: f.light.penumbra, shadow: f.light.shadow.intensity, at: f.light.position.clone(), to: f.light.target.position.clone() }));
+      // Der Blitz zeigt, was die Taschenlampe verschweigt: Figuren sind auf dem Foto ganz zu sehen
+      const scheu = (stage()?.style as Lights | undefined)?.materials?.uniforms?.uSbScheu, verborgen = scheu?.value ?? 0;
+      if (scheu) scheu.value = 0;
       const target = r.getRenderTarget(), shadows = r.shadowMap.autoUpdate;
       try {
         // Das Foto entsteht oft hinter dem Spieler: Blitz an die Kamera, breiter Kegel ohne Schatten, sonst ist die Gestalt halb schwarz
@@ -121,6 +124,7 @@ export function createShooter(ctx: GameContext, stage: () => WorldStage | null):
         r.setRenderTarget(k.out); r.render(k.scene, k.ortho);
         r.readRenderTargetPixels(k.out, 0, 0, SIZE, SIZE, k.px);
       } finally {
+        if (scheu) scheu.value = verborgen;
         r.setRenderTarget(target);
         r.shadowMap.autoUpdate = shadows;
         for (const l of lamps) { l.light.intensity = l.was; l.light.angle = l.angle; l.light.penumbra = l.soft; l.light.shadow.intensity = l.shadow; l.light.position.copy(l.at); l.light.target.position.copy(l.to); l.light.updateMatrixWorld(true); l.light.target.updateMatrixWorld(true); }

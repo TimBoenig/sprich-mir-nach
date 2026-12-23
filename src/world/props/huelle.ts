@@ -19,6 +19,7 @@ const PI = Math.PI, deg = THREE.MathUtils.degToRad;
 // ---------------------------------------------------------------- Bilderrahmen
 
 registerProp('bild', (b) => {
+  // api.setTexture hängt ein anderes Bild in den Rahmen (null: wieder das eigene).
   b.group.userData.flach = true;
   const w = b.p('w', 0.7), h = b.p('h', 0.5), motif = b.p<string>('motif', 'sonne');
   gerahmt(b, b.group, w, h);
@@ -35,6 +36,14 @@ registerProp('bild', (b) => {
     put(b.group, cyl(h * 0.18, h * 0.18, 0.004, b.m({ color: 'orange' }), 24), -w * 0.15, 0.02, 0.012, PI / 2);
     put(b.group, rbox(w * 0.3, h * 0.3, 0.004, b.m({ color: 'sun' }), 0.001), w * 0.14, -0.03, 0.013, 0, 0, deg(20));
   }
+  let fremd: THREE.Mesh | null = null;
+  b.api('setTexture', ((tex: THREE.Texture | null) => {
+    if (fremd) { fremd.removeFromParent(); fremd.geometry.dispose(); (fremd.material as THREE.Material).dispose(); fremd = null; }
+    if (!tex) return;
+    fremd = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.09, h - 0.09), new THREE.MeshBasicMaterial({ map: tex }));
+    fremd.userData.ownGeometry = true;
+    put(b.group, fremd, 0, 0, 0.018);
+  }) as never);
 });
 
 // ---------------------------------------------------------------- Schilder

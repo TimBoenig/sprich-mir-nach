@@ -327,7 +327,7 @@ registerProp('diaprojektor', (b) => {
   const c = [[-w, yc - h, d], [w, yc - h, d], [w, yc + h, d], [-w, yc + h, d]], v: number[] = [];
   for (let i = 0; i < 4; i++) v.push(0, y0, z0, ...c[i], ...c[(i + 1) % 4]);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffe9c0, transparent: true, opacity: 0.018, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffe9c0, transparent: true, opacity: 0.018, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   const beam = put(glow, new THREE.Mesh(geo, beamMat)); beam.castShadow = false;
   glow.visible = b.p('on', false);
   let turn = 0;

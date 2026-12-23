@@ -11,6 +11,8 @@ export interface MicSignals {
   peakDb: number;
   /** levelDb minus kalibrierter Ruhepegel. Hauptgröße für Mechaniken. */
   relDb: number;
+  /** relDb ohne die Unruhe, die der Raum von selbst hat (Straße, Mitbewohner). Damit misst, wer Stille verlangt. */
+  overRoom: number;
   /** 0..1 zwischen Ruhepegel und Schrei-Pegel. */
   loudness: number;
   voicing: number; f0: number | null; zcr: number;
@@ -19,6 +21,10 @@ export interface MicSignals {
   vocal: boolean;
   /** In der letzten Sekunde war sicher eine Stimme mit Grundton zu hören, auch wenn sie für `vocal` zu leise ist. */
   voiceSeen: boolean;
+  /** Klingt nach Flüstern, ohne sicher zu sein. Nur als Nachsicht benutzen, wenn das Spiel gerade um die Stimme gebeten hat. */
+  whisperish: boolean;
+  /** Klingender Laut von der Länge eines kurzen Wortes. Dieselbe Regel: nur, wenn das Spiel um die Stimme gebeten hat. */
+  toneish: boolean;
   /** Sekunden ohne Pegel über quietRel (Atmen erlaubt, Geräusche/Sprechen setzen zurück). */
   quietFor: number;
   /** Sekunden praktisch lautlos (relDb < silentRel, auch Atmen bricht es meist). */

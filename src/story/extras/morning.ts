@@ -2,13 +2,18 @@
  * act4.morning: der Morgen, der nicht aufhört (docs/story.md, Abschnitt 20). Falsches Ende, dann derselbe helle Sonnengang immer
  * wieder. Stimmt alles, bis ans Ende gehen; ist etwas falsch, umkehren. Nach sieben richtigen Durchgängen reißt der Morgen.
  */
+import * as THREE from 'three';
 import type { PhaseDef } from '@core';
+import type {} from '../../extras'; // Dienst andenken
 import { tr } from '../../i18n/lang';
 import { scene, type Script } from '../script';
 import { T } from './text';
-import { around, aside, sfx, shock, shuffle } from './util';
+import { around, aside, move, sfx, shock, shuffle } from './util';
 
 export const NEEDED = 7;
+/** Bei diesem Stand hängen einmal die eigenen Schreckbilder im Gang. */
+const EIGENE_BEI = 5;
+const RAHMEN = ['gang_bild1', 'gang_bild2', 'gang_bild3'] as const;
 
 interface Change { x?: number; z?: number; rot?: number; hidden?: boolean; params?: Record<string, unknown> }
 export interface Anomaly {
@@ -40,6 +45,34 @@ export const ANOMALIES: Anomaly[] = [
   { id: 'summen' },
   { id: 'eigene_stimme' },
 ];
+
+/**
+ * Der eine Fehler, der nicht gewürfelt wird: In allen drei Rahmen hängt der Spieler selbst. Vorn, wie er am ersten Tag gelächelt hat,
+ * dahinter zwei der Bilder, die das Haus beim Erschrecken heimlich gemacht hat, mit der echten Uhrzeit. Kein Ton, kein Wort dazu.
+ * Nur mit Kamera und außerhalb des Streamer-Modus, die Bilder gibt es allein im Arbeitsspeicher (src/extras/keepsake.ts).
+ */
+function eigeneBilder(s: Script): Anomaly | null {
+  const shots = s.ctx.services.tryGet('andenken')?.shots(RAHMEN.length) ?? [];
+  if (s.ctx.settings.streamerMode || shots.length < RAHMEN.length || !RAHMEN.every((r) => s.obj(r))) return null;
+  let tex: THREE.Texture[] = [];
+  return {
+    id: 'eigene_bilder',
+    on: () => {
+      tex = shots.map(({ canvas, label }, i) => {
+        const c = Object.assign(document.createElement('canvas'), { width: canvas.width, height: canvas.height });
+        const g = c.getContext('2d')!;
+        g.drawImage(canvas, 0, 0);
+        g.font = 'bold 15px monospace'; g.fillStyle = 'rgba(12,11,10,0.7)'; g.fillRect(0, c.height - 26, c.width, 26);
+        g.fillStyle = '#e9e1cf'; g.fillText(label, 10, c.height - 8, c.width - 20);
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        move(s, RAHMEN[i], 'setTexture', t);
+        return t;
+      });
+    },
+    off: () => { for (const r of RAHMEN) move(s, r, 'setTexture', null); for (const t of tex) t.dispose(); tex = []; },
+  };
+}
 
 /** Plan der Durchgänge: nie mehr als zwei fehlerfreie hintereinander, kein Fehler doppelt, der erste ist deutlich. */
 export function nextPass(o: { seen: Set<string>; clean: number; firstDone: boolean; pool: readonly Anomaly[]; rnd?: () => number }): Anomaly | null {
@@ -122,16 +155,19 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
     await s.say('A4_MOR_03');
     await s.wait(1);
     await s.say('A4_MOR_04');
-    await s.say('A4_MOR_05');
+    // Vom Umsehen erzählt sie, während er sich schon umsieht.
+    await s.task(T('ZIEL_MOR_2'), () => s.say('A4_MOR_05'), { kind: 'go' });
     // Erster Durchgang: so sieht der richtige Gang aus.
     while (!await walk(T('ZIEL_MOR_2'))) { await fade(1, 0.35); place(null); await fade(0, 0.35); }
     await fade(1, 0.35);
 
     const seen = new Set<string>();
-    let score = 0, clean = 0, missed = 0, firstDone = false, told = 0;
+    let score = 0, clean = 0, missed = 0, firstDone = false, told = 0, eigene = false;
     const count = (): void => ui.notice(T('A4_MOR_T1', { n: score, max: NEEDED }), 'info');
     while (score < NEEDED) {
-      const a = nextPass({ seen, clean, firstDone, pool });
+      const selbst = score >= EIGENE_BEI && !eigene ? eigeneBilder(s) : null;
+      if (selbst) eigene = true;
+      const a = selbst ?? nextPass({ seen, clean, firstDone, pool });
       place(a);
       s.decay(Math.min(0.4, score * 0.06));
       await fade(0, 0.35);
@@ -168,6 +204,6 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
   aside(s, 'A4_MOR_14');
   await s.wait(6);
   s.cue('torch:on');
-  await s.say('A4_MOR_15');
+  await s.lead('zone.reception', tr('Geh zum Empfang. Dort ist die Tür nach draußen.'), () => s.say('A4_MOR_15'), { soft: true });
   s.next();
 });

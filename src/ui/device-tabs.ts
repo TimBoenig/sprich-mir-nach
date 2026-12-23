@@ -2,16 +2,21 @@
  * Einstellungen rund ums Gerät: „Steuerung“ (Tasten, Gamepad, Maus), „Bild“ (Fenster, Auflösung, Bildrate)
  * und die Geräteauswahl unter „Kamera & Mikro“. Spricht direkt mit dem Kern; ui.ts zeigt nur die Reiter an.
  */
+import { deviceCheck } from './device-check';
 import { codeLabel, rebind, buildBindings, PAD_REBINDABLE, REBINDABLE, type GameContext, type Settings as CoreSettings } from '@core';
 import { CAMERA_KEYS } from '@core/sensors';
 import { FACE_BUTTONS } from '@core/gamepad';
 import type { SettingsTab, Widgets } from './types';
 import { getDesktop, WINDOW_SIZES, type DisplaySettings } from '../platform/desktop';
 import { btn, el } from './dom';
-import { t } from './i18n';
+import { DEFAULT_SETTINGS } from '@core';
+import { percent, t } from './i18n';
 
 /** Tasten, die das Spiel oder der Rahmen selbst braucht. */
 const RESERVED = /^(Escape|F\d+|Meta.*|Enter|Insert|ContextMenu|OSLeft|OSRight)$/;
+
+/** Ausgangswerte einiger Einstellungen. */
+function pick(keys: (keyof CoreSettings)[]): Partial<CoreSettings> { return Object.fromEntries(keys.map((k) => [k, structuredClone(DEFAULT_SETTINGS[k])])); }
 
 export function controlsTab(ctx: GameContext): SettingsTab {
   const set = (p: Partial<CoreSettings>) => ctx.save.updateSettings(p);
@@ -38,6 +43,7 @@ export function controlsTab(ctx: GameContext): SettingsTab {
 
   return {
     id: 'controls',
+    reset: () => set(pick(['keyBindings', 'padBindings', 'mouseSensitivity', 'padSensitivity', 'invertY', 'padVibration', 'padDeadzone', 'padSwapSticks', 'padAssist', 'toggleRun', 'toggleCrouch'])),
     label: () => t('set.tab.controls'),
     leave: () => waiting?.(),
     build(w: Widgets) {
@@ -69,12 +75,18 @@ export function controlsTab(ctx: GameContext): SettingsTab {
       // Am Gamepad belegbar, auf der Tastatur fest
       for (const a of PAD_REBINDABLE.filter((x) => !REBINDABLE.includes(x))) table.append(el('span', 'bl', t(`act.${a}`)), el('span', 'fixed', a === 'replay' ? 'R' : codeLabel(now[a][0])), cell(a, true));
       return [
-        msg, table,
-        btn(t('bind.reset'), 'ghost', () => { set({ keyBindings: {}, padBindings: {} }); w.redraw(); }),
-        ...w.slider(t('set.mouseSens'), s.mouseSensitivity, 0.2, 3, 0.1, (v) => set({ mouseSensitivity: v })),
-        ...w.slider(t('set.padSens'), s.padSensitivity, 0.2, 3, 0.1, (v) => set({ padSensitivity: v })),
+        ...w.slider(t('set.mouseSens'), s.mouseSensitivity, 0.2, 3, 0.1, (v) => set({ mouseSensitivity: v }), undefined, percent),
         ...w.check(t('set.invertY'), s.invertY, (v) => set({ invertY: v })),
+        ...w.check(t('set.toggleRun'), s.toggleRun, (v) => set({ toggleRun: v })),
+        ...w.check(t('set.toggleCrouch'), s.toggleCrouch, (v) => set({ toggleCrouch: v }), t('set.toggle.hint')),
+        el('h3', '', t('bind.pad')),
+        ...w.slider(t('set.padSens'), s.padSensitivity, 0.2, 3, 0.1, (v) => set({ padSensitivity: v }), undefined, percent),
+        ...w.slider(t('set.padDeadzone'), s.padDeadzone, 0.05, 0.4, 0.01, (v) => set({ padDeadzone: v }), t('set.padDeadzone.hint'), percent),
+        ...w.check(t('set.padSwap'), s.padSwapSticks, (v) => set({ padSwapSticks: v })),
+        ...w.check(t('set.padAssist'), s.padAssist, (v) => set({ padAssist: v }), t('set.padAssist.hint')),
         ...w.check(t('set.vibration'), s.padVibration, (v) => { set({ padVibration: v }); if (v) ctx.gamepad.rumble(0.6, 200); }),
+        el('h3', '', t('bind.title')),
+        msg, table,
       ];
     },
   };
@@ -84,10 +96,16 @@ export function displayTab(ctx: GameContext): SettingsTab {
   const set = (p: Partial<CoreSettings>) => ctx.save.updateSettings(p);
   return {
     id: 'display',
+    reset: () => set(pick(['graphics', 'renderScale', 'fpsLimit', 'brightness', 'fov'])),
     label: () => t('set.tab.display'),
     build(w: Widgets) {
       const s = ctx.settings;
       const out: Node[] = [];
+      // Drei Türen im Dunkeln: Die linke soll man gerade nicht mehr sehen.
+      const test = el('div', 'bright-test', el('i'), el('i'), el('i'));
+      shade(test, s.brightness);
+      out.push(...w.slider(t('set.brightness'), s.brightness, 0.5, 1.5, 0.05, (v) => { set({ brightness: v }); shade(test, v); }, t('set.brightness.hint'), percent), test);
+      out.push(...w.slider(t('set.fov'), s.fov, 60, 100, 1, (v) => set({ fov: v }), undefined, (v) => `${Math.round(v)}°`));
       const desk = getDesktop();
       if (desk) {
         const d = desk.display.get();
@@ -103,20 +121,46 @@ export function displayTab(ctx: GameContext): SettingsTab {
       } else if (ctx.services.tryGet('browser')) {
         out.push(...w.check(t('set.window.full'), s.fullscreen, (v) => ctx.services.get('browser').set(v), t('set.window.full.hint')));
       }
-      out.push(w.select(t('set.renderScale'), String(s.renderScale), [['1', '100 %'], ['0.85', '85 %'], ['0.7', '70 %'], ['0.5', '50 %']], (v) => set({ renderScale: Number(v) })));
+      out.push(w.select(t('set.renderScale'), String(s.renderScale), [1, 0.85, 0.7, 0.5].map((v): [string, string] => [String(v), percent(v)]), (v) => set({ renderScale: Number(v) })));
       out.push(el('p', 'hint', t('set.renderScale.hint')));
       out.push(w.select(t('set.fps'), String(s.fpsLimit), [['0', t('set.fps.none')], ['30', '30'], ['60', '60'], ['120', '120'], ['144', '144']], (v) => set({ fpsLimit: Number(v) })));
-      out.push(...w.slider(t('set.brightness'), s.brightness, 0.5, 1.5, 0.05, (v) => set({ brightness: v }), t('set.brightness.hint')));
-      out.push(...w.slider(t('set.fov'), s.fov, 60, 100, 1, (v) => set({ fov: v })));
+      const report = reportButton(() => ctx.services.get('report').copy());
+      out.push(report, el('p', 'hint', t('report.hint')));
       return out;
     },
   };
+}
+
+/** Lichtwerte der drei Felder, durch dieselbe Kurve wie das Spielbild (src/world/style/post.ts). */
+const PATCHES = [0.0011, 0.006, 0.03];
+function shade(box: HTMLElement, brightness: number): void {
+  PATCHES.forEach((lin, i) => {
+    const v = Math.round(255 * lin ** (1 / (2.2 * brightness)));
+    (box.children[i] as HTMLElement).style.background = `rgb(${v},${Math.round(v * 0.94)},${Math.round(v * 0.84)})`;
+  });
+}
+
+/** Unter „Grusel“: was den Körper stresst, einzeln abschwächbar. */
+export function comfortRows(ctx: GameContext, w: Widgets): Node[] {
+  const s = ctx.settings, set = (p: Partial<CoreSettings>) => ctx.save.updateSettings(p);
+  return [
+    ...w.check(t('set.softShocks'), s.softShocks, (v) => set({ softShocks: v }), t('set.softShocks.hint')),
+    ...w.slider(t('set.motion'), s.cameraMotion, 0, 1, 0.1, (v) => set({ cameraMotion: v }), t('set.motion.hint'), percent),
+  ];
+}
+
+/** Kopiert Bildrate, Grafikkarte und Fehler als Text. Die Beschriftung sagt, ob es geklappt hat. */
+export function reportButton(copy: () => Promise<boolean>, cls = 'ghost'): HTMLButtonElement {
+  const b = btn(t('report.copy'), cls, () => { void copy().then((ok) => { b.textContent = t(ok ? 'report.done' : 'report.fail'); }); });
+  b.dataset.keep = 'report';
+  return b;
 }
 
 /** Kamera- und Mikrofon-Auswahl samt Anzeige, ob beides ankommt. */
 export function deviceRows(ctx: GameContext, w: Widgets): Node[] {
   const box = el('div', 'devices');
   const status = el('p', 'hint devstate', '');
+  const check = deviceCheck(ctx);
   void (async () => {
     let list: MediaDeviceInfo[] = [];
     try { list = (await navigator.mediaDevices?.enumerateDevices?.()) ?? []; } catch { /* gesperrt */ }
@@ -131,10 +175,11 @@ export function deviceRows(ctx: GameContext, w: Widgets): Node[] {
       row('audioinput', t('set.mic'), ctx.settings.micId, (id) => ctx.save.updateSettings({ micId: id })),
     );
     if (!list.some((d) => d.deviceId)) box.append(el('p', 'hint', t('set.device.locked')));
-    else box.append(status);
+    else box.append(status, check.node);
   })();
   const timer = setInterval(() => {
     if (!box.isConnected) { clearInterval(timer); return; }
+    check.update(0.15);
     const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
     if (cam.status === 'off' && mic.status === 'off') { status.textContent = t('set.device.later'); return; }
     const bar = Math.round(Math.min(1, mic.level) * 12);

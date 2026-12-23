@@ -39,7 +39,10 @@ export async function invitation(s: Script): Promise<void> {
   if (mappe?.hasFund('18')) return;
   await s.interact('archive.card', T('MAPPE_10'), { fallbackWait: 1, goal: T('A4_KOP_Z2') });
   s.sign('A4_ARC_09');
-  await s.say('A4_ARC_10');
+  // Erst die eigene Karte: So ist der Spieler hergekommen. Dann die nächste: So kommt der Nächste her.
+  await mappe?.showDoc(T('FUND_23_T'), T('FUND_23_D'));
+  mappe?.fund('23');
+  await s.sayAll('A4_ARC_10', 'A4_ARC_12');
   await mappe?.showDoc(T('FUND_18_T'), T('FUND_18_D'));
   s.check();
   await s.wait(0.8);

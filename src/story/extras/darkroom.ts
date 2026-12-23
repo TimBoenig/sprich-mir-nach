@@ -67,14 +67,15 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
   const add = (m: Motif): void => { offs.push(photo.add(m)); };
   ctx.bus.once('phase:change', () => { for (const o of offs) o(); });
 
-  await s.say('A2_DUN_01');
+  await s.lead(photo.owned ? 'dark.lock' : 'dark.camera', T(photo.owned ? 'ZIEL_DUN_L' : 'ZIEL_DUN_1'), () => s.say('A2_DUN_01'), { kind: 'use' });
   if (!photo.owned) {
     await s.interact('dark.camera', T('ZIEL_DUN_1'), { goal: T('ZIEL_DUN_1'), fallbackWait: 1 });
     sfx(s, 'pickup');
     photo.give();
   }
   s.cue('prop.show:dark.camera', { on: false });
-  await s.say('A2_DUN_02');
+  // „Neben den Plakaten ist eine Tür“: Wer die Kamera hat, darf schon hingehen.
+  await s.lead('dark.lock', T('ZIEL_DUN_L'), () => s.say('A2_DUN_02'), { soft: true });
 
   if (world) {
     // Erstes Bild: am Schloss, ohne Rätsel. Lernt Sucher, Nadel und Auslöser.
@@ -127,7 +128,7 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
         for (const m of figures) m.figure = { ...CLOSER[n] };
         const next = PLACES.findIndex((p) => !found.has(p.id));
         if (next < 0) break;
-        await s.task(T('ZIEL_DUN_4', { n, offen: PLACES.flatMap((p, i) => (found.has(p.id) ? [] : [T(`ZIEL_DUN_O${i + 1}`)])).join(', ') }), () => s.until(() => found.size > n || open), { kind: 'do', hint: T(`ZIEL_DUN_4H${next + 1}`) });
+        await s.task(T('ZIEL_DUN_4', { n, offen: PLACES.flatMap((p, i) => (found.has(p.id) ? [] : [tr('„{q}“', { q: T(`ZIEL_DUN_O${i + 1}`) })])).join(' · ') }), () => s.until(() => found.size > n || open), { kind: 'do', hint: T(`ZIEL_DUN_4H${next + 1}`) });
         if (open) break;
         await s.wait(2.6);
         if (n >= 2) shock(s, `foto_${n}`, 0.3 + n * 0.12);
@@ -179,7 +180,6 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
   sfx(s, 'breath', around(s, 180, 0.7));
   sfx(s, 'drip', 'dunkel_abzug', 1);
   await s.say('A2_DUN_12');
-  await s.say('A2_DUN_13');
-  await s.reach('zone.reception', { fallbackWait: 1, goal: T('ZIEL_FOL_7') });
+  await s.lead('zone.reception', T('ZIEL_FOL_7'), () => s.say('A2_DUN_13'));
   s.next();
 });

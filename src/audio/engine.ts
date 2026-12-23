@@ -19,20 +19,40 @@ export interface Bus {
   send: GainNode;
 }
 
-const ROOMS: Record<RoomPreset, { seconds: number; damping: number; wet: number }> = {
+/** `size`: Weg zur nächsten Wand in Metern (erste Rückwürfe). `wet` gilt für Geräusche, `voice` für Stimmen: Zu viel Hall macht sie unverständlich. */
+const ROOMS: Record<RoomPreset, { seconds: number; damping: number; size: number; wet: number; voice: number }> = {
   /** Schalltot: man hört sich selbst. */
-  booth: { seconds: 0.12, damping: 0.9, wet: 0.04 },
-  closet: { seconds: 0.35, damping: 0.8, wet: 0.12 },
-  room: { seconds: 0.9, damping: 0.6, wet: 0.18 },
-  tiled: { seconds: 1.1, damping: 0.2, wet: 0.26 },
-  studio: { seconds: 1.5, damping: 0.75, wet: 0.24 },
-  corridor: { seconds: 1.8, damping: 0.4, wet: 0.28 },
-  concrete: { seconds: 2.2, damping: 0.3, wet: 0.34 },
-  outside: { seconds: 0.7, damping: 0.85, wet: 0.05 },
-  hall: { seconds: 3.4, damping: 0.35, wet: 0.35 },
-  basement: { seconds: 2.4, damping: 0.55, wet: 0.32 },
-  void: { seconds: 6, damping: 0.2, wet: 0.45 },
+  booth: { seconds: 0.12, damping: 0.9, size: 0.8, wet: 0.04, voice: 0.02 },
+  closet: { seconds: 0.35, damping: 0.8, size: 1.2, wet: 0.14, voice: 0.08 },
+  room: { seconds: 0.9, damping: 0.6, size: 2.5, wet: 0.2, voice: 0.12 },
+  tiled: { seconds: 1.1, damping: 0.2, size: 1.8, wet: 0.3, voice: 0.16 },
+  studio: { seconds: 1.5, damping: 0.75, size: 5, wet: 0.28, voice: 0.16 },
+  corridor: { seconds: 1.8, damping: 0.4, size: 1.4, wet: 0.32, voice: 0.17 },
+  concrete: { seconds: 2.2, damping: 0.3, size: 3, wet: 0.38, voice: 0.18 },
+  outside: { seconds: 0.7, damping: 0.85, size: 12, wet: 0.05, voice: 0.04 },
+  hall: { seconds: 3.4, damping: 0.35, size: 9, wet: 0.42, voice: 0.22 },
+  basement: { seconds: 2.4, damping: 0.55, size: 4, wet: 0.36, voice: 0.18 },
+  void: { seconds: 6, damping: 0.2, size: 20, wet: 0.5, voice: 0.3 },
 };
+
+/**
+ * DynamicsCompressorNode hebt von sich aus alles an, je stärker er eingestellt ist. Das macht Leises so laut wie Stimmen.
+ * Der Faktor nimmt es zurück (gleiche Formel wie im Standard), damit unterhalb der Schwelle nichts lauter wird.
+ */
+function unmakeup(c: DynamicsCompressorNode): number {
+  const th = c.threshold.value, knee = c.knee.value, r = c.ratio.value;
+  const lin = (db: number): number => 10 ** (db / 20), toDb = (v: number): number => 20 * Math.log10(v);
+  const t0 = lin(th), curve = (x: number, k: number): number => (x < t0 ? x : t0 + (1 - Math.exp(-k * (x - t0))) / k);
+  const slope = (x: number, k: number): number => (toDb(curve(x * 1.001, k)) - toDb(curve(x, k))) / (toDb(x * 1.001) - toDb(x));
+  const end = lin(th + knee);
+  let lo = 0.1, hi = 10000, k = 5;
+  for (let i = 0; i < 15; i++) { if (slope(end, k) < 1 / r) hi = k; else lo = k; k = Math.sqrt(lo * hi); }
+  const full = knee > 0 ? lin(toDb(curve(end, k)) + (0 - (th + knee)) / r) : lin(th - th / r);
+  return full ** 0.6;
+}
+
+/** Geräusche gegenüber Raumton und Musik. */
+const SFX_TRIM = 1.4;
 
 /**
  * Zentrale Audio-Engine. Muss nach einer Nutzergeste erzeugt/fortgesetzt werden
@@ -51,8 +71,15 @@ export class AudioEngine {
   readonly duck: GainNode;
   readonly muffleFilter: BiquadFilterNode;
   readonly reverbIn: GainNode;
-  readonly reverbWet: GainNode;
-  private convolver: ConvolverNode;
+  /** Zwei Hallräume: Beim Wechsel klingt der alte aus, während der neue schon antwortet. */
+  private halls: { feed: GainNode; conv: ConvolverNode }[];
+  private hall = 0;
+  /** Dumpf wie `muffleFilter`, aber nur halb: Stimmen bleiben auch dann verständlich. */
+  private voiceMuffle: BiquadFilterNode;
+  /** Kerbe im Sprachbereich von allem, was keine Stimme ist, solange jemand spricht. */
+  private carve: BiquadFilterNode;
+  /** Stille nach einem Satz (`still`): schaltet Raum und Musik ab, nicht die Geräusche. */
+  private stillGain: Record<'music' | 'ambience', GainNode>;
   private limiter: DynamicsCompressorNode;
   /** Letzter Regler vor dem Ausgang: zu, solange das Pausenmenü offen ist. */
   private gate: GainNode;
@@ -65,6 +92,11 @@ export class AudioEngine {
   /** Musik und Raumton treten zurück, solange jemand spricht. */
   private speechDuck: Record<BusName, GainNode | null> = { music: null, ambience: null, sfx: null, voice: null };
   private impulses = new Map<RoomPreset, AudioBuffer>();
+
+  /** Schrecken: an der Sammelbremse und der Dämpfung vorbei, sonst wären sie so laut wie alles andere. */
+  readonly hard: GainNode;
+  /** Herzschlag: gehört dem Spieler, also ohne Hall und unabhängig vom Regler der Stimmen. */
+  readonly pulse: GainNode;
 
   readonly samples: Samples;
   readonly music: Music;
@@ -108,7 +140,7 @@ export class AudioEngine {
     this.ctx = ctx;
     this.samples = new Samples(ctx, base);
     this.master = ctx.createGain();
-    this.master.gain.value = 0.8;
+    this.master.gain.value = 0.9;
     this.duck = ctx.createGain();
     this.muffleFilter = ctx.createBiquadFilter();
     this.muffleFilter.type = 'lowpass';
@@ -128,32 +160,73 @@ export class AudioEngine {
     this.limiter.release.value = 0.08;
 
     this.gate = ctx.createGain();
+    // Alles außer den Stimmen: gemeinsam zusammengehalten, damit es nicht über sie hinauswächst.
     const sum = ctx.createGain();
-    sum.connect(this.muffleFilter).connect(this.duck).connect(comp).connect(this.limiter).connect(this.master).connect(this.gate).connect(ctx.destination);
+    this.carve = ctx.createBiquadFilter();
+    this.carve.type = 'peaking';
+    this.carve.frequency.value = 1900;
+    this.carve.Q.value = 0.5;
+    this.carve.gain.value = 0;
+    const flat = ctx.createGain();
+    flat.gain.value = unmakeup(comp);
+    sum.connect(this.muffleFilter).connect(this.carve).connect(comp).connect(flat).connect(this.duck);
+    // Stimmen laufen an der Sammelbremse vorbei: Ein Schlag oder die Musik drückt sie nicht mehr weg.
+    this.voiceMuffle = ctx.createBiquadFilter();
+    this.voiceMuffle.type = 'lowpass';
+    this.voiceMuffle.frequency.value = 20000;
+    this.voiceMuffle.Q.value = 0.5;
+    const voiceComp = ctx.createDynamicsCompressor();
+    voiceComp.threshold.value = -24;
+    voiceComp.knee.value = 10;
+    voiceComp.ratio.value = 2.5;
+    voiceComp.attack.value = 0.006;
+    voiceComp.release.value = 0.2;
+    const voiceFlat = ctx.createGain();
+    voiceFlat.gain.value = unmakeup(voiceComp) * 1.25;
+    const voiceIn = ctx.createGain();
+    voiceIn.connect(this.voiceMuffle).connect(voiceComp).connect(voiceFlat).connect(this.duck);
+    this.pulse = ctx.createGain();
+    this.pulse.connect(this.duck);
+    this.hard = ctx.createGain();
+    this.hard.connect(this.duck);
+    const trim = ctx.createGain();
+    trim.gain.value = unmakeup(this.limiter);
+    this.duck.connect(this.limiter).connect(trim).connect(this.master).connect(this.gate).connect(ctx.destination);
     this.meter = ctx.createAnalyser();
     this.meter.fftSize = 2048;
     this.meterBuf = new Float32Array(this.meter.fftSize);
-    this.gate.connect(this.meter);
+    // Wie im Mikrofon ohne Rumpeln gemessen (HighPass in dsp.ts), sonst rechnet es bei tiefem Raumton mit zu viel oder zu wenig Echo.
+    const cut = ctx.createBiquadFilter(); cut.type = 'highpass'; cut.frequency.value = 110; cut.Q.value = -3.01;
+    this.gate.connect(cut).connect(this.meter);
 
     // Hall
     this.reverbIn = ctx.createGain();
-    this.convolver = ctx.createConvolver();
-    this.convolver.buffer = this.impulse('room');
-    this.reverbWet = ctx.createGain();
-    this.reverbWet.gain.value = 1;
-    this.reverbIn.connect(this.convolver).connect(this.reverbWet).connect(sum);
+    this.halls = [0, 1].map((i) => {
+      const feed = ctx.createGain(), conv = ctx.createConvolver();
+      feed.gain.value = i === 0 ? 1 : 0;
+      this.reverbIn.connect(feed).connect(conv).connect(sum);
+      return { feed, conv };
+    });
+    this.halls[0].conv.buffer = this.impulse('room');
 
+    const still = this.stillGain = { music: ctx.createGain(), ambience: ctx.createGain() };
     const mk = (name: BusName, sendLevel: number): Bus => {
       const input = ctx.createGain();
       const send = ctx.createGain();
       send.gain.value = sendLevel;
       let out = input;
-      if (name === 'music' || name === 'ambience') { out = this.speechDuck[name] = ctx.createGain(); input.connect(out); }
-      out.connect(sum);
+      if (name !== 'voice') { out = this.speechDuck[name] = ctx.createGain(); input.connect(out); }
+      if (name === 'music' || name === 'ambience') { const s = still[name]; out.connect(s); out = s; }
+      if (name === 'sfx') { const g = ctx.createGain(); g.gain.value = SFX_TRIM; out.connect(g); out = g; }
+      out.connect(name === 'voice' ? voiceIn : sum);
       out.connect(send).connect(this.reverbIn);
       return { input, send };
     };
-    this.buses = { music: mk('music', 0.12), ambience: mk('ambience', 0.2), sfx: mk('sfx', ROOMS.room.wet), voice: mk('voice', 0.3) };
+    this.buses = { music: mk('music', 0.12), ambience: mk('ambience', 0.2), sfx: mk('sfx', ROOMS.room.wet), voice: mk('voice', ROOMS.room.voice) };
+
+    const smack = ctx.createGain();
+    smack.gain.value = 0.25;
+    this.hard.connect(smack).connect(this.reverbIn);
 
     this.music = new Music(this);
     this.ambience = new Ambience(this);
@@ -269,7 +342,7 @@ export class AudioEngine {
   }
 
   speaking = false;
-  /** Spricht jemand? Dann Musik um 7 dB und Raumton um 4 dB zurück, schnell hin, langsam wieder her. */
+  /** Spricht jemand? Dann treten Musik (8 dB), Raumton (6 dB) und Geräusche (3 dB) zurück, schnell hin, langsam wieder her. */
   setSpeaking(on: boolean): void {
     if (on === this.speaking) return;
     this.speaking = on;
@@ -286,12 +359,43 @@ export class AudioEngine {
 
   private makeRoom(): void {
     const t = this.ctx.currentTime;
-    for (const [b, spoken, hummed] of [['music', 0.45, 0.16], ['ambience', 0.63, 0.32]] as const) {
+    for (const [b, spoken, hummed] of [['music', 0.4, 0.16], ['ambience', 0.5, 0.32], ['sfx', 0.7, 0.7]] as const) {
       const p = this.speechDuck[b]!.gain;
       const low = this.humming ? hummed : this.speaking ? spoken : 1;
       p.cancelScheduledValues(t);
       p.setTargetAtTime(low, t, low < 1 ? 0.08 : 0.6);
     }
+    const talk = this.speaking || !!this.humming;
+    this.carve.gain.cancelScheduledValues(t);
+    this.carve.gain.setTargetAtTime(talk ? -5 : 0, t, talk ? 0.08 : 0.6);
+  }
+
+  private stillEnd: (() => void) | null = null;
+  /** Läuft gerade eine gesetzte Stille? Dann schweigt auch der Zufall. */
+  get isStill(): boolean { return this.stillEnd !== null; }
+  /**
+   * Stille mit Absicht: Raumton und Musik gehen für `seconds` ganz weg, Geräusche und Stimmen bleiben. Jeder Schritt klingt
+   * dann nackt. Beginnt sie neu, während sie läuft, zählt das spätere Ende.
+   */
+  still(seconds: number, fade = 1.2): void {
+    const until = this.ctx.currentTime + seconds;
+    if (this.stillEnd && until <= this.stillUntil) return;
+    this.stillUntil = until;
+    this.stillEnd?.();
+    this.setStill(0, fade / 3);
+    this.stillEnd = this.clock.after(seconds * 1000, () => this.endStill());
+  }
+  private stillUntil = 0;
+  /** Bricht eine gesetzte Stille ab, etwa weil ein einmaliges Stück beginnt. */
+  endStill(fade = 4): void {
+    if (!this.stillEnd) return;
+    this.stillEnd();
+    this.stillEnd = null;
+    this.setStill(1, fade / 3);
+  }
+  private setStill(v: number, k: number): void {
+    const t = this.ctx.currentTime;
+    for (const g of Object.values(this.stillGain)) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, Math.max(0.004, k)); }
   }
 
   /** Übernimmt Werte aus dem Einstellungsmenü (ui/settings.ts). */
@@ -299,7 +403,11 @@ export class AudioEngine {
     if (s.voiceVolume !== undefined) this.setVolume('voice', s.voiceVolume);
     if (s.masterVolume !== undefined) this.setVolume('master', s.masterVolume);
     if (s.musicVolume !== undefined) this.setVolume('music', s.musicVolume);
-    if (s.sfxVolume !== undefined) { this.setVolume('sfx', s.sfxVolume); this.setVolume('ambience', s.sfxVolume); }
+    if (s.sfxVolume !== undefined) {
+      this.setVolume('sfx', s.sfxVolume); this.setVolume('ambience', s.sfxVolume);
+      this.hard.gain.setTargetAtTime(s.sfxVolume, this.ctx.currentTime, 0.05);
+      this.pulse.gain.setTargetAtTime(s.sfxVolume, this.ctx.currentTime, 0.05);
+    }
   }
 
   /** Pegel (dBFS), der gerade wirklich ausgegeben wird. Damit erkennt das Mikrofon den Ton des Spiels aus den Lautsprechern wieder. */
@@ -374,7 +482,7 @@ export class AudioEngine {
   }
 
   /** Erzeugt einen räumlichen Ausgang (HRTF-Panner → sfx-Bus). */
-  createEmitter(at: Vec3, opts: { bus?: BusName; refDistance?: number; rolloff?: number; maxDistance?: number } = {}): Emitter {
+  createEmitter(at: Vec3, opts: { bus?: BusName; hard?: boolean; refDistance?: number; rolloff?: number; maxDistance?: number } = {}): Emitter {
     const p = this.ctx.createPanner();
     p.panningModel = 'HRTF';
     p.distanceModel = 'inverse';
@@ -396,7 +504,7 @@ export class AudioEngine {
       g.gain.value *= 1 - 0.35 * o;
       g.connect(wall).connect(p);
     } else g.connect(p);
-    p.connect(this.buses[bus].input);
+    p.connect(opts.hard ? this.hard : this.buses[bus].input);
     const e = new Emitter(this, p, g, wall);
     e.setPosition(at);
     return e;
@@ -406,7 +514,7 @@ export class AudioEngine {
 
   private impulse(room: RoomPreset): AudioBuffer {
     let b = this.impulses.get(room);
-    if (!b) this.impulses.set(room, (b = makeImpulse(this.ctx, ROOMS[room].seconds, ROOMS[room].damping)));
+    if (!b) this.impulses.set(room, (b = makeImpulse(this.ctx, ROOMS[room])));
     return b;
   }
 
@@ -415,14 +523,17 @@ export class AudioEngine {
     this.room = room;
     const cfg = ROOMS[room];
     const t = this.ctx.currentTime;
-    this.reverbWet.gain.cancelScheduledValues(t);
-    this.reverbWet.gain.setTargetAtTime(0, t, 0.05);
-    this.clock.after(200, () => {
-      if (this.room !== room) return; // schon wieder woanders
-      this.convolver.buffer = this.impulse(room);
-      this.buses.sfx.send.gain.setTargetAtTime(cfg.wet, this.ctx.currentTime, 0.1);
-      this.reverbWet.gain.setTargetAtTime(1, this.ctx.currentTime, 0.3);
-    });
+    // Nur die Zuleitung wechselt. Was im alten Raum schon hallt, klingt dort aus, statt an der Türschwelle abzureißen.
+    const old = this.halls[this.hall];
+    this.hall = 1 - this.hall;
+    const next = this.halls[this.hall];
+    old.feed.gain.cancelScheduledValues(t);
+    old.feed.gain.setTargetAtTime(0, t, 0.08);
+    next.conv.buffer = this.impulse(room);
+    next.feed.gain.cancelScheduledValues(t);
+    next.feed.gain.setTargetAtTime(1, t, 0.08);
+    this.buses.sfx.send.gain.setTargetAtTime(cfg.wet, t, 0.1);
+    this.buses.voice.send.gain.setTargetAtTime(cfg.voice, t, 0.1);
   }
 
   // ------------------------------------------------- Stille, Dämpfung, Augen
@@ -453,6 +564,7 @@ export class AudioEngine {
     const f = 20000 * Math.pow(350 / 20000, m);
     this.muffleFilter.frequency.cancelScheduledValues(this.ctx.currentTime);
     this.muffleFilter.frequency.setTargetAtTime(f, this.ctx.currentTime, Math.max(0.01, ramp / 3));
+    this.voiceMuffle.frequency.setTargetAtTime(Math.max(f, 5000), this.ctx.currentTime, Math.max(0.01, ramp / 3));
   }
 
   /** Kurzzeitige Dämpfung nach einem Schock, erholt sich von selbst. */
