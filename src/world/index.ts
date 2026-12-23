@@ -10,7 +10,7 @@ import type { WorldStyle } from './core/styleBridge';
 import { createWarmup } from './game/warmup';
 import { createGameWorld, type FullStyle, type GameWorld } from './game/GameWorld';
 
-type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(target?: null, stage?: Scene | null): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setBrightness?(value: number): void; setQuality?(q: string): void; prepare?(): Promise<void> } };
+type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(target?: null, stage?: Scene | null): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setBrightness?(value: number): void; setQuality?(q: string): void; setScale?(k: number): void; prepare?(): Promise<void> } };
 // Der Stil gehört dem Grafik-Thread. Fehlt er, läuft die Welt mit einem schlichten Ersatz weiter.
 const styles = import.meta.glob<StyleModule>('./style/index.ts', { eager: true });
 
@@ -29,9 +29,11 @@ export default defineModule({
         style = mod.createStyle({ renderer: ctx.render.renderer, scene: ctx.render.scene, camera: ctx.render.camera, reduceFlashing: ctx.settings.reduceFlashes, controlFov: false, quality: ctx.render.quality });
         const s = style;
         ctx.bus.on('graphics:quality', ({ level }) => s.setQuality?.(level));
+        ctx.bus.on('graphics:scale', ({ scale }) => s.setScale?.(scale));
+        s.setScale?.(ctx.render.sceneScale);
         s.setBrightness?.(ctx.settings.brightness);
         ctx.bus.on('settings:change', ({ settings }) => s.setBrightness?.(settings.brightness));
-        ctx.render.prepare = async () => { await s.prepare?.(); };
+        ctx.render.prepare = async () => { await Promise.all([s.prepare?.(), warmup?.first()]); };
         ctx.render.setPipeline((dt) => {
           s.update(dt);
           if (ctx.render.stage) { s.render(null, ctx.render.stage); return; }

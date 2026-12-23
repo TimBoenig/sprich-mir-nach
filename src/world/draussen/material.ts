@@ -127,8 +127,9 @@ if (ground > 0.01) {
 outgoingLight = mix(outgoingLight, uHazeColor, uHaze * (1.0 - exp(-max(0.0, length(ray) - 30.0) * 0.012)));
 #include <opaque_fragment>`;
 
-export function kulissenMaterial(): { mat: THREE.MeshLambertMaterial; uniforms: KulissenUniforms } {
-  const uniforms: KulissenUniforms = {
+/** `geteilt`: Regler eines anderen Kulissenmaterials mitbenutzen, dann ändern sich beide zusammen. */
+export function kulissenMaterial(geteilt?: KulissenUniforms): { mat: THREE.MeshLambertMaterial; uniforms: KulissenUniforms } {
+  const uniforms: KulissenUniforms = geteilt ?? {
     uWet: { value: 0 }, uHaze: { value: 0 }, uHazeColor: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uZenit: { value: new THREE.Color() }, uSpiegel: { value: 1 },
     uHeads: { value: LAMPS.map((l) => new THREE.Vector4(l.x, 6.8, l.z + l.dir * 2.25, 0)) },
   };

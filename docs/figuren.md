@@ -18,7 +18,7 @@ Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den 
 | `student` | 20 | Afro, Schnauzer, Ringelpulli, Jeans mit Schlag |
 | `sekretaerin` | Ende 20 | Turmfrisur, Hornbrille, Bluse mit Kreisen, Tweedrock |
 | `opa` | über 70 | Glatze, Hornbrille, Pullunder mit Rauten |
-| `maedel` | 18 | glattes blondes Haar, Sommersprossen, Rollkragen, Cordhose mit Schlag |
+| `maedel` | 18 | glattes blondes Haar mit Mittelscheitel, Sommersprossen, Rollkragen, Cordhose mit Schlag |
 | `vertreter` | 45 | Halbglatze, Walrossbart, Koteletten, Karosakko, breite Krawatte |
 | `dame` | Mitte 30 | Pagenkopf, petrolfarbenes Kleid mit Punkten und Schluppe |
 | `lehrer` | 40 | Locken, Vollbart, Nickelbrille, grünes Cordsakko über Rollkragen |
@@ -30,7 +30,7 @@ Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den 
 
 ## Im Code
 
-- `src/world/style/figur.ts`: lädt `public/figur/*.bin` und `*.webp`, Klasse `Figur` (ein Netz mit 20 Gelenken, Füße inbegriffen, vier Gesichtsformen `zu`, `offen`, `laecheln`, `schrei`). Ab gut 4 m wird ein grobes Netz mit 4 700 bis 7 000 statt 22 000 bis 33 000 Dreiecken gezeichnet. Wer sein Netz schon hat, erscheint sofort und wartet nicht auf die übrigen. Die Bilder werden neben dem Spiel ausgepackt, auf Niedrig in halber Breite, und `warmup.ts` lädt die Leute der Nachbarräume vorab auf die Grafikkarte.
+- `src/world/style/figur.ts`: lädt `public/figur/*.bin` und `*.webp`, Klasse `Figur` (ein Netz mit 20 Gelenken, Füße inbegriffen, vier Gesichtsformen `zu`, `offen`, `laecheln`, `schrei` aus der Datei, dazu zwei Augengelenke und `rund`, `brauen`, `sorge`, die `mimik.ts` beim Laden ausrechnet). Ab gut 4 m wird ein grobes Netz mit 4 700 bis 7 000 statt 22 000 bis 33 000 Dreiecken gezeichnet. Wer sein Netz schon hat, erscheint sofort und wartet nicht auf die übrigen. Die Bilder werden neben dem Spiel ausgepackt, auf Niedrig in halber Breite, und `warmup.ts` lädt die Leute der Nachbarräume vorab auf die Grafikkarte.
 - `src/world/style/gestalten.ts`: `createGestalt(materials, { wer, leer, variant, pose … })`, Haltungen `POSES`, `HEILE_POSES` für vorher, `STANDING_POSES` für nachher. `variant: 'verhuellt'` legt ein Laken darüber.
 - `src/world/style/gestaltMotion.ts`: Bewegung, Mimik und der Wechsel heil/leer (Abschnitt Bewegung). `setFace('zu' | 'offen' | 'schrei' | null)`: `offen` ist aufgerissene Augen und Grinsen, `schrei` der ausgerenkte Kiefer.
 - `src/world/style/gang.ts`: Beine aus Fußzielen und die Schrittbilder, reine Rechnung (`tests/gang.test.ts`).
@@ -75,11 +75,22 @@ Bis zum 23.12. trugen alle Erscheinungen aus `src/dread` den gewöhnlichen Gast.
 | `kauernde` | nasses Haar bis auf den Boden, dahinter nur Haut und ein halber Mund | `corner` | `offen`: der Mund grinst |
 
 - Der Nachahmer (`mimic`) bleibt mit Absicht ein gewöhnlicher Gast: Er wirkt nur, wenn man ihn zuerst für einen Menschen hält.
-- Zubehör in `src/world/style/wesenteile.ts`. Es richtet sich nach den Gesichtsformen, deshalb müssen die Szenen nichts davon wissen: `setFace('schrei')` genügt. Keins bringt ein Licht mit.
+- Zubehör in `src/world/style/wesenteile.ts`. Es richtet sich nach den Gesichtsformen, deshalb müssen die Szenen nichts davon wissen: `setFace('schrei')` genügt. Bei der Kauernden teilt sich dabei das Haar vor dem Gesicht. Keins bringt ein Licht mit.
 - Das Haar der Kauernden sind 74 gerechnete Ketten, die auf Schultern, Knien und Boden liegen. Weiter als 14 m weg ruht die Rechnung.
 - Die Bilder lädt `warmup.ts` als Letztes vorab, weil die Figuren in keinem Raum stehen.
 - Bauen: `tuer` (Gesicht als Tür), `tapete` (Muster und Größe), `handschuh`, `rachen` (Farbe der Mundhöhle) in `vorlagen.py`.
 - Ansehen: `demo/gestalten.html?wer=pfoertner&face=schrei&shot=portrait`, im Spiel `node tools/playtest/spuk.mjs follower sonnengang --at 1.5,6,0 --walk 9 --times 6 --turn 5`. `nah` statt `follower` zeigt den Schreck der Augen-zu-Phase.
+
+## Haut, Augen und Haar aus der Nähe
+
+Seit 23.12.: Vorher war jede Frisur eine geschlossene Schale und sah aus wie ein Helm.
+
+- **Haar** (`tools/figur/haar.py`): eine dünne Kappe trägt nur die Farbe, darauf liegen Karten mit gemalten Strähnen, die einem Wuchsfeld folgen (`fluss`: `pony`, `seite`, `zurueck`, `turm`, `knoten`). Werte je Gast in `haar` (`vorlagen.py`): `karten` Zahl, `lang`, `breit`, `wirr`, `lagen`, `kringel` (Welle), `rollen` (Dauerwelle), `kraus_` (Afro), `glieder` Stücke je Karte, `fern` jede wievielte im groben Netz bleibt. Wimpern und Barthaare sind dieselben Karten.
+- **Normalen des Haars** zeigen vom Kopf weg (`rund`), nicht von der Karte. Sonst liegt der Haaransatz im Schatten und wirkt wie eine Hutkrempe.
+- **Alphakanal der Bilder** ist kein Durchscheinen, sondern sagt dem Material (`src/world/style/figurShader.ts`), was es ist: unter 0,25 Loch, 0,58 Haar, 0,70 nasses Auge, um 0,77 Lippen und Metall, um 0,83 Haut, 1 Stoff. Haut bekommt am Schattenrand einen roten Saum. Rückseiten zeichnet nur das Haar. Wer Bilder neu speichert, muss den Alphakanal behalten.
+- **Gesicht** (`gesicht` in `malen.py`): Farbzonen, Lidränder, Lippen entlang des echten Mundspalts, Falten, weicher Haaransatz. Die Brauen sind gemalt, Karten sahen dort aufgeklebt aus.
+- Margit läuft seither über `tracht` und `teile` wie die Gäste, nur Morgenroth, Kopie und Lauscher noch über den alten Kleiderweg.
+- Vergleichen: `demo/gaeste.html?wer=herr,dame&shot=kopf&yaw=70` (neutrales Licht, `yaw` dreht, `leer=1`).
 
 ## Bewegung
 
@@ -96,13 +107,23 @@ Je Bild: Haltung als Ziel, dann Federn für den Übergang (Hüfte zuerst, Hände
 
 Neue Erscheinung: Ort in kleinen Schritten versetzen (`changeProp(…, 'now')`, etwa 20-mal je Sekunde), Gangart und Haltung setzen, fertig.
 
-**Ansehen.** `npm run dev`, dann `node tools/figur/film.mjs <ordner> [szene …]`: macht aus der Testszene kleine Filme und Bildfolgen (Gehen, Schleppen, Kriechen, Gesten, Haltungen, Decke …).
+**Ansehen.** `npm run dev`, dann `node tools/figur/film.mjs <ordner> [szene …]`: macht aus der Testszene kleine Filme und Bildfolgen (Gehen, Schleppen, Kriechen, Gesten, Haltungen, Decke, `blick`, `reden`, `redenLeer`, `nachsprechen`, `umdrehen`, `gesichter` …). `pfoertner:schleppenVorn` spielt dieselbe Szene mit einer anderen Figur. Zum Prüfen genügt `--fps 8 --stufe low`.
+
+## Gesicht, Blick und Lippen
+
+- **Lippen** (`style/lippen.ts`): Aus dem Text der Zeile wird eine Folge von Mundbildern, die Aufnahme sagt über ihre Lautstärke, wie weit sie ist und wie weit der Mund aufgeht. In Pausen ist er zu. `voiceSource.ts` ruft je Bild `api.lippen(text, stelle, pegel)` der sprechenden Figur auf. Ohne Aufnahme läuft ein gleichmäßiger Ersatz. Lautlos bleibt, wer nicht als Requisite im Raum steht, und die Schlafenden im Schlafsaal (Kopf unter der Decke).
+- **Augen**: springen zuerst, der Kopf folgt mit etwas Verzug, dann die Schultern. Das Oberlid folgt dem Auge, bei weiten Sprüngen blinzelt man. Gäste sehen auch einander an.
+- **Der Spieler redet** (`sense.stimme`, nur die Lautstärke): Gäste sehen her. Leere heben langsam das Kinn, die Hälfte von ihnen und immer die Kopie sprechen lautlos mit, ein Drittel Sekunde verspätet.
+- **Reden**: Brauen und Kopf betonen laute Stellen, dazu drei kleine Handgesten (`rede1` bis `rede3`).
+- Wer auf der Stelle gedreht wird, macht Schritte, statt zu rutschen.
+- Lange Schöße (`langerSchoss` in `figur.ts`) bekommen beim Laden neue Gewichte, sonst stößt der Schenkel durch Uniform und Rock.
+- Neue Formen nie mit festen Punktnummern bauen, sondern über `kopf.parts`: Die Dateien in `public/figur/` werden neu erzeugt.
 
 ## Neu bauen
 
-`tools/figur/` macht aus der MakeHuman-Grundform fertige Dateien. Körpermaße, Kleidung, Frisuren und Farben stehen in `vorlagen.py`, Schnitt und Gewichte in `bauen.py`, die gemalte Oberfläche in `malen.py`, das grobe Netz in `vereinfachen.py`. Aufruf steht oben in `bauen.py`, rund zehn Sekunden je Figur. Danach `npx vitest run tests/figur.test.ts`.
+`tools/figur/` macht aus der MakeHuman-Grundform fertige Dateien. Körpermaße, Kleidung, Frisuren und Farben stehen in `vorlagen.py`, Schnitt und Gewichte in `bauen.py`, die gemalte Oberfläche in `malen.py`, das grobe Netz in `vereinfachen.py`. Aufruf steht oben in `bauen.py`, rund 20 Sekunden je Figur, mehrere Namen baut er zu viert nebeneinander. Danach `npx vitest run tests/figur.test.ts`.
 
-**Kleidung der Gäste.** `tracht` im Eintrag schaltet den neuen Weg ein: `teile.py` legt Kragen, Revers, Krawatte, Schluppe, Knöpfe, Gürtel, Taschen, Brille, Kette, Bart und Frisur als eigene Formen auf den Körper, `stoffe.py` malt Nadelstreifen, Tweed, Karo, Cord, Strick, Rauten, Blumen, Kreise und Jeans dazu Falten und Nähte. `leeren()` macht aus jedem Gast die leere Fassung. Morgenroth, Margit, Kopie und Lauscher laufen weiter über den alten Weg.
+**Kleidung der Gäste.** `tracht` im Eintrag schaltet den neuen Weg ein: `teile.py` legt Kragen, Revers, Krawatte, Schluppe, Knöpfe, Gürtel, Taschen, Brille, Kette, Bart und Frisur als eigene Formen auf den Körper, `stoffe.py` malt Nadelstreifen, Tweed, Karo, Cord, Strick, Rauten, Blumen, Kreise und Jeans dazu Falten und Nähte. `leeren()` macht aus jedem Gast die leere Fassung. Morgenroth, Kopie und Lauscher laufen weiter über den alten Weg.
 
 Ein weiterer Gast: Eintrag in `GAST` (`vorlagen.py`), beide Fassungen bauen, Name in `GAESTE` (`figur.ts`). Eine andere Figur: Name in `FIGUREN`.
 

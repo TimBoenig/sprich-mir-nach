@@ -81,6 +81,8 @@ export abstract class SensorBase implements CameraSensor {
     }
   }
 
+  learnNeutral(): void { this.processor.learnNeutral(); }
+
   setFeatures(f: Partial<CameraFeatures>): void {
     this.features = { ...this.features, ...f };
     this.processor.setHandTracking(this.features.hands);

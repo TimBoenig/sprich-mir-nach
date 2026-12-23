@@ -16,9 +16,13 @@ const STRETCH_S = 0.06;
 const VOWEL_S = 0.08;
 /** So weit muss sich die Tonhöhe bewegen (Halbtöne). */
 const PITCH_MOVE = 0.5;
+/** So viel Klang hat auch ein kurzes Wort. */
+const WORD_S = 0.1;
 const WHISPER_S = 0.3;
-/** So stark muss die Klangfarbe schwanken (dB, Mittel über die Bänder). */
-const COLOR_MOVE = 2.2;
+/** So stark muss die Klangfarbe schwanken (dB, Mittel über die Bänder). Geräusche im Prüfstand bleiben unter 1, Flüstern liegt bei 1,8 bis 3,5. */
+const COLOR_MOVE = 1.7;
+/** Reicht als Hinweis, wenn das Spiel gerade um Flüstern oder Sprechen gebeten hat und nichts Klareres kommt. */
+const COLOR_HINT = 1.35;
 const BANDS = [700, 1200, 2000, 3200, 5000, 8000];
 
 export interface EvidenceFrame { dt: number; rel: number; voicing: number; semitone: number | null; f0: number | null; }
@@ -31,8 +35,16 @@ export class VoiceEvidence {
   /** Sprechen (mit Grundton) bzw. Flüstern in der letzten Sekunde belegt. */
   voiced = false;
   whispered = false;
+  /** Klingt nach Flüstern, ist aber nicht sicher. */
+  get whisperish(): boolean { return this.color >= COLOR_HINT; }
+  private color = 0;
+  /**
+   * Ein kurzer klingender Laut, dem nur die Bewegung der Tonhöhe fehlt: ein einzelnes Wort („Ja“, „Hallo“) oder ein Piepsen.
+   * Reicht, wenn das Spiel gerade um die Stimme gebeten hat, sonst nicht.
+   */
+  toneish = false;
 
-  reset() { this.hist = []; this.span = 0; this.voiced = this.whispered = false; }
+  reset() { this.hist = []; this.span = 0; this.voiced = this.whispered = this.toneish = false; this.color = 0; }
 
   /** Seit wann (s) die Laute reichen, die den Beleg liefern: So lange spricht der Spieler schon. */
   get since(): number {
@@ -49,7 +61,8 @@ export class VoiceEvidence {
     this.span += f.dt;
     while (this.span > WINDOW_S && this.hist.length > 1) this.span -= this.hist.shift()!.dt;
     this.voiced = this.checkVoiced();
-    this.whispered = !this.voiced && this.checkWhisper();
+    this.color = this.voiced ? 0 : this.colorMove();
+    this.whispered = this.color >= COLOR_MOVE;
   }
 
   private checkVoiced(): boolean {
@@ -66,19 +79,21 @@ export class VoiceEvidence {
       if (h.st !== null) { run.push(h.st); runS += h.dt; }
     }
     close();
+    // Vor und nach einem Wort ist es still. Ein Gerät klingt die ganze Sekunde.
+    this.toneish = total >= WORD_S && this.hist.reduce((a, h) => a + (h.rel > 6 ? h.dt : 0), 0) < this.span * 0.6;
     if (!calm.length) return false;
     // Wer schon spricht, muss es nicht jede Sekunde neu beweisen: Zwischen zwei Betonungen reicht ein kurzer Vokal.
     if (this.voiced) return Math.max(...calm) - Math.min(...calm) >= PITCH_MOVE / 2;
     return total >= VOICED_S && longest >= VOWEL_S && Math.max(...calm) - Math.min(...calm) >= PITCH_MOVE;
   }
 
-  private checkWhisper(): boolean {
+  private colorMove(): number {
     // Nur die lauten Stellen: Der Nachhall eines Klopfens wechselt auch die Klangfarbe, ist aber gleich wieder leise.
     const top = Math.max(...this.hist.map((h) => h.rel)) - 12;
     const rows = this.hist.filter((h) => h.bands && h.rel > top).map((h) => h.bands!);
-    if (rows.length * (this.span / this.hist.length) < WHISPER_S) return false;
+    if (rows.length * (this.span / this.hist.length) < WHISPER_S) return 0;
     const n = rows[0].length;
-    if (n < 2) return false;
+    if (n < 2) return 0;
     // Je drei Tonstücke gemittelt, sonst schwankt schon reines Rauschen.
     const avg: number[][] = [];
     for (let i = 0; i + 3 <= rows.length; i += 3) avg.push(rows[0].map((_, b) => (rows[i][b] + rows[i + 1][b] + rows[i + 2][b]) / 3));
@@ -87,7 +102,7 @@ export class VoiceEvidence {
       const m = avg.reduce((a, r) => a + r[b], 0) / avg.length;
       sum += Math.sqrt(avg.reduce((a, r) => a + (r[b] - m) ** 2, 0) / avg.length);
     }
-    return sum / n >= COLOR_MOVE;
+    return sum / n;
   }
 }
 
@@ -147,6 +162,9 @@ export class SpeakerLeak {
   private seen: { out: number; mic: number; audible: boolean }[] = [];
   private gain: number | null = null;
   private acc = 0;
+
+  /** Hört das Mikrofon das Spiel deutlich mit? Dann laufen Lautsprecher und keine Kopfhörer. */
+  get audible(): boolean { return this.gain !== null; }
 
   /** Pegel, den das Spiel gerade ausgibt (dBFS). */
   playing(db: number) { this.now = Math.max(this.now, db); }

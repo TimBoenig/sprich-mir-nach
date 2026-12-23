@@ -10,6 +10,7 @@ export { Input, codeLabel, rebind, buildBindings, REBINDABLE, PAD_REBINDABLE, ty
 export { GamepadDriver } from './gamepad';
 export { PlayerController } from './player';
 export { InteractionSystem, type Interactable } from './interaction';
+export { copyText } from './report';
 export { Recorder, type RecorderSample } from './recorder';
 export { RenderHost, type RenderPipeline } from './render';
 export { FIRST_STORY_PHASE, runOptIn } from './boot';

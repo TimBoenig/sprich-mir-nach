@@ -33,25 +33,31 @@ export function drawFailCard(canvas: HTMLCanvasElement, r: FailReport, attempt: 
   canvas.height = CARD_H;
   const g = canvas.getContext('2d');
   if (!g) return;
-  g.fillStyle = '#0b0a0d';
+  const PLAY = "'VT323', 'Courier New', monospace", BIG = "'Alfa Slab One', 'Rockwell Extra Bold', Georgia, serif";
+  // Standbild eines Videorekorders: dunkel, in der Mitte etwas heller, Farbsäume an der Schrift
+  const glow = g.createRadialGradient(CARD_W * 0.4, CARD_H * 0.35, 40, CARD_W * 0.5, CARD_H * 0.5, CARD_W * 0.7);
+  glow.addColorStop(0, '#2a1a14'); glow.addColorStop(1, '#070508');
+  g.fillStyle = glow;
   g.fillRect(0, 0, CARD_W, CARD_H);
-  // Warmer Rand als Erinnerung an den fröhlichen Anfang, rissig am Ende.
-  g.fillStyle = '#FF9A3C';
-  g.fillRect(0, 0, CARD_W, 10);
-  g.fillStyle = '#ff8a7a';
-  g.fillRect(CARD_W * 0.62, 0, CARD_W * 0.38, 10);
-
-  g.fillStyle = '#f4efe6';
-  g.font = '700 26px system-ui, sans-serif';
-  g.fillText(`${t('brand')} · ${t('fail.title')}`, 48, 62);
-  g.font = '800 64px system-ui, sans-serif';
-  g.fillText(r.completeness !== undefined ? t('fail.percent', { n: Math.round(r.completeness) }) : t('fail.cardHeadline', { time: formatTime(r.runMs) }), 48, 150);
-  g.fillStyle = '#ff8a7a';
-  g.font = '600 30px system-ui, sans-serif';
-  wrap(g, t(r.causeKey), 48, 205, CARD_W - 96, 38);
-  g.fillStyle = '#b9b2a6';
-  g.font = '500 22px system-ui, sans-serif';
-  g.fillText(t('fail.cardHeadline', { time: formatTime(r.runMs) }), 48, 262);
+  const osd = (text: string, x: number, y: number, size: number, color = '#f2ead8', font = PLAY, right = false): void => {
+    g.font = `400 ${size}px ${font}`;
+    g.textAlign = right ? 'right' : 'left';
+    const d = Math.max(1.5, size / 26);
+    g.fillStyle = 'rgba(255,50,50,.6)'; g.fillText(text, x + d, y);
+    g.fillStyle = 'rgba(50,210,255,.5)'; g.fillText(text, x - d, y);
+    g.fillStyle = color; g.fillText(text, x, y);
+  };
+  osd('■ STOP', 48, 62, 34, '#ff4a3d');
+  osd(t('title'), CARD_W - 48, 62, 34, '#f2ead8', PLAY, true);
+  // Oben, was passiert ist. Es darf zwei Zeilen lang sein und wird dafür kleiner.
+  const cause = t(r.causeKey);
+  let size = 58;
+  const fits = (n: number): boolean => { g.font = `400 ${n}px ${BIG}`; return lines(g, cause, CARD_W - 96).length <= 2; };
+  while (size > 34 && !fits(size)) size -= 4;
+  g.font = `400 ${size}px ${BIG}`;
+  const rows = lines(g, cause, CARD_W - 96).slice(0, 2);
+  rows.forEach((row, i) => osd(row, 48, 140 + i * size * 1.08 - (rows.length - 1) * 8, size, '#fff3d6', BIG));
+  osd([t('fail.cardHeadline', { time: formatTime(r.runMs) }), r.completeness !== undefined ? t('fail.percent', { n: Math.round(r.completeness) }) : ''].filter(Boolean).join('   '), 48, 268, 32, '#ffb24a');
 
   // Zeitleiste
   const x0 = 48, y0 = 300, w = CARD_W - 96, h = 220;
@@ -72,27 +78,36 @@ export function drawFailCard(canvas: HTMLCanvasElement, r: FailReport, attempt: 
       g.fillRect(x, y0, 2, h);
     }
   });
-  g.font = '500 20px system-ui, sans-serif';
-  g.fillStyle = '#b9b2a6';
-  g.fillText(`${t('fail.legend.mic')}  ·  ${t('fail.legend.eyes')}  ·  ${t('fail.legend.gaze')}`, x0, y0 + h + 32);
+  // Legende in den Farben der Kurven
+  g.font = `400 26px ${PLAY}`;
+  g.textAlign = 'left';
+  let lx = x0;
+  for (const [key, color] of [['mic', '#ffd36e'], ['eyes', '#7896ff'], ['gaze', '#7ee0a1']] as const) {
+    g.fillStyle = color; g.fillRect(lx, y0 + h + 17, 16, 16);
+    g.fillStyle = '#cfc6b4'; g.fillText(t(`fail.legend.${key}`), lx + 26, y0 + h + 33);
+    lx += 26 + g.measureText(t(`fail.legend.${key}`)).width + 36;
+  }
 
-  g.fillStyle = '#f4efe6';
-  g.font = '500 24px system-ui, sans-serif';
   const sector = r.sectorKey ? t(r.sectorKey) : '–';
-  g.fillText(t('fail.stats', { act: r.act, sector, time: formatTime(r.runMs), n: attempt }), 48, 600);
-  g.fillStyle = '#7d7668';
-  g.font = '500 20px system-ui, sans-serif';
-  g.fillText(t('fail.cardFoot'), 48, 640);
+  osd(t('fail.stats', { act: r.act, sector, time: formatTime(r.runMs), n: attempt }), 48, 612, 32);
+  g.fillStyle = '#8d8472';
+  g.font = `400 24px ${PLAY}`;
+  g.fillText(t('fail.cardFoot'), 48, 648);
+  // Bildzeilen
+  g.fillStyle = 'rgba(0,0,0,.2)';
+  for (let y = 0; y < CARD_H; y += 4) g.fillRect(0, y, CARD_W, 1.5);
 }
 
-function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number): void {
-  const words = text.split(' ');
+/** Zeilenumbruch in der gerade gesetzten Schrift. */
+function lines(g: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  const out: string[] = [];
   let line = '';
-  for (const w of words) {
-    const test = line ? line + ' ' + w : w;
-    if (g.measureText(test).width > maxW && line) { g.fillText(line, x, y); line = w; y += lh; } else line = test;
+  for (const w of text.split(' ')) {
+    const test = line ? `${line} ${w}` : w;
+    if (line && g.measureText(test).width > maxW) { out.push(line); line = w; } else line = test;
   }
-  if (line) g.fillText(line, x, y);
+  if (line) out.push(line);
+  return out;
 }
 
 export async function cardToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {

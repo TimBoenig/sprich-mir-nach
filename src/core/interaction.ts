@@ -22,6 +22,8 @@ export interface Interactable {
 
 /** Kleines (Karten, Schilder, Schlüssel) gilt auch als getroffen, wenn der Blick so knapp daneben oder von hinten darauf geht. */
 const NEAR_MISS = 0.3, SMALL = 0.7;
+/** Seconds: a press this much too early or too late still works. */
+const EARLY = 0.14, LATE = 0.12;
 
 export class InteractionSystem {
   private sizes = new WeakMap<THREE.Object3D, { centre: THREE.Vector3; small: boolean }>();
@@ -30,6 +32,9 @@ export class InteractionSystem {
   private centre = new THREE.Vector2(0, 0);
   private focused: Interactable | null = null;
   enabled = true;
+  /** Pressed a moment before the view arrived, or a moment after it slipped off: both count. */
+  private pressedAt = -1;
+  private slipped: { item: Interactable; at: number } | null = null;
 
   add(item: Interactable): () => void {
     this.items.set(item.id, item);
@@ -46,6 +51,7 @@ export class InteractionSystem {
   get focusedId(): string | null { return this.focused?.id ?? null; }
 
   update(ctx: GameContext): void {
+    const now = ctx.time?.now ?? 0;
     let hit: Interactable | null = null;
     const view = ctx.player.view;
     if (this.enabled && !view && ctx.input.locked && this.items.size) {
@@ -73,13 +79,29 @@ export class InteractionSystem {
     if (hit !== this.focused) {
       this.focused?.onFocus?.(false);
       hit?.onFocus?.(true);
+      this.slipped = this.focused && !hit && !view ? { item: this.focused, at: now } : null;
       this.focused = hit;
       ctx.bus.emit('interact:focus', { id: hit?.id ?? null, prompt: hit ? resolvePrompt(hit) : null });
     }
     ctx.services.get('ui').showPrompt(view ? view.prompt() : hit ? resolvePrompt(hit) : null);
-    if (hit && ctx.input.wasPressed('interact')) {
-      ctx.bus.emit('interact:use', { id: hit.id });
-      try { hit.onInteract(ctx); } catch (e) { console.error(`[interaction] ${hit.id}`, e); }
+    ctx.player.aimFriction = hit && ctx.settings?.padAssist !== false ? 0.55 : 1;
+    const pressed = ctx.input.wasPressed('interact');
+    let use = pressed || (now - this.pressedAt < EARLY && now >= this.pressedAt) ? hit : null;
+    if (pressed && !hit && !view && this.enabled && ctx.input.locked) {
+      const s = this.slipped;
+      if (s && now - s.at < LATE && this.items.get(s.item.id) === s.item && s.item.object.visible && (typeof s.item.enabled === 'function' ? s.item.enabled() : s.item.enabled ?? true)) use = s.item;
+      else {
+        this.pressedAt = now;
+        ctx.bus.emit('interact:miss', {});
+      }
+    }
+    if (view || !this.enabled) this.pressedAt = -1;
+    if (use) {
+      this.pressedAt = -1;
+      this.slipped = null;
+      ctx.gamepad?.rumble(0.18, 45);
+      ctx.bus.emit('interact:use', { id: use.id });
+      try { use.onInteract(ctx); } catch (e) { console.error(`[interaction] ${use.id}`, e); }
     }
   }
 

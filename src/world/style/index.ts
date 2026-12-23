@@ -1,6 +1,6 @@
 import {
-  Bone, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, NoToneMapping, PlaneGeometry, Skeleton, SkinnedMesh, Sprite, SpriteMaterial, Texture, Uint16BufferAttribute, Vector2, Vector3,
-  type Material, type PerspectiveCamera, type Scene, type WebGLRenderTarget, type WebGLRenderer,
+  Bone, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoToneMapping, PlaneGeometry, Skeleton, SkinnedMesh, Sprite, SpriteMaterial, Texture, Uint16BufferAttribute, Vector2, Vector3,
+  type Material, type PerspectiveCamera, type Scene, type MeshStandardMaterial, type Object3D, type ShaderMaterial, type SpotLight, type WebGLRenderTarget, type WebGLRenderer,
 } from 'three';
 import { decayParams, decayStage, type DecayParams } from './decay';
 import { Dust } from './dust';
@@ -118,6 +118,7 @@ export class Style {
       reduceFlashing: options.reduceFlashing ?? false,
     };
     const quality = options.quality ?? 'medium';
+    this.quality = this.wanted = quality;
     this.current = this.target = clamp01(options.decay ?? 0);
     this.speed = this.opts.decaySpeed;
     this.baseFov = this.camera.fov;
@@ -174,8 +175,45 @@ export class Style {
   /** Der Spieler ist in einem anderen Raum: Farbstimmung nachziehen. */
   setRoom(room: string | null): void { this.room = room; }
 
-  /** Grafikstufe im laufenden Spiel wechseln. Übersetzt die Shader einmal neu (kurzer Ruckler). */
+  /** Szene kleiner rechnen (Automatik), 1 ist voll. */
+  setScale(scale: number): void { this.post.setScale(scale); }
+
+  /**
+   * Grafikstufe im laufenden Spiel wechseln. Andere Schatten und Lampen bedeuten andere Shader: Die werden erst nebenher übersetzt,
+   * so lange gilt die alte Stufe. Sonst stünde das Bild sekundenlang, und zwar gerade auf den langsamen Rechnern.
+   */
   setQuality(quality: Quality): void {
+    this.wanted = quality;
+    if (quality === this.quality ) return;
+    if (!this.prepared) { this.apply(quality); return; }
+    if (this.switching) return; // sieht am Ende selbst nach, was inzwischen gewünscht ist
+    this.switching = true;
+    void (async () => {
+      while (this.wanted !== this.quality) {
+        const next = this.wanted, before = this.quality;
+        const later = this.laterMaterials();
+        this.lights.setQuality(next);
+        this.lights.update(0, this.time, this.params, this.camera);
+        this.scene.add(later);
+        const ready = this.post.compileScene(this.scene, this.camera);
+        this.scene.remove(later);
+        this.lights.setQuality(before);
+        this.lights.update(0, this.time, this.params, this.camera);
+        await Promise.race([ready, new Promise((ok) => setTimeout(ok, 60000))]);
+        const shadows = QUALITY[before].shadow === 0 && QUALITY[this.wanted].shadow > 0;
+        this.apply(this.wanted);
+        if (shadows) this.warmShadows(later);
+        this.keepPrograms();
+      }
+    })().catch((e) => { console.warn('[style] Grafikstufe', e); this.apply(this.wanted); }).finally(() => { this.switching = false; });
+  }
+  private quality: Quality;
+  private wanted: Quality;
+  private prepared = false;
+  private switching = false;
+
+  private apply(quality: Quality): void {
+    this.quality = this.wanted = quality;
     this.lights.setQuality(quality);
     this.post.setQuality(quality);
     this.dust.setCount(QUALITY[quality].dust);
@@ -185,7 +223,7 @@ export class Style {
   private setDetail(quality: Quality): void {
     const q = QUALITY[quality];
     setFigurDetail(quality === 'low');
-    setTextureDetail(q.texture, Math.min(q.anisotropy, this.renderer.capabilities.getMaxAnisotropy()));
+    setTextureDetail(q.texture, Math.min(q.anisotropy, this.renderer.capabilities.getMaxAnisotropy()), (t) => this.renderer.initTexture(t));
   }
 
   /** Einmal pro Bild, vor `render()`. */
@@ -250,12 +288,80 @@ export class Style {
     // Ohne geladene Formen fehlt den Figuren die Mimik im Shader: Er würde beim ersten Blick auf eine Figur neu übersetzt.
     await Promise.race([ladeFiguren(), new Promise((ok) => setTimeout(ok, 6000))]);
     const later = this.laterMaterials();
+    this.holdShaders(later);
     this.scene.add(later);
     // Three.js liest die Szene schon beim Aufruf; gewartet wird nur auf das Ergebnis.
     const ready = this.post.prepare(this.scene, this.camera);
     this.scene.remove(later);
     await ready;
+    this.warmShadows(later);
+    this.prepared = true;
     this.keepPrograms();
+  }
+
+  /**
+   * Eigene Shader (Aquarium, Orgel, Blitzlampen …) hängen in three.js am Material: Wird der Raum neu gebaut und ist es kurz das
+   * letzte seiner Art, gilt derselbe Quelltext danach als neu und wird noch einmal übersetzt. Ein Muster je Shader hält ihn fest.
+   */
+  private holdShaders(into: Group): void {
+    const found: Mesh[] = [];
+    this.scene.traverse((o) => {
+      const m = (o as Mesh).material as ShaderMaterial | Material[] | undefined;
+      if (!m || Array.isArray(m) || !m.isShaderMaterial) return;
+      const kind = [(o as InstancedMesh).isInstancedMesh ? 1 : 0, (o as InstancedMesh).instanceColor ? 1 : 0, m.side, m.transparent, JSON.stringify(m.defines ?? null), m.vertexShader, m.fragmentShader].join('|');
+      if (this.held.has(kind)) return;
+      this.held.add(kind);
+      found.push(o as Mesh);
+    });
+    for (const o of found) {
+      const m = (o.material as ShaderMaterial).clone();
+      m.visible = false; // wird übersetzt, aber nie gezeichnet
+      let copy: Mesh = new Mesh(o.geometry, m);
+      if ((o as InstancedMesh).isInstancedMesh) {
+        const i = new InstancedMesh(o.geometry, m, 1);
+        if ((o as InstancedMesh).instanceColor) i.setColorAt(0, new Color());
+        copy = i;
+      }
+      copy.receiveShadow = o.receiveShadow;
+      into.add(copy);
+    }
+  }
+  private readonly held = new Set<string>();
+
+  /**
+   * Schatten haben eigene kleine Shader, die `compileAsync` nicht kennt: je Seite, mit und ohne Textur, Knochen, Mimik, vervielfältigt.
+   * Von jeder Art, die es im Haus gibt, wirft ein winziges Muster hinter der Kamera einmal Schatten. Zweimal gezeichnet, weil sich
+   * beim ersten Bild die Lampen noch sortieren.
+   */
+  private warmShadows(later: Group): void {
+    if (!this.lights.sun.castShadow) return;
+    const kinds = new Map<string, Mesh>();
+    const note = (root: Object3D): void => root.traverse((o) => {
+      const mesh = o as InstancedMesh & SkinnedMesh, m = mesh.material as MeshStandardMaterial | undefined;
+      if (!mesh.isMesh || !m || Array.isArray(m) || !(mesh.castShadow || mesh.isSkinnedMesh)) return;
+      const key = [!!mesh.isInstancedMesh, !!mesh.instanceColor, !!mesh.isSkinnedMesh, !!mesh.geometry.morphAttributes.position, m.side, !!m.map, m.alphaTest].join();
+      if (!kinds.has(key)) kinds.set(key, mesh);
+    });
+    note(this.scene);
+    note(later);
+    const casters = new Group();
+    for (const o of kinds.values() as Iterable<InstancedMesh & SkinnedMesh>) {
+      let copy: Mesh;
+      if (o.isSkinnedMesh) { const k = new SkinnedMesh(o.geometry, o.material); k.bind(o.skeleton, new Matrix4()); copy = k; }
+      else if (o.isInstancedMesh) { const k = new InstancedMesh(o.geometry, o.material, 1); if (o.instanceColor) k.setColorAt(0, new Color()); copy = k; }
+      else copy = new Mesh(o.geometry, o.material);
+      copy.castShadow = true;
+      copy.scale.setScalar(0.001);
+      casters.add(copy);
+    }
+    this.camera.updateWorldMatrix(true, false);
+    casters.position.set(0, 0, 3).applyMatrix4(this.camera.matrixWorld);
+    this.scene.add(casters);
+    for (let i = 0; i < 2; i++) {
+      this.scene.traverse((o) => { if ((o as SpotLight).isLight && o.castShadow) (o as SpotLight).shadow.needsUpdate = true; });
+      this.render();
+    }
+    this.scene.remove(casters);
   }
 
   /** Räume werden bei Abschnittswechseln neu gebaut. Three.js wirft dabei Shader weg, die kurz niemand nutzt, und übersetzt sie gleich wieder. */
@@ -263,6 +369,7 @@ export class Style {
     for (const p of (this.renderer.info.programs ?? []) as { usedTimes: number }[]) if (!this.kept.has(p)) { this.kept.add(p); p.usedTimes++; }
   }
   private kept = new WeakSet<object>();
+  private frames = 0;
 
   /**
    * Muster der Materialien, die erst im Lauf des Spiels auftauchen: Bildschirm, Schein um sprechende Lautsprecher,
@@ -276,8 +383,8 @@ export class Style {
     const add = (m: Material, shape: BufferGeometry = plane): Mesh => { const o = new Mesh(shape, m); group.add(o); return o; };
     add(this.materials.makeScreen(null));
     add(new MeshBasicMaterial(glow));
-    add(new MeshBasicMaterial({ ...glow, side: DoubleSide }));
-    add(new MeshBasicMaterial({ ...glow, side: DoubleSide, map }), bare);
+    add(new MeshBasicMaterial({ ...glow, side: DoubleSide, forceSinglePass: true }));
+    add(new MeshBasicMaterial({ ...glow, side: DoubleSide, forceSinglePass: true, map }), bare);
     add(this.materials.make({ color: 'white', map, opacity: 0.98, grime: 0 })).receiveShadow = true;
     { // Figuren aus der Ferne: Knochen, aber keine Mimik
       const g = plane.clone(), n = g.getAttribute('position').count;
@@ -291,6 +398,11 @@ export class Style {
       const m = new MeshBasicMaterial({ fog }), field = new InstancedMesh(plane, new MeshBasicMaterial({ fog }), 1);
       field.setColorAt(0, new Color());
       add(m); group.add(field);
+    }
+    { // Kugeln im Kaugummi-Automaten (src/eggs)
+      const balls = new InstancedMesh(plane, new MeshLambertMaterial(), 1);
+      balls.setColorAt(0, new Color());
+      group.add(balls);
     }
     group.add(new Sprite(new SpriteMaterial({ ...glow, map })));
     return (this.later = group);
@@ -317,6 +429,7 @@ export class Style {
     this.materials.uniforms.uSbGloss.value = this.post.reflects ? 1 : 0;
     this.post.render(this.scene, this.camera, target, this.haze);
     this.materials.uniforms.uSbGloss.value = 0;
+    if (++this.frames % 240 === 0) this.keepPrograms(); // auch, was erst im Spiel dazukam
   }
 
   /**

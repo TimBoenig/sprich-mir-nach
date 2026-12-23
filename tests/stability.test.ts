@@ -8,34 +8,50 @@ import { LiveMic } from '../src/sensor/mic/module';
 import { Speech } from '../src/audio/speech';
 import type { GameContext } from '../src/core/context';
 
-const run = (q: AutoQuality, fps: number, seconds: number): (string | null)[] => {
-  const out: (string | null)[] = [];
-  for (let i = 0; i < fps * seconds; i++) { const r = q.frame(1 / fps); if (r) out.push(r); }
+/** Spielt eine Weile mit einer Bildrate, die von Stufe und Auflösung abhängen darf. Gibt die Wechsel zurück. */
+const run = (q: AutoQuality, fps: number | ((q: AutoQuality) => number), seconds: number): string[] => {
+  const out: string[] = [];
+  for (let t = 0; t < seconds;) {
+    const dt = 1 / (typeof fps === 'number' ? fps : fps(q)), r = q.frame(dt);
+    t += dt;
+    if (r) out.push(`${r.level} ${r.scale}`);
+  }
   return out;
 };
 
 describe('Grafik-Automatik', () => {
   it('bleibt bei flüssigem Bild auf mittel', () => expect(run(new AutoQuality(), 60, 60)).toEqual([]));
-  it('geht bei dauerhaftem Ruckeln einmal herunter und bleibt dort, wenn es hilft', () => {
-    const q = new AutoQuality();
-    expect(run(q, 25, 20)).toEqual(['low']);
-    expect(run(q, 50, 40)).toEqual([]);
-    expect(q.level).toBe('low');
+  it('senkt erst nur die Auflösung und bleibt dort, wenn es hilft', () => {
+    expect(run(new AutoQuality(), (q) => 44 / q.scale, 120)).toEqual(['medium 0.85']);
+    expect(run(new AutoQuality(), (q) => 38 / q.scale, 120)).toEqual(['medium 0.85', 'medium 0.72']);
   });
-  it('geht zurück auf mittel, wenn niedrig nichts bringt', () => {
+  it('geht zurück auf den Ausgangsstand, wenn nichts davon hilft', () => {
     const q = new AutoQuality();
-    expect(run(q, 30, 60)).toEqual(['low', 'medium']);
+    expect(run(q, 30, 200)).toEqual(['medium 0.85', 'medium 1', 'low 1', 'medium 1']);
     expect(run(q, 30, 60)).toEqual([]);
   });
-  it('geht von hoch über mittel bis niedrig, wenn jeder Schritt hilft', () => {
-    const q = new AutoQuality('high');
-    expect(run(q, 20, 25)).toEqual(['medium']);
-    expect(run(q, 28, 18)).toEqual(['low']);
-    expect(run(q, 50, 40)).toEqual([]);
+  it('bremst der Prozessor, bleibt die Auflösung voll und nur die Stufe sinkt', () => {
+    const q = new AutoQuality();
+    expect(run(q, (x) => (x.level === 'low' ? 45 : 30), 200)).toEqual(['medium 0.85', 'medium 1', 'low 1', 'low 0.85', 'low 1']);
+  });
+  it('geht von hoch bis niedrig, wenn jeder Schritt hilft', () => {
+    const k = { high: 12, medium: 20, low: 34 }, q = new AutoQuality('high');
+    const steps = run(q, (x) => k[x.level] / x.scale, 300);
+    expect(steps.at(-1)).toBe('low 0.72');
+    expect(steps).toContain('medium 1');
+  });
+  it('merkt sich eine gefundene Auflösung und nimmt keine unsinnige', () => {
+    expect(new AutoQuality('medium', 0.85).scale).toBe(0.85);
+    expect(new AutoQuality('medium', 0.1).scale).toBe(1);
   });
   it('rät die Startstufe aus der Grafikkarte, aber nie Ultra', () => {
     expect(guessLevel('ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Direct3D11)')).toBe('high');
-    expect(guessLevel('ANGLE (Intel, Intel(R) UHD Graphics 620)')).toBe('medium');
+    expect(guessLevel('ANGLE (Intel, Intel(R) UHD Graphics 620)')).toBe('low');
+    expect(guessLevel('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11)')).toBe('medium');
+    expect(guessLevel('ANGLE (NVIDIA, NVIDIA GeForce GTX 1050 Ti Direct3D11)')).toBe('medium');
+    expect(guessLevel('ANGLE (NVIDIA, NVIDIA GeForce MX150 Direct3D11)')).toBe('low');
+    expect(guessLevel('ANGLE (AMD, AMD Radeon RX 6700 XT Direct3D11)')).toBe('high');
+    expect(guessLevel('ANGLE (AMD, AMD Radeon 780M Graphics Direct3D11)')).toBe('medium');
     expect(guessLevel('Google SwiftShader')).toBe('low');
     expect(guessLevel('')).toBe('medium');
   });

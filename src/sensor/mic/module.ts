@@ -4,6 +4,7 @@ import { MicSystem } from './system';
 import { micFailure, WebMicSource } from './sources';
 import { DEFAULT_PROFILE, MicProfile, MicSignals } from './types';
 import { VoiceClip } from './recorder';
+import { HighPass, levelStats, toDb } from './dsp';
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
@@ -40,7 +41,17 @@ export class LiveMic implements CoreMicSource {
     this.state.status = 'requesting';
     this.failure = null;
     this.sys.recorder.setConsent(true); // Opt-in ist beim Aufruf von start() bereits erfolgt (boot.ts)
-    try { await this.sys.start(); this.started = true; this.state.status = 'live'; return true; }
+    try {
+      await this.sys.start();
+      this.started = true;
+      this.state.status = 'live';
+      // Anderes Gerät (gewählt oder nach dem Abziehen eingesprungen): Dessen Raum und Lautstärke sind ganz andere.
+      const device = this.device;
+      if (this.heardOn !== null && this.heardOn !== device) this.sys.analyzer.newDevice();
+      this.heardOn = device;
+      this.onDevice?.();
+      return true;
+    }
     catch (e) {
       this.web.stop(); // halb geöffnet (Gerät da, Ton nicht): nicht liegen lassen
       this.failure = micFailure(e);
@@ -63,6 +74,11 @@ export class LiveMic implements CoreMicSource {
   }
   private switching: Promise<void> = Promise.resolve();
   stop() { if (this.started) this.sys.stop(); this.started = false; this.sys.recorder.wipe(); this.state.status = 'off'; }
+
+  private heardOn: number | null = null;
+  /** Kennzahl des laufenden Geräts, um es wiederzuerkennen, ohne seinen Namen zu speichern (darin stehen oft echte Namen). */
+  get device(): number { let h = 7; for (const c of this.web.label) h = (h * 31 + c.charCodeAt(0)) | 0; return h; }
+  onDevice: (() => void) | null = null;
 
   /** Name des laufenden Mikrofons ('' = unbekannt). */
   get label(): string { return this.web.label; }
@@ -95,7 +111,7 @@ export class LiveMic implements CoreMicSource {
     st.level = st.muted ? 0 : clamp01((s.levelDb + 60) / 60);
     this.peak = Math.max(clamp01((s.peakDb + 60) / 60), this.peak - realDt * 2);
     st.peak = st.muted ? 0 : this.peak;
-    st.silent = st.muted || s.quietFor > 0 || s.relDb < this.sys.analyzer.th.quietRel;
+    st.silent = st.muted || s.quietFor > 0 || s.overRoom < this.sys.analyzer.th.quietRel;
     st.speaking = s.vocal && s.sensor === 'ok';
     st.voiceClass = st.muted ? 'silent' : s.cls;
     st.humming = !st.muted && s.humming;
@@ -186,6 +202,16 @@ export default defineModule({
     };
     sensitivity();
     ctx.bus.on('settings:change', sensitivity);
+    // Wie laut der Spieler spricht, überlebt den Neustart (zwei Zahlen, kein Ton). Sonst zählte nach dem Laden der erste Schrei nicht.
+    const KEY = 'sensor.mic';
+    live.onDevice = () => {
+      const old = ctx.save.data.modules[KEY] as { voiceDb?: number; device?: number } | undefined;
+      if (typeof old?.voiceDb === 'number' && old.device === live.device) live.sys.analyzer.seedVoice(old.voiceDb);
+    };
+    ctx.bus.on('phase:change', () => {
+      const v = live.sys.analyzer.voiceLevel;
+      if (v !== null && ctx.sensors.mode === 'live') ctx.save.data.modules[KEY] = { voiceDb: Math.round(v), device: live.device };
+    });
     live.sys.on('spike', (e) => ctx.bus.emit('mic:spike', { relDb: e.relDb }));
     live.sys.on('shout', (e) => ctx.bus.emit('mic:shout', { relDb: e.relDb }));
     live.sys.on('vocal-start', (e) => ctx.bus.emit('mic:vocal', { active: true, cls: e.cls }));
@@ -197,7 +223,8 @@ export default defineModule({
 export function trimTake(ac: BaseAudioContext, chunks: Float32Array[], floorDb: number): AudioBuffer | null {
   if (!chunks.length) return null;
   const sr = ac.sampleRate;
-  const loud = chunks.map((c) => { let e = 0; for (const v of c) e += v * v; return 20 * Math.log10(Math.sqrt(e / Math.max(1, c.length)) + 1e-9) > floorDb + 9; });
+  const level = new HighPass(); // wie bei der Messung des Raums, sonst gilt Netzbrummen als Sprechen
+  const loud = chunks.map((c) => toDb(levelStats(level.run(c, sr)).rms) > floorDb + 9);
   const first = loud.indexOf(true), last = loud.lastIndexOf(true);
   if (first < 0) return null;
   const offs: number[] = []; let o = 0; for (const c of chunks) { offs.push(o); o += c.length; }

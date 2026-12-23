@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { put } from '../build/shapes';
 import { Streifen } from '../build/streifen';
-import { figurForm, figurMaterial, GELENKE, GESICHTER, type Gelenk, type FigurName } from '../style/figur';
+import { AUGE_AB, figurForm, figurMaterial, GELENKE, GESICHTER, MIENEN, type Gelenk, type FigurName } from '../style/figur';
 import { registerProp } from './registry';
 
 const zu = (x: number, ziel: number, tempo: number, dt: number): number => x + (ziel - x) * (1 - Math.exp(-dt * tempo));
@@ -17,7 +17,7 @@ function stueck(name: FigurName, gelenke: readonly Gelenk[]): THREE.BufferGeomet
   if (da) return da;
   const form = figurForm(name);
   if (!form) return null;
-  const g = form.nah, si = g.getAttribute('skinIndex'), kopf = gelenke[0] === 'head', ix = g.getIndex()!, an = new Set(gelenke.map((x) => GELENKE.indexOf(x))), neu = new Map<number, number>(), idx: number[] = [];
+  const g = form.nah, si = g.getAttribute('skinIndex'), kopf = gelenke[0] === 'head', ix = g.getIndex()!, an = new Set([...gelenke.map((x) => GELENKE.indexOf(x)), ...(gelenke[0] === 'head' ? [AUGE_AB, AUGE_AB + 1] : [])]), neu = new Map<number, number>(), idx: number[] = [];
   // Ohne Haare: Die Gesichter drücken sich blank aus dem Band
   const haut = new Set<number>();
   for (const [teil, [von, n]] of Object.entries(form.kopf.parts)) if (/^(kopf|glatt|rachen|auge|helper)/.test(teil)) for (let i = 0; i < n; i++) haut.add(von + i);
@@ -92,7 +92,7 @@ registerProp('nachhall', (b) => {
       const geo = stueck(k.name, ['head', 'neck']);
       if (!geo) continue;
       k.mesh = put(k.kopf, new THREE.Mesh(geo, figurMaterial(mats, k.name, '', 1.9)), 0, -0.07, 0); k.mesh.castShadow = true;
-      k.mesh.userData.ownGeometry = false; k.mesh.morphTargetInfluences = GESICHTER.map(() => 0);
+      k.mesh.userData.ownGeometry = false; k.mesh.morphTargetInfluences = MIENEN.map(() => 0);
     }
     for (const h of haende) if (!h.mesh) {
       const geo = stueck(h.name, [`elbow${h.seite}`, `hand${h.seite}`, `finger${h.seite}`, `tip${h.seite}`]);
@@ -101,6 +101,9 @@ registerProp('nachhall', (b) => {
   };
 
   let ruf = 99, kraft = 0;
+  /** Pegel der Stimme, die gerade aus ihm spricht. Die Gesichter sprechen sie nacheinander mit, wie ein Echo. */
+  const stimme = new Float32Array(90);
+  let kopfzeit = 0, spricht = 0;
   const ort = new THREE.Vector3(), alt = new THREE.Vector3(NaN), rest = new THREE.Vector3(), cam = new THREE.Vector3(), q = new THREE.Quaternion();
   b.onUpdate((dt, time) => {
     if (!b.group.visible) { alt.x = NaN; return; }
@@ -115,11 +118,15 @@ registerProp('nachhall', (b) => {
     b.ctx.camera.getWorldPosition(cam);
     const nah = THREE.MathUtils.clamp((3.4 - cam.distanceTo(ort)) / 2, 0, 1);
     ruf += dt;
+    // Ringspeicher mit 60 Werten je Sekunde
+    for (kopfzeit += dt * 60; kopfzeit >= 1; kopfzeit--) { stimme.copyWithin(1, 0); stimme[0] = spricht; }
+    spricht *= Math.exp(-dt * 12);
     koepfe.forEach((k, i) => {
       const t = ruf - i * 0.13, laut = t > 0 && t < 2.4 ? kraft * Math.min(1, t / 0.09) * (1 - THREE.MathUtils.smoothstep(t, 1.1, 2.4)) : 0;
       // Nie ganz still: Lippen, die lautlos nachsprechen
       const murmeln = Math.max(0, Math.sin(time * 7.3 + k.p) * Math.sin(time * 2.1 + k.p * 2)) * 0.14;
-      k.mund = zu(k.mund, Math.max(laut, nah * 0.8 * (0.8 + 0.2 * Math.sin(time * 3 + k.p)), murmeln), 18, dt); k.wach = zu(k.wach, laut > 0.1 || nah > 0.2 ? 1 : 0, laut > 0.1 ? 16 : 0.8, dt);
+      const wort = stimme[Math.min(89, i * 7)] * 0.55;
+      k.mund = zu(k.mund, Math.max(laut, wort, nah * 0.8 * (0.8 + 0.2 * Math.sin(time * 3 + k.p)), murmeln), 18, dt); k.wach = zu(k.wach, laut > 0.1 || wort > 0.15 || nah > 0.2 ? 1 : 0, laut > 0.1 ? 16 : wort > 0.15 ? 4 : 0.8, dt);
       const m = k.mesh?.morphTargetInfluences;
       if (m) { m[GESICHTER.indexOf('zu')] = 1 - k.wach; m[GESICHTER.indexOf('offen')] = k.wach * 0.7; m[GESICHTER.indexOf('schrei')] = k.mund; }
       k.kopf.rotation.set(k.nick - 0.22 * k.mund + 0.07 * Math.sin(time * 0.8 + k.p), 0.1 * Math.sin(time * 0.5 + k.p * 3) + (k.wach > 0.5 ? 0.025 * Math.sin(time * 33 + k.p) : 0), k.roll + 0.06 * Math.sin(time * 0.6 + k.p));
@@ -128,5 +135,6 @@ registerProp('nachhall', (b) => {
   });
   b.anchor('head', koepfe[0].kopf); b.anchor('face', koepfe[0].kopf); b.anchor('body', leib);
   b.api('rufe', ((staerke = 1) => { ruf = 0; kraft = staerke; }) as never);
+  b.api('lippen', ((_text: string, _u: number, pegel: number) => { spricht = Math.max(spricht, pegel); }) as never);
   if (b.p('solid', true)) b.collide(0.6, 0.6, 2.4);
 });

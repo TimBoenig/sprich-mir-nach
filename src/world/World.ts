@@ -8,6 +8,7 @@ import {
 } from './core/defs';
 import { createFallbackStyle, MaterialCache, type LampHandle, type LampSpec, type WorldStyle } from './core/styleBridge';
 import { buildRoomShell, type Opening } from './build/roomShell';
+import { setAsleep } from '@core/matrices';
 import { disposeTree } from './build/shapes';
 import { deckenleuchte, ovalleuchte } from './build/leuchten';
 import { buildProp, type PropInstance } from './props/registry';
@@ -136,6 +137,7 @@ export class World implements WorldContext {
   private pinOwner: string | null = null;
   /** Vom Kamera-Modul gesetzt: Spieler hat die Augen zu. */
   eyesClosed = false;
+  stimme = 0;
   /** Laufzeit der Welt in Sekunden. */
   time = 0;
   /** Wie viele Räume weit durch offene Türen gezeichnet wird. */
@@ -766,8 +768,16 @@ export class World implements WorldContext {
       rt.visible = v; rt.group.visible = v;
       this.applyLights(rt);
     }
-    for (const c of this.conns.values()) if (c.door && c.enabled) c.door.object.visible = seen.has(c.def.a) || seen.has(c.def.b);
+    for (const c of this.conns.values()) if (c.door) {
+      if (c.enabled) c.door.object.visible = seen.has(c.def.a) || seen.has(c.def.b);
+      setAsleep(c.door.object, !c.door.object.visible);
+    }
+    // Räume, die niemand sieht, führen ihre Lage nicht in jedem Bild nach. Reihum kommt jeder einmal dran, damit nichts lange veraltet.
+    let i = 0;
+    this.wach = (this.wach + 1) % this.rooms.size;
+    for (const rt of this.rooms.values()) setAsleep(rt.group, !rt.visible && i++ !== this.wach);
   }
+  private wach = 0;
 
   /** Öffnung einer Verbindung als Quader in der Welt. Die Höhe ist großzügig, damit Treppen und Podeste sicher drin sind. `genau`: wirkliche Höhe, wo es keine Treppen gibt. */
   private openingBox(c: ConnRuntime, genau = false): THREE.Box3 | null {

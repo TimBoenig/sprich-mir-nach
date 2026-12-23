@@ -16,6 +16,7 @@ import { T } from './text';
 import { lager } from './marsch';
 import { around, beside, freeSpot, move, sfx, shock } from './util';
 import type { ClipId } from '../../tv/programme';
+import { spiegelung } from './spiegelung';
 import { forWhomOnTv } from './forWhom';
 
 const mappe = (s: Script) => s.ctx.services.tryGet('mappe');
@@ -207,11 +208,13 @@ export const extraPhases: PhaseDef[] = [
     s.cue('prop.text:warte_fernseher', { text: T('A3_TV_07', { prozent: Math.round(ctx.completeness.value) }).replace(' · ', '\n') });
     await forWhomOnTv(s);
     await s.say('A3_TV_08');
-    // Fernseher aus. Als das Taschenlicht wiederkommt, sitzt jemand neben dem Spieler.
+    // Fernseher aus. Im toten Glas sitzt der Spieler selbst, und hinter ihm jemand (spiegelung.ts).
     s.cue('sfx:power_down');
     s.cue('prop.on:warte_fernseher', { on: false });
     s.cue('torch:off');
-    await s.wait(1.6);
+    await s.wait(0.8);
+    await spiegelung(s);
+    await s.wait(1.1);
     const g = freeSpot(s, beside(s), 1.0);
     s.cue('actor.place:tv_gast', { room: 'wartezimmer', wx: g.x, wz: g.z, face: true });
     s.cue('torch:on');

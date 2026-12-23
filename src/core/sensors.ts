@@ -58,6 +58,12 @@ export const CAMERA_KEYS: readonly string[] = [
 ];
 /** So lange darf die Kamera weg sein, bevor die Tasten übernehmen (Neustarts dauern ein paar Sekunden). */
 const CAMERA_GIVE_UP_S = 6;
+/** So lange darf die Kamera jemanden nicht finden, der nachweislich spielt, bevor die Tasten übernehmen. */
+const UNSEEN_GIVE_UP_S = 10;
+/** Wer in dieser Zeit eine Taste oder die Maus bewegt hat, sitzt da, auch wenn die Kamera ihn nicht sieht. */
+const ACTIVE_S = 4;
+/** So lange muss sie ihn danach wieder sehen. Wird mit jedem Wechsel länger, damit es nicht hin und her springt. */
+const SEEN_AGAIN_S = 2;
 
 /** Keyboard substitute for both sensors. */
 export class MockSensors {
@@ -158,6 +164,13 @@ export class SensorHub {
   /** Camera was wanted but is gone: the keys help out until it returns. */
   private cameraFailed = false;
   private cameraBad = 0;
+  /** The camera failed because it cannot find a player who is clearly there (dark, bad angle), not because it broke. */
+  private unseen = false;
+  private unseenFor = 0;
+  private seenFor = 0;
+  private unseenCount = 0;
+  private idleFor = Infinity;
+  private assist = false;
   /** Pause loss detection (menus, cutscenes, calibration). */
   lossDetection = true;
 
@@ -172,6 +185,12 @@ export class SensorHub {
   get micSource(): MicSource | null { return this.micSrc; }
   /** The camera values come from a real camera (false = keys replace it, also while the microphone is real). */
   get cameraLive(): boolean { return this._mode === 'live' && this.wantCamera && !this.cameraFailed; }
+  /** The camera keys count: instead of the camera, or on top of one that recognises this player badly. */
+  get faceKeys(): boolean { return !this.cameraLive || this.assist; }
+  /** Keys help on top of a running camera. */
+  get cameraAssist(): boolean { return this.assist && this.cameraLive; }
+  /** Somebody used keys, mouse or gamepad in the last seconds, so nobody has left the chair. */
+  get playerActive(): boolean { return this.idleFor < ACTIVE_S; }
   /** True if a real device is delivering data for this kind. */
   isLive(kind: SensorKind): boolean { return this._mode === 'live' && (kind === 'camera' ? this.camSrc?.state.status : this.micSrc?.state.status) === 'live'; }
 
@@ -213,10 +232,22 @@ export class SensorHub {
     if (was) this.bus.emit('sensor:camera', { live: false, reason: 'choice' });
   }
 
-  private setCameraFailed(failed: boolean, reason: 'failed' | 'back'): void {
-    this.cameraBad = 0;
+  /**
+   * Fair way out: a camera task does not work for this player (reflecting glasses, bad picture). From now on the keys count too,
+   * the camera stays on. Nobody should be stuck because of a webcam.
+   */
+  setCameraAssist(on: boolean): void {
+    if (on === this.assist) return;
+    this.assist = on;
+    this.bus.emit('sensor:assist', { on });
+  }
+
+  private setCameraFailed(failed: boolean, reason: 'failed' | 'unseen' | 'back'): void {
+    this.cameraBad = this.unseenFor = this.seenFor = 0;
     if (failed === this.cameraFailed) return;
     this.cameraFailed = failed;
+    this.unseen = failed && reason === 'unseen';
+    if (this.unseen) this.unseenCount++;
     this.clearLoss('camera');
     this.bus.emit('sensor:camera', { live: !failed, reason });
   }
@@ -249,7 +280,17 @@ export class SensorHub {
   private watchCamera(dt: number): void {
     const status = this.camSrc?.state.status;
     if (this._mode !== 'live' || !this.wantCamera || !status) return;
-    if (this.cameraFailed) { if (status === 'live') this.setCameraFailed(false, 'back'); return; }
+    const src = this.camSrc!.state;
+    if (this.cameraFailed) {
+      if (status !== 'live') { this.unseen = false; return; }
+      this.seenFor = src.faceVisible ? this.seenFor + dt : 0;
+      if (!this.unseen || this.seenFor > SEEN_AGAIN_S * this.unseenCount) this.setCameraFailed(false, 'back');
+      return;
+    }
+    // Nur zählen, solange das Spiel läuft und jemand spielt. Eine zugehaltene Linse ist etwas anderes, darauf reagiert die Geschichte.
+    if (status !== 'live' || !this.lossDetection || src.faceVisible) this.unseenFor = 0;
+    else if (!src.covered && this.playerActive) this.unseenFor += dt;
+    if (this.unseenFor > UNSEEN_GIVE_UP_S) { this.setCameraFailed(true, 'unseen'); return; }
     this.cameraBad = status === 'error' || status === 'denied' ? this.cameraBad + dt : 0;
     if (this.cameraBad > CAMERA_GIVE_UP_S) this.setCameraFailed(true, 'failed');
   }
@@ -260,6 +301,7 @@ export class SensorHub {
     this.mock.update(realDt, this._mode === 'mock' || this.devOverrides);
     this.camSrc?.update(realDt);
     this.micSrc?.update(realDt);
+    this.idleFor = this.input.busy ? 0 : this.idleFor + realDt;
     this.watchCamera(realDt);
 
     if (this._mode === 'mock') {
@@ -269,6 +311,7 @@ export class SensorHub {
       if (!this.cameraLive) copyCam(this.camOut, this.mock.camera);
       else if (this.camSrc) copyCam(this.camOut, this.camSrc.state); else this.camOut.status = 'off';
       if (this.micSrc) copyMic(this.micOut, this.micSrc.state); else this.micOut.status = 'off';
+      if (this.devOverrides || this.cameraAssist) this.applyFaceKeys();
       if (this.devOverrides) this.applyDevOverrides();
     }
     this.emitEdges();
@@ -292,10 +335,12 @@ export class SensorHub {
     this.lastGrimace = c.grimace;
   }
 
-  private applyDevOverrides(): void {
+  private applyFaceKeys(): void {
     const m = this.mock;
     const i = this.input;
     const c = this.camOut;
+    // Eine Taste ersetzt immer auch das Gesicht dazu: Wer sie hält, ist da.
+    if (CAMERA_KEYS.some((k) => i.isKeyDown(k)) && !c.covered) { c.faceVisible = true; c.confidence = 1; c.faceCount = Math.max(1, c.faceCount); }
     if (i.isKeyDown(MOCK_KEYS.eyesClosed)) { c.eyesClosed = true; c.eyeOpenness = 0; }
     if (i.isKeyDown(MOCK_KEYS.handRaise)) { c.handRaised = true; c.gesture = 'hand_raise'; }
     if (i.isKeyDown(MOCK_KEYS.tiltLeft) || i.isKeyDown(MOCK_KEYS.tiltRight) || i.isKeyDown(MOCK_KEYS.nod)) {
@@ -306,6 +351,12 @@ export class SensorHub {
     c.blinkCount += this.devBlinks;
     if (i.isKeyDown(MOCK_KEYS.lookAway)) { c.lookingAway = true; c.head = { ...c.head, yaw: 0.9 }; }
     if (m.camera.grimace) c.grimace = m.camera.grimace;
+  }
+
+  private applyDevOverrides(): void {
+    const m = this.mock;
+    const i = this.input;
+    const c = this.camOut;
     if (m.secondFace) c.faceCount = Math.max(2, c.faceCount);
     if (m.covered) { c.covered = true; c.faceVisible = false; c.brightness = 0.01; }
     if (m.noFace) c.faceVisible = false;
@@ -328,7 +379,7 @@ export class SensorHub {
     if (c.status === 'error') return 'error';
     if (c.status !== 'live') return null;
     if (c.covered) return 'covered';
-    if (c.brightness < 0.03) return 'dark';
+    if (c.brightness < 0.03 && !c.faceVisible && !c.blind) return 'dark';
     return null; // 'noface' is a gameplay decision, not a loss (eyes-closed phases etc.)
   }
 

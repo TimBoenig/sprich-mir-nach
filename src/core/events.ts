@@ -17,19 +17,27 @@ export interface GameEvents {
   'game:stuck': { phase: string; error: unknown };
   /** Wirksame Grafikstufe hat sich geändert (Einstellung oder Automatik). */
   'graphics:quality': { level: import('./quality').QualityLevel };
+  /** Die Automatik rechnet das Bild der Szene kleiner, 1 ist voll. */
+  'graphics:scale': { scale: number };
   'game:start': { newGame: boolean };
   'act:change': { from: ActId | null; to: ActId };
   'phase:change': { from: string | null; to: string; act: ActId };
   'flag:set': { key: string; value: FlagValue };
   'interact:focus': { id: string | null; prompt: string | null };
   'interact:use': { id: string };
+  /** Taste gedrückt, aber nichts im Fadenkreuz. */
+  'interact:miss': Record<string, never>;
+  /** Zeile für den Technik-Bericht (report.ts). Keine persönlichen Angaben. */
+  'report:note': { text: string };
   'sensor:status': { kind: SensorKind; status: SensorStatus };
   /** Debounced: fires once when a sensor becomes unusable (covered cam, muted mic, ...). */
   'sensor:lost': { kind: SensorKind; reason: SensorLossReason };
   'sensor:restored': { kind: SensorKind };
   'sensor:mode': { mode: 'live' | 'mock' };
   /** Camera switched between the real device and the keys (player's choice, failure or recovery). */
-  'sensor:camera': { live: boolean; reason: 'choice' | 'failed' | 'back' };
+  'sensor:camera': { live: boolean; reason: 'choice' | 'failed' | 'unseen' | 'back' };
+  /** The camera runs but does not recognise this player well enough: the camera keys now count as well. */
+  'sensor:assist': { on: boolean };
   /** Player blinked (camera blinkCount increased). */
   'sensor:blink': { count: number };
   /** Rising edge of a scream/shout. */

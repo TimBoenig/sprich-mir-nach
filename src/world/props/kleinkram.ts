@@ -519,7 +519,7 @@ registerProp('sonnenlicht', (b) => {
   const quad = (p: number[], map: THREE.Texture, base: number): void => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: p.length / 12 }, () => [0, 1, 1, 1, 0, 0, 1, 0]).flat(), 2)); geo.setIndex(Array.from({ length: p.length / 12 }, (_, k) => [0, 2, 1, 1, 2, 3].map((n) => n + k * 4)).flat());
-    const mat = new THREE.MeshBasicMaterial({ map, color: 0xffc27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: base });
+    const mat = new THREE.MeshBasicMaterial({ map, color: 0xffc27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, opacity: base });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = 'label'; mesh.renderOrder = 3; mesh.userData.dispose = () => { geo.dispose(); mat.dispose(); map.dispose(); };
     b.group.add(mesh);

@@ -8,6 +8,7 @@
 import type { GameContext } from '@core';
 import type { MicFailure } from '@core/types';
 import { getDesktop } from '../platform/desktop';
+import { deviceCheck } from './device-check';
 import { btn, el } from './dom';
 import { t } from './i18n';
 
@@ -19,6 +20,8 @@ const PATIENCE_S = 8;
 const QUICK_S = 2.5;
 /** Leiser ist digitale Stille: Das Gerät ist stumm oder liefert nichts. */
 const DEAD_DB = -95;
+/** So lange bekommt jedes andere Mikrofon Zeit, wenn das gewählte digital still ist (virtuelle Geräte, stumme Headsets). */
+const SEARCH_S = 2.5;
 
 export type BrowserKind = 'chrome' | 'firefox' | 'safari' | 'app';
 export function browserKind(ua: string, desktop = false): BrowserKind {
@@ -36,7 +39,7 @@ export function helpKey(why: MicFailure, kind: BrowserKind, framed: boolean): st
 
 function inFrame(): boolean { try { return window.self !== window.top; } catch { return true; } }
 
-export function buildMicGate(ctx: GameContext, opts: { lost: boolean }, onDone: (v: 'ok' | 'back') => void): HTMLElement {
+export function buildMicGate(ctx: GameContext, opts: { lost: boolean; muted?: boolean }, onDone: (v: 'ok' | 'back') => void): HTMLElement {
   const { sensors } = ctx;
   const kind = browserKind(navigator.userAgent, !!getDesktop());
   const framed = inFrame();
@@ -50,14 +53,19 @@ export function buildMicGate(ctx: GameContext, opts: { lost: boolean }, onDone: 
   const meter = el('div', 'mic-meter', fill);
   const camRow = el('div', 'row mic-cam');
   const pick = el('div', 'mic-pick');
+  const check = deviceCheck(ctx);
   const buttons = el('div', 'mic-buttons');
-  box.append(el('h2', '', t(opts.lost ? 'mic.title.lost' : 'mic.title')), el('p', '', t(opts.lost ? 'mic.lead.lost' : 'mic.lead')), status, meter, help, pick, camRow, buttons);
+  box.append(el('h2', '', t(opts.lost ? 'mic.title.lost' : 'mic.title')), el('p', '', t(opts.muted ? 'mic.lead.muted' : opts.lost ? 'mic.lead.lost' : 'mic.lead')), status, meter, help, pick, check.node, camRow, buttons);
 
   let mic: 'asking' | 'live' | 'failed' = 'asking';
   let cam: 'off' | 'wait' | 'ok' | 'none' = 'off';
   let heard = 0, waited = 0, signal = false, done = false, run = 0;
   let last = performance.now();
   let shown = '';
+  /** Andere Mikrofone, die noch zu probieren sind; null = nicht gesucht. `was` ist die Wahl davor. */
+  let search: { left: string[]; was: string } | null = null;
+  let searched = false, found = '';
+  let mics: MediaDeviceInfo[] = [];
 
   const finish = (v: 'ok' | 'back'): void => {
     if (done) return;
@@ -94,19 +102,50 @@ export function buildMicGate(ctx: GameContext, opts: { lost: boolean }, onDone: 
   };
 
   const drawPicker = async (): Promise<void> => {
-    let list: MediaDeviceInfo[] = [];
-    try { list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'); } catch { /* gesperrt */ }
+    let list: MediaDeviceInfo[] = [], cams: MediaDeviceInfo[] = [];
+    try {
+      const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+      list = all.filter((d) => d.kind === 'audioinput'); cams = all.filter((d) => d.kind === 'videoinput');
+    } catch { /* gesperrt */ }
     if (done) return;
+    mics = list;
     pick.replaceChildren();
-    if (list.length < 2) return;
-    const sel = el('select');
-    sel.setAttribute('aria-label', t('set.mic'));
-    const opt = (id: string, name: string): void => { const o = el('option', '', name); o.value = id; o.selected = id === ctx.settings.micId; sel.append(o); };
-    opt('', t('set.device.default'));
-    // Im Stream-Modus keine Gerätenamen: darin stehen oft echte Namen.
-    list.forEach((d, i) => opt(d.deviceId, ctx.settings.streamerMode || !d.label ? `${t('set.mic')} ${i + 1}` : d.label));
-    sel.addEventListener('change', () => { heard = 0; waited = 0; signal = false; ctx.save.updateSettings({ micId: sel.value }); });
-    pick.append(el('div', 'row', el('label', '', t('set.mic')), sel));
+    const row = (label: string, devs: MediaDeviceInfo[], chosen: string, on: (id: string) => void): void => {
+      if (devs.length < 2) return;
+      const sel = el('select');
+      sel.setAttribute('aria-label', label);
+      const opt = (id: string, name: string): void => { const o = el('option', '', name); o.value = id; o.selected = id === chosen; sel.append(o); };
+      opt('', t('set.device.default'));
+      devs.forEach((d, i) => opt(d.deviceId, deviceName(d, i, label)));
+      sel.addEventListener('change', () => on(sel.value));
+      pick.append(el('div', 'row', el('label', '', label), sel));
+    };
+    row(t('set.mic'), list, ctx.settings.micId, (id) => { search = null; searched = true; useMic(id); });
+    if (!opts.lost && ctx.settings.useCamera) row(t('set.camera'), cams, ctx.settings.cameraId, (id) => ctx.save.updateSettings({ cameraId: id }));
+  };
+  // Im Stream-Modus keine Gerätenamen: darin stehen oft echte Namen.
+  const deviceName = (d: MediaDeviceInfo, i: number, label: string): string => (ctx.settings.streamerMode || !d.label ? `${label} ${i + 1}` : d.label);
+
+  const useMic = (id: string): void => { heard = 0; waited = 0; signal = false; found = ''; ctx.save.updateSettings({ micId: id }); };
+  /** Das gewählte Mikrofon liefert digitale Stille. Ein echtes rauscht immer, also die anderen der Reihe nach probieren. */
+  const searchOn = (): void => {
+    if (!search) {
+      // Firefox fragt für jedes Gerät einzeln um Erlaubnis, dort bleibt die Auswahl von Hand. Wer sich stummgeschaltet hat, hat das richtige Gerät.
+      if (searched || opts.muted || kind === 'firefox') return;
+      searched = true;
+      const left = mics.map((d) => d.deviceId).filter((id) => id !== ctx.settings.micId);
+      if (mics.length < 2) return;
+      search = { left, was: ctx.settings.micId };
+    }
+    const next = search.left.shift();
+    if (next === undefined) { const { was } = search; search = null; useMic(was); void drawPicker(); return; }
+    useMic(next);
+  };
+  const searchHit = (): void => {
+    const i = mics.findIndex((d) => d.deviceId === ctx.settings.micId);
+    search = null;
+    found = i < 0 ? '' : deviceName(mics[i], i, t('set.mic'));
+    void drawPicker();
   };
 
   // Angesteckt oder in den Einstellungen erlaubt: sofort neu versuchen, ohne Klick.
@@ -123,14 +162,14 @@ export function buildMicGate(ctx: GameContext, opts: { lost: boolean }, onDone: 
     const why = mic === 'failed' ? sensors.micSource?.failure ?? 'error' : null;
     const heardIt = heard >= HEAR_S;
     const patient = mic === 'live' && signal && waited > PATIENCE_S;
-    const state = [mic, why, heardIt, patient, cam, signal, mic === 'live' && waited > 3, ctx.settings.useCamera].join();
+    const state = [mic, why, heardIt, patient, cam, signal, mic === 'live' && waited > 3, ctx.settings.useCamera, !!search, found].join();
     if (state === shown) return;
     shown = state;
     const focused = document.activeElement?.getAttribute('data-id');
     box.dataset.mic = mic;
     status.textContent = why ? t(`mic.${why}`)
       : mic === 'asking' ? t(kind === 'app' ? 'mic.asking.app' : 'mic.asking')
-      : heardIt ? t('mic.heard') : !signal && waited > 3 ? t('mic.dead') : patient ? t('mic.quiet') : t('mic.listening');
+      : search ? t('mic.search') : heardIt ? t('mic.heard') : found ? t('mic.found', { name: found }) : !signal && waited > 3 ? t('mic.dead') : patient ? t('mic.quiet') : t('mic.listening');
     status.classList.toggle('good', heardIt);
     status.classList.toggle('bad', !!why);
     help.textContent = why ? t(helpKey(why, kind, framed)) : '';
@@ -166,12 +205,18 @@ export function buildMicGate(ctx: GameContext, opts: { lost: boolean }, onDone: 
       if (m.status === 'error' || m.status === 'denied') { if (!sensors.micSource?.failure) { /* startet sich gerade selbst neu */ } else mic = 'failed'; }
       waited += dt;
       if (m.status === 'live' && m.db > DEAD_DB) signal = true;
+      if (search && signal) searchHit();
+      else if (!signal && waited > SEARCH_S) searchOn();
+      // Hier hat das Spiel gerade um ein „Hallo“ gebeten, da zählt auch ein einzelnes kurzes Wort.
+      const sig = ctx.services.tryGet('mic')?.signals();
       if (m.speaking || m.voiceClass === 'speech' || m.voiceClass === 'shout') heard += dt;
+      else if (sig?.toneish && sig.relDb > 12) heard += dt * 1.5;
       fill.style.width = `${Math.round(Math.min(1, m.level * 1.25) * 100)}%`;
       if (quick && signal && waited < QUICK_S && cam !== 'wait') { finish('ok'); return; }
       // Mikrofon lebt, nur die Kamera lädt noch: weiter warten, ohne nach der Stimme zu fragen.
       if (quick && signal && cam === 'wait') { waited = Math.min(waited, 1); heard = Math.max(heard, HEAR_S); }
     }
+    check.update(dt);
     layout();
   }, 80);
 

@@ -7,12 +7,18 @@ Ablauf: Titel → Einwilligung (`optin`, nur beim ersten Mal) → **Tonprobe** (
 - Die Tonprobe gibt den Start frei, sobald die Stimme zu hören war. Kommt ein Signal an, aber keine erkannte Stimme, geht es nach 8 s trotzdem (leise Mikrofone sperren niemanden aus). Digitale Stille lässt niemanden durch.
 - Wer die Probe einmal bestanden hat (`settings.micChecked`), kommt danach ohne Nachfrage durch, solange ein Signal da ist.
 - Fällt das Mikrofon im Spiel aus, holt es sich selbst neu. Klappt das 4 s lang nicht, hält das Spiel an und zeigt dieselbe Seite.
+- **Stumm mitten im Spiel** (Schalter am Headset): Erst reagiert die Geschichte, nach 20 s hält das Spiel an und zeigt die Tonprobe.
+- **Falsches Mikrofon**: Liefert das gewählte Gerät 2,5 s digitale Stille (virtuelle Kabel, ausgeschaltete Headsets), probiert die Tonprobe die anderen der Reihe nach und sagt, welches sie nimmt. Nicht in Firefox, das fragt für jedes Gerät einzeln.
+- **Gerätetest** (`src/ui/device-check.ts`, in der Tonprobe und den Einstellungen): ein Rat zum Mikrofon (übersteuert, laut, leise, Lautsprecher), Kamerabild mit Gesicht, Blinzeln, Lächeln. Nur Rat, nie Bedingung.
 - Ohne Mikrofon nur für Entwicklung: `?mock=1` oder `?phase=…` (`sensors.devMock`).
 
 ## Kamera oder Tasten
 - `ctx.sensors.mode` sagt, ob das **Mikrofon** echt ist, `ctx.sensors.cameraLive`, ob die **Kamera** echt ist. Alles, was Gesicht, Augen oder Lächeln auswertet, muss `cameraLive` fragen, nicht `mode`.
 - Ohne Kamera kommen die Werte aus `CAMERA_KEYS` (C, J, N, K, H, 7 bis 0). Wer mit C die Augen schließt, sieht wirklich schwarz (`KeyEyelids`).
 - Fällt die Kamera im Spiel aus, übernehmen nach 6 s die Tasten, ohne Strafe. Kommt sie wieder, wird zurückgeschaltet (Ereignis `sensor:camera`).
+- **Kamera läuft, findet aber niemanden**, der gerade spielt (`playerActive`): nach 10 s übernehmen die Tasten (`reason: 'unseen'`), bis sie das Gesicht wieder sicher sieht. Eine zugehaltene Linse zählt nicht dazu.
+- **Gesichts-Aufgabe klappt 14 s lang nicht**: Die Tasten gelten zusätzlich (`setCameraAssist`, Ereignis `sensor:assist`), die Kamera bleibt an, der Coach sagt es. Wer wissen will, ob Tasten das Gesicht ersetzen, fragt `sensors.faceKeys`.
+- „Aufgestanden“ straft nur, wenn auch Tasten und Maus ruhen und das Zimmer nicht zu dunkel ist.
 
 ## Browser-Fallen, die behoben sind
 - Safari vor 16.4 kennt kein Zurückschauen in Suchmustern (`(?<=…)`): Das ganze Spiel lud nicht. Nicht wieder einbauen, `splitAfter` benutzen.
