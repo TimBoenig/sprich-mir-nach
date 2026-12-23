@@ -42,6 +42,12 @@ describe('Wozu', () => {
       expect(hasTranslation(w!), w).toBe(true);
     }
   });
+  it('verrät den falschen Morgen nicht, solange er nicht aufgeflogen ist', () => {
+    const lie = whyFor('act4.morning', true)!;
+    expect(lie).not.toMatch(/Aufnahmen|Fehler/);
+    expect(hasTranslation(lie)).toBe(true);
+    expect(whyFor('act4.morning')).toMatch(/Fehler/);
+  });
 });
 
 describe('Grund für die Prozentzahl', () => {

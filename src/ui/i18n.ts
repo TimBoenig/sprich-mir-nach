@@ -405,7 +405,7 @@ const en: Dict = {
   'dir.right': 'right ▶',
   'dir.behind': '▼ behind you',
   'dir.here': '● right next to you',
-  'title': 'REPEAT AFTER ME',
+  'title': 'SAY IT BACK',
   'brand': 'Studio Morgenrot',
   'tagline': 'Welcome, donor no. 0417! Your recording day is about to begin. Please smile.',
   'brand.presents': 'Studio Morgenrot presents',

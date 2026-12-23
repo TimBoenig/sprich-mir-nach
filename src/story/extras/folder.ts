@@ -15,10 +15,11 @@ export function forgeNotes(s: Script): void {
   for (const id of FORGED) s.ctx.services.tryGet('mappe')?.forge(id);
 }
 
-export async function auditFolder(s: Script): Promise<void> {
+/** true, wenn das Blatt gerade geprüft wurde (sonst war es schon erledigt). */
+export async function auditFolder(s: Script): Promise<boolean> {
   const { ctx } = s;
   const mappe = ctx.services.tryGet('mappe');
-  if (ctx.flags.get('mappe_geprueft') || !mappe) return;
+  if (ctx.flags.get('mappe_geprueft') || !mappe) return false;
   forgeNotes(s);
   await s.sayAll('A3_MAP_01', 'A3_MAP_02');
   const struck = await mappe.audit(shuffle([...FORGED, ...REAL]), FORGED.length);
@@ -32,5 +33,5 @@ export async function auditFolder(s: Script): Promise<void> {
   ctx.completeness.frozen = frozen;
   ctx.flags.set('mappe_geprueft', true);
   await s.say(lost ? 'A3_MAP_04' : 'A3_MAP_03');
-  await s.sayAll('A3_BLK_01', 'A3_BLK_02');
+  return true;
 }

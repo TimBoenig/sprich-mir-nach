@@ -2,7 +2,7 @@
 import type { PhaseDef } from '@core';
 import { scene } from '../script';
 import { horror } from '../horror';
-import { eraseTape, safeRoom } from './act2';
+import { eraseTape, reelRuns, safeRoom } from './act2';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 import { auditFolder } from '../extras/folder';
@@ -38,9 +38,7 @@ export const act3: PhaseDef[] = [
   // A3.3 the false Juna: doesn't hum. Obey = +15 %. Stay silent 20 s = real Juna hums behind the wall.
   scene('act3.fakejuna', 'act3', { spawn: 'backhouse', next: 'act3.booth2', decay: 0.78 }, async (s) => {
     const { ctx } = s;
-    await s.say('A3_FAL_01');
-    await s.say('A3_FAL_02');
-    await s.reach('fakejuna.lock', { radius: 2, fallbackWait: 1, goal: tr('Geh zur Tür von Stimmkabine 2') });
+    await s.lead('fakejuna.lock', tr('Geh zur Tür von Stimmkabine 2'), () => s.sayAll('A3_FAL_01', 'A3_FAL_02'), { radius: 2 });
     await s.say('A3_FAL_03');
     const spoke = () => ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout' || ctx.sensors.mic.speaking;
     const t0 = ctx.time.now;
@@ -75,9 +73,10 @@ export const act3: PhaseDef[] = [
     s.sign('A3_FAL_11');
     await s.say('A3_FAL_09');
     await s.say('A3_FAL_10');
-    await auditFolder(s);
+    const checked = await auditFolder(s);
+    reelRuns(s, true);
     await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
-    await s.reach('zone.backhouse', { fallbackWait: 4, goal: tr('Geh zurück ins Hinterhaus'), hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
+    await s.lead('zone.backhouse', tr('Geh zurück ins Hinterhaus'), async () => { if (checked) await s.sayAll('A3_BLK_01', 'A3_BLK_02'); }, { hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
     s.next();
   }),
 

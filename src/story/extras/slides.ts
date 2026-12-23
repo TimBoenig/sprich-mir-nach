@@ -112,15 +112,14 @@ export const slides = scene('act3.slides', 'act3', { spawn: 'booth2', next: 'act
   const click = (): void => { move(s, 'saal_projektor', 'click'); sfx(s, 'switch', 'saal_projektor', 0.9); };
   const blinked = (): (() => boolean) => { const n = cam.blinkCount; return () => cam.blinkCount > n; };
 
-  await s.say('A3_DIA_01');
   s.cue(`room.lights:sendesaal`, { on: false });
   // Im dunklen Saal leuchtet nur der Trichter über dem reservierten Platz.
   move(s, 'saal_pfeifen', 'still'); move(s, 'saal_pfeifen', 'platz', true);
   move(s, SCREEN, 'setDown', true);
   s.cue('prop.on:saal_projektor', { on: true });
-  await s.reach('zone.sendesaal', { fallbackWait: 1, goal: T('ZIEL_DIA_1') });
+  await s.lead('zone.sendesaal', T('ZIEL_DIA_1'), () => s.say('A3_DIA_01'));
   s.cue('sfx:tape_play');
-  await s.say('A3_DIA_02');
+  await s.lead('slides.seat', T('ZIEL_DIA_2'), () => s.say('A3_DIA_02'), { kind: 'use', prompt: T('ZIEL_DIA_2P') });
   await s.interact('slides.seat', T('ZIEL_DIA_2P'), { fallbackWait: 1, goal: T('ZIEL_DIA_2') });
   s.cue('torch:off');
   move(s, 'saal_pfeifen', 'platz', false);

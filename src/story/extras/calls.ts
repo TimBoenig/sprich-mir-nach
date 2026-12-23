@@ -28,6 +28,9 @@ const CALLERS: Caller[] = [
 ];
 export const isTape = (c: Caller): boolean => c.first === c.again;
 
+/** Vier Anrufer und zum Schluss die eigene Stimme. */
+const CALLS = 5;
+
 /** Reihenfolge der Anrufe: zuerst ein Band zum Lernen, dann ein Mensch, danach gemischt der andere Mensch und eins der beiden übrigen Bänder. */
 export function callOrder(rnd: () => number = Math.random): Caller[] {
   const all = shuffle(CALLERS, rnd), people = all.filter((c) => !isTape(c)), tape = all.find(isTape)!;
@@ -46,12 +49,16 @@ export const calls: PhaseDef = scene('act3.calls', 'act3', { spawn: 'reception',
   const { ctx } = s;
   const label = tr('Anruf');
   const call = (id: string): Promise<void> => s.say(id, { label });
+  let nth = 0;
   const ring = async (): Promise<void> => {
+    nth++;
     const bell = (): void => { s.cue('phone.ring'); s.sub('SUB_11'); };
     bell();
     let t = 0;
     const stop = s.every((dt) => { if ((t += dt) > 4.5) { t = 0; bell(); } });
-    try { await s.interact('reception.phone', tr('Hörer abnehmen'), { fallbackWait: 1, goal: T('ZIEL_ANR_1') }); } finally { stop(); }
+    const picked = s.interact('reception.phone', tr('Hörer abnehmen'), { fallbackWait: 1, goal: T('ZIEL_ANR_1') });
+    s.count(nth, CALLS, tr('Anruf {n} von {max}', { n: nth, max: CALLS }));
+    try { await picked; } finally { stop(); }
     s.cue('phone.pickup');
     await s.wait(0.6);
   };

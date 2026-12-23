@@ -73,7 +73,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
   s.cue('room.lights:abgleich', { on: true });
   s.cue('room.lights:abgleich_spiegel', { on: true });
   await s.say('A3_UMK_01');
-  await s.say('A3_UMK_02');
+  await s.lead('mirror.chair', T('ZIEL_UMK_1'), () => s.say('A3_UMK_02'), { kind: 'use', prompt: T('ZIEL_UMK_1P') });
   await s.interact('mirror.chair', T('ZIEL_UMK_1P'), { fallbackWait: 0.5, goal: T('ZIEL_UMK_1') });
   ctx.player.movementLocked = true;
   s.cue('torch:off');

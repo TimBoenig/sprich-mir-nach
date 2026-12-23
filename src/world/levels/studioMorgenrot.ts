@@ -406,8 +406,9 @@ const lichtstudio: RoomDef = {
     { id: 'studio_kamera', type: 'st_platz', x: 3.3, z: 3.1, rot: 90, params: { visual: 'atelier', prompt: tr('Auf den Hocker setzen'), dist: 2.2, seated: true, lookLimit: 80 } },
     // Nach dem Schlafbild steht er einen halben Meter näher: world.changeProp('studio_hocker', { x: 5.25 }, 'eyesClosed')
     { id: 'studio_hocker', type: 'hocker', x: 5.75, z: 3.1, params: { h: 0.5, color: 'sun' } },
-    { id: 'studio_blitz_l', type: 'blitzfluegel', x: 3.6, z: 0.95, rot: 50 },
-    { id: 'studio_blitz_r', type: 'blitzfluegel', x: 3.6, z: 5.15, rot: 130 },
+    // Beide Schirme stehen dicht an der Wand: In einer Lücke dahinter klemmte man fest
+    { id: 'studio_blitz_l', type: 'blitzfluegel', x: 3.6, z: 0.65, rot: 50 },
+    { id: 'studio_blitz_r', type: 'blitzfluegel', x: 3.6, z: 5.55, rot: 130 },
     { id: 'studio_monitor', type: 'monitor', x: 2.35, z: 0.85, rot: 48, params: { stand: 0.95, text: tr('Bitte lächeln') } },
     { id: 'studio_puppe', type: 'rohling', x: 0.82, z: 5.47, rot: 140 },
     { id: 'studio_puppe_schild', type: 'schild', ...wall(studioSize, 's', 1.9, 1.5), params: { text: tr('Musterfigur\nBitte nicht berühren'), w: 0.6, aspect: 2.4 } },

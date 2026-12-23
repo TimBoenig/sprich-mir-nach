@@ -127,10 +127,9 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
   } finally { ctx.player.movementLocked = false; s.cue('player.standUp'); }
   await s.say('A3_SCL_12');
   saal(s, 'geist', 'geht');
-  await s.say('A3_SCL_13');
 
   // Hinauf in den Innenhof: Die Tür zur Teeküche gab es heute Morgen nicht.
-  await s.reach('zone.innenhof', { fallbackWait: 1, goal: T('ZIEL_SCL_6') });
+  await s.lead('zone.innenhof', T('ZIEL_SCL_6'), () => s.say('A3_SCL_13'));
   if (s.obj('zone.hoftreppe')) await s.say('A3_SCL_14');
   await s.reach('zone.kitchen', { fallbackWait: 1, goal: T('ZIEL_SCL_8') });
   s.next();

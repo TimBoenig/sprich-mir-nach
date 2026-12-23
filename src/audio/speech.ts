@@ -135,6 +135,14 @@ export class Speech {
     return p;
   }
 
+  private huellen = new WeakMap<AudioBuffer, Huelle>();
+  private laeuft: { h: Huelle; ab: number } | null = null;
+  /** Wo die Aufnahme gerade ist, null solange nichts zu hören ist. */
+  lippen(): Lippen | null {
+    const e = this.getEngine(), l = this.laeuft;
+    return e && l ? huelleBei(l.h, e.ctx.currentTime - l.ab) : null;
+  }
+
   private measured = new WeakMap<AudioBuffer, Map<string, number>>();
   private measure(buf: AudioBuffer, speaker: string, prof: Profile): number {
     let m = this.measured.get(buf);
@@ -142,14 +150,6 @@ export class Speech {
     let l = m.get(speaker);
     if (l === undefined) m.set(speaker, (l = loudness(buf.getChannelData(0), buf.sampleRate, prof)));
     return l;
-  }
-
-  private huellen = new WeakMap<AudioBuffer, Huelle>();
-  private laeuft: { h: Huelle; ab: number } | null = null;
-  /** Wo die Aufnahme gerade ist, null solange nichts zu hören ist. */
-  lippen(): Lippen | null {
-    const e = this.getEngine(), l = this.laeuft;
-    return e && l ? huelleBei(l.h, e.ctx.currentTime - l.ab) : null;
   }
 
   private async playClip(req: SpeakRequest, prof: Profile): Promise<void> {
