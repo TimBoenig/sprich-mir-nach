@@ -21,6 +21,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run playtest -- --mode zweit` | zweiter Durchgang, mit den Auftritten der ersten Aufnahme | 5 min |
 | `node tools/playtest/reload.mjs` | lädt jeden Abschnitt mittendrin neu und spielt ihn zu Ende | 6 min |
 | `npm run playtest -- --difficulty full` | auf einem anderen Schwierigkeitsgrad (`visit`, `donation`, `full`) | 80 s |
+| `npm run playtest -- --demo` | baut die Demo und spielt sie bis zur letzten Tafel (`docs/demo.md`) | 100 s |
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
 | `npm run fahrt -- act1.start --at 1,5,20` | Bilder aus einer Kamerafahrt | 30 s |
 | `node tools/playtest/nah.mjs regie_pult regie_vu=0.8,14,0.1` | Gegenstände aus der Nähe (Weite, Drehung, Höhe) | 30 s |
@@ -34,7 +35,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `node tools/sensortest/ton.mjs`, `node tools/sensortest/bild.mjs` | misst die Erkennung an nachgebildeten Mikrofonen und Webcams (`--only`), nach jeder Änderung an Schwellen | je 60 s |
 | `node tools/steam/bilder.mjs`, `trailer.mjs`, `texte.mjs` | Steam-Seite frisch aus dem Spiel: Werbebilder, Screenshots, Trailer, Texte (`docs/steam.md`) | 5 bis 30 min |
 
-Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
+Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen), `?demo=1` (als Demo, eigener Spielstand). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
 
 ## Vor dem Push
 
@@ -68,7 +69,7 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 | `src/weichen` | Entscheidungen, Zurückspulen, die erste Aufnahme im zweiten Durchgang | `weichen.md` |
 | `src/i18n` | Englisch | `desktop.md` |
 | `src/achievements`, `src/extras`, `src/eggs`, `src/stats` | Erfolge, Andenken-Album, Easter Eggs, Statistik | gleichnamig |
-| `desktop/`, `src/platform` | Electron-Hülle, Steam-Schicht | `desktop.md` |
+| `desktop/`, `src/platform` | Electron-Hülle, Steam-Schicht, Schalter der Demo | `desktop.md`, `demo.md` |
 
 Vor Arbeit an einem Bereich dessen Doku lesen, danach dort nachführen, was sich geändert hat. Bei Widerspruch gilt der Code.
 

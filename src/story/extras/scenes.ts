@@ -18,6 +18,8 @@ import { around, beside, freeSpot, move, sfx, shock } from './util';
 import type { ClipId } from '../../tv/programme';
 import { spiegelung } from './spiegelung';
 import { forWhomOnTv } from './forWhom';
+import { demoSchnitt } from './demo';
+import { DEMO } from '../../platform/demo';
 
 const mappe = (s: Script) => s.ctx.services.tryGet('mappe');
 const tv = (s: Script, id: string, vars: Record<string, string | number> = {}): void => s.cue('prop.text:warte_fernseher', { text: T(id, vars).toUpperCase() });
@@ -135,6 +137,7 @@ export const extraPhases: PhaseDef[] = [
       return d < 0.3 || new THREE.Vector3(f.x, 0, f.z).normalize().angleTo(to.normalize()) < THREE.MathUtils.degToRad(42);
     };
     if (await s.task(T('ZIEL_KUE_3'), () => s.until(sees, 8), { kind: 'do' })) shock(s, 'kueche_margit', 0.9);
+    if (DEMO) { await demoSchnitt(s); return; }
     void s.say('A2_KUE_05', { wait: false }).catch(() => {});
     s.ui('A2_KUE_06');
     // Sie kommt näher, wenn der Spieler blinzelt oder wegsieht. Summen lässt sie schlafen.

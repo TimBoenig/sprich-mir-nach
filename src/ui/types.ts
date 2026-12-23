@@ -220,6 +220,8 @@ export interface UiCallbacks {
   /** Browser: Vollbild umschalten. Fehlt in der Desktop-App. */
   onFullscreen?(): void;
   /** Wenn gesetzt, zeigen Hauptmenü und Pause „Erfolge“; die Übersicht baut src/achievements. */
+  /** Zeigt unter dem Spielnamen im Hauptmenü, dass es die Demo ist. */
+  demo?: boolean;
   buildAchievements?(onBack: () => void): HTMLElement;
   /** „Entscheidungen“ im Hauptmenü (src/weichen), sichtbar ab dem ersten Ende (`menuInfo().choices`). `onPlay`: zurückgespult, jetzt weiterspielen. */
   buildChoices?(onBack: () => void, onPlay: () => void): HTMLElement;

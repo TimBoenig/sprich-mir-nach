@@ -2,6 +2,7 @@
 /**
  * Bild einer Szene, ohne von Hand dorthin zu spielen:
  *   npm run shot -- act3.calls --line A3_ANR_H2B --look winker --after 1 --out bild.jpg
+ * --demo: in der Demo (docs/demo.md)
  * --line: hält an, sobald diese Zeile lief (ohne: 2 s nach Beginn), --after: Spielsekunden danach, --look: Blick auf dieses Welt-Objekt, --lang en, --graphics medium (sonst niedrig: ohne Schatten).
  */
 import { mkdirSync } from 'node:fs';
@@ -11,11 +12,11 @@ import { gameUrl, launch, openPage, phaseOrder, serve } from './common.mjs';
 
 const { values: opt, positionals: [phase] } = parseArgs({ allowPositionals: true, options: {
   line: { type: 'string' }, look: { type: 'string' }, after: { type: 'string', default: '2' }, lang: { type: 'string', default: 'de' }, graphics: { type: 'string' },
-  out: { type: 'string', default: 'playtest-out/shot.jpg' }, 'no-build': { type: 'boolean', default: false },
+  out: { type: 'string', default: 'playtest-out/shot.jpg' }, 'no-build': { type: 'boolean', default: false }, demo: { type: 'boolean', default: false },
 } });
-if (!phaseOrder().includes(phase)) { console.error(`Unbekannter Abschnitt: ${phase}`); process.exit(2); }
+if (!phaseOrder().includes(phase) && !(opt.demo && phase === 'ending.demo')) { console.error(`Unbekannter Abschnitt: ${phase}`); process.exit(2); }
 
-const server = await serve({ noBuild: opt['no-build'] });
+const server = await serve({ noBuild: opt['no-build'], demo: opt.demo });
 const browser = await launch();
 let code = 0;
 try {
