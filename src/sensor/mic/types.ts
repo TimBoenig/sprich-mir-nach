@@ -25,6 +25,10 @@ export interface MicSignals {
   whisperish: boolean;
   /** Klingender Laut von der Länge eines kurzen Wortes. Dieselbe Regel: nur, wenn das Spiel um die Stimme gebeten hat. */
   toneish: boolean;
+  /** Stimme oder Flüstern, das im Rauschen des Raums steckt und kaum lauter ist als er. Dieselbe Regel. */
+  buried: boolean;
+  /** Wie `buried`, noch unsicherer: erst nach ein paar Sekunden Bitten gelten lassen. */
+  buriedHint: boolean;
   /** Sekunden ohne Pegel über quietRel (Atmen erlaubt, Geräusche/Sprechen setzen zurück). */
   quietFor: number;
   /** Sekunden praktisch lautlos (relDb < silentRel, auch Atmen bricht es meist). */

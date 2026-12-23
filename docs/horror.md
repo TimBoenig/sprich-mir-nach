@@ -53,7 +53,7 @@ Kosten aus story.md §12, Schwierigkeit skaliert der Kern.
 3. **Blinzel-Raum** (`blinkRoom.ts`). Jeder Lidschlag: alle wachen Rohlinge einen Schritt. Augen länger zu oder Kopf real weggedreht: sie laufen frei. Summen: sie schlafen (0,4 s Atempause überbrückt). Schrittweite nach persönlicher Blinzelrate (Kalibrierung), so dass ein normaler Spieler ~60 % der Strecke braucht. Genau eine Provokation (Knall), nur ohne offenen Riss. Erreicht: +12 %, zurück zum Speicherpunkt.
 4. **Stimmschloss** (`voiceLock.ts`). 1,5 s Stimme öffnen. Mit `listen`: Lampe in Wellen, Sprechen bei Lampe an kostet, Flüstern unter der Schwelle geht. Variante `trap` (A3.3, falsche Juna): wer spricht, gibt +15 % und hört "Danke, [NAME]"; wer 20 s schweigt, hört echtes Summen und eine Klappe geht auf.
 5. **Sieh nicht hin** (`dontLook.ts`). Auge öffnet sich mit 0,8 s Knarz-Vorwarnung. Offen: Kopf real wegdrehen (Kamera > 28°), sonst +4/s. Das Andenken redet währenddessen freundlich.
-6. **Lächel-Schleuse** (`smileLock.ts`). 30 s lächeln, letzte 5 s mit Augen zu. Ablenkungen: Licht aus, Rohling vor der Linse, eigener Schrei, "LÄCHELN NICHT ERKANNT" (gelogen; `meter smile` zeigt die Wahrheit). Abbruch: +5, Neustart.
+6. **Lächel-Schleuse** (`smileLock.ts`). 30 s lächeln, letzte 5 s mit Augen zu. Ablenkungen: Licht aus, Rohling vor der Linse, eigener Schrei, "LÄCHELN NICHT ECHT" (gelogen; der Satz darf nie nach einem Kamerafehler klingen und bleibt nach einem Rückfall weg, `meter smile` zeigt die Wahrheit). Abbruch: +5, 10 s zurück. Ab dem dritten Rückfall kostet nichts mehr.
 7. **Band löschen** (`eraseTape.ts`). Sichere Kabine, 15 s Augen zu und Stille: −8 %. Einmal je Besuch, auf „Schwer“ nur halb so viel. Stille zählt nur mit funktionierendem Mikro.
 8. **Ausgangstür** (`exitDoor.ts`). Zwei Grimassen, die das Haus noch nie bekam, je 0,6 s halten. Ab 55 % kennt es die erste, ab 88 % auch die zweite: zählt nicht, +4 % (`give.copied`). Backen aufblasen erkennt MediaPipe schwach, deshalb reichen beliebige zwei aus vier. 45 s Zeitlimit (60 s bei „Besuch“, 40 s bei „Vollabgleich“).
 9. **Spiegel** (`mirror.ts`, Zusatz). Live-Bild als Spiegel/Monitor. Wer 2,5 s hinsieht, hat jemanden hinter der Schulter, auf der Seite, auf die er sonst wegsieht. Kein Sting, nur der Raumton fällt weg. Dreht er sich real um: "Du hast nachgesehen."
@@ -119,3 +119,8 @@ Aus `ctx.sensors.camera`: `eyeOpenness` (+`eyesClosed`), `blinkCount`, `head.yaw
 - **Augen-zu-Phase**: Schritte kommen von hinten, umkreisen den Spieler hörbar im Raum und bleiben vor ihm stehen (`prowl`). Winkel und Abstand der `sound`-Ereignisse werden jetzt wirklich im Raum abgespielt, vorher gingen sie verloren.
 - „Jetzt.“, das falsche „Jetzt.“ und die Sätze nah am Ohr werden gesprochen. Vorher waren sie nur Untertitel, die man mit geschlossenen Augen nicht lesen kann.
 - Ungeprüft: `motion` mit echter Kamera (Grenzwert geschätzt), Klang nach Gehör.
+
+## Fremde Mikrofone und Kameras (23.12.2026, zweite Runde)
+- **Geräusch-Deckel** (`director.ts`, `noiseBudget`): Geräusch und Stimme kosten zusammen höchstens 12 Punkte in 90 s. Ein redender Mitbewohner soll keinen Durchgang entscheiden.
+- **Ausgangstür**: Das Zeitlimit beginnt mit jedem erkannten Ausdruck neu. Sieht die Kamera das Gesicht, erkennt aber nichts, geht die Tür am Ende trotzdem auf („Das kenne ich nicht.“). Verloren ist nur, wer nicht da ist oder ohne Kamera keine Taste drückt.
+- **Regel für neue Situationen**: Nach zwei bis drei Fehlversuchen muss es leichter werden, und ein gelogener Text darf nie wie eine echte Fehlermeldung klingen.

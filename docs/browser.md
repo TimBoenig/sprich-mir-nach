@@ -8,7 +8,8 @@ Ablauf: Titel → Einwilligung (`optin`, nur beim ersten Mal) → **Tonprobe** (
 - Wer die Probe einmal bestanden hat (`settings.micChecked`), kommt danach ohne Nachfrage durch, solange ein Signal da ist.
 - Fällt das Mikrofon im Spiel aus, holt es sich selbst neu. Klappt das 4 s lang nicht, hält das Spiel an und zeigt dieselbe Seite.
 - **Stumm mitten im Spiel** (Schalter am Headset): Erst reagiert die Geschichte, nach 20 s hält das Spiel an und zeigt die Tonprobe.
-- **Falsches Mikrofon**: Liefert das gewählte Gerät 2,5 s digitale Stille (virtuelle Kabel, ausgeschaltete Headsets), probiert die Tonprobe die anderen der Reihe nach und sagt, welches sie nimmt. Nicht in Firefox, das fragt für jedes Gerät einzeln.
+- **Falsches Mikrofon**: Kommt 1,5 s nichts oder 4 s keine Stimme an, hört die Tonprobe an allen anderen Mikrofonen zugleich und nimmt das, in dem man am deutlichsten zu hören ist (`src/sensor/mic/finder.ts`). Nicht in Firefox und Safari, die fragen für jedes Gerät einzeln.
+- **Gerätewechsel im Spiel**: abgezogen, wieder eingesteckt oder neues Standardgerät, das Spiel zieht von selbst um.
 - **Gerätetest** (`src/ui/device-check.ts`, in der Tonprobe und den Einstellungen): ein Rat zum Mikrofon (übersteuert, laut, leise, Lautsprecher), Kamerabild mit Gesicht, Blinzeln, Lächeln. Nur Rat, nie Bedingung.
 - Ohne Mikrofon nur für Entwicklung: `?mock=1` oder `?phase=…` (`sensors.devMock`).
 

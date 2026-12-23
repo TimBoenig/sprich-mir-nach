@@ -4089,13 +4089,6 @@
    "hum": true
   },
   {
-   "id": "A3_UMK_T",
-   "speaker": "UI",
-   "text": "({neigen}: neigen · {nicken}: nicken · {weg}: wegdrehen)",
-   "section": "A3.5a Abgleichraum: Nachabgleich (Fassung 5)",
-   "direction": "nur ohne Kamera, hinter dem Ziel"
-  },
-  {
    "id": "A3_LAE_01",
    "speaker": "SCHILD",
    "text": "Bitte lächeln.",
@@ -4141,7 +4134,7 @@
   {
    "id": "A3_LAE_07",
    "speaker": "SCHILD",
-   "text": "LÄCHELN NICHT ERKANNT",
+   "text": "LÄCHELN NICHT ECHT",
    "section": "A3.6 Lächel-Schleuse (R14)",
    "direction": "Sekunde 18. Lüge auf dem Monitor, die Tür läuft trotzdem weiter"
   },

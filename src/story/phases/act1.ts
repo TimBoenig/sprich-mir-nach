@@ -135,15 +135,18 @@ export const act1: PhaseDef[] = [
     // Seven sentences, kept brisk (Tim 21.12.: the recording took too long and often missed the first try):
     // any voice counts, the take runs until the player has finished, no hum before each sentence.
     // The sentence stays on screen while the player speaks; Enter skips a sentence the mic does not get.
+    // Kommt zweimal gar nichts an, liegt es am Mikrofon: ab dann nur noch ein kurzer Versuch je Satz, ohne Wiederholung.
+    let unheard = 0;
     for (let i = 1; i <= 7; i++) {
       if (i === 7) { await seventh(s); break; }
       await s.say(`A1_STI_S${i}`, i > 1 ? { hum: false, extraWait: 0 } : { extraWait: 0 });
       const quote = /[„“"](.+?)["“”]?$/.exec(line(`A1_STI_S${i}`).text)?.[1];
       const repeat = quote ? tr('Sprich nach: „{q}“', { q: quote }) : tr('Sprich Juna den Satz nach');
-      await s.takeVoice(`S${i}`, async (t) => {
+      const heard = await s.takeVoice(`S${i}`, async (t) => {
         const done = quote ? s.prompter(tr('„{q}“', { q: quote }), `${i}/7`) : () => {};
-        try { return await s.speech(0.4, t ? 8 : 7, undefined, repeat); } finally { done(); }
-      }, 'A1_STI_10');
+        try { return await s.speech(0.4, unheard >= 2 ? 5 : t ? 8 : 7, undefined, repeat); } finally { done(); }
+      }, unheard >= 2 ? undefined : 'A1_STI_10');
+      if (!heard) unheard++;
     }
     await s.say('A1_STI_11');
     await askForWhom(s);

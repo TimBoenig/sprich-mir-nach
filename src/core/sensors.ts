@@ -62,6 +62,8 @@ const CAMERA_GIVE_UP_S = 6;
 const UNSEEN_GIVE_UP_S = 10;
 /** Wer in dieser Zeit eine Taste oder die Maus bewegt hat, sitzt da, auch wenn die Kamera ihn nicht sieht. */
 const ACTIVE_S = 4;
+/** Jeder blinzelt. So lange ohne einen einzigen erkannten Lidschlag heißt: Die Augen sind nicht zu lesen (Brille spiegelt, Haare davor). */
+const NO_BLINK_S = 45;
 /** So lange muss sie ihn danach wieder sehen. Wird mit jedem Wechsel länger, damit es nicht hin und her springt. */
 const SEEN_AGAIN_S = 2;
 
@@ -167,6 +169,8 @@ export class SensorHub {
   /** The camera failed because it cannot find a player who is clearly there (dark, bad angle), not because it broke. */
   private unseen = false;
   private unseenFor = 0;
+  private unblinkedFor = 0;
+  private blinksSeen = -1;
   private seenFor = 0;
   private unseenCount = 0;
   private idleFor = Infinity;
@@ -290,6 +294,10 @@ export class SensorHub {
     // Nur zählen, solange das Spiel läuft und jemand spielt. Eine zugehaltene Linse ist etwas anderes, darauf reagiert die Geschichte.
     if (status !== 'live' || !this.lossDetection || src.faceVisible) this.unseenFor = 0;
     else if (!src.covered && this.playerActive) this.unseenFor += dt;
+    // Nicht erst in der ersten Augen-zu-Szene merken, dass die Kamera hinter der Brille nichts sieht.
+    if (src.blinkCount !== this.blinksSeen || src.eyesClosed) { this.blinksSeen = src.blinkCount; this.unblinkedFor = 0; }
+    else if (status === 'live' && src.faceVisible && !src.covered && this.lossDetection && this.playerActive) this.unblinkedFor += dt;
+    if (this.unblinkedFor > NO_BLINK_S) this.setCameraAssist(true);
     if (this.unseenFor > UNSEEN_GIVE_UP_S) { this.setCameraFailed(true, 'unseen'); return; }
     this.cameraBad = status === 'error' || status === 'denied' ? this.cameraBad + dt : 0;
     if (this.cameraBad > CAMERA_GIVE_UP_S) this.setCameraFailed(true, 'failed');

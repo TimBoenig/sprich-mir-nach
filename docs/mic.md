@@ -118,3 +118,27 @@ Prüfstand: `node tools/sound/mischung.mjs --wav /tmp/mischung`, dann `node tool
 - `AudioEngine.outputDb` misst ohne Rumpeln wie das Mikrofon.
 - **Grenze**: Kommen die Boxen so laut an wie der Spieler selbst (weniger als 9 dB leiser), zählt das Spiel als Spieler, weil er sonst nicht mehr dazwischenreden könnte. Hier hilft nur die Echounterdrückung des Browsers, die der Prüfstand nicht nachbildet, oder ein Kopfhörer.
 - Ungeprüft: echte Lautsprecher und echtes Mikro.
+
+## Zweite Runde für fremde PCs (23.12.2026)
+- **Stimme unter Raumlärm** (`clear.ts`, `ClearHearing`): lernt das Spektrum des Raums, zieht es ab und sucht im Rest nach Grundton und Stimmfarbe. Ergebnis sind `buried` (sicher) und `buriedHint` (möglich, zählt in `SpeechMeter` erst nach 5 s).
+- **Eigene Tastatur und Maus** (`tap()`): 0,3 s nach jedem Tastendruck zählt kein Klick und kein Pegel. Klappert es dauernd (vier Klicks in 30 s), zählt nur noch, was 8 dB lauter ist.
+- **Richtiges Gerät** (`finder.ts`): Kommt in der Tonprobe 1,5 s nichts oder 4 s keine Stimme an, hört das Spiel an allen anderen Mikrofonen gleichzeitig und nimmt das deutlichste. „Stereomix“ und Ähnliches ist ausgeschlossen. Nicht in Firefox und Safari.
+- **Gerätewechsel im Spiel** (`devicesChanged`): Abgezogen heißt Ausweichgerät, wieder eingesteckt heißt zurück, ein neues Standardgerät wird übernommen.
+
+| Fall (`ton.mjs`) | vorher | jetzt |
+|---|---|---|
+| Sprechen, lauter Lüfter (6 dB Abstand), erster Satz | 77 % | 96 % |
+| Sprechen, Brummen so laut wie die Stimme | 81 % | 96 % |
+| Flüstern Laptop, erster / zweiter Satz | 58 / 81 % | 88 / 96 % |
+| Flüstern sehr leises Mikro | 65 / 92 % | 96 / 96 % |
+| Flüstern Brummen 10 dB | 46 / 62 % | 96 / 96 % |
+| Flüstern Brummen gleich laut | 0 / 0 % | 85 / 92 % |
+| Flüstern Straße | 73 / 88 % | 92 / 96 % |
+| Flüstern Lüfter 14 dB | 0 / 0 % | 27 / 58 % |
+| Flüstern starkes Eigenrauschen | 0 / 0 % | 12 / 23 % |
+| Flüstern Billig-Headset (neu) | | 62 / 85 % |
+| Schüchterne Stimme aus 1 m (neu), Sprechen | | 100 % |
+
+Geräusche allein bleiben bei 0 s Stimme. **Grenzen:** Flüstern neben einem Lüfter mit 9 dB Abstand oder weniger, mit Rauschunterdrückung und aus 1 m Abstand kommt weiter fast nie an (der Helfer rät dann, es leise zu sagen). Ein Mitbewohner, der nur 8 dB leiser ist, zählt noch als Stimme. Summen und Rufen gehen neben einem lauten Lüfter nicht, dort greifen Überspringen und Zeitlimit.
+
+**Auswege in Szenen:** Kommen in der Stimmkabine zwei Sätze gar nicht an, gibt es je Satz nur noch einen kurzen Versuch. Bei „Ein Wort“ übernimmt das Haus spätestens 28 s nach dem ersten Wort.
