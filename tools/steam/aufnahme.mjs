@@ -17,6 +17,9 @@ function werkzeug({ fps, hud, zeilen }) {
     licht: (room, on) => w.setRoomLights(room, on),
     tuer: (id, open) => { const d = w.door(id); if (!d) return; if (open) { d.unlock(); d.open('script'); } else d.close({ force: true }); },
     lampe: (on) => { if (window.__dread.state().torchOn !== on) { g.input.pressed.add('KeyF'); B.step(); } },
+    lampe1: (room, i, on, o) => w.setLamp(room, i, on, o),
+    /** Figur jedes Bild ein kleines Stück versetzen (Weltkoordinaten): Der Körper läuft dem Weg nach. */
+    gehe(id, x, z) { const p = w.prop(id)?.group; if (p) { const a = p.parent.position; p.position.x = x - a.x; p.position.z = z - a.z; } },
     /** Aus den Augen des Spielers gehen: Weg [x, z] und Blickpunkt [x, y, z], u von 0 bis 1. */
     ich(weg, blick, u, { wippen = 1 } = {}) {
       const [x, z] = along(weg, u), [lx, ly, lz] = along(blick, u), V = g.player.position.clone();
@@ -66,7 +69,7 @@ export async function szene(browser, url, s, { size = [1920, 1080], lang = 'en',
   }, { zeile: s.zeile, nach: s.nach ?? 2 });
   await page.goto(gameUrl(url, s.phase, 0), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__bot.hold, null, { timeout: 120000, polling: 100 });
-  await page.evaluate((q) => window.__game.save.updateSettings({ graphics: q, fov: 72 }), graphics);
+  await page.evaluate((o) => window.__game.save.updateSettings(o), { graphics, fov: 72, brightness: s.hell ?? 1 });
   await page.evaluate(werkzeug, { fps, hud, zeilen });
   await page.evaluate(({ auf, bild, spielt, vorlauf, fps }) => {
     const T = window.__T, fn = (c) => (c ? new Function('T', 't', `return (${c})(T, t)`) : () => {});
