@@ -235,6 +235,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   // Draußen: Straße, Nachbarhäuser, Bäume, Himmel (surroundings.ts). Nachts und im Morgenrot verändert sich die Umgebung.
   let night = false, dawn = false;
   const outside = createSurroundings(scene, { make: mats?.make ? (spec) => mats.make!(spec) : undefined });
+  world.kulisse = outside.group;
   // Wetter: zieht mit der Geschichte auf (weather.ts)
   const weather = new WeatherClock();
   const rain = new RainView(studioMorgenrot);
