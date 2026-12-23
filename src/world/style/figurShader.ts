@@ -39,3 +39,11 @@ diffuseColor.a = 1.0;`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= mix(0.12, 1.1, sbStumpf);')
     .replace('#include <lights_physical_pars_fragment>', PHYSIK);
 }
+
+/** Durchscheinende Haut über einer Figur (Webcam-Gesicht, game/mirrorFace.ts): beleuchtet wie sie, aber der Alphakanal ist wirklich Durchsichtigkeit. */
+export function hautShader(shader: { fragmentShader: string }): void {
+  figurShader(shader);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <alphatest_fragment>', 'float sbDurch = diffuseColor.a;\ndiffuseColor.a = 0.83;')
+    .replace('diffuseColor.a = 1.0;', 'diffuseColor.a = sbDurch;');
+}

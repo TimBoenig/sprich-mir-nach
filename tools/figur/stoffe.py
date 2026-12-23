@@ -85,6 +85,11 @@ def malen(fig, sp, C, p, n, pt, T, t, b, names, who, fbm, noise):
     if tr.get('naht') is not None: c = mix(c, dunkel, .9 * vorn * ln(x - tr['naht'], .003) * (y < ny - tr.get('v', (.0,))[0]))
     # Ärmelnaht, Schulternaht, Saumnaht
     c = mix(c, dunkel, .55 * ~arm * ln(np.abs(np.arctan2(np.abs(x), z)) * .155 - .245, .0022)); se = fig.saumlage[1]
+    if tr.get('links'):
+        # Auf links angezogen: Jede Naht liegt außen, umnäht mit einem Zickzack, dazu lose Fäden
+        rs = fig.J['shoulderR'][0]; zick = lambda lauf: .5 + .5 * np.sin(lauf * 2 * np.pi / .0052)
+        for d, lauf, wo in ((np.where(y > ny - .09, z - zs, 9.), x, ~arm), (np.abs(np.arctan2(np.abs(x), z)) * .155 - .245, y, ~arm), (np.abs(x) - rs - .012 - .30 * np.maximum(0, y - fig.J['shoulderR'][1] + .02), y, y > fig.J['shoulderR'][1] - .13), (wa * .055 + .080, y, arm)):
+            c = mix(c, grund * 1.22, .8 * wo * smooth(.0070, .0055, np.abs(d))); c = mix(c, grund * .50, .75 * wo * smooth(.0070, .0055, np.abs(d)) * smooth(.62, .8, zick(lauf + d * .5))); c = mix(c, grund * .40, .8 * wo * ln(np.abs(d) - .0076, .0018))
     if tr.get('bund'):
         f = np.array(tr['bund'], float); k = (~arm & (y < se + .052)) | (arm & (y < fig.wr + .048)); c = np.where(k[:, None], f * (1 + .28 * np.cos(np.where(arm, wa * 26, w * 62)))[:, None], c); c = mix(c, f * .4, .7 * (arm * ln(y - fig.wr - .048, .003) + ~arm * ln(y - se - .052, .003)))
     else: c = mix(c, dunkel, .45 * (saum * ln(y - se - .022, .0022) + arm * ln(y - fig.wr - .014, .002)))
@@ -99,7 +104,8 @@ def malen(fig, sp, C, p, n, pt, T, t, b, names, who, fbm, noise):
         if tr.get('buegelfalte', True): c = mix(c, h * 1.5, .55 * ln(wb, .05)); c = mix(c, h * .6, .4 * ln(np.abs(wb) - .09, .05))
         if tr['hose'][0] == 'jeans': c = mix(c, h * 1.7, .45 * np.exp(-((q[:, 1] - k[1] - .02) / .09) ** 2) * smooth(.9, .2, np.abs(wb))); c = mix(c, (150, 96, 40), .7 * ln(np.abs(np.abs(wb) - 1.6), .035) * (np.sin(q[:, 1] * 1400) > -.2)); c = mix(c, h * .5, .6 * ln(q[:, 1] - .075, .003))
         C[m] = c
-    m = who('schuh'); q = p[m]; s = np.array(sp['schuh'], float); c = np.tile(s, (len(q), 1)) * (1 + .12 * fbm(q, 30, 4))[:, None]; c = mix(c, s * 1.9, .35 * smooth(.55, .95, n[m][:, 1])); zf = (q[:, 2] - q[:, 2].min()) / np.ptp(q[:, 2]); c = mix(c, s * .4, .8 * ln(zf - .70 + .10 * np.abs(np.abs(q[:, 0]) - abs(k[0])) / .04, .010) * (n[m][:, 1] > .2)); C[m] = mix(c, (16, 11, 8), smooth(.02, .014, q[:, 1]))
+    m = who('schuh'); q = p[m]
+    if m.any(): s = np.array(sp['schuh'], float); c = np.tile(s, (len(q), 1)) * (1 + .12 * fbm(q, 30, 4))[:, None]; c = mix(c, s * 1.9, .35 * smooth(.55, .95, n[m][:, 1])); zf = (q[:, 2] - q[:, 2].min()) / np.ptp(q[:, 2]); c = mix(c, s * .4, .8 * ln(zf - .70 + .10 * np.abs(np.abs(q[:, 0]) - abs(k[0])) / .04, .010) * (n[m][:, 1] > .2)); C[m] = mix(c, (16, 11, 8), smooth(.02, .014, q[:, 1]))
     # Aufgelegte Teile
     off = 0
     for i, g in enumerate(fig.parts):

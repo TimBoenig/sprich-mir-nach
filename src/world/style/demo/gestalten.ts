@@ -1,6 +1,6 @@
 /**
  * Testszene für die neuen Figuren. /src/world/style/demo/gestalten.html
- * ?v=gast|verhuellt &wer=herr|dame|margit|kopie|lauscher|morgenroth|pfoertner|kameramann|tapetenmann|blindekuh|kauernde &prozent=<Stand der Kopie> &maske=1 &heil=1 &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1 &frei=1 (Haltung setzen, Kopf nicht)
+ * ?v=gast|verhuellt &wer=herr|dame|margit|kopie|lauscher|morgenroth|pfoertner|kameramann|tapetenmann|blindekuh|kauernde &prozent=<Stand der Kopie> &maske=1 &heil=1 &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1 &frei=1 (Haltung setzen, Kopf nicht) &nach=<Sekunden, die sie schon dasteht>
  */
 import { BoxGeometry, Group, Mesh, Vector3, PerspectiveCamera, Scene, WebGLRenderer, type Material, type MeshStandardMaterial } from 'three';
 import { createStyle, createTapeOsd, type Quality } from '../index';
@@ -73,14 +73,14 @@ if (q.has('hang')) motion.setHang(2.78);
 if (q.has('gang')) motion.setGang(q.get('gang') as never);
 if (q.has('yaw')) halter.rotation.y = (Number(q.get('yaw')) * Math.PI) / 180;
 const zub = fig.userData.zubehoer as Zubehoer | undefined;
+camera.position.set(shot === 'fern' ? -0.2 : 0.02, 1.58, 0);
 fig.updateWorldMatrix(true, true);
-for (let i = 0; i < 12; i++) { motion.update(0.04, 1 + i * 0.04, { camPos: camera.position, camDir: new Vector3(0, 0, -1), eyesClosed: false, liveliness: 1 }); zub?.update?.(0.04, 1 + i * 0.04, !heil, new Vector3(0, 1.58, 0)); }
+for (let i = 0; i < Number(q.get('nach') ?? 0.48) / 0.04; i++) { motion.update(0.04, 1 + i * 0.04, { camPos: camera.position, camDir: new Vector3(0, 0, -1), eyesClosed: false, liveliness: 1 }); zub?.update?.(0.04, 1 + i * 0.04, !heil, new Vector3(0, 1.58, 0)); }
 if (q.has('maske')) (zub?.api?.maske as ((an: boolean) => void) | undefined)?.(true);
 if (shot === 'fern') {
   const second = createGestalt(M, { variant, wer: wer === 'herr' ? 'dame' : 'herr', leer: !heil, pose: POSES.greifen, number: 198, seed: 0.8 });
   second.position.set(-0.55, 0, -11.6); second.rotation.y = 0.2; scene.add(second);
 }
-camera.position.set(shot === 'fern' ? -0.2 : 0.02, 1.58, 0);
 camera.lookAt(0.05, shot === 'fern' ? 1.3 : q.has('y') ? Number(q.get('y')) : shot === 'portrait' ? 1.62 : 1.42, -dist);
 torch.setOn(decay >= 0.6);
 
