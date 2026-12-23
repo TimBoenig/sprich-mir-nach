@@ -71,9 +71,6 @@ const BAU: Record<string, Bau> = {
   geraeuschkammer: { patch: { ceiling: putz('brown') }, props: (r) => [raster(r, [1.0, 2.0, 4.0, 5.0], [], { t: 0.12, h: 0.16 })] },
   sendesaal: { patch: { ceiling: putz('black', 0.4) }, props: (r) => [
     p('saal_portal', 'rundbogen', { x: 3.62, z: r.d / 2, rot: 90 }, { w: r.d, h: hoehe(r), post: 0.42, top: 0.4, r: 0.5, tiefe: 0.3, stufen: 3, color: 'wood', kante: 'sun', birnen: 44 }),
-    ...[5.65, 9.35, 10.75].map((x, k) => p(`saal_segel_${k + 1}`, 'deckensegel', { x, z: r.d / 2, y: hoehe(r), rot: 90 }, { w: 6.4, d: 1.15, tief: 0.3 + (k === 0 ? 0.1 : 0), neig: k === 0 ? 14 : -8 })),
-    p('saal_loge_1', 'loge', wall(r, 's', 6.0, 3.05, 0)), p('saal_loge_2', 'loge', wall(r, 's', 8.3, 3.05, 0), { gast: false }),
-    p('saal_loge_3', 'loge', wall(r, 'n', 6.0, 3.05, 0), { gast: false }), p('saal_loge_4', 'loge', wall(r, 'n', 9.6, 3.05, 0)),
   ] },
   maske: { patch: { ceiling: putz('cream', 1.4) }, props: (r) => [raster(r, [], [1.55, 3.05], { t: 0.08, color: 'lilac' })] },
   kellertreppe: { patch: { ceiling: beton, wall: ziegel }, props: (r) => [

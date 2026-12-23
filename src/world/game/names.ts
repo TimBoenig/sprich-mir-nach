@@ -171,7 +171,8 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.geraeuschkammer': { room: 'geraeuschkammer' },
   'zone.maske': { room: 'maske' },
   'zone.sendesaal': { room: 'sendesaal' },
-  'zone.sendesaal.stage': { room: 'sendesaal', rect: [0, 0.6, 3.6, 7.8] },
+  // Nur um das Mikrofon herum: Von dort sieht man Publikum, Tafel und beide Seitenwände.
+  'zone.sendesaal.stage': { room: 'sendesaal', rect: [2.3, 3.4, 0.95, 2.4] },
   'zone.kellertreppe': { room: 'kellertreppe' },
   'zone.heizungskeller': { room: 'heizungskeller' },
   'zone.schlafsaal': { room: 'schlafsaal' },

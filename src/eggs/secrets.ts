@@ -29,7 +29,7 @@ export const SMALL_SPOTS: { id: string; room: string; x: number; z: number; y: n
   { id: 'egg_kleiner_1', room: 'hinterhaus', x: 9.62, z: 0.3, y: 0.4, rot: -60, from: 2 }, // auf der Kiste am Ende
   { id: 'egg_kleiner_2', room: 'teekueche', x: 3.7, z: 0.2, y: 1.188, rot: 15, from: 2 }, // auf dem Schrank
   { id: 'egg_kleiner_3', room: 'schneideraum', x: 2.4, z: 5.17, y: 1.888, rot: 170, from: 3 }, // oben auf dem Bandregal, an der Kante
-  { id: 'egg_kleiner_4', room: 'sendesaal', x: 1.3, z: 2.2, y: 1.372, rot: 90, from: 3 }, // auf dem Flügel (Bühne liegt 0,30 m höher)
+  { id: 'egg_kleiner_4', room: 'sendesaal', x: 0.97, z: 4.0, y: 1.3, rot: 90, from: 3 }, // auf der Orgel (Bühne liegt 0,30 m höher)
   { id: 'egg_kleiner_5', room: 'heizungskeller', x: 0.4, z: 3.5, y: 0.74, rot: 80, from: 3 }, // auf dem Tisch, neben dem Band
   { id: 'egg_kleiner_6', room: 'schlafsaal', x: 0.2, z: 7.5, y: 0.58, rot: 90, from: 3 }, // auf dem Nachttisch
   { id: 'egg_kleiner_7', room: 'archiv', x: 13.3, z: 6.6, y: 0.401, rot: -90, from: 4 }, // auf der Kiste

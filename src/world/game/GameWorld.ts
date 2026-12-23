@@ -65,7 +65,7 @@ export type FullStyle = WorldStyle & {
 };
 
 /** Requisiten, die den Mikro-Pegel zeigen (setLevel) und mitgehen, wenn eine Stimme spricht (setTalk). */
-const PEGEL_REQUISITEN = new Set(['aquarium', 'vu', 'tiefenlichter', 'morgensonne', 'strahlendecke', 'bandwerk', 'grossmaschine']);
+const PEGEL_REQUISITEN = new Set(['aquarium', 'vu', 'tiefenlichter', 'morgensonne', 'strahlendecke', 'bandwerk', 'grossmaschine', 'schwellwerk', 'spieltisch', 'pfeifenwerk']);
 const rad = THREE.MathUtils.degToRad;
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;

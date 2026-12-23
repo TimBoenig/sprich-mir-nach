@@ -230,48 +230,6 @@ registerProp('samtvorhang', (b) => {
   if (b.p('solid', false)) b.collide(w, 0.18, h);
 });
 
-registerProp('schabracke', (b) => {
-  // Bogen aus Stoff über der Bühne. params: w, n
-  const w = b.p('w', 9), n = b.p('n', 6), m = b.m({ color: 'coral', grime: 1.6, roughness: 1, doubleSided: true } as never), gold = b.m({ color: 'sun', roughness: 0.4 } as never);
-  for (let i = 0; i < n; i++) {
-    const cw = w / n, g = new THREE.PlaneGeometry(cw + 0.05, 1, 14, 6), p = g.getAttribute('position');
-    for (let k = 0; k < p.count; k++) { const u = p.getX(k) / cw, v = 0.5 - p.getY(k); const sag = 0.42 + 0.38 * Math.cos(u * Math.PI); p.setXYZ(k, p.getX(k), -v * sag, Math.sin(v * 9 + Math.abs(u) * 6) * 0.045 + 0.05 * v); }
-    g.computeVertexNormals();
-    const mesh = put(b.group, new THREE.Mesh(g, m), (i - (n - 1) / 2) * cw, 0, 0); mesh.userData.ownGeometry = true; mesh.castShadow = true;
-    put(b.group, ball(0.05, gold, 8), (i - n / 2) * cw, -0.44, 0.05);
-  }
-});
-
-registerProp('fluegel', (b) => {
-  // Konzertflügel, Deckel offen. Tasten zeigen nach +Z. api.press(on): die Tasten bewegen sich von selbst.
-  const black = b.m({ color: 'black', roughness: 0.16, grime: 0.5 } as never), white = b.m({ color: 'white', roughness: 0.3 } as never);
-  const outline = (y0: number, h: number, inset = 0): THREE.BufferGeometry => {
-    const s = new THREE.Shape(), k = inset;
-    s.moveTo(-0.75 + k, 0.45 - k); s.lineTo(0.75 - k, 0.45 - k); s.lineTo(0.75 - k, -0.1); s.bezierCurveTo(0.75 - k, -0.7, 0.2, -0.6, 0.05, -1.1); s.bezierCurveTo(-0.05, -1.5 + k, -0.72 + k, -1.5 + k, -0.75 + k, -1.0); s.closePath();
-    const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 10 }); g.rotateX(Math.PI / 2); g.translate(0, y0 + h, 0); return g;
-  };
-  const add = (g: THREE.BufferGeometry, m: THREE.Material) => { const x = put(b.group, new THREE.Mesh(g, m)); x.userData.ownGeometry = true; x.castShadow = true; x.receiveShadow = true; return x; };
-  add(outline(0.62, 0.3), black); add(outline(0.93, 0.006, 0.05), b.m({ color: 'brown', roughness: 0.3 } as never));
-  const lid = add(outline(0, 0.025), black); lid.position.set(-0.75, 0.95, 0); lid.rotation.z = deg(38); lid.geometry.translate(0.75, 0, 0);
-  rod(b.group, [0.62, 0.93, -0.1], [0.42, 1.82, -0.1], 0.012, black, 6);
-  put(b.group, rbox(1.5, 0.06, 0.3, black, 0), 0, 0.62, 0.56);
-  for (const s of [-1, 1]) put(b.group, rbox(0.07, 0.2, 0.32, black, 0.01), s * 0.72, 0.74, 0.56);
-  put(b.group, rbox(1.38, 0.24, 0.04, black, 0), 0, 0.82, 0.41);
-  const keys: THREE.Group[] = [];
-  for (let i = 0; i < 12; i++) { const k = put(b.group, part('taste'), -0.63 + i * 0.1145, 0.665, 0.43); keys.push(k); put(k, rbox(0.106, 0.025, 0.22, white, 0), 0, 0, 0.12); for (let j = 0; j < 2; j++) put(k, rbox(0.018, 0.02, 0.13, black, 0), -0.025 + j * 0.05, 0.02, 0.075); for (let j = 1; j < 3; j++) put(k, rbox(0.002, 0.026, 0.22, black, 0), -0.053 + j * 0.0353, 0.001, 0.121); }
-  for (const [x, z] of [[-0.62, 0.35], [0.62, 0.35], [-0.35, -1.0]] as const) { put(b.group, cyl(0.055, 0.035, 0.6, black, 10), x, 0.32, z); put(b.group, ball(0.03, b.m('metal'), 8), x, 0.03, z); }
-  put(b.group, rbox(0.62, 0.3, 0.02, black, 0), 0, 1.08, 0.2, deg(-15));
-  put(b.group, b.sign(tr('Morgenrot-Walzer\n— für 0417 —'), { width: 0.32, aspect: 1.1 }), 0, 1.09, 0.217, deg(-15));
-  // Hocker
-  put(b.group, rbox(0.7, 0.09, 0.34, black, 0.02), 0, 0.46, 1.05); for (const x of [-0.3, 0.3]) for (const z of [0.93, 1.17]) put(b.group, cyl(0.02, 0.015, 0.42, black, 6), x, 0.21, z);
-  let play = false; const rnd = rng(b.id);
-  keys.forEach((k) => bake(k));
-  const push = keys.map(() => 0);
-  b.onUpdate((dt) => { for (let i = 0; i < keys.length; i++) { if (play && rnd() < dt * 0.9) push[i] = 1; push[i] = Math.max(0, push[i] - dt * 3); keys[i].rotation.x = push[i] * 0.06; } });
-  b.api('press', ((on: boolean) => { play = on; }) as never);
-  b.collide(1.5, 1.95, 1.0, { cz: -0.45 }); b.collide(0.7, 0.34, 0.5, { cz: 1.05 });
-});
-
 registerProp('anzeigetafel', (b) => {
   // Große Anzeigetafel aus Glühlampen, von der Bühne aus zu lesen. api.setText, setOn, setColors
   const w = b.p('w', 3.4), aspect = b.p('aspect', 2.6), h = w / aspect;
@@ -307,13 +265,6 @@ registerProp('scheinwerfer', (b) => {
   put(g, cyl(0.12, 0.15, 0.34, dark, 14)); put(g, torus(0.15, 0.012, b.m('metal')), 0, -0.17, 0, Math.PI / 2);
   roomGlow(b, g, (m) => put(new THREE.Group(), cyl(0.12, 0.12, 0.01, m, 14), 0, -0.172, 0), b.p('color', 'cream'));
   for (let i = 0; i < 4; i++) { const f = put(g, new THREE.Group(), 0, -0.18, 0, 0, (i * Math.PI) / 2, 0); put(f, rbox(0.2, 0.16, 0.006, dark, 0), 0, -0.07, 0.17, deg(-25)); }
-});
-
-registerProp('holzlamellen', (b) => {
-  // Senkrechte Holzlamellen als Saalwand. params: w, h
-  const w = b.p('w', 4), h = b.p('h', 3), m = b.m({ color: 'wood', roughness: 0.45 } as never), n = Math.round(w / 0.16), rnd = rng(b.id);
-  put(b.group, rbox(w, h, 0.02, b.m({ color: 'black' }), 0), 0, h / 2, 0.01);
-  for (let i = 0; i < n; i++) { const d = 0.05 + Math.floor(rnd() * 3) * 0.035; put(b.group, rbox(0.09, h, d, m, 0), -w / 2 + (i + 0.5) * (w / n), h / 2, 0.02 + d / 2); }
 });
 
 // ---------------------------------------------------------------- Geräuschkammer
