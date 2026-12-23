@@ -31,6 +31,16 @@ node tools/steam/trailer.mjs --out <ordner> --no-build --lang en      # Trailer 
 - Figuren stellt `T.put`, `T.gehe` versetzt sie jedes Bild ein Stück, dann laufen sie von selbst. `{ zustand: 'leer' }` zeigt Gäste gekippt, `{ color: 'paper' }` ist die Kopie.
 - Vorher klein ansehen (640x360, drei Bilder je Szene), dann erst groß drehen: 1920x1080 kostet mit vier Arbeitern rund eine Sekunde je Bild, der ganze Trailer etwa 40 Minuten.
 
+## Kurze Hochkant-Clips
+```bash
+node tools/steam/trailer.mjs --clip stimme --lang de --size 1080x1920 --out <ordner> --no-build   # zum Ansehen reicht 540x960
+```
+- Clips stehen in `clips.mjs` (Felder wie `schnitt.mjs`, dazu `KARTEN` und `BALKEN`): `stimme`, `hinterdir`, `augenzu`, `blinzeln`, `laecheln`, `inventur`. Ideen, Texte zum Posten und Zeitplan: https://claude.ai/artifact/TzxytXHc8JzhwTEh95RCef
+- Das stärkste Bild und der erste Satz stehen ab dem ersten Bild da, der Titel kommt erst am Schluss. Schrift bleibt zwischen 17 und 77 % der Höhe, darunter und darüber liegen die Knöpfe der Apps. Gesichter nicht verdecken: `lage: 'unten'`.
+- Hochkant sieht man seitlich nur etwa ein Drittel: Figuren mittig stellen, bei verteilten Lichtern schwenken (`abzaehlen` statt `inventur`).
+- Beim ersten Anblick einer Figur gibt die Taschenlampe nach (`grusellicht.md`). `anlauf` lässt das vor dem ersten Bild vorbeigehen.
+- Alle Clips werden auf -14 LUFS gebracht. 540x960 schafft ohne Grafikkarte etwa 3 bis 5 Bilder je Sekunde.
+
 ## Beim Nachführen
 - Behauptungen in `texte/` müssen im Spiel stimmen (Enden, Schwierigkeitsgrade, Bedienung, was gespeichert wird). Steam prüft die Version gegen die Beschreibung.
 - Neue KI-Inhalte (Stimmen, Bilder, Videos) in der KI-Angabe nachtragen, in beiden Sprachen.

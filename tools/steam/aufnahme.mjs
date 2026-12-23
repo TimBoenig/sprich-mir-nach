@@ -71,7 +71,7 @@ export async function szene(browser, url, s, { size = [1920, 1080], lang = 'en',
   await page.waitForFunction(() => window.__bot.hold, null, { timeout: 120000, polling: 100 });
   await page.evaluate((o) => window.__game.save.updateSettings(o), { graphics, fov: 72, brightness: s.hell ?? 1 });
   await page.evaluate(werkzeug, { fps, hud, zeilen });
-  await page.evaluate(({ auf, bild, spielt, vorlauf, fps }) => {
+  await page.evaluate(({ auf, bild, spielt, anlauf, vorlauf, fps }) => {
     const T = window.__T, fn = (c) => (c ? new Function('T', 't', `return (${c})(T, t)`) : () => {});
     if (!spielt) T.stehen();
     T.ruhig = spielt;
@@ -80,9 +80,10 @@ export async function szene(browser, url, s, { size = [1920, 1080], lang = 'en',
     /** Ein Bild rechnen, `t` in Sekunden seit Drehbeginn. */
     T.weiter = (t, draw = true) => { if (spielt) T.B.play(); frame(T, t); T.B.step(); if (draw) T.zeichnen(1 / fps); };
     for (let i = 0; i < 6; i++) { frame(T, 0); T.B.step(); }
+    for (let i = 0; i < anlauf * fps; i++) T.weiter(0, false); // Sieht der Spieler eine Figur zum ersten Mal, gibt seine Lampe kurz nach
     // Der Look (Verfall, Belichtung) wandert nur beim Zeichnen: vorlaufen lassen
     for (let i = 0; i < vorlauf; i++) T.zeichnen(0.4);
-  }, { auf: s.auf?.toString(), bild: s.bild?.toString(), spielt: !!s.spielt, vorlauf: 14, fps });
+  }, { auf: s.auf?.toString(), bild: s.bild?.toString(), spielt: !!s.spielt, anlauf: s.anlauf ?? 0, vorlauf: 14, fps });
   return {
     page,
     /** Werte für die Szene setzen (T.format), etwa der Ausschnitt eines Werbebilds. */

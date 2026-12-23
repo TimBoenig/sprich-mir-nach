@@ -1,6 +1,7 @@
 /**
  * Szenen für Trailer und Screenshots. Orte in Weltkoordinaten (X Osten, Z Süden, Y oben).
  *   phase, zeile, nach: Abschnitt, Sprechzeile, nach der gedreht wird, und Spielsekunden danach
+ *   anlauf: Spielsekunden mit der gestellten Szene vor dem ersten Bild
  *   hell: Bildhelligkeit aus den Einstellungen des Spiels (0.5 bis 1.5)
  *   hud: Anzeige des Spiels mitfilmen, spielt: der Testspieler spielt weiter, die Kamera folgt weich
  *   auf(T): einmal vor dem Dreh, bild(T, t): vor jedem Bild. T steht in aufnahme.mjs. Beide laufen im Browser und sehen nichts von hier draußen.
@@ -169,6 +170,66 @@ const liste = {
       T.call('st_ich', 'setHead', 0, 0, 16 * T.clamp((t - 0.7) / 1.4)); if (t > 0.75) T.call('st_ich', 'setFace', 'offen');
     },
   },
+  // Clips (clips.mjs). Hochkant ist das Bild schmal: Figuren mittig und nah.
+  // Die Stimme aus dem Dunkeln, dann steht er da
+  antwort: {
+    anlauf: 5, hell: 1.4, phase: 'act4.margit', nach: 1, sekunden: 5.4,
+    auf: (T) => { T.cue('decay:0.8'); T.licht('sonnengang', false); T.lampe(true); T.put('st_ich', 'sonnengang', 4.3, -10, 0, { color: 'paper' }); T.call('st_ich', 'setPose', 'gerade'); },
+    bild: (T, t) => {
+      const an = t === 0 || t > 1.1 && !(t > 1.3 && t < 1.45) && !(t > 3.1 && t < 3.35); if (T.an !== an) { T.an = an; T.lampe(an); }
+      if (t > 3.2 && !T.vor) { T.vor = true; T.put('st_ich', 'sonnengang', 4.3, -9.05, 0, { color: 'paper' }); T.call('st_ich', 'setPose', 'gerade'); } // Im Dunkeln ist er näher gekommen
+      const v = T.soft(T.clamp(t / 5.2)); T.ich([4.3, -7.9], [4.3, 1.62, -10], 0, { wippen: 0 });
+      T.fahrt({ path: [4.3, 1.6, T.mix(-7.7, -8.05, v)], look: [4.3, 1.6, -10], fov: 46, room: 'sonnengang' });
+      T.call('st_ich', 'setHead', 0, 0, 20 * T.clamp((t - 3.4) / 1.4)); T.call('st_ich', 'setFace', t > 3.3 ? 'offen' : null);
+    },
+  },
+  // Er steht am Ende des Gangs und redet mit dir. Bei jedem Flackern ist er näher.
+  hinterdir: {
+    anlauf: 5, hell: 1.45, phase: 'act4.margit', nach: 1, sekunden: 15.6,
+    auf: (T) => { T.cue('decay:0.8'); T.licht('sonnengang', false); T.lampe(true); T.put('st_ich', 'sonnengang', 4.3, -9.9, 0, { color: 'paper' }); T.call('st_ich', 'setPose', 'gerade'); },
+    bild: (T, t) => {
+      const dunkel = [[5.2, 5.6], [9.3, 10.1], [12.6, 12.8]], an = !dunkel.some(([a, b]) => t >= a && t < b); if (T.an !== an) { T.an = an; T.lampe(an); }
+      const k = t < 5.4 ? 0 : t < 9.7 ? 1 : t < 12.7 ? 2 : 3; if (T.k !== k) { T.k = k; T.put('st_ich', 'sonnengang', 4.3, [-9.9, -9.4, -8.75, -8.5][k], 0, { color: 'paper' }); T.call('st_ich', 'setPose', 'gerade'); }
+      T.ich([4.3, -7.3], [4.3, 1.62, -10], 0, { wippen: 0 });
+      T.fahrt({ path: [4.3 + 0.012 * Math.sin(t * 1.3), 1.62 + 0.01 * Math.sin(t * 1.9), -7.45 - 0.012 * t], look: [4.3, 1.62, -10], fov: 44, room: 'sonnengang' });
+      T.call('st_ich', 'setHead', 0, 0, k === 0 ? 0 : k === 1 ? 14 : -18 + 4 * Math.sin(t)); T.call('st_ich', 'setFace', k >= 2 ? 'offen' : null);
+    },
+  },
+  // Augen zu, hören, und wer der falschen Stimme glaubt, macht zu früh auf
+  augenzu: {
+    anlauf: 5, hell: 1.4, phase: 'act4.margit', nach: 1, sekunden: 15.8,
+    auf: (T) => { T.cue('decay:0.8'); T.licht('sonnengang', false); T.lampe1('sonnengang', 3, true); T.lampe(true); T.put('st_zu', 'sonnengang', 4.3, -14.5, 0, { zustand: 'leer', wer: 'dame' }); T.call('st_zu', 'setPose', 'gerade'); },
+    bild: (T, t) => {
+      T.lid = t < 13.2 ? T.soft(T.clamp((t - 1.6) / 2)) : 0;
+      if (t > 6 && !T.vor) { T.vor = true; T.put('st_zu', 'sonnengang', 4.3, -8.3, 0, { zustand: 'leer', wer: 'dame' }); T.call('st_zu', 'setPose', 'gerade'); }
+      const v = T.clamp((t - 13.2) / 2.6); T.ich([4.3, -7.2], [4.3, 1.55, -10], 0, { wippen: 0 });
+      T.fahrt({ path: [4.3, 1.58, -7.25 - 0.18 * v], look: [4.3, 1.55, -10], fov: 48, room: 'sonnengang' });
+      if (T.vor) { T.call('st_zu', 'setHead', 0, 0, 22 * v); T.call('st_zu', 'setFace', 'offen'); }
+    },
+  },
+  // Bei jedem Lidschlag stehen sie näher
+  blinzeln: {
+    anlauf: 5, hell: 1.15, phase: 'act4.margit', nach: 1, sekunden: 13.6,
+    auf: (T) => { T.cue('decay:0.8'); T.licht('sonnengang', true); for (let i = 0; i < 7; i++) { T.put(`st_b${i}`, 'sonnengang', 4.3, -17, 0, { zustand: 'leer' }); T.call(`st_b${i}`, 'setPose', 'gerade'); } },
+    bild: (T, t) => {
+      const zeiten = [2.75, 5.0, 7.2, 9.2, 10.9, 12.3, 12.95], k = zeiten.filter((z) => t >= z).length;
+      T.lid = Math.max(0, ...zeiten.map((z) => 1 - Math.abs(t - z) / 0.12));
+      if (T.k !== k) { T.k = k; const vorn = [-17, -14.8, -12.8, -11, -9.6, -8.6, -7.55][Math.min(6, k)]; for (let i = 0; i < 7; i++) { const reihe = Math.ceil(i / 2); T.put(`st_b${i}`, 'sonnengang', 4.3 + (i === 0 ? 0 : (i % 2 ? -1 : 1) * (0.42 + 0.12 * reihe)), vorn - reihe * 0.8, 0, { zustand: 'leer' }); T.call(`st_b${i}`, 'setPose', 'gerade'); T.call(`st_b${i}`, 'setFace', k > 3 ? 'offen' : null); T.call(`st_b${i}`, 'setHead', 0, 0, k > 2 ? 16 * Math.sin(i * 5 + k) : 0); } }
+      T.fahrt({ path: [4.3, 1.6, -6.5], look: [4.3, 1.5, -14], fov: 50, room: 'sonnengang' });
+    },
+  },
+  // Der Spieler lächelt allein. Das Licht geht aus, dann lächelt jemand mit.
+  laecheln: {
+    hell: 1.2, phase: 'act3.smilegate', zeile: 'A3_LAE_04', nach: 20, sekunden: 14.6,
+    auf: (T) => { const p = T.g.player.eyePosition(), f = T.g.player.forward(); T.p = [p.x, p.y, p.z]; T.f = [f.x, f.z]; T.raum = T.w.currentRoom; },
+    bild: (T, t) => {
+      const [x, y, z] = T.p, [fx, fz] = T.f, an = t < 7.9 || t > 8.8; if (T.an !== an) { T.an = an; T.licht(T.raum, an); }
+      if (t > 8.3 && !T.da) { T.da = true; T.put('st_mit', T.raum, x + fx * 1.75, z + fz * 1.75, Math.atan2(-fx, -fz) * 57.3, { zustand: 'leer', wer: 'dame' }); T.call('st_mit', 'setPose', 'gerade'); }
+      const u = T.clamp(t / 7.9), v = T.soft(T.clamp((t - 8.8) / 5.8)), w = 0.25 * u * (t < 8.3 ? 1 : 0) + (t < 8.3 ? 0 : 0.2 + 0.72 * v);
+      T.fahrt({ path: [x + fx * w, y, z + fz * w], look: [x + fx * 3, y - 0.03, z + fz * 3], fov: 50, room: T.raum });
+      if (T.da) { T.call('st_mit', 'setHead', 0, 0, 24 * v); T.call('st_mit', 'setFace', 'offen'); }
+    },
+  },
   // Werbebild: nur für bilder.mjs. `T.bildwinkel` und `T.seite` kommen vom Format.
   plakat: {
     hell: 1.4, phase: 'act4.margit', nach: 1, sekunden: 1,
@@ -190,4 +251,15 @@ const liste = {
 };
 // Dasselbe Bild im Trailer: mit Schildern und einer kleinen Fahrt
 liste.meute = { ...liste.plakat, sekunden: 1.2, bild: (T, t) => { T.fahrt({ path: [4.3, 1.6, -7.3 - 0.35 * t], look: [4.3, 1.58, -9.4], fov: 40, room: 'sonnengang' }); T.call('st_ich', 'setHead', 0, 0, 22); T.call('st_ich', 'setFace', 'offen'); } };
+// Inventur hochkant: Das Bild ist schmal, also schwenkt der Blick zu der Reihe, über der das Licht angeht
+liste.abzaehlen = {
+  ...liste.inventur, sekunden: 14,
+  bild: (T, t) => {
+    const plan = [[3.8, 0, 1.6, 9.2, -16.6], [6, 1, 1.6, 11, -15], [8.2, 2, 1.8, 10.4, -15.4], [10.8, 3, 3.2, 12, -13.2]], u = T.soft(t / 14);
+    T.zx ??= 11; T.zz ??= -15;
+    for (const [ab, i, d, x, z] of plan) { const an = t >= ab && t < ab + d; if (T[`l${i}`] !== an) { T[`l${i}`] = an; T.lampe1('rohlingslager', i, an, { fade: an ? 0.03 : 0.2 }); } if (t >= ab - 0.25 && t < ab + d) { T.zx += (x - T.zx) * 0.14; T.zz += (z - T.zz) * 0.14; } }
+    if (t >= 9.8 && !T.her) { T.her = true; for (const r of T.gaeste) r.lookAt?.(7.3, -12.0, 100); }
+    T.fahrt({ path: [T.mix(6.7, 7.1, u), 1.55, T.mix(-11.7, -12.0, u)], look: [T.zx, 1.45, T.zz], fov: 58, room: 'rohlingslager' });
+  },
+};
 export const SZENEN = Object.fromEntries(Object.entries(liste).map(([id, s]) => [id, { id, ...s }]));
