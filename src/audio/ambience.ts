@@ -1,6 +1,6 @@
 import type { AudioEngine } from './engine';
 import { LoopLayer } from './loops';
-import { DEFAULT_ROOM, rainIn, type RoomSound, type Trait } from './rooms';
+import { DEFAULT_ROOM, rainIn, type PropSound, type RoomSound, type Trait } from './rooms';
 import { type Vec3, chance, clamp, noiseBurst, noiseSource, pick, rand, smoothstep, tone } from './synth';
 
 export type Scene = 'outdoor' | 'interior' | 'corridor' | 'basement' | 'void';
@@ -22,6 +22,8 @@ const SCENES: Record<Scene, SceneCfg> = {
   basement: { tone: 0.06, air: 0.05, hum: 0.03, wind: 0, room: 'basement', rate: [6, 18] },
   void: { tone: 0.02, air: 0.0, hum: 0, wind: 0, room: 'void', rate: [2, 6] },
 };
+
+export type RoomSource = PropSound & { at: Vec3 };
 
 export type HouseEvent =
   | 'bird' | 'creak' | 'drip' | 'knock' | 'upstairs' | 'chair' | 'far_slam' | 'drag' | 'groan' | 'pipe' | 'pipes'
@@ -60,8 +62,14 @@ export function houseEvents(traits: readonly Trait[], t: number, o: { birds: boo
   return all.filter(([id, w]) => w > 0.001 && !(o.listening && CLOSE.has(id)));
 }
 
-/** Hebt alle Raumtöne auf den früheren Pegel der erzeugten Fassung (gemessen mit tools/sound/pegel.mjs). */
-const BED_LEVEL = 1.9;
+/**
+ * Pegel aller Raumtöne. Sie liegen absichtlich weit unter den Stimmen (gemessen mit tools/sound/mischung.mjs): Nur dann ist
+ * ein leises Zimmer wirklich leise und ein Geräusch darin ein Ereignis.
+ */
+const BED_LEVEL = 0.8;
+const RAIN_LEVEL = 1.7;
+/** Erzeugtes Rauschen und Neon neben den Aufnahmen. */
+const SYNTH_LEVEL = 0.6;
 
 /** Raumklang, zufällige Ereignisse (Spannungs-abhängig) und Herzschlag. */
 export class Ambience {
@@ -106,7 +114,7 @@ export class Ambience {
     this.out.connect(this.room).connect(this.cover).connect(engine.buses.ambience.input);
     this.heartGain = this.ctx.createGain();
     this.heartGain.gain.value = 0;
-    this.heartGain.connect(engine.buses.voice.input);
+    this.heartGain.connect(engine.pulse);
   }
 
   start(): void {
@@ -184,7 +192,7 @@ export class Ambience {
   }
 
   /** Der Spieler ist in einem anderen Raum: Raumton, Hall, Klangquellen. */
-  setSpace(space: RoomSound, sources: { loop: string; level: number; at: Vec3 }[] = [], ramp = 1.6): void {
+  setSpace(space: RoomSound, sources: RoomSource[] = [], ramp = 1.6): void {
     this.space = space;
     this.scene = space.traits.includes('draussen') ? 'outdoor' : space.traits.includes('keller') ? 'basement' : space.reverb === 'corridor' ? 'corridor' : 'interior';
     this.engine.setRoom(space.reverb);
@@ -193,8 +201,8 @@ export class Ambience {
     this.sourceLevels = sources.map((s) => s.level);
     for (const l of this.sources.splice(0)) l.close(1);
     for (const s of sources) {
-      const e = this.engine.createEmitter(s.at, { bus: 'ambience', refDistance: 0.9, rolloff: 1.6 });
-      const l = new LoopLayer(this.engine, s.loop, e.input);
+      const e = this.engine.createEmitter(s.at, { bus: 'ambience', refDistance: s.ref ?? 0.9, rolloff: s.ref ? 1.2 : 1.6 });
+      const l = new LoopLayer(this.engine, s.loop, e.input, s.sag);
       l.set(s.level, 1);
       this.sources.push(l);
     }
@@ -210,6 +218,17 @@ export class Ambience {
     this.swell = k;
     this.applyBeds(1);
     this.sources.forEach((l, i) => l.set(this.sourceLevels[i] * k, 1));
+  }
+  /**
+   * Die Story ändert ein klingendes Ding: Die Bandmaschine wird langsamer, die Schläfer halten den Atem an.
+   * `level` 0 bis 1 vom Pegel im Raum, `speed` 1 = normal.
+   */
+  setSource(loop: string, level: number, speed = 1, seconds = 1): void {
+    this.sources.forEach((l, i) => {
+      if (l.name !== loop) return;
+      l.set(this.sourceLevels[i] * level * this.swell, seconds);
+      l.setSpeed(speed, seconds);
+    });
   }
   private swell = 1;
   private sourceLevels: number[] = [];
@@ -238,7 +257,7 @@ export class Ambience {
     const wet = rainIn(this.space, this.rain, this.engine.listening);
     const goal: Record<string, number> = { bed_rain: wet.open, bed_rain_in: wet.inside };
     for (const name of Object.keys(goal)) if (goal[name] > 0 && !this.beds.has(name)) this.beds.set(name, new LoopLayer(this.engine, name, this.out));
-    for (const [name, l] of this.beds) l.set((name === want ? level * dry * this.swell : goal[name] ?? 0) * BED_LEVEL, ramp);
+    for (const [name, l] of this.beds) l.set((name === want ? level * dry * this.swell * BED_LEVEL : (goal[name] ?? 0) * RAIN_LEVEL), ramp);
   }
 
   /** Solange die Aufnahme läuft, tritt das erzeugte Rauschen zurück. */
@@ -248,13 +267,13 @@ export class Ambience {
 
   private applyScene(ramp: number) {
     const c = SCENES[this.scene];
-    const share = this.synthShare;
+    const share = this.synthShare * SYNTH_LEVEL;
     const t = this.ctx.currentTime;
     const k = Math.max(0.01, ramp / 3);
     this.toneG.gain.setTargetAtTime(c.tone * share, t, k);
     this.airG.gain.setTargetAtTime(c.air * share, t, k);
     // Das Neon ist in keiner Aufnahme drin, es bleibt deshalb neben ihr hörbar.
-    this.humG.gain.setTargetAtTime(this.lit ? c.hum * Math.max(share, 0.6) : 0, t, k);
+    this.humG.gain.setTargetAtTime(this.lit ? c.hum * SYNTH_LEVEL * Math.max(this.synthShare, 0.6) : 0, t, k);
     this.windG.gain.setTargetAtTime(c.wind * share, t, k);
   }
 
@@ -296,13 +315,14 @@ export class Ambience {
     this.bedTimer -= dt;
     if (this.bedTimer <= 0) { this.bedTimer = 1; this.applyBeds(4); this.applyScene(2); }
     for (const b of this.beds.values()) b.update(dt);
+    for (const s of this.sources) s.update(dt);
     this.hush(dt, t);
     const cfg = SCENES[this.scene];
     // Neon/Brummen wird mit Spannung instabil
     const wob = 1 + (Math.sin(this.ctx.currentTime * 7.3) * 0.5 + Math.sin(this.ctx.currentTime * 2.1)) * 0.04 * t;
     this.humNodes.forEach((o, i) => o.frequency.setTargetAtTime([50, 100, 150][i] * wob, this.ctx.currentTime, 0.1));
     // Raumrauschen wird bei höchster Spannung fast hörbar "leer"
-    this.toneG.gain.setTargetAtTime(cfg.tone * this.synthShare * (1 - smoothstep(0.85, 1, t) * 0.6), this.ctx.currentTime, 0.5);
+    this.toneG.gain.setTargetAtTime(cfg.tone * this.synthShare * SYNTH_LEVEL * (1 - smoothstep(0.85, 1, t) * 0.6), this.ctx.currentTime, 0.5);
 
     if (!this.birdsSilenced && this.scene === 'outdoor' && t > 0.3) {
       this.birdsSilenced = true;
@@ -313,7 +333,9 @@ export class Ambience {
       // Beim Hinhören seltener: Jedes falsche Geräusch kostet dort Aufmerksamkeit.
       const pace = this.engine.listening ? 0.4 : this.attention ? 1.8 : 1;
       this.eventTimer = rand(0.4, 1.6) * (60 / (perMin * pace));
-      if (!this.space.dead && this.hushLeft <= 0) this.randomEvent(t);
+      // Wer redet, wird nicht unterbrochen, und eine gesetzte Stille bleibt still.
+      if (this.engine.speaking || this.engine.isStill) this.eventTimer = rand(1.5, 4);
+      else if (!this.space.dead && this.hushLeft <= 0) this.randomEvent(t);
     }
     if (this.heartbeatOn) this.heartbeat(t);
   }

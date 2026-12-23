@@ -8,7 +8,8 @@ import type { World } from '../world/World';
 import type { AudioService } from './service';
 import type { Vec3 } from './synth';
 import { pickSpeaker, type Speaker } from './radio';
-import { DEFAULT_ROOM, DRIVING, HEAVY_DOORS, LISTENING, PROP_SOUNDS, ROOM_SOUNDS, type Passage, occlusion, surfaceOf, thunderIn } from './rooms';
+import type { RoomSource } from './ambience';
+import { DEFAULT_ROOM, DRIVING, HEAVY_DOORS, LISTENING, MIC_SENSES, PROP_SOUNDS, ROOM_SOUNDS, type Passage, occlusion, surfaceOf, thunderIn } from './rooms';
 
 /** Mehr gleichzeitige Quellen je Raum braucht es nicht. */
 const MAX_SOURCES = 3;
@@ -25,6 +26,8 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
   let poll = 0;
   let passages: Passage[] = [];
   const running = new Set<string>();
+  /** Ziele, bei denen gerade das Mikro zuhört (Sprich, Flüstere, Sei still …). */
+  const micGoals = new Set<number>();
 
   const occluded = (at: Vec3): number => {
     const w = world();
@@ -34,15 +37,16 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
   const enter = (id: string): void => {
     const e = svc.engine, w = world();
     if (!e || !w) return;
-    const sources: { loop: string; level: number; at: Vec3 }[] = [];
-    for (const p of w.room(id)?.props.values() ?? []) {
+    const sources: RoomSource[] = [], order = Object.keys(PROP_SOUNDS);
+    const loud = [...(w.room(id)?.props.values() ?? [])].filter((p) => PROP_SOUNDS[p.def.type]).sort((a, b) => order.indexOf(a.def.type) - order.indexOf(b.def.type));
+    for (const p of loud) {
       const s = PROP_SOUNDS[p.def.type];
-      if (!s || sources.length >= MAX_SOURCES || sources.some((x) => x.loop === s.loop)) continue;
+      if (sources.length >= MAX_SOURCES || sources.some((x) => x.loop === s.loop)) continue;
       // Eine stehengebliebene Uhr tickt nicht.
       if (s.needsRunning && (p.def.params as { running?: boolean } | undefined)?.running === false) continue;
       p.group.updateWorldMatrix(true, false);
       const m = p.group.matrixWorld.elements;
-      sources.push({ loop: s.loop, level: s.level, at: { x: m[12], y: m[13] + 0.6, z: m[14] } });
+      sources.push({ ...s, at: { x: m[12], y: m[13] + 0.6, z: m[14] } });
     }
     e.ambience.setSpace(ROOM_SOUNDS[id] ?? DEFAULT_ROOM, sources);
   };
@@ -54,6 +58,7 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
     // Der Umbau kann Uhren anhalten oder Räume tauschen: Quellen neu aufnehmen.
     applied = false;
     running.clear();
+    micGoals.clear();
     situation();
   }));
 
@@ -105,7 +110,7 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
   const situation = (): void => {
     const e = svc.engine;
     if (!e) return;
-    e.listening = svc.listenCue || [...running].some((id) => LISTENING.has(id));
+    e.listening = svc.listenCue || micGoals.size > 0 || [...running].some((id) => LISTENING.has(id));
     e.music.driving = !e.listening && [...running].some((id) => DRIVING.has(id));
   };
   offs.push(ctx.bus.on('horror:event', (ev) => {
@@ -113,6 +118,21 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
     if (m.type !== 'mechanic' || !m.id) return;
     if (m.state === 'started') running.add(m.id); else running.delete(m.id);
     situation();
+  }));
+
+  offs.push(ctx.bus.on('story:goal', ({ id, clear, sense }) => {
+    if (!clear && MIC_SENSES.has(sense ?? '')) micGoals.add(id);
+    else if (!micGoals.delete(id)) return;
+    situation();
+  }));
+
+  // Die Story greift in ein klingendes Ding ein (prop.call aus src/world/game/GameWorld.ts)
+  offs.push(ctx.bus.on('story:cue', ({ id, data }) => {
+    const e = svc.engine, d = data as { fn?: string; args?: unknown[] } | undefined;
+    if (!e || !id.startsWith('prop.call:') || !d?.fn) return;
+    // Wer den Schlafsaal weckt, hört vor allem, dass keiner mehr atmet.
+    if (d.fn === 'setState' && id.endsWith('saal')) { const s = d.args?.[0]; e.ambience.setSource('src_nachtsaal', s === 'schlaf' ? 1 : 0, 1, s === 'schlaf' ? 4 : 0.25); }
+    if (d.fn === 'lauf' && id.endsWith('bandwerk')) { const v = Number(d.args?.[0] ?? 1); e.ambience.setSource('src_bandwerk', 0.3 + 0.7 * Math.min(1, v), 0.35 + 0.65 * Math.min(1.4, v), Number(d.args?.[1] ?? 1.5)); }
   }));
 
   svc.onListenCue = situation;

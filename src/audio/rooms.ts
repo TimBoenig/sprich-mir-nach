@@ -58,8 +58,37 @@ export const ROOM_SOUNDS: Record<string, RoomSound> = {
 
 export const DEFAULT_ROOM: RoomSound = R('bed_office', 0.35, 'room', ['drinnen', 'holz']);
 
-/** Requisiten, die von selbst klingen: Typ aus src/world/props, Schleife, Pegel. */
-export const PROP_SOUNDS: Record<string, { loop: string; level: number; needsRunning?: boolean }> = {
+export interface PropSound {
+  loop: string;
+  level: number;
+  /** Bis zu diesem Abstand (Meter) voll laut. Große Dinge füllen den Raum, Standard sind kleine. */
+  ref?: number;
+  /** So weit (0 bis 1) sackt die Bandgeschwindigkeit bei voller Spannung ab: Heimeliges kippt mit der Geschichte. */
+  sag?: number;
+  needsRunning?: boolean;
+}
+
+/**
+ * Requisiten, die von selbst klingen: Typ aus src/world/props, Schleife, Pegel. Bei mehr als drei in einem Raum zählt die
+ * Reihenfolge hier. Die gerechneten Schleifen (src_*) kommen aus tools/sound/raeume.py.
+ */
+export const PROP_SOUNDS: Record<string, PropSound> = {
+  morgensonne: { loop: 'src_sonne', level: 0.4, ref: 1.6, sag: 0.35 },
+  aquarium: { loop: 'src_aquarium', level: 0.55, ref: 1.4, sag: 0.3 },
+  leuchtwand: { loop: 'src_lampen', level: 0.45, ref: 1.6 },
+  pfeifenwerk: { loop: 'src_orgelwind', level: 0.4, ref: 3, sag: 0.25 },
+  entwicklerbank: { loop: 'src_entwickler', level: 0.55, ref: 1.2 },
+  schirmspiegel: { loop: 'src_bildroehren', level: 0.45, ref: 1.2 },
+  gangschlund: { loop: 'src_schlund', level: 0.5, ref: 3 },
+  bandharfe: { loop: 'src_bandharfe', level: 0.5, ref: 2.2 },
+  gesichterwand: { loop: 'src_gesichter', level: 0.65, ref: 1.8 },
+  steigrohre: { loop: 'src_steigrohre', level: 0.6, ref: 1.6 },
+  nachtsaal: { loop: 'src_nachtsaal', level: 0.45, ref: 3 },
+  bandwerk: { loop: 'src_bandwerk', level: 0.42, ref: 2.6 },
+  tiefenregale: { loop: 'src_regale', level: 0.55, ref: 4 },
+  schallkammer: { loop: 'src_schallkammer', level: 0.42, ref: 3.5 },
+  schminkplatz: { loop: 'src_lampen', level: 0.3 },
+  getraenkeautomat: { loop: 'src_fridge', level: 0.45, sag: 0.2 },
   uhr: { loop: 'src_clock', level: 0.5, needsRunning: true },
   kuechenzeile: { loop: 'src_fridge', level: 0.4 },
   ofen: { loop: 'bed_boiler', level: 0.5 },
@@ -77,6 +106,8 @@ export const HEAVY_DOORS: ReadonlySet<string> = new Set(['tuer_kabine_1', 'tuer_
  * Musik zurück, keine Zufallsgeräusche in der Nähe, nichts wird von Wänden verschluckt.
  */
 export const LISTENING: ReadonlySet<string> = new Set(['blind_phase', 'listen', 'voice_lock', 'inventory', 'versteck']);
+/** Dasselbe gilt für Ziele der Story, bei denen das Mikro zählt (`sense` aus story:goal). */
+export const MIC_SENSES: ReadonlySet<string> = new Set(['speak', 'whisper', 'shout', 'hum', 'silent']);
 /** Hier darf die Musik treiben: Man sieht hin, das Mikro ist unwichtig. */
 export const DRIVING: ReadonlySet<string> = new Set(['dont_look', 'blink_room', 'exit_door', 'flucht']);
 

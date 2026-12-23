@@ -32,7 +32,7 @@ export class Shocks {
     this.shaper.oversample = '2x';
     const g = this.ctx.createGain();
     g.gain.value = 0.9;
-    this.shaper.connect(g).connect(engine.buses.sfx.input);
+    this.shaper.connect(g).connect(engine.hard);
   }
 
   /**
@@ -73,7 +73,7 @@ export class Shocks {
 
   private out(at?: Vec3): AudioNode {
     if (at) {
-      const e = this.engine.createEmitter(at, { refDistance: 2 });
+      const e = this.engine.createEmitter(at, { refDistance: 2, hard: true });
       e.disposeAfter(8);
       return e.input;
     }
@@ -87,7 +87,7 @@ export class Shocks {
     const sfx = this.engine.sfx;
     const delay = t - ctx.currentTime;
     const take = ({ hit: 'shock_hit', slam: 'shock_hit', scream: 'shock_scream', screech: 'shock_screech', static: 'shock_static', drop: 'sub_boom' } as Partial<Record<ShockKind, SfxName>>)[kind];
-    const real = kind !== 'drop' && !!take && sfx.play(take, { at, delay, gain: 0.55 + 0.45 * full }) > 0;
+    const real = kind !== 'drop' && !!take && sfx.play(take, { at, delay, hard: true, gain: 0.55 + 0.45 * full }) > 0;
     const i = full * (real ? 0.45 : 1);
     const hit = () => {
       noiseBurst(ctx, d, { t, dur: 0.9, gain: 0.9 * i, filter: 'lowpass', freq: 14000, freqEnd: 250, attack: 0.001 });
@@ -106,7 +106,7 @@ export class Shocks {
         break;
       case 'slam':
         hit();
-        this.engine.sfx.play('door_slam', { delay, at, gain: 1.3 * full });
+        this.engine.sfx.play('door_slam', { delay, at, hard: true, gain: 1.3 * full });
         break;
       case 'screech':
         for (let k = 0; k < 4; k++) {
@@ -153,12 +153,14 @@ export class Shocks {
   private aftermath(t: number, i: number): void {
     const ctx = this.ctx;
     this.engine.muffleBurst(0.55 * i, 2.5 + 3 * i);
+    // Danach ist das Haus still. Der Schreck wirkt erst in dem Loch, das er reißt.
+    if (i > 0.6) this.engine.clock.after((t - ctx.currentTime) * 1000, () => this.engine.still(3 + 3 * i, 0.3));
     this.engine.ambience.skipBeat();
     const ring = ctx.createGain();
     ring.gain.setValueAtTime(0.0001, t + 0.05);
     ring.gain.linearRampToValueAtTime(0.045 * i, t + 0.3);
     ring.gain.exponentialRampToValueAtTime(0.0001, t + 3 + 5 * i);
-    ring.connect(this.engine.buses.voice.input);
+    ring.connect(this.engine.pulse);
     tone(ctx, ring, { freq: 6800, t: t + 0.05, dur: 3.5 + 5 * i, gain: 1, attack: 0.1 });
     tone(ctx, ring, { freq: 7320, t: t + 0.05, dur: 3.5 + 5 * i, gain: 0.6, attack: 0.1 });
     this.engine.clock.after((t - ctx.currentTime + 9) * 1000, () => ring.disconnect());

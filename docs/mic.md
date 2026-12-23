@@ -92,3 +92,13 @@ Tim wurde gehört, obwohl er schwieg. Ursache: Alles, was 0,12 s lang mehr als 9
 
 ## Einzelne kurze Wörter („Ein Wort“, Fassung 8)
 Ein wiederholtes „ich“ belegt die Stimmerkennung nicht: Von 16 wurden je nach Stimme 0 bis 5 erkannt, meist als `breath` oder `noise`. `WordCounter` in `src/story/extras/wort.ts` zählt deshalb jeden kurzen Laut mit Grundton. Gemessen mit Ausschnitten aus zehn Aufnahmen des Spiels: bei sieben 15 oder 16 von 16, bei einer 9 bis 12, bei einer zu viele (22 bis 27, das Wort zerfällt in zwei Laute), bei einer gehauchten 0. Stille, Atem, Rauschen, Tippen: 0. Ein Handy, das auf dem Tisch brummt, zählt mit.
+
+## Messung mit der neuen Mischung (23.12.2026)
+Der gerechnete Spielton aus `tools/sound/mischung.mjs` (10 Minuten, 16 Stellen) lief durch `MicAnalyzer`, 14, 22 und 30 dB leiser und 80 ms später, als käme er aus Lautsprechern. Niemand spricht:
+
+| | alte Mischung | neue Mischung |
+|---|---|---|
+| als Stimme gezählt, während nur Raum und Musik laufen | 0,9 bis 1,0 s | 0 s |
+| als Stimme gezählt, insgesamt (auch während Figuren sprechen) | 2,0 bis 2,3 s | 0,8 bis 2,3 s |
+
+Junas Lied (act4.song, wer spricht, verliert) löst nichts aus, sobald `SpeakerLeak` den Weg einmal gelernt hat. Lädt man genau dort neu und dreht die Boxen sehr laut (10 bis 14 dB unter Vollausgabe am Mikro), kann es in den ersten Sekunden falsch anschlagen. Echte Lautsprecher und echtes Mikro sind ungeprüft.
