@@ -801,4 +801,10 @@ export const EN: Record<string, string> = {
   "17 Uhr": "5 pm",
   "Wir kommen zu Ihnen": "We come to you",
   "SAAL": "HALL",
+  "ENTWICKLER": "DEVELOPER",
+  "STOPPBAD": "STOP BATH",
+  "FIXIERBAD": "FIXER",
+  "NEGATIVE 0400 BIS 0417": "NEGATIVES 0400 TO 0417",
+  "NACHLEUCHTFARBE\nBitte nicht anlehnen": "GLOW PAINT\nPlease do not lean on it",
+  "HOCHSPANNUNG": "HIGH VOLTAGE",
 };

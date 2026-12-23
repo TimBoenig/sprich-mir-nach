@@ -87,7 +87,7 @@ const PLAN: Record<string, Satz> = {
   innenhof: { immer: [i('laub', at(1.2, 1.9), { w: 1.8, d: 3, n: 80 })], tag: [i('gartenzwerg', at(0.4, 0.45, 20))], nacht: [i('gartenzwerg', at(0.75, 1.5, -80), { blind: false }), H.an('abdruecke', 'n', 1.2, 1.4, { w: 0.9, zieh: 1 })] },
 
   lichtstudio: {
-    immer: [i('papprollen', wall({ w: 7, d: 6.2 }, 's', 3.72, 0, 0)), i('leiter', wall({ w: 7, d: 6.2 }, 'n', 3.35, 0, 0), { h: 2.5 }), i('klappe', at(2.66, 5.66, 160, 0.41)), i('bandwagen', at(0.36, 1.35, 90)), i('papiere', at(4.6, 2.2), { n: 5, spread: 0.4 }), L.an('fleck', 'e', 0.9, 2.6, { w: 1.1 })],
+    immer: [i('papprollen', wall({ w: 7, d: 6.2 }, 's', 0.95, 0, 0)), i('leiter', wall({ w: 7, d: 6.2 }, 'n', 3.35, 0, 0), { h: 2.5 }), i('klappe', at(2.66, 5.66, 160, 0.41)), i('bandwagen', at(0.36, 1.35, 90)), i('papiere', at(4.6, 2.2), { n: 5, spread: 0.4 }), L.an('fleck', 'e', 0.9, 2.6, { w: 1.1 })],
     tag: [0, 1, 2].map((k) => L.an('foto', 'n', 4.1 + k * 0.48, 1.5, { art: 'bildnis', w: 0.34, ratio: 1.25, nr: 21 + k })),
     nacht: [...[0, 1, 2].map((k) => L.an('foto', 'n', 4.1 + k * 0.48, 1.5, { art: 'bildnis', w: 0.34, ratio: 1.25, nr: 21 + k, mode: 'zerkratzt', schief: k === 1 ? 9 : 0 })), i('scherben', at(4.6, 0.6)), i('spuren', at(4.2, 3.1, 90), { len: 3 }), i('deckenloch', at(2.2, 3.4, 0, 3.2)), L.webe('n'), L.webe('w')],
   },

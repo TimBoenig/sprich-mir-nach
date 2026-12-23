@@ -7,6 +7,7 @@ import { registerProp, type PropBuild } from './registry';
 import { leaf } from './gruenzeug';
 import { baueDrehsessel } from './schirmspiegel';
 import { buildCamera } from './studio';
+import { buildAtelierkamera } from './lichtstudio';
 import { buildMic, MIC_LAMP } from './tontechnik';
 import { tr } from '../../i18n/lang';
 
@@ -25,14 +26,15 @@ function statusLamp(b: PropBuild, parent: THREE.Object3D, x: number, y: number, 
 
 registerProp('st_platz', (b) => {
   /**
-   * Platz für eine Sensor-Aufgabe. visual: 'mikro' | 'kamera' | 'klingel' | 'marke' | 'monitor'.
+   * Platz für eine Sensor-Aufgabe. visual: 'mikro' | 'kamera' | 'atelier' (Plattenkamera im Lichtstudio) | 'klingel' | 'marke' | 'monitor'.
    * dist: Abstand des Spielers vor dem Objekt, seated: Augenhöhe im Sitzen, lookLimit: Grad.
    */
-  const visual = b.p<string>('visual', 'marke'), dist = b.p('dist', visual === 'kamera' ? 1.6 : 0.75);
+  const visual = b.p<string>('visual', 'marke'), dist = b.p('dist', visual === 'kamera' || visual === 'atelier' ? 1.6 : 0.75);
   if (visual === 'stuhl' || visual === 'drehsessel') b.collide(0.3, 0.3, 0.4);
   let lookY = 1.5, lamp: (s: string) => void = () => {};
   if (visual === 'mikro') { b.anchor('focus', buildMic(b, b.group)); lookY = 1.48; lamp = statusLamp(b, b.group, 0, MIC_LAMP.y, MIC_LAMP.z, MIC_LAMP.r); b.collide(0.3, 0.3, 1.5); }
   else if (visual === 'kamera') { b.anchor('focus', buildCamera(b, b.group)); lookY = 1.36; lamp = statusLamp(b, b.group, -0.1, 1.5, 0.06, 0.025); b.collide(0.5, 0.5, 1.5); }
+  else if (visual === 'atelier') { b.anchor('focus', buildAtelierkamera(b, b.group)); lookY = 1.36; lamp = statusLamp(b, b.group, 0.09, 1.49, 0.24, 0.012); b.collide(0.5, 0.5, 1.5); }
   else if (visual === 'klingel') {
     put(b.group, cyl(0.07, 0.08, 0.015, b.m({ color: 'ink' }), 14), 0, 0.008, 0);
     put(b.group, ball(0.065, b.m({ color: 'sun' }), 12), 0, 0.02, 0).scale.y = 0.75;

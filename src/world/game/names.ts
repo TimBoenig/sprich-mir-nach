@@ -273,7 +273,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act2.foley', unlock: ['tuer_foyer', 'tuer_geraeusch'] },
   // Die Tür zur Dunkelkammer öffnet erst das Zahlenschloss, danach bleibt sie offen.
   { phase: 'act2.darkroom' },
-  { phase: 'act2.phone', unlock: ['tuer_regie', 'tuer_dunkel'], variants: { empfang: 'nachhall' } },
+  { phase: 'act2.phone', unlock: ['tuer_regie', 'tuer_dunkel'], variants: { empfang: 'nachhall', dunkelkammer: 'leer' } },
   { phase: 'act3.calls' },
   { phase: 'act3.tv' },
   { phase: 'act3.lures', unlock: ['tuer_schnitt'] },

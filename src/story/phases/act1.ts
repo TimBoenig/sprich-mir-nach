@@ -1,4 +1,5 @@
 /** Akt 1: Aufnahmetag (story.md §13, A1.1–A1.7). decay 0 → 0.2. Friendly; every mechanic is introduced here. */
+import { Vector3 } from 'three';
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { line } from '../lines';
@@ -7,6 +8,8 @@ import { MORGENLIED, TONE } from '../hum';
 import { tr } from '../../i18n/lang';
 import { askForWhom } from '../extras/forWhom';
 import { arrival, introduction } from '../extras/einleitung';
+import { studioblitz } from '../extras/studioblitz';
+import { sfx } from '../extras/util';
 
 const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
 
@@ -230,8 +233,20 @@ export const act1: PhaseDef[] = [
     const { ctx } = s;
     const cam = ctx.sensors.camera;
     s.sign('A1_LIC_01');
+    // Probeblitz, sobald man vor der Kamera steht: Der eigene Schatten bleibt auf der Leuchtwand
+    const hocker = (): Vector3 => s.obj('light.stool')?.getWorldPosition(new Vector3()) ?? ctx.player.position.clone();
+    let probe = false;
+    const probeblitz = (pose?: 'sitzen'): void => {
+      if (probe) return;
+      probe = true;
+      const p = pose ? hocker() : ctx.player.position;
+      studioblitz(s, [s.obj('light.stool')], [{ x: p.x, z: p.z, rot: pose ? -Math.PI / 2 : ctx.player.yaw + Math.PI, pose }]);
+    };
+    const vorDerKamera = s.every(() => { if (ctx.player.position.x > hocker().x - 0.95 && s.near('zone.light')) probeblitz(); });
     await s.interact('light.stool', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich auf den Hocker') });
+    vorDerKamera();
     ctx.player.movementLocked = true;
+    probeblitz('sitzen');
     try {
       await s.say('A1_LIC_02');
       await s.say('A1_LIC_03');
@@ -260,6 +275,9 @@ export const act1: PhaseDef[] = [
           continue;
         }
         ctx.services.get('clips').snap('FOTO_SCHLAF');
+        // Auf der Wand hinter ihm bleiben zwei Schatten: er selbst und jemand, der dabei hinter ihm stand
+        const p = hocker();
+        studioblitz(s, [s.obj('light.stool')], [{ x: p.x, z: p.z, rot: -Math.PI / 2, pose: 'sitzen' }, { x: p.x + 0.42, z: p.z + 0.34, rot: -Math.PI / 2 }]);
         s.cue('stool.moved:light');
         await ctx.services.get('ui').fade?.(0, 0.6);
         await s.say('A1_LIC_15');
@@ -268,6 +286,7 @@ export const act1: PhaseDef[] = [
       if (firstTry) ctx.bus.emit('story:achievement', { id: 'ERF_04' });
     } finally { ctx.player.movementLocked = false; }
     await s.say('A1_LIC_17');
+    sfx(s, 'creak', 'studio_wand', 0.6);
     await s.reach('zone.kitchen', { fallbackWait: 1 });
     s.next();
   }),

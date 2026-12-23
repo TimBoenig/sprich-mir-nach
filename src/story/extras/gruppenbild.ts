@@ -13,6 +13,7 @@ import type { Script } from '../script';
 import { tr } from '../../i18n/lang';
 import { rulesFor } from '../../core/difficulty';
 import { Buehne } from './buehne';
+import { schalen, schattenBleiben } from './studioblitz';
 import { sfx, shock, situation } from './util';
 
 const RAUM = 'lichtstudio';
@@ -59,12 +60,19 @@ export async function gruppenbild(s: Script): Promise<void> {
     plaetze.forEach(([x, z], i) => b.move(nr(vor, i), RX + x, RZ + z, -90));
   const text = (t: string): void => { s.cue('prop.on:studio_monitor', { on: true }); s.cue('prop.text:studio_monitor', { text: t }); };
   const hell = ctx.settings.reduceFlashes ? 0.8 : 1.6;
-  /** Ein Blitz: beide Lampen auf einmal, dann glimmen sie aus. Was `wer` zeigt, gibt es nur so lange. */
-  const blitz = async (wer: 'heil' | 'leer' | null, nachglimmen = 2.2): Promise<void> => {
+  /**
+   * Ein Blitz: beide Lampen auf einmal, dann glimmen sie aus. Was `wer` zeigt, gibt es nur so lange.
+   * Auf der Leuchtwand bleiben die Schatten stehen, auch von denen, die der Blitz nicht zeigt (`schatten`).
+   */
+  const blitz = async (wer: 'heil' | 'leer' | null, nachglimmen = 2.2, schatten: 'heil' | 'leer' | 'hocker' | null = wer): Promise<void> => {
     zeig(wer);
+    schalen(s);
     sfx(s, 'camera_flash', 'light.camera', 1);
     for (const l of [0, 1]) b.lamp(RAUM, l, true, { level: hell, fade: ctx.settings.reduceFlashes ? 0.35 : 0 });
     await s.wait(0.45);
+    const sitz = s.obj('light.stool'), p = sitz?.getWorldPosition(new THREE.Vector3());
+    schattenBleiben(s, [sitz, ...(schatten === 'heil' || schatten === 'leer' ? GRUPPE.map((_, i) => s.obj(nr(schatten, i))) : [])],
+      schatten === 'hocker' && p ? [{ x: p.x, z: p.z, rot: -Math.PI / 2, pose: 'sitzen' }] : []);
     for (const l of [0, 1]) b.lamp(RAUM, l, false, { fade: nachglimmen });
     await s.wait(nachglimmen);
     zeig(null);
@@ -102,7 +110,7 @@ export async function gruppenbild(s: Script): Promise<void> {
 
 interface Mittel {
   b: Buehne;
-  blitz(wer: 'heil' | 'leer' | null, nachglimmen?: number): Promise<void>;
+  blitz(wer: 'heil' | 'leer' | null, nachglimmen?: number, schatten?: 'heil' | 'leer' | 'hocker' | null): Promise<void>;
   stelle(vor: 'heil' | 'leer', plaetze: readonly (readonly [number, number, ...unknown[]])[]): void;
   text(t: string): void;
 }
@@ -118,9 +126,9 @@ async function bilder(s: Script, { b, blitz, stelle, text }: Mittel): Promise<vo
     });
   };
   const naeher = GRUPPE.map(([x, z]) => [x - 0.75, z] as const);
-  // 1: ein leerer Hocker. Danach fällt die Tür zu, der Film muss erst voll werden.
+  // 1: ein leerer Hocker, aber auf der Leuchtwand bleibt der Schatten von jemandem, der darauf sitzt. Danach fällt die Tür zu.
   await ausloesen(1);
-  await blitz(null);
+  await blitz(null, 2.2, 'hocker');
   s.cue('door.close:tuer_lichtstudio'); s.cue('door.lock:tuer_lichtstudio');
   // 2: Leute wie aus einem Familienalbum
   await ausloesen(2);
@@ -141,9 +149,9 @@ async function bilder(s: Script, { b, blitz, stelle, text }: Mittel): Promise<vo
   s.cue('sfx:barefoot_circle');
   await ausloesen(4);
   await blitz('leer', 2.6);
-  // 5: niemand. Es atmet neben dem Ohr.
+  // 5: niemand, nur ihre Schatten. Es atmet neben dem Ohr.
   await ausloesen(5);
-  await blitz(null, 1.6);
+  await blitz(null, 1.6, 'leer');
   s.sub('SUB_08');
   s.cue('sfx:breath_headphones');
   // 6: Die Kamera löst selbst aus.
@@ -235,6 +243,8 @@ async function abzug(s: Script, b: Buehne, strich: boolean): Promise<void> {
     caption: strich ? tr('0417 fehlt. Nur ein Strich.') : tr('0417. Gut getroffen.'),
   });
   if (kamera) kamera.visible = true;
+  schalen(s);
+  schattenBleiben(s, [s.obj('light.stool'), ...GRUPPE.map((_, i) => s.obj(nr('heil', i)))], strich ? [] : [{ x: hocker.x, z: hocker.z, rot: -Math.PI / 2, pose: 'sitzen' }]);
   sfx(s, 'printer', 'light.camera', 0.5);
   if (!strich) shock(s, 'gruppe_scharf', 0.5);
   await s.wait(3.2);

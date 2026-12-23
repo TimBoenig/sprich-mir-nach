@@ -165,9 +165,25 @@ Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/schirmspiegel.ts`
 - Die Röhren eines Rahmens sind ein `InstancedMesh` ohne eigene Lampe. Das Licht der Reihe sind zwei Punktlampen (Nummer 2 und 3 des Spiegelraums).
 - Auf dem Stuhl zieht sich das Blickfeld langsam auf 80 % zusammen (`SEATS[].zoom`, `player.zoom`).
 
-## Dunkelkammer (Fassung 5)
+## Lichtstudio (Neubau 23.12.)
 
-`levels/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. Möbel in `props/dunkelkammer.ts`. Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.
+Raum in `levels/studioMorgenrot.ts`, Requisiten in `props/lichtstudio.ts`, Blitze in `story/extras/studioblitz.ts`. **Idee:** Die Hohlkehle ist mit Nachleuchtfarbe gestrichen. Nach jedem Blitz leuchtet sie grün nach, und wer davorstand, bleibt als Schatten darauf stehen.
+
+- `leuchtwand`: `blitz(renderer, objekte, leute)` belichtet einen Schattenriss (`build/schattenriss.ts`) von der Linse aus. Figuren aus `leute` werfen einen Schatten, auch wenn im Raum niemand steht. Das Leuchten ist Eigenlicht im Material, keine Lampe.
+- In der Fassung `nachhall` (`params.geist`) hängt noch der Schatten vom Nachmittag. Jedes Mal, wenn man ihn angesehen und dann weggesehen hat, steht er näher (`SCHRITTE`), zum Schluss fehlt er.
+- `st_platz` mit `visual: 'atelier'`: große Plattenkamera. Die Blende schließt sich, wenn der Spieler die Augen schließt. Auf der Mattscheibe hinten steht der Raum auf dem Kopf, in `nachhall` sitzt dort jemand (`params.besetzt`).
+- `blitzfluegel` (zwei Rahmen mit je 28 Schalen, ein `InstancedMesh`), `farbrollen`, `messlinie`, `leuchtschrift_studio`.
+- Schlafbild (`act1.light`): Nach dem Augenöffnen stehen zwei Schatten auf der Wand. Gruppenbild (`act3.light`): Auf dem ersten Bild sitzt ein Schatten auf dem leeren Hocker, auf dem letzten ist niemand zu sehen, aber die Schatten der Gruppe sind da.
+- Die Einleitungsfahrt zeigt die Musterfigur vor den Farbrollen und fährt danach auf die Linse zu (`story/extras/einleitung.ts`, feste Weltpunkte). Nach dem Verschieben von Kamera oder Rollen `npm run fahrt -- act1.start --at 18,28,31` ansehen.
+
+## Dunkelkammer (Neubau 23.12.)
+
+`levels/dunkelkammer.ts` und `props/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. **Idee:** Ein lebensgroßer Abzug steht in seinem Bad und entwickelt sich von selbst.
+
+- `wandabzug`: Das Bild kommt in `ENTWICKLUNG` Sekunden, im Taschenlicht schneller. `fertig()` springt fast ans Ende, `leer()` lässt die Figur verschwinden, aber nur, solange niemand hinsieht. Dann bleiben ein weißer Umriss und nasse Fußspuren zur Tür. Ab `act2.phone` steht der Raum in der Fassung `leer`.
+- `abzugdach`: 24 Abzüge auf Leinen unter der Decke. Im Strahl der Taschenlampe werden sie schwarz, nur die Augen bleiben.
+- `entwicklerbank` (drei Schalen, Oberfläche als eigener Shader), `filmtrockner`, `vergroesserer`, `rotlicht` (hängt an der Decke, Lage in `ROT`).
+- Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.
 
 ## Kulisse 0417 (Fassung 4)
 

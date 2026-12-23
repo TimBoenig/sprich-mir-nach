@@ -46,7 +46,6 @@ const BAU: Record<string, Bau> = {
   teekueche: { patch: { wainscot: 1.2, wainscotMaterial: { color: 'white', pattern: 'tiles', patternColor: 'sun', roughness: 0.3, grime: 1.3 } as MaterialRef } },
   lichtstudio: { patch: { ceiling: putz('black', 0.4) }, props: (r) => [
     raster(r, [0.9, 3.2, 6.1], [0.95, 2.0, 4.2, 5.25], { t: 0.05, h: 0.05, tief: 0.16, color: 'black' }),
-    p('studio_sonne', 'wandsonne', wall(r, 's', 3.9, 0.1, 0.002), { r: 1.9, strahlen: 0, farben: ['brown', 'coral', 'orange', 'sun', 'cream'] }),
   ] },
   // Der Spiegel bringt Wand, Boden und Decke selbst mit (levels/abgleich.ts)
   abgleich: { patch: { ceiling: putz('black', 0.5) } }, abgleich_spiegel: { patch: { ceiling: putz('black', 0.5) } },

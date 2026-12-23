@@ -11,6 +11,7 @@ import './lager';
 import './schirmspiegel';
 import './kleinkram';
 import './dunkelkammer';
+import './lichtstudio';
 import './gegenstaende';
 import './papier';
 import './tischkram';
