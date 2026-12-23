@@ -249,7 +249,7 @@ export function figurMaterial(materials: FigurMaterials, name: FigurName, stufe:
   const key = `${name}${stufe}:${hell}`;
   let mat = m.get(key);
   if (!mat) {
-    m.set(key, (mat = materials.make({ color: 'white', map: bild(name, stufe), roughness: stufe ? 0.55 : 0.82, grime: hell !== 1 ? 0.3 : name.endsWith('leer') || name === 'lauscher' || (WESEN as readonly string[]).includes(name) ? 0.5 : 0.15 } as never)));
+    m.set(key, (mat = materials.make({ color: 'white', figur: true, doubleSided: true, map: bild(name, stufe), roughness: stufe ? 0.55 : 0.82, grime: hell !== 1 ? 0.3 : name.endsWith('leer') || name === 'lauscher' || (WESEN as readonly string[]).includes(name) ? 0.5 : 0.15 } as never)));
     if (hell !== 1) (mat as unknown as { color: { multiplyScalar(k: number): void } }).color.multiplyScalar(hell);
   }
   return mat;
