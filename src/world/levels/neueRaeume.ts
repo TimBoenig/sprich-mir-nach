@@ -21,10 +21,13 @@ const foyerSize = { w: 6, d: 3.4 };
 const plakat = (id: string, room: { w: number; d: number }, side: 'n' | 'e' | 's' | 'w', at: number, art: string, w = 0.6, y = 1.6): PropDef => ({ id, type: 'plakat', ...wall(room, side, at, y, 0.005), params: { art, w } });
 const foyer: RoomDef = {
   id: 'foyer', name: 'Foyer', x: -6.2, z: 0, ...foyerSize, h: 3.2, surface: 'teppich',
-  floor: { color: 'coral', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.16 }, wall: 'wall',
-  lamps: [{ x: 1.8, z: 1.8, fixture: 'none', y: 2.5, range: 7 }, { x: 4.6, z: 1.9, fixture: 'none', y: 2.5, range: 7 }],
+  floor: { color: 'tinte', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.16 }, wall: 'wall',
+  // Lampe 2 ist der Schein des Getränkeautomaten: Er geht nie aus
+  lamps: [{ x: 1.8, z: 1.8, fixture: 'none', y: 2.5, range: 7 }, { x: 4.6, z: 1.9, fixture: 'none', y: 2.5, range: 7 }, { x: 4.1, z: 1.9, y: 1.3, kind: 'point', color: 'sun', range: 4, intensity: 0.12, always: true, fixture: 'none' }],
   props: [
     { id: 'foyer_kasse', type: 'kasse', x: 4.35, z: 0.42 },
+    // Halbe Sonne im Teppich vor der Saaltür
+    { id: 'foyer_teppich', type: 'wandsonne', x: 1.8, z: 0.02, rot: 180, params: { r: 1.35, liegend: true, farben: ['brown', 'coral', 'orange', 'sun'] } },
     { id: 'foyer_bank', type: 'sitzbank', x: 2.3, z: 3.1, rot: 180, params: { w: 1.8, color: 'petrol' } },
     { id: 'foyer_ascher', type: 'standascher', x: 3.4, z: 3.1 },
     { id: 'foyer_automat', type: 'getraenkeautomat', x: 4.2, z: 3.04, rot: 180 },
@@ -52,8 +55,8 @@ const foyer: RoomDef = {
 
 const geraeuschSize = { w: 6, d: 5 };
 const geraeuschkammer: RoomDef = {
-  id: 'geraeuschkammer', name: tr('Geräuschkammer'), x: -12.4, z: 0, ...geraeuschSize, h: 2.9, surface: 'holz', tags: ['finster'], wainscot: false,
-  floor: 'floor', wall: { color: 'clay', grime: 0.8 },
+  id: 'geraeuschkammer', name: tr('Geräuschkammer'), x: -12.4, z: 0, ...geraeuschSize, h: 2.9, surface: 'holz', tags: ['finster'], wainscot: 0.8,
+  floor: 'floor', wall: { color: 'mint', grime: 1.4 },
   lamps: [{ x: 3.0, z: 2.5, range: 7.5 }],
   triggers: [{ id: 'geraeusch_betreten', once: true }],
   props: [
@@ -66,8 +69,8 @@ const geraeuschkammer: RoomDef = {
     { id: 'geraeusch_schluessel', type: 'schluesselbrett', ...wall(geraeuschSize, 'n', 2.75, 1.4) },
     { id: 'geraeusch_tisch', type: 'krimskrams', x: 4.25, z: 0.42 },
     { id: 'geraeusch_wind', type: 'windmaschine', x: 0.62, z: 2.75, rot: 90 },
-    { id: 'geraeusch_akustik_w', type: 'akustik', ...wall(geraeuschSize, 'w', 2.7, 1.6), params: { w: 3.6, h: 1.5 } },
-    { id: 'geraeusch_akustik_s', type: 'akustik', ...wall(geraeuschSize, 's', 3.0, 1.75), params: { w: 5.2, h: 1.4 } },
+    { id: 'geraeusch_akustik_w', type: 'akustik', ...wall(geraeuschSize, 'w', 2.7, 1.6), params: { w: 3.6, h: 1.5, color: 'orange', color2: 'brown' } },
+    { id: 'geraeusch_akustik_s', type: 'akustik', ...wall(geraeuschSize, 's', 3.0, 1.75), params: { w: 5.2, h: 1.4, color: 'orange', color2: 'brown' } },
     { id: 'geraeusch_kabel', type: 'kabel', x: 3.6, z: 2.0, rot: 20, params: { len: 2.6, n: 3 } },
     { id: 'geraeusch_stapel', type: 'stapel', x: 5.6, z: 3.1, params: { n: 5 } },
     { id: 'geraeusch_tafel', type: 'schild', ...wall(geraeuschSize, 'n', 4.4, 1.75), params: { text: tr('Nichts hier ist,\nwonach es klingt.'), w: 1.1, aspect: 2.8 } },

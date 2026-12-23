@@ -66,6 +66,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   a('tea_break', ['Kleine Teepause', 'Das Spiel zehnmal angehalten.'], ['Little Tea Break', 'Paused the game ten times.'], { progress: { stat: 'pauses', goal: 10 } }),
   a('second_round', ['Zweiter Aufnahmetag', 'Ein neues Spiel gestartet.'], ['Second Recording Day', 'Started a new game after the first.'], { progress: { stat: 'starts', goal: 2 } }),
   a('late_shift', ['Es ist spät', 'Nachts zwischen 0 und 4 Uhr gespielt. Die Uhr weiß es.'], ['It Is Late', 'Played between midnight and 4 am. The clock knows.'], { hidden: true }),
+  a('rewound', ['Noch mal auf Anfang', 'An eine Entscheidung zurückgespult.'], ['Take It From the Top', 'Rewound to a choice.']),
+  a('old_friend', ['Handschrift erkannt', 'Einen Zettel von dir selbst gelesen.'], ['I Know That Handwriting', 'Read a note from yourself.'], { hidden: true }),
+  a('two_out', ['Zu zweit', 'Mit deiner ersten Aufnahme aus dem Haus gegangen.'], ['The Two of You', 'Left the house together with your first recording.'], { hidden: true }),
   a('all_endings', ['Alle Kassetten', 'Alle vier Enden gesehen.'], ['All the Tapes', 'Saw all four endings.'], { progress: { stat: 'endings', goal: 4 } }),
   a('everything', ['Sammlung komplett', 'Alle anderen Erfolge freigeschaltet.'], ['Collection Complete', 'Unlocked every other achievement.'], { hidden: true }),
 ];

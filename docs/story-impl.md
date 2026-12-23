@@ -143,6 +143,17 @@ Konzept in `docs/story.md` Abschnitt 27. Tests: `tests/story.v8.test.ts`.
 - `extras/marsch.ts` (in `act4.return`): `aufWeg` legt die Reihe unter die Schiene `bau_lager_bahn`. Wird die Schiene verlegt, muss `WEG` mit, der Test meldet es. Während des Marsches sind die Türen in `SEITEN` zu, damit niemand der Reihe davonläuft. Ereignisse: `marsch:geh`, `marsch:halt`, `marsch:warten`. `lager(s, voll)` zeigt oder versteckt alle Rohlinge im Lager; wer das Lager danach wieder voll braucht, ruft es am Anfang seines Abschnitts auf.
 - Testspieler: `__bot.still` hält beim Gruppenbild still, `__bot.stur` läuft bei Halt weiter.
 
+## Fassung 9
+
+Konzept: `story.md`, Abschnitt 29. Keine neuen Abschnitte und keine neuen Flags.
+
+- „M. S.“: `A0_FORM_08` (alles nach dem Doppelpunkt steht im Feld des Formulars), `FUND_01_*`, `A2_KUE_11`, `FUND_M1_N`, `WER_MARGIT`, `A4_ZEU_W9`.
+- `Vater.zettel()` (`extras/vater.ts`) nach dem Lied: Morgenroth hebt die Hand, Requisite `morgenroth` zeigt mit `zettel(true)` das Papier, Fundstück 22. Entfällt, wenn der Spieler es schon hat.
+- `invitation()` (`extras/forWhom.ts`) zeigt erst Karte 0417 (Fundstück 23), dann 0418.
+- „Worum es geht“ oben im Überblick der Mappe: `ZWECK` in `extras/recap.ts`, gezeigt wird nur der letzte erreichte Eintrag.
+- Tafel `EA_19` in Ende A nur, wenn Juna weder das Wort bekommen hat noch der Nachhall abgeschaltet ist.
+- Sprechernamen: `SPEAKER_LABEL` (`lines.ts`) und `SPEAKERS` (`src/ui/ui.ts`) gehören zusammen, auch die englischen Namen. Zeilen des Sprechers ANDENKEN, die nicht die eigene Kopie sind, brauchen ein eigenes `label` (Schlafsaal, Anrufe).
+
 ## Rückblick und Einstiegshilfen
 - Mappe (M) ist ein Buch mit Registerblättern: Überblick, Was bisher geschah, Wer ist wer, Was ich weiß, Fundstücke, Zuletzt gesagt. Überall steht das Neueste oben, Neues ist mit Textmarker angestrichen. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. M öffnet immer den Überblick. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - Bedienung: Klick auf eine Seite, A / D oder Mausrad blättert, W / S oder ein Registerblatt springt zum Kapitel, Einträge im Überblick und im Verzeichnis führen auf ihre Seite. Gerollt wird nirgends: `umbrechen` verteilt die Blöcke auf Seiten, gemessen wird im unsichtbaren `.messe`. Neue Inhalte als weitere HTML-Blöcke in `kapitel()` (`mappe.ts`).
