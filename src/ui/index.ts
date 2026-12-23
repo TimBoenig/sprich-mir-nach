@@ -145,6 +145,7 @@ export default defineModule({
         comfortRows: (w) => comfortRows(ctx, w),
         resetComfort: () => ctx.save.updateSettings({ softShocks: DEFAULT_SETTINGS.softShocks, cameraMotion: DEFAULT_SETTINGS.cameraMotion }),
         input: { device: () => ctx.input.device, label: (a) => ctx.input.label(a) },
+        copyReport: () => ctx.services.get('report').copy(),
       } : {}),
       ...(ctx.input ? { controls: () => {
         const pad = ctx.input.device === 'pad', k = (a: string) => ctx.input.label(a);

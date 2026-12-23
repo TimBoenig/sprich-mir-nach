@@ -124,6 +124,8 @@ export function displayTab(ctx: GameContext): SettingsTab {
       out.push(w.select(t('set.renderScale'), String(s.renderScale), [1, 0.85, 0.7, 0.5].map((v): [string, string] => [String(v), percent(v)]), (v) => set({ renderScale: Number(v) })));
       out.push(el('p', 'hint', t('set.renderScale.hint')));
       out.push(w.select(t('set.fps'), String(s.fpsLimit), [['0', t('set.fps.none')], ['30', '30'], ['60', '60'], ['120', '120'], ['144', '144']], (v) => set({ fpsLimit: Number(v) })));
+      const report = reportButton(() => ctx.services.get('report').copy());
+      out.push(report, el('p', 'hint', t('report.hint')));
       return out;
     },
   };
@@ -145,6 +147,13 @@ export function comfortRows(ctx: GameContext, w: Widgets): Node[] {
     ...w.check(t('set.softShocks'), s.softShocks, (v) => set({ softShocks: v }), t('set.softShocks.hint')),
     ...w.slider(t('set.motion'), s.cameraMotion, 0, 1, 0.1, (v) => set({ cameraMotion: v }), t('set.motion.hint'), percent),
   ];
+}
+
+/** Kopiert Bildrate, Grafikkarte und Fehler als Text. Die Beschriftung sagt, ob es geklappt hat. */
+export function reportButton(copy: () => Promise<boolean>, cls = 'ghost'): HTMLButtonElement {
+  const b = btn(t('report.copy'), cls, () => { void copy().then((ok) => { b.textContent = t(ok ? 'report.done' : 'report.fail'); }); });
+  b.dataset.keep = 'report';
+  return b;
 }
 
 /** Kamera- und Mikrofon-Auswahl samt Anzeige, ob beides ankommt. */

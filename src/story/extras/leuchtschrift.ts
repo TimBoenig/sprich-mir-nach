@@ -92,7 +92,7 @@ export function createSign(text: string): Sign {
     const from = x, mats: { mat: THREE.MeshBasicMaterial; base: number }[] = [];
     for (const l of w) {
       const lw = l.aspect * h;
-      const back = new THREE.Mesh(quad, keep(new THREE.MeshBasicMaterial({ map: l.tin, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide })));
+      const back = new THREE.Mesh(quad, keep(new THREE.MeshBasicMaterial({ map: l.tin, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, forceSinglePass: true })));
       back.scale.set(lw, h, 1); back.position.set(x + lw / 2, ROOF.y + 0.55 + h / 2, ROOF.z);
       const mat = keep(new THREE.MeshBasicMaterial({ map: l.bulbs, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
       const front = new THREE.Mesh(quad, mat);

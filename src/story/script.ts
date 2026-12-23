@@ -265,11 +265,37 @@ export class Script {
     if (!obj) { await this.wait(o.fallbackWait ?? 2); return true; }
     let used = false;
     const id = `${this.phaseId}:${name}`;
-    const off = this.ctx.interaction.add({ id, object: obj, prompt, range: o.range, onInteract: () => { used = true; } });
+    // Immer der jetzige Gegenstand: Baut die Welt ihn zwischendurch neu (Raumvariante), wäre der alte nie mehr zu treffen und das Spiel hinge hier fest.
+    const now = (): THREE.Object3D => this.obj(name) ?? obj;
+    const off = this.ctx.interaction.add({ id, get object() { return now(); }, prompt, range: o.range, onInteract: () => { used = true; } });
     const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'use', target: name, prompt, hint: o.hint, rule: o.rule });
+    const help = this.graspAnyway(name, () => { used = true; });
     try {
       return await this.until(() => used, o.timeout ?? null);
-    } finally { off(); this.clearGoal(g); }
+    } finally { help(); off(); this.clearGoal(g); }
+  }
+
+  /**
+   * Fangnetz gegen Festhängen: Wer viermal kurz nacheinander die Taste drückt, direkt vor dem Ziel im selben Raum steht und hinsieht,
+   * ohne dass etwas im Fadenkreuz liegt, bekommt es trotzdem. Kommt es vor, steht es im Technik-Bericht.
+   */
+  private graspAnyway(name: string, use: () => void): () => void {
+    const { ctx } = this, tries: number[] = [];
+    const off = ctx.bus.on('interact:miss', () => {
+      const obj = this.obj(name), at = ctx.player.position;
+      if (!obj || !this.alive || !this.near(name, 1.9)) return;
+      const to = obj.getWorldPosition(new THREE.Vector3()).sub(at).setY(0).normalize();
+      if (to.x * -Math.sin(ctx.player.yaw) + to.z * -Math.cos(ctx.player.yaw) < 0.5) return;
+      if (ctx.services.get('world').waypoint?.(name)?.final === false) return; // hinter einer Wand oder Tür
+      const t = ctx.time.now;
+      tries.push(t);
+      while (tries[0] < t - 8) tries.shift();
+      if (tries.length < 4) return;
+      off();
+      ctx.bus.emit('report:note', { text: `Fangnetz: ${this.phaseId} ${name} ließ sich nicht anvisieren` });
+      use();
+    });
+    return off;
   }
 
   /** Register a looping optional interaction for the phase (tapes, calendar...). */
@@ -277,7 +303,8 @@ export class Script {
     const obj = this.obj(name);
     if (!obj) return;
     const id = `${this.phaseId}:${name}`;
-    const off = this.ctx.interaction.add({ id, object: obj, prompt, onInteract: () => { if (once) off(); fn(); } });
+    const now = (): THREE.Object3D => this.obj(name) ?? obj;
+    const off = this.ctx.interaction.add({ id, get object() { return now(); }, prompt, onInteract: () => { if (once) off(); fn(); } });
     this.ctx.bus.once('phase:change', () => off());
   }
 

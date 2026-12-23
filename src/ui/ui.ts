@@ -6,6 +6,7 @@ import { codeLabel } from '@core/input';
 import { DIFFICULTIES, RECOMMENDED } from '@core/difficulty';
 import type { Consent, DamageKind, FailReport, HudState, Settings, SlotView, Ui, UiCallbacks, Widgets } from './types';
 import { btn, el } from './dom';
+import { reportButton } from './device-tabs';
 import { buildAbout } from './about';
 import { percent, setLang, t, formatTime } from './i18n';
 import { applyStreamRules, defaultSettings, loadSettings, saveSettings } from './settings';
@@ -392,7 +393,9 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     list.append(btn(t('menu.settings'), '', () => { settingsReturn = 'pause'; ui.showSettings(); }));
     if (cb.onPauseRestart && cb.canRestart?.() !== false) list.append(sure(t('menu.restart'), t('menu.restart.sure'), '', () => cb.onPauseRestart!()));
     list.append(btn(t('menu.quit'), '', () => cb.onQuitToMenu()));
-    p.append(list, el('p', 'hint saved', t('pause.saved')));
+    p.append(list);
+    if (cb.copyReport) p.append(reportButton(cb.copyReport, 'leise'));
+    p.append(el('p', 'hint saved', t('pause.saved')));
     // Was die Prozentzahl bedeutet, stand im Spiel nur einmal kurz da.
     if ((lastHud?.act ?? 0) >= 2) p.append(el('p', 'tag percent', `${t('hud.complete')}: ${percent(lastHud!.completeness / 100)} ${t('hud.completeSuffix')}. ${t('hud.completeTold')}`));
     const f = frame('list', '❚❚ PAUSE', p, info.pause);

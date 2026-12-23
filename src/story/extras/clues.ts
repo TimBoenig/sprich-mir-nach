@@ -116,7 +116,8 @@ export function installClues(ctx: GameContext): Mappe {
       const obj = world.getObject?.(c.obj);
       if (!obj) continue;
       offs.push(ctx.interaction.add({
-        id: `fund:${c.id}`, object: obj, range: 2.4,
+        id: `fund:${c.id}`, range: 2.4,
+        get object() { return world.getObject?.(c.obj) ?? obj; }, // Raumvarianten bauen Requisiten neu
         prompt: T(c.kind === 'doc' ? 'MAPPE_10' : 'MAPPE_11'),
         enabled: () => !busy && !ctx.player.movementLocked && !mappe.isOpen,
         onInteract: () => { void use(c); },

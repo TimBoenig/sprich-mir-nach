@@ -382,6 +382,8 @@ body.menu-open .lesson, body.film-on .lesson { visibility: hidden; }
 .pause-side.full .side-head { margin-top: .4em; }
 .pause-side.full .side-keys { font-size: .84em; gap: .1em .8em; }
 .menu-col .tag.percent { max-width: 34em; margin-top: 1.2em; }
+.menu-col > .btn.leise { font-size: 0.72em; opacity: 0.75; margin-top: 1.2em; }
+.menu-col > .btn.leise:is(:hover, :focus-visible) { opacity: 1; }
 .pause-side .side-head { margin: .7em 0 .25em; letter-spacing: .2em; text-transform: uppercase; color: var(--osd-hot); }
 .pause-side .side-head:first-child { margin-top: 0; }
 .side-keys { display: grid; grid-template-columns: auto 1fr; gap: .22em .8em; align-items: center; font-size: .92em; }

@@ -90,7 +90,10 @@ export class InteractionSystem {
     if (pressed && !hit && !view && this.enabled && ctx.input.locked) {
       const s = this.slipped;
       if (s && now - s.at < LATE && this.items.get(s.item.id) === s.item && s.item.object.visible && (typeof s.item.enabled === 'function' ? s.item.enabled() : s.item.enabled ?? true)) use = s.item;
-      else this.pressedAt = now;
+      else {
+        this.pressedAt = now;
+        ctx.bus.emit('interact:miss', {});
+      }
     }
     if (view || !this.enabled) this.pressedAt = -1;
     if (use) {
