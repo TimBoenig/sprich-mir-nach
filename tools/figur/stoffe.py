@@ -64,7 +64,10 @@ def malen(fig, sp, C, p, n, pt, T, t, b, names, who, fbm, noise):
     # Ärmel: Winkel um den Arm, Rumpf: Winkel um den Körper
     ax = np.interp(y, [hy, el[1], fig.J['shoulderR'][1]], [abs(fig.J['handR'][0]), abs(el[0]), abs(fig.J['shoulderR'][0])]); az = np.interp(y, [hy, el[1], fig.J['shoulderR'][1]], [fig.J['handR'][2], el[2], fig.J['shoulderR'][2]])
     wa = np.arctan2(z - az, np.abs(x) - ax); w = np.arctan2(x, z); u = np.where(arm, wa * .055, w * .155); r = noise(q, 420, 3)
-    c = muster(*[tr['oben'][0]], u, y, tr['oben'][1:], r)
+    # Oben auf der Schulter liegt der Stoff fast waagerecht: Vorder- und Rückenteil laufen dort flach zur Schulternaht, sonst strahlt das Muster auseinander
+    zs = fig.J['shoulderR'][2] - .012; oben = smooth(ny - .13, ny - .035, y) * ~arm; yv = y + (0 if tr['oben'][0] == 'baender' else .85) * smooth(ny - .13, ny - .02, y) * np.maximum(0, .095 - np.abs(z - zs)) * ~arm; u = u + (np.where(z > zs, x, .155 * np.pi * np.sign(x) - x) - u) * oben
+    ob = arm * smooth(fig.J['shoulderR'][1] - .03, fig.J['shoulderR'][1] + .03, y); u = u + (z - az - u) * ob; yv = yv - (0 if tr['oben'][0] == 'baender' else .8) * (np.abs(x) - ax) * ob
+    c = muster(*[tr['oben'][0]], u, yv, tr['oben'][1:], r); c = mix(c, np.array(tr['oben'][1], float) * .32, .55 * ~arm * ln(z - zs, .0022) * (y > ny - .09))
     if 'aermel' in tr:
         sx = abs(fig.J['shoulderR'][0]) - .020 + .25 * np.maximum(0, fig.J['shoulderR'][1] - .07 - y); loch = arm & (y < fig.J['shoulderR'][1] - .10) | (np.abs(x) > sx) & (y > fig.J['shoulderR'][1] - .20)
         c = np.where(loch[:, None], muster(tr['aermel'][0], u, y, tr['aermel'][1:], r), c)
@@ -76,7 +79,9 @@ def malen(fig, sp, C, p, n, pt, T, t, b, names, who, fbm, noise):
     if 'v' in tr:
         # Ausschnitt mit Hemd darunter: Tiefe, halbe Breite oben
         tief, halb = ny - tr['v'][0], tr['v'][1]; w_ = np.clip((y - tief) / (ny - .006 - tief), 0, 1.4) ** .92 * halb; aus = vorn & (y > tief) & (np.abs(x) < w_); c = np.where(aus[:, None], muster(tr['hemd'][0], x, y, tr['hemd'][1:], r), c); h = np.array(tr['hemd'][1], float)
-        c = mix(c, h * .6, .7 * aus * ln(np.abs(x) - .013, .0022)); c = mix(c, h * .35, .8 * aus * smooth(.014, .0, w_ - np.abs(x)))
+        if tr.get('dekollete'):
+            hh = np.array(sp['haut'], float); c = np.where(aus[:, None], hh * (1 + .06 * fbm(q, 26, 1))[:, None], c); c = mix(c, hh * .72, .30 * aus * smooth(.007, .0, np.abs(x)) * smooth(ny - .02, ny - .08, y)); c = mix(c, hh * .55, .55 * aus * smooth(.010, .0, w_ - np.abs(x))); fig.dekollete = np.zeros(len(p), bool); fig.dekollete[np.where(m)[0][aus]] = True
+        else: c = mix(c, h * .6, .7 * aus * ln(np.abs(x) - .013, .0022)); c = mix(c, h * .35, .8 * aus * smooth(.014, .0, w_ - np.abs(x)))
     if tr.get('naht') is not None: c = mix(c, dunkel, .9 * vorn * ln(x - tr['naht'], .003) * (y < ny - tr.get('v', (.0,))[0]))
     # Ärmelnaht, Schulternaht, Saumnaht
     c = mix(c, dunkel, .55 * ~arm * ln(np.abs(np.arctan2(np.abs(x), z)) * .155 - .245, .0022)); se = fig.saumlage[1]
@@ -85,7 +90,7 @@ def malen(fig, sp, C, p, n, pt, T, t, b, names, who, fbm, noise):
     else: c = mix(c, dunkel, .45 * (saum * ln(y - se - .022, .0022) + arm * ln(y - fig.wr - .014, .002)))
     if tr.get('manschette'): c = mix(c, tr['manschette'], 1. * arm * smooth(fig.wr + .013, fig.wr + .010, y)); c = mix(c, dunkel, .8 * arm * ln(y - fig.wr - .0125, .002))
     if tr.get('flicken'): e = arm * smooth(1., .93, ((np.angle(np.exp(1j * (wa + 1.9)))) / .85) ** 2 + ((y - el[1]) / .062) ** 2); c = mix(c, np.array(tr['flicken'], float) * (1 + .1 * r)[:, None], e); c = mix(c, np.array(tr['flicken'], float) * .4, .8 * arm * ln(np.sqrt(((np.angle(np.exp(1j * (wa + 1.9)))) / .85) ** 2 + ((y - el[1]) / .062) ** 2) - .9, .05))
-    C[m] = c * falten(q, fbm, noise, tr.get('falten', .30))[:, None]
+    fa = falten(q, fbm, noise, tr.get('falten', .30)); fa = np.where(fig.dekollete[m], 1., fa) if tr.get('dekollete') else fa; C[m] = c * fa[:, None]
     # Beine
     m = who('bein'); q = p[m]; k = fig.J['kneeL']; wb = np.arctan2(np.abs(q[:, 0]) - abs(k[0]), q[:, 2] - k[2]); r = noise(q, 420, 3)
     if sp['kleid'] == 'rock': C[m] = np.array(sp['hose'], float) * (1 + .05 * noise(q, 300, 2))[:, None]

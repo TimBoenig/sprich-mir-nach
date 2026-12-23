@@ -26,7 +26,7 @@ B = {n: i for i, n in enumerate(BONES)}
 S = 1024
 # Felder auf der Oberfläche: x, y, Breite, Höhe in Bildpunkten
 ISLAND = {
-    'kopf': (12, 12, 600, 460), 'haar': (636, 12, 376, 250), 'auge': (636, 276, 90, 90), 'mund': (740, 276, 90, 90), 'schuh': (846, 276, 166, 90),
+    'kopf': (12, 12, 600, 460), 'haar': (636, 12, 376, 92), 'kapuze': (524, 1036, 480, 200), 'auge': (636, 276, 90, 90), 'mund': (740, 276, 90, 90), 'schuh': (846, 276, 166, 90),
     'hand': (12, 1036, 500, 232), 'rumpf': (12, 486, 600, 380), 'arm': (636, 486, 180, 526), 'bein': (832, 486, 180, 526), 'saum': (12, 880, 600, 132),
 }
 
@@ -230,12 +230,14 @@ class Figur(Teile):
         if 'zugewachsen' in sp: self.zugewachsen(**sp['zugewachsen'])
         if 'tuer' in sp: self.gesichtstuer(**sp['tuer'])
         self.kleidung(kleid)
+        self.B = B
         if 'tracht' in sp:
             self.tuch_fertig(B)
             for name, k in sp.get('fell', ()): self.fell(name, **k)
             self.anziehen(sp)
-            if 'haar' in sp: self.frisur(sp['haar'])
-        elif 'haar' in sp: self.haare(sp['haar'])
+            if sp.get('fell'): self.bartkarten()
+        if 'haar' in sp: self.frisur(sp['haar'])
+        if 'zugewachsen' not in sp and 'tapete' not in sp: self.wimpern(.0085 if sp['gender'] < .5 else .0058)
         if 'dutt' in sp: self.dutt(**sp['dutt'])
         if 'kapuze' in sp: self.haare(sp['kapuze'], 'kapuze')
         if 'bart' in sp: self.bart(**sp['bart'])
@@ -523,7 +525,7 @@ class Figur(Teile):
         Wq = np.zeros((len(Q), len(BONES))); low = smooth(J['neck'][1] + 0.09, J['neck'][1] - 0.02, Q[:, 1])
         Wq[:, B['head']] = 1 - 0.7 * low; Wq[:, B['spine']] = 0.7 * low
         uv = np.stack([np.tile(np.arange(NA) / NA, nr), np.repeat(np.minimum(np.arange(nr) / NT, 1), NA)], 1)
-        self.add(name, 'haar', Q, T, Wq, uv)
+        self.add(name, 'kapuze', Q, T, Wq, uv)
         rng = np.random.default_rng(5)
         for s in range(art.get('straehnen', 0)):
             # einzelne nasse Strähnen, die über die Frisur hinaus hängen, auch vor dem Gesicht
@@ -634,7 +636,11 @@ def schreiben(fig, out, name):
     key = np.concatenate([q[:, None], np.round(P * 2e4)], 1).astype(np.int64)
     _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); acc = np.zeros((inv.max() + 1, 3))
     for k in range(3): np.add.at(acc, inv[T[:, k]], fn)
-    N = acc[inv]; N[np.linalg.norm(N, axis=1) < 1e-12] = (0, 0, 1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    N = acc[inv]; o_ = 0
+    for p in fig.parts:
+        if 'N' in p['attr']: N[o_:o_ + len(p['P'])] = p['attr']['N']   # Haare: weiche Normalen der Frisur statt der Karte
+        o_ += len(p['P'])
+    N[np.linalg.norm(N, axis=1) < 1e-12] = (0, 0, 1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
     o = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, o, 1); w4 /= w4.sum(1, keepdims=True)
     w4 = np.round(w4 * 255).astype(int); w4[:, 0] += 255 - w4.sum(1)
     lo, hi = P.min(0), P.max(0)
@@ -648,6 +654,7 @@ def schreiben(fig, out, name):
     for p in fig.parts:
         k = {'glatt': .15, 'tuer': .12, 'innen': 0, 'kapuze': .4, 'kopf': .13, 'rachen': 0, 'haar_i': 0, 'haar_b': 0, 'haar': .28 if 'tracht' in fig.spec else .4, 'bart': .12 if 'tracht' in fig.spec else .4, 'hand': .11 if 'tracht' in fig.spec else .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'saum': .5 if 'tracht' in fig.spec else 1, 'bein': .25 if 'tracht' in fig.spec else .3, 'schuh': .12, 'str': .25 if 'tracht' in fig.spec else .5}
         f = getattr(fig, 'fernteil', {}).get(p['name'][2:]) if p['name'].startswith('x_') else next((x for a, x in k.items() if p['name'].startswith(a)), 1)
+        if 'fern' in p: G.append(p['T'][p['fern']] + n); f = 0
         if f: G.append((vereinfachen(p['P'], p['T'], int(len(p['T']) * f)) if f < 1 else p['T']) + n)
         n += len(p['P'])
     G = np.concatenate(G); head['far'] = len(G); blk('far', G.astype('<u2'))
@@ -666,12 +673,19 @@ def main():
     from vorlagen import FIGUREN
     src, out, *names = sys.argv[1:]
     os.makedirs(out, exist_ok=True)
+    alle = names or list(FIGUREN)
+    if len(alle) > 1:
+        # Vier auf einmal, jede in einem eigenen Prozess
+        from concurrent.futures import ThreadPoolExecutor
+        import subprocess
+        with ThreadPoolExecutor(4) as ex: r = list(ex.map(lambda n: subprocess.run([sys.executable, __file__, src, out, n]).returncode, alle))
+        sys.exit(max(r))
     mh = MH(src)
-    for name in names or FIGUREN:
+    for name in alle:
         fig = Figur(mh, FIGUREN[name]); fig.bauen()
         P, T, N = schreiben(fig, out, name)
         im = malen.oberflaeche(fig, P, T, N, FIGUREN[name])
-        for stufe, bild in im.items() if isinstance(im, dict) else (('', im),): bild.save(f'{out}/{name}{stufe}.webp', quality=86, method=6)
+        for stufe, bild in im.items() if isinstance(im, dict) else (('', im),): bild.save(f'{out}/{name}{stufe}.webp', quality=86, method=6, exact=True)
 
 
 if __name__ == '__main__': main()

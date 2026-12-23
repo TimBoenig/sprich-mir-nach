@@ -18,7 +18,7 @@ Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den 
 | `student` | 20 | Afro, Schnauzer, Ringelpulli, Jeans mit Schlag |
 | `sekretaerin` | Ende 20 | Turmfrisur, Hornbrille, Bluse mit Kreisen, Tweedrock |
 | `opa` | über 70 | Glatze, Hornbrille, Pullunder mit Rauten |
-| `maedel` | 18 | glattes blondes Haar, Sommersprossen, Rollkragen, Cordhose mit Schlag |
+| `maedel` | 18 | glattes blondes Haar mit Mittelscheitel, Sommersprossen, Rollkragen, Cordhose mit Schlag |
 | `vertreter` | 45 | Halbglatze, Walrossbart, Koteletten, Karosakko, breite Krawatte |
 | `dame` | Mitte 30 | Pagenkopf, petrolfarbenes Kleid mit Punkten und Schluppe |
 | `lehrer` | 40 | Locken, Vollbart, Nickelbrille, grünes Cordsakko über Rollkragen |
@@ -81,6 +81,17 @@ Bis zum 23.12. trugen alle Erscheinungen aus `src/dread` den gewöhnlichen Gast.
 - Bauen: `tuer` (Gesicht als Tür), `tapete` (Muster und Größe), `handschuh`, `rachen` (Farbe der Mundhöhle) in `vorlagen.py`.
 - Ansehen: `demo/gestalten.html?wer=pfoertner&face=schrei&shot=portrait`, im Spiel `node tools/playtest/spuk.mjs follower sonnengang --at 1.5,6,0 --walk 9 --times 6 --turn 5`. `nah` statt `follower` zeigt den Schreck der Augen-zu-Phase.
 
+## Haut, Augen und Haar aus der Nähe
+
+Seit 23.12.: Vorher war jede Frisur eine geschlossene Schale und sah aus wie ein Helm.
+
+- **Haar** (`tools/figur/haar.py`): eine dünne Kappe trägt nur die Farbe, darauf liegen Karten mit gemalten Strähnen, die einem Wuchsfeld folgen (`fluss`: `pony`, `seite`, `zurueck`, `turm`, `knoten`). Werte je Gast in `haar` (`vorlagen.py`): `karten` Zahl, `lang`, `breit`, `wirr`, `lagen`, `kringel` (Welle), `rollen` (Dauerwelle), `kraus_` (Afro), `glieder` Stücke je Karte, `fern` jede wievielte im groben Netz bleibt. Wimpern und Barthaare sind dieselben Karten.
+- **Normalen des Haars** zeigen vom Kopf weg (`rund`), nicht von der Karte. Sonst liegt der Haaransatz im Schatten und wirkt wie eine Hutkrempe.
+- **Alphakanal der Bilder** ist kein Durchscheinen, sondern sagt dem Material (`src/world/style/figurShader.ts`), was es ist: unter 0,25 Loch, 0,58 Haar, 0,70 nasses Auge, um 0,77 Lippen und Metall, um 0,83 Haut, 1 Stoff. Haut bekommt am Schattenrand einen roten Saum. Rückseiten zeichnet nur das Haar. Wer Bilder neu speichert, muss den Alphakanal behalten.
+- **Gesicht** (`gesicht` in `malen.py`): Farbzonen, Lidränder, Lippen entlang des echten Mundspalts, Falten, weicher Haaransatz. Die Brauen sind gemalt, Karten sahen dort aufgeklebt aus.
+- Margit läuft seither über `tracht` und `teile` wie die Gäste, nur Morgenroth, Kopie und Lauscher noch über den alten Kleiderweg.
+- Vergleichen: `demo/gaeste.html?wer=herr,dame&shot=kopf&yaw=70` (neutrales Licht, `yaw` dreht, `leer=1`).
+
 ## Bewegung
 
 Tims Wunsch vom 22.12.: bessere Animationen, auch bei den Horrorfiguren. Vorher sprangen sie zwischen starren Haltungen.
@@ -100,9 +111,9 @@ Neue Erscheinung: Ort in kleinen Schritten versetzen (`changeProp(…, 'now')`, 
 
 ## Neu bauen
 
-`tools/figur/` macht aus der MakeHuman-Grundform fertige Dateien. Körpermaße, Kleidung, Frisuren und Farben stehen in `vorlagen.py`, Schnitt und Gewichte in `bauen.py`, die gemalte Oberfläche in `malen.py`, das grobe Netz in `vereinfachen.py`. Aufruf steht oben in `bauen.py`, rund zehn Sekunden je Figur. Danach `npx vitest run tests/figur.test.ts`.
+`tools/figur/` macht aus der MakeHuman-Grundform fertige Dateien. Körpermaße, Kleidung, Frisuren und Farben stehen in `vorlagen.py`, Schnitt und Gewichte in `bauen.py`, die gemalte Oberfläche in `malen.py`, das grobe Netz in `vereinfachen.py`. Aufruf steht oben in `bauen.py`, rund 20 Sekunden je Figur, mehrere Namen baut er zu viert nebeneinander. Danach `npx vitest run tests/figur.test.ts`.
 
-**Kleidung der Gäste.** `tracht` im Eintrag schaltet den neuen Weg ein: `teile.py` legt Kragen, Revers, Krawatte, Schluppe, Knöpfe, Gürtel, Taschen, Brille, Kette, Bart und Frisur als eigene Formen auf den Körper, `stoffe.py` malt Nadelstreifen, Tweed, Karo, Cord, Strick, Rauten, Blumen, Kreise und Jeans dazu Falten und Nähte. `leeren()` macht aus jedem Gast die leere Fassung. Morgenroth, Margit, Kopie und Lauscher laufen weiter über den alten Weg.
+**Kleidung der Gäste.** `tracht` im Eintrag schaltet den neuen Weg ein: `teile.py` legt Kragen, Revers, Krawatte, Schluppe, Knöpfe, Gürtel, Taschen, Brille, Kette, Bart und Frisur als eigene Formen auf den Körper, `stoffe.py` malt Nadelstreifen, Tweed, Karo, Cord, Strick, Rauten, Blumen, Kreise und Jeans dazu Falten und Nähte. `leeren()` macht aus jedem Gast die leere Fassung. Morgenroth, Kopie und Lauscher laufen weiter über den alten Weg.
 
 Ein weiterer Gast: Eintrag in `GAST` (`vorlagen.py`), beide Fassungen bauen, Name in `GAESTE` (`figur.ts`). Eine andere Figur: Name in `FIGUREN`.
 

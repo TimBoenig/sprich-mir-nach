@@ -11,6 +11,7 @@ import {
   type Texture,
 } from 'three';
 import type { DecayParams } from './decay';
+import { FIGUR_LOCH, figurShader } from './figurShader';
 import type { ColorName, Palette } from './palette';
 import { disposeTextures, paintTexture, PATTERN_SCALE, type PatternName } from './textures';
 
@@ -50,6 +51,8 @@ export interface MaterialSpec {
   rim?: number;
   /** Eigenes Bild (Schild, Plakat, Türschild) statt eines gemalten Musters. Liegt nach den UVs der Geometrie. */
   map?: Texture;
+  /** Bild einer Figur: Der Alphakanal trägt Löcher und Glanz (figurShader.ts). */
+  figur?: boolean;
   /** Nur noch aus Rücksicht auf alten Code vorhanden, ohne Wirkung. */
   patternStrength?: number;
   noJitter?: boolean;
@@ -390,6 +393,7 @@ export class StyleMaterials {
       depthWrite: opacity >= 1,
       side,
       flatShading: spec.flat ?? false,
+      alphaTest: spec.figur ? FIGUR_LOCH : 0,
     });
     if (spec.emissive) {
       material.emissive.copy(this.palette.at(spec.emissive, 0));
@@ -411,6 +415,7 @@ export class StyleMaterials {
     const shared = this.uniforms;
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, shared, own);
+      if (spec.figur) figurShader(shader);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${VERTEX_PARS}`)
         .replace('#include <project_vertex>', `#include <project_vertex>\n${VERTEX_MAIN}`);
@@ -424,7 +429,7 @@ export class StyleMaterials {
         .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${GLOSS_MAIN}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${RIM_MAIN}`);
     };
-    material.customProgramCacheKey = () => `band79:${spec.patternInObjectSpace ? 1 : 0}:${spec.map ? 1 : 0}`;
+    material.customProgramCacheKey = () => `band79:${spec.patternInObjectSpace ? 1 : 0}:${spec.map ? 1 : 0}${spec.figur ? ':figur' : ''}`;
 
     const entry: Managed = { material, spec };
     this.managed.add(entry);

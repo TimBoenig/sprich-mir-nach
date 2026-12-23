@@ -4,6 +4,7 @@
  */
 import { Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial, OrthographicCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer } from 'three';
 import { GAESTE, ladeFiguren, type Figur } from '../figur';
+import { FIGUR_LOCH, figurShader } from '../figurShader';
 import { createGestalt, POSES, type Wer } from '../gestalten';
 
 const q = new URLSearchParams(location.search), leer = q.has('leer'), shot = q.get('shot') ?? 'ganz';
@@ -24,7 +25,11 @@ scene.add(sonne);
 const boden = new Mesh(new PlaneGeometry(40, 8).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0x6a5c48 }));
 boden.receiveShadow = true; scene.add(boden);
 
-const materials = { make: (s: { map?: MeshStandardMaterial['map']; doubleSided?: boolean }) => new MeshStandardMaterial({ map: s.map ?? null, roughness: 0.85, side: s.doubleSided ? 2 : 0 }) };
+const materials = { make: (s: { map?: MeshStandardMaterial['map']; doubleSided?: boolean; figur?: boolean }) => {
+  const m = new MeshStandardMaterial({ map: s.map ?? null, roughness: 0.85, side: s.doubleSided ? 2 : 0, alphaTest: s.figur ? FIGUR_LOCH : 0 });
+  if (s.figur) { m.onBeforeCompile = figurShader; m.customProgramCacheKey = () => 'figur'; }
+  return m;
+} };
 const abstand = shot === 'ganz' || shot === 'seite' || shot === 'hinten' ? 0.92 : shot === 'hand' ? 0.8 : 0.36, figuren: Group[] = [];
 namen.forEach((wer, i) => {
   const fig = createGestalt(materials as never, { wer, leer, seed: 0.3, pose: POSES[q.get('pose') ?? 'gerade'] }), h = new Group();
@@ -43,4 +48,4 @@ if (shot === 'kopf') figuren.forEach((f) => { f.parent!.position.y += 1.55 - (f.
 const da = (): boolean => figuren.every((f) => !!((f.userData.figur as Figur).mesh.material as MeshStandardMaterial).map?.image);
 for (let i = 0; i < 80 && !da(); i++) await new Promise((r) => setTimeout(r, 50));
 renderer.render(scene, cam); renderer.render(scene, cam);
-Object.assign(window, { __ready: true });
+Object.assign(window, { __ready: true, __g: { scene, renderer, cam } });
