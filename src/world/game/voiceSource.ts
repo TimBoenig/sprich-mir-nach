@@ -168,7 +168,7 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
     const color = COLOR[e.speaker] ?? 'sun';
     for (const p of props) p.api.setTalking?.(true as never, color as never);
     // Der Vater spricht auch zu seinem eigenen Band mit, aus dem Nachhall sprechen alle Gesichter
-    const mund = !speakable(e.text) ? undefined : figure ?? world.prop(LIPPEN[e.id] ?? '') ?? (e.speaker === 'MORGENROTH' ? world.prop('morgenroth_sessel') : e.speaker === 'NACHHALL' ? [...(world.rooms.get(room ?? '')?.props.values() ?? [])].find((p) => p.def.type === 'nachhall' && p.group.visible) : undefined);
+    const mund = !speakable(e.text) ? undefined : figure ?? world.prop(LIPPEN[e.id] ?? '') ?? (e.speaker === 'MORGENROTH' ? world.prop('morgenroth') : e.speaker === 'NACHHALL' ? [...(world.rooms.get(room ?? '')?.props.values() ?? [])].find((p) => p.def.type === 'nachhall' && p.group.visible) : undefined);
     const spieler = [...(world.rooms.get(room ?? '')?.props.values() ?? [])].filter((p) => p.api.zeile && p.group.visible);
     for (const p of spieler) p.api.zeile(e.id as never, e.text as never);
     active = { mund, spieler, lief: false, line: e.id, speaker: e.speaker, text: e.text, seconds: e.seconds, props, at, kind, left: e.seconds + 0.4, dir: dirTo(at), tick: 0 };
