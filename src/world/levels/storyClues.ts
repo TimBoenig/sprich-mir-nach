@@ -23,7 +23,7 @@ export const CLUE_PROPS: Record<string, PropDef[]> = {
     { id: 'fund_foto_schild', type: 'schild', x: 0.02, z: 4.44, y: 1.36, rot: 90, params: { text: tr('Kinderfunk 1972'), w: 0.4, aspect: 5 } },
   ],
   hinterhaus: [
-    { id: 'fund_zeitung', type: 'aushang', x: 7.7, z: 0.004, y: 1.45, rot: 0, params: { text: tr('17. November 1979\nRundfunksprecherin\nverunglückt'), w: 0.44, ratio: 1.35, bild: 'juna', bildH: 0.5, grau: true } },
+    { id: 'fund_zeitung', type: 'aushang', x: 7.7, z: 0.085, y: 1.45, rot: 0, params: { text: tr('17. November 1979\nRundfunksprecherin\nverunglückt'), w: 0.44, ratio: 1.35, bild: 'juna', bildH: 0.5, grau: true } },
     { id: 'fund_hausordnung', type: 'schild', x: 6.4, z: 1.98, y: 1.45, rot: 180, params: { text: tr('Hausordnung\nfür das Personal\n1986'), w: 0.46, aspect: 1.3, art: 'zettel' } },
   ],
   regie: [

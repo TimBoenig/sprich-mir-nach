@@ -9,6 +9,8 @@ import { flee } from './flucht';
 import { hallFigures } from './scenes';
 import { T } from './text';
 import { aside, move, sfx, shock, shuffle, situation } from './util';
+import { LAUFZEIT } from '../../world/props/orgel';
+import { SCHWELLWERKE } from '../../world/levels/sendesaal';
 
 export const SEATS = 14;
 /** Lächeln, Augen zu, wegsehen, Hallo sagen, nicken: Zeile A3_SHW_J<n> (echt) oder A3_SHW_F<n> (Falle). */
@@ -26,6 +28,9 @@ export function makeRounds(rnd: () => number = Math.random): Round[] {
     return { action, real };
   });
 }
+
+/** Die Seitenwände des Saals (docs/world.md, „Sendesaal“): alle drei Jalousien zugleich. */
+export const walls = (s: Script, fn: 'setZwang' | 'setBesetzt' | 'setNah' | 'setMund', v: number | boolean | null): void => { for (const w of SCHWELLWERKE) move(s, w.id, fn, v); };
 
 /** Hat der Spieler die Aktion innerhalb von `seconds` gemacht? */
 async function did(s: Script, action: number, seconds: number): Promise<boolean> {
@@ -49,22 +54,40 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
   for (let i = 0; i < SEATS; i++) s.cue(`prop.show:saal_r_${i}`, { on: true });
   s.cue('room.lights:sendesaal', { on: true });
   s.cue('prop.on:saal_kegel', { on: true });
+  move(s, 'saal_pfeifen', 'still');
+  move(s, 'saal_bogen', 'setWert', 0);
+  walls(s, 'setZwang', null); walls(s, 'setMund', false); walls(s, 'setNah', 0); walls(s, 'setBesetzt', true);
   move(s, 'show.board', 'setChase', true);
   board('A3_SHW_T0');
   await s.say('A3_SHW_02');
   await s.reach('zone.sendesaal.stage', { fallbackWait: 1, goal: T('ZIEL_SHW_2') });
-  await s.say('A3_SHW_03');
   ctx.player.movementLocked = true;
+  const tafel = s.obj('show.board');
+  if (tafel) { const p = tafel.getWorldPosition(tafel.position.clone()); p.y -= 0.7; void ctx.player.lookAt(p, 1.4); }
   let right = 0, wrong = 0;
   const up = new Set<number>();
-  /** Jemand im Publikum steht auf. */
+  /** Jemand im Publikum steht auf: Erst läuft das Licht durch die Pfeife über seinem Platz, dann erhebt er sich. */
   const rise = (): void => {
     const left = Array.from({ length: SEATS }, (_, i) => i).filter((i) => !up.has(i));
     const i = left[Math.floor(Math.random() * left.length)];
     if (i === undefined) return;
     up.add(i);
-    s.cue(`prop.change:saal_r_${i}`, { params: { pose: 'stehen' } });
-    sfx(s, 'bed_creak', `saal_r_${i}`, 0.8);
+    move(s, 'saal_pfeifen', 'gast', i);
+    move(s, 'saal_bogen', 'setWert', up.size / SEATS);
+    walls(s, 'setNah', up.size / SEATS);
+    sfx(s, 'pipe_hit', 'saal_orgel', 0.9);
+    void s.wait(LAUFZEIT).then(() => {
+      s.cue(`prop.change:saal_r_${i}`, { params: { pose: 'stehen' } });
+      sfx(s, 'bed_creak', `saal_r_${i}`, 0.8);
+    }).catch(() => { /* Abschnitt verlassen */ });
+  };
+  /** Alle zusammen: Die Wände reißen auf, und auch die dahinter sprechen mit. Danach bleiben sie angelehnt. */
+  const choir = (on: boolean): void => {
+    move(s, 'saal_pfeifen', on ? 'alle' : 'still', true);
+    walls(s, 'setMund', on); walls(s, 'setZwang', on ? 1 : 0.1);
+    if (on) sfx(s, 'pipes_scream', 'saal_orgel', 0.45);
+    else { move(s, 'saal_bogen', 'setWert', up.size / SEATS); for (const i of up) move(s, 'saal_pfeifen', 'gast', i); }
+    if (on) move(s, 'saal_bogen', 'setWert', 1);
   };
   const miss = async (line: string, points: number): Promise<void> => {
     wrong++;
@@ -76,7 +99,9 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
     if (wrong <= 2 || wrong % 3 === 0) await s.say('A3_SHW_X1');
   };
   try {
+    await s.say('A3_SHW_03');
     s.brief('show');
+    move(s, 'saal_pfeifen', 'summ');
     await s.say('A3_SHW_04');
     move(s, 'show.board', 'setChase', false);
     board('A3_SHW_T2');
@@ -85,6 +110,8 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
       s.count(i + 1, rounds.length);
       // Neutral anfangen, damit ein altes Lächeln nicht als Antwort zählt.
       await s.until(() => !cam.smiling && !cam.eyesClosed && !cam.lookingAway, 4);
+      // Junas Pfeife über dem Mikrofon leuchtet, wenn sie summt. Nach der Publikumsrunde ist sie tot, dann zählt nur noch das Ohr.
+      if (r.real && i < 6) move(s, 'saal_pfeifen', 'summ');
       await s.say(`A3_SHW_${r.real ? 'J' : 'F'}${r.action + 1}`, { extraWait: 0 });
       const yes = await did(s, r.action, window);
       if (yes === r.real) {
@@ -101,22 +128,28 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
       s.clearGoal(g);
 
       // Publikumsrunde: Er hat nicht gesummt. Wer trotzdem spricht, hört sich gleich aus vierzehn Mündern.
-      move(s, 'saal_fluegel', 'press', true);
+      move(s, 'saal_orgel', 'press', true);
+      walls(s, 'setZwang', 0.16); // Die Wände gehen einen Spalt auf. Dahinter steht der Rest des Publikums.
+      sfx(s, 'creak', 'saal_schweller_n1', 1);
       await s.say('A3_SHW_05');
       const spoke = await s.task(T('ZIEL_SHW_4'), () => s.takeVoice('SAAL', () => s.speech(0.4, 8, undefined, false)), { kind: 'do', rule: 'show' });
       if (spoke) {
         ctx.completeness.give('give.noise', 4);
         await s.say('A3_SHW_06');
         s.sub('SUB_72');
+        choir(true);
         await s.clip(ctx.services.get('clips').hasAudio('SAAL') ? 'SAAL' : 'S7', undefined, undefined, 'choir');
+        choir(false);
         rise(); rise();
       } else {
         await s.say('A3_SHW_07');
         s.sub('SUB_72');
+        choir(true);
         await s.clip('NAME', undefined, undefined, 'choir');
+        choir(false);
         await s.say('A3_SHW_08');
       }
-      move(s, 'saal_fluegel', 'press', false);
+      move(s, 'saal_orgel', 'press', false);
       shock(s, 'saal_chor', 0.6);
       await s.say('A3_SHW_09');
       const g2 = s.goal(T('ZIEL_SHW_3'), { kind: 'do', rule: 'show' });
@@ -132,6 +165,7 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
     if (wrong === 0) ctx.completeness.erase(5);
     // Licht aus. Als es wiederkommt, ist kein Stuhl mehr besetzt.
     s.cue('sfx:power_down');
+    walls(s, 'setZwang', 0); move(s, 'saal_pfeifen', 'still'); move(s, 'saal_bogen', 'setWert', 0);
     s.cue('room.lights:sendesaal', { on: false }); s.cue('prop.on:saal_kegel', { on: false }); s.cue('prop.on:show.board', { on: false }); s.cue('torch:off');
     await s.wait(1.2);
     s.sub('SUB_70');
@@ -139,7 +173,11 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
     await s.wait(3.5);
     await s.say('A3_SHW_11');
     for (let i = 0; i < SEATS; i++) s.cue(`prop.show:saal_r_${i}`, { on: false });
+    walls(s, 'setBesetzt', false);
     await s.wait(3);
+    // Die Wände stehen offen, und dahinter ist niemand mehr.
+    walls(s, 'setZwang', 1);
+    sfx(s, 'creak', 'saal_schweller_s', 1);
     s.cue('sfx:flicker'); s.cue('torch:on');
   } finally { ctx.player.movementLocked = false; }
   s.cue('door.unlock:tuer_empfang');

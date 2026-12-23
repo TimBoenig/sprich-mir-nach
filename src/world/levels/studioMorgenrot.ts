@@ -196,7 +196,7 @@ const gangSize = { w: 3, d: 18 };
 const sonnengang: RoomDef = {
   id: 'sonnengang', name: 'Sonnengang', x: 2.8, z: -18.2, ...gangSize, surface: 'linoleum',
   floor: 'lino', wall: 'wall',
-  lamps: [{ x: 1.5, z: 1.5 }, { x: 1.5, z: 4.5 }, { x: 1.5, z: 7.5 }, { x: 1.5, z: 10.5 }, { x: 1.5, z: 13.5 }, { x: 1.5, z: 16.5 }],
+  lamps: [1.5, 4.5, 7.5, 10.5, 13.5, 16.5].map((z) => ({ x: 1.5, z, fixture: 'oval' as const })),
   triggers: [
     { id: 'gang_anfang', x: 0, z: 14.5, w: 3, d: 3.5 }, { id: 'gang_mitte', x: 0, z: 7.5, w: 3, d: 3 },
     { id: 'gang_ende', x: 0, z: 0, w: 3, d: 3 },
@@ -531,7 +531,7 @@ const schleuse: RoomDef = {
     // Spieler steht in der Mitte und schaut nach Westen auf Kamera und Monitor über der Ausgangstür.
     { id: 'schleuse_marke', type: 'st_platz', x: 2.5, z: 1.2, rot: -90, params: { visual: 'marke', prompt: tr('Auf die Markierung stellen'), lookDist: 2.2, lookY: 1.9, lookLimit: 35, allowLeave: false } },
     { id: 'schleuse_monitor', type: 'monitor', x: 0.22, z: 0.45, y: 1.55, rot: 90, params: { size: 0.8, text: tr('BITTE\nLÄCHELN') } },
-    { id: 'schleuse_spruch', type: 'schild', ...wall(schleuseSize, 'n', 2.1, 1.75), params: { text: tr('Bitte lächeln.'), w: 1.2, aspect: 4 } },
+    { id: 'schleuse_spruch', type: 'schild', ...wall(schleuseSize, 'n', 2.1, 1.86), params: { text: tr('Bitte lächeln.'), w: 1.2, aspect: 4 } },
     aufnahme('schleuse_aufnahme', schleuseSize, 's', 2.1, 2.2), vu('schleuse_vu', schleuseSize, 's', 0.9),
   ],
 };

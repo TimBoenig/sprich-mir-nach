@@ -53,6 +53,11 @@ export function createSetpieces(world: World, camera: THREE.Camera): Setpieces {
         const licht = (world.prop('lager_form_0417')?.api.getLight as (() => number) | undefined)?.() ?? 0;
         world.room('rohlingslager')?.lamps.find((l) => l.def.always)?.handle.setIntensity?.(licht);
       }
+      // Das Nachtlicht im Schlafsaal (props/nachtsaal.ts)
+      if (world.isRoomVisible('schlafsaal')) {
+        const licht = (world.prop('schlaf_saal')?.api.getLight as (() => number) | undefined)?.() ?? 1;
+        world.room('schlafsaal')?.lamps.find((l) => l.def.always)?.handle.setIntensity?.(licht * 0.28);
+      }
       if (tick < 0.1) return;
       const step = tick; tick = 0;
       if (decay < 0.3 || busy) return;
@@ -66,16 +71,16 @@ export function createSetpieces(world: World, camera: THREE.Camera): Setpieces {
         const t = away('geraeusch_tuer', step, closed);
         if (t > 4) api('geraeusch_tuer').swing?.(t > 12 ? 0.8 : 0.25);
       } else if (room === 'sendesaal') {
-        // Der Flügel spielt stumm, solange man ihm den Rücken zukehrt oder weit weg ist.
-        away('saal_fluegel', step, closed);
-        const p = world.prop('saal_fluegel')?.group;
-        if (p) api('saal_fluegel').press?.(Math.hypot(p.position.x - cam.x, p.position.z - cam.z) > 3.2);
+        // Die Orgel spielt stumm, solange man ihm den Rücken zukehrt oder weit weg ist.
+        away('saal_orgel', step, closed);
+        const p = world.prop('saal_orgel')?.group;
+        if (p) api('saal_orgel').press?.(Math.hypot(p.position.x - cam.x, p.position.z - cam.z) > 3.2);
       } else if (room === 'schlafsaal') {
         // Der Rollwagen ist einen Meter weiter, wenn man vom anderen Ende zurückschaut.
         if (!wagon && away('schlaf_wagen', step, closed) > 6 && Math.hypot((world.prop('schlaf_wagen')?.group.position.z ?? 0) - cam.z) > 4) {
           wagon = true;
-          world.changeProp('schlaf_wagen', { x: 3.0, z: 1.15, rot: 24 });
-          world.changeProp('schlaf_akte', { x: 3.2, z: 1.1, rot: 16 });
+          world.changeProp('schlaf_wagen', { x: 4.05, z: 0.46, rot: -14 });
+          world.changeProp('schlaf_akte', { x: 4.22, z: 0.44, rot: -22 });
         }
       }
     },

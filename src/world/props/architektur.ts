@@ -108,30 +108,6 @@ registerProp('scheinfenster', (b) => {
   });
 });
 
-registerProp('loge', (b) => {
-  /** Kleine Loge hoch an der Saalwand: Brüstung mit Samt, dahinter Schwärze, darin ein reglos Sitzender. Ursprung an der Wand, Unterkante. params: w, h, gast */
-  const w = b.p('w', 1.7), h = b.p('h', 1.35), t = 0.5, holz = b.m({ color: 'wood', roughness: 0.4 } as never), samt = b.m({ color: 'coral', grime: 1.5, roughness: 1 } as never), gold = b.m({ color: 'sun', roughness: 0.35, grime: 1 } as never), nacht = b.m({ color: 'black', grime: 0, roughness: 1 } as never);
-  put(b.group, rbox(w - 0.1, h, 0.02, nacht, 0), 0, h / 2, 0.012);
-  put(b.group, rbox(w + 0.1, 0.12, t + 0.04, holz, 0), 0, 0, t / 2);
-  put(b.group, rbox(w, 0.52, 0.06, samt, 0), 0, 0.3, t - 0.03);
-  for (let i = 0; i < 7; i++) put(b.group, rbox(0.02, 0.5, 0.02, gold, 0), -w / 2 + 0.1 + (i * (w - 0.2)) / 6, 0.3, t + 0.005);
-  put(b.group, rbox(w + 0.06, 0.05, 0.13, gold, 0), 0, 0.58, t - 0.03);
-  for (const s of [-1, 1]) { put(b.group, rbox(0.08, h + 0.1, t, holz, 0), s * (w / 2), h / 2, t / 2); put(b.group, rbox(0.28, h - 0.55, 0.04, samt, 0), s * (w / 2 - 0.18), 0.55 + (h - 0.55) / 2, t - 0.12); }
-  put(b.group, rbox(w + 0.12, 0.1, t + 0.04, holz, 0), 0, h + 0.05, t / 2); put(b.group, rbox(w + 0.14, 0.03, 0.02, gold, 0), 0, h + 0.03, t + 0.03);
-  if (!b.p('gast', true)) return;
-  const x = (rng(b.id)() - 0.5) * w * 0.4;
-  const kopf = put(b.group, ball(0.1, nacht, 12), x, 0.98, 0.2); kopf.scale.y = 1.25;
-  put(b.group, cyl(0.045, 0.06, 0.12, nacht, 8), x, 0.83, 0.2); put(b.group, cyl(0.13, 0.22, 0.34, nacht, 10), x, 0.63, 0.2).scale.z = 0.7;
-});
-
-registerProp('deckensegel', (b) => {
-  /** Geschwungenes Holzsegel für den Klang, von der Decke abgehängt. Ursprung an der Decke, Mitte. params: w (längs X), d, tief, neig (Grad) */
-  const w = b.p('w', 6), d = b.p('d', 1.1), tief = b.p('tief', 0.45), n = 10, holz = b.m({ color: 'wood', pattern: 'panel', patternColor: 'black', roughness: 0.4 } as never), seil = b.m({ color: 'black' } as never);
-  const g = put(b.group, new THREE.Group(), 0, -tief, 0, THREE.MathUtils.degToRad(b.p('neig', 8)));
-  for (let i = 0; i < n; i++) { const u = (i + 0.5) / n - 0.5, y = -0.32 * (0.25 - u * u) * d; const l = put(g, rbox(w, 0.025, d / n + 0.012, holz, 0), 0, y, u * d); l.rotation.x = -0.64 * u; }
-  for (const x of [-w * 0.42, w * 0.42]) for (const z of [-d * 0.4, d * 0.4]) rod(b.group, [x, 0, z], [x, -tief, z], 0.006, seil, 4);
-});
-
 registerProp('bahnhaken', (b) => {
   /** Einzelner Bügel an der Laufschiene mit leuchtendem Nummernschild auf Augenhöhe: ein freier Platz in der Reihe. Vorn ist +Z. params: text, h (Höhe der Schiene) */
   const h = b.p('h', 2.66), eisen = b.m({ color: 'black', roughness: 0.35, metalness: 0.6 } as never), halter = put(b.group, part('haken'));

@@ -43,5 +43,8 @@ Die Zahl sichtbarer Lichter muss gleich bleiben, sonst übersetzt three.js alle 
 
 ## Zeichenaufrufe
 - `World.cullRooms()` blendet beim Zeichnen Räume aus, die durch keine Tür im Blickfeld liegen. `RoomRuntime.visible` (Licht, Veränderungen hinter dem Rücken) ändert sich dadurch nicht. Räume mit Requisiten außerhalb ihrer Wände bleiben stehen. Das gilt auch für Filmkameras vor dem Haus und für Türen zwischen zwei ausgeblendeten Räumen.
+- Zweite Stufe (`World.hookScene`, `core/portals.ts`): In Nachbarräumen fällt jedes Mesh weg, das neben der Türöffnung hinter der Wand liegt, und die Kulisse vor dem Haus (`World.kulisse`) wird nur durch Fenster und Türen ins Freie gezeichnet. Das läuft über `layers`, nicht über `visible`, und endet vor den Schatten. Wer Dinge baut, die weit über ihre Hüllkugel hinausragen (eigener Shader, Animation), setzt `frustumCulled = false`, dann bleiben sie stehen.
+- Neue Öffnungen brauchen einen Eintrag in `connections` oder `windows`, sonst ist dahinter nichts zu sehen.
+- Gemessen am 23.12. auf Niedrig über alle Abschnitte: 15 % weniger Zeichenaufrufe, 9 % weniger Dreiecke, im besten Fall 37 % (act3.reverse) und 48 % (act1.tea). Das Bild ist gleich, nur durch die Ritzen geschlossener Türen scheint kein Tageslicht mehr.
 - `bake()` gibt Requisiten aus vier oder mehr Materialien einen gemeinsamen Schattenkörper (unsichtbares Mesh `nur-schatten`).
 - Teuer bleiben die Figuren: rund 19 Meshes je Figur, im Schatten noch einmal so viele.

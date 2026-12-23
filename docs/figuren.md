@@ -62,6 +62,25 @@ Tims Wunsch vom 22.12. nach der Vater-Szene: viel mehr davon, nichts, was sich w
 - Das Webcam-Bild auf der Kopie läuft über `MirrorFace` wie im Spiegel: nur im Grafikspeicher, nie gespeichert, nicht im Streamer-Modus, ohne Kamera gemaltes Gesicht.
 - Bauen: `zugewachsen` (Haut über dem Gesicht), `dutt`, `kapuze`, `band` (Stufen, je ein Bild `_band`, `_halb`) in `vorlagen.py`. Zubehör wie Brille, lose Bänder und Trichter entsteht in `src/world/style/zubehoer.ts`.
 
+## Die Erscheinungen
+
+Bis zum 23.12. trugen alle Erscheinungen aus `src/dread` den gewöhnlichen Gast. Jetzt gehört jeder ein eigener Körper (`WESEN` in `figur.ts`, Zuordnung `KOERPER` in `src/dread/wesen.ts`):
+
+| Figur | Aussehen | Wo | Gesicht |
+|---|---|---|---|
+| `pfoertner` | rote Livree mit Mütze und Schlüsselbund. Sein Gesicht ist eine Tür mit Schloss | `follower` | `offen`: die Tür steht einen Spalt offen. `schrei`: sie schlägt auf, dahinter ein einziges großes Auge |
+| `kameramann` | läuft auf allen vieren, Fernsehkamera statt Kopf, aus dem Rücken drei Stativbeine, die sich Boden oder Decke suchen | `skitter`, `ceiling` | das rote Licht und die Linse |
+| `tapetenmann` | ganz aus der Tapete des Hauses, Bahnen lösen sich von ihm | die Gestalt (`dread_gestalt`), `peek` | wie die Gäste |
+| `blindekuh` | sechs fremde Hände halten ihr Augen und Mund zu, die Arme kommen aus ihrem Rücken | Augen-zu-Phase und Inventur (`closeup.ts`) | `offen`, `schrei`: die Hände lassen nacheinander los |
+| `kauernde` | nasses Haar bis auf den Boden, dahinter nur Haut und ein halber Mund | `corner` | `offen`: der Mund grinst |
+
+- Der Nachahmer (`mimic`) bleibt mit Absicht ein gewöhnlicher Gast: Er wirkt nur, wenn man ihn zuerst für einen Menschen hält.
+- Zubehör in `src/world/style/wesenteile.ts`. Es richtet sich nach den Gesichtsformen, deshalb müssen die Szenen nichts davon wissen: `setFace('schrei')` genügt. Keins bringt ein Licht mit.
+- Das Haar der Kauernden sind 74 gerechnete Ketten, die auf Schultern, Knien und Boden liegen. Weiter als 14 m weg ruht die Rechnung.
+- Die Bilder lädt `warmup.ts` als Letztes vorab, weil die Figuren in keinem Raum stehen.
+- Bauen: `tuer` (Gesicht als Tür), `tapete` (Muster und Größe), `handschuh`, `rachen` (Farbe der Mundhöhle) in `vorlagen.py`.
+- Ansehen: `demo/gestalten.html?wer=pfoertner&face=schrei&shot=portrait`, im Spiel `node tools/playtest/spuk.mjs follower sonnengang --at 1.5,6,0 --walk 9 --times 6 --turn 5`. `nah` statt `follower` zeigt den Schreck der Augen-zu-Phase.
+
 ## Bewegung
 
 Tims Wunsch vom 22.12.: bessere Animationen, auch bei den Horrorfiguren. Vorher sprangen sie zwischen starren Haltungen.
