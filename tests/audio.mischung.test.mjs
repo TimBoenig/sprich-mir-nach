@@ -7,7 +7,7 @@ import { PROFILES } from '../src/audio/speech';
 import { studioMorgenrot } from '../src/world/levels/studioMorgenrot';
 
 const SR = 44100;
-const sine = (amp: number, seconds = 2, hz = 1000): Float32Array => Float32Array.from({ length: SR * seconds }, (_, i) => amp * Math.sin((2 * Math.PI * hz * i) / SR));
+const sine = (amp, seconds = 2, hz = 1000) => Float32Array.from({ length: SR * seconds }, (_, i) => amp * Math.sin((2 * Math.PI * hz * i) / SR));
 
 describe('Lautheit', () => {
   it('misst wie die Norm: 1 kHz mit voller Aussteuerung auf einem Kanal ist -3 LUFS', () => {
@@ -23,7 +23,7 @@ describe('Lautheit', () => {
     expect(levelTo(-20, -70)).toBe(1);
   });
   it('gleicht leise und laute Aufnahmen an, ohne Geflüstertes ganz einzuebnen', () => {
-    const end = (from: number): number => from + 20 * Math.log10(levelTo(-20, from));
+    const end = (from) => from + 20 * Math.log10(levelTo(-20, from));
     expect(end(-29)).toBeGreaterThan(-22);
     expect(end(-29)).toBeLessThan(end(-19));
     expect(end(-19) - end(-29)).toBeLessThan(2);
@@ -36,7 +36,7 @@ describe('Lautheit', () => {
 
 describe('Klingende Dinge', () => {
   it('stehen wirklich in der Welt', () => {
-    const types = new Set(studioMorgenrot.rooms.flatMap((r) => r.props.map((p) => p.type)));
+    const types = new Set(studioMorgenrot.rooms.flatMap((r) => (r.props ?? []).map((p) => p.type)));
     expect(Object.keys(PROP_SOUNDS).filter((t) => !types.has(t))).toEqual([]);
   });
 });
