@@ -67,6 +67,7 @@ export const endings: PhaseDef[] = [
       'EA_04', 'EA_05', 'EA_07',
       ...(ctx.flags.get('margit_free') ? ['EA_09'] : []),
       ...(ctx.flags.has('echo_off') ? [ctx.flags.get('echo_off') ? 'EA_14' : 'EA_15'] : []),
+      ...(ctx.flags.get('farewell_given') || ctx.flags.get('echo_off') ? [] : ['EA_19']),
       ...(ctx.flags.get('fixed') === 'juna' ? ['EA_16'] : []),
       ...(ctx.flags.has('zuhause_gewarnt') ? [ctx.flags.get('zuhause_gewarnt') ? 'EA_17' : 'EA_18'] : []),
     ]);

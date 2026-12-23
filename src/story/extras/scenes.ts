@@ -14,7 +14,7 @@ import { horror } from '../horror';
 import { gazeWalk } from './blick';
 import { T } from './text';
 import { lager } from './marsch';
-import { around, aside, beside, freeSpot, move, sfx, shock } from './util';
+import { around, beside, freeSpot, move, sfx, shock } from './util';
 import type { ClipId } from '../../tv/programme';
 import { spiegelung } from './spiegelung';
 import { forWhomOnTv } from './forWhom';
@@ -174,6 +174,7 @@ export const extraPhases: PhaseDef[] = [
     await s.say('A2_KUE_08');
     await s.say('A2_KUE_09');
     await s.say('A2_KUE_10');
+    await s.say('A2_KUE_11');
     mappe(s)?.fund('M1');
     s.next();
   }),
@@ -227,8 +228,8 @@ export const extraPhases: PhaseDef[] = [
     s.cue('sfx:gong');
     await s.say('A3_UHR_01');
     ctx.bus.emit('uhr:start' as never, {} as never);
-    aside(s, 'A3_UHR_02');
-    await s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_TV_2') });
+    // Was auf dem Spiel steht und wohin es geht. Beides hört jeder ganz, auch wer schon losläuft.
+    await Promise.all([s.reach('zone.hall', { fallbackWait: 1, goal: T('ZIEL_TV_2') }), s.sayAll('A3_UHR_02', 'A3_ZIE_01')]);
     s.cue('actor.hide:tv_gast');
     s.next();
   }),

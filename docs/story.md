@@ -117,7 +117,7 @@ Mehr in Abschnitt 15.
 
 ### Warum du da bist
 
-Du hast eine Einladung bekommen: „Jemand, der Sie vermisst, hat Sie empfohlen." Das Spiel sagt nie, wer. In Akt 4 findest du die Karteikarte: Empfohlen von: 0417. Die Einladung war aus deiner eigenen, noch gar nicht aufgenommenen Stimme vorformuliert, als Lücke, die auf dich wartet.
+Du hast eine Einladung bekommen: „Jemand, der Sie vermisst, hat Sie empfohlen: M. S.“ Das ist Margit Sander, der Gast vor dir und früher deine Lehrerin. In der Kabine wurde sie gefragt, für wen ihr Andenken ist. Sie hat keine Kinder, nur Klassen, und an eines der Kinder denkt sie noch oft. Mehr hat das Haus nicht gebraucht: Die Einladung schreibt es selbst, mit ihrer Stimme. Genauso lädt es am Ende mit deiner Stimme den Menschen ein, an den du gedacht hast (Abschnitt 29).
 
 ## 10. Figuren ausführlich
 
@@ -652,3 +652,22 @@ Anlass: Tim, 22.12.: mehr Szenen wie die mit dem Vater. Originell, nichts, was s
 **Im Gleichschritt (Rohlingslager).** Das Lager wird geräumt. Die Andenken ziehen in einer Reihe unter der Deckenschiene hinaus, unter dem Schild 0417 ist ein Platz frei. Gehen sie, geh. Stehen sie, steh, dann drehen sich alle Köpfe. Niemand hetzt: Bleibt der Spieler zurück, wartet die ganze Reihe auf ihn.
 
 **Das leere Lager (Stromausfall).** Vier Sicherungen lang standen die Rohlinge um den Kasten herum. Als das Licht angeht, ist der Raum leer. Nasse Fußspuren führen hinaus, dorthin, wo der Spieler jetzt hinmuss.
+
+## 29. Fassung 9: Ein Ziel, ein Grund
+
+Wer das Spiel zum ersten Mal spielt, soll vier Fragen beantworten können. Dafür ist keine Szene dazugekommen, nur sechs Sätze, zwei Blätter und klarere Texte.
+
+| Frage | Antwort | Wo man sie erfährt |
+|---|---|---|
+| Wer bin ich, und warum ich? | Margits früherer Schüler, Gast 0417. Sie hat an mich gedacht. | „M. S.“ auf Formular und Einladung, `A2_KUE_11` in der Teeküche, Karteikarte 0417 im Archiv, `A4_MAR_08` an der Tür |
+| Was passiert hier? | Alles, was ich gebe, geht an meine Kopie. Bei 100 % geht sie statt mir. | Akt 2 wie bisher, in der Mappe jederzeit unter „Worum es geht“ |
+| Wohin, und was steht auf dem Spiel? | Um sechs öffnet die Tür für einen von beiden. Junas Vater hat sie gebaut, er sitzt im Archiv. | `A3_UHR_02` und `A3_ZIE_01` nach dem Sendeschluss, `A3_PLN_05` nach dem Plan |
+| Warum endet es so? | Eine Kopie kann nur, was man ihr gegeben hat. | Morgenroths Zettel im Archiv, danach die Tür und die Tafeln der Enden |
+
+**Der Kernsatz.** „Eine Kopie kann alles, was man ihr gegeben hat. Sonst nichts.“ Ende A gelingt, weil der Spieler etwas Neues tut. Ende B kommt, weil nichts mehr übrig ist. Ende C kommt, weil Juna ein Wort bekommt, das ihr nie jemand gegeben hat.
+
+**Die Kette.** Jeder Gast lädt den nächsten ein, ohne es zu wissen: 0416 Margit, 0417 der Spieler, 0418 der Mensch aus der Kabine. Karte 0417 kommt im Archiv deshalb vor Karte 0418.
+
+**Reihenfolge der Enthüllungen.** Dass Dr. Morgenroth Junas Vater ist, sagt Juna jetzt schon nach dem Sendeschluss. Was aus ihm geworden ist, sieht man weiter erst im Archiv.
+
+**Namen.** Der Sprecher „???“ heißt im Untertitel „Nachhall“, „0417“ heißt „Deine Kopie“. Zwei namenlose Stimmen auseinanderzuhalten, war für neue Spieler nicht zu schaffen.
