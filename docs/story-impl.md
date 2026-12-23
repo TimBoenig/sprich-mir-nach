@@ -143,12 +143,6 @@ Konzept in `docs/story.md` Abschnitt 27. Tests: `tests/story.v8.test.ts`.
 - `extras/marsch.ts` (in `act4.return`): `aufWeg` legt die Reihe unter die Schiene `bau_lager_bahn`. Wird die Schiene verlegt, muss `WEG` mit, der Test meldet es. Während des Marsches sind die Türen in `SEITEN` zu, damit niemand der Reihe davonläuft. Ereignisse: `marsch:geh`, `marsch:halt`, `marsch:warten`. `lager(s, voll)` zeigt oder versteckt alle Rohlinge im Lager; wer das Lager danach wieder voll braucht, ruft es am Anfang seines Abschnitts auf.
 - Testspieler: `__bot.still` hält beim Gruppenbild still, `__bot.stur` läuft bei Halt weiter.
 
-## Das eigene Gesicht (23.12.)
-
-- `extras/spiegelung.ts` (Schluss von `act3.tv`): Der tote Fernseher spiegelt den Spieler. Zeiten in `ABLAUF`, `nachlauf` lässt das Bild unmerklich zurückfallen, `Nachbild` hält die letzten sechs Sekunden und findet das Bild mit geschlossenen Augen. Ohne Kamera und im Streamer-Modus ein Schattenriss, der Maus und Stick folgt. Alle Flächen werden im `finally` verworfen. Test: `tests/story.spiegelung.test.ts`.
-- `act4.morning`, `eigeneBilder`: Beim Stand 5 hängen einmal die Schreckbilder des Spielers in den drei Rahmen (Dienst `andenken`, Requisite `bild` hat dafür `setTexture`). Richtig ist umkehren. Ohne Kamera kommt stattdessen ein gewöhnlicher Fehler.
-- Schrecks in Szenen weiter mit `shock(s, id, stärke)`. Ob es knallt, entscheidet `src/horror/bogen.ts` nach der id.
-
 ## Rückblick und Einstiegshilfen
 - Mappe (M) ist ein Buch mit Registerblättern: Überblick, Was bisher geschah, Wer ist wer, Was ich weiß, Fundstücke, Zuletzt gesagt. Überall steht das Neueste oben, Neues ist mit Textmarker angestrichen. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. M öffnet immer den Überblick. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
 - Bedienung: Klick auf eine Seite, A / D oder Mausrad blättert, W / S oder ein Registerblatt springt zum Kapitel, Einträge im Überblick und im Verzeichnis führen auf ihre Seite. Gerollt wird nirgends: `umbrechen` verteilt die Blöcke auf Seiten, gemessen wird im unsichtbaren `.messe`. Neue Inhalte als weitere HTML-Blöcke in `kapitel()` (`mappe.ts`).

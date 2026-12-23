@@ -448,7 +448,7 @@ export default defineModule({
       shock: (intensity) => { if (soft()) sound('sub_boom', undefined, 0.4); else void audio()?.shock?.('hit', { intensity, gap: 0 }); },
       dark: (seconds) => { snapLeft = Math.max(snapLeft, seconds); },
       spotFree: (x, z, id, margin) => spotFree(x, z, id ? stage()?.world.room(id) ?? null : room(), margin),
-      findSpot: findSpot,
+      findSpot,
       doorways: () => doorwaySpots().map((d) => ({ door: d.door, room: d.other.id })),
     };
     const wesen = createWesen(env);

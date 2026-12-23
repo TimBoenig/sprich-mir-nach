@@ -1,5 +1,5 @@
 /**
- * Schluss von act3.tv: Der Fernseher ist aus, und im toten Glas sitzt man selbst (docs/story.md, Abschnitt 29).
+ * Schluss von act3.tv: Der Fernseher ist aus, und im toten Glas sitzt man selbst (docs/spannungsbogen.md).
  *
  * Man sieht sich, wie man sich in jedem schwarzen Bildschirm sieht. Dann hängt das Spiegelbild etwas nach, immer mehr, und irgendwann
  * folgt es gar nicht mehr. Es hat die Augen zu, während man es ansieht. Es kommt näher und sagt mit der eigenen Stimme den Satz vom

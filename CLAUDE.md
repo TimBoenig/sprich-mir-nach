@@ -48,7 +48,7 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 | `src/sensor/camera`, `src/sensor/mic` | Gesicht, Blinzeln, Lächeln; Pegel, Summen, Aufnahme | `camera.md`, `mic.md` |
 | `src/world` | Räume als Daten (`levels/`), Möbel (`props/`), Look (`style/`), Namen und Zustand je Abschnitt (`game/names.ts`) | `world.md`, `art.md`, `bilder.md`, `figuren.md` |
 | `src/story` | Abschnitte (`phases/`, `extras/`), Reihenfolge (`extras/order.ts`), Mappe | `story-impl.md`, `story.md` |
-| `src/horror` | die großen Situationen (Augen zu, Lauschen, Spiegel …) | `horror.md` |
+| `src/horror` | die großen Situationen (Augen zu, Lauschen, Spiegel …), Spannungsbogen und Wucht der Schrecks (`bogen.ts`) | `horror.md`, `spannungsbogen.md` |
 | `src/tv`, `src/film` | Videos auf den Fernsehern, Filmsequenzen im Vollbild | `tv.md` |
 | `src/kino` | Kamerafahrten durch die Spielwelt (Einleitung, Enden) | `kino.md` |
 | `src/dread` | Grusel zwischen den Situationen | `dread.md` |

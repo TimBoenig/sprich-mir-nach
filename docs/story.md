@@ -652,11 +652,3 @@ Anlass: Tim, 22.12.: mehr Szenen wie die mit dem Vater. Originell, nichts, was s
 **Im Gleichschritt (Rohlingslager).** Das Lager wird geräumt. Die Andenken ziehen in einer Reihe unter der Deckenschiene hinaus, unter dem Schild 0417 ist ein Platz frei. Gehen sie, geh. Stehen sie, steh, dann drehen sich alle Köpfe. Niemand hetzt: Bleibt der Spieler zurück, wartet die ganze Reihe auf ihn.
 
 **Das leere Lager (Stromausfall).** Vier Sicherungen lang standen die Rohlinge um den Kasten herum. Als das Licht angeht, ist der Raum leer. Nasse Fußspuren führen hinaus, dorthin, wo der Spieler jetzt hinmuss.
-
-## 29. Der Spannungsbogen und das eigene Gesicht (23.12.)
-
-Tims Auftrag: von 6,5 auf 8 von 10. Lieber wenige unvergessliche Schrecks als viele. Jeder Abschnitt hat einen Platz in der Kurve (`src/horror/bogen.ts`), sieben volle Schläge tragen das ganze Spiel: der Spiegel kippt, Margit in der Küche, das letzte Dia, das Gruppenbild, das Glas, der eigene Platz, der Morgen reißt. Dazwischen wird es still.
-
-**Im toten Glas (`act3.tv`).** Statt eines Knalls: Der Fernseher geht aus, und man sieht sich selbst darin, wie in jedem schwarzen Bildschirm. Das Spiegelbild hängt etwas nach, dann immer mehr, dann folgt es nicht mehr. Es hat die Augen zu, während man es ansieht. Es kommt näher und sagt mit der eigenen Stimme den Satz vom Telefon: Ich bin gleich bei dir. Hinter ihm sitzt jemand. Schwarz. Mit der Lampe sitzt er wirklich da.
-
-**Die drei Bilder (`act4.morning`).** Im hellen, falschen Morgen, wenn man fast fertig ist, hängen in den drei Rahmen eigene Bilder: vorn das Lächeln vom ersten Tag, dahinter zwei der Momente, in denen man erschrocken ist, mit der echten Uhrzeit. Niemand sagt etwas dazu. Es ist ein Fehler im Gang wie jeder andere, man muss umkehren.

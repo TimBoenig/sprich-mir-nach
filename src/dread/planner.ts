@@ -79,7 +79,7 @@ export const AUFTRITTE: readonly Auftritt[] = [
   // Kostet als einziger etwas. Erst, nachdem Juna in Stimmkabine 2 die Regel erklärt hat (Prüfung in index.ts).
   { key: 'blass', ids: ['pale'], von: 'act3.decoy', bis: 'act3.regler' },
   { key: 'kreis', ids: ['versammlung', 'skitter'], von: 'act3.decoy', bis: 'act3.boiler', dark: true },
-  { key: 'decke', ids: ['ceiling', 'skitter'], von: 'act3.boiler', bis: 'act3.home' },
+  { key: 'decke', ids: ['ceiling', 'skitter'], von: 'act3.boiler', bis: 'act3.dontlook' },
   { key: 'nachahmer', ids: ['mimic', 'corner'], von: 'act3.home', bis: 'act3.smilegate' },
   { key: 'nachsprecher', ids: ['nachsprecher'], von: 'act4.memory', bis: 'act4.archive' },
   // Bis hierhin hielt Ansehen ihn an. Einmal nicht mehr (wesen.ts, breaksRule).

@@ -95,7 +95,8 @@ export function createBesuch(env: BesuchEnv) {
   };
 
   const gastLeer = (): boolean => {
-    const times = Number(ctx.flags.get('gast_mal', 0));
+    // In Akt 4 steht er immer nah, auch wenn er sich in Akt 2 nicht zeigen konnte.
+    const times = Math.max(Number(ctx.flags.get('gast_mal', 0)), env.act() >= 4 ? 1 : 0);
     const p = nearest(env.soft() ? 5 : [7, 5, 3.6][times] ?? 3);
     if (!p || !put(p, 'gerade', ID, { wer: 'herr' })) return false;
     let at = p, age = 0, seen = 0, stage = 0;

@@ -1,5 +1,5 @@
 /**
- * Der Spannungsbogen des ganzen Spiels an einer Stelle (docs/horror.md, „Spannungsbogen“).
+ * Der Spannungsbogen des ganzen Spiels an einer Stelle (docs/spannungsbogen.md).
  *
  * BOGEN sagt je Abschnitt, was er in der Kurve ist. Regie (director.ts) und Haus (src/dread) richten sich danach:
  *  - ruhe:      Durchatmen. Kein Spuk, kein Zeichen, keine Geräusche aus dem Nichts.
