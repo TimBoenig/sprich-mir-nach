@@ -158,7 +158,7 @@ export function folgenShots(s: Script, b: Buehne, o: { soft: boolean; low: boole
   if (satz && typeof document !== 'undefined') {
     const f = fotoSzene(s, foto);
     weg.push(f.dispose);
-    zeig({ path: [[0.1, -0.42, 0.5], [0.03, -0.2, 0.42]], look: [[0, 0.0, 0], [0, 0.005, 0]], fov: [36, 32], shake: 0.35, scene: f.scene, card: karte(s, satz, { juna: tr('Du hast Junas Bild gerettet'), margit: tr('Du hast Margits Bild gerettet'), du: tr('Du hast dein eigenes Bild gerettet') }[foto]) });
+    zeig({ path: [[0.1, -0.42, 0.5], [0.03, -0.2, 0.42]], look: [[0, -0.05, 0], [0, -0.045, 0]], fov: [44, 40], shake: 0.35, scene: f.scene, card: karte(s, satz, { juna: tr('Du hast Junas Bild gerettet'), margit: tr('Du hast Margits Bild gerettet'), du: tr('Du hast dein eigenes Bild gerettet') }[foto]) });
   }
   return { shots, dispose: () => { for (const w of weg) w(); } };
 }
