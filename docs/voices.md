@@ -3,7 +3,7 @@
 Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
 
 - **Untertitel** (`src/ui/ui.ts`, `subtitle`): Namensschild in der Farbe des Sprechers, Rolle klein daneben
-  (Juna „Stimme im Studio“, Durchsage, „???“ für den Nachhall, Dr. Morgenroth, 0417 „dein Andenken“, Du „deine Aufnahme“, Radio),
+  (Juna „Stimme im Studio“, Durchsage, „Nachhall“, Dr. Morgenroth, „Deine Kopie“ für 0417, Du „deine Aufnahme“, Radio),
   rechts die Quelle mit Richtung („aus dem Lautsprecher · ◀ links“). Die falsche Juna sieht genau aus wie Juna.
 - **Welt** (`src/world/game/voiceSource.ts`): hört `story:line`, sucht die Quelle und lässt sie leuchten
   (Ring, Lämpchen, Schallwellen, pumpende Membran; `src/world/props/talk.ts`, API `setTalking(on, farbe)` an `lautsprecher` und `radio`).
@@ -26,6 +26,10 @@ Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
 - Klang pro Figur (Tiefpass Hz, Rauschen, Eiern) steht in `split.py` (`TAPE`). Änderbar, ohne neu zu erzeugen, wenn man die Rohdateien hat.
 - Nicht nach Gehör geprüft. Der Schnitt wurde nur über Sprechtempo je Zeile kontrolliert; auffällige Zeilen wurden einzeln neu erzeugt.
 - Zusätzlich legt `speech.ts` je Figur noch einen Filter (lo/hi) über die Aufnahmen. Falls es zu dumpf klingt: `PROFILES` für Clips lockern.
+
+## Fassung 9 (23.12.2026)
+
+Neu, DE und EN: `A2_KUE_11`, `A3_ZIE_01`, `A3_PLN_05`, `A4_VAT_01`, `A4_ARC_12` (Juna), `A4_MAR_08` (Margit). Aus vorhandenen Aufnahmen gekürzt: `A4_ARC_10` (nur die ersten zwei Sätze), `FUND_01_J2` (ohne den ersten Satz). Geschnitten nach gemessenen Pausen, nicht nach Gehör geprüft.
 
 ## Gekürzte Aufnahmen (22.12.2026)
 

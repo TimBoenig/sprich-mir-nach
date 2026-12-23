@@ -50,6 +50,7 @@ export const margit: PhaseDef = scene('act4.margit', 'act4', { spawn: 'hall', ne
   await s.say('A4_MAR_04');
   if (ctx.flags.get('fixed') === 'margit') await s.say('A4_MAR_F');
   await s.say('A4_MAR_05');
+  await s.say('A4_MAR_08'); // Warum der Spieler hier ist: Sie hat in der Kabine an ihn gedacht
   // „Setzen, alle miteinander!“: Sie dreht sich zur Klasse, hebt den Finger, und einer nach dem anderen geht in die Knie
   const lesson = s.say('A4_MAR_06');
   await s.wait(3.6);

@@ -6,9 +6,10 @@ type Dict = Record<string, string>;
 // Stil: Studio Morgenrot, 1979. Anfangs übertrieben herzlich ("Bitte lächeln."), später kalt und zu genau.
 const de: Dict = {
   'spk.juna': 'Stimme im Studio',
-  'spk.nachhall': 'unbekannt',
+  'spk.unbekannt': 'unbekannt',
+  'spk.nachhall': 'alle Gäste vor dir',
   'spk.haus': 'Hausdurchsage',
-  'spk.andenken': 'dein Andenken',
+  'spk.andenken': 'Andenken 0417',
   'spk.du': 'deine Aufnahme',
   'spk.morgenroth': 'Gründer, auf Band',
   'spk.radio': 'altes Radio',
@@ -330,9 +331,10 @@ const de: Dict = {
 
 const en: Dict = {
   'spk.juna': 'studio voice',
-  'spk.nachhall': 'unknown',
+  'spk.unbekannt': 'unknown',
+  'spk.nachhall': 'every guest before you',
   'spk.haus': 'announcement',
-  'spk.andenken': 'your keepsake',
+  'spk.andenken': 'keepsake 0417',
   'spk.du': 'your recording',
   'spk.morgenroth': 'founder, on tape',
   'spk.radio': 'old radio',

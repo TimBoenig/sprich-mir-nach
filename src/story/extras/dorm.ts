@@ -47,7 +47,7 @@ async function wake(s: Script, dream: string, awake: Set<number>): Promise<void>
   saal(s, 'setState', 'wach'); // Das Nachtlicht bleibt stehen, die Schatten sehen her
   s.sub('SUB_69');
   shock(s, 'schlafsaal_auf', 0.45);
-  await s.say(dream);
+  await s.say(dream, { label: tr('Schlafende Kopie') }); // nicht die eigene
   for (let i = 0; i < 2; i++) {
     if (await lullaby(s)) break;
     s.ctx.completeness.give('give.noise', 3);
