@@ -78,7 +78,8 @@ export const EMPFANG_MITTE = 2.45;
 const tresen = (winkel: number, r = 1.4): { x: number; z: number; y: number; rot: number } => ({ x: 0.15 + Math.cos(winkel * Math.PI / 180) * r, z: EMPFANG_MITTE + Math.sin(winkel * Math.PI / 180) * r, y: 1.06, rot: 90 - winkel });
 /** Zwei Deckenlampen und der Schein der Sonne hinter dem Tresen. Nachts ist nur sie noch da: rot und schwach, sie geht nie aus. */
 const empfangLicht = (nacht: boolean): LampDef[] => [
-  { x: 2.6, z: EMPFANG_MITTE, fixture: 'none' }, { x: 5.9, z: EMPFANG_MITTE, fixture: 'none' },
+  // Nachts brennt diese nur für Margit (story/extras/margit.ts): ruhig, damit man ihr Gesicht sieht
+  { x: 2.6, z: EMPFANG_MITTE, fixture: 'none', ...(nacht && { flicker: 0.1 }) }, { x: 5.9, z: EMPFANG_MITTE, fixture: 'none' },
   { x: 0.75, z: EMPFANG_MITTE, y: 1.9, kind: 'point', range: 5, fixture: 'none', ...(nacht ? { color: 'coral', intensity: 0.2, always: true } : { color: 'sun', intensity: 0.45 }) },
 ];
 const empfang: RoomDef = {
@@ -582,7 +583,9 @@ const archiv: RoomDef = {
   floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.8 }, wall: { color: 'cream', grime: 2 },
   lamps: [{ x: 12.7, z: 10.6, range: 5 },
     // Hoch im Schacht über dem Sessel: Die Speichen der großen Spule werfen von dort ihren Schatten
-    { x: 9.45, z: 8.1, y: 6.9, range: 15, color: 'cream', flicker: 0.12, intensity: 3, angle: 0.4, fixture: 'none' }, { x: 3.5, z: 4.5, range: 4.5 }],
+    { x: 9.45, z: 8.1, y: 6.9, range: 15, color: 'cream', flicker: 0.12, intensity: 3, angle: 0.4, fixture: 'none' }, { x: 3.5, z: 4.5, range: 4.5 },
+    // Schein der Spulen auf seinem Gesicht, nur in den Nahaufnahmen (story/extras/vater.ts). Das Licht im Schacht fällt so steil, dass es sonst schwarz bliebe
+    { x: 9.0, z: 7.5, y: 1.8, kind: 'point', range: 3.4, color: 'sun', flicker: 0.15, fixture: 'none' }],
   deckenloch: { x: SCHACHT.x, z: SCHACHT.z, r: SCHACHT.r },
   triggers: [{ id: 'archiv_betreten', once: true }, { id: 'archiv_morgenroth', x: 8.2, z: 7.4, w: 3, d: 2.6 }, { id: 'archiv_vor_juna', x: 5, z: 0, w: 4, d: 1.6 }],
   props: [

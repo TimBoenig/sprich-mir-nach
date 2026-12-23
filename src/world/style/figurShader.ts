@@ -25,7 +25,7 @@ const PHYSIK = ShaderChunk.lights_physical_pars_fragment.replace(
 ).replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', `${SCHEU}
   float dotNL = saturate( dot( geometryNormal, directLight.direction ) );`).replace(
   DIREKT,
-  `vec3 sbWrap = vec3(0.34, 0.13, 0.08) * sbHaut;
+  `vec3 sbWrap = vec3(0.27, 0.16, 0.12) * sbHaut;
   vec3 irradiance = clamp((dot(geometryNormal, directLight.direction) + sbWrap) / (1.0 + sbWrap), 0.0, 1.0) * directLight.color;`,
 );
 

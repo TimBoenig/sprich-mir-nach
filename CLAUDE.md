@@ -31,6 +31,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `node tools/playtest/draussen.mjs --view haus,strasse --mode nacht` | Bilder von draußen mit freier Kamera (`tag`, `nacht`, `morgen`, `--cam`, `--stat`) | 20 s |
 | `node tools/sound/mischung.mjs` | misst, ob Stimmen über Musik und Raumton verständlich sind (`--nur saal`, `--wav ordner`) | 90 s |
 | `node tools/playtest/klang.mjs kopie pfoertner` | stellt Figuren neben den Spieler und schreibt mit, was klingt | 40 s |
+| `node tools/playtest/szene.mjs act4.margit --from A4_MAR_03 --look margit_tuer --every 1.5 --count 12` | gespielte Stelle als Bilderfolge oder Film (`--film x.mp4`), mit Kamerafahrten, zum Prüfen von Schauspiel und Licht | 60 s |
 | `node tools/playtest/licht.mjs sonnengang:1.5,6,0:4 --moment auftritt --times 0.2,0.9,2.5` | stellt eine Figur ins Taschenlicht, löst einen Lichtmoment aus, macht Bilder | 15 s |
 | `node tools/playtest/rundgang.mjs --phase act2.control --rooms regie,maske` | Bilder aus Räumen und wie viel davon ausbrennt (`--torch`, `--near`, `--lights off`, `--lights spiel` wie im Abschnitt), feste Blicke mit `--cam`, Dreiecke mit `--stat` | 10 s je Raum |
 | `node tools/sensortest/spielton.mjs /tmp/mischung` | misst, ob das Mikrofon den Spielton aus Boxen für den Spieler hält (vorher `mischung.mjs --wav /tmp/mischung`) | 15 s |

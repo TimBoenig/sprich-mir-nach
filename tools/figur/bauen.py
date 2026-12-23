@@ -248,10 +248,10 @@ class Figur(Teile):
             for name, k in sp.get('fell', ()): self.fell(name, **k)
             self.anziehen(sp)
             if sp.get('fell'): self.bartkarten()
+            if sp.get('langbart'): self.langbart(**sp['langbart'])
         if 'haar' in sp: self.frisur(sp['haar'])
         if 'zugewachsen' not in sp and 'tapete' not in sp: self.wimpern(.0085 if sp['gender'] < .5 else .0058)
         if 'dutt' in sp: self.dutt(**sp['dutt'])
-        if 'bart' in sp: self.bart(**sp['bart'])
 
     def kleidung(self, kleid):
         P, W, J, sp = self.P, self.W, self.J, self.spec
@@ -491,7 +491,7 @@ class Figur(Teile):
         for i in range(k + 1):
             for j in range(n):
                 p, a = np.pi * i / k, 2 * np.pi * j / n; r = radius * (1 + .10 * np.sin(3 * a + 5 * np.cos(p)) + .03 * np.sin(11 * a + 9 * np.cos(p)))
-                Q.append(c + r * np.array([np.sin(p) * np.cos(a), np.sin(p) * np.sin(a), -np.cos(p) * .75])); U.append((j / n, .1 + .8 * i / k))
+                Q.append(c + r * np.array([np.sin(p) * np.cos(a), np.sin(p) * np.sin(a), -np.cos(p) * .75])); U.append(((j / n + .55 * i / k) % 1., .1 + .8 * i / k))
         for i in range(k):
             for j in range(n): a, b, e, f = i * n + j, i * n + (j + 1) % n, (i + 1) * n + j, (i + 1) * n + (j + 1) % n; T += [[a, b, e], [b, f, e]]
         W = np.zeros((len(Q), len(BONES))); W[:, B['head']] = 1; self.add('haar_dutt', 'haar', Q, T, W, U)
@@ -568,79 +568,6 @@ class Figur(Teile):
             Wq = np.zeros((len(Q), len(BONES))); low = smooth(J['neck'][1] + 0.03, J['neck'][1] - 0.15, Q[:, 1]); Wq[:, B['head']] = 1 - 0.6 * low; Wq[:, B['spine']] = 0.6 * low
             uu = rng.uniform(0.1, 0.9)
             self.zweiseitig(f'str{s}', 'haar', Q, np.array(T), Wq, np.stack([np.tile([uu, uu + 0.03], n + 1), np.repeat(np.linspace(0, 1, n + 1), 2)], 1))
-
-
-    def bart(self, laenge, breite):
-        """Vollbart als geschlossene Form: oben liegt er auf Wange, Lippe und Kinn, darunter hängt er frei über die Brust. Dazu Schnurrbart und lose Strähnen."""
-        P, J = self.P, self.J
-        fs = [f for f in self.G['body'] if min(P[f][:, 1]) > J['neck'][1] - 0.02 and max(abs(P[f][:, 0])) < 0.13]
-        skull = trimesh.Trimesh(P, tri(fs), process=False); cz = self.cz; ey = self.eye[0][1]
-        zahn = np.array(next(p for p in self.parts if p['name'] == 'helper-upper-teeth')['P']); my = zahn[:, 1].mean() - 0.004
-        def vorn(x, y):
-            """Gesichtsfläche von vorn: z an der Stelle x, y."""
-            loc, _, _ = skull.ray.intersects_location([[x, y, cz + 0.5]], [[0, 0, -1]], multiple_hits=False)
-            return loc[0, 2] if len(loc) else None
-        def rund(a, y):
-            d = np.array([np.sin(a), 0, np.cos(a)]); loc, _, _ = skull.ray.intersects_location([[d[0] * .4, y, cz + d[2] * .4]], [-d], multiple_hits=False)
-            return np.hypot(loc[0, 0], loc[0, 2] - cz) if len(loc) else 0.05
-        lippe = P[np.unique(np.concatenate(fs))]; kinn_y = my - 0.052
-        jaw = self.morph['schrei'][np.argmin(np.linalg.norm(P[:13380] - np.array([0, kinn_y + .012, vorn(0, kinn_y + .012)]), axis=1))]
-        NA, NT = 41, 22; A = np.linspace(-1.36, 1.36, NA); rng = np.random.default_rng(8)
-        locke = np.sin(A * 21 + 2 * np.sin(A * 5)) * .6 + np.sin(A * 47 + 1.1) * .4
-        zipfel = 1 + .10 * np.sin(A * 9 + .6) + .09 * np.sin(A * 23)
-        V = np.zeros((2, NT + 1, NA, 3)); vv = np.zeros((2, NT + 1, NA)); chin_z = vorn(0, kinn_y + .01)
-        for j, a in enumerate(A):
-            q = abs(a) / 1.36; oben = my - .013 + (ey - .012 - my) * smooth(.34, .97, q); r0 = 0
-            seite = 1 - q ** 2.2
-            unten = kinn_y - laenge * (.16 + .84 * seite) * zipfel[j]
-            for k in range(NT + 1):
-                t = k / NT; y = oben + (unten - oben) * t ** 1.15
-                g = np.clip((kinn_y + .02 - y) / (kinn_y + .02 - unten), 0, 1)     # 0 am Gesicht, 1 an der Spitze
-                r = rund(a, max(y, kinn_y + .008)); r0 = max(r, r0 * .985) if g == 0 else r0
-                x, z = np.sin(a) * r0, np.cos(a) * r0 + cz
-                # Unter dem Kinn wird er schmal und folgt der Brust nach vorn unten
-                sx = np.sign(a) * breite * q ** .8 * (1 - .72 * g ** 1.5); m = smooth(0, .3, g)
-                x = x * (1 - m) + sx * m; z = z * (1 - m) + (chin_z - .012 - .035 * q ** 2 + .035 * np.sin(g * 2.4) - .02 * g) * m
-                dick = (.004 + .017 * smooth(0, .25, t)) * (1 - .55 * g) * (1 - .8 * q ** 6) + .0042 * locke[j] * smooth(.05, .4, t)
-                n = np.array([np.sin(a) * (1 - .6 * m), 0, np.cos(a)]); n /= np.linalg.norm(n)
-                V[0, k, j] = np.array([x, y, z]) + n * dick; V[1, k, j] = np.array([x, y, z]) - n * (.006 + .016 * m * (1 - g)); vv[:, k, j] = t
-        # Vorder- und Rückseite an allen Rändern verbinden
-        V[1, NT] = V[0, NT] - np.array([0, 0, .001]); I = lambda s, k, j: s * (NT + 1) * NA + k * NA + j; T = []
-        for k in range(NT):
-            for j in range(NA - 1):
-                a, b, c, d = I(0, k, j), I(0, k, j + 1), I(0, k + 1, j), I(0, k + 1, j + 1); T += [[a, c, b], [b, c, d]]
-                a, b, c, d = I(1, k, j), I(1, k, j + 1), I(1, k + 1, j), I(1, k + 1, j + 1); T += [[a, b, c], [b, d, c]]
-            for j, w in ((0, 1), (NA - 1, -1)):
-                a, b, c, d = I(0, k, j), I(1, k, j), I(0, k + 1, j), I(1, k + 1, j); T += [[a, b, c], [b, d, c]][::w] if w > 0 else [[a, c, b], [b, c, d]]
-        def anhaengen(name, Q, T, uv, beide=False):
-            Q = np.asarray(Q); W = np.zeros((len(Q), len(BONES))); low = smooth(kinn_y - .06, kinn_y - laenge * .95, Q[:, 1]); W[:, B['head']] = 1 - .85 * low; W[:, B['spine']] = .85 * low
-            mo = {'schrei': jaw[None] * (smooth(my - .008, kinn_y + .012, Q[:, 1]) * (1 - .55 * low))[:, None]}
-            for h, t in (('_v', T), ('_h', np.asarray(T)[:, ::-1])) if beide else (('', T),): self.add(name + h, 'haar', Q, t, W, uv, mo)
-        uv = np.stack([np.tile(np.linspace(.12, .88, NA), 2 * (NT + 1)), np.clip(vv.reshape(-1) * .9 + .08, 0, 1)], 1)
-        anhaengen('bart', V.reshape(-1, 3), T, uv)
-        # Schnurrbart: wächst über den Mund und mündet in den Bart
-        N, M = 25, 7; Q, U, T = [], [], []
-        for s in (0, 1):
-            for k in range(M + 1):
-                for j in range(N):
-                    u = j / (N - 1) * 2 - 1; t = k / M; x = u * .037; y0 = my + .0185 - .017 * abs(u) ** 1.6; y = y0 - (.027 + .020 * abs(u) + .003 * np.sin(j * 2.3)) * t
-                    z = max(vorn(x, y) or 0, (vorn(x, y0) or 0) - .004); d = (.0015 + .0085 * np.sin(np.pi * min(1, t * .62 + .1))) * (1 - .55 * abs(u) ** 3) * (1 - .35 * np.exp(-(u / .07) ** 2)) + .0012 * np.sin(j * 1.9)
-                    Q.append((x, y, z + (d if s == 0 else -.004))); U.append((.5 + u * .3, .25 + t * .5))
-        H = (M + 1) * N
-        for k in range(M):
-            for j in range(N - 1):
-                a, b, c, d = k * N + j, k * N + j + 1, (k + 1) * N + j, (k + 1) * N + j + 1; T += [[a, c, b], [b, c, d]]
-        for j in range(N - 1): a = M * N + j; T += [[a, a + H, a + 1], [a + 1, a + H, a + 1 + H]]
-        for k in range(M):
-            for j, w in ((0, 0), (N - 1, 1)): a, c = k * N + j, (k + 1) * N + j; T += [[a, a + H, c], [c, a + H, c + H]] if not w else [[a, c, a + H], [c, c + H, a + H]]
-        anhaengen('bart_oben', Q, T, np.array(U))
-        for i in range(30):
-            # lose Haare am Rand und an der Spitze
-            a = rng.uniform(-1, 1); j = int((a * .5 + .5) * (NA - 1)); k0 = rng.integers(5, 12); w0 = rng.uniform(.0018, .0042); Q = []; ph = rng.uniform(0, 6); extra = rng.uniform(.0, .05); n = 7
-            for k in range(n + 1):
-                t = k / n; f = k0 + (NT - k0) * t; c = V[0, int(f), j] * (1 - f % 1) + V[0, min(NT, int(f) + 1), j] * (f % 1)
-                c = c + np.array([.006 * np.sin(t * 5 + ph) + np.sign(a) * .010 * t, -extra * t ** 2, .004 + .004 * np.sin(t * 4 + ph)]); w = np.array([w0 * (1 - .8 * t ** 2), 0, 0]); Q += [c - w, c + w]
-            uu = rng.uniform(.1, .85); anhaengen(f'str_b{i}', Q, [x for k in range(n) for x in ([2 * k, 2 * k + 2, 2 * k + 1], [2 * k + 1, 2 * k + 2, 2 * k + 3])], np.stack([np.tile([uu, uu + .02], n + 1), np.repeat(np.linspace(.1, .95, n + 1), 2)], 1), True)
 
 
 def schreiben(fig, out, name):

@@ -38,19 +38,20 @@ NASS = dict(linie=[(0, .075), (25, .07), (45, .0), (60, -.13), (90, -.2), (135, 
             straehnen=38, gesicht=5, laenge=(0.2, 0.46))
 KAHL = dict(KURZ, dicke=[(0, .007), (40, .008), (80, .006), (180, .009)], zacken=0.01, straehne=0.003, straehnen=16, gesicht=7, laenge=(0.10, 0.2))
 
-# Morgenroth: seit 1987 hat ihm niemand die Haare geschnitten. Hohe Stirn, weißes Haar bis über die Schultern
-WEISS = dict(linie=[(0, .098), (25, .098), (45, .082), (60, .02), (74, -.12), (90, -.2), (135, -.27), (180, -.29)],
-             dicke=[(0, .004), (40, .010), (90, .017), (180, .020)], scheitel=0.006, kante=0.25, rand=0.8, halt=0.985, zacken=0.024, straehne=0.0032,
-             straehnen=34, frei=1.0, laenge=(0.26, 0.5))
+# Morgenroth: seit 1987 hat ihm niemand die Haare geschnitten. Hohe Stirn, dünnes weißes Haar bis über die Schultern
+WEISS = dict(linie=[(0, .086), (14, .088), (27, .086), (40, .062), (52, -.01), (66, -.13), (90, -.185), (135, -.21), (180, -.22)], dicke=[(0, .006), (40, .009), (90, .014), (180, .016)], scheitel=.006, kante=.15, rand=.6, halt=.985, zacken=.001, kuppe=-.010, hoch=-.004, ueber=.075, fluss='seite', vor=.02, nach=.45,
+             karten=360, lang=.50, breit=.78, wirr=.12, lagen=.006, glieder=7, straehnen=24, frei=.95, laenge=(.10, .24), abstand=.5)
 
 HERR = dict(gender=1, age=.38, muscle=-.15, weight=-.05, size=1.80, kleid='anzug', saum=.775, reihen=3, wurf=.003, wurfzahl=5, weit=.016, glatt=10, beinzug=.55,
             faces=GESICHT, haar=KURZ, extra={}, haut=(196, 152, 124), haarfarbe=(52, 34, 22), stoff=(112, 76, 48), hose=(70, 62, 56), hemd=(226, 214, 186), schlips=(148, 62, 30), schuh=(44, 28, 18))
 DAME = dict(gender=0, age=.32, muscle=-.25, weight=-.12, size=1.69, kleid='rock', kragen=.012, saum=.47, reihen=8, wurf=.012, wurfzahl=11, schwung=.045, weit=.007, glatt=7, aermel=.012, beinzug=.8,
             faces=GESICHT, haar=WELLE, extra={}, haut=(206, 160, 134), haarfarbe=(92, 54, 28), stoff=(52, 104, 108), hose=(176, 132, 104), hemd=(230, 218, 190), schlips=(200, 122, 40), schuh=(60, 34, 24), lippen=(170, 62, 54))
 ALT = {'head/head-age-incr': .8, **seiten('eyes/{}-eye-bag-in', .3)}
-KNOTEN = dict(linie=[(0, .076), (25, .076), (45, .052), (62, .012), (80, -.012), (100, -.03), (135, -.062), (180, -.075)], dicke=[(0, .008), (40, .012), (90, .012), (180, .014)], kante=.15, rand=.7, straehne=.0022, zacken=.002, kuppe=.003, fluss='knoten', ziel=.034, ueber=.003, karten=210, lang=.24, wirr=.05, lagen=.004, breit=.9)
+KNOTEN = dict(linie=[(0, .082), (14, .081), (28, .074), (42, .056), (54, .030), (66, .010), (78, .004), (90, .010), (104, -.020), (135, -.060), (180, -.072)], dicke=[(0, .010), (40, .013), (70, .012), (100, .009), (180, .012)], kante=.10, rand=.6, straehne=.0012, zacken=.001, kuppe=-.008, ohren_frei=True, fluss='knoten', ziel=.034, ueber=.002, karten=430, lang=.30, wirr=.045, lagen=.0045, breit=.80, abstand=.5, glieder=6,
+              pony=[(-44, .050, -34), (-38, .034, -46), (40, .046, 36), (47, .060, 24)])
 GESICHT_KOPIE = dict(GESICHT, offen={**beide('eyeWide', 2.2), 'fu:browInnerUp': .5}, laecheln={**beide('mouthSmile', 1.2), **beide('mouthUpperUp', 1.4), **beide('mouthLowerDown', 1.9), **beide('cheekSquint', .3), **beide('eyeWide', 1.4)}, schrei=GESICHT_LEER['schrei'])
-MARGIT = dict(DAME, alt=True, age=.78, weight=.22, muscle=-.35, size=1.66, extra=ALT, haar=KNOTEN, dutt=dict(hoch=.030, radius=.044), haut=(178, 134, 110), haarfarbe=(172, 168, 160), stoff=(134, 96, 38), rock=(84, 74, 66), hose=(150, 116, 94), hemd=(148, 141, 126),
+MARGIT = dict(DAME, alt=.8, age=.78, weight=.22, muscle=-.35, size=1.66, zorn=.25,
+              extra={**ALT, 'mouth/mouth-angles-up': .75, 'eyebrows/eyebrows-angle-down': .5, 'eyebrows/eyebrows-trans-up': .35, 'mouth/mouth-lowerlip-middle-up': .35, **seiten('eyes/{}-eye-corner2-up', .25), **seiten('cheek/{}-cheek-volume-incr', .3), 'head/head-oval': .4}, haar=KNOTEN, dutt=dict(hoch=.030, radius=.044), haut=(178, 134, 110), haarfarbe=(172, 168, 160), stoff=(134, 96, 38), rock=(84, 74, 66), hose=(150, 116, 94), hemd=(148, 141, 126),
               schuh=(58, 40, 30), lippen=(158, 82, 70), rouge=(200, 116, 96), saum=.50, wurf=.008, brauenfarbe=(140, 128, 114), braue=(.6, .001, 1.3, .95), iris=(86, 98, 92),
               tracht=dict(oben=('strick', (164, 112, 40)), v=(.250, .060), hemd=('uni', (214, 204, 180)), taille=.33, rock=('tweed', (92, 78, 66), (66, 54, 46), (140, 118, 94)), falten=.26, manschette=(214, 204, 180)),
               teile=[('kragen', dict(name='kragen', anstrich=('uni', (222, 212, 190)), luecke=.16, breite=.040, spitze=.034, hoch=.012, ab=.007)), ('blende', dict(name='vrand', xy=[(-.078, .010), (-.064, .070), (-.040, .150), (-.014, .225), (-.002, .255)], breit=.020, anstrich=('strick', (126, 82, 30)), paar=True)),
@@ -189,14 +190,17 @@ WESEN = {
 FIGUREN = {
     **GAESTE, **WESEN,
     # Dr. Morgenroth im Archiv: dieselbe Strickjacke wie auf dem Titelbild (public/bilder/titel.webp), nur Jahrzehnte später. Ihn gibt es in einem Zustand
-    'morgenroth': dict(HERR, alt=True, strick=True, age=1., weight=-.6, muscle=-.75, size=1.74, haar=WEISS, bart=dict(laenge=.33, breite=.085),
+    'morgenroth': dict(HERR, herkunft=(1, 0, 0), alt=1.2, age=1., weight=-.6, muscle=-.75, size=1.74, zufall=11, zorn=.5, weit=.020, wurf=.003, saum=.80, schlag=.010, falten=.008, haut=(158, 128, 108), haarfarbe=(150, 146, 137), brauenfarbe=(206, 200, 188), braue=(2.1, .0005, .5, 1.15), iris=(104, 126, 136), schuh=(40, 28, 22),
                        extra={'head/head-age-incr': 1.0, 'head/head-fat-decr': .6, **seiten('cheek/{}-cheek-volume-decr', .8), **seiten('cheek/{}-cheek-inner-decr', .5), **seiten('cheek/{}-cheek-bones-incr', .5),
-                              **seiten('eyes/{}-eye-push1-in', .4), **seiten('hands/{}-hand-fingers-length-incr', .5), **seiten('hands/{}-hand-fingers-diameter-decr', .6)},
-                       haut=(134, 110, 92), haarfarbe=(124, 119, 108), stoff=(36, 30, 27), hose=(58, 52, 48), hemd=(168, 156, 128), schlips=(74, 38, 24), schuh=(34, 24, 18), saum=.80, weit=.022, falten=.007, fetzen=.004),
+                              **seiten('eyes/{}-eye-push1-in', .4), 'nose/nose-scale-vert-incr': .3, 'eyebrows/eyebrows-angle-down': .5, **seiten('hands/{}-hand-fingers-length-incr', .5), **seiten('hands/{}-hand-fingers-diameter-decr', .6)},
+                       haar=WEISS, fell=[('voll', dict(maske='greis', dick=.0070, rauh=.0014))], langbart=dict(zahl=300, lang=.33),
+                       tracht=dict(oben=('strick', (62, 56, 52)), v=(.235, .060), hemd=('uni', (176, 164, 138)), bund=(50, 44, 41), manschette=(176, 164, 138), hose=('uni', (66, 60, 55)), falten=.42, loecher=.6),
+                       teile=[('kragen', dict(name='hemdkragen', anstrich=('uni', (182, 170, 144)), luecke=.10, breite=.028, spitze=.040, hoch=.014, ab=.005)), ('blende', dict(name='vrand', xy=[(-.074, .010), (-.060, .070), (-.036, .140), (-.012, .205), (-.002, .240)], breit=.022, anstrich=('strick', (50, 44, 41)), paar=True)),
+                              ('knoepfe', dict(anstrich=('knopf', (58, 38, 26)), xs=.007, ys=[.262, .330, .398], r=.0100))]),
     # Margit Sander, 0416, einunddreißig Jahre Lehrerin. Leer heißt bei ihr: Das Gesicht hängt als Gipsmaske in der Maske
     'margit': MARGIT,
     'margit_leer': dict(MARGIT, leer=True, weight=.05, muscle=-.6, extra={**ALT, **seiten('hands/{}-hand-fingers-length-incr', .8), **seiten('hands/{}-hand-fingers-diameter-decr', .5)}, faces=GESICHT_LEER,
-                        haar=dict(KNOTEN, straehnen=26, frei=1.1, laenge=(.10, .26), zacken=.012, straehne=.003), haut=(160, 152, 138), haarfarbe=(150, 146, 138), fetzen=.008, falten=.007, zugewachsen=dict(oben=.062, unten=-.098, breite=1.02, mund=True)),
+                        haar=dict({k: v for k, v in KNOTEN.items() if k != 'pony'}, straehnen=26, frei=1.1, laenge=(.10, .26), zacken=.006, straehne=.002, wirr=.12), haut=(160, 152, 138), haarfarbe=(150, 146, 138), fetzen=.008, falten=.007, zugewachsen=dict(oben=.062, unten=-.098, breite=1.02, mund=True)),
     # Die Kopie des Spielers: ein hagerer Mann von heute, der sich entwickelt wie ein Foto. Barfuß, im grauen Pullover.
     # Dieselbe Form in vier Stufen (malen.py, nach_vorbild): '' ruhig wie der Spieler (Spiegel, Enden), sonst blass mit dunklen Augenhöhlen
     'kopie': dict({k: v for k, v in GAST['maedel'].items() if k != 'rouge'}, herkunft=(.9, .05, .05), gender=1, age=.36, weight=-.85, muscle=-.45, size=1.79, zufall=14, kragen=-.004, ausschnitt=-.035, saum=.86, weit=.018, wurf=.004, schlag=.012, aermel=.004, falten=.008, barfuss=True, hosensaum=.088,

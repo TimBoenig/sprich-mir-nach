@@ -83,7 +83,9 @@ class Haar:
         # Wurzeln: gleichmäßig verteilt, nicht gewürfelt, sonst bleiben Löcher
         q = trimesh.sample.sample_surface(trimesh.Trimesh(P, T, process=False), 9000, seed=11)[0]; q = np.array(q)
         if art.get('fluss') == 'seite': sch = art.get('scheitel', 0.); extra = q[(np.abs(q[:, 0] - sch) < .010) & (q[:, 2] > cz - .03) & (q[:, 1] > self.top - .06)]; q = np.concatenate([q, extra, extra, extra])
-        unten = Q[-1, :, 1].min(); g = 1 + 1.2 * smooth(unten, self.top, q[:, 1]) if art.get('oben') is None else np.where(q[:, 1] > self.top - art['oben'], 1., .02); w = rng.permutation(len(q)); q, g = q[w], g[w]; W0 = [q[0]]; ab = art.get('abstand', .55) * np.sqrt(.11 / zahl)
+        unten = Q[-1, :, 1].min(); g = 1 + 1.2 * smooth(unten, self.top, q[:, 1]) if art.get('oben') is None else np.where(q[:, 1] > self.top - art['oben'], 1., .02)
+        if art.get('fluss') == 'knoten': ziel = np.array([0., self.eye[0][1] + art['ziel'], cz - .105]); g = .35 + 1.6 * smooth(.09, .20, np.linalg.norm(q - ziel, axis=1))   # am Ansatz dichter: Von dort läuft jede Strähne nach hinten
+        w = rng.permutation(len(q)); q, g = q[w], g[w]; ab = art.get('abstand', .55) * np.sqrt(.11 / zahl)
         p0 = q[rng.choice(len(q), 6 * zahl, replace=False, p=g / g.sum())]; frei = np.ones(len(p0), bool); wahl = []
         baum = cKDTree(p0)
         for i in range(len(p0)):
@@ -174,6 +176,25 @@ class Haar:
             for q in range(n - 1):
                 for r in range(2): b = q * 3 + r; T += [[b, b + 1, b + 3], [b + 1, b + 4, b + 3]]
             mo = self._miene(np.repeat(a, 3, 0)); Q = Q.reshape(-1, 3); self.add('haar_w' + L, WIMPER, Q, T, self.kopfgewicht(len(Q)), U, mo, N=np.tile([0, .3, .95], (len(Q), 1))); self.parts[-1]['fern'] = np.zeros(len(T), bool)
+
+    def langbart(self, zahl=300, lang=.33, breit=.0062):
+        """Langer Bart: Karten wachsen aus Wange, Kinn und Oberlippe, folgen erst dem Gesicht und hängen dann über die Brust."""
+        rng = np.random.default_rng(12); ey, cz = self.eye[0][1], self.cz; my = np.array(next(p for p in self.parts if p['name'] == 'helper-upper-teeth')['P'])[:, 1].mean() - .004; k, haut = self._haut(); maske = self.bartform('greis')
+        q, f = trimesh.sample.sample_surface(haut, 60000, seed=4)[:2]; q = np.array(q); w = maske(q); lippe = (q[:, 1] > my + .001) & (np.abs(q[:, 0]) < .036); g = np.where(w > .35, 1., 0) * np.where(lippe, 2.2, 1.) * (.5 + 1.0 * smooth(ey - .03, my - .03, q[:, 1]))
+        i = rng.choice(len(q), 8 * zahl, replace=False, p=g / g.sum()); ab = .55 * np.sqrt(.020 / zahl); baum = cKDTree(q[i]); frei = np.ones(len(i), bool); wahl = []
+        for j in range(len(i)):
+            if frei[j]: wahl.append(i[j]); frei[baum.query_ball_point(q[i[j]], ab)] = False
+        wahl = np.array((wahl + [j for j in i if j not in set(wahl)])[:zahl]); p = q[wahl]; lip = lippe[wahl]; n = np.array(haut.vertex_normals)[k['T'][f[wahl]]].mean(1); n = eins(n); m = len(p); leib = self.koerper(); seite = np.abs(np.arctan2(p[:, 0], p[:, 2] - cz)) / 1.45
+        # Vom Kinn am längsten, an den Wangen kürzer, die Spitze läuft schmal zu
+        L = np.where(lip, .050 + .55 * np.abs(p[:, 0]), lang * (1 - .62 * np.clip(seite, 0, 1) ** 1.5) * rng.uniform(.62, 1.04, m)); lage = rng.uniform(0, 1, m); start = p.copy(); ph = rng.uniform(0, 6.28, m); N = 32; pfad, nor = [p - n * .001], [n]; d = None
+        for s in range(N):
+            t = (s + 1) / N; hang = smooth(my - .035, my - .075, p[:, 1])[:, None]; ab_ = np.stack([np.where(lip, np.sign(p[:, 0]) * .75, 1.2 * p[:, 0] * (1 - hang[:, 0]) - 1.6 * p[:, 0] * hang[:, 0]) + .10 * np.sin(ph + t * 9), np.full(m, -1.), np.where(lip, .10, .16 * (1 - hang[:, 0]))], 1)
+            r = eins(ab_); r = r if d is None else eins(r * .45 + d * .55); neu = p + r * (L / N)[:, None]; bs, bn = self.an(leib, neu, 6); tief = ((neu - bs) * bn).sum(1); luft = np.where(lip, .009, .0085 + .013 * lage) * smooth(0, .18, t) + .001; neu = neu + bn * np.maximum(0, luft - tief)[:, None] * (np.linalg.norm(neu - bs, axis=1) < .05)[:, None]
+            d = eins(neu - p); p = neu; pfad.append(p); nor.append(eins(bn * .5 + n * .5))
+        X, NN = np.array(pfad).transpose(1, 0, 2), np.array(nor).transpose(1, 0, 2); seg = 7; j = np.linspace(0, N, seg + 1).round().astype(int); C, NC = X[:, j], NN[:, j]; t = np.linspace(0, 1, seg + 1); NC = eins(NC + np.array([0, 0, .8])); tan = eins(np.gradient(C, axis=1)); S = eins(np.cross(NC, tan)); C = C + S * (.0035 * np.sin(ph[:, None] + t[None] * 7) * t[None])[..., None]
+        kopf_ = np.array(self.J['head']); jaw = self.morph['schrei'][np.argmin(np.linalg.norm(self.P[:13380] - start[np.argmin(start[:, 1] - 9 * (np.abs(start[:, 0]) < .012))], axis=1))]; mo = self._miene(np.repeat(start, 2 * (seg + 1), 0)); lauf = np.tile(np.repeat(t, 2), m); mo = {a: v * (1 - .75 * lauf ** 1.5)[:, None] for a, v in mo.items()}
+        def W(P): low = smooth(my - .10, my - .10 - lang * .8, P[:, 1]); w = np.zeros((len(P), len(self.B))); w[:, self.B['head']] = 1 - .85 * low; w[:, self.B['spine']] = .85 * low; return w
+        b = (breit * rng.uniform(.7, 1.3, m) * np.where(lip, .7, 1.))[:, None] * (1 - .45 * t[None] ** 2) * (.6 + .4 * smooth(0, .15, t))[None]; self.karten('haar_l', C, S, NC, b, np.where(lage < .4, rng.integers(0, 3, m), rng.integers(2, 6, m)), W=W, morph=lambda P: mo, fern=4, woelb=.5)
 
     def bartkarten(self, zahl=130, lang=.016, breit=.0065):
         """Barthaare auf den Fellflächen: brechen den glatten Rand."""

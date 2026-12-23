@@ -268,7 +268,7 @@ Das ganze Archiv ist eine einzige Bandmaschine und Morgenroth ihr Tonkopf (`prop
 | `bodenskala` | 417 Striche um den Sessel, der rote Zeiger steht auf dem freien Platz |
 
 - **Steuern:** `archiv_bandwerk` und `archiv_maschine` haben `lauf(Umdrehungen je Sekunde, Sekunden)` (negativ rückwärts, 0 steht) und `glut(0..1, Sekunden)`. Die Vater-Szene schaltet beide über `werk()` in `story/extras/vater.ts`. Spricht der Spieler, laufen sie schneller (`setLevel`).
-- **Maße** stehen in `SCHACHT` und `FACH`. Loch in der Decke: `RoomDef.deckenloch`. Enger Lichtkegel: `LampDef.angle`. Lampe 1 bleibt auf Stärke 3, sie leuchtet aus fast sieben Metern Höhe.
+- **Maße** stehen in `SCHACHT` und `FACH`. Loch in der Decke: `RoomDef.deckenloch`. Enger Lichtkegel: `LampDef.angle`. Lampe 1 bleibt auf Stärke 3, sie leuchtet aus fast sieben Metern Höhe. Lampe 3 ist der Schein der Spulen auf seinem Gesicht, nur in den Nahaufnahmen an (`schein()` in `vater.ts`).
 - **Aufwand:** Jedes Dreieck einer Spule zählt gut 600-mal. Flansche sind darum von Hand gebaut, Kartons in den Rollregalen haben keine Rückwand.
 - Große Spulen nie mit drei breiten Fenstern: Das sieht aus wie ein Warnzeichen.
 - Prüfen: `tests/world.archiv.test.ts`.
