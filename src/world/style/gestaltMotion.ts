@@ -416,7 +416,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
   return {
     setFace(f) { face = f; },
     setZustand(z) { zustand = z; if (z && leer !== (z === 'leer')) kippe(z === 'leer'); },
-    setHang(h) { if (h === hang) return; hang = h; if (!sheet) nimm(pose, 0); },
+    setHang(h) { if (h === hang) return; hang = h; root.userData.hang = h; if (!sheet) nimm(pose, 0); },
     setGang(art) { gangWahl = art; },
     setGeste(name) { zeige(name); },
     get eyesOpen() { return eyesOpen; },

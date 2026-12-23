@@ -42,6 +42,7 @@ Hier wird nur der Ort in kleinen Schritten versetzt, Gang und Übergänge macht 
 
 Merksatz zum blassen Andenken: Das dunkle muss man ansehen, das blasse darf man nicht ansehen.
 
+- Jede hat einen eigenen Körper (`KOERPER` in `wesen.ts`, Aussehen in `docs/figuren.md`, „Die Erscheinungen“): Nachgänger = Pförtner mit Türgesicht, Um die Ecke = Mann aus der Tapete, auf allen vieren und unter der Decke = Kameramann. Nur der Nachahmer ist ein gewöhnlicher Gast.
 - `nachgaenger.ts`: Regeln und Spur des Nachgängers als reine Logik, Werte je Akt in `NACHGAENGER`. Wer normal weitergeht, wird nie eingeholt (Test).
 - `sicht.ts`: Sichtlinie gegen die Quader der Kollision. Gilt jetzt auch für die Gestalt und das blasse Andenken: Hinter Wand oder Schrank zählt nichts als gesehen.
 - Der Taktgeber zieht Erscheinungen vor, die noch nicht dran waren.
@@ -95,7 +96,7 @@ Tests: `tests/dread.besuch.test.ts`.
 ## Andocken
 
 - Modul-ID `dread`, Priorität 55. Braucht den Dienst `worldStage` (`{ world, style }`), den `src/world/index.ts` bereitstellt. Das ist die einzige Änderung außerhalb von `src/dread`.
-- Die Gestalt ist eine Requisite vom Typ `rohling` mit der ID `dread_gestalt`.
+- Die Gestalt ist eine Requisite vom Typ `rohling` mit der ID `dread_gestalt` und `wer: 'tapetenmann'`.
 - `style.fx.setDarkness` gehört diesem Modul (Ausfall und heranrückende Dunkelheit). Wer es sonst braucht, bitte abstimmen.
 - Meldet jeden Spuk als `dread:haunt { id }` auf dem Bus (für Erfolge und Statistik).
 - Entwickler: mit `?debug=1` gibt es `__dread.fire(id)` und `__dread.state()` in der Konsole.

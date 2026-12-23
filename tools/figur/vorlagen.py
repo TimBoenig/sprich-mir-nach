@@ -155,8 +155,36 @@ LEER = {
 }
 GAESTE = {**GAST, **{f'{n}_leer': leeren(g, **LEER[n]) for n, g in GAST.items()}}
 
+GESICHTSTUER = ('zu', 'offen', 'laecheln', 'schrei')
+_LANG = {**seiten('hands/{}-hand-fingers-length-incr', 1.), **seiten('hands/{}-hand-fingers-diameter-decr', .7)}
+LIVREE, LITZE = (232, 46, 38), (255, 204, 92)
+_glatt = dict(oben=.070, unten=-.108, breite=1.10)
+WESEN = {
+    # Der Pförtner geht dem Spieler nach, klopft und öffnet. Statt eines Gesichts hat er eine Tür (gesichtstuer in bauen.py)
+    'pfoertner': dict(GAST['herr'], leer=True, faces=GESICHT_LEER, weight=-.95, muscle=-.7, size=1.80, extra={**HAGER, **_LANG, 'neck/neck-scale-vert-incr': 1., 'head/head-oval': .6}, haut=(172, 158, 140), haarfarbe=(40, 26, 20),
+                      zugewachsen=_glatt, tuer=dict(breite=.66, oben=.056, unten=-.088), handschuh=(150, 144, 130), saum=.56, reihen=7, wurf=.010, wurfzahl=7, schwung=.035, weit=.012, schlag=0., fetzen=.004,
+                      tracht=dict(oben=('uni', LIVREE), naht=0., manschette=LITZE, hose=('uni', (62, 40, 40)), falten=.34), haar=dict(GAST['herr']['haar'], dicke=[(0, .003), (60, .003), (180, .005)], hoch=0., ueber=.004, bueschel=30, zacken=.002),
+                      teile=[('rollkragen', dict(anstrich=('uni', (206, 40, 34)), hoch=.050, dick=.007)), ('knoepfe', dict(anstrich=('knopf', LITZE), xs=.050, ys=[.07, .13, .19, .25, .31], r=.0115)), ('guertel', dict(anstrich=('leder', (40, 26, 20)), y=.345, breit=.046, schnalle=('metall', LITZE))),
+                             ('blende', dict(name='litze', xy=[(-.076, .040), (-.073, .13), (-.070, .22), (-.066, .33)], breit=.012, anstrich=('diagonal', LITZE, (190, 130, 44), (255, 230, 150)), paar=True))]),
+    # Der Kameramann filmt. Kopf und Beinstativ baut src/world/style/wesenteile.ts an
+    'kameramann': dict(GAST['herr'], leer=True, faces=GESICHT_LEER, weight=-1., muscle=-.55, size=1.80, extra={**HAGER, **_LANG}, haut=(150, 142, 128), saum=.80, weit=.010, schlag=0., fetzen=.006,
+                       tracht=dict(oben=('jeans', (92, 98, 92)), naht=0., bund=(70, 74, 70), hose=('jeans', (84, 90, 86)), buegelfalte=False, falten=.4), teile=[('guertel', dict(anstrich=('leder', (60, 38, 26)), y=.40, breit=.050, schnalle=('metall', (150, 146, 138)))), ('tasche', dict(name='aufgesetzt', x=.080, y=.185, b=.090, h=.100, anstrich=('jeans', (100, 106, 98))))]),
+    # Der Mann aus der Tapete steht fern im Raum und sieht um Ecken
+    'tapetenmann': dict(HERR, leer=True, faces=GESICHT_LEER, weight=-.8, muscle=-.6, size=1.80, extra={**HAGER, **_LANG, 'neck/neck-scale-vert-incr': .7}, haar=dict(KURZ, zacken=.0), haut=(150, 150, 150), haarfarbe=(120, 120, 120), stoff=(150, 150, 150), hose=(150, 150, 150), hemd=(176, 176, 176), schlips=(110, 110, 110), schuh=(120, 120, 120),
+                        saum=.76, weit=.016, tapete=.25),
+    # Blinde Kuh kommt, wenn die Augen zu sind. Fremde Hände halten ihr das Gesicht zu
+    'blindekuh': leeren(dict(GAST['dame'], tracht=dict(oben=('uni', (255, 246, 222)), taille=.30, rock=('uni', (255, 246, 222)), naht=None, falten=.42, manschette=(255, 250, 235)), nagellack=None, haarfarbe=(60, 38, 26), weight=-.2, extra={**GAST['dame']['extra'], **seiten('eyes/{}-eye-scale-incr', 1.6)}, saum=.34, reihen=10, schwung=.07, wurf=.018,
+                        rachen=(2, 1, 1), teile=[('guertel', dict(anstrich=('uni', (226, 40, 34)), y=.315, breit=.062))]),
+                        haar=dict(straehnen=40, gesicht=0, laenge=(.30, .55), innen=0., ab=0.),
+                        faces={**GESICHT_LEER, 'schrei': {**GESICHT_LEER['schrei'], 'fu:jawOpen': 1.7, **beide('mouthStretch', .6)}}),
+    # Die Kauernde sitzt in der Ecke. Ihr Haar reicht bis auf den Boden (wesenteile.ts)
+    'kauernde': dict(leeren(dict(GAST['maedel'], kleid='rock', saum=.24, reihen=11, wurf=.016, wurfzahl=9, schwung=.05, beinzug=.8, schlag=0., tracht=dict(oben=('uni', (226, 220, 204)), rock=('uni', (226, 220, 204)), taille=.28, falten=.46), teile=[], haarfarbe=(34, 24, 20)),
+                          haar=dict(straehnen=44, gesicht=8, laenge=(.35, .60))), schuh=(120, 112, 100), hose=(120, 112, 100), zugewachsen=dict(oben=.058, unten=-.028, breite=1.12),
+                     faces={**GESICHT_LEER, 'offen': {**beide('mouthSmile', 1.4), 'fu:jawOpen': .5, **beide('mouthStretch', 1.2), **beide('mouthUpperUp', 1.2), **beide('mouthLowerDown', 1.2)}}),
+}
+
 FIGUREN = {
-    **GAESTE,
+    **GAESTE, **WESEN,
     # Dr. Morgenroth im Archiv: dieselbe Strickjacke wie auf dem Titelbild (public/bilder/titel.webp), nur Jahrzehnte später. Ihn gibt es in einem Zustand
     'morgenroth': dict(HERR, alt=True, strick=True, age=1., weight=-.6, muscle=-.75, size=1.74, haar=WEISS, bart=dict(laenge=.33, breite=.085),
                        extra={'head/head-age-incr': 1.0, 'head/head-fat-decr': .6, **seiten('cheek/{}-cheek-volume-decr', .8), **seiten('cheek/{}-cheek-inner-decr', .5), **seiten('cheek/{}-cheek-bones-incr', .5),

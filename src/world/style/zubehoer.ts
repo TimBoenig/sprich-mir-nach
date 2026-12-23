@@ -9,7 +9,9 @@ import { CatmullRomCurve3 } from 'three';
 import type { Figur, FigurForm, Stufe } from './figur';
 import { gipsmaske, type GestaltMaterials, type GestaltRig, type Wer } from './gestalten';
 
-export interface Zubehoer { update?(dt: number, time: number, leer: boolean): void; api?: Record<string, (...a: never[]) => void> }
+import { wesenteile } from './wesenteile';
+
+export interface Zubehoer { /** cam: Ort des Spielers in der Welt. */ update?(dt: number, time: number, leer: boolean, cam?: Vector3): void; api?: Record<string, (...a: never[]) => void> }
 
 /** Wie fertig die Kopie ist (Prozent). Die Welt schreibt es, alle Kopien lesen es (src/world/game/GameWorld.ts). */
 export const kopieStand = { prozent: 0 };
@@ -27,7 +29,7 @@ export function zubehoer(wer: Wer, rig: GestaltRig, figur: Figur, materials: Ges
   if (wer === 'margit') return margit(rig, figur, materials, mat);
   if (wer === 'kopie') return kopie(rig, figur, mat);
   if (wer === 'lauscher') return lauscher(rig, figur, mat);
-  return undefined;
+  return wesenteile(wer, rig, figur, materials);
 }
 
 function margit(rig: GestaltRig, figur: Figur, materials: GestaltMaterials, mat: (s: Record<string, unknown>) => Material): Zubehoer {

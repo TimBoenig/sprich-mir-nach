@@ -105,6 +105,25 @@ def haende(fig, sp, c, q, n, leer):
     return c
 
 
+def tapezieren(fig, sp, C, p, n, ao, who, ex, ey, my):
+    """Der Mann aus der Tapete: dasselbe Muster wie an den Wänden (src/world/style/textures.ts, wallpaper), über Kleidung, Hände und Gesicht geklebt."""
+    U = sp['tapete']; u = p[:, 0] + .75 * p[:, 2] * np.sign(p[:, 0]) * (np.abs(p[:, 0]) > .06); y = p[:, 1] + .004 * noise(p, 14, 3); u = u + .004 * noise(p, 14, 5)
+    j = np.floor(y / U); fx = (u / U + .5 * (j % 2) + .5) % 1 - .5; fy = y / U - j - .5; grund, orange, braun = (np.array(f, float) for f in ((196, 178, 134), (168, 82, 30), (96, 50, 22)))
+    def qd(k): r = k * .55; dx, dy = np.abs(fx) - k + r, np.abs(fy) - k + r; return np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0) - r
+    c = np.tile(grund, (len(p), 1))
+    for k, f in ((.42, orange), (.30, grund), (.20, braun), (.09, grund * .92)): d = qd(k); c = mix(c, f, smooth(.012, -.012, d)); c = mix(c, (52, 26, 12), .4 * smooth(.022, .004, np.abs(d)))
+    c *= (1 + .05 * np.sin(y * 900) + .06 * fbm(p, 30, 2))[:, None]
+    # Was darunter ein Gesicht und Kleider waren, drückt sich nur als Schatten durch
+    hell = C.mean(1) / np.maximum(1, np.median(C.mean(1))); kopf = who('kopf', 'auge', 'helper'); c *= np.where(kopf, 1, np.clip(.55 + .45 * hell, .55, 1.12))[:, None]
+    # Nähte der Bahnen, Kleisterflecken, Risse, unter denen es schwarz ist
+    bahn = np.abs((u / .17 + .27) % 1 - .5) * .17; c = mix(c, (50, 34, 22), .8 * smooth(.0024, .0006, bahn)); c = mix(c, (232, 222, 196), .5 * smooth(.0060, .0030, bahn) * smooth(.0024, .0034, bahn))
+    c = mix(c, (112, 84, 50), .5 * smooth(.1, .5, fbm(p, 7, 21))); f = fbm(p, 11, 33); ri = np.abs(f - .30) ; loch = smooth(.40, .43, f + .06 * noise(p, 90, 6)); c = mix(c, (226, 216, 190), .9 * smooth(.36, .385, f + .06 * noise(p, 90, 6))); c = mix(c, (20, 14, 11), loch)
+    x = np.abs(p[:, 0]); vorn = kopf & (p[:, 2] > fig.cz + .02); zack = .10 * noise(p, 210, 9) + .06 * noise(p, 480, 10)
+    for d in (np.hypot((x - ex) / .0185, (p[:, 1] - ey) / .0115) + zack, np.hypot(p[:, 0] / .036, (p[:, 1] - my) / .0085) + zack): c = mix(c, (228, 218, 192), vorn * smooth(1.35, 1.22, d)); c = mix(c, (12, 8, 7), vorn * smooth(1.10, 1.02, d))
+    au = who('auge'); c = np.where(au[:, None], C * .9, c); in_ = who('rachen', 'helper', 'stulpe'); c = np.where(in_[:, None], C, c)
+    return c * (.45 + .55 * ao)[:, None] * .74
+
+
 def oberflaeche(fig, P, T, N, sp):
     global H
     H = 1536 if 'tracht' in sp and sp['kleid'] == 'rock' else 1280
@@ -209,6 +228,17 @@ def oberflaeche(fig, P, T, N, sp):
             c = mix(c, (40, 28, 26), .75 * smooth(.02, .0, np.abs(rand - .97 + .02 * fbm(q, 90, 29))))
         C[m] = c
 
+    if 'tuer' in names:
+        # Der Pförtner: Das Gesicht ist ein Türblatt aus Haut, Rahmen und Füllungen drücken sich durch, um das Schlüsselloch ist es abgegriffen
+        for nam in ('tuer', 'innen'):
+            m = who(nam); g = fig.parts[names.index(nam)]; tt = T[t[m]] - vor(nam); u, v, l = ((g['attr'][a][tt] * b[m]).sum(1) for a in ('tu', 'tv', 'tl')); q = p[m]; F = (52, 34, 30)
+            if nam == 'innen': C[m] = mix(np.tile(np.array((92, 46, 44), float), (len(q), 1)) * (1 + .3 * fbm(q, 60, 3))[:, None], (30, 12, 12), smooth(.6, 1, np.maximum(np.abs(u), np.abs(v)))); continue
+            c = haut(m); ln = lambda d, w: smooth(w, w * .35, np.abs(d)); fu = np.maximum(np.maximum(np.abs(u) / .82, (np.abs(v) + .12 * u * u) / .84), 1 + (.33 - np.abs(v + .02)) * 1.2)
+            c = mix(c, F, .85 * ln(fu - 1, .055)); c = mix(c, (214, 200, 178), .5 * ln(fu - 1.10, .05)); c = mix(c, F, .55 * smooth(.99, .90, fu) * smooth(.80, .95, fu))
+            c = mix(c, F, .8 * smooth(.90, 1., np.maximum(np.abs(u), np.where(v > .35, np.hypot(u, (v - .35) / .65), np.abs(v))))); c = mix(c, (96, 60, 50), .75 * smooth(4.2, 1.2, l)); ad = np.abs(fbm(q, 24, 19, 3)); c = mix(c, (92, 70, 84), .5 * smooth(.045, .0, ad))
+            C[m] = c
+        m = who('glatt'); q = p[m]; C[m] = mix(C[m], (54, 34, 30), .85 * smooth(.012, .0, np.abs(np.hypot(q[:, 0], 0) - np.sin(sp['tuer']['breite']) * np.hypot(q[:, 0], q[:, 2] - fig.cz))) * (q[:, 1] < ey + sp['tuer']['oben']) * (q[:, 1] > ey + sp['tuer']['unten']))
+
     # ------------------------------------------------ Augen und Mund
     for s, L in ((1, 'R'), (-1, 'L')):
         m = who('auge' + L); q = p[m]; e = fig.eye[0 if s > 0 else 1]; r = np.hypot(q[:, 0] - e[0], q[:, 1] - e[1]); fr = q[:, 2] > e[2]
@@ -219,7 +249,7 @@ def oberflaeche(fig, P, T, N, sp):
         else:
             c = mix(c, np.array(sp.get('iris', (74, 52, 34)), float) * (1 + .35 * np.sin(np.arctan2(q[:, 1] - e[1], q[:, 0] - e[0]) * 17 + 3 * noise(q, 900, 5)))[:, None], smooth(.0062, .0056, r) * fr); c = mix(c, (30, 22, 18), smooth(.0045, .0062, r) * smooth(.0066, .0058, r) * fr); c = mix(c, (10, 8, 8), smooth(.0029, .0024, r) * fr)
         c = mix(c, (250, 246, 232), smooth(.0015, .0009, np.hypot(q[:, 0] - e[0] + .0022, q[:, 1] - e[1] - .0026)) * fr * (.95 if not leer else .5)); C[m] = c
-    m = who('rachen', 'stulpe'); C[m] = (16, 7, 6)
+    m = who('rachen', 'stulpe'); C[m] = sp.get('rachen', (16, 7, 6))
     m = who('helper-'); q = p[m]; z = np.abs(np.sin(q[:, 0] * 420)); c = np.tile(np.array((222, 210, 180) if not leer else (142, 122, 84), float), (len(q), 1)); C[m] = mix(c, (60, 34, 24), .8 * smooth(.25, .0, z))
 
     # ------------------------------------------------ Stoff
@@ -321,11 +351,13 @@ def oberflaeche(fig, P, T, N, sp):
     k[who('glatt')] *= .3
     C *= 1 - k * (1 - dark)
     # Das Taschenlicht kommt von vorn und brennt helle Flächen aus, darum ist die leere Haut viel dunkler, als sie wirkt.
-    if leer: C[who('kopf', 'hand', 'glatt')] = 136 * (C[who('kopf', 'hand', 'glatt')] / 156) ** 1.9; C[who('auge')] *= .75; C[who(*STOFF)] *= .66; C[who('haar', 'str', 'bart') if 'tracht' in sp else who('haar', 'str')] *= .4 if 'tracht' not in sp or sum(sp['haarfarbe']) < 240 else .58
+    if leer: C[who('kopf', 'hand', 'glatt', 'tuer')] = 136 * (C[who('kopf', 'hand', 'glatt', 'tuer')] / 156) ** 1.9; C[who('auge')] *= .75; C[who(*STOFF)] *= .66; C[who('haar', 'str', 'bart') if 'tracht' in sp else who('haar', 'str')] *= .4 if 'tracht' not in sp or sum(sp['haarfarbe']) < 240 else .58
     else: C[:] = 255 * (C / 255) ** .86
+    if 'handschuh' in sp: m = who('hand'); C[m] = np.array(sp['handschuh'], float) * (1 + .10 * fbm(p[m], 40, 3) - .5 * smooth(-.1, .5, fbm(p[m], 22, 8)) * smooth(fig.J['fingerL'][1], fig.J['tipL'][1] - .03, p[m][:, 1]))[:, None]
+    if 'tapete' in sp: C = tapezieren(fig, sp, C, p, n, ao, who, ex, ey, my)
     def fertig(C):
         out = np.zeros((H, S, 3)); out[:] = (60, 50, 42); out[ys, xs] = np.clip(C, 0, 255)
-        out[340:356, 740:760] = (14, 6, 5)  # Rachen und Ärmelinneres
+        out[340:356, 740:760] = sp.get('rachen', (14, 6, 5))  # Rachen und Ärmelinneres
         return Image.fromarray(out.astype('uint8'))
     if 'band' not in sp: return fertig(C)
     # Die Kopie: Was der Spieler noch nicht gegeben hat, ist aus Tonband gewickelt. Je Stufe ein Bild
