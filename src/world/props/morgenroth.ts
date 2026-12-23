@@ -10,6 +10,7 @@ import { mundBei, mundfolge, type Laut, type Mundbild } from '../style/lippen';
 import { createGestaltMotion } from '../style/gestaltMotion';
 import { Streifen } from '../build/streifen';
 import { SCHACHT } from './bandwerk';
+import { blatt, seite } from './druck';
 import { registerProp } from './registry';
 import { buildHeadphones } from './tontechnik';
 
@@ -20,7 +21,7 @@ const zu = (x: number, ziel: number, tempo: number, dt: number): number => x + (
 registerProp('morgenroth', (b) => {
   /**
    * api: kopf(nicken, gier, roll in Grad, tempo) führt den Kopf langsam, 0 Nicken heißt gesenkt wie in der Haltung.
-   * kopfhoerer(an), mitsprechen(an): der Kiefer spricht stumm mit, hand('ruhe' | 'tasten' | 'heben'), finger(an): klopft das Morgenlied,
+   * kopfhoerer(an), mitsprechen(an): der Kiefer spricht stumm mit, hand('ruhe' | 'tasten' | 'heben'), finger(an): klopft das Morgenlied, zettel(an): Papier in der rechten Hand,
    * traene(): eine Träne läuft in den Bart, wach(an): Augen auf (Ende C).
    */
   const fig = createGestalt(b.ctx.style.materials, { wer: 'morgenroth', sit: true, height: 1.8, seed: 0.31 });
@@ -34,6 +35,11 @@ registerProp('morgenroth', (b) => {
   const hoerer = put(g.head, new THREE.Group(), 0, 0.062, 0.012, deg(-8));
   buildHeadphones(b, hoerer);
   hoerer.scale.set(1.26, 1.12, 1.2);
+
+  // Der Zettel für den Spieler, zwischen den Fingern der rechten Hand
+  const zettel = put(g.handR, new THREE.Group(), 0, -0.13, 0.03, deg(75), 0, deg(8));
+  blatt(zettel, 0.11, 0.15, seite(b, 3), 0, 0.004, 7);
+  zettel.visible = false;
 
   // Tränen: Spur auf jeder Wange und ein Tropfen, der sie zieht
   const nass = b.m({ color: 'white', roughness: 0.05, grime: 0, opacity: 0.75 } as never);
@@ -118,6 +124,7 @@ registerProp('morgenroth', (b) => {
     mundBei(folge, u, mund); mund.auf *= 0.35 + 0.65 * pegel; stille = 0;
   }) as never);
   b.api('hand', ((was: typeof hand) => { hand = was; }) as never);
+  b.api('zettel', ((an: boolean) => { zettel.visible = an; }) as never);
   b.api('finger', (() => { klopf = 0; }) as never);
   b.api('traene', (() => { for (const t of traenen) { t.t = 0; t.verz = t.s > 0 ? 1.4 : 0; } }) as never);
   b.api('wach', ((an: boolean) => {

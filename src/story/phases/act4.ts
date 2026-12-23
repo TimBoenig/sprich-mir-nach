@@ -47,6 +47,7 @@ export const act4: PhaseDef[] = [
     await s.say('A4_ARC_08');
     s.offer('archive.tape4', tr('Diktatband 4 anhören'), () => void playTape(s, 4));
     await vater.kopfhoerer();
+    await vater.zettel();
     await invitation(s);
     vater.ende();
     s.offer('archive.seat', tr('Hinsetzen'), () => s.goto('ending.d'));
