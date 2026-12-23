@@ -22,14 +22,32 @@ function useEvent(b: PropBuild, kind: string, prompt: string | null): void {
 }
 
 registerProp('akustik', (b) => {
-  // Schallschluck-Platten an der Wand
-  const w = b.p('w', 2), h = b.p('h', 1.5), t = b.p('tile', 0.3);
-  const nx = Math.max(1, Math.round(w / t)), ny = Math.max(1, Math.round(h / t));
-  const a = b.m({ color: b.p('color', 'lilac') }), c = b.m({ color: b.p('color2', 'sky') });
+  // Keilschaum an der Wand: Platten mit drei Rippen, abwechselnd stehend und liegend, je Farbe ein Netz. params: w, h, tile, color, color2
+  const w = b.p('w', 2), h = b.p('h', 1.5), t = b.p('tile', 0.3), RIPPEN = 3, SOCKEL = 0.02, TIEFE = 0.07;
+  const nx = Math.max(1, Math.round(w / t)), ny = Math.max(1, Math.round(h / t)), fw = w / nx, fh = h / ny;
+  const punkte: [number[], number[]] = [[], []];
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-    const alt = (i + j) % 2 === 0;
-    put(b.group, rbox(w / nx - 0.015, h / ny - 0.015, alt ? 0.07 : 0.04, alt ? a : c, 0.02), -w / 2 + (i + 0.5) * (w / nx), -h / 2 + (j + 0.5) * (h / ny), alt ? 0.035 : 0.02);
+    const alt = (i + j) % 2, ziel = punkte[alt], cx = -w / 2 + (i + 0.5) * fw, cy = -h / 2 + (j + 0.5) * fh;
+    const lang = (alt ? fw : fh) / 2 - 0.004, quer = (alt ? fh : fw) - 0.008;
+    // u läuft quer zu den Rippen, v entlang; liegende Platten sind um 90 Grad gedreht
+    const p = (u: number, v: number, z: number): number[] => (alt ? [cx - v, cy + u, z] : [cx + u, cy + v, z]);
+    const viereck = (a: number[], c: number[], d: number[], e: number[]): void => { ziel.push(...a, ...c, ...d, ...a, ...d, ...e); };
+    for (let k = 0; k < RIPPEN; k++) {
+      const u0 = -quer / 2 + (k * quer) / RIPPEN, u1 = u0 + quer / RIPPEN, um = (u0 + u1) / 2;
+      viereck(p(u0, -lang, SOCKEL), p(um, -lang, TIEFE), p(um, lang, TIEFE), p(u0, lang, SOCKEL));
+      viereck(p(um, -lang, TIEFE), p(u1, -lang, SOCKEL), p(u1, lang, SOCKEL), p(um, lang, TIEFE));
+      ziel.push(...p(u0, -lang, SOCKEL), ...p(u1, -lang, SOCKEL), ...p(um, -lang, TIEFE), ...p(u1, lang, SOCKEL), ...p(u0, lang, SOCKEL), ...p(um, lang, TIEFE));
+    }
   }
+  punkte.forEach((pos, k) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+    geo.computeVertexNormals();
+    const m = put(b.group, new THREE.Mesh(geo, b.m({ color: k ? b.p('color2', 'tinte') : b.p('color', 'petrol'), roughness: 1, grime: 1.2 })));
+    m.userData.ownGeometry = true; m.receiveShadow = true;
+  });
+  put(b.group, rbox(w + 0.03, h + 0.03, SOCKEL, b.m({ color: 'black' }), 0), 0, 0, SOCKEL / 2 - 0.004);
 });
 
 /** Fotokamera auf Dreibein. */

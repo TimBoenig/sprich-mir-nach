@@ -18,6 +18,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run playtest -- --mode pad` | dasselbe über ein nachgemachtes Gamepad | 120 s |
 | `npm run playtest -- --mode wander` | spielt wie ein Mensch: falsche Reihenfolge (`wander`), trödeln (`idle`), 100 % (`full`), sterben (`die`), Hauptmenü (`quit`), wegsehen und starren (`look`) | 5 bis 15 min |
 | `node tools/playtest/neuling.mjs` | schreibt mit, was ein Neuling liest, und meldet Stellen ohne Ziel (`--from`, `--to`, `--bilder`, `--lang en`) | 6 min |
+| `npm run playtest -- --mode zweit` | zweiter Durchgang, mit den Auftritten der ersten Aufnahme | 5 min |
 | `node tools/playtest/reload.mjs` | lädt jeden Abschnitt mittendrin neu und spielt ihn zu Ende | 6 min |
 | `npm run playtest -- --difficulty full` | auf einem anderen Schwierigkeitsgrad (`visit`, `donation`, `full`) | 80 s |
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
@@ -26,7 +27,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `node tools/playtest/tisch.mjs spule koffer=1.2,25,0.5 --dunkel` | Requisiten einzeln auf einem Tisch, mit Dreieckszahl (`--wand` für Hängendes) | 30 s |
 | `node tools/playtest/schau.mjs sofa 'tisch={"params":{"w":2}}'` | Möbel und Lampen im leeren Zimmer, hell und im Taschenlicht, mit Dreiecken und Zeichenaufrufen | 15 s |
 | `node tools/playtest/draussen.mjs --view haus,strasse --mode nacht` | Bilder von draußen mit freier Kamera (`tag`, `nacht`, `morgen`, `--cam`, `--stat`) | 20 s |
-| `node tools/playtest/rundgang.mjs --phase act2.control --rooms regie,maske` | Bilder aus Räumen und wie viel davon ausbrennt (`--torch`, `--near`, `--lights off`), feste Blicke mit `--cam`, Dreiecke mit `--stat` | 10 s je Raum |
+| `node tools/playtest/rundgang.mjs --phase act2.control --rooms regie,maske` | Bilder aus Räumen und wie viel davon ausbrennt (`--torch`, `--near`, `--lights off`, `--lights spiel` wie im Abschnitt), feste Blicke mit `--cam`, Dreiecke mit `--stat` | 10 s je Raum |
 
 Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
 
@@ -58,6 +59,7 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 | `src/ui` | Menüs, Untertitel, Anzeige | `ui.md` |
 | `src/photo` | Sofortbildkamera: Verborgenes, das nur auf Fotos zu sehen ist | `photo.md` |
 | `src/guide` | Ziele und Wegweiser | `guide.md` |
+| `src/weichen` | Entscheidungen, Zurückspulen, die erste Aufnahme im zweiten Durchgang | `weichen.md` |
 | `src/i18n` | Englisch | `desktop.md` |
 | `src/achievements`, `src/extras`, `src/eggs`, `src/stats` | Erfolge, Andenken-Album, Easter Eggs, Statistik | gleichnamig |
 | `desktop/`, `src/platform` | Electron-Hülle, Steam-Schicht | `desktop.md` |

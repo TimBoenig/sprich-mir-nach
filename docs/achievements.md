@@ -1,6 +1,6 @@
 # Erfolge (src/achievements)
 
-35 Erfolge, DE + EN, Definitionen in `src/achievements/defs.ts` (Id nie umbenennen). Speicher: localStorage `horrorgame.achievements.v1`, getrennt vom Spielstand (überlebt „Neu beginnen“).
+40 Erfolge, DE + EN, Definitionen in `src/achievements/defs.ts` (Id nie umbenennen). Speicher: localStorage `horrorgame.achievements.v1`, getrennt vom Spielstand (überlebt „Neu beginnen“).
 
 ## Auslöser
 - Story: `story:achievement { id: 'ERF_xx' }` (22 Stück, in den Phasen) → Zuordnung in `defs.ts` (`story:`).
