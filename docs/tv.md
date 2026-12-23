@@ -4,7 +4,7 @@ Auf den Röhrenfernsehern laufen kurze Videos statt nur Texttafeln (Tims Wunsch,
 
 | Wo | Wann | Sendung |
 |---|---|---|
-| Wartezimmer | Akt 1, Begrüßungsfilm | Werbefilm „Ihr Andenken“: `sonnenaufgang`, `fruehstueck`, `aufnahme`, `fernsehabend`, `schlafbild`, `zeiger`, `abgleich` |
+| Wartezimmer | Akt 1, Begrüßungsfilm | Werbefilm „Ihr Andenken“: `sonnenaufgang`, `aufnahme`, `fernsehabend`, `zeiger`, `abgleich` |
 | Wartezimmer | Akt 3, Sendeschluss | derselbe Film, falsch: `sonnenuntergang`, `fruehstueck_417` (auf dem leeren Stuhl sitzt ein Rohling), `aufnahme_417`, dann dein Lächelfoto, dann `unterwegs` (ein Rohling geht zu einem Haus) |
 | Wartezimmer | sonst in Akt 1, einmal je Abschnitt | Kindersendung `sonni` |
 | Wartezimmer | sonst ab Akt 2, einmal je Abschnitt | `sonni_417`, geht aus, sobald man näher als 1,7 m kommt |
@@ -32,7 +32,7 @@ Kipp-Moment, Stromausfälle und `act4.place` haben bewusst keinen Film: Dort mus
 
 | Film | Wo | Was |
 |---|---|---|
-| `vorspann` (18 s, im Spiel nach 13,4 s abgeschnitten) | `act1.start`, vor der Einverständniserklärung, nur beim neuen Spiel | Fahrt durch den Wald, Umschlag und Kassette auf dem Beifahrersitz, Mikrofon unter roter Lampe. Danach übernehmen die Kamerafahrten der Einleitung (`docs/kino.md`), dort kommt auch der Spieltitel |
+| `vorspann` (18 s, im Spiel nach 10 s abgeschnitten) | `act1.start`, vor der Einverständniserklärung, nur beim neuen Spiel | Fahrt durch den Wald, Umschlag und Kassette auf dem Beifahrersitz, Mikrofon unter roter Lampe. Danach übernehmen die Kamerafahrten der Einleitung (`docs/kino.md`), dort kommt auch der Spieltitel |
 | `juna` (19 s) | `act4.room`, unter Junas Zeile `A4_JUN_02` | November 1979: Sie winkt und geht, der Wagen verschwindet im Nebel, der Vater wartet am Mischpult. Kein Unfall |
 | `klingel` (7 s) | `ending.b`, vor `EB_09` | Die Kopie klingelt. Schwarz, bevor man ein Gesicht erkennt |
 | `brief` (6 s) | `ending.a` ohne `letter_taken`, vor `EA_13` | Der Umschlag fällt durch den Briefschlitz |

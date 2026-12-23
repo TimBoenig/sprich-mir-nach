@@ -3,7 +3,9 @@ import { Vector3 } from 'three';
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { line } from '../lines';
-import { welcomeFilm } from '../extras/scenes';
+import { filmLaeuftAn, welcomeFilm } from '../extras/scenes';
+import { alleSehenHer, amAnderenEnde, beifall, erWinkt, gaesteKommen, gaesteRaeumen, hinterDerScheibe, laechelnBleibt, spalierGeht, spalierStehen, wartende } from '../extras/gaeste';
+import { T } from '../extras/text';
 import { MORGENLIED, TONE } from '../hum';
 import { tr } from '../../i18n/lang';
 import { askForWhom } from '../extras/forWhom';
@@ -17,6 +19,7 @@ export const act1: PhaseDef[] = [
   // A0.2 form + A1.1 arrival
   scene('act1.start', 'act1', { spawn: 'forecourt', next: 'act1.reception', checkpoint: true, decay: 0 }, async (s) => {
     const { ctx } = s;
+    gaesteRaeumen(s);
     if (!ctx.flags.get('form_signed')) {
       ctx.input.enabled = false;
       await introduction(s);
@@ -24,6 +27,11 @@ export const act1: PhaseDef[] = [
       const t0 = ctx.time.realNow;
       await ctx.services.get('ui').openMenu('consentForm', { lines: ['A0_FORM_01', 'A0_FORM_02', 'A0_FORM_03', 'A0_FORM_04', 'A0_FORM_05', 'A0_FORM_06', 'A0_FORM_07', 'A0_FORM_08', 'A0_FORM_09', 'A0_FORM_10'] });
       if (ctx.time.realNow - t0 > 20) ctx.flags.set('read_small_print', true);
+      // Der Name gehört zum Papierkram: So steht am Empfang kein zweites Formular im Weg.
+      if (!ctx.settings.streamerMode && !ctx.settings.hideName) {
+        const r = await ctx.services.get('ui').openMenu('nameEntry', { line: 'A1_EMP_07' });
+        if (typeof r === 'string' && r.trim()) ctx.save.data.modules['story.name'] = r.trim().slice(0, 24);
+      }
       ctx.flags.set('form_signed', true);
       ctx.lockPointer();
       s.check();
@@ -48,27 +56,22 @@ export const act1: PhaseDef[] = [
     s.next();
   }),
 
-  // A1.2 reception: name, smile photo, badge
+  // A1.2 reception: name, smile photo, badge. Neben der Kamera steht eine Frau, die nach dem Foto weiterlächelt (gaeste.ts)
   scene('act1.reception', 'act1', { spawn: 'reception', next: 'act1.waiting', decay: 0 }, async (s) => {
     const { ctx } = s;
+    gaesteKommen(s);
     await s.say('A1_EMP_01');
-    await s.say('A1_EMP_02');
     await s.say('A1_EMP_03');
     s.ui('A1_EMP_04');
     await s.takeVoice('NAME', (t) => s.speech(0.4, t ? 15 : 10, undefined, tr('Sag laut deinen Namen')), 'A1_EMP_06');
     await s.say('A1_EMP_05');
-    if (!ctx.settings.streamerMode && !ctx.settings.hideName) {
-      const r = await ctx.services.get('ui').openMenu('nameEntry', { line: 'A1_EMP_07' });
-      if (typeof r === 'string' && r.trim()) ctx.save.data.modules['story.name'] = r.trim().slice(0, 24);
-      ctx.lockPointer();
-      s.check();
-    }
     await s.say('A1_EMP_09');
     s.sign('A1_EMP_10');
     let nagged = 0;
     const gSmile = s.goal(tr('Lächle in deine Webcam'), { kind: 'do', sense: 'smile', skip: true });
     while (!(await s.until(() => s.smiles() || s.skipped(), nagged ? 6 : 8)) && nagged < 2) { nagged++; await s.say('A1_EMP_11'); }
     await s.say('A1_EMP_12', { wait: false });
+    laechelnBleibt(s);
     s.goal(tr('Lächeln halten, bis es blitzt'), { kind: 'do', sense: 'smile', skip: true });
     await s.hold(() => s.smiles(), 1.8, 12, undefined, 0.8);
     s.clearGoal(); void gSmile;
@@ -90,10 +93,16 @@ export const act1: PhaseDef[] = [
   scene('act1.waiting', 'act1', { spawn: 'waiting', next: 'act1.booth', decay: 0.03 }, async (s) => {
     const { ctx } = s;
     s.sign('A1_WAR_01'); s.sign('A1_WAR_02'); s.sign('A1_WAR_03'); s.sign('A1_WAR_06'); s.sign('A1_WAR_07');
+    laechelnBleibt(s);
+    wartende(s);
     s.cue('radio.on:waiting');
-    await s.say('A1_WAR_04');
-    await s.hum('full');
-    await s.say('A1_WAR_05');
+    // Radio und Juna reden, während man schon zum Fernseher geht
+    await s.lead('waiting.tv', T('ZIEL_FILM'), async () => {
+      await s.say('A1_WAR_04');
+      await s.hum('full');
+      filmLaeuftAn(s);
+      await s.say('A1_WAR_05');
+    }, { radius: 2.8 });
     await welcomeFilm(s);
     const t0 = ctx.time.now;
     let rounds = 0;
@@ -117,19 +126,20 @@ export const act1: PhaseDef[] = [
       await tryContest();
     }
     s.cue('sfx:gong');
-    await s.say('A1_WAR_14');
+    await alleSehenHer(s, () => s.say('A1_WAR_14'));
     await s.reach('zone.booth1', { fallbackWait: 1 });
     s.next();
   }),
 
-  // A1.4 voice booth: S1..S7, whisper, shout, Morgenlied, joke, room tone with a stranger's breath
+  // A1.4 voice booth: S1..S7, whisper, Morgenlied, room tone with a stranger's breath. Danach im Gang der Ruf
   scene('act1.booth', 'act1', { spawn: 'booth1', next: 'act1.light', checkpoint: true, decay: 0.08 }, async (s) => {
     const { ctx } = s;
     const clips = ctx.services.get('clips');
+    gaesteRaeumen(s);
     s.sign('A1_STI_01'); s.sign('A1_STI_02');
     await s.interact('booth1.headphones', tr('Kopfhörer aufsetzen'), { fallbackWait: 0.5, goal: tr('Setz die Kopfhörer auf') });
     s.cue('headphones.on');
-    await s.sayAll('A1_STI_03', 'A1_STI_04');
+    await s.say('A1_STI_03');
     s.cue('lamp.on:booth1'); s.sub('SUB_06');
     await s.say('A1_STI_05');
     // Seven sentences, kept brisk (Tim 21.12.: the recording took too long and often missed the first try):
@@ -152,19 +162,6 @@ export const act1: PhaseDef[] = [
     await askForWhom(s);
     await s.say('A1_STI_12');
     await s.takeVoice('FLUESTERN', () => s.speech(0.4, 10, (c) => c === 'whisper' || c === 'speech', tr('Flüstere „Schlaf gut“ ins Mikrofon'), 'whisper'));
-    await s.say('A1_STI_14');
-    await s.takeVoice('LAUT', async () => {
-      // Mikrofone mit Pegelautomatik machen Rufe leiser: Nach 4 s reicht hörbar lauter als die eigene Sprechstimme.
-      const t0 = ctx.time.now;
-      const louder = () => {
-        const an = ctx.services.tryGet('mic')?.live.sys.analyzer;
-        return ctx.sensors.mode === 'live' && ctx.time.now - t0 > 4 && ctx.sensors.mic.speaking && !!an && an.voiceLevel !== null && ctx.sensors.mic.db > an.voiceLevel + 5;
-      };
-      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || (ctx.sensors.mic.speaking && ctx.sensors.mic.level > 0.7) || louder() || s.skipped(), 10), { kind: 'do', sense: 'shout', skip: true });
-      await s.wait(0.6);
-      return ok;
-    });
-    await s.say('A1_STI_15');
     await s.say('A1_STI_16', { hum: false });
     // Only the direction counts (twice downwards), a dot shows the player's own pitch, R plays it again.
     // Learn the Morgenlied: three tones like "Mor-gen-rot", shown as a staircase that lights up with
@@ -199,13 +196,6 @@ export const act1: PhaseDef[] = [
     await s.wait(0.6);
     await takeH.stop(); s.check();
     await s.say('A1_STI_20');
-    await s.say('A1_STI_21');
-    const takeLaugh = clips.take('LACHEN', 6);
-    const laughed = await s.task(tr('Lach einmal laut'), () => s.until(() => ctx.sensors.mic.speaking || ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout', 3.5), { kind: 'do', sense: 'speak' });
-    if (laughed) await s.wait(0.8);
-    await takeLaugh.stop(); s.check();
-    ctx.flags.set('laugh_recorded', laughed);
-    await s.say(laughed ? 'A1_STI_22' : 'A1_STI_23');
     await s.say('A1_STI_24');
     // Raumton: 10 s silence; at 6 s a breath that is not yours; Juna aborts at 7 s, without humming.
     s.ui('A1_STI_25');
@@ -226,6 +216,23 @@ export const act1: PhaseDef[] = [
     await s.say('A1_STI_27', { hum: false });
     s.cue('lamp.off:booth1');
     s.cue('headphones.off');
+    // Der Ruf gilt dem Gang. Dort steht am anderen Ende wirklich jemand.
+    amAnderenEnde(s);
+    await s.reach('zone.hall.ruf', { fallbackWait: 0.5, goal: tr('Geh hinaus in den Sonnengang') });
+    await s.say('A1_STI_14');
+    await s.takeVoice('LAUT', async () => {
+      // Mikrofone mit Pegelautomatik machen Rufe leiser: Nach 4 s reicht hörbar lauter als die eigene Sprechstimme.
+      const t0 = ctx.time.now;
+      const louder = () => {
+        const an = ctx.services.tryGet('mic')?.live.sys.analyzer;
+        return ctx.sensors.mode === 'live' && ctx.time.now - t0 > 4 && ctx.sensors.mic.speaking && !!an && an.voiceLevel !== null && ctx.sensors.mic.db > an.voiceLevel + 5;
+      };
+      const ok = await s.task(tr('Ruf laut „Hallo?“ ins Mikrofon'), () => s.until(() => ctx.sensors.mic.voiceClass === 'shout' || (ctx.sensors.mic.speaking && ctx.sensors.mic.level > 0.7) || louder() || s.skipped(), 10), { kind: 'do', sense: 'shout', skip: true });
+      await s.wait(0.6);
+      return ok;
+    });
+    await erWinkt(s);
+    await s.say('A1_STI_15');
     await s.say('A1_STI_28');
     await s.reach('zone.light', { fallbackWait: 1 });
     s.next();
@@ -235,6 +242,7 @@ export const act1: PhaseDef[] = [
   scene('act1.light', 'act1', { spawn: 'light', next: 'act1.tea', decay: 0.12 }, async (s) => {
     const { ctx } = s;
     const cam = ctx.sensors.camera;
+    gaesteRaeumen(s);
     s.sign('A1_LIC_01');
     // Probeblitz, sobald man vor der Kamera steht: Der eigene Schatten bleibt auf der Leuchtwand
     const hocker = (): Vector3 => s.obj('light.stool')?.getWorldPosition(new Vector3()) ?? ctx.player.position.clone();
@@ -253,7 +261,7 @@ export const act1: PhaseDef[] = [
     try {
       await s.say('A1_LIC_02');
       await s.say('A1_LIC_03');
-      await s.task(tr('Lächle und halte es, bis der Balken voll ist'), () => s.hold(() => s.smiles(), 3, 18, undefined, 0.8), { kind: 'do', sense: 'smile', skip: true });
+      await s.task(tr('Lächle und halte es, bis der Balken voll ist'), () => s.hold(() => s.smiles(), 2, 18, undefined, 0.8), { kind: 'do', sense: 'smile', skip: true });
       await s.say('A1_LIC_04');
       await s.say('A1_LIC_09');
       await s.say('A1_LIC_10');
@@ -294,7 +302,7 @@ export const act1: PhaseDef[] = [
     s.next();
   }),
 
-  // A1.6 tea break: calendar 1987, cup 0416, courtyard without a door, tape 1
+  // A1.6 tea break: calendar 1987, cup 0416, courtyard without a door, tape 1, joke. Danach Beifall im Gang
   scene('act1.tea', 'act1', { spawn: 'kitchen', next: 'act1.mirror', checkpoint: true, decay: 0.16 }, async (s) => {
     const { ctx } = s;
     s.sign('A1_TEE_01'); s.sign('A1_TEE_02'); s.sign('A1_TEE_03'); s.sign('A1_TEE_04');
@@ -307,17 +315,27 @@ export const act1: PhaseDef[] = [
     const drank = s.interact('kitchen.cup', tr('Tee trinken'), { timeout: 120, fallbackWait: 3, goal: tr('Trink einen Tee'), hint: tr('Sieh dich ruhig um: Kalender, Tasse, Fenster und ein Diktatband kannst du ansehen.') });
     await drank;
     ctx.flags.set('tea', true);
+    await s.say('A1_STI_21');
+    const takeLaugh = ctx.services.get('clips').take('LACHEN', 6);
+    const laughed = await s.task(tr('Lach einmal laut'), () => s.until(() => ctx.sensors.mic.speaking || ctx.sensors.mic.voiceClass === 'speech' || ctx.sensors.mic.voiceClass === 'shout', 3.5), { kind: 'do', sense: 'speak' });
+    if (laughed) await s.wait(0.8);
+    await takeLaugh.stop(); s.check();
+    ctx.flags.set('laugh_recorded', laughed);
+    await s.say(laughed ? 'A1_STI_22' : 'A1_STI_23');
     await s.say('A1_TEE_10');
+    spalierStehen(s);
     s.cue('sfx:gong');
     await s.say('A1_TEE_11');
     s.cue('lamp.click:hall'); s.sub('SUB_06');
-    await s.reach('zone.mirror', { fallbackWait: 1 });
+    const still = beifall(s);
+    try { await s.reach('zone.mirror', { fallbackWait: 1 }); } finally { still(); }
     s.next();
   }),
 
   // A1.7 the tipping point (Kipp-Moment)
   scene('act1.mirror', 'act1', { spawn: 'mirror', next: 'act2.blind1', decay: 0.2 }, async (s) => {
     const { ctx } = s;
+    spalierGeht(s);
     s.sign('A1_ABG_01');
     await s.interact('mirror.chair', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich vor den Spiegel') });
     ctx.player.movementLocked = true;
@@ -369,7 +387,7 @@ export const act1: PhaseDef[] = [
  */
 async function seventh(s: Script): Promise<void> {
   const { ctx } = s;
-  await s.say('A1_STI_V1', { label: tr('Kopfhörer') });
+  await hinterDerScheibe(s, () => s.say('A1_STI_V1', { label: tr('Kopfhörer') }));
   await s.wait(0.5);
   await s.say('A1_STI_V2');
   await s.say('A1_STI_S7', { hum: false, extraWait: 0 });

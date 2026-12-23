@@ -39,6 +39,7 @@ const FIGURES: Record<string, string[]> = {
  * spielt im Skript auch Anrufer, Masken und Leute vor der Tür. `prop: null` heißt: draußen, aus keinem Gerät.
  */
 export const FROM: { line: RegExp; prop: string | null; kind: Kind }[] = [
+  { line: /^A1_STI_29$/, prop: 'gast_winkt', kind: 'figure' },
   { line: /^A2_TEL_(08|09|10)$/, prop: 'empfang_telefon', kind: 'phone' },
   { line: /^A3_ANR_(T\d|H\d.|08)$/, prop: 'empfang_telefon', kind: 'phone' },
   { line: /^A3_HEI_(01|C\d.?)$/, prop: 'tee_telefon', kind: 'phone' },
@@ -51,6 +52,8 @@ export const FROM: { line: RegExp; prop: string | null; kind: Kind }[] = [
   { line: /^A4_HAL_0[27]$/, prop: 'hall_anlage', kind: 'tape' },
   { line: /^EA_(08|10|11)$/, prop: null, kind: 'none' },
 ];
+/** Wer zu einer Zeile die Lippen bewegt, obwohl man sie von anderswo hört: Margit hinter der Scheibe, ihr Flüstern kommt aus dem Kopfhörer. Der Mann im Gang antwortet mit der Aufnahme des Spielers. */
+const LIPPEN: Record<string, string> = { A1_STI_V1: 'scheibe_margit', A1_STI_29: 'gast_winkt' };
 const fixedSource = (line: string): (typeof FROM)[number] | undefined => FROM.find((f) => f.line.test(line));
 
 interface Active { line: string; speaker: string; text: string; seconds: number; props: PropInstance[]; at: THREE.Vector3 | null; kind: Kind; left: number; dir: Dir; tick: number;
@@ -162,7 +165,7 @@ export function attachVoiceSources(ctx: GameContext, world: World, connections: 
     const color = COLOR[e.speaker] ?? 'sun';
     for (const p of props) p.api.setTalking?.(true as never, color as never);
     // Der Vater spricht auch zu seinem eigenen Band mit, aus dem Nachhall sprechen alle Gesichter
-    const mund = !speakable(e.text) ? undefined : figure ?? (e.speaker === 'MORGENROTH' ? world.prop('morgenroth_sessel') : e.speaker === 'NACHHALL' ? [...(world.rooms.get(room ?? '')?.props.values() ?? [])].find((p) => p.def.type === 'nachhall' && p.group.visible) : undefined);
+    const mund = !speakable(e.text) ? undefined : figure ?? world.prop(LIPPEN[e.id] ?? '') ?? (e.speaker === 'MORGENROTH' ? world.prop('morgenroth_sessel') : e.speaker === 'NACHHALL' ? [...(world.rooms.get(room ?? '')?.props.values() ?? [])].find((p) => p.def.type === 'nachhall' && p.group.visible) : undefined);
     active = { mund, lief: false, line: e.id, speaker: e.speaker, text: e.text, seconds: e.seconds, props, at, kind, left: e.seconds + 0.4, dir: dirTo(at), tick: 0 };
     emit(active, false);
   };

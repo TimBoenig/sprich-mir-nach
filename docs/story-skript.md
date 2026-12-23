@@ -174,7 +174,7 @@ Pflichtszene vor dem Fisch. Der Film sagt dem Spieler in einer Minute, was hier 
 | A1_FUER_Z | UI | Sag den Namen des Menschen, für den dein Andenken ist | Ziel |
 | A1_FUER_H | UI | Ein Name reicht. Er bleibt in diesem Spiel und ist weg, sobald du es schließt. | Einblendung |
 | A1_STI_12 | JUNA | Jetzt ganz leise. Flüstern. So, dass nur das Mikrofon es hört: „Schlaf gut." | summt, flüstert selbst. Aufnahme `FLUESTERN` |
-| A1_STI_14 | JUNA | Und jetzt das Gegenteil. Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?" | summt. Aufnahme `LAUT` |
+| A1_STI_14 | JUNA | Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?" | summt. Im Sonnengang, gleich nach der Kabine. Aufnahme `LAUT`. Ganz hinten steht wirklich jemand: Er dreht sich um und winkt |
 | A1_STI_15 | JUNA | Huch! Da hat sich der Zeiger erschrocken. | summt, lacht |
 | A1_STI_16 | JUNA | Jetzt mein Lieblingsteil. Das Morgenlied. Drei Töne, wie „Mor-gen-rot“: hoch, Mitte, tief. Ich summe es dir zweimal vor, dann du. | summt es zweimal langsam vor, die Töne leuchten mit |
 | A1_STI_17 | UI | Summ mit. Der Mund bleibt zu. | `prompt.hum` |
@@ -189,6 +189,7 @@ Pflichtszene vor dem Fisch. Der Film sagt dem Spieler in einer Minute, was hier 
 | A1_STI_26 | JUNA | Schsch. Von vorn. Stille ist schwerer, als man denkt. | summt. Falls Geräusch |
 | A1_STI_27 | JUNA | So! Das reicht. Das reicht schon. Wunderbar still warst du. | Bei Sekunde 6 ist fremdes Atmen im Kopfhörer. Juna bricht bei Sekunde 7 ab. Zu schnell, **ohne Summen**. Das erste Mal |
 | A1_STI_28 | JUNA | Weiter geht's. Lichtstudio. Bis gleich! | summt wieder, eine Spur zu fröhlich |
+| A1_STI_29 | DU_CLIP | Hallo? | Clip `LAUT`. Der Mann am anderen Ende vom Gang antwortet mit dem Ruf des Spielers, dann winkt er |
 
 ### A1.5 Lichtstudio (R07)
 

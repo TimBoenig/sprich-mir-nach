@@ -149,6 +149,8 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.blanks.middle': { room: 'rohlingslager', rect: [3, 2.5, 3, 2.4] },
   'zone.blanks.exit': { room: 'rohlingslager', rect: [0, 5.0, 1.8, 2.4] },
   'zone.hall': { room: 'sonnengang' },
+  /** Weit genug aus der Tür von Kabine 1, um den ganzen Gang zu sehen (Akt 1, „Hallo?“) */
+  'zone.hall.ruf': { room: 'sonnengang', rect: [0.95, 8.6, 2.05, 5] },
   'zone.hall.tiles': { room: 'sonnengang', rect: [0, 2, 1.5, 13] },
   'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 3] },
   // Fassung 3: hinter dem Startpunkt der Morgen-Schleife (umkehren)

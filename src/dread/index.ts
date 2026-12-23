@@ -474,7 +474,7 @@ export default defineModule({
     const HAUNT: Record<HauntId, () => boolean> = {
       follower: () => wesen.start('follower'), peek: () => wesen.start('peek'), 
       corner: () => wesen.start('corner'), skitter: () => wesen.start('skitter'), ceiling: () => wesen.start('ceiling'),
-      gast: () => besuch.start('gast'), gast_leer: () => besuch.start('gast_leer'),
+      gast_leer: () => besuch.start('gast_leer'),
       versammlung: () => besuch.start('versammlung'), lockvogel: () => besuch.start('lockvogel'),
       kopie_augen: () => kopie.start('kopie_augen'), kopie_gang: () => kopie.start('kopie_gang'), kopie_worte: () => kopie.start('kopie_worte'), kopie_tuer: () => kopie.start('kopie_tuer'),
       turn_to_you: () => turnToYou(), heads_follow: headsFollow, moved_closer: () => movedCloser(), door_ajar: doorAjar, light_flick: lightFlick,
@@ -487,7 +487,7 @@ export default defineModule({
     const kopieCan = (id: KopieId) => (): boolean => !figure && kopie.can(id);
     const CAN: Partial<Record<HauntId, () => boolean>> = {
       follower: wesenCan('follower'), peek: wesenCan('peek'), corner: wesenCan('corner'), skitter: wesenCan('skitter'), ceiling: wesenCan('ceiling'),
-      gast: besuchCan('gast'), gast_leer: besuchCan('gast_leer'), versammlung: besuchCan('versammlung'), lockvogel: besuchCan('lockvogel'),
+      gast_leer: besuchCan('gast_leer'), versammlung: besuchCan('versammlung'), lockvogel: besuchCan('lockvogel'),
       kopie_augen: kopieCan('kopie_augen'), kopie_gang: kopieCan('kopie_gang'), kopie_worte: kopieCan('kopie_worte'), kopie_tuer: kopieCan('kopie_tuer'),
       turn_to_you: () => propsHere(TURNABLE).length > 0,
       heads_follow: () => figuresHere().length > 0,

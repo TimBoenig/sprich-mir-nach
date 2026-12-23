@@ -26,7 +26,7 @@ export type HauntId =
   // Die Kopie des Spielers (kopie.ts)
   | 'kopie_augen' | 'kopie_gang' | 'kopie_worte' | 'kopie_tuer'
   // Besuch, der auf den Spieler antwortet (besuch.ts)
-  | 'gast' | 'gast_leer' | 'versammlung' | 'lockvogel';
+  | 'gast_leer' | 'versammlung' | 'lockvogel';
 
 export interface HauntDef {
   id: HauntId;
@@ -76,7 +76,6 @@ export interface Auftritt {
  * Der Gast ist der zweite, kürzere Faden: winkt in Akt 1, steht in Akt 2 leer da und in Akt 4 direkt vor einem.
  */
 export const AUFTRITTE: readonly Auftritt[] = [
-  { key: 'gast', ids: ['gast'], von: 'act1.waiting', bis: 'act1.tea' },
   { key: 'kopie_augen', ids: ['kopie_augen'], faden: true, von: 'act2.blanks', bis: 'act2.foley', dark: true },
   { key: 'gast_leer', ids: ['gast_leer'], von: 'act2.control', bis: 'act2.darkroom' },
   { key: 'folger', ids: ['follower'], von: 'act2.foley', bis: 'act2.darkroom' },

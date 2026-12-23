@@ -601,7 +601,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
         actor(arg, a.room, x, z, a.face ? facing(x, z, pl.x, pl.z) : a.rot ?? 0, { solid: false, ...a.params });
         break;
       }
-      case 'actor.hide': hideActor(arg); break;
+      case 'actor.hide': hideActor(arg, (data as { when?: MutationWhen } | undefined)?.when); break;
       case 'actor.arms': { const a = (data ?? {}) as { l?: number; r?: number }; call(arg, 'setArms', a.l ?? 0, a.r ?? a.l ?? 0); break; }
       case 'room.lights': world.setRoomLights(arg, (data as { on?: boolean } | undefined)?.on !== false); break;
       case 'torch': setTorch(arg !== 'off'); break;

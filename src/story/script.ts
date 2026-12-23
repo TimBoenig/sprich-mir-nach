@@ -196,7 +196,7 @@ export class Script {
   }
 
   /** Play a recorded player clip; falls back to subtitle "[deine Stimme] …" when not recorded. */
-  async clip(name: string, text?: string, lineId?: string, effect = 'tape'): Promise<void> {
+  async clip(name: string, text?: string, lineId?: string, effect = 'tape', position?: THREE.Vector3): Promise<void> {
     this.check();
     const clips = this.ctx.services.get('clips');
     let fallbackName = name;
@@ -204,7 +204,7 @@ export class Script {
     if (name === 'S7' && this.ctx.flags.get('no_seventh')) { fallbackName = 'S3'; if (text) text = line('A2_TEL_10').text; }
     if (!clips.hasAudio(name) && name.startsWith('SCHREI_')) fallbackName = 'LAUT';
     const buf = clips.getAudio(fallbackName);
-    const h = clips.play(fallbackName, { effect });
+    const h = clips.play(fallbackName, { effect, position });
     const secs = buf ? buf.duration : text ? speakSeconds({ text } as Line) : 1.5;
     this.ctx.bus.emit('story:line', { id: lineId ?? `clip:${name}`, speaker: 'DU_CLIP', text: text ?? '', seconds: secs });
     if (this.ctx.settings.subtitles || (!h && this.ctx.settings.dialogSubtitles !== false)) {
