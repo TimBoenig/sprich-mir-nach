@@ -28,6 +28,8 @@ const line = (id: string): HorrorEvent => ({ type: 'line', id, text: '' });
 export class Senses {
   lockdown: 'camera' | 'mic' | 'both' | null = null;
   screams = 0;
+  /** Schreien wird aufgenommen, kostet aber nichts und wird nicht kommentiert. */
+  screamFree = false;
   private restoredFor = 0;
   private nextImpersonation = 0;
   private impersonationI = 0;
@@ -132,6 +134,7 @@ export class Senses {
       const clip = 'SCHREI_' + this.screams;
       if (!this.profile.voiceClips.includes(clip)) this.profile.voiceClips.push(clip);
       this.screamEchoes.push({ at: s.t + SCREAM_ECHO_DELAY_S, clip });
+      if (this.screamFree) return full;
       full = this.director.give('scream', undefined, false) || full;
       if (this.screams === 1) this.emit(line('SYS_SCHREI_02'));
       else if (this.screams >= 3) this.emit(line('SYS_SCHREI_03'));

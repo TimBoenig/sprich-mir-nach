@@ -7186,7 +7186,7 @@
   {
    "id": "ZIEL_KOE_1H",
    "speaker": "UI",
-   "text": "Der Lauscher hört Rennen, Reden, Türen und den Auslöser der Kamera. Geduckt hört er dich kaum.",
+   "text": "Der Lauscher hört Rennen, Reden, Türen und den Auslöser der Kamera. Geduckt hört er dich kaum. Bleibt er vor dir stehen, rühr dich nicht.",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
   },
   {
@@ -9098,6 +9098,13 @@
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz"
   },
   {
+   "id": "ZIEL_FLU_1H",
+   "speaker": "UI",
+   "text": "{taste} halten zum Rennen. Kommen sie zu nah, ruf laut etwas: Sie müssen es nachsprechen und bleiben so lange stehen.",
+   "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
+   "direction": "Hinweis"
+  },
+  {
    "id": "ZIEL_FLU_2",
    "speaker": "UI",
    "text": "Lauf zum Empfang, hinten herum durch den Schneideraum!",
@@ -9106,7 +9113,7 @@
   {
    "id": "ZIEL_FLU_H",
    "speaker": "UI",
-   "text": "{taste} halten zum Rennen. Nicht umsehen. Türen hinter dir zumachen hält es auf.",
+   "text": "{taste} halten zum Rennen. Nicht umsehen, nicht stehen bleiben. Türen hinter dir zumachen hält sie auf.",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz",
    "direction": "Hinweis"
   },

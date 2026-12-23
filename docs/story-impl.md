@@ -113,10 +113,11 @@ Prüfen: `tests/story.v3.test.ts`.
 ## Fassung 6
 
 - `extras/uhr.ts`: `installClock` hängt an `phase:change` und `completeness:change`. `uhr:start` (Bus, aus `act3.tv`) setzt das Flag `uhr`, erst danach erscheint die Zeit. `uhr_verloren` zählt die Minuten. **Neuer Abschnitt ab Akt 3:** Uhrzeit in `TIMES` eintragen, der Test prüft die Reihenfolge.
-- `extras/flucht.ts`: `flee(s, …)` stellt die Verfolger als `flucht_<id>_<n>` auf und setzt sie neunmal je Sekunde neu. `Verfolger` ist reine Logik mit Test. `doors` öffnet die Türen des Wegs; wer einen Abkürzungsweg hat, muss ihn vorher schließen (`door.lock`).
+- `extras/flucht.ts`: `flee(s, …)` stellt die Verfolger als `flucht_<id>_<n>` auf und setzt sie neunmal je Sekunde neu. `Publikum` und `Aufnahme` sind reine Logik mit Test. `shut` und `jam` sind Türen, die zu sind oder klemmen. `doors` öffnet die Türen des Wegs; wer einen Abkürzungsweg hat, muss ihn vorher schließen (`door.lock`).
 - `extras/versteck.ts`: `hide(s)` gibt `false` zurück, wenn der Spieler gefunden wurde. Dann ist der Abschnitt schon neu gestartet, der Aufrufer hört auf.
+- `extras/anlauf.ts`: Wer gefangen wird, hört keine Erklärung noch einmal. `merke(s, stand)` hält fest, wie weit die Szene war, `erinnert(s)` gibt es nach dem Neustart desselben Abschnitts zurück (sonst `undefined`). Nur im Arbeitsspeicher: Laden und Hauptmenü zeigen den ganzen Abschnitt. **Neue Szene, in der man gefangen werden kann:** beides nutzen.
 - `Script.clip`: Fehlt der siebte Satz (`no_seventh`), läuft überall `S3`.
-- Testspieler: rennt auf der Flucht. `--mode slow`: geht.
+- Testspieler: rennt auf der Flucht. `--mode slow`: geht. Absichtlich falsch oder klug spielt `node tools/playtest/gefahr.mjs` an jeder Verfolgung und prüft, was es kostet.
 
 ## Fassung 7
 

@@ -56,7 +56,7 @@ export const SCHLAEGE: Record<string, PhaseId> = {
 
 /** Schläge, die nur ein Fehler auslöst. Sie sind verdient und dürfen voll treffen. */
 export const VERDIENT = [
-  'kueche_erreicht', 'versteck_gefunden', 'flucht_saal', 'flucht_kopie', 'hall_beruehrung', 'lauscher', 'platz_umgedreht', 'regal_klemmt', 'kopie_beruehrt', 'blasses_andenken',
+  'kueche_erreicht', 'versteck_gefunden', 'lure_gefangen', 'flucht_saal', 'flucht_kopie', 'hall_beruehrung', 'lauscher', 'platz_umgedreht', 'regal_klemmt', 'kopie_beruehrt', 'blasses_andenken',
 ] as const;
 
 const LOCH = new Set([

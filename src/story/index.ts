@@ -36,6 +36,7 @@ import { CAMERA_FREE } from './extras/blindcam';
 import { erase } from './extras/erase';
 import { floorFor } from './extras/floor';
 import { fearFor } from './extras/angst';
+import { installAnlauf } from './extras/anlauf';
 import { installClock } from './extras/uhr';
 import { installClues } from './extras/clues';
 
@@ -71,6 +72,7 @@ export default defineModule({
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
     ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, wort, plan, regler, home, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    installAnlauf(ctx);
     installClues(ctx);
     installShadows(ctx);
 

@@ -19,6 +19,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run playtest -- --mode wander` | spielt wie ein Mensch: falsche Reihenfolge (`wander`), trödeln (`idle`), 100 % (`full`), sterben (`die`), Hauptmenü (`quit`), wegsehen und starren (`look`) | 5 bis 15 min |
 | `node tools/playtest/neuling.mjs` | schreibt mit, was ein Neuling liest, meldet Stellen ohne Ziel und misst, wie viel Text im Bild steht (`--from`, `--to`, `--bilder`, `--lang en`) | 6 min |
 | `npm run playtest -- --mode zweit` | zweiter Durchgang, mit den Auftritten der ersten Aufnahme | 5 min |
+| `node tools/playtest/gefahr.mjs` | macht an jeder Verfolgung absichtlich das Falsche oder das Kluge und prüft Kosten und Rückweg (einzelne Fälle, `--difficulty`, `--bild 1.5`) | 90 s |
 | `node tools/playtest/reload.mjs` | lädt jeden Abschnitt mittendrin neu und spielt ihn zu Ende | 6 min |
 | `npm run playtest -- --difficulty full` | auf einem anderen Schwierigkeitsgrad (`visit`, `donation`, `full`) | 80 s |
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |

@@ -12,6 +12,7 @@ import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { horror } from '../horror';
 import { gazeWalk } from './blick';
+import { erinnert, merke } from './anlauf';
 import { T } from './text';
 import { lager } from './marsch';
 import { around, beside, freeSpot, move, sfx, shock } from './util';
@@ -93,14 +94,20 @@ export const extraPhases: PhaseDef[] = [
     const { ctx } = s;
     const cam = ctx.sensors.camera;
     const again = !!ctx.flags.get('kue_seen');
+    /** Gefangen: zurück an die Stelle, an der das Licht ausging. Das Band hat er schon gehört. */
+    const stand = erinnert<{ at: THREE.Vector3; yaw: number }>(s);
     s.cue('prop.show:tee_r_tisch', { on: true });
-    await s.lead('zone.kitchen', T('ZIEL_KUE_1'), async () => { if (!again) await s.say('A2_KUE_01'); });
-    if (!again) await s.say('A2_KUE_02');
-    s.sign('A2_KUE_03');
-    await s.interact('fund.m1', T('MAPPE_11'), { fallbackWait: 1, goal: T('ZIEL_KUE_2') });
-    ctx.flags.set('kue_seen', true);
-    s.cue('sfx:tape_play');
-    await s.say('M416_1A');
+    if (stand) ctx.player.teleport(stand.at.clone(), stand.yaw);
+    else {
+      await s.lead('zone.kitchen', T('ZIEL_KUE_1'), async () => { if (!again) await s.say('A2_KUE_01'); });
+      if (!again) await s.say('A2_KUE_02');
+      s.sign('A2_KUE_03');
+      await s.interact('fund.m1', T('MAPPE_11'), { fallbackWait: 1, goal: T('ZIEL_KUE_2') });
+      ctx.flags.set('kue_seen', true);
+      s.cue('sfx:tape_play');
+      await s.say('M416_1A');
+      merke(s, { at: ctx.player.position.clone(), yaw: ctx.player.yaw });
+    }
     // Das Band leiert, das Licht fällt aus.
     s.sub('SUB_30');
     s.cue('sfx:power_down');
@@ -109,10 +116,10 @@ export const extraPhases: PhaseDef[] = [
     s.cue('door.open:tuer_tee');
     shock(s, 'kueche_licht', 0.8);
     s.sub('SUB_31');
-    await s.wait(2.4);
+    await s.wait(stand ? 1 : 2.4);
     s.cue('prop.show:tee_r_tisch', { on: false });
     s.sub('SUB_40');
-    await s.wait(1.4);
+    if (!stand) await s.wait(1.4);
     // Margit steht jetzt hinter dem Spieler, auf der Seite, die von der Tür weg zeigt.
     const door = s.obj('kitchen.door')?.getWorldPosition(new THREE.Vector3()) ?? ctx.player.position.clone();
     const away = new THREE.Vector3(ctx.player.position.x - door.x, 0, ctx.player.position.z - door.z);
@@ -125,9 +132,11 @@ export const extraPhases: PhaseDef[] = [
     s.sub('SUB_41');
     await s.wait(1.8);
     s.cue('sfx:flicker'); s.cue('torch:on');
-    void s.say('M416_1B', { wait: false }).catch(() => {});
-    await s.wait(4.2);
-    await s.say('A2_KUE_04');
+    if (!stand) {
+      void s.say('M416_1B', { wait: false }).catch(() => {});
+      await s.wait(4.2);
+      await s.say('A2_KUE_04');
+    }
     const sees = (): boolean => {
       const f = ctx.player.forward();
       const to = new THREE.Vector3(m.x - ctx.player.position.x, 0, m.z - ctx.player.position.z);
@@ -135,7 +144,7 @@ export const extraPhases: PhaseDef[] = [
       return d < 0.3 || new THREE.Vector3(f.x, 0, f.z).normalize().angleTo(to.normalize()) < THREE.MathUtils.degToRad(42);
     };
     if (await s.task(T('ZIEL_KUE_3'), () => s.until(sees, 8), { kind: 'do' })) shock(s, 'kueche_margit', 0.9);
-    void s.say('A2_KUE_05', { wait: false }).catch(() => {});
+    if (!stand) void s.say('A2_KUE_05', { wait: false }).catch(() => {});
     s.ui('A2_KUE_06');
     // Sie kommt näher, wenn der Spieler blinzelt oder wegsieht. Summen lässt sie schlafen.
     let steps = 0, awayFor = 0, grace = 3.5, said = false, caught = false, rest = 0;
@@ -148,6 +157,7 @@ export const extraPhases: PhaseDef[] = [
       m.addScaledVector(to, Math.min(0.4, d - 0.7));
       steps++;
       place();
+      sfx(s, 'barefoot_step', 'margit', Math.min(1.6, 0.8 + 1 / Math.max(0.8, d))); // Wer wegsieht, hört wenigstens, dass sie kommt
       s.cue('actor.arms:margit', { l: Math.min(85, 15 + steps * 12) });
       if (!said && steps >= 2) { said = true; void s.say('A2_KUE_07', { wait: false }).catch(() => {}); }
     };
@@ -259,36 +269,45 @@ export const extraPhases: PhaseDef[] = [
     const { ctx } = s;
     const stage = ctx.services.tryGet('worldStage');
     lager(s, true);
-    s.cue('fuses.set', { values: [false, false, false, false] });
-    await s.say('A3_STR_01', { wait: false });
-    await s.wait(2.6);
-    ctx.services.get('ui').subtitle('', { duration: 0.1 });
-    s.cue('sfx:power_down');
-    s.cue('lights.out:all'); s.cue('torch:off'); s.cue('prop.on:lager_form_0417', { on: false });
-    shock(s, 'stromausfall', 1);
-    s.sub('SUB_31');
-    await s.wait(3);
-    await s.say('A3_STR_02');
-    await s.wait(6); // völlige Stille
-    const g = freeSpot(s, beside(s), 0.95);
-    s.cue('actor.place:strom_andenken', { room: 'sonnengang', wx: g.x, wz: g.z, face: true, params: { color: 'paper' } });
-    await s.say('A3_STR_03');
-    s.cue('sfx:flicker'); s.cue('torch:on');
-    await s.say('A3_STR_04');
-    await s.say('A3_STR_05');
-    s.ui('A3_STR_06');
-    s.cue('torch:off');
-    await s.wait(0.5);
-    s.cue('actor.hide:strom_andenken');
-    s.cue('torch:on');
-    await s.reach('zone.blanks', { fallbackWait: 1, goal: T('ZIEL_STR_1'), hint: T('ZIEL_STR_1H') });
-    void s.say('A3_STR_07', { wait: false }).catch(() => {});
+    /** Gefangen: Die Sicherungen, die schon drin sind, bleiben drin, und niemand erklärt noch einmal. */
+    const stand = erinnert<{ on: boolean[] }>(s);
+    s.cue('fuses.set', { values: stand?.on ?? [false, false, false, false] });
+    if (stand) { s.cue('lights.out:all'); s.cue('torch:on'); s.cue('prop.on:lager_form_0417', { on: false }); }
+    else {
+      await s.say('A3_STR_01', { wait: false });
+      await s.wait(2.6);
+      ctx.services.get('ui').subtitle('', { duration: 0.1 });
+      s.cue('sfx:power_down');
+      s.cue('lights.out:all'); s.cue('torch:off'); s.cue('prop.on:lager_form_0417', { on: false });
+      shock(s, 'stromausfall', 1);
+      s.sub('SUB_31');
+      await s.wait(3);
+      await s.say('A3_STR_02');
+      await s.wait(6); // völlige Stille
+      const g = freeSpot(s, beside(s), 0.95);
+      s.cue('actor.place:strom_andenken', { room: 'sonnengang', wx: g.x, wz: g.z, face: true, params: { color: 'paper' } });
+      await s.say('A3_STR_03');
+      s.cue('sfx:flicker'); s.cue('torch:on');
+      await s.say('A3_STR_04');
+      await s.say('A3_STR_05');
+      s.ui('A3_STR_06');
+      s.cue('torch:off');
+      await s.wait(0.5);
+      s.cue('actor.hide:strom_andenken');
+      s.cue('torch:on');
+      await s.reach('zone.blanks', { fallbackWait: 1, goal: T('ZIEL_STR_1'), hint: T('ZIEL_STR_1H') });
+      void s.say('A3_STR_07', { wait: false }).catch(() => {});
+    }
     // Vier Schalter. Jede Sicherung bringt etwas zurück.
-    const on = [false, false, false, false];
+    const on = stand ? [...stand.on] : [false, false, false, false];
+    merke(s, { on });
+    if (on[0]) s.cue('room.lights:sonnengang', { on: true });
+    if (on[1]) { s.cue('room.lights:rohlingslager', { on: true }); s.cue('prop.on:lager_form_0417'); }
+    if (on[3]) s.cue('lamp.on:all');
     const count = (): number => on.filter(Boolean).length;
     const queue: number[] = [];
-    const heard = new Set<number>();
-    let goalId = s.goal(T('ZIEL_STR_2', { n: 0 }), { kind: 'go', target: 'blanks.fuse', rule: 'blanks', hint: T('ZIEL_STR_2H') });
+    const heard = new Set<number>(on.flatMap((v, i) => (v ? [i] : [])));
+    let goalId = s.goal(T('ZIEL_STR_2', { n: count() }), { kind: 'go', target: 'blanks.fuse', rule: 'blanks', hint: T('ZIEL_STR_2H') });
     const off = ctx.bus.on('world:station' as never, ((e: { id: string; state: string; value?: { index: number; on: boolean; values: boolean[] } }) => {
       if (e.id !== 'sicherungen' || e.state !== 'change' || !e.value) return;
       e.value.values.forEach((v, i) => { on[i] = !!v; });

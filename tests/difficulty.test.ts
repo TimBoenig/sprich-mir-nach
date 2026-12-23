@@ -22,15 +22,15 @@ describe('Regeln je Grad', () => {
   it('Normal ist empfohlen, voreingestellt und verändert nichts', () => {
     expect(RECOMMENDED).toBe('donation');
     expect(DEFAULT_SETTINGS.difficulty).toBe(RECOMMENDED);
-    const { restartCap, restartAtHalf, ...factors } = DIFFICULTY.donation;
+    const { restartCap, restartAtHalf, touches, ...factors } = DIFFICULTY.donation;
     expect(Object.values(factors).every((v) => v === 1)).toBe(true);
-    expect([restartCap, restartAtHalf]).toEqual([75, true]);
+    expect([restartCap, restartAtHalf, touches]).toEqual([75, true, 3]);
     expect(rulesFor('quatsch' as D)).toBe(DIFFICULTY.donation);
   });
   it('Leicht < Normal < Schwer', () => {
     const [a, b, c] = DIFFICULTIES.map((d) => DIFFICULTY[d]);
     for (const k of ['gain', 'floor', 'chase'] as const) { expect(a[k]).toBeLessThan(b[k]); expect(b[k]).toBeLessThan(c[k]); }
-    for (const k of ['mercy', 'hauntGap'] as const) { expect(a[k]).toBeGreaterThan(b[k]); expect(b[k]).toBeGreaterThan(c[k]); }
+    for (const k of ['mercy', 'hauntGap', 'touches'] as const) { expect(a[k]).toBeGreaterThan(b[k]); expect(b[k]).toBeGreaterThan(c[k]); }
   });
   it('Schwer bleibt fair: wer rennt, entkommt; Atmen zählt nie; die Kamera erkennt wie auf Normal', () => {
     const RUN = 3.4;

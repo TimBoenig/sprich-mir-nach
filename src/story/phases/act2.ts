@@ -6,6 +6,7 @@ import { horror } from '../horror';
 import { playTape } from './act1';
 import { interimCheck } from '../extras/scenes';
 import { watchMonitor } from '../extras/night';
+import { erinnert, merke } from '../extras/anlauf';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 
@@ -79,13 +80,17 @@ export const act2: PhaseDef[] = [
     const { ctx } = s;
     lager(s, true); // nach einem neuen Spiel ohne Neuladen
     s.sign('A2_ROH_01'); s.sign('A2_ROH_08'); s.sign('A2_ROH_09');
+    const nochmal = erinnert(s) !== null; // schon einmal gefangen: Die Regeln kennt er
     s.ui('SYS_BLINK_01');
-    s.brief('blanks');
-    await s.sayAll('A2_ROH_02', 'A2_ROH_03', 'A2_ROH_04', 'A2_ROH_05');
+    if (!nochmal) {
+      s.brief('blanks');
+      await s.sayAll('A2_ROH_02', 'A2_ROH_03', 'A2_ROH_04', 'A2_ROH_05');
+    }
+    merke(s, {});
     s.ui('SYS_SUMM_01');
-    let firstBlink = true;
+    let firstBlink = !nochmal;
     const off = ctx.bus.on('sensor:blink', () => { if (firstBlink) { firstBlink = false; void s.say('A2_ROH_06').catch(() => {}); } });
-    let midSaid = false;
+    let midSaid = nochmal;
     const stopMid = s.every(() => { if (!midSaid && s.near('zone.blanks.middle')) { midSaid = true; void s.say('A2_ROH_07').then(() => s.sub('SUB_07')).catch(() => {}); } });
     const startBlinks = ctx.sensors.camera.blinkCount;
     try {

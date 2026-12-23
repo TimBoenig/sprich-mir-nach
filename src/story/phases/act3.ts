@@ -3,6 +3,8 @@ import type { PhaseDef } from '@core';
 import { scene } from '../script';
 import { horror } from '../horror';
 import { eraseTape, reelRuns, safeRoom } from './act2';
+import { erinnert } from '../extras/anlauf';
+import { falscheTueren } from '../extras/tuerzu';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 import { auditFolder } from '../extras/folder';
@@ -11,25 +13,15 @@ import { gruppenbild } from '../extras/gruppenbild';
 export const act3: PhaseDef[] = [
   // A3.1 lures: your voice calls from the wrong doors, the right way is where the hum comes from
   scene('act3.lures', 'act3', { spawn: 'hall', next: 'act3.cutting', checkpoint: true, decay: 0.72 }, async (s) => {
-    const { ctx } = s;
-    await s.say('A3_LOC_06');
-    s.cue('lure:wrong1'); await s.say('A3_LOC_01');
-    s.cue('lure:wrong2'); await s.say('A3_LOC_02');
-    s.cue('lure:behind'); await s.say('A3_LOC_03');
+    // Gefangen: Beide Lügen kennt er schon, es bleibt nur das Summen.
+    if (!erinnert(s)) {
+      await s.say('A3_LOC_06');
+      s.cue('lure:wrong1'); await s.say('A3_LOC_01');
+      s.cue('lure:wrong2'); await s.say('A3_LOC_02');
+      s.cue('lure:behind'); await s.say('A3_LOC_03');
+    }
     s.cue('lure:right'); await s.say('A3_LOC_04');
-    let wrong = 0;
-    const offers = ['lure.door1', 'lure.door2'].map((d) => s.offer(d, tr('Öffnen'), () => {
-      wrong++;
-      s.cue(`door.open:${d}`); s.cue('blank.behindDoor');
-      ctx.bus.emit('horror:scare', { id: 'lure.wrong', intensity: 0.8 });
-      void s.say('A3_LOC_05').catch(() => {});
-      horror(ctx).blankReached?.('lure');
-    }));
-    void offers; void wrong;
-    let humAgain = 0;
-    const follow = { goal: tr('Folge dem Summen, nicht deiner Stimme'), hiddenWay: true, rule: 'lures' as const, hint: tr('Junas Summen kommt aus dem Schneideraum. Die Türen, hinter denen du dich selbst hörst, sind falsch.') };
-    const ok = await s.reach('zone.cutting', { fallbackWait: 2, timeout: 120, ...follow });
-    while (!ok && humAgain++ < 3) { s.cue('lure:right'); await s.say('A3_LOC_04'); if (await s.reach('zone.cutting', { timeout: 60, ...follow })) break; }
+    await falscheTueren(s);
     s.next();
   }),
 

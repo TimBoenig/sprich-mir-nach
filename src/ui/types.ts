@@ -108,7 +108,7 @@ export interface HudObjective {
   /** Lampe oder Auge ist gerade umgeschlagen, und das heißt für den Spieler dies. */
   sign?: string;
   /** Regelkarte der Situation (src/guide/rules.ts). Im Kasten nur bei `ruleOn`, in der Pause immer. */
-  rule?: { yes: string; no: string };
+  rule?: { yes: string; no: string; short?: boolean };
   ruleOn?: boolean;
   /** Wozu dieser Abschnitt (src/guide/why.ts). Im Kasten nur bei `whyOn`, in der Pause immer. */
   why?: string;
