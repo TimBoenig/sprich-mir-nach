@@ -103,8 +103,10 @@ export class Input {
   private pressed = new Set<string>();
   private released = new Set<string>();
   private bindings: Record<string, string[]> = structuredClone(DEFAULT_BINDINGS);
-  /** Gamepad only: running and crouching stay on after a click, so both thumbs stay on the sticks. */
+  /** Running and crouching that stay on after a click: always on a gamepad (both thumbs stay on the sticks), on keys if the player chose so. */
   private latched = new Set<string>();
+  /** Actions whose key switches on and off instead of being held (settings). */
+  private toggles = new Set<string>();
   mouseDX = 0;
   mouseDY = 0;
   /** Left stick (x right, y back) and right stick (x right, y down), dead zone removed, -1..1. */
@@ -138,12 +140,14 @@ export class Input {
       if (ke.isTrusted) this.setDevice('keyboard'); // the gamepad drives menus through synthetic key events
       if (!this.down.has(ke.code)) this.pressed.add(ke.code);
       this.down.add(ke.code);
+      this.latch(ke.code);
       if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(ke.code) || (ke.code.startsWith('F') && ke.code.length <= 3 && ke.code !== 'F11' && ke.code !== 'F12' && ke.code !== 'F5')) ke.preventDefault?.();
     };
     const ku = (e: Event) => {
       const ke = e as KeyboardEvent;
       this.down.delete(ke.code);
       this.released.add(ke.code);
+      if (this.device === 'keyboard' && !['forward', 'back', 'left', 'right'].some((a) => this.isDown(a))) this.latched.delete('run');
     };
     const md = (e: Event) => {
       const me = e as MouseEvent;
@@ -151,6 +155,7 @@ export class Input {
       const c = `Mouse${me.button}`;
       if (!this.down.has(c)) this.pressed.add(c);
       this.down.add(c);
+      this.latch(c);
     };
     const mu = (e: Event) => {
       const c = `Mouse${(e as MouseEvent).button}`;
@@ -188,6 +193,10 @@ export class Input {
   bind(action: ActionName, codes: string[]): void { this.bindings[action] = codes; }
   getBinding(action: ActionName): string[] { return this.bindings[action] ?? []; }
   /** Take over the player's choices from the settings. */
+  setToggles(run: boolean, crouch: boolean): void {
+    this.toggles = new Set([...(run ? ['run'] : []), ...(crouch ? ['crouch'] : [])]);
+    this.latched.clear();
+  }
   applyBindings(keys: BindingMap, pads: BindingMap): void { Object.assign(this.bindings, buildBindings(keys, pads)); }
   /** Main key/button of an action on the given (or current) device. */
   primary(action: ActionName, device: InputDevice = this.device): string | undefined { return this.getBinding(action).find((c) => isPadCode(c) === (device === 'pad')); }
@@ -198,7 +207,7 @@ export class Input {
   isKeyDown(code: string): boolean { return this.down.has(code); }
   wasKeyPressed(code: string): boolean { return this.pressed.has(code); }
 
-  isDown(action: ActionName): boolean { return this.enabled && (this.latched.has(action) || this.getBinding(action).some((c) => this.down.has(c) && !(isPadCode(c) && LATCHING.includes(action)))); }
+  isDown(action: ActionName): boolean { return this.enabled && (this.latched.has(action) || this.getBinding(action).some((c) => this.down.has(c) && !this.latches(action, c))); }
   wasPressed(action: ActionName): boolean { return this.enabled && this.getBinding(action).some((c) => this.pressed.has(c)); }
   wasReleased(action: ActionName): boolean { return this.enabled && this.getBinding(action).some((c) => this.released.has(c)); }
 
@@ -206,9 +215,13 @@ export class Input {
   padDown(code: string): void {
     this.down.add(code);
     this.pressed.add(code);
+    this.latch(code);
+  }
+  private latches(action: string, code: string): boolean { return LATCHING.includes(action) && (isPadCode(code) || this.toggles.has(action)); }
+  private latch(code: string): void {
     if (!this.enabled) return; // films and menus: nothing may stay switched on
     for (const a of LATCHING) {
-      if (!this.getBinding(a).includes(code)) continue;
+      if (!this.getBinding(a).includes(code) || !this.latches(a, code)) continue;
       const on = !this.latched.has(a);
       this.latched.clear();
       if (on) this.latched.add(a);

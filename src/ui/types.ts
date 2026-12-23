@@ -33,6 +33,10 @@ export interface Settings {
   /** Lesezeit-Faktor (1..1.8). */
   subtitlePace: number;
   uiScale: number; // 0.8..1.4
+  /** Kleiner Punkt in der Bildmitte. */
+  crosshair: boolean;
+  /** Schlichte Schrift statt der Bildschirmschrift. */
+  plainFont: boolean;
   graphics: 'auto' | 'low' | 'medium' | 'high' | 'ultra';
   /** Gehört zum Spielstand (core/save.ts), hier nur gespiegelt. */
   difficulty: 'visit' | 'donation' | 'full';
@@ -135,7 +139,7 @@ export type DamageKind = 'flicker' | 'distort' | 'tapeTear' | 'completenessUp' |
 
 /** Bausteine einer Einstellungsseite, damit Reiter aus anderen Dateien gleich aussehen. */
 export interface Widgets {
-  slider(label: string, value: number, min: number, max: number, step: number, on: (v: number) => void, hint?: string): Node[];
+  slider(label: string, value: number, min: number, max: number, step: number, on: (v: number) => void, hint?: string, show?: (v: number) => string): Node[];
   check(label: string, value: boolean, on: (v: boolean) => void, hint?: string): Node[];
   select(label: string, value: string, opts: [string, string][], on: (v: string) => void): Node;
   /** Seite neu aufbauen; keep = data-keep oder aria-label des Elements, das die Auswahl behält. */
@@ -145,6 +149,8 @@ export interface SettingsTab {
   id: string;
   label(): string;
   build(w: Widgets): Node[];
+  /** Alles auf dieser Seite auf den Ausgangswert. */
+  reset?(): void;
   /** Reiter oder Einstellungen werden verlassen. */
   leave?(): void;
 }
@@ -153,6 +159,13 @@ export interface SlotView { slot: number; used: boolean; active: boolean; where:
 export interface UiCallbacks {
   /** Zusätzliche Reiter in den Einstellungen (nach „Allgemein“). */
   extraTabs?: SettingsTab[];
+  /** Zusätzliche Zeilen unter „Grusel“. */
+  comfortRows?(w: Widgets): Node[];
+  resetComfort?(): void;
+  /** Ausgangswerte für „Zurücksetzen“ (Standard: settings.ts). */
+  defaults?(): Settings;
+  /** Geräusch zu einer Menübewegung. */
+  sound?(kind: import('./menu-sound').MenuSound): void;
   /** Zusätzliche Zeilen unter „Kamera & Mikro“. */
   sensorRows?(w: Widgets): Node[];
   /** Spielstände; ohne sie gibt es nur einen. */
@@ -177,8 +190,9 @@ export interface UiCallbacks {
   onClipMarker?(tMs: number): void;
   /** true: Hauptmenü-Start geht ohne Einwilligungsseite durch (der Kern ruft 'optin' selbst auf). */
   skipConsentGate?: boolean;
-  /** Wenn gesetzt, zeigt die Pause „Neu beginnen“. */
+  /** Wenn gesetzt und `canRestart` nichts dagegen hat, zeigt die Pause „Zum letzten Speicherpunkt“. */
   onPauseRestart?(): void;
+  canRestart?(): boolean;
   /** Wenn gesetzt, öffnet Einstellungen von außen und „Zurück“ ruft dies auf. */
   onSettingsBack?(): void;
   /** Kurze Zusatzangaben an Menüeinträgen: Spielstand, Erfolge-Zähler, Bandzeit in der Pause. */
@@ -209,6 +223,8 @@ export interface Ui {
   showCustom(node: HTMLElement): void;
   setHasSave(v: boolean): void;
   showPrompt(text: string | null): void;
+  /** Punkt in der Bildmitte zeigen (der Spieler sieht sich frei um). */
+  setAiming(on: boolean): void;
   subtitle(text: string, opts?: { duration?: number; speaker?: string }): void;
   /** Woher die laufende Zeile kommt (Bus 'voice:source'); erscheint im Namensschild des Untertitels. */
   voiceSource(v: { line: string; kind: string; dir: string | null; update?: boolean }): void;

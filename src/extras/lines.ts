@@ -82,7 +82,7 @@ const EN: Record<ExtraKey, string> = {
   'fact.headphones.brand': 'You\'re wearing headphones. Good. Then I\'m right inside your ear. [{name}]',
   'fact.headphones': 'You\'re wearing headphones. Good. Then I\'m right inside your ear.',
   'fact.smiles': 'At the start you smiled. Not once since. [{n} times]',
-  'fact.battery.low': 'Your battery is almost empty. I don\'t need power. [{n} %]',
+  'fact.battery.low': 'Your battery is almost empty. I don\'t need power. [{n}%]',
   'fact.battery.charging': 'Good thing you\'re plugged in. This will take a while.',
   'fact.screens': 'You have a second screen. What\'s on it? I can\'t see it. Not yet.',
   'fact.lastvisit': 'You have been here before. I remember. [{when}, {time}]',

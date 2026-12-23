@@ -15,6 +15,8 @@
 - **Ohne Kamera** ersetzen Knöpfe das Gesicht (`FACE_GRIP`, `EYES_BUTTON`): RB halten = Augen zu; LB halten und dazu A lächeln, B blinzeln, X Hand, Y wegsehen, ◀ ▶ neigen, ▼ nicken, ▲ Brauen, LT zwinkern, R3 Backen, RT Kussmund. Wer LB hält, sieht die Liste; View zeigt sie wie F1. LB und RB sind so lange nicht frei belegbar. Texte holen den Namen über `faceLabel(code, device)`, nie „C“ oder „F1“ fest hineinschreiben.
 - Weitere Knöpfe: ▶ Aufgabe überspringen, ◀ noch mal vorsummen, Menu hält auch Filme an. Knopfnamen richten sich nach dem Controller (`setPadId`: Xbox, PlayStation, Nintendo).
 - Prüfen: `npm run playtest -- --mode pad` spielt das ganze Spiel über ein nachgemachtes Gamepad (nur das Mikrofon bleibt auf Tasten, Menüs klickt er).
+- Benutzen verzeiht: Ein Druck zählt auch bis 0,14 s, bevor der Blick ankommt, und bis 0,12 s, nachdem er abgerutscht ist (`EARLY`, `LATE` in `src/core/interaction.ts`). Am Stick wird der Blick über Benutzbarem langsamer (`padAssist`).
+- Gehen 2,1 m/s. Beschleunigung, Ducken und Wippen hängen nicht mehr an der Bildrate. `cameraMotion` 0 schaltet Wippen, Neigen, Wackeln und das Weiten beim Rennen ab.
 - Tastennamen in Texten nie fest schreiben: `ctx.input.label('interact')`, Ereignis `input:device` meldet den Wechsel.
 
 ## Spielstände
@@ -34,3 +36,4 @@ Ohne Nummer oder ohne das Paket läuft alles wie bisher nur lokal (`desktop/stea
 - Die Sprache wird beim Start gelesen (`src/i18n/boot.ts`, erster Import in main.ts), weil Schilder und Ziele beim Aufbau entstehen. Ein Sprachwechsel in den Einstellungen lädt die Seite neu (Spielstand = letzter Checkpoint).
 - `tests/i18n.test.ts` schlägt fehl, wenn eine Story-Zeile oder ein `tr('…')` im Code keine englische Fassung hat. Neue Texte: auf Deutsch schreiben, in `tr()` fassen, Englisch in en.ts bzw. story-lines.en.json nachtragen.
 - Nur im Code (nicht übersetzt, Absicht): Fehlermeldungen/Konsole, Platzhalter-Stubs in core/stubs.ts, Raumnamen.
+- Englisch: amerikanische Schreibweise („recognized“, „color“, „50%“), geschwungene Anführungszeichen. Die Wörter richten sich nach den Aufnahmen: reception, waiting room, tea kitchen, voice booth, control room, light studio, sun hallway, storeroom, blanks, cutting room, make-up, broadcasting hall, sound chamber, boiler room, dormitory, echo chamber, rear building (Hinterhaus), name badge, number lock, matching, keepsake, the Listener, the Echo, Mr. Scales. „Kostet“ heißt nicht „costs you“, sondern sagt, dass die Kopie vollständiger wird.

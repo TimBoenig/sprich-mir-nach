@@ -24,7 +24,7 @@ Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
 - Stimmen (in ElevenLabs gespeichert, IDs in `tools/voice/voices.json`): SMN Juna (auch falsche Juna), Haus Durchsage, Nachhall, Morgenroth, Andenken, Film, Margit (Vorgänger), Radio.
 - Erzeugung: pro Sprache und Figur ein langer Text (≤ ~25 Zeilen) mit Spielanweisungen wie `[softly]`, Zeilen durch `[long pause]` getrennt; danach in Stücke geschnitten (Stille-Erkennung) und mit Tonband-Klang versehen (Hochpass, Tiefpass, leichtes Eiern, 12-Bit, Rauschen). Werkzeuge: `tools/voice/elevenlabs-batch/` (`plan.py`, `split.py`, `fetch.py`, `qa.py`, `mkfix.py`; Pfade dort sind die der Sandbox und müssen angepasst werden).
 - Klang pro Figur (Tiefpass Hz, Rauschen, Eiern) steht in `split.py` (`TAPE`). Änderbar, ohne neu zu erzeugen, wenn man die Rohdateien hat.
-- Nicht nach Gehör geprüft. Der Schnitt wurde nur über Sprechtempo je Zeile kontrolliert; auffällige Zeilen wurden einzeln neu erzeugt.
+- Nicht nach Gehör geprüft. Am 23.12.2026 hat eine Spracherkennung (wav2vec2, lokal) alle 680 englischen und 680 deutschen Aufnahmen mit dem Text verglichen, siehe unten.
 - Zusätzlich legt `speech.ts` je Figur noch einen Filter (lo/hi) über die Aufnahmen. Falls es zu dumpf klingt: `PROFILES` für Clips lockern.
 
 ## Fassung 9 (23.12.2026)
@@ -40,3 +40,16 @@ Wunschliste, sobald wieder Guthaben da ist (nicht nötig, nur schöner):
 
 - EN `A1_STI_16`: “Now my favourite part. The morning song. Three notes, like ‘Mor-gen-rot’: high, middle, low. I'll hum it twice, then you.”
 - EN `A1_STI_18`: “Almost. It goes down twice, like a staircase: Mor, gen, rot. Listen again.”
+
+## Verrutschte Aufnahmen (23.12.2026)
+
+Beim Zerschneiden der ersten Lieferung waren einige Stücke um eine Zeile verrutscht: Die Datei sagte den Satz davor oder danach. Neu geschnitten aus den Rohdateien (ElevenLabs, Flow `GbXjC7JhJS1p32LaLWZK`, dort liegt jede Lieferung noch zum Herunterladen), mit derselben Filterkette, ohne neues Guthaben:
+
+- EN: `A1_STI_11` (Anfang abgeschnitten), `A1_STI_27`, `A1_STI_28`, `A1_LIC_02`, `A2_REG_04`, `A2_REG_06`, `A2_ZWI_01`, `A2_ZWI_03` bis `06`, `A2_ZWI_10`, `A3_STR_02`, `A3_STR_S2`, `A3_STR_S4`, `A3_LAE_03`, `A3_LAE_06`.
+- DE: `A1_LIC_14`, `A1_LIC_15`, `A1_LIC_17`, `A1_TEE_05`, `A1_TEE_07`, `A1_TEE_08`.
+
+Die Erkennung bestätigt die neuen Stücke. Sehr kurze oder geflüsterte Zeilen („Jetzt.“, „Lächeln.“) versteht sie nicht sicher, die sind offen.
+
+Nach dem Austausch einer mp3 oder nach einem Konflikt im Manifest: `node tools/voice/laengen.mjs` trägt die Längen neu ein.
+
+Falsch übersetzt aufgenommen, für die nächste Lieferung: EN `A2_BLI_05` sagt “You let them go”, gemeint ist “You kept them closed. You really kept them closed.”
