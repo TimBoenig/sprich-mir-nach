@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AUFTRITTE, AUFTRITT_GAP, DreadPlanner, HAUNTS, PLAN, QUIET_AFTER_APPARITION, hauntTier, type HauntId, type PlannerView } from '../src/dread/planner';
+import { AUFTRITTE, AUFTRITT_GAP, DreadPlanner, FADEN_GAP, HAUNTS, PLAN, QUIET_AFTER_APPARITION, hauntTier, type HauntId, type PlannerView } from '../src/dread/planner';
 import { stufe } from '../src/horror/bogen';
 import { PHASE_ORDER } from '../src/story/extras/order';
 
@@ -46,9 +46,10 @@ describe('dread planner', () => {
       expect(auf.length).toBeGreaterThanOrEqual(10);
       const at = (p: string) => (PHASE_ORDER as readonly string[]).indexOf(p);
       for (const g of auf) expect(AUFTRITTE.some((a) => a.ids.includes(g.id) && at(g.phase) >= at(a.von) && at(g.phase) <= at(a.bis))).toBe(true);
-      for (let i = 1; i < auf.length; i++) expect(auf[i].t - auf[i - 1].t).toBeGreaterThanOrEqual(AUFTRITT_GAP - 0.2);
+      const faden = (id: HauntId) => AUFTRITTE.some((a) => a.faden && a.ids.includes(id));
+      for (let i = 1; i < auf.length; i++) expect(auf[i].t - auf[i - 1].t).toBeGreaterThanOrEqual((faden(auf[i].id) ? FADEN_GAP : AUFTRITT_GAP) - 0.2);
       for (const a of auf) if (a.id !== 'gast') expect(got.some((g) => g.t > a.t && g.t < a.t + QUIET_AFTER_APPARITION - 0.2)).toBe(false);
-      // Zweimal gibt es nur den roten Faden: Gast und Nachgänger.
+      // Zweimal gibt es nur den Gast und den Nachgänger.
       const mal = (id: HauntId) => auf.filter((g) => g.id === id).length;
       for (const id of new Set(auf.map((g) => g.id))) expect(mal(id)).toBeLessThanOrEqual(['gast_leer', 'follower'].includes(id) ? 2 : 1);
     }
@@ -71,10 +72,10 @@ describe('dread planner', () => {
   it('was doch keinen Platz fand, kommt bei nächster Gelegenheit noch einmal', () => {
     const p = new DreadPlanner(rng());
     const view: PlannerView = { act: 4, phase: 'act4.archive', busy: false, safe: false, dark: true };
-    const first = () => { for (let t = 0; t < 200; t += 0.1) { const id = p.update(0.1, view, (h) => h === 'nachsprecher'); if (id) return id; } return null; };
-    expect(first()).toBe('nachsprecher');
+    const first = () => { for (let t = 0; t < 200; t += 0.1) { const id = p.update(0.1, view, (h) => h === 'kopie_worte'); if (id) return id; } return null; };
+    expect(first()).toBe('kopie_worte');
     p.misslungen();
-    expect(first()).toBe('nachsprecher');
+    expect(first()).toBe('kopie_worte');
     expect(first()).toBe(null);
   });
 

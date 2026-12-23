@@ -499,7 +499,7 @@ Neu in Fassung 2. Nach dem Telefon springt im Wartezimmer der Fernseher an. Der 
 | A3_TV_11 | ANDENKEN | Auf meiner Schachtel steht noch kein Name. Dann suche ich mir jemanden aus. | aus dem Fernseher. Wenn das Feld frei blieb |
 | A3_TV_07 | SCHILD | ANDENKEN 0417: {prozent} % · SENDESCHLUSS | Texttafel, Testbild-Ton |
 | A3_TV_08 | JUNA | Das ist kein Film mehr. Das ist der Plan. Es will mit deiner Stimme und deinem Gesicht nach Hause gehen. Zu deinen Leuten. Und du bleibst hier, bei uns. | summt |
-| A3_TV_09 | JUNA | Auf dem Sofa saß eben noch keiner. Sieh nicht hin. Geh in den Gang. | summt zwei Töne. Fernseher aus, im Dunkeln sitzt ein Rohling neben dem Spieler |
+| A3_TV_09 | JUNA | Auf dem Sofa saß eben noch keiner. Sieh nicht hin. Geh in den Gang. | summt zwei Töne. Fernseher aus, im Dunkeln sitzt die Kopie neben dem Spieler |
 
 ### A3.1 Lockrufe
 

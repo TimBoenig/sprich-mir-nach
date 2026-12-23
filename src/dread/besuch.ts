@@ -3,7 +3,6 @@
  *
  *  - gast:         Akt 1. Ein gewöhnlicher Gast steht hinten im Raum und winkt. Sieht man weg, ist er gegangen.
  *  - gast_leer:    derselbe Mann ab Akt 2, mit demselben Winken. Jedes Mal steht er näher.
- *  - nachsprecher: wiederholt mit der eigenen Stimme, was man sagt, und kommt mit jedem Satz näher (nachsprecher.ts)
  *  - versammlung:  Die Lampe setzt aus. Danach stehen sie im Halbkreis im Licht. Noch einmal, und sie sind näher.
  *  - lockvogel:    Vorn geht langsam eine Tür auf, dahinter ist niemand. Hinter dem Spieler schon.
  *
@@ -12,10 +11,10 @@
 import * as THREE from 'three';
 import type { Door } from '../world/interact/Door';
 import { clearLine } from './sicht';
-import { bogen, Nachsprecher, NACHSPRECHER } from './nachsprecher';
+import { bogen } from './nachsprecher';
 import type { WesenEnv } from './wesen';
 
-export type BesuchId = 'gast' | 'gast_leer' | 'nachsprecher' | 'versammlung' | 'lockvogel';
+export type BesuchId = 'gast' | 'gast_leer' | 'versammlung' | 'lockvogel';
 const ID = 'dread_besuch';
 const KREIS = 5;
 
@@ -26,8 +25,6 @@ interface Run { id: BesuchId; update(dt: number): void }
 export interface BesuchEnv extends WesenEnv {
   /** Türen vor dem Spieler, die er sieht und die sich öffnen lassen. */
   doorsAhead(): Door[];
-  /** Spielt das eben Gesagte (`fresh`) oder etwas Älteres aus dem Arbeitsspeicher ab. Liefert die Dauer, 0 ohne Aufnahme. */
-  ownVoice(at: THREE.Vector3, fresh: boolean): number;
 }
 
 export function createBesuch(env: BesuchEnv) {
@@ -137,48 +134,6 @@ export function createBesuch(env: BesuchEnv) {
     return best;
   };
 
-  // ---------------------------------------------------------------- Der Nachsprecher
-  const nachsprecher = (): boolean => {
-    const p = nearest(5.5);
-    if (!p || !put(p, 'schief')) return false;
-    const pos = { ...p }, rules = new Nachsprecher();
-    let age = 0, seen = false, unseen = 0, mouth = false;
-    const talk = (fresh: boolean): void => {
-      const length = env.ownVoice(vec(pos, 1.6), fresh);
-      if (!length) env.sound('whisper', vec(pos, 1.6), 1.2);
-      rules.talks(length || 1.6);
-    };
-    run = {
-      id: 'nachsprecher',
-      update(dt) {
-        age += dt;
-        const visible = sees(pos);
-        if (!seen) {
-          if (!visible) { if (age > 45) end(); return; }
-          seen = true; env.duck(0.7, 3); env.sound('sub_boom', undefined, 0.3);
-        }
-        unseen = visible ? 0 : unseen + dt;
-        if (unseen > 8 || dist(pos) > 12) { end(); return; }
-        // Die Lippen gehen nur, solange die Stimme läuft. Es ist die des Spielers.
-        if (rules.talking && !mouth) { mouth = true; api()?.setFace?.('offen'); }
-        const l = ctx.services.tryGet('audio')?.echoLips?.();
-        if (rules.talking) api()?.lippen?.(null, l ? l.u : (age * 0.35) % 1, l ? l.pegel : 0.75);
-        const s = rules.update(dt, { speaking: ctx.sensors.mic.speaking || ctx.sensors.mic.screaming, distance: dist(pos) });
-        if (s === 'prompt') talk(false);
-        else if (s === 'repeat') {
-          const d = dist(pos) || 1, k = NACHSPRECHER.step / d;
-          pos.x += (player.position.x - pos.x) * k; pos.z += (player.position.z - pos.z) * k;
-          put(pos, dist(pos) < 2.8 ? 'greifen' : 'schief');
-          api()?.lookAt?.(player.position.x, player.position.z, 85, 0, 16);
-          env.sound('barefoot_step', vec(pos, 0.1), 1.2);
-          talk(true);
-        } else if (s === 'reach') { env.shock(0.8); env.dark(0.6); player.shake(env.soft() ? 0.01 : 0.04, 0.3); glitch(0.6, 0.2); end(); }
-        else if (s === 'gone') { env.dark(0.2); glitch(0.3, 0.12); env.duck(0.6, 1.6); end(); }
-      },
-    };
-    return true;
-  };
-
   // ---------------------------------------------------------------- Die Versammlung
   /** Freie Plätze im Bogen vor dem Spieler, die er auch wirklich sieht. */
   const seats = (): Vec[] => {
@@ -261,11 +216,10 @@ export function createBesuch(env: BesuchEnv) {
     return true;
   };
 
-  const START: Record<BesuchId, () => boolean> = { gast, gast_leer: gastLeer, nachsprecher, versammlung, lockvogel };
+  const START: Record<BesuchId, () => boolean> = { gast, gast_leer: gastLeer, versammlung, lockvogel };
   const CAN: Record<BesuchId, () => boolean> = {
     gast: () => big() && !ctx.flags.get('gast_gesehen') && !!nearest(5.5),
     gast_leer: () => big() && Number(ctx.flags.get('gast_mal', 0)) < 4 && !!nearest(5),
-    nachsprecher: () => big() && !!nearest(5.5),
     versammlung: () => env.isDark() && env.torchOn() && big() && seats().length >= 3,
     lockvogel: () => env.doorsAhead().length > 0 && !!behind(),
   };

@@ -27,6 +27,7 @@ import { createBesuch, type BesuchId } from './besuch';
 import { createCctv } from './cctv';
 import { DreadPlanner, type HauntId } from './planner';
 import { clearLine } from './sicht';
+import { createKopie, type KopieId } from './kopie';
 import { createWesen, type WesenEnv } from './wesen';
 
 export interface WorldStage {
@@ -48,6 +49,8 @@ declare module '@core/events' {
     'dread:haunt': { id: string };
     /** Bitte so viele Sekunden nichts erscheinen lassen: Gerade verändert sich das Haus selbst (src/haus). */
     'dread:rest': { seconds: number };
+    /** Die Story bittet um einen Auftritt aus planner.ts, sobald er in diesem Abschnitt geht. */
+    'dread:wunsch': { id: HauntId };
   }
 }
 
@@ -110,7 +113,7 @@ export default defineModule({
     const room = () => { const s = stage(); return s?.world.currentRoom ? s.world.room(s.world.currentRoom) ?? null : null; };
     const isDark = (): boolean => { const s = stage(), r = room(); return !!s && !!r && !s.world.roomLightsOn(r.id); };
     const isSafe = (): boolean => !!room()?.def.tags?.includes('sicher');
-    const isBusy = (): boolean => mechanics > 0 || grace > 0 || player.movementLocked || !!player.view || !!ctx.services.tryGet('ui')?.isMenuOpen() || figure !== null || pale !== null || wesen.active !== null || besuch.active !== null || cctv.active;
+    const isBusy = (): boolean => mechanics > 0 || grace > 0 || player.movementLocked || !!player.view || !!ctx.services.tryGet('ui')?.isMenuOpen() || figure !== null || pale !== null || wesen.active !== null || besuch.active !== null || kopie.active !== null || cctv.active;
     /** Die Webcam sieht das Gesicht, aber es schaut nicht hin. */
     const isAway = (): boolean => { const c = ctx.sensors.camera; return c.faceVisible && (c.lookingAway || c.eyesClosed); };
     const forward = (): { x: number; z: number } => ({ x: -Math.sin(player.yaw), z: -Math.cos(player.yaw) });
@@ -452,9 +455,13 @@ export default defineModule({
       doorways: () => doorwaySpots().map((d) => ({ door: d.door, room: d.other.id })),
     };
     const wesen = createWesen(env);
-    const besuch = createBesuch({
-      ...env,
-      doorsAhead: () => doorsNear(2.6, 8).filter((d) => !d.locked && !d.isOpen && doorOnScreen(d) && lineToDoor(d)),
+    /** Wohin die Story den Spieler gerade schickt. */
+    let ziel: string | null = null, zielId = 0;
+    const doorsAhead = (): Door[] => doorsNear(2.6, 8).filter((d) => !d.locked && !d.isOpen && doorOnScreen(d) && lineToDoor(d));
+    const besuch = createBesuch({ ...env, doorsAhead });
+    const kopie = createKopie({
+      ...env, doorsAhead,
+      wegpunkt: () => { const w = ziel ? ctx.services.tryGet('world')?.waypoint?.(ziel) : null; return w && !w.final ? w.point : null; },
       ownVoice: (at, fresh) => {
         const a = audio(), b = fresh ? justSaid() ?? recall() : recall();
         if (!a?.playBuffer || !b) return 0;
@@ -465,20 +472,23 @@ export default defineModule({
     });
 
     const HAUNT: Record<HauntId, () => boolean> = {
-      follower: () => wesen.start('follower'), peek: () => wesen.start('peek'), mimic: () => wesen.start('mimic'),
+      follower: () => wesen.start('follower'), peek: () => wesen.start('peek'), 
       corner: () => wesen.start('corner'), skitter: () => wesen.start('skitter'), ceiling: () => wesen.start('ceiling'),
-      gast: () => besuch.start('gast'), gast_leer: () => besuch.start('gast_leer'), nachsprecher: () => besuch.start('nachsprecher'),
+      gast: () => besuch.start('gast'), gast_leer: () => besuch.start('gast_leer'),
       versammlung: () => besuch.start('versammlung'), lockvogel: () => besuch.start('lockvogel'),
+      kopie_augen: () => kopie.start('kopie_augen'), kopie_gang: () => kopie.start('kopie_gang'), kopie_worte: () => kopie.start('kopie_worte'), kopie_tuer: () => kopie.start('kopie_tuer'),
       turn_to_you: () => turnToYou(), heads_follow: headsFollow, moved_closer: () => movedCloser(), door_ajar: doorAjar, light_flick: lightFlick,
       knock: () => knock(), steps_behind: stepsBehind, far_slam: farSlam, scratch, own_words: ownWords, breath_sync: breathSync,
       pale: paleCopy,
     };
     /** Vorab-Prüfung für den Taktgeber, ohne etwas auszulösen. */
-    const wesenCan = (id: 'follower' | 'peek' | 'mimic' | 'corner' | 'skitter' | 'ceiling') => (): boolean => !figure && wesen.can(id);
+    const wesenCan = (id: 'follower' | 'peek' | 'corner' | 'skitter' | 'ceiling') => (): boolean => !figure && wesen.can(id);
     const besuchCan = (id: BesuchId) => (): boolean => !figure && besuch.can(id);
+    const kopieCan = (id: KopieId) => (): boolean => !figure && kopie.can(id);
     const CAN: Partial<Record<HauntId, () => boolean>> = {
-      follower: wesenCan('follower'), peek: wesenCan('peek'), mimic: wesenCan('mimic'), corner: wesenCan('corner'), skitter: wesenCan('skitter'), ceiling: wesenCan('ceiling'),
-      gast: besuchCan('gast'), gast_leer: besuchCan('gast_leer'), nachsprecher: besuchCan('nachsprecher'), versammlung: besuchCan('versammlung'), lockvogel: besuchCan('lockvogel'),
+      follower: wesenCan('follower'), peek: wesenCan('peek'), corner: wesenCan('corner'), skitter: wesenCan('skitter'), ceiling: wesenCan('ceiling'),
+      gast: besuchCan('gast'), gast_leer: besuchCan('gast_leer'), versammlung: besuchCan('versammlung'), lockvogel: besuchCan('lockvogel'),
+      kopie_augen: kopieCan('kopie_augen'), kopie_gang: kopieCan('kopie_gang'), kopie_worte: kopieCan('kopie_worte'), kopie_tuer: kopieCan('kopie_tuer'),
       turn_to_you: () => propsHere(TURNABLE).length > 0,
       heads_follow: () => figuresHere().length > 0,
       moved_closer: () => propsHere(MOVABLE).length > 0,
@@ -556,12 +566,13 @@ export default defineModule({
       creep = 0; snap = snapLeft = 0; syncLeft = 0; applyDarkness();
       wesen.reset();
       besuch.stop();
+      kopie.stop();
       hideFigure();
       hidePale();
       audio()?.engine?.stalker.stop();
       grace = 5;
     };
-    const situationStart = (): void => { mechanics++; if (figure) hideFigure(); hidePale(); wesen.stop(); besuch.stop(); syncLeft = 0; audio()?.engine?.stalker.stop(); };
+    const situationStart = (): void => { mechanics++; if (figure) hideFigure(); hidePale(); wesen.stop(); besuch.stop(); kopie.stop(); syncLeft = 0; audio()?.engine?.stalker.stop(); };
     const situationEnd = (): void => { mechanics = Math.max(0, mechanics - 1); planner.noteShock(6); };
     const offs = [
       ctx.bus.on('horror:event' as never, ((e: { type: string; state?: string }) => {
@@ -575,17 +586,19 @@ export default defineModule({
         if (name === 'situation.on') situationStart();
         else if (name === 'situation.off') situationEnd();
       }),
+      ctx.bus.on('story:goal', (g) => { if (!g.clear) { zielId = g.id; ziel = g.target ?? null; } else if (g.id === zielId) ziel = null; }),
       ctx.bus.on('horror:scare', () => planner.noteShock()),
+      ctx.bus.on('dread:wunsch', ({ id }) => planner.wuensche(id)),
       ctx.bus.on('dread:rest', ({ seconds }) => { grace = Math.max(grace, seconds); }),
       ctx.bus.on('world:flashlight' as never, ((e: { on: boolean }) => { torchOn = e.on; }) as never),
-      ctx.bus.on('phase:change', () => { mechanics = 0; cctv.stop(); reset(); }),
+      ctx.bus.on('phase:change', () => { mechanics = 0; ziel = null; planner.wuensche(null); cctv.stop(); reset(); }),
       ctx.bus.on('player:respawn', () => { mechanics = 0; reset(); }),
       ctx.bus.on('world:room' as never, (() => {
         hidePale(); if (figure) hideFigure(); }) as never),
     ];
     cleanup = () => { for (const off of offs) off(); closeup.dispose(); cctv.stop(); reset(); };
 
-    if (ctx.debug) (globalThis as Record<string, unknown>).__dread = { fire, planner, state: () => ({ can: (Object.keys(HAUNT) as HauntId[]).filter((h) => CAN[h]?.() ?? true), figure, wesen: wesen.active ?? besuch.active, where: wesen.where() ?? besuch.where(), torchOn, dark: isDark(), busy: isBusy(), safe: isSafe(), stillFor, awayFor, creep }) };
+    if (ctx.debug) (globalThis as Record<string, unknown>).__dread = { fire, planner, state: () => ({ can: (Object.keys(HAUNT) as HauntId[]).filter((h) => CAN[h]?.() ?? true), figure, wesen: wesen.active ?? besuch.active ?? kopie.active, where: wesen.where() ?? besuch.where() ?? kopie.where(), torchOn, dark: isDark(), busy: isBusy(), safe: isSafe(), stillFor, awayFor, creep }) };
 
     // ---------------------------------------------------------------- Bild für Bild
     frame = (dt) => {
@@ -599,6 +612,7 @@ export default defineModule({
       updatePale(dt);
       wesen.update(dt);
       besuch.update(dt);
+      kopie.update(dt);
       updateSync(dt);
       closeup.update(dt);
       cctv.update(dt);

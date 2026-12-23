@@ -22,9 +22,11 @@ export type HauntId =
   | 'knock' | 'steps_behind' | 'far_slam' | 'scratch' | 'own_words' | 'breath_sync'
   | 'pale'
   // Figuren mit eigenem Verhalten (wesen.ts)
-  | 'follower' | 'peek' | 'mimic' | 'corner' | 'skitter' | 'ceiling'
+  | 'follower' | 'peek' | 'corner' | 'skitter' | 'ceiling'
+  // Die Kopie des Spielers (kopie.ts)
+  | 'kopie_augen' | 'kopie_gang' | 'kopie_worte' | 'kopie_tuer'
   // Besuch, der auf den Spieler antwortet (besuch.ts)
-  | 'gast' | 'gast_leer' | 'nachsprecher' | 'versammlung' | 'lockvogel';
+  | 'gast' | 'gast_leer' | 'versammlung' | 'lockvogel';
 
 export interface HauntDef {
   id: HauntId;
@@ -62,30 +64,37 @@ export interface Auftritt {
   bis: PhaseId;
   /** Nur im Dunkeln. */
   dark?: boolean;
+  /** Gehört zum roten Faden (die Kopie): kommt vor allen anderen dran und wartet nach ihnen nur FADEN_GAP ab. */
+  faden?: boolean;
 }
 
 /**
  * Die Auftritte in ihrer Reihenfolge. Lieber zwölf, an die man sich erinnert, als dreißig nach demselben Muster:
  * Es gibt nur noch einen, bei dem das Licht ausgeht und danach jemand dasteht (Versammlung).
- * Der Gast ist der rote Faden: winkt in Akt 1, steht in Akt 2 leer da und in Akt 4 direkt vor einem.
+ * Der rote Faden ist die Kopie des Spielers (`kopie_…` und `pale`): Sie sieht, geht, holt sich den Blick, spricht und hält einem am Ende die Tür auf.
+ * Jeder Schritt setzt den vorigen voraus, deshalb kommt sie nie zweimal gleich und nie in anderer Reihenfolge.
+ * Der Gast ist der zweite, kürzere Faden: winkt in Akt 1, steht in Akt 2 leer da und in Akt 4 direkt vor einem.
  */
 export const AUFTRITTE: readonly Auftritt[] = [
   { key: 'gast', ids: ['gast'], von: 'act1.waiting', bis: 'act1.tea' },
-  { key: 'ecke', ids: ['corner', 'peek'], von: 'act2.blanks', bis: 'act2.control' },
+  { key: 'kopie_augen', ids: ['kopie_augen'], faden: true, von: 'act2.blanks', bis: 'act2.foley', dark: true },
   { key: 'gast_leer', ids: ['gast_leer'], von: 'act2.control', bis: 'act2.darkroom' },
   { key: 'folger', ids: ['follower'], von: 'act2.foley', bis: 'act2.darkroom' },
-  { key: 'rahmen', ids: ['peek', 'lockvogel'], von: 'act3.calls', bis: 'act3.lures' },
-  { key: 'ruecken', ids: ['lockvogel', 'mimic'], von: 'act3.mask', bis: 'act3.fakejuna' },
+  { key: 'rahmen', ids: ['corner', 'peek', 'lockvogel'], von: 'act3.calls', bis: 'act3.lures' },
+  { key: 'kopie_gang', ids: ['kopie_gang'], faden: true, von: 'act3.lures', bis: 'act3.fakejuna' },
   // Kostet als einziger etwas. Erst, nachdem Juna in Stimmkabine 2 die Regel erklärt hat (Prüfung in index.ts).
-  { key: 'blass', ids: ['pale'], von: 'act3.decoy', bis: 'act3.regler' },
+  { key: 'blass', ids: ['pale'], faden: true, von: 'act3.decoy', bis: 'act3.boiler' },
   { key: 'kreis', ids: ['versammlung', 'skitter'], von: 'act3.decoy', bis: 'act3.boiler', dark: true },
   { key: 'decke', ids: ['ceiling', 'skitter'], von: 'act3.boiler', bis: 'act3.dontlook' },
-  { key: 'nachahmer', ids: ['mimic', 'corner'], von: 'act3.home', bis: 'act3.smilegate' },
-  { key: 'nachsprecher', ids: ['nachsprecher'], von: 'act4.memory', bis: 'act4.archive' },
+  { key: 'kopie_worte', ids: ['kopie_worte'], faden: true, von: 'act4.memory', bis: 'act4.archive' },
   // Bis hierhin hielt Ansehen ihn an. Einmal nicht mehr (wesen.ts, breaksRule).
   { key: 'folger_rennt', ids: ['follower'], von: 'act4.memory', bis: 'act4.return' },
+  // Ihr letzter Auftritt vor dem Lichtstudio: nicht als Jäger, sondern als die, der das Haus jetzt gehört.
+  { key: 'kopie_tuer', ids: ['kopie_tuer'], faden: true, von: 'act4.archive', bis: 'act4.return', dark: true },
   { key: 'gast_nah', ids: ['gast_leer'], von: 'act4.archive', bis: 'act4.return' },
 ];
+
+const REIHE: readonly Auftritt[] = [...AUFTRITTE.filter((a) => a.faden), ...AUFTRITTE.filter((a) => !a.faden)];
 
 type Zeit = [number, number];
 interface ActPlan {
@@ -106,6 +115,8 @@ export const QUIET_AFTER_APPARITION = 45;
 export const QUIET_AFTER_SHOCK = 40;
 /** Mindestabstand zweier Auftritte und wie lange der Spieler in Ruhe umhergehen muss, bevor einer kommt. */
 export const AUFTRITT_GAP = 90;
+/** Die Kopie muss nicht so lange auf andere warten, sonst verpasst man gerade sie. Die Ruhe nach einem Schreck gilt auch für sie. */
+export const FADEN_GAP = 50;
 export const AUFTRITT_RUHIG: Zeit = [5, 11];
 const RETRY = 4;
 /**
@@ -176,6 +187,13 @@ export class DreadPlanner {
   /** Ein Auftritt kam außer der Reihe (als Reaktion auf die Webcam): Danach ist genauso Ruhe. */
   noteApparition(): void { this.since = 0; this.quiet = Math.max(this.quiet, QUIET_AFTER_APPARITION); }
 
+  /**
+   * Die Story bittet um einen Auftritt, an dem sie hängt: Er kommt bei der ersten Gelegenheit in diesem Abschnitt, ohne auf Abstand und
+   * Ruhepausen zu warten. Situationen, sichere Kabinen und „nur einmal“ gelten weiter. War er schon da, geschieht nichts.
+   */
+  wuensche(id: HauntId | null): void { this.wunsch = id; }
+  private wunsch: HauntId | null = null;
+
   /** Darf gerade etwas außer der Reihe auftreten? */
   apparitionAllowed(phase: string): boolean {
     return this.act >= 2 && stufe(phase) === 'aufbau' && this.quiet <= 0 && this.since >= AUFTRITT_GAP;
@@ -193,7 +211,8 @@ export class DreadPlanner {
   /** Der erste Auftritt, der hier an der Reihe ist und gerade geht. */
   private auftritt(view: PlannerView, can: (id: HauntId) => boolean): HauntId | null {
     const at = platz(view.phase);
-    for (const a of AUFTRITTE) {
+    for (const a of REIHE) {
+      if (this.since < (a.faden ? FADEN_GAP : AUFTRITT_GAP) * this.pace) continue;
       if (at < platz(a.von) || at > platz(a.bis) || this.memory.has(a.key) || (a.dark && !view.dark)) continue;
       const pool = a.ids.filter((id) => (a.ids.length === 1 || !this.memory.has('war_' + id)) && can(id));
       if (!pool.length) continue;
@@ -221,12 +240,20 @@ export class DreadPlanner {
       for (const t of TAKTE) if (this.timers[t] > BUSY_FLOOR) this.timers[t] = Math.max(BUSY_FLOOR, this.timers[t] - dt * BUSY_RATE);
       return null;
     }
+    const w = this.wunsch, zeile = w ? AUFTRITTE.find((a) => a.ids.includes(w)) : undefined;
+    if (w && zeile && this.memory.has(zeile.key)) this.wunsch = null;
+    else if (w && zeile && can(w)) {
+      this.letzter = [zeile.key, 'war_' + w];
+      for (const k of this.letzter) this.memory.add(k);
+      this.since = 0; this.quiet = QUIET_AFTER_APPARITION;
+      return w;
+    }
     const st = stufe(view.phase), heiter = this.act === 1;
     if (!heiter && (st === 'ruhe' || st === 'spitze')) return null; // hier steht die Zeit
     for (const t of TAKTE) this.timers[t] -= dt;
     if (this.quiet > 0) return null;
 
-    if ((st === 'aufbau' || heiter) && this.since >= AUFTRITT_GAP * this.pace && (this.ruhig -= dt) <= 0) {
+    if ((st === 'aufbau' || heiter) && this.since >= FADEN_GAP * this.pace && (this.ruhig -= dt) <= 0) {
       const id = this.auftritt(view, can);
       this.ruhig = id ? this.between(AUFTRITT_RUHIG) : 1;
       if (id) { this.since = 0; if (!heiter) this.quiet = QUIET_AFTER_APPARITION; return id; }

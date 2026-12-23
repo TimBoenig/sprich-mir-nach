@@ -107,6 +107,9 @@ const GESTEN: Record<string, Geste> = {
   gruss: { dauer: 3, arme: { shoulderR: [-0.15, 0, 2.35], elbowR: 0.55 }, schwung: 'winken' },
   /** Erhobener Zeigefinger: Margit bringt eine Klasse zur Ruhe. */
   mahnen: { dauer: 5.5, kopf: [0, 0.1], arme: { shoulderR: [-1.0, -0.15, 0.25], elbowR: 1.75, shoulderL: [0.1, 0.7, -0.35], elbowL: 1.5 } },
+  /** „Nach dir“: Der Arm zeigt zur Seite hinaus und bleibt dort (Kopie an der Tür, src/dread/kopie.ts). Links und rechts. */
+  bitte: { dauer: 60, kopf: [0, 0.12], arme: { shoulderL: [-0.35, 0, -1.05], elbowL: 0.35 } },
+  bitte2: { dauer: 60, kopf: [0, 0.12], arme: { shoulderR: [-0.35, 0, 1.05], elbowR: 0.35 } },
   /** Beim Reden: eine Hand geht mit, beide öffnen sich, die Hand kurz an die Brust. */
   rede1: { dauer: 1.7, arme: { shoulderR: [-0.42, -0.2, 0.16], elbowR: 1.25 }, schwung: 'reden' },
   rede2: { dauer: 2.2, arme: { shoulderL: [-0.3, 0.12, -0.2], elbowL: 1.15, shoulderR: [-0.3, -0.12, 0.2], elbowR: 1.1 }, schwung: 'reden' },
