@@ -148,6 +148,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (cb.onContinue && hasSave) list.append(withInfo(btn(t('menu.continue'), '', () => cb.onContinue!()), info.continue));
     list.append(btn(t('menu.start'), '', begin));
     if (cb.slots) { const all = cb.slots.list(); if (all.some((x) => x.used)) list.append(withInfo(btn(t('menu.slots'), '', () => { renderSlots(); show('slots'); }), `${all.filter((x) => x.used).length}/${all.length}`)); }
+    if (cb.buildChoices && info.choices) list.append(withInfo(btn(t('menu.choices'), '', () => ui.showCustom(cb.buildChoices!(() => ui.showMainMenu(), () => cb.onContinue?.()))), info.choices));
     if (cb.buildAchievements) list.append(withInfo(btn(t('menu.achievements'), '', () => openAchievements('main')), info.achievements));
     list.append(btn(t('menu.settings'), '', () => { settingsReturn = 'main'; ui.showSettings(); }));
     list.append(btn(t('menu.about'), '', () => ui.showCustom(buildAbout(back(() => ui.showMainMenu())))));
@@ -729,11 +730,14 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 /** Sprecher-Etikett aus dem Untertitel: Name, Rolle, Farbklasse. Die falsche Juna sieht aus wie Juna. */
 const SPEAKERS: Record<string, { cls: string; name?: string; role: string }> = {
   juna: { cls: 'juna', name: 'Juna', role: 'spk.juna' },
-  '???': { cls: 'nachhall', role: 'spk.nachhall' },
-  nachhall: { cls: 'nachhall', name: '???', role: 'spk.nachhall' },
+  '???': { cls: 'nachhall', role: 'spk.unbekannt' },
+  nachhall: { cls: 'nachhall', role: 'spk.nachhall' },
+  'the echo': { cls: 'nachhall', role: 'spk.nachhall' },
   durchsage: { cls: 'haus', role: 'spk.haus' },
   announcement: { cls: 'haus', role: 'spk.haus' },
   '0417': { cls: 'andenken', role: 'spk.andenken' },
+  'deine kopie': { cls: 'andenken', role: 'spk.andenken' },
+  'your copy': { cls: 'andenken', role: 'spk.andenken' },
   du: { cls: 'du', role: 'spk.du' },
   you: { cls: 'du', role: 'spk.du' },
   'dr. morgenroth': { cls: 'morgenroth', role: 'spk.morgenroth' },

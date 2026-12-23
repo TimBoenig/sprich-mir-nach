@@ -68,7 +68,7 @@ Das Band liegt im Vorspannfilm auf dem Beifahrersitz. Der Werbesprecher erklärt
 | A0_FORM_05 | SCHILD | ☐ Ich bin einverstanden, dass Studio Morgenrot mein Gesicht aufnimmt. | Kästchen 2 |
 | A0_FORM_06 | SCHILD | ☐ Ich bin einverstanden, dass mein Andenken nach Abschluss des Abgleichs an meiner Stelle fortgeführt wird. | Kästchen 3, kleiner gesetzt |
 | A0_FORM_07 | SCHILD | Spender-Nr.: 0417 | gestempelt |
-| A0_FORM_08 | SCHILD | Empfohlen von: | Feld ist leer. In A4.2 steht hier „0417" |
+| A0_FORM_08 | SCHILD | Empfohlen von: M. S. | Von Hand eingetragen. M. S. ist Margit Sander: `A2_KUE_11`, `FUND_23_D` |
 | A0_FORM_09 | UI | Unterschreiben | Knopf, erst aktiv, wenn alle drei Kästchen angekreuzt sind |
 | A0_FORM_10 | SCHILD | Vielen Dank! Bitte lächeln. | nach der Unterschrift |
 
@@ -915,8 +915,8 @@ Sechs Sätze auf dem Monitor, höchstens drei über den eigenen Durchlauf. Wahr:
 | A4_ARC_06 | SCHILD | 0001 Morgenroth, A.: 99 % | Etikett am Sessel |
 | A4_ARC_07 | JUNA | Das ist mein Vater. Er sitzt so seit dem Winter siebenundachtzig. Er sieht nichts und sagt nichts. Er gibt nichts mehr. Er hat es als Erster verstanden. | summt |
 | A4_ARC_08 | JUNA | Er hört mir zu. Den ganzen Tag, die alten Sendungen. Er glaubt, das ist dasselbe wie bei mir sein. | summt |
-| A4_ARC_09 | SCHILD | Spenderkartei 0417. Empfohlen von: 0417. | Karteikarte auf dem Tisch |
-| A4_ARC_10 | JUNA | Die Einladungen schreibt es selbst. Es schneidet sie aus dem, was es schon hat. Deine war fast leer. Sie hat auf dich gewartet. | summt. Wenn man die Karte liest |
+| A4_ARC_09 | SCHILD | Spenderkartei 0417. Empfohlen von: 0416. | Karteikarte auf dem Tisch |
+| A4_ARC_10 | JUNA | Die Einladungen schreibt es selbst. Es schneidet sie aus dem, was es schon hat. | summt. Nach der Karte 0417 |
 | A4_ARC_11 | SCHILD | Platz frei. | Zettel auf dem zweiten Sessel |
 
 ### A4.2a Morgenroths Kopfhörer
@@ -1164,7 +1164,7 @@ Neu in Fassung 3. Der Empfang ist voll. Margit steht dem Spieler im Weg. Er gibt
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
 | EA_08 | VORGAENGER | Nach Ihnen. … Ach, ist das hell. | Margit geht mit hinaus |
-| EA_09 | UI | Margit Sander ist mit dir gegangen. | nach `EA_07` |
+| EA_09 | UI | Margit Sander ist mit dir gegangen. Dritte Reihe, am Fenster. Sie hat es nicht vergessen. | nach `EA_07` |
 | EA_10 | RADIO | Na endlich. Taxi Krüger. Steigen Sie ein. … Nein, nur Sie. Der andere winkt doch von drinnen. | nur wenn der Taxifahrer verbunden wurde |
 | EA_11 | VORGAENGER | Margit? … Sag etwas. … Und jetzt sag es noch einmal. … Ja. Ja, du bist es. | Helga, draußen. Nur wenn Helga verbunden und Margit befreit wurde |
 
@@ -1177,7 +1177,7 @@ Neu in Fassung 3. Der Empfang ist voll. Margit steht dem Spieler im Weg. Er gibt
 | EB_03 | DU_CLIP | Guten Morgen, ich bin's. | Clip `S1`. Draußen, in der Sonne, mit dem Rücken zum Haus. Zum ersten Mal ohne Verfremdung, und es klingt glücklich |
 | EB_04 | SCHILD | 0417, vollständig. | Etikett unter dem Monitor im Archiv, auf dem das eingefrorene Bild des Spielers steht |
 | EB_05 | UI | Ende B: Abgleich abgeschlossen. | |
-| EB_06 | UI | Es geht statt dir. | `cause.full` |
+| EB_06 | UI | Bei 100 % gab es nichts mehr, was nur du konntest. Deshalb geht es, und du bleibst. | `cause.full` |
 | EB_07 | UI | Draußen merkt es niemand. Es sagt die richtigen Sätze. | |
 | EB_09 | UI | Es klingelt bei dem Menschen, für den es gemacht wurde. Jemand macht auf. | danach Clip `FUER`. Nur wenn zu Hause niemand gewarnt ist |
 | EB_09B | UI | Es klingelt bei dem Menschen, für den es gemacht wurde. Die Tür geht auf, so weit die Kette reicht. | statt `EB_09`, wenn zu Hause gewarnt ist. Danach Clip `FUER`, dann `EB_10` |
@@ -1192,7 +1192,7 @@ Neu in Fassung 3. Der Empfang ist voll. Margit steht dem Spieler im Weg. Er gibt
 | EC_03 | SCHILD | 0001 Morgenroth, A.: 99 % | unverändert. Für immer |
 | EC_04 | SCHILD | Bitte lächeln. | Das Leuchtschild am Empfang ist aus. Man kann es lesen, weil die Sonne darauf fällt |
 | EC_05 | UI | Ende C: Auf Wiedersehen. | |
-| EC_06 | UI | Du hast etwas gegeben, und es war das Richtige. | |
+| EC_06 | UI | Juna hat ein einziges Wort gefehlt. Du hast es ihr gegeben, und sie konnte gehen. |  |
 | EC_07 | UI | Vierhundertsechzehn Bänder sind still. Eines läuft noch. Es ist leer. | |
 | EC_08 | UI | Bis gleich. | nur wenn der Spieler im Abspann den fehlenden dritten Ton selbst summt |
 
@@ -1213,7 +1213,7 @@ Neu in Fassung 3. Der Empfang ist voll. Margit steht dem Spieler im Weg. Er gibt
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| EA_07 | UI | Du bist das Original. Deine Kopie blieb bei {prozent} % stehen und im Haus. | nach `EA_05` |
+| EA_07 | UI | Deine Kopie konnte alles, was du ihr gegeben hast. Etwas Neues konntest nur du. | nach `EA_05` |
 | EA_12 | UI | Die Einladung 0418 steckt in deiner Tasche. Sie ist noch warm. | nur mit dem Brief |
 | EA_13 | UI | Am nächsten Morgen fällt bei jemandem, den du gut kennst, ein Brief durch den Schlitz. Es liegt ein Band darin. Es klingt nach dir. | nur ohne den Brief. Danach die Clips `FUER` und `S6` |
 | EA_16 | UI | In deiner Jackentasche steckt ein Foto. Eine junge Frau lacht. Sie sieht aus, als würde sie gleich summen. | nur, wenn Junas Bild fixiert wurde |
@@ -1269,10 +1269,10 @@ Neu in Fassung 2. Jedes Fundstück hat einen Titel (`_T`, Oberfläche), meist ei
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
 | FUND_01_T | UI | Einladung | Empfangstresen |
-| FUND_01_D | SCHILD | STUDIO MORGENROT lädt Sie ein. Jemand, der Sie vermisst, hat Sie empfohlen. Aufnahmetag: heute. Bringen Sie nichts mit außer sich selbst. | Karte mit Sonnenlogo |
+| FUND_01_D | SCHILD | STUDIO MORGENROT lädt Sie ein. Jemand, der Sie vermisst, hat Sie empfohlen: M. S. Aufnahmetag: heute. Bringen Sie nichts mit außer sich selbst. | Karte mit Sonnenlogo |
 | FUND_01_J1 | JUNA | Deine Einladung! Wer dich empfohlen hat? Das steht in der Kartei, ganz unten im Haus. Da kommt man als Gast eigentlich nicht hin. | summt |
-| FUND_01_J2 | JUNA | Niemand hat dich empfohlen. Die Einladungen schreibt das Haus selbst. Es sucht sich aus, wer ihm noch fehlt. | summt |
-| FUND_01_N | UI | Einladung: „Jemand, der Sie vermisst, hat Sie empfohlen.“ Wer das war, steht in der Kartei im Archiv. |  |
+| FUND_01_J2 | JUNA | Die Einladungen schreibt das Haus selbst. Es sucht sich aus, wer ihm noch fehlt. | summt |
+| FUND_01_N | UI | Jemand hat mich hierher empfohlen. Auf der Einladung stehen nur zwei Buchstaben: M. S. Wer das ist, steht in der Kartei im Archiv. |  |
 | FUND_02_T | UI | Zeitschrift „Hör zu, bleib da“ | Wartezimmer, Couchtisch |
 | FUND_02_D | SCHILD | Hör zu, bleib da. Ausgabe November. Titelgeschichte: Nie wieder Abschied. Dr. Albrecht Morgenroth baut aus Tonbändern Menschen nach. „Ein Mensch ist, was er sagt und wie er dabei schaut. Beides kann man aufheben.“ |  |
 | FUND_02_J1 | JUNA | Der auf dem Titel ist mein Vater. Dr. Morgenroth. Ihm gehört das Studio. Auf Fotos lächelt er nie. Er sagt, dafür hat er ja mich. | summt |
@@ -1307,7 +1307,7 @@ Neu in Fassung 2. Jedes Fundstück hat einen Titel (`_T`, Oberfläche), meist ei
 | FUND_13_J2 | JUNA | Beim Schlafbild steht es immer hinter einem. Bei dir auch, heute Morgen. Du hast die Schritte gehört. Ich habe weitergezählt, damit du nicht hinsiehst. | summt |
 | FUND_13_N | UI | Schon beim Schlafbild am Morgen stand es hinter mir. Juna hat weitergezählt, damit ich nicht hinsehe. |  |
 | FUND_M1_T | UI | Margits Notiz 1 | Teeküche |
-| FUND_M1_N | UI | Margit Sander (0416) war gestern hier. Sie hat Sprachnotizen für mich versteckt. Ihr Rat: Augen zulassen, wenn Juna es sagt. |  |
+| FUND_M1_N | UI | Margit Sander (0416) war gestern hier. Sie ist das M. S. auf meiner Einladung. Sie hat Sprachnotizen für mich versteckt. Ihr Rat: Augen zulassen, wenn Juna es sagt. |  |
 | FUND_M2_T | UI | Margits Notiz 2 | Empfang |
 | FUND_M2_N | UI | Margit: Hier wird nichts gestohlen, man gibt es her. Die Zahl ist die Kopie. Bei 100 ist sie fertig. |  |
 | FUND_M3_T | UI | Margits Notiz 3 | Lichtstudio |
@@ -1343,7 +1343,7 @@ Neu in Fassung 2. Jedes Fundstück hat einen Titel (`_T`, Oberfläche), meist ei
 | FUND_17_N | UI | Familien haben Andenken zurückgebracht. Bei 0390 wusste niemand mehr, wer von beiden der Echte war. |  |
 | FUND_18_T | UI | Karteikarte 0418 | Titel |
 | FUND_18_D | SCHILD | Spenderkartei 0418. Angelegt: heute Nacht. Empfohlen von: 0417. Name: siehe Schachtel 0417. Aufnahmetag: morgen früh. Einladung gesprochen von: 0417. Zustellung: sobald 0417 das Haus verlässt, gleich welches von beiden. | Karte im Archiv |
-| FUND_18_N | UI | Der nächste Gast steht schon fest. Empfohlen habe ich ihn, mit meiner eigenen Stimme. | Mappe |
+| FUND_18_N | UI | Der nächste Gast ist der Mensch, an den ich in der Kabine gedacht habe. Eingeladen mit meiner Stimme, so wie ich mit Margits. | Mappe |
 | FUND_19_T | UI | Margits Zettel | Foyer |
 | FUND_19_N | UI | Vier Zahlen für die Dunkelkammer: eine Tür, durch die niemand geht, einer, der nie blinzelt, ein Ort, an dem immer November ist, und etwas, das noch nicht klingelt. |  |
 | FUND_B6_T | UI | Diktatband 6 (1987) | Heizungskeller |
@@ -1390,7 +1390,7 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | RUECK_2 | UI | Ich habe Sätze nachgesprochen, gesummt, gelächelt und mit geschlossenen Augen Modell gesessen. Alles davon ist jetzt auf Band. | ab `act1.tea` |
 | RUECK_3 | UI | Im Spiegel hat meine Kopie weitergelächelt, als ich schon aufgehört hatte. Dann ging das Licht aus, und Juna sagte: Augen zu. | ab `act2.backhouse` |
 | RUECK_4 | UI | Im dunklen Haus wohnt der Nachhall. Er sieht durch meine Augen und hört durch mein Mikrofon. Mit allem, was er von mir bekommt, wird meine Kopie vollständiger. | ab `act2.blanks` |
-| RUECK_5 | UI | Juna hilft mir heimlich hinaus. Margit, der Gast vor mir, hat es nicht geschafft: Bei 100 % ist ihre Kopie nach Hause gegangen, und sie selbst blieb als Rohling hier. | ab `act2.phone` |
+| RUECK_5 | UI | Juna hilft mir heimlich hinaus. Margit Sander, der Gast vor mir und das M. S. auf meiner Einladung, hat es nicht geschafft: Bei 100 % ist ihre Kopie nach Hause gegangen, und sie selbst blieb als Rohling hier. | ab `act2.phone` |
 | RUECK_6 | UI | Der Nachhall benutzt jetzt meine Aufnahmen. Er ruft mich mit meiner eigenen Stimme und gibt sich als Juna aus. Die echte Juna erkenne ich am Summen. | ab `act3.booth2` |
 | RUECK_7 | UI | Ich bin durch den Gang, den Stromausfall und die Lächel-Schleuse gekommen. Meine Kopie spricht jetzt selbst. Sie glaubt, sie sei ich. | ab `act4.stairs` |
 | RUECK_8 | UI | Juna war die Tochter von Dr. Morgenroth. Sie ist auf dem Weg zu einer Aufnahme gestorben, und aus ihren Bändern hat er das erste Andenken gebaut. Jetzt muss ich zur Ausgangstür und dort zeigen, dass ich das Original bin. | ab `act4.song` |
@@ -1398,8 +1398,8 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | WER_JUNA | UI | Juna: die Stimme, die mich führt. Sie summt immer, bevor sie spricht. | ab `act1.reception` |
 | WER_ANDENKEN | UI | Mein Andenken (0417): die Kopie von mir. Die Prozentzahl zeigt, wie fertig sie ist. | ab `act1.booth` |
 | WER_MORGENROTH | UI | Dr. Morgenroth: hat das Studio gegründet. Man hört ihn nur auf alten Diktatbändern. | ab `act1.booth` |
-| WER_NACHHALL | UI | Der Nachhall (???): der Rest aller Gäste vor mir. Er will meine Kopie fertigstellen. | ab `act2.blanks` |
-| WER_MARGIT | UI | Margit Sander (0416): der Gast vor mir. Sie hat mir Sprachnotizen versteckt. | ab `act2.phone` |
+| WER_NACHHALL | UI | Der Nachhall: der Rest aller Gäste vor mir. Er spricht mit vielen Stimmen und will meine Kopie fertigstellen. | ab `act2.blanks` |
+| WER_MARGIT | UI | Margit Sander (0416): der Gast vor mir und das M. S. auf meiner Einladung. Sie hat mir Sprachnotizen versteckt. | ab `act2.phone` |
 | WER_ROHLINGE | UI | Die Rohlinge: frühere Gäste. Sie bewegen sich, wenn ich nicht hinsehe. | ab `act2.phone` |
 | NOTIZ_FILM | UI | Studio Morgenrot baut aus meiner Stimme und meinem Gesicht eine Kopie von mir: mein Andenken. | nach `A1_FILM_08` |
 | NOTIZ_KIPP | UI | Mein Andenken hat allein weitergelächelt. Dann ist es aus dem Spiegel gekommen. | nach `A2_BLI_02` |
@@ -1839,7 +1839,7 @@ Technik und Aufbau: docs/story.md, Abschnitt 26.
 | FUND_20_N | UI | Der Aufnahmeplan hat eine zweite Seite, für die Nacht. Ich soll sie nicht sehen. | Mappe |
 | FUND_20_J1 | JUNA | Das ist nur die Reihenfolge. Seite zwei ist langweilig. | summt. Eine Spur zu schnell |
 | FUND_21_T | UI | Aufnahmeplan 0417, Seite 2: Nacht | Regie |
-| FUND_21_D | SCHILD | Sprecherin: Fräulein Juna.\nRohlingslager: Blick, ohne Blinzeln. ✓\nEmpfang: viermal „Wie bitte?“ ✓\nMaske: unterdrücktes Lachen. ✓\nSendesaal: Gehorsam. ✓\nSonnengang: Augen zu, ohne nachzusehen. ✓\nRegie: ein Satz, frei gesprochen. ✓\n\nEs fehlen noch:\nKeller: Angst, leise.\nSchlafsaal: Ja und Nein.\nSchleuse: falsches Lächeln.\nAusgang: Lächeln, Name, Summen.\n06:00 Zustellung.\n\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr. | Aushang, handschriftlich abgehakt |
+| FUND_21_D | SCHILD | Sprecherin: Fräulein Juna.\nRohlingslager: Blick, ohne Blinzeln. ✓\nEmpfang: viermal „Wie bitte?“ ✓\nMaske: unterdrücktes Lachen. ✓\nSendesaal: Gehorsam. ✓\nSonnengang: Augen zu, ohne nachzusehen. ✓\nRegie: ein Satz, frei gesprochen. ✓\n\nEs fehlen noch:\nKeller: Angst, leise.\nSchlafsaal: Ja und Nein.\nSchleuse: falsches Lächeln. Danach zurück zum Ausgang, NICHT ins Archiv.\nAusgang: Lächeln, Name, Summen.\n06:00 Zustellung.\n\nHinweis für die Sprecherin: Der Gast soll glauben, dass er flieht. Dann gibt er mehr. | Aushang, handschriftlich abgehakt |
 | FUND_21_N | UI | Meine Flucht steht im Aufnahmeplan. Jede Station war eine Aufnahme, und Juna hat mich hindurchgeführt. | Mappe |
 | A3_PLN_T1 | SCHILD | AUFNAHMEPLAN\n0417\nSeite 2: NACHT | Blatt in der Regie |
 | A3_PLN_T2 | SCHILD | Gast liest\nden Plan. ✓ | das Blatt schreibt weiter |
@@ -1948,3 +1948,36 @@ Nur Text und die Aufnahmen des Spielers, keine neuen Sprechzeilen. `A3_SCH_09` b
 | SUB_89 | UI | [deine Stimme, wie sie heute Morgen war] |  |
 | SUB_90 | UI | [deine Stimme, voller Angst. Das Gerät ist aus] |  |
 | RUECK_16 | UI | Am Mischpult habe ich gehört, dass das Haus meine Aufnahmen die ganze Nacht ängstlicher gemacht hat, Raum für Raum. | ab `act3.blackout` |
+
+### Fassung 9: Ein Ziel, ein Grund
+
+Wer bin ich, was passiert, worum geht es, warum endet es so. Konzept: `docs/story.md`, Abschnitt 29.
+
+| ID | Sprecher | Text | Hinweis |
+|---|---|---|---|
+| A2_KUE_11 | JUNA | Du kennst die Buchstaben. M. S. Sie stehen auf deiner Einladung. Margit Sander. | summt. Nach `A2_KUE_10` |
+| A3_ZIE_01 | JUNA | Unten im Archiv sitzt mein Vater. Er hat die Tür gebaut. Wenn einer weiß, wie man an ihr vorbeikommt, dann er. | summt. Nach `A3_UHR_02`. Das Ziel für den ganzen Akt 3 |
+| A3_PLN_05 | JUNA | Mein Vater steht nicht im Plan. Zu ihm soll dich niemand bringen. Genau da gehen wir hin. | summt zwei Töne. Nach der Antwort in der Regie |
+| A4_VAT_01 | JUNA | Er hat seit Jahren niemandem etwas gegeben. Nur dir. | summt. Nach Morgenroths Zettel |
+| A4_ARC_12 | JUNA | Margit hat dich nicht eingeladen. Sie hat nur an dich gedacht. Das hat gereicht. | summt. Nach `A4_ARC_10` |
+| A4_MAR_08 | VORGAENGER | Moment. … Dich kenne ich doch. Dritte Reihe, am Fenster. … Ich habe ihnen deinen Namen gesagt. Verzeihen Sie mir. | Erkennt den Spieler. Sie siezt sonst jeden, hier rutscht ihr das Du von damals heraus |
+| FUND_22_T | UI | Morgenroths Zettel |  |
+| FUND_22_D | SCHILD | Die Tür ist einfach gebaut. Sie vergleicht zwei Menschen und lässt den hinaus, der mehr er selbst ist.\n\nEine Kopie kann alles, was man ihr gegeben hat. Sonst nichts.\n\nIch habe meiner fast alles gegeben. Darum sitze ich hier.\n\nHeben Sie sich etwas auf.\n\nA. M. | Zettel aus seiner Hand, nach dem Lied |
+| FUND_22_N | UI | Morgenroth: Eine Kopie kann nur, was man ihr gegeben hat. Ich muss mir für die Tür etwas aufheben, das hier noch niemand von mir gesehen hat. | Mappe |
+| FUND_23_T | UI | Karteikarte 0417 |  |
+| FUND_23_D | SCHILD | Spenderkartei 0417. Empfohlen von: 0416, Sander, Margit, Lehrerin.\n\nIn Stimmkabine 1 befragt: „Für wen ist es?“\nAntwort: „Kinder habe ich keine. Nur Klassen. Aber an eines denke ich noch oft.“ Dann nannte sie einen Namen. Er steht heute auf Ihrem Namensschild.\n\nEinladung gesprochen von: 0416. Die Spenderin weiß davon nichts. | Karte im Archiv, vor 0418 |
+| FUND_23_N | UI | Margit war Lehrerin. In der Kabine hat sie an mich gedacht und meinen Namen gesagt. Mehr brauchte das Haus nicht. So holt jeder Gast den nächsten. | Mappe |
+| ZIEL_VAT_1 | UI | Dr. Morgenroth hält dir einen Zettel hin. Nimm ihn |  |
+| ZIEL_VAT_1P | UI | Zettel nehmen |  |
+| NOTIZ_ZIEL | UI | Um sechs öffnet die Ausgangstür für einen von uns, für mich oder für meine Kopie. Dr. Morgenroth hat sie gebaut. Er sitzt unten im Archiv, hinter der Lächel-Schleuse. Zu ihm muss ich. | nach `A3_ZIE_01` |
+| NOTIZ_VATER | UI | Im Plan steht: nicht ins Archiv. Juna bringt mich trotzdem zu ihrem Vater. | nach `A3_PLN_05` |
+| RUECK_17 | UI | Um sechs Uhr öffnet die Tür nach draußen für einen von uns beiden. Dr. Morgenroth, Junas Vater, hat sie gebaut. Er sitzt unten im Archiv. Von ihm will ich wissen, wie ich an ihr vorbeikomme. | ab `act3.lures` |
+| RUECK_18 | UI | Dr. Morgenroth hat mir einen Zettel gegeben: Eine Kopie kann nur, was man ihr gegeben hat. An der Tür muss ich etwas tun, das hier noch niemand von mir kennt. Und ich weiß jetzt, warum ich hier bin: Margit hat in der Kabine meinen Namen gesagt. | ab `act4.room` |
+| MAPPE_23 | UI | Worum es geht | Überschrift im Überblick |
+| ZWECK_1 | UI | Ich bin zu einem Aufnahmetag eingeladen. Bis Mittag bin ich wieder daheim. | Überblick, Akt 1 |
+| ZWECK_2 | UI | Ich will hinaus, bevor meine Kopie fertig ist. Bei 100 % geht sie nach Hause, und ich bleibe. | ab `act2.blanks` |
+| ZWECK_3 | UI | Um sechs öffnet die Tür für einen von uns. Ich will zu Dr. Morgenroth ins Archiv. Er hat sie gebaut. | ab `act3.lures` |
+| ZWECK_4 | UI | Ich muss vor sechs zur Tür und ihr etwas zeigen, das meine Kopie nicht kann. | ab `act4.room` |
+| A4_ZEU_W9 | SCHILD | Auf deiner Einladung stand M. S. | wahr |
+| EA_19 | UI | Juna ist noch im Haus. Zum Gehen fehlt ihr ein Wort. | Ende A, ohne „Auf Wiedersehen“ |
+| WER_VATER | UI | Junas Vater: Das ist Dr. Morgenroth. Er hat die Ausgangstür gebaut und sitzt unten im Archiv. | ab `act3.lures` |

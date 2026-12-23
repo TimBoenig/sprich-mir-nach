@@ -335,6 +335,9 @@ export const EN: Record<string, string> = {
   "Der Monitor lügt. Die Anzeige rechts zeigt die Wahrheit: weiterlächeln.": "The monitor lies. The meter on the right tells the truth: keep smiling.",
   // Story Fassung 2: Fundstücke in der Welt
   "Werbefilm": "Promotional film",
+  "Nachhall": "The Echo",
+  "Deine Kopie": "Your copy",
+  "Schlafende Kopie": "Sleeping copy",
   "Kinderfunk 1972": "Children's Radio 1972",
   "17. November 1979\nRundfunksprecherin\nverunglückt": "17 November 1979\nRadio presenter\nkilled in accident",
   "Hausordnung\nfür das Personal\n1986": "House rules\nfor staff\n1986",

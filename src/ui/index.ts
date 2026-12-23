@@ -188,11 +188,13 @@ export default defineModule({
           continue: actNo ? `${t('osd.act', { n: actNo })} · ${pct}` : undefined,
           achievements: c ? `${c.unlocked}/${c.total}` : undefined,
           pause: `SP ${tape(sec)}`,
+          choices: ctx.services.tryGet?.('weichen')?.info() ?? undefined,
         };
       },
       ...(ctx.services.tryGet?.('browser') ? { onFullscreen: () => ctx.services.get('browser').toggle() } : {}),
       ...(desktop ? { onExit: () => desktop.quit() } : {}),
       buildAchievements: (back) => ctx.services.tryGet('achievements')?.buildOverview(back) ?? document.createElement('div'),
+      buildChoices: (back, play) => ctx.services.get('weichen').build(back, play),
       onSettingsChange: (s) => {
         settings = s;
         // dreadScale reist im Kern-Settings-Objekt mit, damit der Horror-Bereich es über settings:change liest.
@@ -242,6 +244,11 @@ export default defineModule({
             case 'achievements': {
               const node = ctx.services.tryGet('achievements')?.buildOverview(() => { ui.hideAll(); settle('ok', 'achievements'); });
               if (node) ui.showCustom(node); else settle('ok', 'achievements');
+              break;
+            }
+            case 'weichen': {
+              const node = ctx.services.tryGet('weichen')?.buildEnde(() => { ui.hideAll(); settle('ok', 'weichen'); });
+              if (node) ui.showCustom(node); else settle('ok', 'weichen');
               break;
             }
             case 'consentForm':
