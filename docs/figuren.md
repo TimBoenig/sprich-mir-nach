@@ -63,7 +63,7 @@ Tims Wunsch vom 22.12. nach der Vater-Szene: viel mehr davon, nichts, was sich w
 - Bauen: `zugewachsen` (Haut über dem Gesicht), `dutt`, `barfuss` (Füße mit eigenem Platz im Bild), `stufen` (je ein Bild, `_blass` und `_halb` malt `entwickeln` in `malen.py` aus dem fertigen) in `vorlagen.py`. Zubehör wie Brille und Trichter entsteht in `src/world/style/zubehoer.ts`.
 - **Bewegung der Kopie** (`gestaltMotion.ts`, `kopie`): Sie ist `leer`, bewegt sich aber wie ein verängstigter Mensch: aufrechte Haltung, normaler Gang, schneller flacher Atem, Sorge im Gesicht, kein Zucken, so groß wie der Spieler. `nachmachen` spiegelt mit 0,6 s Verspätung, wohin der Spieler schaut. Das geht ohne Kamera.
 - **Ihre Augen:** Unter 30 % sind sie zu und gehen erst auf, wenn man sie knapp zwei Sekunden ansieht. In `act4.erase` fallen sie zu, sobald die Kamera verdeckt ist (`setBlind`). Im Spiegel sieht sie immer fertig aus (`setGanz`).
-- **Ihr Webcam-Gesicht** (`mirrorFace.ts`, `gesichtshaut`): eine dünne Haut, die der Form ihres Kopfs folgt, statt einer flachen Scheibe. Außerhalb des Spiegels fällt das Licht im Raum darauf, `belichten` gleicht helle und dunkle Webcams an. Sie benutzt absichtlich dasselbe Material wie andere durchscheinende Flächen, sonst ruckelt es beim ersten Mal.
+- **Ihr Webcam-Gesicht** (`mirrorFace.ts`, `gesichtshaut`): eine dünne Haut, die der Form ihres Kopfs folgt, statt einer flachen Scheibe. Außerhalb des Spiegels fällt das Licht im Raum darauf, `belichten` gleicht helle und dunkle Webcams an. Ihr Material hat `figur: true` und `opacity` unter 1: beleuchtet wie die Figur darunter, aber durchscheinend. Der Shader wird in `laterMaterials` vorab übersetzt, sonst ruckelt es beim ersten Mal.
 
 ## Die Erscheinungen
 

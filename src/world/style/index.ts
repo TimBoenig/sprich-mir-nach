@@ -386,6 +386,7 @@ export class Style {
     add(new MeshBasicMaterial({ ...glow, side: DoubleSide, forceSinglePass: true }));
     add(new MeshBasicMaterial({ ...glow, side: DoubleSide, forceSinglePass: true, map }), bare);
     add(this.materials.make({ color: 'white', map, opacity: 0.98, grime: 0 })).receiveShadow = true;
+    add(this.materials.make({ color: 'white', map, figur: true, opacity: 0.98, grime: 0 })).receiveShadow = true; // Webcam-Gesicht der Kopie (game/mirrorFace.ts)
     { // Figuren aus der Ferne: Knochen, aber keine Mimik
       const g = plane.clone(), n = g.getAttribute('position').count;
       g.setAttribute('skinIndex', new Uint16BufferAttribute(new Uint16Array(n * 4), 4)).setAttribute('skinWeight', new Float32BufferAttribute(new Float32Array(n * 4), 4));

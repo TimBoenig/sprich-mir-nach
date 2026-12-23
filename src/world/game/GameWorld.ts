@@ -439,7 +439,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     if (world.stimme > 0) call('spiegelbild', 'lippen', null, (now * 0.3) % 1, world.stimme);
   };
   // Ab 50 % trägt die Kopie auch außerhalb des Spiegels das Gesicht des Spielers (Story, Abschnitt 12)
-  const kopieGesicht = new MirrorFace(ctx, mats?.make && ((map) => mats.make!({ color: 'white', map, opacity: 0.98, grime: 0, roughness: 0.82 })));
+  const kopieGesicht = new MirrorFace(ctx, mats?.make && ((map) => mats.make!({ color: 'white', map, figur: true, opacity: 0.98, grime: 0, roughness: 0.82 })));
   const updateKopie = (dt: number): void => {
     kopieStand.prozent = ctx.completeness.value;
     const id = kopieStand.prozent >= KOPIE_GANZ && !mirror.on ? ['andenken_tuer', 'andenken', 'platz_du', 'ende_glas', 'ende_ich'].find((x) => world.prop(x)?.group.visible) : undefined;
