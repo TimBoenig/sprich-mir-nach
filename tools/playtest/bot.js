@@ -31,6 +31,7 @@
     wired = true;
     Object.defineProperty(g.input, 'locked', { get: () => true, set() {} });
     B.pipe = g.render.pipeline; g.render.setPipeline(() => { g.render.scene.updateMatrixWorld(); });
+    if (B.ohneBild) g.render.renderer.render = () => {}; // auch die Kamera im Haus (src/dread/cctv.ts) malt dann nichts, das spart ohne Grafikkarte Minuten
     { const cw = console.warn; console.warn = (...a) => { if (/unknown line/.test(a[0])) B.log.push(a[0] + ' ' + B.phase + ' ' + new Error().stack.split('\n').slice(2, 7).join('<')); cw(...a); }; }
     g.lockPointer = () => {}; g.unlockPointer = () => {};
     const a = g.services.tryGet('audio'); if (a) a.voiceBusy = () => false;
@@ -102,7 +103,7 @@
     B.now = g.time.now; B.phase = g.director.current; B.goal = goal && { text: goal.text, kind: goal.kind, target: goal.target, sense: goal.sense, age: g.time.now - goalAt }; B.pos = [V().x, V().z].map((v) => +v.toFixed(2)); B.room = window.__world.roomAt(V().x, V().z); B.c = g.completeness.value;
     if (B.cap && g.completeness.value > B.cap && !g.completeness.frozen) { B.capped = (B.capped || 0) + g.completeness.value - B.cap; g.completeness.set(B.cap); }
     if (window.__human?.(g, goal, { goalAt, phaseAt, key, tap, aim, walk, held, release: () => { for (const c of [...held]) key(c, false); } })) return; // human.js: Verhalten, das der Testspieler sonst nie zeigt
-    if (g.player.view?.close && goal && now0() - goalAt > 15 && !g.time.paused) { if (B.frames % 20 === 0) tap('KeyE'); return; } // steht noch vor einem Bildschirm (wander): zurück in den Raum
+    if (g.player.view?.close && goal && goal.sense !== 'smile' && now0() - goalAt > 15 && !g.time.paused) { if (B.frames % 20 === 0) tap('KeyE'); return; } // steht noch vor einem Bildschirm (wander): zurück in den Raum
     if (B.phase === 'boot.title' && B.phases.at(-2)?.id.startsWith('ending')) { B.done = true; B.stop = true; return; }
     if (B.until && B.phase === B.until) { B.done = true; B.stop = true; return; }
     if (now0() > 4 * 3600) { B.stop = true; }

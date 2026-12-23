@@ -438,7 +438,7 @@ Passend zu `docs/architecture.md`. Die Namen sind ein Vorschlag, die Reihenfolge
 | `act3.booth2` | R12 `booth2` | ja, sicher | Aufklärung, Band löschen (A3.3) | Tür |
 | `act3.light` | R07 `light` | | Gruppenbild (Abschnitt 28, vorher drei Entwarnungen A3.4) | Phase vorbei |
 | `act3.dontlook` | R04 `hall` | ja | Sieh nicht hin (A3.5) | Gangende |
-| `act3.smilegate` | R14 `gate` | | Lächel-Schleuse (A3.6) | Tür offen |
+| `act3.smilegate` | R14 `gate` | | Lächel-Schleuse (Abschnitt 30, A3.6) | Tür offen |
 | `act3.meet` | R14 `gate_out` | | das Andenken spricht (A3.7) | Zeile `A3_HIN_05` |
 | `act4.stairs` | R15 `stairs` | ja | Treppe (A4.1) | unten |
 | `act4.archive` | R16 `archive` | | Morgenroth, Band 4, Kartei, Sessel (A4.2) | Junas Zimmer betreten |
@@ -488,7 +488,7 @@ Dazu kommen Fundstücke zum Ansehen (Einladung, Zeitschrift, Kinderfunk-Foto, Ze
 | `act2.kitchen` Teeküche bei Nacht | Teeküche | Margits erste Notiz, das Band bleibt stehen, das Licht fällt aus, der Stuhl ist leer, sie steht hinter dir. Rückwärts zur Tür, ohne zu blinzeln und ohne wegzusehen | erster Ausfall |
 | Zwischenabgleich (in `act2.phone`) | Empfang, Tür | Die Tür vergleicht Gast und Kopie. Wer mitmacht, gibt. Juna erklärt die Zahl | Klarheit |
 | `act3.tv` Sendeschluss | Wartezimmer | Der Film läuft wieder, das Andenken spricht die Sätze des Spielers. Licht aus, jemand sitzt neben dir | Wiedereinspielen der Stimme |
-| `act3.blindwalk` Der Blick | Sonnengang | Mit offenen Augen durch den Gang voller Rohlinge. Dreimal geht das Licht aus: stehen bleiben, Augen zu, bis der Gong kommt. Danach stehen sie näher, beim dritten Mal lügt eine Stimme | Augen zu |
+| `act3.blindwalk` Eins, zwei, drei | Sonnengang, Schneideraum | Seit Fassung 10 ein Versteckspiel mit der eigenen Stimme, siehe Abschnitt 30 | Wiedereinspielen der Stimme |
 | `act3.blackout` Stromausfall | Sonnengang, Lager | Juna bricht mitten im Satz ab. Stille. Das Andenken hilft: vier Sicherungen im Lager, im Dunkeln, zwischen den Rohlingen | erster Ausfall |
 | Die Regale (in `act4.archive`) | Archiv | Seit Fassung 8 ersetzt: fahrende Regale, siehe Abschnitt 28 | |
 
@@ -517,7 +517,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 | Abschnitt | Wo | Was passiert | Wendung |
 |---|---|---|---|
-| `act2.foley` | Geräuschkammer | Geräusche nachmachen, dann die Reihenfolge aus einem alten Hörspiel lesen und dem Nachhall vorspielen, man sei gegangen. Ausatmen, still bleiben | Auf dem Band sind sechs Geräusche statt fünf |
+| `act2.foley` | Geräuschkammer | Fünf Geräusche nachmachen, dann einem Film die Stimme geben (Abschnitt 30) | Auf dem Band sind sechs Geräusche statt fünf |
 | `act3.calls` | Empfang | Das Telefon klingelt. Nach jedem Anruf „Wie bitte?“ fragen: andere Worte heißt Mensch, Wort für Wort gleich heißt Band. Nicken hält die Leitung, Kopfschütteln legt auf | Der letzte Anrufer antwortet mit dem „Wie bitte?“ des Spielers. Wer Helga und das Taxi durchlässt, trifft sie in Ende A wieder |
 | `act3.mask` | Maske | Sechs Gipsmasken, fünf behaupten Margit zu sein. Buch und Sprachnotizen verraten die echte. Danach vier Witze lang ernst bleiben | Diesmal ist Lächeln der Fehler |
 | `act3.show` | Sendesaal | „Sprich mir nach“ live: gehorchen nur, wenn Juna vorher summt. 11 Runden, dazwischen eine Publikumsrunde | Bei Fehlern steht jemand im Publikum auf; wer spricht, hört sich im Chor |
@@ -671,3 +671,23 @@ Wer das Spiel zum ersten Mal spielt, soll vier Fragen beantworten können. Dafü
 **Reihenfolge der Enthüllungen.** Dass Dr. Morgenroth Junas Vater ist, sagt Juna jetzt schon nach dem Sendeschluss. Was aus ihm geworden ist, sieht man weiter erst im Archiv.
 
 **Namen.** Der Sprecher „???“ heißt im Untertitel „Nachhall“, „0417“ heißt „Deine Kopie“. Zwei namenlose Stimmen auseinanderzuhalten, war für neue Spieler nicht zu schaffen.
+
+## 30. Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht
+
+Anlass: Tim, 23.12.: 8,5 von 10, und Szenen, über die man redet. Drei vorhandene Szenen sind ausgebaut oder ersetzt. Alle drei gehen nur mit dem, was der Spieler selbst gerade gegeben hat, und sind ohne Erklärung zu verstehen. Keine neuen Räume, keine neuen Aufnahmen, kein Regelkasten, niemand sagt sie an.
+
+| Abschnitt | Vorher | Jetzt |
+|---|---|---|
+| `act2.foley`, zweite Hälfte | Reihenfolge lesen, still bleiben | **Vertonung** |
+| `act3.blindwalk` | Augen zu bis zum Gong | **Eins, zwei, drei** |
+| `act3.smilegate` | lächeln, Ablenkungen von außen | **Es lächelt nicht mehr** |
+
+**Vertonung (Geräuschkammer).** Eine Leinwand rollt herunter. Der Film zeigt den Raum, in dem man steht, und einen selbst, von vorn. Unten läuft der Text auf einen Strich zu wie beim echten Synchronsprechen: „Hallo?“ Man spricht es. „Wer ist da?“ Im Film geht hinter einem die Tür auf, im Raum ist sie zu. „(SCHREI)“ Im Film steht jemand hinter einem. Man dreht sich um: niemand. Dann die Vorführung, derselbe Film mit Ton. Die eigene Stimme fragt, wer da ist, und diesmal knarrt die echte Tür. Schwarz, der eigene Schrei kommt von hinten, und mit der Lampe steht er wirklich da.
+
+**Eins, zwei, drei (Sonnengang).** Ein Zettel in Kinderschrift: Zähl laut bis fünf, dann bin ich dran. Mit jeder Zahl geht eine Lampe aus. Dann zählt es vom anderen Ende des Gangs, mit genau diesen Aufnahmen, und mit jeder Zahl geht eine Lampe an, unter der es steht, eine Lampe näher. Vor „Fünf“ muss man im Schneideraum sein. Draußen fragt es mit der eigenen Stimme aus der Geräuschkammer: „Hallo? Wer ist da?“ Es wird still. Dann sagt es hinter einem, im selben Raum: „Eins.“
+
+**Es lächelt nicht mehr (Schleuse).** Der Monitor zeigt den Spieler live, das Licht bleibt an. Er lächelt. Nach zehn Sekunden hört sein Bild damit auf und sieht ihn nur noch an. Es sind echte Bilder, aus den Sekunden davor, als er der Durchsage zugehört hat. Dann steht im Bild jemand hinter ihm. Das Bild schreit, der Spieler muss weiterlächeln. Augen zu. Wer sie wieder aufmacht, sieht den leeren Raum und eine Zeile: DANKE. WIR HABEN ES.
+
+**Abstand.** Der erste liegt in der Mitte von Akt 2, der zweite in der Mitte von Akt 3, der dritte an dessen Ende. Jeder braucht den davor: Der Film liefert die Rufe für das Versteck und den Schrei für das Bild.
+
+**Ohne Kamera, ohne Stimme.** Ohne Kamera und im Streamer-Modus zeigt der Monitor die Spielfigur, wie die Kamera im Haus sie sieht. Wer an einer Marke schweigt, bekommt einen stummen Film, und die Kopie wird leerer. Wer nicht zählt, für den wird geklopft statt gezählt.

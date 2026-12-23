@@ -140,7 +140,7 @@ export function createFallbackHorror(ctx: GameContext): HorrorApi {
       });
     },
 
-    async smileGate({ duration, eyesClosedLast = 0 }) {
+    async smileGate({ duration, eyesClosedLast = 0, distractions = true }) {
       return run(async (_alive, s) => {
         const start = ctx.completeness.value;
         for (let attempt = 0; ; attempt++) {
@@ -154,7 +154,7 @@ export function createFallbackHorror(ctx: GameContext): HorrorApi {
             const c = ctx.sensors.camera;
             const needEyes = t >= duration - eyesClosedLast;
             if (!c.smiling || (needEyes && t > duration - eyesClosedLast + 1.5 && !c.eyesClosed)) broke = true;
-            for (const [at, id] of beats) if (t >= at && !said.has(at)) { said.add(at); void s.say(id, { wait: false }).catch(() => {}); if (at === 5) s.cue('light.off'); if (at === 12) s.cue('blank.lens'); }
+            for (const [at, id] of beats) if (t >= at && !said.has(at)) { said.add(at); void s.say(id, { wait: false }).catch(() => {}); if (at === 5) s.cue('light.off'); if (at === 12 && distractions) s.cue('blank.lens'); }
           });
           await s.until(() => broke || t >= duration);
           stop();

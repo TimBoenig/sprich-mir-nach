@@ -34,7 +34,7 @@ mkdirSync(out, { recursive: true });
 
 async function play(browser, url, { from, to }) {
   const messages = {}, pageErrors = [], spuk = {};
-  const page = await openPage(browser, { width: 640, height: 360 }, opt.lang, { cap: +opt.cap, until: to, at: +opt.at, seed: +opt.seed, ...(opt.mode && { [opt.mode]: 1 }) });
+  const page = await openPage(browser, { width: 640, height: 360 }, opt.lang, { ohneBild: 1, cap: +opt.cap, until: to, at: +opt.at, seed: +opt.seed, ...(opt.mode && { [opt.mode]: 1 }) });
   // --mode zweit: jemand, der das Spiel schon einmal beendet hat. Ihm begegnet seine erste Aufnahme (src/weichen).
   if (opt.mode === 'zweit') await page.addInitScript(() => localStorage.setItem('horrorgame.achievements.v1', JSON.stringify({ version: 1, unlocked: {}, stats: { endings: 1 } })));
   page.on('console', (m) => {

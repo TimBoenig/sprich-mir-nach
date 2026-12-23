@@ -52,10 +52,10 @@ export class Nachbild<C = HTMLCanvasElement | null> {
   wach(): Bild<C> | undefined { return [...this.bilder].reverse().find((b) => !b.zu) ?? this.bilder.at(-1); }
 }
 
-const sanft = (a: number, b: number, t: number): number => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+export const sanft = (a: number, b: number, t: number): number => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 
 /** Kopf und Schultern als Schatten mit Randlicht. Gilt für den Spieler ohne Kamera und für den, der hinten sitzt. */
-function schatten(g: CanvasRenderingContext2D, x: number, y: number, s: number, rand: string, augen: number): void {
+export function schatten(g: CanvasRenderingContext2D, x: number, y: number, s: number, rand: string, augen: number): void {
   g.save();
   g.translate(x, y); g.scale(s, s);
   const umriss = new Path2D();

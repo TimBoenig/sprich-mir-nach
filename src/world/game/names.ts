@@ -73,6 +73,8 @@ export const OBJECTS: Record<string, string> = {
   'foley.keys': 'prop:geraeusch_schluessel',
   'foley.thunder': 'prop:geraeusch_donner',
   'foley.mic': 'prop:geraeusch_mikro',
+  'foley.mark': 'point:geraeuschkammer,2.5,1.2,2.1',
+  'foley.screen': 'prop:geraeusch_leinwand',
   'mask.0388': 'prop:maske_0388',
   'mask.0402': 'prop:maske_0402',
   'mask.0411': 'prop:maske_0411',
@@ -153,6 +155,8 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.hall.back': { room: 'sonnengang', rect: [0, 16.7, 3, 1.3] },
   'zone.control': { room: 'regie' },
   'zone.cutting': { room: 'schneideraum' },
+  /** Ganz im Raum, weg von der Tür zum Gang: Erst dann darf sie zufallen (act3.blindwalk). */
+  'zone.cutting.inside': { room: 'schneideraum', rect: [0.4, 0.4, 3.7, 4.6] },
   'zone.gate': { room: 'schleuse', rect: [0.8, 0.3, 2.6, 1.8] },
   'zone.gate_out': { room: 'treppenhaus', rect: [0, 6.2, 2.6, 2.0] },
   'zone.archive': { room: 'archiv' },
@@ -287,7 +291,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.slides', unlock: ['tuer_lager', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
   { phase: 'act3.show' },
   { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
-  // Der Blick (story/extras/blick.ts) lässt das Licht im Gang und später im Archiv an, danach ist es dort wieder dunkel.
+  // Nach dem Versteckspiel (story/extras/zahlen.ts) ist es im Gang wieder dunkel.
   { phase: 'act3.light', lightsOff: ['sonnengang'] },
   { phase: 'act3.decoy', unlock: ['tuer_regie', 'tuer_kabine_1', 'tuer_kabine_regie'] },
   { phase: 'act3.plan' },

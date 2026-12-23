@@ -44,6 +44,8 @@ export class Senses {
 
   /** Die Story verlangt gerade die Hand vor der Kamera (act4.erase): kein Lockdown, keine Punkte dafür. */
   cameraFree = false;
+  /** Eine Szene verlangt gerade einen Schrei (story/extras/vertonung.ts). */
+  screamFree = false;
 
   constructor(private emit: (e: HorrorEvent) => void, private director: Director, private profile: PlayerProfile) {}
 
@@ -126,7 +128,8 @@ export class Senses {
     }
 
     // --- Schrei ---
-    if (s.scream && this.director.act >= 2 && s.t - this.lastScreamT > 2) {
+    // Hat eine Szene um den Schrei gebeten, gehört er ihr: Er kostet nichts und wird nicht archiviert.
+    if (s.scream && !this.screamFree && this.director.act >= 2 && s.t - this.lastScreamT > 2) {
       this.lastScreamT = s.t;
       this.screams++;
       const clip = 'SCHREI_' + this.screams;

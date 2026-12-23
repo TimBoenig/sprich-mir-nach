@@ -6,6 +6,8 @@ Tims Auftrag: von 6,5 auf 8 von 10. Lieber wenige unvergessliche Schrecks als vi
 
 **Die drei Bilder (`act4.morning`).** Im hellen, falschen Morgen, wenn man fast fertig ist, hängen in den drei Rahmen eigene Bilder: vorn das Lächeln vom ersten Tag, dahinter zwei der Momente, in denen man erschrocken ist, mit der echten Uhrzeit. Niemand sagt etwas dazu. Es ist ein Fehler im Gang wie jeder andere, man muss umkehren.
 
+**Drei Momente mit eigener Stimme und eigenem Gesicht (`act2.foley`, `act3.blindwalk`, `act3.smilegate`).** Seit Fassung 10, siehe `docs/story.md`, Abschnitt 30. Ihre Schrecks `film_schrei`, `zahl_hier`, `bild_ernst` und `bild_hinten` sind in `bogen.ts` als `loch` eingetragen: Der Ton zieht sich zurück, statt zu knallen. Laut ist dabei nur der Spieler selbst.
+
 ## Technik
 
 - Stufen, Schläge und Regie: `docs/horror.md`. Auftritte der Figuren: `docs/dread.md`.

@@ -1,4 +1,5 @@
 /** Akt 3: Abgleich (story.md §13, A3.1–A3.7). decay 0.7 → 0.9. It uses your recordings against you. */
+import { DAUER, eigenesBild, PLAN } from '../extras/laecheln';
 import type { PhaseDef } from '@core';
 import { scene } from '../script';
 import { horror } from '../horror';
@@ -116,14 +117,16 @@ export const act3: PhaseDef[] = [
     s.sign('A3_LAE_01'); s.sign('A3_LAE_02');
     await s.reach('zone.gate', { fallbackWait: 1, goal: tr('Geh in die Schleuse zum Archiv') });
     ctx.player.movementLocked = true;
-    s.brief('smile');
-    await s.say('A3_LAE_03');
-    await s.say('A3_LAE_04');
+    // Schon während der Durchsage sieht man sich selbst: Da lächelt noch niemand, und genau diese Bilder braucht es gleich.
+    const bild = eigenesBild(s);
     const before = ctx.completeness.value;
-    try {
-      await s.task(tr('Lächle 30 Sekunden, egal was passiert. Die letzten 5 Sekunden mit Augen zu.'), () => horror(ctx).smileGate({ id: 'gate', duration: 30, eyesClosedLast: 5 }),
-        { kind: 'do', sense: 'smile', rule: 'smile', hint: tr('Der Monitor lügt. Die Anzeige rechts zeigt die Wahrheit: weiterlächeln.') });
-    } finally { ctx.player.movementLocked = false; }
+    try { // auch wer mitten in der Durchsage ins Hauptmenü geht, muss danach wieder laufen können
+      await s.say('A3_LAE_03');
+      await s.say('A3_LAE_04');
+      await s.task(tr('Lächle 30 Sekunden, egal was passiert. Die letzten 5 Sekunden mit Augen zu.'), () => horror(ctx).smileGate({ id: 'gate', duration: DAUER, eyesClosedLast: DAUER - PLAN.zu, distractions: !bild }),
+        { kind: 'do', sense: 'smile', hint: T('ZIEL_SPM_H') });
+      await bild?.weg();
+    } finally { bild?.stop(); ctx.player.movementLocked = false; }
     if (ctx.completeness.value === before) ctx.bus.emit('story:achievement', { id: 'ERF_12' });
     s.cue('door.open:gate');
     await s.say('A3_LAE_12');

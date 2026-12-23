@@ -56,7 +56,7 @@ Vorher lagen Raumton und Musik so laut wie die Stimmen, weil der gemeinsame Komp
 | `mus_erinnerung` | Archiv, Junas Zimmer: Klavier und Cello |
 | `mus_finale` | Rückweg, Flucht, Tür |
 
-Abschnitte mit `theme: null` leben von Stille. In treibenden Situationen (`DRIVING`) ist die Musik sofort da, beim Hinhören auf einem Viertel. Lässt die Story auf ein Zeichen warten (Der Blick: Gong), sendet sie `story:cue` `listen.on` und `listen.off`.
+Abschnitte mit `theme: null` leben von Stille. In treibenden Situationen (`DRIVING`) ist die Musik sofort da, beim Hinhören auf einem Viertel. Lässt die Story auf ein Zeichen warten, sendet sie `story:cue` `listen.on` und `listen.off`.
 
 **Hausfunk:** Schweigt die Musik in Akt 2 und 3, läuft alle paar Minuten in einem Nachbarraum für 20 bis 40 s `mus_hausfunk` aus dem Deckenlautsprecher: das Morgenthema, zu langsam, mit fehlenden Tönen. Betritt man den Raum, bleibt das Band stehen.
 
