@@ -9,7 +9,7 @@ import {
 import { createFallbackStyle, MaterialCache, type LampHandle, type LampSpec, type WorldStyle } from './core/styleBridge';
 import { buildRoomShell, type Opening } from './build/roomShell';
 import { disposeTree } from './build/shapes';
-import { deckenleuchte } from './build/leuchten';
+import { deckenleuchte, ovalleuchte } from './build/leuchten';
 import { buildProp, type PropInstance } from './props/registry';
 import { imRaumHalten } from './build/gruen';
 import { Door, type DoorState } from './interact/Door';
@@ -310,8 +310,8 @@ export class World implements WorldContext {
       const top = by + h;
       const handle = this.addLamp({ position: pos, kind: l.kind ?? 'ceiling', color: l.color ?? 'cream', range: l.range ?? 9, intensity: l.intensity ?? 0.7, immune: !!l.always, flicker: l.flicker ?? 1, angle: l.angle });
       let fixture: THREE.Object3D | undefined;
-      if ((l.fixture ?? 'ceiling') === 'ceiling') {
-        fixture = deckenleuchte((ref) => this.mat(ref));
+      if (l.fixture !== 'none') {
+        fixture = (l.fixture === 'oval' ? ovalleuchte : deckenleuchte)((ref) => this.mat(ref));
         fixture.position.copy(pos);
         fixture.position.y = top - by; // die Raumgruppe ist schon angehoben
         rt.group.add(fixture);

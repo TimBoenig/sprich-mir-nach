@@ -27,6 +27,7 @@ import './gruenzeug';
 import './rollregale';
 import './bandwerk';
 import './architektur';
+import './flure';
 import './huelle';
 import './fassade';
 import './morgenroth';

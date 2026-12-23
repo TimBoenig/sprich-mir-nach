@@ -56,7 +56,7 @@ export interface LampDef {
   /** Halber Öffnungswinkel im Bogenmaß, nur 'ceiling'. Standard 1,25. */
   angle?: number;
   /** Sichtbarer Lampenkörper. 'none' für reines Licht. */
-  fixture?: 'ceiling' | 'none';
+  fixture?: 'ceiling' | 'oval' | 'none';
 }
 
 export interface PropDef {

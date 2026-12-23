@@ -115,7 +115,7 @@ const LICHTKEGEL = 0.4;
 export function freieMuster(world: World, wellung: number): { x: number; y: number; z: number; seite: 1 | -1 }[] {
   const rt = world.room('sonnengang')!, d = rt.def, boxen: THREE.Box3[] = [], out: { x: number; y: number; z: number; seite: 1 | -1 }[] = [];
   for (const p of rt.props.values()) {
-    if (p.def.type === 'rundbogen' || p.id.startsWith('haus_')) continue;
+    if (/^(gangschlund|leitlinien)$/.test(p.def.type) || p.id.startsWith('haus_')) continue;
     p.group.updateWorldMatrix(true, true);
     const b = new THREE.Box3().setFromObject(p.group);
     if (!b.isEmpty() && b.max.x - b.min.x < 2) boxen.push(b.expandByVector(new THREE.Vector3(0.2, 0.05, 0.1)));
