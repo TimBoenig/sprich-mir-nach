@@ -131,7 +131,7 @@ export default defineModule({
       voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null, marginDb: tune().marginDb })),
       dontLook: o => situation(new DontLook({ graceS: tune().lookGraceS }), { goal: o.goal }),
       smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5, graceS: tune().smileGraceS })),
-      exitDoor: () => situation(new ExitDoor({ timeoutS: tune().exitS })).then(r => (r.ok ? 'passed' : 'failed')),
+      exitDoor: () => situation(new ExitDoor({ timeoutS: tune().exitS, camera: () => ctx.sensors.cameraLive })).then(r => (r.ok ? 'passed' : 'failed')),
       blankReached: () => sys.director.reached(),
       abortAll: () => sys.abortAll(),
       eraseTape: () => {

@@ -249,7 +249,19 @@ describe('Situation 6: Lächel-Schleuse', () => {
     sim.run(26.5, { smile: true });
     sim.run(6, { smile: true, eyesClosed: 0.95 });
     await expect(p).resolves.toBe('passed');
-    expect(sim.of('line').some(l => l.id === 'smile.notDetected')).toBe(true);
+    expect(sim.of('line').some(l => l.id === 'smile.notReal')).toBe(false); // nach einem Rückfall keine Lüge mehr
+  });
+
+  it('ohne Rückfall lügt der Monitor, ab dem dritten Rückfall kostet nichts mehr', () => {
+    const clean = act(3); void clean.sys.run(new SmileLock({ duration: 30 }));
+    clean.run(23, { smile: true });
+    expect(clean.of('line').some(l => l.id === 'smile.notReal')).toBe(true);
+    const sim = act(3), m = new SmileLock({ duration: 30 });
+    void sim.sys.run(m);
+    for (let i = 0; i < 4; i++) { sim.run(8, { smile: true }); sim.run(2.5, { smile: false }); }
+    expect(m.restarts).toBe(4);
+    expect(sim.gave('give.smile')).toBe(10);
+    expect(m.held).toBeGreaterThan(12);
   });
 
   it('Rückfall kostet nur 10 s, nicht alles', () => {
@@ -285,6 +297,18 @@ describe('Band löschen und Ausgangstür', () => {
     await expect(ph).resolves.toBe('passed');
     expect(dh.stolen).toEqual(['wink']);
     expect(high.gave('give.copied')).toBe(4);
+  });
+
+  it('Ausgangstür: Erkennt die Kamera im Gesicht nichts, geht sie trotzdem auf; wer nicht da ist, verliert', async () => {
+    const there = act(4), p = there.sys.run(new ExitDoor());
+    there.run(61, { live: true });
+    await expect(p).resolves.toBe('passed');
+    const gone = act(4), q = gone.sys.run(new ExitDoor());
+    gone.run(61, { live: true, face: false });
+    await expect(q).resolves.toBe('failed');
+    const keys = act(4), k = keys.sys.run(new ExitDoor());
+    keys.run(61, {});
+    await expect(k).resolves.toBe('failed');
   });
 });
 

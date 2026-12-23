@@ -3,10 +3,8 @@
  * und der Spieler nach. Dann sagt Juna, was daran falsch ist: Wer alles nachmacht, ist das Spiegelbild. Stillhalten, selbst führen,
  * und zum Schluss die Augen schließen, denn das muss es dann auch.
  *
- * Ohne Kamera: Komma und Punkt neigen den Kopf, H nickt, K dreht weg.
+ * Ohne Kamera: Komma und Punkt neigen den Kopf, H nickt, K dreht weg (steht als Tasten unter dem Ziel, guide/places.ts `headKeys`).
  */
-import { faceLabel } from '@core/gamepad';
-import { MOCK_KEYS } from '@core/sensors';
 import { scene, type Script } from '../script';
 import { REIHE_FIGUREN } from '../../world/levels/abgleich';
 import { HeadGesture } from './gesture';
@@ -67,8 +65,6 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
   const { ctx } = s;
   const cam = ctx.sensors.camera;
   const seen = (): boolean => cam.faceVisible || !ctx.sensors.cameraLive;
-  const k = (code: string): string => faceLabel(code, ctx.input.device);
-  const keys = ctx.sensors.cameraLive ? '' : ` ${T('A3_UMK_T', { neigen: `${k(MOCK_KEYS.tiltLeft)} / ${k(MOCK_KEYS.tiltRight)}`, nicken: k(MOCK_KEYS.nod), weg: k(MOCK_KEYS.lookAway) })}`;
   const base = (): { yaw: number; roll: number } => ({ yaw: cam.head.yaw, roll: cam.head.roll });
   s.cue('room.lights:abgleich', { on: true });
   s.cue('room.lights:abgleich_spiegel', { on: true });
@@ -85,7 +81,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
     await situation(s, 'nachabgleich', async () => {
       // 1. Es macht vor, der Spieler macht nach
       let wrong = 0;
-      const goal = s.goal(T('ZIEL_UMK_2') + keys, { kind: 'do', sense: 'head', rule: 'mirrorCopy' });
+      const goal = s.goal(T('ZIEL_UMK_2'), { kind: 'do', sense: 'head', rule: 'mirrorCopy' });
       const poses = makePoses().slice(0, SHOWN);
       for (const [i, pose] of poses.entries()) {
         s.count(i + 1, poses.length);
@@ -134,7 +130,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
         reader = new PoseReader();
         if (!led.has(p)) { led.add(p); s.count(led.size, 3); sfx(s, 'task_ok', undefined, 0.5); }
       });
-      await s.task(T('ZIEL_UMK_4') + keys, () => s.until(() => led.size >= 3, 30), { kind: 'do', sense: 'head', rule: 'mirrorLead' });
+      await s.task(T('ZIEL_UMK_4'), () => s.until(() => led.size >= 3, 30), { kind: 'do', sense: 'head', rule: 'mirrorLead' });
       watch();
       await s.wait(1.5);
 

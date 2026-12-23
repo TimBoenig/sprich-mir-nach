@@ -64,13 +64,7 @@ export class LiveMic implements CoreMicSource {
   setDevice(id: string): Promise<void> {
     if ((this.web.deviceId ?? '') === id) return this.switching;
     this.web.deviceId = id || undefined;
-    this.switching = this.switching.then(async () => {
-      if (!this.started) return;
-      this.sys.stop();
-      this.started = false;
-      await this.open();
-    });
-    return this.switching;
+    return this.reopen();
   }
   private switching: Promise<void> = Promise.resolve();
   stop() { if (this.started) this.sys.stop(); this.started = false; this.sys.recorder.wipe(); this.state.status = 'off'; }
@@ -94,6 +88,30 @@ export class LiveMic implements CoreMicSource {
     });
   }
 
+  get runningId(): string { return this.web.runningId; }
+  /** Gewünschtes Gerät ('' = Standard), auch wenn gerade ein anderes einspringt. */
+  private get wished(): string { return this.web.deviceId ?? ''; }
+  private usual = '';
+  private lookAgainIn = 0;
+  /**
+   * Etwas wurde ein- oder ausgesteckt. Folgt dem Standardgerät des Systems (das Headset, das man gerade angesteckt hat) und
+   * holt das gewählte Mikrofon zurück, sobald es wieder da ist. Ein laufendes, das passt, bleibt unberührt.
+   */
+  async devicesChanged(list: { deviceId: string; groupId: string; label: string }[]): Promise<void> {
+    const standard = list.find((d) => d.deviceId === 'default');
+    const mark = standard ? `${standard.groupId}|${standard.label}` : '';
+    const moved = this.usual !== '' && mark !== '' && mark !== this.usual;
+    if (mark) this.usual = mark;
+    if (!this.started) return;
+    this.lookAgainIn = 4;
+    const back = this.wished !== '' && this.web.runningId !== this.wished && list.some((d) => d.deviceId === this.wished);
+    if (back || (moved && this.wished === '')) await this.reopen();
+  }
+  private reopen(): Promise<void> {
+    this.switching = this.switching.then(async () => { if (this.started) { this.sys.stop(); this.started = false; await this.open(); } });
+    return this.switching;
+  }
+
   /** Pegel, den das Spiel gerade ausgibt (dBFS). */
   playback: (() => number | undefined) | null = null;
 
@@ -105,6 +123,8 @@ export class LiveMic implements CoreMicSource {
     const s: MicSignals | null = this.sys.analyzer.tick(performance.now() / 1000) ?? this.sys.signals;
     const st = this.state;
     if (!s) return;
+    // Nach dem Umstecken kommt aus dem alten Eingang manchmal nur noch digitale Stille: einmal neu öffnen, das nimmt den heutigen Standard.
+    if (this.lookAgainIn > 0 && (this.lookAgainIn -= realDt) <= 0 && s.mutedFor > 2) void this.reopen();
     st.status = s.sensor === 'denied' ? 'denied' : s.sensor === 'lost' ? 'error' : 'live';
     st.muted = s.sensor === 'muted';
     st.db = Math.max(-100, s.levelDb);
@@ -189,6 +209,14 @@ export default defineModule({
   init(ctx) {
     const live = new LiveMic(LiveMic.profileFrom(ctx.save.data.calibration), ctx.settings.micId);
     ctx.bus.on('settings:change', ({ settings }) => { void live.setDevice(settings.micId ?? ''); });
+    if (typeof window !== 'undefined') {
+      const tap = () => live.sys.analyzer.tap();
+      for (const e of ['keydown', 'keyup', 'mousedown', 'mouseup']) window.addEventListener(e, (ev) => { if (!(ev as KeyboardEvent).repeat) tap(); }, { capture: true, passive: true });
+    }
+    const media = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
+    const look = () => void media?.enumerateDevices?.().then((l) => live.devicesChanged(l.filter((d) => d.kind === 'audioinput'))).catch(() => {});
+    media?.addEventListener?.('devicechange', look);
+    ctx.bus.on('sensor:status', ({ kind, status }) => { if (kind === 'mic' && status === 'live') look(); }); // erst jetzt nennt der Browser die Geräte
     live.playback = () => ctx.services.tryGet('audio')?.outputDb?.();
     ctx.sensors.setMicSource(live);
     ctx.services.provide('mic', {

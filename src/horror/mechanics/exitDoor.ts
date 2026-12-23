@@ -6,16 +6,20 @@
  * Dann zählt sie nicht und kostet +4 % ("copied"). Ein Ausdruck zählt nur einmal.
  *
  * Ausdrücke kommen von der Kamera (`camera.grimace`: wink | puff | kiss | brows).
- * Gehalten werden muss ein Ausdruck 0,6 s. Zeitlimit 60 s, sonst verloren (Ende B).
+ * Gehalten werden muss ein Ausdruck 0,6 s. Das Zeitlimit beginnt mit jedem erkannten Ausdruck neu.
+ *
+ * Der letzte Schritt darf nie an der Kamera scheitern: Sieht sie das Gesicht, erkennt aber bis zum Ende der Zeit nichts,
+ * geht die Tür trotzdem auf ("Das kenne ich nicht."). Verloren ist nur, wer gar nicht da ist oder ohne Kamera keine Taste drückt.
+ * Die Tasten bietet das Spiel vorher selbst an (core/sensors.ts, `faceKeys`).
  */
 import type { Signals } from '../signals';
 import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
 import { tr } from '../../i18n/lang';
 
-export interface ExitDoorOptions { need: number; holdS: number; timeoutS: number; copyDelayS: number }
+export interface ExitDoorOptions { need: number; holdS: number; timeoutS: number; copyDelayS: number; /** Es läuft wirklich eine Kamera (sonst gelten Tasten). */ camera: () => boolean }
 /** Ab diesen Prozentwerten kann es die erste bzw. auch die zweite Grimasse schon. An der Tür hat niemand unter 40 % (story/extras/floor.ts). */
 export const STEAL_FIRST = 55, STEAL_SECOND = 88;
-const DEFAULTS: ExitDoorOptions = { need: 2, holdS: 0.6, timeoutS: 60, copyDelayS: 0.5 };
+const DEFAULTS: ExitDoorOptions = { need: 2, holdS: 0.6, timeoutS: 60, copyDelayS: 0.5, camera: () => true };
 
 export class ExitDoor implements Mechanic {
   readonly id = 'exit_door';
@@ -43,12 +47,17 @@ export class ExitDoor implements Mechanic {
   }
 
   update(s: Signals, ctx: MechanicContext): MechanicStatus {
-    if (s.t - this.t0 > this.o.timeoutS) return 'failed';
+    if (s.t - this.t0 > this.o.timeoutS) {
+      if (s.simulated || !this.o.camera() || !s.cameraOk || !s.seen) return 'failed';
+      ctx.emit({ type: 'line', id: 'door.unreadable', text: tr('Das kenne ich nicht.'), speaker: 'nachhall' });
+      return this.open(ctx);
+    }
     const e = s.expression;
     if (e !== this.holding) { this.holding = e; this.holdSince = s.t; return 'running'; }
     if (!e || s.t - this.holdSince < this.o.holdS || this.used.has(e)) return 'running';
 
     this.used.add(e);
+    this.t0 = s.t;
     ctx.emit({ type: 'copy_expression', expression: e, delay: this.o.copyDelayS });
     if (this.stolen.length < this.canSteal) {
       this.stolen.push(e);
@@ -58,10 +67,11 @@ export class ExitDoor implements Mechanic {
     }
     this.accepted.push(e);
     ctx.emit({ type: 'sound', cue: 'door_lock_click' });
-    if (this.accepted.length >= this.o.need) {
-      ctx.emit({ type: 'door', id: 'exit', open: true });
-      return 'passed';
-    }
-    return 'running';
+    return this.accepted.length >= this.o.need ? this.open(ctx) : 'running';
+  }
+
+  private open(ctx: MechanicContext): MechanicStatus {
+    ctx.emit({ type: 'door', id: 'exit', open: true });
+    return 'passed';
   }
 }

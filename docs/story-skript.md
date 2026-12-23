@@ -830,7 +830,6 @@ Erst nachmachen, dann stillhalten, dann selbst führen, dann Augen zu.
 | A3_UMK_10 | JUNA | Ich höre Schritte. Drüben. … Es hat die Augen zu und ist trotzdem aufgestanden. Mach sie auf. | summt, flüstert. Augen des Spielers zu |
 | A3_UMK_11 | HAUS | Der Nachabgleich ist abgeschlossen. Original und Kopie sind nicht mehr zu unterscheiden. Wir danken Ihnen beiden. | freundlich |
 | A3_UMK_12 | JUNA | Schau noch mal in den Spiegel, bevor du gehst. Da sitzt niemand. Auch du nicht. … Geh zur Schleuse. Schnell. | summt |
-| A3_UMK_T | UI | ({neigen}: neigen · {nicken}: nicken · {weg}: wegdrehen) | nur ohne Kamera, hinter dem Ziel |
 
 ### A3.6 Lächel-Schleuse (R14)
 
@@ -842,7 +841,7 @@ Erst nachmachen, dann stillhalten, dann selbst führen, dann Augen zu.
 | A3_LAE_04 | JUNA | Das ist eine alte Tür. Die macht nur für Leute auf, denen es gut geht. Lächle. Egal was kommt. Dreißig Sekunden. | summt |
 | A3_LAE_05 | HAUS | Vielen Dank. Bitte weiterlächeln. | Sekunde 5. Das Licht geht aus |
 | A3_LAE_06 | HAUS | Sie machen das sehr gut. | Sekunde 12. Ein Rohling steht direkt vor der Linse |
-| A3_LAE_07 | SCHILD | LÄCHELN NICHT ERKANNT | Sekunde 18. Lüge auf dem Monitor, die Tür läuft trotzdem weiter |
+| A3_LAE_07 | SCHILD | LÄCHELN NICHT ECHT | Sekunde 18. Lüge auf dem Monitor, die Tür läuft trotzdem weiter |
 | A3_LAE_08 | HAUS | Bitte schließen Sie nun die Augen. Bitte weiterlächeln. | Sekunde 25 |
 | A3_LAE_09 | HAUS | Lächeln unterbrochen. Der Vorgang beginnt von vorn. Vielen Dank für Ihr Verständnis. | bei Abbruch |
 | A3_LAE_10 | NACHHALL | So / ein / schö-nes / Lä-cheln. / Das / be-hal-ten / wir. | bei Abbruch, danach A2_SON_07 |

@@ -108,3 +108,7 @@ Prüfstand `node tools/sensortest/bild.mjs` (`--only dunkel`, `--v`, `--alle`, `
 - **Dunkles Zimmer ist keine verdeckte Linse**: `covered` nur ohne Gesicht und wenn das Bild deutlich dunkler wurde. `CameraState.blind` heißt: zu dunkel, um jemanden zu sehen. Darauf nie strafen.
 - **`frozen`** nur noch bei wirklich gleichen Bildern. Glättende Treiber und stille Sitzer galten sonst als Standbild.
 - **`learnNeutral()`**: „Neutral schauen“ klappt nicht, dann gilt das Gesicht von jetzt als neutral.
+
+## Spiegelnde Brillen (23.12.2026, zweite Runde)
+- Sieht die Kamera das Gesicht, aber 45 s lang kein Blinzeln (`NO_BLINK_S`, `core/sensors.ts`), schaltet das Spiel die Tasten dazu, bevor die erste Augen-zu-Szene kommt. Der Gerätetest sagt es schon nach 12 s.
+- Gemessen (acht erzeugte Personen): Augen zu 100 % mit dicker Brille und mit Brille im Dunkeln, 75 % bei leichter, 8 % bei starker Spiegelung. Bei starker Spiegelung wird nie ein Blinzeln erkannt, deshalb greift die Regel dort.

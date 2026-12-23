@@ -130,6 +130,10 @@ const CASES = [
   ['Rauschsperre', -32, (s) => noise.raum(s, -62), gate(-46)],
   ['Rauschsperre, leise Stimme', -44, (s) => noise.raum(s, -62), gate(-46)],
   ['Rauschunterdrückung', -36, (s) => noise.luefter(s, -52), denoise],
+  ['Mitbewohner redet, 8 dB leiser', -34, (s) => mix(noise.fernseher(s, -42), noise.raum(s, -62))],
+  ['tippt nebenbei', -36, (s) => mix(noise.tippen(s, -38), noise.raum(s, -62))],
+  ['Billig-Headset', -40, (s) => mix(noise.raum(s, -58), noise.brummen(s, -56)), (x) => clip(bandpass(250, 5000)(mix(x, atRms(Float32Array.from(x, gauss), -56))))],
+  ['schüchtern leise, 1 m', -52, (s) => noise.raum(s, -62), hall],
   ['Rauschunt. + Automatik', -42, (s) => noise.luefter(s, -58), (x) => agc(25)(denoise(x))],
 ];
 

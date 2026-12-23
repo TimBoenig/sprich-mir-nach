@@ -35,7 +35,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     ok: 'erkannt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Ohne Kamera: Die Taste steht beim Ziel ({key} zeigt alle)', assist: 'Die Kamera tut sich schwer. Ab jetzt gilt auch die Taste beim Ziel.',
     smileMore: 'Breiter lächeln, ruhig mit Zähnen', smileOk: 'Lächeln erkannt', smileOff: 'Lächeln lockerlassen', neutralOk: 'Neutral',
     louder: 'Etwas lauter, normal sprechen', hear: 'Ich höre dich', muted: 'Mikro stumm oder aus?',
-    whisperOk: 'Flüstern gehört', whisperTip: 'Leise ins Mikro flüstern',
+    whisperOk: 'Flüstern gehört', whisperTip: 'Leise ins Mikro flüstern', whisperLoud: 'Bei dir rauscht es. Sag es einfach leise',
     shoutOk: 'Laut genug!', shoutTip: 'Richtig laut rufen',
     humTip: 'Mund zu, „Mmm“ summen, Ton halten', humOk: 'Summen gehört',
     quietOk: 'Still', quietTip: 'Zu laut. Ganz still sein',
@@ -47,7 +47,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     ok: 'detected', noFace: 'Face not in view. Move closer or add light?', camOff: 'No camera: the key is shown next to the goal ({key} lists all)', assist: 'The camera is struggling. From now on the key next to the goal counts too.',
     smileMore: 'Smile wider, teeth are fine', smileOk: 'Smile detected', smileOff: 'Let the smile go', neutralOk: 'Neutral',
     louder: 'A bit louder, normal voice', hear: 'I can hear you', muted: 'Mic muted or off?',
-    whisperOk: 'Whisper heard', whisperTip: 'Whisper softly into the mic',
+    whisperOk: 'Whisper heard', whisperTip: 'Whisper softly into the mic', whisperLoud: 'Your room is noisy. Just say it quietly',
     shoutOk: 'Loud enough!', shoutTip: 'Call out loud',
     humTip: 'Mouth closed, hum "mmm", hold the tone', humOk: 'Humming heard',
     quietOk: 'Quiet', quietTip: 'Too loud. Be completely still',
@@ -344,9 +344,11 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
   const barV = Math.min(1, rel / 40);
   const at = (db: number) => Math.min(1, db / 40);
   const vc = mic.voiceClass;
+  // Unter lautem Lüfter hört kein Mikrofon ein Flüstern. Leise gesprochen zählt genauso.
+  const noisy = !!an && an.voiceLevel !== null && an.voiceLevel - an.floor < 20;
   switch (sense) {
     case 'speak': { const ok = vc === 'speech' || vc === 'shout' || vc === 'whisper' || mic.speaking; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('hear') : T('louder') }; }
-    case 'whisper': { const ok = vc === 'whisper' || vc === 'speech' || mic.speaking; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('whisperOk') : T('whisperTip') }; }
+    case 'whisper': { const ok = vc === 'whisper' || vc === 'speech' || mic.speaking; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('whisperOk') : T(noisy ? 'whisperLoud' : 'whisperTip') }; }
     case 'shout': { const ok = vc === 'shout' || mic.level > 0.7; return { ok, bar: barV, mark: an ? at(an.shoutRel) : null, text: ok ? T('shoutOk') : T('shoutTip') }; }
     case 'hum': return { ok: mic.humming, bar: barV, mark: null, text: mic.humming ? T('humOk') : T('humTip') };
     case 'silent': { const ok = vc === 'silent' || vc === 'breath'; return { ok, bar: barV, mark: an ? at(an.th.quietRel) : null, text: ok ? T('quietOk') : T('quietTip') }; }

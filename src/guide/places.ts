@@ -112,6 +112,14 @@ export function dryKey(sense: GoalSense, device: InputDevice): string {
   }
 }
 
+/** Die vier Kopfbewegungen im Abgleichraum: eine Taste reicht hier nicht. */
+export function headKeys(device: InputDevice): string {
+  // „, / .“ kann als Taste niemand lesen
+  const named: Record<string, string> = { ',': tr('Komma'), '.': tr('Punkt') };
+  const k = (code: string): string => { const l = faceLabel(code, device); return named[l] ?? l; };
+  return tr('{l} / {r} neigen · {n} nicken · {w} wegdrehen', { l: k(MOCK_KEYS.tiltLeft), r: k(MOCK_KEYS.tiltRight), n: k(MOCK_KEYS.nod), w: k(MOCK_KEYS.lookAway) }).replace(/(?<!·) (?!·)/g, '\u00a0'); // Umbruch nur zwischen den Bewegungen
+}
+
 export function goText(target: string): string {
   const to = GO_TO[target];
   return to ? tr('Geh {to}', { to }) : tr('Geh weiter');
