@@ -422,6 +422,8 @@ export const EN: Record<string, string> = {
   "AUSGANG": "EXIT",
   "Kasse": "Tickets",
   "Geschlossen.\nBitte warten Sie, bis Sie gerufen werden.": "Closed.\nPlease wait until you are called.",
+  "EINER": "ONE",
+  "ALLE": "ALL",
   "Morgenrot-Walzer\n— für 0417 —": "Morgenrot Waltz\n— for 0417 —",
   "BITTE\nAPPLAUS": "PLEASE\nAPPLAUD",
   "Lesen": "Read",

@@ -32,4 +32,5 @@ import './morgenroth';
 import './haus';
 import './nachhall';
 import './empfang';
+import './orgel';
 export { registerProp, propTypes, hasProp, type PropBuild, type PropFactory, type PropInstance } from './registry';

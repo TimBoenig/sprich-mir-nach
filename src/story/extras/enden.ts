@@ -2,6 +2,7 @@
  * Die vier Enden als Kamerafahrten durch das echte Haus (src/kino). Bild und Musik sind auf dieselben Sekunden gebaut:
  * Die Schläge stehen in docs/enden.md, die Stücke in tools/sound/musik.py (mus_ende_*). Beides nur zusammen ändern.
  */
+import { REIHEN, SCHWELLWERKE, SITZE, sendesaal } from '../../world/levels/sendesaal';
 import * as THREE from 'three';
 import type { Script } from '../script';
 import type { P3, Shot } from '../../kino';
@@ -260,7 +261,7 @@ function endingC(s: Script, b: Buehne): Shot[] {
 }
 
 // ---------------------------------------------------------------- Ende D: Bleiben
-const SAAL = { x: -14.6, z: -9.2, rows: [5.6, 6.9, 8.2, 9.5], places: [1.3, 1.95, 2.6, 3.25, 5.75, 6.4, 7.05, 7.7] };
+/** Plätze, auf denen noch niemand sitzt (PUBLIKUM in levels/sendesaal.ts). */
 const FREE: [number, number][] = [[0, 0], [0, 2], [0, 4], [0, 6], [0, 7], [1, 1], [1, 3], [1, 5], [2, 0], [2, 2], [2, 4], [2, 6], [3, 0], [3, 1], [3, 3], [3, 4], [3, 5], [3, 7]];
 function endingD(s: Script, b: Buehne): Shot[] {
   const calm = s.ctx.settings.reduceFlashes;
@@ -299,8 +300,10 @@ function endingD(s: Script, b: Buehne): Shot[] {
       onStart: () => {
         for (const c of crowd) b.hide(c.id);
         b.light('archiv', true); b.light('sendesaal', true); b.variant('sendesaal', null);
-        // Die freien Plätze füllen sich (Belegung: PUBLIKUM in levels/neueRaeume.ts)
-        for (const [i, [row, place]] of FREE.entries()) b.put(`ende_p${i}`, 'sendesaal', SAAL.x + SAAL.rows[row] - 0.06, SAAL.z + SAAL.places[place], -90, { pose: 'sitzen' });
+        // Die freien Plätze füllen sich und die Wände gehen auf: Dahinter stehen noch mehr.
+        for (const w of SCHWELLWERKE) { b.call(w.id, 'setSeite', -1); b.call(w.id, 'setBesetzt', true); b.call(w.id, 'setNah', 1); b.call(w.id, 'setZwang', 1); }
+        b.call('saal_bogen', 'setWert', 1); b.call('saal_pfeifen', 'alle', true);
+        for (const [i, [row, place]] of FREE.entries()) b.put(`ende_p${i}`, 'sendesaal', sendesaal.x + REIHEN[row] - 0.06, sendesaal.z + SITZE[place], -90, { pose: 'sitzen' });
       },
     },
     {

@@ -14,6 +14,7 @@ Stand: Welt läuft im Spiel mit Kern, Story, Horror und dem Stil „Band 1979“
 | `levels/studioMorgenrot.ts` | Der Schauplatz als Daten: 19 Räume des alten Hauses, Türen, Requisiten, Varianten, Startpunkte |
 | `levels/neueRaeume.ts` | Westflügel und Untergeschoss: acht weitere Räume (siehe „Westflügel und Untergeschoss“) |
 | `levels/einrichtung.ts` | Kleinkram in den alten Räumen (Rohre, Kabel, Plakate, Pfützen), ids beginnen mit `deko_` |
+| `levels/sendesaal.ts` | Der Sendesaal: Maße, Plätze, Wandstücke (siehe „Sendesaal“) |
 | `levels/architektur.ts` | Bauliche Gestalt je Raum: Decken, Balken, Bögen, Sockel, Geländer, Tiefenarchiv (siehe „Architektur“) |
 | `levels/bausteine.ts` | Kurzschreibweisen (`wall`, `rohling`, `speaker` …) für beide Raumlisten |
 | `game/setpieces.ts` | Stille Vorfälle in den neuen Räumen, schweigt während `situation.on` |
@@ -87,14 +88,13 @@ Requisiten mit eigener Bewegung (über `api`, `prop.on:<name>`, `prop.text:<name
 | Requisite | Was sie kann |
 |---|---|
 | `anzeigetafel` | `setText`, `setOn`, `setChase` (Lauflicht) |
-| `fluegel` | `press(true)`: Tasten bewegen sich von selbst, stumm |
 | `lichtschacht` | `setOn`: sichtbarer Lichtkegel, keine echte Lampe |
 | `geraeuschtuer`, `donnerblech`, `schluesselbrett` | `play` führt die Bewegung vor, dazu `knock`, `swing`, `shake`, `jingle` |
 | `gipsmaske` | `setOpen(true/false/null)`. Von selbst: Augen kurz nach dem Wegsehen offen, dreht sich im Rücken zum Spieler (ab Verfall 0,3) |
 | `schminkplatz` | `setText` schreibt mit Lippenstift auf den Spiegel |
 | `schlaefer` | Schlafende im Bett: Decke hebt sich, Atem stockt in der Nähe. `params.pose: 'sitzen'` oder `setUp(1)` richtet sie auf |
 
-Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freistehende Tür geht auf, der Flügel spielt aus der Ferne, der Rollwagen steht woanders.
+Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freistehende Tür geht auf, die Orgel spielt aus der Ferne, der Rollwagen steht woanders.
 
 **Wege:** `tests/world.wege.test.ts` rechnet nach, dass man bei offenen Türen vom Vorplatz jeden Startpunkt und jede benannte Requisite erreicht, auch mit den Figuren der Nacht. Wer Möbel oder Figuren stellt, lässt diesen Test laufen.
 
@@ -173,9 +173,25 @@ Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/schirmspiegel.ts`
 
 `src/world/levels/deinPlatz.ts`: ein nachgebautes Zimmer neben Junas Zimmer, Tür `tuer_platz` vom Archiv, verschlossen bis `act4.place`. Zonen `zone.place`, `zone.place.desk`. Objekte `place.desk`, `place.screen`, `place.monitor`, dazu `reception.printer`.
 
-## Sendesaal (Fassung 5)
+## Sendesaal (Neubau 23.12.)
 
-Requisiten in `props/vortrag.ts` (`diaprojektor` in `props/geraete.ts`): `leinwand`, `diaprojektor`, `platzkarte`.
+Maße, Plätze und Requisitenliste in `levels/sendesaal.ts`, Requisiten in `props/orgel.ts`. **Idee:** Der Saal ist das Innere einer Kinoorgel, und das Publikum ist ihre Klaviatur. Aus der Windlade hinter der Bühne steigen 32 Pfeifen, laufen über die Decke und enden als Schalltrichter über je einem Platz.
+
+| Requisite | Was | api |
+|---|---|---|
+| `pfeifenwerk` (`saal_pfeifen`) | alle Pfeifen, Trichter mit Licht. Die 33. ist dünn und krumm, hängt über dem Mikrofon und gehört Juna | `gast(n)` Licht läuft in `LAUFZEIT` zu `saal_r_<n>`, der Trichter bleibt rot; `puls(reihe, platz)`, `summ()`, `platz(an)`, `alle(an)`, `still()`, `rot()` |
+| `spieltisch` (`saal_orgel`) | Hufeisen mit Registern, drei Manualen und Glassäulen, die mit jeder Stimme steigen. Auf den Pedalen steht ein Paar Schuhe | `press(an)`, `saeulen()` |
+| `schwellwerk` (`SCHWELLWERKE`, drei Stück) | Seitenwände aus Klappen. Spricht der Spieler, drehen sie sich von der Bühne her auf, und dahinter ist es rot | `setZwang(0..1 oder null)`, `setBesetzt(an)`, `setNah(0..1)`, `setMund(an)`, `setSeite(1 oder -1)`, `offen()` |
+| `stimmbogen` (`saal_bogen`) | Leuchtstäbe um die Anzeigetafel, von EINER bis ALLE: Anteil des Publikums, der schon steht | `setWert(0..1)` |
+
+- **In der Sendung** (`story/extras/show.ts`): Summt Juna, leuchtet ihre Pfeife golden, aber nur in den ersten sechs Runden. Danach zählt allein das Ohr. Ein Fehler läuft als rotes Licht über den Spieler hinweg zu einem Gast, der dann aufsteht. In der Publikumsrunde gehen die Wände einen Spalt auf, im Chor ganz, und die Leute dahinter sprechen mit. Nach dem Dunkel stehen sie offen, und niemand ist mehr da.
+- **Im Lichtbildvortrag** ist hinter den Wänden noch niemand. Es leuchtet nur der Trichter über dem reservierten Platz.
+- **Ende „Bleiben“:** Wände offen, alle Plätze besetzt.
+- Die Leute hinter der Wand sind gerechnet: ein Viereck je Wand, dessen Shader (`HINTEN`) vier Reihen auf zwei Rängen mit echter Verschiebung zeigt. Wer dort steht, wechselt nur bei geschlossener Wand.
+- `TRICHTER_Y` und die Lage der Rohre (4,24 m) lassen die Leinwand vom reservierten Platz aus frei und passen unter das Portal (`tests/world.saal.test.ts`).
+- `zone.sendesaal.stage` liegt nur um das Mikrofon, und die Szene dreht den Blick zum Publikum. Vorher konnte man hinter dem Seitenvorhang festgehalten werden.
+- Aufwand: höchstens etwa 12 % mehr Dreiecke als vorher, gleich viele Lampen. Bildrate auf echter Grafikkarte nicht gemessen.
+- Für den Lichtbildvortrag stehen `leinwand`, `platzkarte` in `props/vortrag.ts`, `diaprojektor` in `props/geraete.ts`. Das letzte Dia `public/dia/saal.webp` zeigt diesen Raum und muss mitgeändert werden.
 
 ## Hallraum (Neubau 22.12.)
 
