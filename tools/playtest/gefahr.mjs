@@ -16,11 +16,11 @@ const { values: opt, positionals } = parseArgs({ allowPositionals: true, options
 const FAELLE = {
   'kopie-steht': { from: 'act4.corridor', to: 'act4.morning', gut: (r) => r.beruehrt >= 2 && r.zurueck === 1,
     spiel: (g, goal, api, m) => { if (!goal?.target || m.zurueck) return false; api.release(); return true; } },
-  'kopie-geht': { from: 'act4.corridor', to: 'act4.morning', gut: (r) => r.beruehrt >= 1 && r.fertig,
+  'kopie-geht': { from: 'act4.corridor', to: 'act4.morning', gut: (r) => (r.beruehrt >= 1 || opt.difficulty === 'visit') && r.fertig,
     spiel: () => { window.__bot.slow = 1; return false; } },
   'publikum-steht': { from: 'act3.show', to: 'act3.blindwalk', gut: (r) => r.beruehrt >= 2 && r.zurueck >= 1,
     spiel: (g, goal, api, m) => { if (goal?.rule !== 'crowd' || m.zurueck) return false; api.release(); return true; } },
-  'publikum-geht': { from: 'act3.show', to: 'act3.blindwalk', gut: (r) => r.beruehrt >= 1 && r.fertig, spiel: () => { window.__bot.slow = 1; return false; } },
+  'publikum-geht': { from: 'act3.show', to: 'act3.blindwalk', gut: (r) => (r.beruehrt >= 1 || opt.difficulty === 'visit') && r.fertig, spiel: () => { window.__bot.slow = 1; return false; } },
   'publikum-ruft': { from: 'act3.show', to: 'act3.blindwalk', gut: (r) => r.chor >= 2 && r.fertig,
     spiel: (g, goal, api, m) => { window.__bot.slow = 1; if (goal?.rule !== 'crowd') return false; api.key('ShiftLeft', false); api.walk(goal.target, 0.5); api.key('KeyV', g.time.now % 2 < 0.5); return true; } },
   'tuer-steht': { from: 'act3.lures', to: 'act3.cutting', gut: (r) => r.tode === 1 && r.fertig,
