@@ -1412,7 +1412,7 @@
   {
    "id": "A2_KAB_07",
    "speaker": "UI",
-   "text": "Band löschen: 15 Sekunden Augen zu und völlige Stille.",
+   "text": "Band löschen: 8 Sekunden Augen zu und völlige Stille.",
    "section": "A2.5 Stimmkabine 1 (R05): sicher"
   },
   {
@@ -6888,7 +6888,7 @@
   {
    "id": "NOTIZ_KABINE",
    "speaker": "UI",
-   "text": "In den Stimmkabinen bin ich sicher. Dort kann ich ein Stück meines Bandes löschen: 15 Sekunden Augen zu und still.",
+   "text": "In den Stimmkabinen bin ich sicher. Dort kann ich ein Stück meines Bandes löschen: 8 Sekunden Augen zu und still.",
    "section": "Mappe 0417: Notizen",
    "direction": "nach `A2_KAB_06`"
   },
@@ -7363,7 +7363,7 @@
   {
    "id": "ZIEL_UMK_4",
    "speaker": "UI",
-   "text": "Beweg den Kopf auf drei verschiedene Arten. Es muss dir folgen",
+   "text": "Beweg den Kopf auf zwei verschiedene Arten. Es muss dir folgen",
    "section": "Ziele Fassung 5"
   },
   {
@@ -7630,7 +7630,7 @@
   {
    "id": "ZIEL_DUN_8",
    "speaker": "UI",
-   "text": "Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 6)",
+   "text": "Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 4)",
    "section": "Ziele Fassung 3"
   },
   {

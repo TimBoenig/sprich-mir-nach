@@ -9,7 +9,7 @@ import { T } from './text';
 import { sfx, shock, shuffle, situation } from './util';
 
 export interface Statement { id: string; truth: boolean; vars?: Record<string, string | number> }
-export const ROUNDS = 6;
+export const ROUNDS = 4;
 
 /** Sätze über das Haus, die jeder wissen kann. */
 const FACTS: Statement[] = [
@@ -35,7 +35,7 @@ export function personal(flag: (id: string) => unknown, rnd: () => number = Math
   return out;
 }
 
-/** Sechs Sätze: höchstens drei eigene, zusammen drei wahre und drei falsche, gemischt. */
+/** Vier Sätze: höchstens zwei eigene, zusammen zwei wahre und zwei falsche, gemischt. */
 export function pick(flag: (id: string) => unknown, rnd: () => number = Math.random): Statement[] {
   const half = ROUNDS / 2, out: Statement[] = [];
   const room = (s: Statement): boolean => out.filter((o) => o.truth === s.truth).length < half;
@@ -96,7 +96,7 @@ export const memory = scene('act4.memory', 'act4', { spawn: 'archive', next: 'ac
         shock(s, 'zeugenprobe', 0.3);
       }
       show(T(right ? 'A4_ZEU_R' : 'A4_ZEU_F'));
-      await s.wait(1.8);
+      await s.wait(1.3);
       if (wrong === 1 && !right) await s.say('A4_ZEU_03');
     }
     // Der letzte Satz hat keine richtige Antwort. Jemand anderes sagt ja, bevor der Spieler fertig ist.
@@ -106,7 +106,7 @@ export const memory = scene('act4.memory', 'act4', { spawn: 'archive', next: 'ac
     s.sub('SUB_83');
     show(T(claimed ? 'A4_ZEU_L1' : 'A4_ZEU_L2'));
     shock(s, 'zeugenprobe_ende', 0.55);
-    await s.wait(3);
+    await s.wait(2);
   });
   ctx.flags.set('witness', ROUNDS - wrong);
   if (!wrong) ctx.completeness.erase(5);

@@ -26,6 +26,7 @@ export async function watchMonitor(s: Script): Promise<void> {
     return to.length() < 3.4 && f.normalize().angleTo(to.normalize()) < THREE.MathUtils.degToRad(36);
   };
   s.cue('situation.on');
+  let watch = 0;
   try {
     s.cue('sfx:static_burst');
     await s.say('HOR_KAM_01');
@@ -33,13 +34,13 @@ export async function watchMonitor(s: Script): Promise<void> {
     const came = await s.until(watching, 40);
     s.clearGoal(g);
     if (!came) return;
-    await s.wait(2.5);
+    watch = s.goal(tr('Behalt den Monitor im Auge'), { kind: 'go', target: MONITOR });
+    await s.wait(1.2);
     await s.say('HOR_KAM_02');
-    await s.say('HOR_KAM_03');
     // Beim nächsten Blinzeln (oder nach ein paar Sekunden) steht im Bild noch jemand.
     let blinks = cam.blinkCount;
     const blinked = (): boolean => cam.blinkCount > blinks;
-    await s.until(blinked, 5);
+    await s.until(blinked, 3);
     s.cue('torch:off');
     ctx.services.get('audio').duck?.(0.7, 6);
     s.cue('sfx:sub_boom');
@@ -50,11 +51,11 @@ export async function watchMonitor(s: Script): Promise<void> {
     for (const d of [1.7, 1.1, 0.6]) {
       blinks = cam.blinkCount;
       let turned = false;
-      await s.until(() => { turned ||= !watching(); return blinked() || turned; }, 5);
+      await s.until(() => { turned ||= !watching(); return blinked() || turned; }, 3.5);
       cctv.intruder(d);
       s.cue('sfx:creak');
       if (turned) await s.until(watching, 6);
-      await s.wait(1.4);
+      await s.wait(1);
     }
     s.sub('HOR_KAM_S1');
     s.cue('sfx:breath_headphones');
@@ -66,7 +67,7 @@ export async function watchMonitor(s: Script): Promise<void> {
     cctv.empty();
     await s.wait(1.8);
     await s.say('HOR_KAM_05');
-  } finally { cctv.stop(); s.cue('torch:on'); s.cue('situation.off'); }
+  } finally { if (watch) s.clearGoal(watch); cctv.stop(); s.cue('torch:on'); s.cue('situation.off'); }
 }
 
 export async function inventory(s: Script): Promise<void> {
@@ -84,10 +85,10 @@ export async function inventory(s: Script): Promise<void> {
   let moved = 0;
   try {
     const r = await s.task(T('HOR_INV_Z2'), () => h.inventory!({
-      id: 'inventur', arriveAt: 21, duration: 43,
+      id: 'inventur', arriveAt: 15, duration: 31,
       lines: [
-        { at: 4, id: 'HOR_INV_04' }, { at: 9.5, id: 'HOR_INV_05' }, { at: 15, id: 'HOR_INV_06' }, { at: 17.8, id: 'HOR_INV_07' },
-        { at: 23, id: 'HOR_INV_08' }, { at: 30, id: 'HOR_INV_09' }, { at: 35.5, id: 'HOR_INV_10' }, { at: 39, id: 'HOR_INV_11' },
+        { at: 3.5, id: 'HOR_INV_05' }, { at: 9, id: 'HOR_INV_06' }, { at: 11.8, id: 'HOR_INV_07' },
+        { at: 16, id: 'HOR_INV_08' }, { at: 21, id: 'HOR_INV_09' }, { at: 25, id: 'HOR_INV_10' }, { at: 28, id: 'HOR_INV_11' },
       ],
     }), { kind: 'do', sense: 'eyes', rule: 'inventory', hint: T('HOR_INV_Z2H') });
     moved = r.moved;

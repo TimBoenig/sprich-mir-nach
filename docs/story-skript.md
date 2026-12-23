@@ -308,7 +308,7 @@ Ton: Juna flüstert. Sie summt vor jeder Zeile, manchmal nur zwei Töne, weil di
 | A2_KAB_04 | JUNA | Ich bin kein Mensch, der hier arbeitet. Ich bin das, was von einem übrig ist. Aber ich bin die Einzige, die fast ganz ist. Deshalb bin ich noch ich. | summt |
 | A2_KAB_05 | JUNA | Es hält meine Bänder. Wenn es will, dass ich Gäste empfange, empfange ich Gäste. Ich habe dich hereingebeten. Das tut mir leid. Das hat mir bei allen leidgetan. | summt |
 | A2_KAB_06 | JUNA | Ich kann eins für dich tun. Auf dem Tisch liegt dein Band. Wenn du still bist, ganz still, und die Augen zu hast, kann ich ein Stück davon löschen. Löschen braucht Stille. | summt |
-| A2_KAB_07 | UI | Band löschen: 15 Sekunden Augen zu und völlige Stille. | |
+| A2_KAB_07 | UI | Band löschen: 8 Sekunden Augen zu und völlige Stille. | |
 | A2_KAB_08 | JUNA | Weg. Das hat es nicht mehr. | summt. Nach Erfolg, Zahl sinkt |
 | A2_KAB_09 | JUNA | Das Band hat dich gehört. Dann bleibt es, wie es ist. | summt. Nach Fehler |
 | A2_KAB_10 | JUNA | Du musst zum Empfang. Die Tür nach draußen ist die einzige. Durch die Regie, dann vorn herum. | summt |
@@ -1410,7 +1410,7 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | NOTIZ_BLINZELN | UI | Rohlinge bewegen sich nur, wenn ich nicht hinsehe, also auch beim Blinzeln. Summen lässt sie schlafen. | nach `A2_ROH_05` |
 | NOTIZ_LAMPE | UI | Brennt die rote Lampe AUFNAHME, lauscht es. Dann kein Laut. Flüstern geht. | nach `A2_SON_02` |
 | NOTIZ_JUNA | UI | Juna ist das erste Andenken, gebaut von ihrem Vater. Sie hilft mir, aber der Nachhall hält ihre Bänder. | nach `A2_KAB_05` |
-| NOTIZ_KABINE | UI | In den Stimmkabinen bin ich sicher. Dort kann ich ein Stück meines Bandes löschen: 15 Sekunden Augen zu und still. | nach `A2_KAB_06` |
+| NOTIZ_KABINE | UI | In den Stimmkabinen bin ich sicher. Dort kann ich ein Stück meines Bandes löschen: 8 Sekunden Augen zu und still. | nach `A2_KAB_06` |
 | NOTIZ_ROHLING | UI | Die Rohlinge waren Gäste. Wer bei 100 % ankommt, bleibt als Rohling im Haus. | nach `A2_KUE_08` |
 | NOTIZ_ABGLEICH | UI | Die Tür nach draußen vergleicht mich mit meiner Kopie. Bei 100 % öffnet sie, aber für die Kopie. | nach `A2_ZWI_07` |
 | NOTIZ_PLAN | UI | Der Plan des Hauses: Meine Kopie geht mit meiner Stimme und meinem Gesicht zu mir nach Hause. | nach `A3_TV_08` |
@@ -1496,7 +1496,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_UMK_1P | UI | Hinsetzen |  |
 | ZIEL_UMK_2 | UI | Mach mit dem Kopf nach, was dein Spiegelbild tut |  |
 | ZIEL_UMK_3 | UI | Halt den Kopf still. Mach nichts nach |  |
-| ZIEL_UMK_4 | UI | Beweg den Kopf auf drei verschiedene Arten. Es muss dir folgen |  |
+| ZIEL_UMK_4 | UI | Beweg den Kopf auf zwei verschiedene Arten. Es muss dir folgen |  |
 | ZIEL_UMK_5 | UI | Mach die Augen zu |  |
 | ZIEL_UMK_6 | UI | Lass die Augen zu und hör hin |  |
 | ZIEL_HAL_1 | UI | Geh in den Hallraum neben dem Archiv |  |
@@ -1548,7 +1548,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_DUN_6 | UI | Geh in die Dunkelkammer |  |
 | ZIEL_DUN_7 | UI | Nimm ein Bild von der Leine. Nur dieses eine bleibt. |  |
 | ZIEL_DUN_7H | UI | Nimm, wen du behalten willst. Jedes Bild hilft dir auf andere Weise, falsch ist keins. | Hinweis |
-| ZIEL_DUN_8 | UI | Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 6) |  |
+| ZIEL_DUN_8 | UI | Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 4) |  |
 | ZIEL_MAS_1 | UI | Geh in den Maskenraum |  |
 | ZIEL_MAS_2 | UI | Finde Margits echtes Gesicht. Hör alle Masken an, dann nimm die richtige ab |  |
 | ZIEL_MAS_2H | UI | Das Buch hilft: Margit siezt jeden, hat geblinzelt und kam erst gestern. Die Nummern sind vertauscht. |  |

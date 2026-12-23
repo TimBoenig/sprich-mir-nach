@@ -18,7 +18,7 @@ const RULES = {
     no: tr('Jedes Blinzeln ist ein Schritt auf dich zu. Drehst du den echten Kopf weg, laufen sie.'),
   }),
   listen: () => ({
-    yes: tr('Still sein, bis die Lampe ausgeht, etwa 40 Sekunden. Atmen und Flüstern gehen.'),
+    yes: tr('Geh weiter, aber ohne einen Laut, bis die Lampe ausgeht. Atmen und Flüstern gehen.'),
     no: tr('Es stellt Fragen und macht Krach. Wer antwortet oder aufschreit, gibt ihm etwas.'),
   }),
   voiceLock: () => ({
@@ -46,7 +46,7 @@ const RULES = {
     no: tr('Nicken verbindet, Kopfschütteln legt auf. Ein verbundenes Band kostet dich.'),
   }),
   lures: () => ({
-    yes: tr('Bleib stehen und hör hin. Geh dorthin, wo es summt.'),
+    yes: tr('Geh einfach weiter. Der Weg steht im Ziel, nicht in dem, was du hörst.'),
     no: tr('Hinter Türen, aus denen deine eigene Stimme kommt, steht jemand anderes.'),
   }),
   word: () => ({
@@ -58,7 +58,7 @@ const RULES = {
     no: tr('Jede falsche Maske, die du abnimmst, kostet.'),
   }),
   stoneface: () => ({
-    yes: tr('Vier Witze lang ernst bleiben, mit deinem echten Gesicht.'),
+    yes: tr('Drei Witze lang ernst bleiben, mit deinem echten Gesicht.'),
     no: tr('Lächelst du, kostet es, und der Witz kommt noch einmal.'),
   }),
   fakeJuna: () => ({
@@ -114,7 +114,7 @@ const RULES = {
     no: tr('Jede Bewegung, die du nachmachst, kostet.'),
   }),
   mirrorLead: () => ({
-    yes: tr('Vier Bewegungen zählen: links neigen, rechts neigen, nicken, wegdrehen. Drei davon reichen.'),
+    yes: tr('Vier Bewegungen zählen: links neigen, rechts neigen, nicken, wegdrehen. Zwei davon reichen.'),
     no: tr('Dieselbe Bewegung zweimal zählt nur einmal.'),
   }),
   smile: () => ({
@@ -134,7 +134,7 @@ const RULES = {
     no: tr('Bist du laut oder zu lange im Dunkeln, kommt es näher.'),
   }),
   inventory: () => ({
-    yes: tr('Eine Dreiviertelminute: Augen zu, still, und auch vor deiner echten Kamera nicht bewegen.'),
+    yes: tr('Eine halbe Minute: Augen zu, still, und auch vor deiner echten Kamera nicht bewegen.'),
     no: tr('Antworte nicht, wenn deine Nummer kommt. Jede Bewegung kostet.'),
   }),
   march: () => ({

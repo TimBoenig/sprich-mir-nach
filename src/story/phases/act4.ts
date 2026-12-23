@@ -21,13 +21,17 @@ import { tr } from '../../i18n/lang';
 export const act4: PhaseDef[] = [
   scene('act4.stairs', 'act4', { spawn: 'stairs', next: 'act4.memory', checkpoint: true, decay: 0.9 }, async (s) => {
     // Sie zählt die Stufen mit, während der Spieler sie geht.
+    const left = (): number => { const o = s.obj('zone.archive'); return o ? o.getWorldPosition(o.position.clone()).setY(0).distanceTo(s.ctx.player.position.clone().setY(0)) : 0; };
+    const all = left();
+    /** Anteil des Wegs geschafft. Wer stehen bleibt, hört sie nach ein paar Sekunden trotzdem weiterzählen. */
+    const step = (part: number): Promise<boolean> => s.until(() => left() <= all * (1 - part), 5);
     await s.lead('zone.archive', tr('Geh die Treppe hinunter ins Archiv'), async () => {
       await s.say('A4_TRE_01');
-      await s.wait(3);
+      await step(0.3);
       await s.say('A4_TRE_02');
-      await s.wait(3);
+      await step(0.5);
       await s.say('A4_TRE_03');
-      await s.wait(2.5);
+      await step(0.7);
       await s.say('A4_TRE_04');
       await s.say('A4_TRE_05');
     });
@@ -61,11 +65,21 @@ export const act4: PhaseDef[] = [
     const { ctx } = s;
     safeRoom(s);
     await s.say('A4_JUN_01');
-    // Junas letzter Tag: Sie erzählt, der Film zeigt nur, wie sie losfährt und wie er wartet.
-    await Promise.all([film(s, 'juna'), (async () => { await s.wait(2); await s.say('A4_JUN_02'); })()]);
-    await s.sayAll('A4_JUN_03', 'A4_JUN_04');
-    await s.say('A4_JUN_05', { wait: false });
-    await s.wait(1); await s.hum('full'); await s.hum('wrong', true);
+    // Kein Vortrag: Was sie erzählt, hängt an drei Dingen im Zimmer. Der Spieler sucht sich aus, was er zuerst anfasst.
+    const things: { obj: string; prompt: string; tell(): Promise<unknown> }[] = [
+      // Junas letzter Tag: Sie erzählt, der Film zeigt nur, wie sie losfährt und wie er wartet.
+      { obj: 'juna.poster', prompt: tr('Poster ansehen'), tell: () => Promise.all([film(s, 'juna'), (async () => { await s.wait(2); await s.say('A4_JUN_02'); })()]) },
+      { obj: 'juna.mic', prompt: tr('Mikrofon anfassen'), tell: () => s.say('A4_JUN_03') },
+      { obj: 'juna.record', prompt: tr('Platte anhören'), tell: async () => { await s.say('A4_JUN_05'); await s.hum('full'); await s.hum('wrong', true); } },
+    ].filter((t) => s.obj(t.obj));
+    const queue: (typeof things)[number][] = [];
+    const open = new Set(things);
+    for (const t of things) s.offer(t.obj, t.prompt, () => { open.delete(t); queue.push(t); });
+    for (let n = 0; n < things.length; n++) {
+      const next = [...open][0];
+      if (!queue.length && next) await s.task(tr('Sieh dir an, was Juna wichtig war ({n} von {max})', { n, max: things.length }), () => s.until(() => queue.length > 0), { kind: 'use', target: next.obj, prompt: next.prompt });
+      await queue.shift()!.tell();
+    }
     await s.say('A4_JUN_06');
     if (ctx.flags.get('fixed') === 'juna') await s.say('A4_JUN_F');
     s.offer('juna.record', tr('Platte auflegen'), () => void playTape(s, 5));
@@ -73,7 +87,7 @@ export const act4: PhaseDef[] = [
     // Ende C: alle fünf Bänder, oder Band 5 und Junas Tagebuch (Fassung 2, damit der Weg auffindbar ist)
     const cReady = (): boolean => Number(ctx.flags.get('tapes_heard', 0)) >= 5 || (!!ctx.flags.get('tape_5') && !!ctx.services.tryGet('mappe')?.hasFund('10'));
     // Der Weg hinaus steht sofort da. Solange der Spieler sich noch umsieht, kann er die fehlenden Stücke finden.
-    if (!cReady()) await s.task(tr('Sieh dich in Junas Zimmer um. Zurück geht es durchs Archiv'), () => s.until(() => cReady() || !s.obj('zone.archive') || s.near('zone.archive')), { kind: 'go', target: 'zone.archive' });
+    if (!cReady()) await Promise.all([s.say('A4_JUN_04'), s.task(tr('Sieh dich in Junas Zimmer um. Zurück geht es durchs Archiv'), () => s.until(() => cReady() || !s.obj('zone.archive') || s.near('zone.archive')), { kind: 'go', target: 'zone.archive' })]);
     if (cReady()) {
       await s.sayAll('A4_JUN_C1', 'A4_JUN_C2', 'A4_JUN_C3', 'A4_JUN_C4');
       s.ui('A4_JUN_C5');
@@ -162,7 +176,6 @@ export const act4: PhaseDef[] = [
       await s.say('A4_PLN_04');
       if (!songFailed) await s.say('A4_RUE_07');
       await s.say('A4_RUE_03');
-      await s.say('A4_RUE_04');
     }, { soft: true });
     await inventory(s);
     await marsch(s);

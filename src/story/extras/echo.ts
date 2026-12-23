@@ -157,14 +157,12 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     });
     // Tot. Kein Nachklang mehr, nur noch der Lautsprecher in der Mitte.
     s.cue('sfx:power_down');
-    await s.wait(3);
+    await s.wait(1.8);
     s.cue('ambient:0.5');
     s.cue('torch:on');
     await s.reach('hall.machine', { radius: 2.2, fallbackWait: 1, goal: T('ZIEL_HAL_4') });
     await band('A4_HAL_07', 3, { hum: false, label: T('A4_HAL_B') });
-    await s.wait(1.2);
-    await band('A4_HAL_07', 3, { hum: false, label: T('A4_HAL_B') });
-    await s.say('A4_HAL_08');
+    await s.wait(0.8);
     await s.say('A4_HAL_09');
     await s.say('A4_HAL_10');
     s.cue('door.unlock:tuer_hall');
@@ -175,7 +173,7 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
       move(s, 'hall_anlage', 'run', false);
       sfx(s, 'tape_stop', 'hall_anlage', 1);
       ctx.completeness.erase(8);
-      await s.wait(2.5);
+      await s.wait(1.5);
     }
     await s.lead('zone.archive', T('ZIEL_HAL_6'), () => s.say(off ? 'A4_HAL_11' : 'A4_HAL_12'));
     ctx.flags.set('echo_off', off);

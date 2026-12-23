@@ -5,7 +5,7 @@ Bereich `src/extras/` (Modul-ID `extras`, Priorität 70). Hängt sich nur über 
 ## Das Spiel kennt dich („Woher weiß er das?“)
 Der Nachhall sagt Dinge, die der Spieler nicht erwartet. Alles stammt aus lokal verfügbaren Daten, nichts wird gesendet.
 - **Uhrzeit:** 45 s nach Beginn von Akt 2 ein Satz zur echten Uhrzeit (Nacht, Morgen oder Tag).
-- **Fakten** (`facts.ts`): ab Akt 2 alle 2,5 bis 4,5 Minuten einer, höchstens 7 pro Durchgang, jeder nur einmal, nie während eine Horror-Mechanik läuft oder eine Story-Zeile spricht. Reihenfolge: kein Internet, Kopfhörer (mit Markenname aus dem Gerätenamen, z. B. „AirPods Pro“), Lächeln nur in Akt 1, Akku unter 35 %, zweiter Bildschirm, letzter Besuch („gestern um 1:05 Uhr“), Augen-zu-Sekunden, Blinzeln, Wegschauen, Sitzdauer ohne Aufstehen, Wochentag, Ladekabel.
+- **Fakten** (`facts.ts`): ab Akt 2 alle 2,5 bis 4,5 Minuten einer, höchstens 7 pro Durchgang, jeder nur einmal, nur beim ruhigen Gehen: Ziel ohne Sinnesaufgabe und Regel, keine Horror-Mechanik, seit 3 s keine Story-Zeile. Reihenfolge: kein Internet, Kopfhörer (mit Markenname aus dem Gerätenamen, z. B. „AirPods Pro“), Lächeln nur in Akt 1, Akku unter 35 %, zweiter Bildschirm, letzter Besuch („gestern um 1:05 Uhr“), Augen-zu-Sekunden, Blinzeln, Wegschauen, Sitzdauer ohne Aufstehen, Wochentag, Ladekabel.
 - **Alt-Tab:** War das Fenster in Akt 2 bis 4 länger als 4 s weg, sagt der Nachhall die Sekunden (höchstens 3 Mal, +2 % `give.left`).
 - **Mitten im Spiel geschlossen:** Beim Weiterspielen sagt er, wie lange es „dunkel“ war. Der Titel flackert dann „DU BIST GEGANGEN. ICH NICHT.“
 - **Neuer Durchgang nach einem Ende:** In Akt 1 flüstert er etwas, das zum letzten Ende passt.

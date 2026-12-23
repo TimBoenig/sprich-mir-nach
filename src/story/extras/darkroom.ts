@@ -25,7 +25,7 @@ const CHOICES = { juna: ['dark.photo_juna', 'A2_DUN_P1', 'A2_DUN_11J'], margit: 
 export type Fixed = keyof typeof CHOICES;
 const KEYS = Object.keys(CHOICES) as Fixed[];
 
-const ROCKS = 6;
+const ROCKS = 4;
 /** Zählt langsame Wechsel von links nach rechts. Schneller als `minGap` Sekunden reißt es und zählt nicht. */
 export class Rocking {
   count = 0;
@@ -84,7 +84,7 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
     await s.say('A2_DUN_03');
     await s.task(T('ZIEL_DUN_2', { taste: ctx.input.label('photo'), foto: ctx.input.label('interact') }), () => s.until(() => first), { kind: 'do', target: 'dark.lock', hint: T('ZIEL_DUN_2H') });
     offs.pop()!();
-    await s.wait(2.6); // das Bild entwickelt sich
+    await s.wait(1.6); // das Bild entwickelt sich
     shock(s, 'foto_erstes', 0.35);
     await s.say('A2_DUN_04');
     await s.say('A2_DUN_05');
@@ -130,7 +130,7 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
         if (next < 0) break;
         await s.task(T('ZIEL_DUN_4', { n, offen: PLACES.flatMap((p, i) => (found.has(p.id) ? [] : [tr('„{q}“', { q: T(`ZIEL_DUN_O${i + 1}`) })])).join(' · ') }), () => s.until(() => found.size > n || open), { kind: 'do', hint: T(`ZIEL_DUN_4H${next + 1}`) });
         if (open) break;
-        await s.wait(2.6);
+        await s.wait(1.6);
         if (n >= 2) shock(s, `foto_${n}`, 0.3 + n * 0.12);
         await s.say(`A2_DUN_F${Math.min(PLACES.length, n + 1)}`);
       }

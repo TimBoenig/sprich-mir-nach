@@ -73,6 +73,8 @@ export const WHERE: Record<string, string> = {
   'hall.curtain3': tr('der rote Griff am Filzvorhang'),
   'archive.seat': tr('der freie Sessel im Archiv'),
   'juna.record': tr('der Plattenspieler'),
+  'juna.poster': tr('das Poster an der Wand'),
+  'juna.mic': tr('das Mikrofon neben dem Schreibtisch'),
 };
 
 /** Aufgaben, die ohne Kamera eine Taste löst. */
@@ -85,7 +87,7 @@ export const DRY_KEY: Record<GoalSense, string> = {
   whisper: tr('B halten'),
   shout: tr('X halten'),
   hum: tr('L halten'),
-  silent: tr('keine Taste drücken'),
+  silent: tr('keine Stimmtaste drücken'),
   smile: tr('N halten'),
   stopSmile: tr('N loslassen'),
   eyes: tr('C halten'),

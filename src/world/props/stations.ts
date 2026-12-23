@@ -32,7 +32,10 @@ registerProp('st_platz', (b) => {
   const visual = b.p<string>('visual', 'marke'), dist = b.p('dist', visual === 'kamera' || visual === 'atelier' ? 1.6 : 0.75);
   if (visual === 'stuhl' || visual === 'drehsessel') b.collide(0.3, 0.3, 0.4);
   let lookY = 1.5, lamp: (s: string) => void = () => {};
-  if (visual === 'mikro') { b.anchor('focus', buildMic(b, b.group)); lookY = 1.48; lamp = statusLamp(b, b.group, 0, MIC_LAMP.y, MIC_LAMP.z, MIC_LAMP.r); b.collide(0.3, 0.3, 1.5); }
+  if (visual === 'mikro') { b.anchor('focus', buildMic(b, b.group)); lookY = 1.48; lamp = statusLamp(b, b.group, 0, MIC_LAMP.y, MIC_LAMP.z, MIC_LAMP.r); b.collide(0.3, 0.3, 1.5);
+    // Zum Anfassen: Das Rohr ist zu dünn, um es mit dem Blick zu treffen. Unsichtbare Fläche um den Kopf.
+    if (b.p('griff', false)) put(b.group, new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.8, 0.6), new THREE.MeshBasicMaterial({ visible: false })), 0, 1.25, 0.15);
+  }
   else if (visual === 'kamera') { b.anchor('focus', buildCamera(b, b.group)); lookY = 1.36; lamp = statusLamp(b, b.group, -0.1, 1.5, 0.06, 0.025); b.collide(0.5, 0.5, 1.5); }
   else if (visual === 'atelier') { b.anchor('focus', buildAtelierkamera(b, b.group)); lookY = 1.36; lamp = statusLamp(b, b.group, 0.09, 1.49, 0.24, 0.012); b.collide(0.5, 0.5, 1.5); }
   else if (visual === 'klingel') {

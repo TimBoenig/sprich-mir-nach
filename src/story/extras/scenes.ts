@@ -126,7 +126,7 @@ export const extraPhases: PhaseDef[] = [
     await s.wait(1.8);
     s.cue('sfx:flicker'); s.cue('torch:on');
     void s.say('M416_1B', { wait: false }).catch(() => {});
-    await s.wait(4.2);
+    await s.wait(3);
     await s.say('A2_KUE_04');
     const sees = (): boolean => {
       const f = ctx.player.forward();
@@ -170,7 +170,7 @@ export const extraPhases: PhaseDef[] = [
       return;
     }
     s.cue('actor.hide:margit');
-    await s.lead('zone.reception', T('ZIEL_KUE_5'), () => s.sayAll('A2_KUE_08', 'A2_KUE_09', 'A2_KUE_10', 'A2_KUE_11'), { soft: true });
+    await s.lead('zone.reception', T('ZIEL_KUE_5'), () => s.sayAll('A2_KUE_08', 'A2_KUE_09', 'A2_KUE_11'), { soft: true });
     mappe(s)?.fund('M1');
     s.next();
   }),
@@ -194,7 +194,7 @@ export const extraPhases: PhaseDef[] = [
       s.cue('sfx:static_burst');
       tv(s, 'A3_TV_X4');
       ctx.completeness.erase(6);
-      await s.wait(2.6);
+      await s.wait(1.6);
     } else await s.say('A3_TV_04');
     const photo = ctx.services.get('clips').getImage('FOTO_LAECHELN');
     if (photo) s.cue('prop.image:warte_fernseher', { canvas: photo });
@@ -202,7 +202,7 @@ export const extraPhases: PhaseDef[] = [
     s.cue('prop.image:warte_fernseher');
     show(s, 'unterwegs');
     await s.say('A3_TV_06');
-    await s.wait(2.6);
+    await s.wait(1);
     s.cue('tv.stop:warte_fernseher');
     s.cue('sfx:static_burst');
     s.cue('prop.text:warte_fernseher', { text: T('A3_TV_07', { prozent: Math.round(ctx.completeness.value) }).replace(' · ', '\n') });
@@ -267,9 +267,9 @@ export const extraPhases: PhaseDef[] = [
     s.cue('lights.out:all'); s.cue('torch:off'); s.cue('prop.on:lager_form_0417', { on: false });
     shock(s, 'stromausfall', 1);
     s.sub('SUB_31');
-    await s.wait(3);
+    await s.wait(2);
     await s.say('A3_STR_02');
-    await s.wait(6); // völlige Stille
+    await s.wait(3.5); // völlige Stille
     const g = freeSpot(s, beside(s), 0.95);
     s.cue('actor.place:strom_andenken', { room: 'sonnengang', wx: g.x, wz: g.z, face: true, params: { color: 'paper' } });
     await s.say('A3_STR_03');

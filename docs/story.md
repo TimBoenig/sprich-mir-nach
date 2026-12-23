@@ -671,3 +671,28 @@ Wer das Spiel zum ersten Mal spielt, soll vier Fragen beantworten können. Dafü
 **Reihenfolge der Enthüllungen.** Dass Dr. Morgenroth Junas Vater ist, sagt Juna jetzt schon nach dem Sendeschluss. Was aus ihm geworden ist, sieht man weiter erst im Archiv.
 
 **Namen.** Der Sprecher „???“ heißt im Untertitel „Nachhall“, „0417“ heißt „Deine Kopie“. Zwei namenlose Stimmen auseinanderzuhalten, war für neue Spieler nicht zu schaffen.
+
+## 30. Fassung 10: Selbst tun statt zuhören
+
+Der Mittelteil (Akt 2, Akt 3, Akt 4 bis zur Tür) war zu lang: Regeln zweimal erklärt, Runden nach demselben Muster, Pausen ohne Grund. Kein Abschnitt fällt weg und keiner kommt dazu, alte Spielstände laden weiter. Gesprochene Zeilen sind nur weggelassen, nie umformuliert.
+
+| Abschnitt | Vorher | Jetzt |
+|---|---|---|
+| `act2.listen1` | 40 Sekunden still stehen | ohne einen Laut an den Lampen vorbei bis in die Kabine schleichen |
+| `act2.booth1` | alle Regeln noch einmal, Löschen nur als Hinweis | Band löschen ist die Aufgabe, 8 statt 15 Sekunden, freiwillig |
+| `act3.calls` | fünf Anrufe, der erste immer ein Band | vier: beide Menschen und ein Band in zufälliger Folge, dann die eigene Stimme |
+| `act3.lures` | stehen, hören, dem Summen folgen | die eigene Stimme ruft im Vorbeigehen, das Ziel steht die ganze Zeit da |
+| `act3.cutting` | 16-mal „ich“ | 10-mal |
+| `act3.mask` | fünf Masken, vier Witze (einer aus Akt 1) | drei Masken (0402, 0415, 0416), drei neue Witze |
+| `act3.slides` | sieben Dias und eine Ansage | sechs Dias, keine Ansage |
+| `act3.show` | elf Runden | sieben: vier vor, drei nach der Publikumsrunde |
+| `act3.boiler` | 8 s still, 7 s laut | 5 s still, 8 s laut |
+| `act3.dorm` | fünf Fragen | drei: Wartet jemand? Wie kamst du her? Lässt du mich gehen? |
+| `act3.reverse` | 5 nachmachen, 3 stillhalten, 3 vormachen | 3, 2, 2 |
+| `act4.memory` | sechs Sätze | vier |
+| `act4.room` | Juna erzählt am Stück | der Spieler fasst Poster, Mikrofon und Platte an, dazu gehört je ein Teil der Geschichte |
+| `act4.return` | Inventur 43 s | 31 s |
+
+**Roter Faden.** Ab `act3.lures` nennt das „Wozu“ fast jedes Abschnitts dasselbe Ziel: zu Junas Vater ins Archiv.
+
+**Zwischenrufe.** Die Sätze aus `src/extras` („Heute ist ein ganz normaler Tag“) kommen nachts nur noch, wenn der Spieler einfach irgendwohin geht und drei Sekunden lang niemand geredet hat.

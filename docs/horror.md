@@ -54,7 +54,7 @@ Kosten aus story.md §12, Schwierigkeit skaliert der Kern.
 4. **Stimmschloss** (`voiceLock.ts`). 1,5 s Stimme öffnen. Mit `listen`: Lampe in Wellen, Sprechen bei Lampe an kostet, Flüstern unter der Schwelle geht. Variante `trap` (A3.3, falsche Juna): wer spricht, gibt +15 % und hört "Danke, [NAME]"; wer 20 s schweigt, hört echtes Summen und eine Klappe geht auf.
 5. **Sieh nicht hin** (`dontLook.ts`). Auge öffnet sich mit 0,8 s Knarz-Vorwarnung. Offen: Kopf real wegdrehen (Kamera > 28°), sonst +4/s. Das Andenken redet währenddessen freundlich.
 6. **Lächel-Schleuse** (`smileLock.ts`). 30 s lächeln, letzte 5 s mit Augen zu. Ablenkungen: Licht aus, Rohling vor der Linse, eigener Schrei, "LÄCHELN NICHT ERKANNT" (gelogen; `meter smile` zeigt die Wahrheit). Abbruch: +5, Neustart.
-7. **Band löschen** (`eraseTape.ts`). Sichere Kabine, 15 s Augen zu und Stille: −8 %. Einmal je Besuch, auf „Schwer“ nur halb so viel. Stille zählt nur mit funktionierendem Mikro.
+7. **Band löschen** (`eraseTape.ts`). Sichere Kabine, 8 s Augen zu und Stille: −8 %. Einmal je Besuch, auf „Schwer“ nur halb so viel. Stille zählt nur mit funktionierendem Mikro.
 8. **Ausgangstür** (`exitDoor.ts`). Zwei Grimassen, die das Haus noch nie bekam, je 0,6 s halten. Ab 55 % kennt es die erste, ab 88 % auch die zweite: zählt nicht, +4 % (`give.copied`). Backen aufblasen erkennt MediaPipe schwach, deshalb reichen beliebige zwei aus vier. 45 s Zeitlimit (60 s bei „Besuch“, 40 s bei „Vollabgleich“).
 9. **Spiegel** (`mirror.ts`, Zusatz). Live-Bild als Spiegel/Monitor. Wer 2,5 s hinsieht, hat jemanden hinter der Schulter, auf der Seite, auf die er sonst wegsieht. Kein Sting, nur der Raumton fällt weg. Dreht er sich real um: "Du hast nachgesehen."
 

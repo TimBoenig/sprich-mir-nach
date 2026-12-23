@@ -9,7 +9,7 @@ import { T } from './text';
 import { hide } from './versteck';
 import { aside, move, sfx, shock, situation } from './util';
 
-const QUIET_S = 8, LOUD_S = 7, TURNS = 2;
+const QUIET_S = 5, LOUD_S = 8, TURNS = 2;
 
 /**
  * Der Kessel kocht auf. Die Aufnahme allein ist tief und leiser als der Raumton, aus dem Ofen ist sie zwei Schritte weiter weg.
@@ -132,7 +132,6 @@ export const boiler: PhaseDef = scene('act3.boiler', 'act3', { spawn: 'heizungsk
   mood(s, 'idle');
   for (const v of VALVES) move(s, v, 'setClosed', !!ctx.flags.get('burned'));
   s.offer('boiler.tape6', tr('Diktatband 6 anhören'), () => { s.cue('sfx:tape_play'); void s.say('BAND_6').catch(() => {}); }, false);
-  await s.say('A3_KEL_01');
   if (!ctx.flags.get('burned')) {
     s.brief('valves');
     await s.say('A3_KEL_02');

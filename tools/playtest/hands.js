@@ -141,8 +141,8 @@
       return false;
     }
     if (ph === 'act3.mask' && goal?.target === 'mask.book') {
-      st.heard ??= new Set(); const ms = ['0388', '0402', '0411', '0416', '0415'];
-      const all = { A3_MAS_M1: '0388', A3_MAS_M2: '0402', A3_MAS_M3: '0411', A3_MAS_M5: '0416', A3_MAS_M4: '0415' }; if (all[st.line]) st.heard.add(all[st.line]);
+      st.heard ??= new Set(); const ms = ['0402', '0416', '0415'];
+      const all = { A3_MAS_M2: '0402', A3_MAS_M5: '0416', A3_MAS_M4: '0415' }; if (all[st.line]) st.heard.add(all[st.line]);
       const next = ms.find((x) => !st.heard.has(x)) || '0415'; return press('mask.' + next);
     }
     if (ph === 'act3.boiler') {

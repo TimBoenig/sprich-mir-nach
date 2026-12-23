@@ -14,13 +14,13 @@ export function reelRuns(s: Script, on: boolean): void {
   s.cue(`prop.call:${s.phaseId === 'act3.booth2' ? 'kabine2_band' : 'kabine1_band'}`, { fn: 'run', args: [on, 0.5] });
 }
 
-/** "Band löschen" in a safe booth: 15 s eyes closed and total silence, −8 %, once per visit. */
-export async function eraseTape(s: Script, okLine: string, failLine: string): Promise<void> {
+/** "Band löschen" in a safe booth: 8 s eyes closed and total silence, −8 %, once per visit. `started`/`done`: für Abschnitte, die darauf warten. */
+export function eraseTape(s: Script, okLine: string, failLine: string): { started: boolean; done: boolean } {
   const { ctx } = s;
-  const used = { v: false };
+  const state = { started: false, done: false };
   s.offer('booth.tape', tr('Band löschen'), () => {
-    if (used.v) return;
-    used.v = true;
+    if (state.started) return;
+    state.started = true;
     reelRuns(s, true);
     void (async () => {
       try {
@@ -29,14 +29,15 @@ export async function eraseTape(s: Script, okLine: string, failLine: string): Pr
         const h = ctx.services.tryGet('horror');
         const ok = h?.eraseTape
           ? (await h.eraseTape({ id: s.phaseId })).ok
-          : (await s.hold(() => ctx.sensors.camera.eyesClosed && ['silent', 'breath'].includes(ctx.sensors.mic.voiceClass) && !ctx.sensors.mic.speaking, 15, 25)) && ctx.completeness.erase(8);
+          : (await s.hold(() => ctx.sensors.camera.eyesClosed && ['silent', 'breath'].includes(ctx.sensors.mic.voiceClass) && !ctx.sensors.mic.speaking, 8, 18)) && ctx.completeness.erase(8);
         s.check();
         reelRuns(s, false);
         if (ok) await s.say(okLine);
         else await s.say(failLine);
-      } catch { /* left */ }
+      } catch { /* left */ } finally { state.done = true; }
     })();
   });
+  return state;
 }
 
 /** Safe room: frozen completeness, recover decay one step. */
@@ -70,7 +71,7 @@ export const act2: PhaseDef[] = [
     s.sign('A2_HIN_01');
     s.offer('backhouse.shoes', tr('Schuhe ansehen'), () => void s.say('A2_HIN_08').catch(() => {}));
     // Sie erklärt im Gehen: Das Ziel steht von Anfang an da.
-    const talk = s.sayAll('A2_HIN_02', 'A2_HIN_03', 'A2_HIN_04', 'A2_HIN_06', 'A2_HIN_07', 'A2_HIN_09');
+    const talk = s.sayAll('A2_HIN_02', 'A2_HIN_03', 'A2_HIN_06', 'A2_HIN_07', 'A2_HIN_09');
     await Promise.all([talk, s.reach('zone.blanks', { fallbackWait: 1, goal: tr('Geh weiter ins Rohlingslager') })]);
     s.next();
   }),
@@ -81,7 +82,7 @@ export const act2: PhaseDef[] = [
     s.sign('A2_ROH_01'); s.sign('A2_ROH_08'); s.sign('A2_ROH_09');
     s.ui('SYS_BLINK_01');
     s.brief('blanks');
-    await s.sayAll('A2_ROH_02', 'A2_ROH_03', 'A2_ROH_04', 'A2_ROH_05');
+    await s.sayAll('A2_ROH_02', 'A2_ROH_03', 'A2_ROH_05');
     s.ui('SYS_SUMM_01');
     let firstBlink = true;
     const off = ctx.bus.on('sensor:blink', () => { if (firstBlink) { firstBlink = false; void s.say('A2_ROH_06').catch(() => {}); } });
@@ -104,11 +105,14 @@ export const act2: PhaseDef[] = [
     s.sign('A2_SON_03');
     const thanks = ctx.bus.on('completeness:change', (e) => { if (e.kind === 'give.noise' && Math.floor(e.to) !== Math.floor(e.from)) void s.say('A2_SON_07', { wait: false }).catch(() => {}); });
     try {
-      await s.task(tr('Sei still, solange die AUFNAHME-Lampe leuchtet'), () => horror(ctx).listen({ id: 'hall', duration: 40, provocations: ['A2_SON_04', 'A2_SON_05', 'A2_SON_08', 'A2_SON_09'], lamps: ['hall.*'] }),
-        { kind: 'do', sense: 'silent', rule: 'listen', hint: tr('Flüstern bleibt unter der Schwelle. Die Zeiger an der Wand zeigen, wie laut du bist.') });
+      // Nicht stehen und warten: an den leuchtenden Lampen vorbei bis in die Kabine, ohne einen Laut. Wer rennt, hört trotzdem beide Stimmen.
+      const t0 = ctx.time.now, inside = (): boolean => s.near('zone.booth1') && ctx.time.now - t0 >= 22;
+      await s.task(tr('Schleich zur Stimmkabine 1, ohne einen Laut'), () => horror(ctx).listen({ id: 'hall', duration: 45, until: inside, provocations: ['A2_SON_04', 'A2_SON_09', 'A2_SON_08'], lamps: ['hall.*'] }),
+        { kind: 'go', target: 'zone.booth1', sense: 'silent', rule: 'listen', hint: tr('Flüstern bleibt unter der Schwelle. Die Zeiger an der Wand zeigen, wie laut du bist.') });
     } finally { thanks(); }
     if (!ctx.flags.get('act2_noise')) ctx.flags.set('act2_quiet', true);
-    await s.say('A2_SON_10');
+    s.check();
+    if (!s.near('zone.booth1')) await s.lead('zone.booth1', tr('Geh in Stimmkabine 1, dort bist du sicher'), () => s.say('A2_SON_10'));
     await s.reach('zone.booth1', { fallbackWait: 1, goal: tr('Geh in Stimmkabine 1, dort bist du sicher') });
     s.next();
   }),
@@ -117,13 +121,16 @@ export const act2: PhaseDef[] = [
     safeRoom(s);
     await s.say('A2_KAB_01');
     s.ui('A2_KAB_02');
-    await s.say('A2_KAB_R1');
-    await s.sayAll('A2_KAB_03', 'A2_KAB_04', 'A2_KAB_05');
+    await s.sayAll('A2_KAB_03', 'A2_KAB_04');
     reelRuns(s, true); // „Auf dem Tisch liegt dein Band“: Es dreht sich, und seine Lampe brennt
     await s.say('A2_KAB_06');
-    await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
+    const tape = eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
     s.offer('booth1.tape2', tr('Diktatband 2 anhören'), () => void playTape(s, 2));
-    await s.lead('zone.control', tr('Geh durch die Seitentür der Kabine in die Regie'), () => s.say('A2_KAB_10'), { hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
+    // Zum ersten Mal etwas zurückholen. Wer nicht will, geht einfach weiter in die Regie.
+    const left = (): boolean => s.near('zone.control');
+    await s.task(tr('Lösch ein Stück deines Bandes: Benutz die Bandmaschine'), () => s.until(() => tape.started || left()), { kind: 'use', target: 'booth.tape', prompt: tr('Band löschen'), hint: tr('Du musst nicht. Durch die Seitentür geht es weiter in die Regie.') });
+    if (tape.started) await s.task(tr('Augen zu und ganz still, bis das Band gelöscht ist'), () => s.until(() => tape.done || left()), { kind: 'do', sense: 'eyes' });
+    await s.lead('zone.control', tr('Geh durch die Seitentür der Kabine in die Regie'), () => s.say('A2_KAB_10'));
     s.next();
   }),
 
@@ -149,7 +156,6 @@ export const act2: PhaseDef[] = [
     s.cue('frame0417:sleepPhoto');
     s.offer('waiting.aquarium', tr('Aquarium'), () => void s.say('A2_TEL_04').catch(() => {}));
     await s.lead('zone.reception.door', tr('Geh zur Eingangstür, nach draußen'), () => s.say('A2_TEL_03'), { radius: 2 });
-    await s.say('A2_TEL_05');
     await interimCheck(s);
     await s.say('A2_TEL_06', { wait: false });
     await s.wait(1.6);
@@ -171,8 +177,8 @@ export const act2: PhaseDef[] = [
     if (answered) {
       ctx.flags.set('phone_answered', true);
       s.cue('phone.pickup');
-      await s.say('A2_TEL_08'); await s.wait(2);
-      await s.say('A2_TEL_09'); await s.wait(2);
+      await s.say('A2_TEL_08'); await s.wait(1.2);
+      await s.say('A2_TEL_09'); await s.wait(1.2);
       await s.say('A2_TEL_10');
       s.cue('sfx:dial_tone');
     } else {
@@ -182,7 +188,7 @@ export const act2: PhaseDef[] = [
     if (ctx.flags.get('act2_quiet')) ctx.bus.emit('story:achievement', { id: 'ERF_08' });
     s.cue('door.open:hall');
     s.ui('A2_TEL_12');
-    await s.wait(2);
+    await s.wait(1);
     s.next();
   }),
 ];
