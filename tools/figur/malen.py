@@ -99,7 +99,7 @@ def gesicht(fig, sp, c, q, n, front, leer, ex, ey, my, haut, lip, lid, ohr):
     if alt:
         k = .30 * alt; w = .0035 * np.sin(x * 46 + 1) + .0022 * noise(q, 40, 31); br = .55 + .75 * noise(q * [1, .2, 1], 70, 33)
         for h, kk in ((.041, .7), (.0535, 1.), (.066, .8), (.079, .45)): c = furche(c, y - ey - h - w + 1.6 * x ** 2, .0019, k * kk * np.clip(br, 0, 1) * smooth(.054, .030, ax) * front)
-        for sx in (.0055, -.0068): c = furche(c, x - sx, .0017, .9 * k * smooth(ey + .006, ey + .014, y) * smooth(ey + .036, ey + .022, y) * front)
+        for sx in (.0055, -.0068): c = furche(c, x - sx, .0017, .9 * k * sp.get('zorn', 1.) * smooth(ey + .006, ey + .014, y) * smooth(ey + .036, ey + .022, y) * front)
         for dy, dx in ((.005, .42), (.0005, .12), (-.004, -.16), (-.009, -.42)): c = furche(c, y - ey - dy - dx * (ax - ex * 1.5), .0012, .95 * k * np.clip(br + .2, 0, 1) * smooth(ex + .016, ex + .021, ax) * smooth(ex + .040, ex + .026, ax))
         for dy, kk in ((-.0165, 1.15), (-.0235, .7)): c = furche(c, y - ey - dy - 24 * (ax - ex) ** 2, .0018, k * kk * smooth(.020, .012, np.abs(ax - ex)) * front)
         for j in range(7): sx = (j - 3) * .0056; c = furche(c, x - sx - .10 * sx / .01 * (y - ml), .0009, .30 * k * smooth(my + .005, my + .009, y) * smooth(my + .017, my + .012, y) * front)
@@ -209,7 +209,7 @@ def oberflaeche(fig, P, T, N, sp):
     # Von innen nach außen, damit Lidinnenseiten und Nasenlöcher nicht auf der Wange landen
     mid = P[T].mean(1); order = np.argsort(np.hypot(mid[:, 0], mid[:, 2] - fig.cz) * (N[T].mean(1)[:, 2] > -.3))
     # Rechts und links teilen sich ein Feld, gemalt wird nur links
-    order = [k for k in order if not names[part[k]].rstrip('01').endswith('R') and not names[part[k]].startswith(('haar_k', 'haar_b', 'haar_w', 'haar_a'))]
+    order = [k for k in order if not names[part[k]].rstrip('01').endswith('R') and not names[part[k]].startswith(('haar_k', 'haar_b', 'haar_l', 'haar_w', 'haar_a'))]
     karte = np.array([x.startswith('haar_') for x in names])[part]; Tv = T[~karte]; partv = part[~karte]
     tid, bar = raster(uv, T, order)
     ys, xs = np.where(tid >= 0); t = tid[ys, xs]; b = bar[ys, xs]

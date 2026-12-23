@@ -42,9 +42,12 @@ Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den 
 
 Tims Urteil vom 22.12.: Der Vater im Keller sah aus wie jeder andere Geist. Seither hat er einen eigenen Körper (`wer: 'morgenroth'`, `public/figur/morgenroth.*`): alter Mann, weißes Haar und Bart bis auf die Brust, Strickjacke mit Mottenlöchern, wie er auf dem Titelbild der Zeitschrift aussah, nur Jahrzehnte später. Er wird nie `leer` und trägt kein Schild.
 
-- `src/world/props/morgenroth.ts`: Requisite `morgenroth` (api: `kopf`, `kopfhoerer`, `mitsprechen`, `hand`, `finger`, `traene`, `wach`) und `gespinst`, das Tonband um Mann und Sessel mit dem Stamm in den Schacht (`world.md`, „Archiv“). Der ganze Raum läuft und steht mit der Szene (`werk()` in `vater.ts`).
+- `src/world/props/morgenroth.ts`: Requisite `morgenroth` (api: `kopf`, `kopfhoerer`, `mitsprechen`, `hand`, `finger`, `traene`, `wach`, `moment`) und `gespinst`, das Tonband um Mann und Sessel mit dem Stamm in den Schacht (`world.md`, „Archiv“). Der ganze Raum läuft und steht mit der Szene (`werk()` in `vater.ts`).
 - Haltung `versunken`. Er kippt nie nach dem Spieler und schaut ihn nie an, bis er in Ende C die Augen öffnet.
-- In `vorlagen.py`: `bart`, `alt` (Falten, Flecken), `strick`, und bei der Frisur `frei` (hält Strähnen vom Gesicht weg).
+- Seit dem 23.12. läuft er über `tracht`, `teile` und `fell` wie die Gäste: langes Haar aus Strähnenkarten (`WEISS`), kurzer Bart im Gesicht (`bartform('greis')`), darunter der lange Bart (`langbart` in `haar.py`, hängt am Kopf und geht unten in den Rumpf über), Strickjacke mit Mottenlöchern (`loecher` in `stoffe.py`).
+- `zorn` (0 bis 1) in `vorlagen.py` sagt, wie tief die Zornesfalten gemalt werden. Alte Leute sahen ohne diese Grenze böse aus.
+- Spricht Juna vom Band, läuft sein Mund genau zu ihrer Aufnahme (`stelle` in `voiceSource.ts`). In Ende C sprach er bis zum 23.12. ohne Lippen, weil der Ton sie am leeren Sessel suchte.
+- **Licht:** Die Lampe im Schacht steht so steil, dass sein Gesicht in Nahaufnahmen schwarz war. Dafür gibt es Lampe 3 im Archiv, den Schein der Spulen, nur von `schein()` in `vater.ts` geschaltet.
 
 ## Einmalige Figuren
 
@@ -52,7 +55,7 @@ Tims Wunsch vom 22.12. nach der Vater-Szene: viel mehr davon, nichts, was sich w
 
 | Figur | Aussehen | Was es erzählt | Im Code |
 |---|---|---|---|
-| **Margit** (0416) | leer: über Augen und Nase ist glatte Haut gewachsen, ein halber Mund ist übrig, am Rand Gips, die Brille hängt an der Kette. heil: Lehrerin um die 60 mit Dutt, Brille, Strickjacke, Karorock | Das Haus hat ihr Gesicht. Wer ihr Maske und Namen gibt, bekommt sie zurück | `wer: 'margit'`, api `maske(an)`, Geste `mahnen` |
+| **Margit** (0416) | leer: über Augen und Nase ist glatte Haut gewachsen, ein halber Mund ist übrig, am Rand Gips, die Brille hängt an der Kette. heil: Lehrerin um die 60 mit Dutt, Brille, Strickjacke, Karorock | Das Haus hat ihr Gesicht. Wer ihr Maske und Namen gibt, bekommt sie zurück | `wer: 'margit'`, api `maske(an)`, `moment(name)`, Geste `mahnen` |
 | **Die Kopie** (0417) | Ein hagerer Mann mit kurzem dunklem Haar, hoher Stirn und grauem Pullover mit Rundkragen, nach einem Bild von Tim (23.12.). Sie entwickelt sich wie ein Foto: unter 30 % fast ohne Farbe mit geschlossenen Augen, unter 50 % halb da, darüber in Farbe, dazu immer dunklere Augenhöhlen mit kurzen dunklen Tropfen darunter. Wer sie ansieht, wird nach gut einer Sekunde breit und mit allen Zähnen angegrinst. Barfuß (man hört es: `barefoot_step`). Ab 50 % trägt sie das Webcam-Bild des Spielers | Man sieht, wie viel man schon hergegeben hat | `wer: 'kopie'` oder `color: 'paper'`, `kopieStand.prozent` in `zubehoer.ts` |
 | **Der Lauscher** (`act3.decoy`) | glatte Haut statt Augen, vernähter Mund, vier Hörtrichter aus Messing | Er ist blind. Die Trichter klappen dorthin, wo es laut war, auf ihn selbst schaut er nie | `wer: 'lauscher'`, api `horche(x, z, sekunden)` |
 | **Der Nachhall** (`act4.echo`) | Stamm aus Tonband, 2,4 m, elf Gesichter und sechs Arme stecken darin. Er gleitet | Was von allen übrig ist. Auf jeden lauten Ton gehen die Münder nacheinander auf, wie ein Echo | Requisite `nachhall`, api `rufe(stärke)` |
@@ -94,7 +97,7 @@ Seit 23.12.: Vorher war jede Frisur eine geschlossene Schale und sah aus wie ein
 - **Normalen des Haars** zeigen vom Kopf weg (`rund`), nicht von der Karte. Sonst liegt der Haaransatz im Schatten und wirkt wie eine Hutkrempe.
 - **Alphakanal der Bilder** ist kein Durchscheinen, sondern sagt dem Material (`src/world/style/figurShader.ts`), was es ist: unter 0,25 Loch, 0,58 Haar, 0,70 nasses Auge, um 0,77 Lippen und Metall, um 0,83 Haut, 1 Stoff. Haut bekommt am Schattenrand einen roten Saum. Rückseiten zeichnet nur das Haar. Wer Bilder neu speichert, muss den Alphakanal behalten.
 - **Gesicht** (`gesicht` in `malen.py`): Farbzonen, Lidränder, Lippen entlang des echten Mundspalts, Falten, weicher Haaransatz. Die Brauen sind gemalt, Karten sahen dort aufgeklebt aus.
-- Margit läuft seither über `tracht` und `teile` wie die Gäste, auch die Kopie, nur Morgenroth und Lauscher noch über den alten Kleiderweg.
+- Margit, die Kopie und seit dem 23.12. Morgenroth laufen über `tracht` und `teile` wie die Gäste, nur der Lauscher noch über den alten Kleiderweg.
 - Vergleichen: `demo/gaeste.html?wer=herr,dame&shot=kopf&yaw=70` (neutrales Licht, `yaw` dreht, `leer=1`).
 
 ## Bewegung
@@ -123,6 +126,17 @@ Neue Erscheinung: Ort in kleinen Schritten versetzen (`changeProp(…, 'now')`, 
 - Wer auf der Stelle gedreht wird, macht Schritte, statt zu rutschen.
 - Lange Schöße (`langerSchoss` in `figur.ts`) bekommen beim Laden neue Gewichte, sonst stößt der Schenkel durch Uniform und Rock.
 - Neue Formen nie mit festen Punktnummern bauen, sondern über `kopf.parts`: Die Dateien in `public/figur/` werden neu erzeugt.
+
+## Schauspiel
+
+Margit und Morgenroth tragen die Geschichte. Was sie bei jedem Satz tun, steht als Tabelle `SPIEL` in `src/world/style/spiel.ts`: Hände, Blick, Kopf, Rumpf, Miene, Schultern, Zittern, Tränen.
+
+- **Einsätze hängen am Satz** (`satz: 1.5` ist die Mitte des zweiten), nicht an Sekunden. Wo die Aufnahme ist, sagt `voiceLips`, deshalb sitzt es auf Deutsch und Englisch und bleibt in Pausen stehen. `voiceSource.ts` meldet jede Zeile allen Figuren im Raum mit `api.zeile`: Auch wer nur zuhört, spielt. Eine Zeile braucht auf Deutsch und Englisch mindestens so viele Sätze, wie die Tabelle nennt (`tests/spiel.test.ts`).
+- **Momente** (Kleinbuchstaben, Einsätze mit `t` in Sekunden) sind Regungen ohne Worte: `move(s, 'margit_tuer', 'moment', 'erwacht')`.
+- **Hände** (`haende.ts`): Ein Griff sagt, wo die Hand liegt, wohin Finger und Handfläche zeigen. Schulter und Ellbogen werden daraus gerechnet, die Hand bleibt am Gesicht, auch wenn der Kopf sich bewegt. Links ist gespiegelt.
+- **Darüber gelegt:** `motion.setSpiel` ändert Haltung, Gang und Atem nicht, sondern kommt oben drauf und lässt weich los.
+- Ansehen als Bilderbogen: `demo/spiel.html?wer=margit&zeile=A4_MAR_08&sek=7.6&nah=1`, einzelne Griffe mit `griff=herz,stirn`. Im Spiel: `node tools/playtest/szene.mjs`.
+- Eine weitere Figur mitspielen lassen: Tabelle unter ihrem Namen in `SPIEL`, `createSchauspiel` in ihrer Requisite, dazu `zeile`, `stelle` und `moment` in der api.
 
 ## Neu bauen
 

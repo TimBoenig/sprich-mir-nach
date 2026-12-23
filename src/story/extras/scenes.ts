@@ -122,6 +122,8 @@ export const extraPhases: PhaseDef[] = [
     const place = (): void => s.cue('actor.place:margit', { room: 'teekueche', wx: m.x, wz: m.z, face: true, params: { wer: 'margit' } });
     place();
     move(s, 'margit', 'setZustand', 'leer');
+    move(s, 'margit', 'setPose', 'gerade', 0);
+    move(s, 'margit', 'moment', 'tastet'); // Sie sucht mit beiden Händen, wo ihr Gesicht war
     s.sub('SUB_41');
     await s.wait(1.8);
     s.cue('sfx:flicker'); s.cue('torch:on');
@@ -148,7 +150,8 @@ export const extraPhases: PhaseDef[] = [
       m.addScaledVector(to, Math.min(0.4, d - 0.7));
       steps++;
       place();
-      s.cue('actor.arms:margit', { l: Math.min(85, 15 + steps * 12) });
+      // Bei sich hat sie es nicht gefunden. Der Spieler hat eins
+      if (steps === 1) move(s, 'margit', 'moment', 'sucht'); else if (steps === 3) move(s, 'margit', 'moment', 'greift');
       if (!said && steps >= 2) { said = true; void s.say('A2_KUE_07', { wait: false }).catch(() => {}); }
     };
     const stop = s.every((dt) => {
@@ -169,8 +172,12 @@ export const extraPhases: PhaseDef[] = [
       if (h.blankReached) h.blankReached('kitchen'); else { ctx.completeness.give('give.reached', 12); ctx.respawn(); }
       return;
     }
-    s.cue('actor.hide:margit');
+    // Sie folgt nicht. Wer sich umdreht, während Juna von ihr erzählt, sieht sie in der Küchentür stehen und nach ihrem Gesicht suchen
+    const innen = away.clone().multiplyScalar(0.75);
+    s.cue('actor.place:margit', { room: 'teekueche', wx: door.x + innen.x, wz: door.z + innen.z, rot: THREE.MathUtils.radToDeg(Math.atan2(-innen.x, -innen.z)), params: { wer: 'margit' } });
+    move(s, 'margit', 'moment', 'bleibt');
     await s.lead('zone.reception', T('ZIEL_KUE_5'), () => s.sayAll('A2_KUE_08', 'A2_KUE_09', 'A2_KUE_10', 'A2_KUE_11'), { soft: true });
+    s.cue('actor.hide:margit');
     mappe(s)?.fund('M1');
     s.next();
   }),
