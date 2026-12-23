@@ -199,7 +199,7 @@ export default defineModule({
       const old = s.world.prop(FIGURE);
       if (figureBuilt && old && old.roomId !== r.id) { s.world.removeProp(FIGURE); figureBuilt = false; }
       if (figureBuilt && s.world.room(r.id)?.extraProps.some((p) => p.id === FIGURE)) s.world.changeProp(FIGURE, { x: lx, z: lz, rot, hidden: false }, 'now');
-      else { s.world.removeProp(FIGURE); s.world.spawnProp(r.id, { id: FIGURE, type: 'rohling', x: lx, z: lz, rot, params: { solid: false } }); figureBuilt = true; }
+      else { s.world.removeProp(FIGURE); s.world.spawnProp(r.id, { id: FIGURE, type: 'rohling', x: lx, z: lz, rot, params: { solid: false, wer: 'tapetenmann' } }); figureBuilt = true; }
       const body = s.world.prop(FIGURE)?.api as unknown as PropApi | undefined;
       body?.setPose?.(null); body?.setFace?.(null);
       figure = { mode, age: 0, seen: 0, hold, x, z, after: mode === 'watch' && act() >= 3 && Math.random() < 0.4 };

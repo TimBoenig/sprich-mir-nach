@@ -77,7 +77,7 @@ def malen(fig, sp, C, p, n, pt, T, t, b, names, who, fbm, noise):
         # Ausschnitt mit Hemd darunter: Tiefe, halbe Breite oben
         tief, halb = ny - tr['v'][0], tr['v'][1]; w_ = np.clip((y - tief) / (ny - .006 - tief), 0, 1.4) ** .92 * halb; aus = vorn & (y > tief) & (np.abs(x) < w_); c = np.where(aus[:, None], muster(tr['hemd'][0], x, y, tr['hemd'][1:], r), c); h = np.array(tr['hemd'][1], float)
         c = mix(c, h * .6, .7 * aus * ln(np.abs(x) - .013, .0022)); c = mix(c, h * .35, .8 * aus * smooth(.014, .0, w_ - np.abs(x)))
-    if 'naht' in tr: c = mix(c, dunkel, .9 * vorn * ln(x - tr['naht'], .003) * (y < ny - tr.get('v', (.0,))[0]))
+    if tr.get('naht') is not None: c = mix(c, dunkel, .9 * vorn * ln(x - tr['naht'], .003) * (y < ny - tr.get('v', (.0,))[0]))
     # Ärmelnaht, Schulternaht, Saumnaht
     c = mix(c, dunkel, .55 * ~arm * ln(np.abs(np.arctan2(np.abs(x), z)) * .155 - .245, .0022)); se = fig.saumlage[1]
     if tr.get('bund'):

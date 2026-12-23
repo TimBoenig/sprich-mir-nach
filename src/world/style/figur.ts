@@ -33,7 +33,10 @@ export function gastFuer(id: string): Gast {
   const n = Number(nr || 0);
   return gast(h + (n % 10) + Math.floor(n / 10) * 3);
 }
-export const FIGUREN = [...GAESTE, ...GAESTE.map((g) => `${g}_leer` as const), 'morgenroth', 'margit', 'margit_leer', 'kopie', 'lauscher'] as const;
+/** Die Erscheinungen im Haus, jede mit eigenem Körper (wesenteile.ts, src/dread). */
+export const WESEN = ['pfoertner', 'kameramann', 'tapetenmann', 'blindekuh', 'kauernde'] as const;
+export type Wesen = (typeof WESEN)[number];
+export const FIGUREN = [...GAESTE, ...GAESTE.map((g) => `${g}_leer` as const), 'morgenroth', 'margit', 'margit_leer', 'kopie', 'lauscher', ...WESEN] as const;
 export type FigurName = (typeof FIGUREN)[number];
 /** Wie fertig die Kopie des Spielers ist: aus Tonband gewickelt, halb Haut, ganz. Nur `kopie` hat mehrere Oberflächen. */
 export type Stufe = '' | '_halb' | '_band';
@@ -192,6 +195,8 @@ export function setFigurDetail(niedrig: boolean): void {
   halb = niedrig;
   if (typeof Image !== 'undefined') for (const [key, t] of bilder) void male(key, t);
 }
+/** Bilder der Erscheinungen, die in keinem Raum stehen: warmup.ts lädt sie vorab, sonst hielte das Bild an, wenn eine auftaucht. */
+export const wesenBilder = (): Texture[] => WESEN.map((n) => bild(n, ''));
 /** Geladene Form, für Wesen, die sich nur einzelne Teile nehmen (src/world/props/nachhall.ts). */
 export const figurForm = (name: FigurName): FigurForm | undefined => formen.get(name);
 
@@ -206,7 +211,7 @@ export function figurMaterial(materials: FigurMaterials, name: FigurName, stufe:
   const key = `${name}${stufe}:${hell}`;
   let mat = m.get(key);
   if (!mat) {
-    m.set(key, (mat = materials.make({ color: 'white', map: bild(name, stufe), roughness: stufe ? 0.55 : 0.82, grime: hell !== 1 ? 0.3 : name.endsWith('leer') || name === 'lauscher' ? 0.5 : 0.15 } as never)));
+    m.set(key, (mat = materials.make({ color: 'white', map: bild(name, stufe), roughness: stufe ? 0.55 : 0.82, grime: hell !== 1 ? 0.3 : name.endsWith('leer') || name === 'lauscher' || (WESEN as readonly string[]).includes(name) ? 0.5 : 0.15 } as never)));
     if (hell !== 1) (mat as unknown as { color: { multiplyScalar(k: number): void } }).color.multiplyScalar(hell);
   }
   return mat;
