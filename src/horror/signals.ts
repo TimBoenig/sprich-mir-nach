@@ -63,6 +63,8 @@ export interface Signals {
   /** Mehr als ein Gesicht, stabil seit n Sekunden. */
   extraFaceFor: number;
   brightness: number;
+  /** Gesicht nicht im Bild, aber Tasten oder Maus bewegen sich: Der Spieler ist da. */
+  present: boolean;
   /** Bewegung vor der Kamera 0..1. */
   motion: number;
   /** Wie lange Sensoren schon ausgefallen sind. */
@@ -175,7 +177,7 @@ export class SignalInterpreter {
     // --- Wegsehen ---
     const yaw = cam.headYaw - p.neutralYaw, pitch = cam.headPitch - p.neutralPitch;
     const turned = seen && (cam.lookingAway || Math.abs(yaw) > k.awayYawDeg || Math.abs(pitch) > k.awayPitchDeg);
-    const away = !cameraOk || turned || (!seen && unseenFor > k.faceLostGraceS);
+    const away = !cameraOk || turned || (!seen && !cam.blind && unseenFor > k.faceLostGraceS);
     if (away) { if (this.awaySince < 0) this.awaySince = t; } else this.awaySince = -1;
     const awayFor = away ? t - this.awaySince : 0;
 
@@ -237,7 +239,7 @@ export class SignalInterpreter {
       whisper: micOk && mic.whisper, scream, hum, humFor: this.humSince < 0 ? 0 : t - this.humSince,
       relDb: rel,
       extraFaceFor: this.extraFaceSince < 0 ? 0 : t - this.extraFaceSince,
-      brightness: cam.brightness,
+      brightness: cam.brightness, present: cam.present ?? false,
       motion: cameraOk ? cam.motion ?? 0 : 0,
       cameraLostFor: this.camLostSince < 0 ? 0 : t - this.camLostSince,
       micLostFor: this.micLostSince < 0 ? 0 : t - this.micLostSince,

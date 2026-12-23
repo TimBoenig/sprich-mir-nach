@@ -24,9 +24,13 @@ export interface VoiceLockOptions {
   marginDb: number;
   trap: boolean;
   trapWaitS: number;
+  /** Ab dann zählt jedes anhaltende Geräusch deutlich über dem Raum: Manches Mikrofon macht aus der Stimme ein Rauschen. */
+  anySoundS: number;
+  /** Ab dann geht die Tür auch so auf. Hier darf niemand an seinem Mikrofon scheitern. */
+  giveUpS: number;
 }
 
-const DEFAULTS: VoiceLockOptions = { doorId: 'voice_lock', needS: 1.5, waves: null, marginDb: 8, trap: false, trapWaitS: 20 };
+const DEFAULTS: VoiceLockOptions = { doorId: 'voice_lock', needS: 1.5, waves: null, marginDb: 8, trap: false, trapWaitS: 20, anySoundS: 25, giveUpS: 75 };
 
 export class VoiceLock implements Mechanic {
   readonly id = 'voice_lock';
@@ -61,7 +65,10 @@ export class VoiceLock implements Mechanic {
       if (s.t - this.lampT >= (this.lampOn ? on : off)) { this.lampT = s.t; this.setLamp(!this.lampOn, ctx); }
     }
     const noise = s.micOk ? Math.max(0, s.relDb) / this.o.marginDb : 0;
+    const age = s.t - this.t0;
     if (s.voice) this.spoken += s.dt;
+    else if (age > this.o.anySoundS && !this.lampOn && s.micOk && s.loudFor > 0.3) this.spoken += s.dt * 0.6;
+    if (age > this.o.giveUpS && !this.lampOn) this.spoken = this.o.needS;
     ctx.emit({ type: 'meter', id: 'voice', value: Math.min(1, this.spoken / this.o.needS), visible: true });
 
     if (this.lampOn && (noise >= 1 || s.transient)) {

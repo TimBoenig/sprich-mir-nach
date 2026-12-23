@@ -49,6 +49,8 @@ export interface CameraApi {
   setFeatures(f: Partial<CameraFeatures>): void;
   /** Full calibration (neutral, eyes closed, smile …); the profile is saved with the game. */
   calibrate(steps?: CalibrationStepId[]): CalibrationSession;
+  /** The current face is this player's neutral one (a "stop smiling" task does not get through). */
+  learnNeutral(): void;
   readonly calibration: Readonly<CalibrationProfile>;
   readonly tuning: Readonly<CameraTuning>;
   setTuning(t: Partial<CameraTuning>): void;
@@ -193,6 +195,7 @@ export function toCoreState(s: Readonly<CameraSignals>, out: CameraState): Camer
   out.gesture = s.hand.gesture === 'none' ? (s.hand.raised ? 'hand_raise' : null) : (CORE_GESTURE[s.hand.gesture] ?? s.hand.gesture);
   out.brightness = s.scene.brightness;
   out.covered = s.health === 'covered' || s.health === 'frozen' || s.health === 'lost';
+  out.blind = s.health === 'dark' && !s.face.present;
   out.motion = s.scene.motion;
   out.smile = s.expression.smile;
   out.smiling = s.expression.smiling;
@@ -301,6 +304,8 @@ class CameraModule implements CameraApi {
     this.webcam.setFeatures(f);
     this.mock.setFeatures(f);
   }
+
+  learnNeutral(): void { this.webcam.learnNeutral(); }
 
   calibrate(steps?: CalibrationStepId[]): CalibrationSession {
     const run = this.active.calibrate(steps);

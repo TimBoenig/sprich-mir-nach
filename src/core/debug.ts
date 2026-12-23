@@ -114,7 +114,7 @@ export class MockKeyHelp {
   private play: () => string;
   private text(): string {
     const { sensors, input } = this.ctx;
-    if (sensors.cameraLive) return this.play();
+    if (!sensors.faceKeys) return this.play();
     return input.device === 'pad' ? this.cameraPad() : sensors.mode === 'mock' ? this.all : this.camera;
   }
   private set(v: boolean): void { if (v) this.el.textContent = this.text(); this.visible = v; this.el.style.display = v ? 'block' : 'none'; }
@@ -143,7 +143,7 @@ export class KeyEyelids {
   }
   update(): void {
     const { sensors, director } = this.ctx;
-    const shut = sensors.mode === 'live' && !sensors.cameraLive && sensors.camera.eyesClosed && director.act !== 'boot';
+    const shut = sensors.mode === 'live' && (!sensors.cameraLive ? sensors.camera.eyesClosed : sensors.cameraAssist && this.ctx.input.isKeyDown(MOCK_KEYS.eyesClosed)) && director.act !== 'boot';
     if (shut === this.shut) return;
     this.shut = shut;
     this.el.style.opacity = shut ? '0.985' : '0';

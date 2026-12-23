@@ -102,6 +102,17 @@ ul.facts { padding-left: 1.2em; margin: .6em 0; line-height: 1.25; }
 .mic-meter i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--osd-hot) 0 6px, transparent 6px 10px); transition: width .08s linear; }
 .hint.warn { color: var(--osd-red); font-size: 1em; }
 
+/* Gerätetest (device-check.ts) */
+.chk-tip { color: var(--osd-hot); font-size: 1em; border-left: 6px solid var(--osd-hot); padding-left: .6em; }
+.chk-cam { display: flex; gap: .9em; align-items: center; margin: .5em 0; }
+.chk-cam video { width: 7em; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--osd); transform: scaleX(-1); filter: saturate(.7) contrast(1.1); flex: none; }
+.chk-cam p { margin: .15em 0; }
+.chk-state.good { color: var(--mint); }
+.chk-marks span { margin-right: 1.1em; color: var(--osd-dim); }
+.chk-marks span::before { content: '○ '; }
+.chk-marks span.on { color: var(--mint); }
+.chk-marks span.on::before { content: '✓ '; }
+
 /* HUD */
 .hud { position: absolute; inset: 0; display: none; pointer-events: none; }
 .hud.on { display: block; }

@@ -15,10 +15,10 @@ function face(p: Partial<FaceRaw> = {}): FaceRaw {
 
 const CLOSED = { blinkL: 0.8, blinkR: 0.8 };
 
-function setup(tuning = {}) {
+function setup(tuning = {}, source: 'mock' | 'webcam' = 'mock') {
   const events: { t: number; e: CameraEventName; p: unknown }[] = [];
   let now = 0;
-  const proc = new CameraSignalProcessor('mock', (e, p) => events.push({ t: now, e, p }), tuning);
+  const proc = new CameraSignalProcessor(source, (e, p) => events.push({ t: now, e, p }), tuning);
   proc.setStatus('running');
   events.length = 0;
   const FRAME = 33;
@@ -309,5 +309,68 @@ describe('camera processor: hands', () => {
     step(600, { hands: [] });
     expect(s.hand.raised).toBe(false);
     expect(names()).toContain('handLowered');
+  });
+});
+
+/** Gemessen mit tools/sensortest/bild.mjs an erzeugten Gesichtern. */
+describe('camera processor: schlechte Webcams', () => {
+  const DARK = { brightness: 0.055, contrast: 0.02, diff: 0.006 };
+  const blinks = (x: ReturnType<typeof setup>, f: Partial<FaceRaw>, open: Partial<FaceRaw> = {}, stats?: FrameObservation['stats']) => {
+    for (let i = 0; i < 4; i++) { x.step(170, { f, stats }); x.step(900, { f: open, stats }); }
+  };
+  it('dunkles Zimmer mit Gesicht ist keine verdeckte Linse', () => {
+    const x = setup({}, 'webcam');
+    x.step(4000, { stats: DARK });
+    expect(x.s.health).toBe('dark');
+    x.step(3000, { stats: DARK, f: null }); // Gesicht verloren, Bild unverändert: unklar, aber nicht verdeckt
+    expect(x.s.health).toBe('dark');
+    x.step(1500, { stats: { brightness: 0.01, contrast: 0.005, diff: 0.002 }, f: null });
+    expect(x.s.health).toBe('covered');
+  });
+  it('halb erkannte Augen: lernt aus dem Blinzeln, wie weit sie zugehen', () => {
+    const weak = { blinkL: 0.36, blinkR: 0.36, lidGap: 0.21 }, open = { lidGap: 0.33 };
+    const a = setup({}, 'webcam');
+    a.step(3000, { f: open }); a.step(1500, { f: weak });
+    expect(a.s.eyes.state).toBe('open');
+    const b = setup({}, 'webcam');
+    b.step(3000, { f: open }); blinks(b, weak, open); b.step(1500, { f: weak });
+    expect(b.s.eyes.state).toBe('closed');
+    b.step(500, { f: open });
+    expect(b.s.eyes.state).toBe('open');
+  });
+  it('gute Kamera: Blinzeln senkt die Schwelle nicht, der Blick auf die Tastatur bleibt offen', () => {
+    const x = setup({}, 'webcam'), open = { lidGap: 0.33 };
+    x.step(3000, { f: open }); blinks(x, { ...CLOSED, lidGap: 0.04 }, open);
+    x.step(2000, { f: { blinkL: 0.38, blinkR: 0.38, lidGap: 0.2 } });
+    expect(x.s.eyes.state).toBe('open');
+  });
+  it('verschmierte Linse: Augen wirken von Anfang an halb zu und gelten trotzdem als offen', () => {
+    const x = setup({}, 'webcam');
+    x.step(4000, { f: { blinkL: 0.52, blinkR: 0.52, lidGap: 0.1 } });
+    expect(x.s.eyes.state).toBe('open');
+    x.step(1000, { f: { blinkL: 0.8, blinkR: 0.8, lidGap: 0.02 } });
+    expect(x.s.eyes.state).toBe('closed');
+  });
+  it('Augen zu ist nicht wegsehen', () => {
+    const x = setup({}, 'webcam');
+    x.step(2000); x.step(3000, { f: { ...CLOSED, gazeY: -0.9 } });
+    expect(x.names()).not.toContain('lookAway');
+  });
+  it('Webcam steht neben dem Bildschirm: Die Mitte rückt nach, Wegdrehen zählt weiter', () => {
+    const x = setup({}, 'webcam');
+    x.step(4000, { f: { yaw: 32 } });
+    expect(x.s.gaze.onScreen).toBe(true);
+    x.step(1500, { f: { yaw: -5 } });
+    expect(x.s.gaze.onScreen).toBe(false);
+  });
+  it('Gesicht mit Dauerlächeln: neutral lernen hebt die Schwelle', () => {
+    const x = setup({}, 'webcam');
+    x.step(4000, { f: { smile: 0.68 } });
+    expect(x.s.expression.smiling).toBe(true);
+    x.proc.learnNeutral();
+    x.step(1500, { f: { smile: 0.68 } });
+    expect(x.s.expression.smiling).toBe(false);
+    x.step(1000, { f: { smile: 0.97 } });
+    expect(x.s.expression.smiling).toBe(true);
   });
 });

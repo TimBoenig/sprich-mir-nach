@@ -164,6 +164,7 @@ export const EN: Record<string, string> = {
   "der Plattenspieler": "the record player",
   "keine Taste drücken": "press no key",
   "J nicht drücken (J = blinzeln)": "don't press J (J = blink)",
+  "Die Kamera findet kein Gesicht. Solange helfen die Tasten ({key} zeigt sie). Licht von vorn hilft ihr.": "The camera cannot find a face. Meanwhile keys fill in ({key} shows them). Light from the front helps it.",
   "Kamera weg. Bis sie zurück ist, helfen die Tasten ({key} zeigt sie).": "Camera gone. Until it is back, keys fill in ({key} shows them).",
   "Kamera wieder da.": "Camera is back.",
   "Ohne Kamera: diese Tasten ersetzen dein Gesicht   (F1 ein/aus)": "No camera: these keys replace your face   (F1 on/off)",

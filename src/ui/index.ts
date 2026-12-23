@@ -225,7 +225,7 @@ export default defineModule({
             case 'title': ui.setHasSave(!!d.hasSave); ui.showMainMenu(); break;
             case 'optin': ui.showConsent(); break;
             case 'micgate':
-              ui.showCustom(buildMicGate(ctx, { lost: d.lost === true }, (v) => { ui.hideAll(); settle(v, 'micgate'); }));
+              ui.showCustom(buildMicGate(ctx, { lost: d.lost === true, muted: d.muted === true }, (v) => { ui.hideAll(); settle(v, 'micgate'); }));
               break;
             case 'pause': ui.showPause(); break;
             case 'settings': ui.showSettings(true); break;

@@ -36,6 +36,8 @@ const FATAL_SECONDS = 2;
 const FATAL_FRAMES = 8;
 /** So lange darf das Mikrofon fehlen (es startet sich selbst neu), bevor das Spiel anhält. */
 const MIC_GONE_S = 4;
+/** So lange stummgeschaltet: die Seite mit der Tonprobe, statt weiter Prozente zu nehmen. */
+const MIC_MUTED_S = 20;
 /** So lange darf die Grafikkarte weg sein (Treiber-Neustart dauert meist ein, zwei Sekunden). */
 const CONTEXT_TIMEOUT_MS = 8000;
 /** So lange wartet der Start höchstens auf die Shader. Danach übersetzt die Grafikkarte den Rest beim ersten Bild. */
@@ -209,7 +211,7 @@ export class Game {
 
     const menu = this.pointerFree();
     ctx.input.padEngaged = !menu;
-    this.pad.faceKeys = !ctx.sensors.cameraLive;
+    this.pad.faceKeys = ctx.sensors.faceKeys;
     this.guard('gamepad', () => this.pad.update(realDt, menu));
     this.guard('sensors', () => {
       ctx.sensors.update(realDt);
@@ -455,8 +457,10 @@ export class Game {
       this.applySettings();
       if (ctx.director.act === 'boot') return;
       if (reason === 'failed') ctx.services.tryGet('ui')?.notice(tr('Kamera weg. Bis sie zurück ist, helfen die Tasten ({key} zeigt sie).', { key: ctx.input.label('help') }), 'warn');
+      else if (reason === 'unseen') ctx.services.tryGet('ui')?.notice(tr('Die Kamera findet kein Gesicht. Solange helfen die Tasten ({key} zeigt sie). Licht von vorn hilft ihr.', { key: ctx.input.label('help') }), 'warn');
       else if (live) ctx.services.tryGet('ui')?.notice(tr('Kamera wieder da.'));
     });
+    ctx.bus.on('sensor:assist', () => this.applySettings());
     // Einstellungen: Kamera im laufenden Spiel an- oder abschalten.
     let useCamera = ctx.settings.useCamera;
     ctx.bus.on('settings:change', ({ settings }) => {
@@ -468,22 +472,27 @@ export class Game {
   }
 
   private micGone = 0;
+  private micMuted = 0;
   private watchMic(dt: number): void {
     const { ctx } = this;
     const playing = ctx.sensors.mode === 'live' && !!ctx.sensors.micSource && ctx.input.enabled && !this.pointerFree();
     const st = ctx.sensors.mic.status;
     this.micGone = playing && (st === 'denied' || st === 'error' || st === 'off') ? this.micGone + dt : 0;
-    if (this.micGone > MIC_GONE_S) { this.micGone = 0; void this.waitForMic(); }
+    // Stumm am Headset: Erst darf die Geschichte darauf reagieren, dann hält das Spiel an, statt endlos zu strafen.
+    this.micMuted = playing && ctx.sensors.mic.muted ? this.micMuted + dt : 0;
+    if (this.micGone > MIC_GONE_S || this.micMuted > MIC_MUTED_S) {
+      const muted = this.micMuted > MIC_MUTED_S;
+      this.micMuted = 0; this.micGone = 0; void this.waitForMic(muted); }
   }
 
-  private async waitForMic(): Promise<void> {
+  private async waitForMic(muted: boolean): Promise<void> {
     if (this.pausing) return;
     this.pausing = true;
     const { ctx } = this;
     try {
       ctx.pause('mic');
       ctx.input.enabled = false;
-      const res = await ctx.services.get('ui').openMenu('micgate', { lost: true });
+      const res = await ctx.services.get('ui').openMenu('micgate', { lost: true, muted });
       ctx.sensors.resetLoss();
       ctx.input.enabled = true;
       if (res !== 'ok') ctx.save.write();
@@ -498,7 +507,7 @@ export class Game {
     const { input, settings: s, render } = this.ctx;
     // Ohne Kamera stehen deren Ersatz-Tasten fest; eigene Tasten, die sie verdecken, ruhen so lange.
     const { sensors } = this.ctx;
-    const taken = new Set<string>(sensors.mode === 'mock' ? Object.values(MOCK_KEYS) : sensors.cameraLive && s.useCamera ? [] : CAMERA_KEYS);
+    const taken = new Set<string>(sensors.mode === 'mock' ? Object.values(MOCK_KEYS) : !sensors.faceKeys && s.useCamera ? [] : CAMERA_KEYS);
     input.applyBindings(Object.fromEntries(Object.entries(s.keyBindings ?? {}).filter(([, c]) => !taken.has(c))), Object.fromEntries(Object.entries(s.padBindings ?? {}).filter(([, c]) => !taken.size || !FACE_BUTTONS.includes(c))));
     this.pad.vibration = s.padVibration;
     const scale = Math.min(1, Math.max(0.5, Number(s.renderScale) || 1));
