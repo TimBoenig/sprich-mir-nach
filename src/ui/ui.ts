@@ -4,7 +4,7 @@ import '@fontsource/special-elite/400.css';
 import './styles.css';
 import { codeLabel } from '@core/input';
 import { DIFFICULTIES, RECOMMENDED } from '@core/difficulty';
-import type { Consent, DamageKind, FailReport, HudState, Settings, SlotView, Ui, UiCallbacks, Widgets } from './types';
+import type { Consent, DamageKind, FailReport, HudObjective, HudState, Settings, SlotView, Ui, UiCallbacks, Widgets } from './types';
 import { btn, el } from './dom';
 import { reportButton } from './device-tabs';
 import { buildAbout } from './about';
@@ -40,9 +40,9 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   let lastObjId = -1;
   let failAttempt = 1;
   let corruptStrength = 0;
+  /** Bis dahin steht der verfälschte Tagesplan im Bild, und bis dahin der Pegel nach einem lauten Geräusch. */
+  let corruptUntil = 0, loudUntil = 0;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
-  /** Bis dahin wird ein längerer Hinweis gelesen: kurze Schadensmeldungen verdrängen ihn nicht. */
-  let toastReadUntil = 0;
   const timers = new Set<ReturnType<typeof setTimeout>>();
   const later = (fn: () => void, ms: number) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
 
@@ -284,7 +284,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   const TABS: string[] = ['general', ...extra.map((x) => x.id), 'sound', 'subs', 'sensors', 'comfort', 'stream'];
   /** Was „Zurücksetzen“ auf den eigenen Reitern betrifft. Sprache und Schwierigkeit bleiben. */
   const RESET: Record<string, (keyof Settings)[]> = {
-    general: ['uiScale', 'plainFont', 'crosshair'],
+    general: ['uiScale', 'plainFont', 'crosshair', 'hudPinned'],
     sound: ['masterVolume', 'voiceVolume', 'musicVolume', 'sfxVolume', 'voiceover'],
     subs: ['dialogSubtitles', 'subtitles', 'subtitleScale', 'subtitlePace', 'subtitleBackdrop'],
     comfort: ['dreadScale', 'reduceFlashes'],
@@ -321,6 +321,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v }), undefined, percent));
       body.append(...check(t('set.plainFont'), settings.plainFont, (v) => commit({ plainFont: v }), t('set.plainFont.hint')));
       body.append(...check(t('set.crosshair'), settings.crosshair, (v) => commit({ crosshair: v })));
+      body.append(...check(t('set.hudPinned'), settings.hudPinned, (v) => commit({ hudPinned: v }), t('set.hudPinned.hint', { key: cb.input?.label('hint') ?? 'Q' })));
       if (!extra.some((x) => x.id === 'display')) body.append(...graphicsRow());
     } else if (tab === 'sound') {
       body.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
@@ -411,13 +412,19 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (!keys.length && !o) return null;
     const side = el('div', o?.rule || o?.why ? 'pause-side full' : 'pause-side');
     if (o && !o.quiet) side.append(el('div', 'obj-tag', t('hud.now')), el('div', 'side-goal', o.text), ...(o.why ? [el('p', 'hint', o.why)] : []), ...(o.rule ? [ruleCard(o.rule)] : []), ...(o.hint ?? (o.rule ? undefined : o.detail) ? [el('p', 'hint', o.hint ?? o.detail!)] : []));
+    // Im Spiel steht das nicht mehr dauernd da: Hier lässt sich nachsehen, ob Kamera und Mikrofon laufen.
+    if (lastHud) side.append(el('p', 'hint sensors', `${t('hud.cam')}: ${t(`hud.sensor.${lastHud.sensors.cam}`)} · ${t('hud.mic')}: ${t(`hud.sensor.${lastHud.sensors.mic}`)}`));
     if (keys.length) side.append(el('div', 'side-head', t('set.tab.controls')), el('div', 'side-keys', ...keys.flatMap((k) => [el('span', 'side-key', ...k.keys.map((x) => el('kbd', '', x))), el('span', '', k.text)])));
     return side;
   }
 
   // ---------- HUD ----------
   const tasksBox = el('div', 'tasks');
-  const sensBox = el('div', 'sens');
+  /** Ziel, Sensor-Anzeige und Tagesplan stehen in einer Spalte: nur eine Stelle zum Hinsehen. */
+  const nowBox = el('div', 'now');
+  const planBox = el('div', 'plan');
+  const coachSlot = el('div', 'coach-slot');
+  const loudBox = el('div', 'loud');
   const cellsBox = el('div', 'complete');
   const promptBox = el('div', 'prompt');
   const timerBox = el('div', 'timer');
@@ -456,7 +463,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   }
   /** Wer zuletzt sprach: Rolle und Quelle stehen nur beim Wechsel da, sonst liest man bei jedem Satz dasselbe. */
   let lastWho = '', lastWhoAt = -Infinity;
-  hud.append(tasksBox, sensBox, cellsBox, promptBox, timerBox, lockBox);
+  nowBox.append(planBox, tasksBox, coachSlot);
+  hud.append(nowBox, loudBox, cellsBox, promptBox, timerBox, lockBox);
   root.append(caption, toast, aim, ipt, overlay, fader);
 
   function meter(v: number, hot: boolean): HTMLElement {
@@ -464,57 +472,58 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     i.style.width = `${Math.round(Math.min(1, Math.max(0, v)) * 100)}%`;
     return el('div', 'meter', i);
   }
-  function sensorRow(label: string, st: 'ok' | 'lost' | 'sim'): HTMLElement {
-    return el('div', '', el('span', '', label), el('span', st === 'lost' ? 'lost' : '', t(`hud.sensor.${st}`)));
-  }
   const ruleCard = (r: { yes: string; no: string }): HTMLElement => el('div', 'obj-rule', el('div', 'yes', r.yes), el('div', 'no', r.no));
   function renderHud(s: HudState): void {
     const decay = Math.min(1, Math.max(0, s.decay));
     root.style.setProperty('--decay', String(decay));
-    const list = el('div');
-    let corrupted = corruptStrength;
-    for (const task of s.tasks) {
-      let state = task.state, key = task.textKey;
-      if (state === 'open' && corrupted > 0) { state = 'corrupted'; key = corrupted > 0.6 ? 'task.corrupt2' : 'task.corrupt1'; corrupted = 0; }
-      list.append(el('div', `task ${state}`, t(key)));
+    const now = performance.now();
+    root.classList.toggle('hush', !!s.hush);
+    // Was ausblendet, behält seinen Text: Erst wenn es wieder kommt, wird neu geschrieben.
+    const planOn = s.tasks.length > 0 && (!!s.planOn || now < corruptUntil);
+    planBox.classList.toggle('on', planOn);
+    if (planOn) {
+      let corrupted = corruptStrength;
+      planBox.replaceChildren(el('h3', '', t('hud.tasks')), ...s.tasks.map((task) => {
+        let state = task.state, key = task.textKey;
+        if (state === 'open' && corrupted > 0) { state = 'corrupted'; key = corrupted > 0.6 ? 'task.corrupt2' : 'task.corrupt1'; corrupted = 0; }
+        return el('div', `task ${state}`, t(key));
+      }));
     }
-    const o = s.objective;
-    const objBox: Node[] = [];
-    if (o) {
+    const o = s.objective, objOn = !!o && o.on !== false;
+    tasksBox.classList.toggle('on', objOn);
+    if (o && objOn) {
+      const has = (x: NonNullable<HudObjective['extras']>[number], old: boolean): boolean => (o.extras ? o.extras.includes(x) : old);
       const box = el('div', 'obj');
-      if (!o.quiet) box.append(el('div', 'obj-tag', t('hud.now')));
-      box.append(el('div', 'obj-text', o.count ? `${o.text} (${o.count})` : o.text));
-      if (o.sign) box.append(el('div', 'obj-sign', o.sign));
-      if (o.whyOn && o.why) box.append(el('div', 'obj-why', o.why));
-      if (o.ruleOn && o.rule) box.append(ruleCard(o.rule));
-      if (o.detail) box.append(el('div', 'obj-detail', o.detail));
-      if (o.key) box.append(el('div', 'obj-key', `${t('hud.dryKey')}: `, el('kbd', '', o.key)));
-      if (o.hint) box.append(el('div', 'obj-hint', o.hint));
-      objBox.push(box);
+      if (!o.quiet || o.asked) box.append(el('div', 'obj-text', o.text, ...(o.count ? [' ', el('span', 'obj-count', `(${o.count})`)] : [])));
+      if (o.key) box.append(el('div', 'obj-key', el('kbd', '', o.key)));
+      if (o.sign && has('sign', true)) box.append(el('div', 'obj-sign', o.sign));
+      if (o.why && has('why', !!o.whyOn)) box.append(el('div', 'obj-why', o.why));
+      if (o.rule && has('rule', !!o.ruleOn)) box.append(ruleCard(o.rule));
+      if (o.detail && has('detail', true)) box.append(el('div', 'obj-detail', o.detail));
+      if (o.hint && has('hint', true)) box.append(el('div', 'obj-hint', o.hint));
+      tasksBox.replaceChildren(box);
+      tasksBox.classList.toggle('quiet', !!o.quiet);
+      if (!o.quiet && o.id !== lastObjId) {
+        lastObjId = o.id;
+        tasksBox.classList.remove('fresh'); void tasksBox.offsetWidth; tasksBox.classList.add('fresh');
+      }
     }
-    tasksBox.classList.toggle('quiet', !!o?.quiet);
-    if (o && !o.quiet && o.id !== lastObjId) {
-      lastObjId = o.id;
-      tasksBox.classList.remove('fresh'); void tasksBox.offsetWidth; tasksBox.classList.add('fresh');
-    }
-    tasksBox.classList.toggle('hinted', !!o?.hint);
-    tasksBox.classList.toggle('empty', !s.tasks.length && !o);
-    tasksBox.replaceChildren(el('h3', '', t('hud.tasks')), list, ...objBox);
-    sensBox.replaceChildren(
-      sensorRow(t('hud.cam'), s.sensors.cam),
-      sensorRow(t('hud.mic'), s.sensors.mic),
-      meter(s.sensors.micLevel, s.sensors.micLevel > 0.7),
-      el('div', '', el('span', '', t('hud.eyes')), el('span', '', s.sensors.eyesClosed ? t('hud.eyesClosed') : t('hud.eyesOpen')))
-    );
-    // Im Stream-Modus zeigt die UI nie Gerätenamen oder Vorschau; hier gibt es sowieso keine.
+    // Nachts verrät ein kurzer Ausschlag, dass man gerade zu laut war. Sonst zeigt das Spiel den Pegel nur bei Mikro-Aufgaben.
+    if (s.act >= 2 && !s.coached && s.sensors.mic !== 'lost' && s.sensors.micLevel > 0.7) loudUntil = now + 1500;
+    const loud = now < loudUntil;
+    loudBox.classList.toggle('on', loud);
+    if (loud) loudBox.replaceChildren(el('span', '', t('hud.mic')), meter(s.sensors.micLevel, s.sensors.micLevel > 0.7));
     const pct = Math.round(Math.min(100, Math.max(0, s.completeness)));
-    const bar = el('i'); bar.style.width = `${pct}%`;
-    // Am Anfang sagt „0 %“ niemandem etwas: Der Kasten kommt erst, wenn die Zahl zählt.
-    cellsBox.classList.toggle('off', pct === 0 && s.act === 1);
-    cellsBox.classList.toggle('high', pct >= 70);
-    const ch = s.change;
-    const reason = ch ? [el('div', `change ${ch.n > 0 ? 'up' : 'down'}`, ch.n ? el('b', '', `${ch.n > 0 ? '+' : '−'}${percent(Math.abs(ch.n) / 100)}`) : '', el('span', '', ch.text))] : [];
-    cellsBox.replaceChildren(...reason, el('div', '', `${t('hud.complete')}: ${percent(pct / 100)} ${t('hud.completeSuffix')}`), el('div', 'meter', bar));
+    // Am Anfang sagt „0 %“ niemandem etwas: Die Zahl kommt erst, wenn sie zählt.
+    const pctOn = s.percentOn !== false && !(pct === 0 && s.act === 1);
+    cellsBox.classList.toggle('on', pctOn);
+    if (pctOn) {
+      const bar = el('i'); bar.style.width = `${pct}%`;
+      cellsBox.classList.toggle('high', pct >= 70);
+      const ch = s.change;
+      const reason = ch ? [el('div', `change ${ch.n > 0 ? 'up' : 'down'}`, ch.n ? el('b', '', `${ch.n > 0 ? '+' : '−'}${percent(Math.abs(ch.n) / 100)}`) : '', el('span', '', ch.text))] : [];
+      cellsBox.replaceChildren(...reason, el('div', 'sum', `${t('hud.complete')}: ${percent(pct / 100)}`), el('div', 'meter', bar));
+    }
     promptBox.textContent = s.promptKey ? t(s.promptKey) : '';
     if (s.timer) {
       const i = el('i'); i.style.width = `${Math.round((s.timer.remainingMs / Math.max(1, s.timer.totalMs)) * 100)}%`;
@@ -527,11 +536,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
         el('div', '', `${t('hud.eyes')}: ${s.sensors.eyesClosed ? t('hud.eyesClosed') : t('hud.eyesOpen')}`), el('div', '', `${t('hud.complete')}: ${percent(pct / 100)}`));
     }
   }
-  function flash(text: string, cls = '', minor = false): void {
-    const now = performance.now();
-    if (minor && now < toastReadUntil) return;
+  function flash(text: string, cls = ''): void {
     const secs = noticeSeconds(text) * settings.subtitlePace;
-    toastReadUntil = minor || secs <= 2.5 ? 0 : now + secs * 1000;
     toast.textContent = text;
     toast.className = `toast on ${cls}`.trim();
     if (toastTimer) clearTimeout(toastTimer);
@@ -692,11 +698,11 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       const k = Math.min(1, Math.max(0, intensity)) * settings.dreadScale;
       if (k <= 0) return;
       switch (kind) {
-        case 'flicker': oneShotClass('dmg-flicker', 1200); flash(t('dmg.flicker'), 'dmg', true); break;
+        case 'flicker': oneShotClass('dmg-flicker', 1200); break;
         case 'distort': root.classList.add('dmg-distort'); break;
         case 'blackout': oneShotClass('dmg-blackout', settings.reduceFlashes ? 2000 : 900); break;
         case 'completenessUp': cellsBox.classList.remove('bump'); void cellsBox.offsetWidth; cellsBox.classList.add('bump'); break;
-        case 'taskCorrupt': corruptStrength = Math.max(corruptStrength, k); if (lastHud) renderHud(lastHud); break;
+        case 'taskCorrupt': corruptStrength = Math.max(corruptStrength, k); corruptUntil = performance.now() + 3500; if (lastHud) renderHud(lastHud); break;
         case 'tapeTear': {
           // Waagerechter Riss wie bei kaputtem Magnetband, wächst mit der Stärke.
           const d = el('div', 'tear'); d.style.top = `${10 + Math.random() * 80}%`; d.style.height = `${Math.ceil(k * 14)}px`; hud.append(d);

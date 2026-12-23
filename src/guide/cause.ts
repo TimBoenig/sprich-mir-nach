@@ -85,6 +85,8 @@ export class ChangeLog {
     if (Math.abs(this.sum) < MIN) return null;
     return { n: Math.sign(this.sum) * Math.max(1, Math.round(Math.abs(this.sum))), text: this.text };
   }
+  /** Schreck: Die Meldung ist so lange nicht zu sehen und bleibt dafür danach länger. */
+  hold(seconds: number, now: number): void { if (now - this.last <= SHOW_S) this.last += seconds; }
   reset(): void { this.text = ''; this.sum = 0; this.plain = false; this.last = -Infinity; }
 }
 

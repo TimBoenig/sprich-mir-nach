@@ -27,6 +27,7 @@ def muster(art, u, v, farben, rausch):
     elif art == 'karo':
         gu, gv = (u / .052) % 1, (v / .052) % 1; c = mix(c, a, .45 * ((gu > .5) * 1. + (gv > .5) * 1.)); c = mix(c, b, .75 * np.maximum(smooth(.035, .02, np.abs(gu - .25)), smooth(.035, .02, np.abs(gv - .25)))); c = mix(c, F[-1], .5 * np.maximum(smooth(.03, .015, np.abs(gu - .75)), smooth(.03, .015, np.abs(gv - .75))))
     elif art == 'cord': c *= (1 + .22 * np.cos(u * 2 * np.pi / .0062))[:, None]; c = mix(c, F[0] * 1.3, .25 * smooth(.2, .8, rausch))
+    elif art == 'feinstrick': c *= (1 + .10 * np.cos(u * 2 * np.pi / .0052) + .16 * rausch + .05 * np.cos(v * 2 * np.pi / .0044))[:, None]
     elif art == 'strick': c *= (1 + .20 * np.cos(u * 2 * np.pi / .009) + .10 * np.cos((v + .003 * np.cos(u * 2 * np.pi / .009)) * 2 * np.pi / .0065))[:, None]
     elif art == 'baender':
         z = (v / .15) % 1; lage = [(.0, F[0]), (.30, a), (.42, F[-1]), (.48, b), (.66, F[-1]), (.72, a), (.84, F[0])]

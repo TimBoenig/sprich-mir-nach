@@ -113,8 +113,18 @@ class Haar:
         if kr:
             # Wellen und Korkenzieher: Die Karte schraubt sich um ihre Bahn
             A, lam = kr; w = ph[:, None] + t[None] * lg[:, None] / lam * 6.28; st = smooth(.05, .3, t)[None] * A; C = C + S * (st * np.sin(w))[..., None] + NC * (st * .8 * (1 + np.cos(w)))[..., None]; S = eins(S + NC * (.7 * np.sin(w + .8) * smooth(.1, .4, t)[None])[..., None])
+        if art.get('pony'):
+            # Einzelne Strähnen, die über die Stirn fallen: (Winkel am Haaransatz, Länge, wie weit sie zur Seite kippen in Grad)
+            hinzu = []
+            for a, l, kippt in art['pony']:
+                j = (a / 360 + .5) * NA; i = int(j); p = Q[-3, i] * (1 - j + i) + Q[-3, (i + 1) % NA] * (j - i); weg_ = [p]; k_ = np.radians(kippt)
+                for s in range(seg):
+                    s0, n0 = self.an(leib, weg_[-1][None], 5); quer = eins(np.cross([0, 1., 0], n0[0])); r = -np.cross(n0[0], quer) * np.cos(k_ * (1 + s * .25)) + quer * np.sin(k_ * (1 + s * .25)); q = weg_[-1] + r * (l + .016) / seg; s0, n0 = self.an(leib, q[None], 5); weg_.append(s0[0] + n0[0] * (.0055 - .0030 * s / seg))
+                hinzu.append(weg_)
+            C2 = np.array(hinzu); NC2 = np.stack([self.an(leib, c, 5)[1] for c in C2]); S2 = eins(np.cross(NC2, eins(np.gradient(C2, axis=1)))); z = len(C2)
+            C, S, NC = np.concatenate([C, C2]), np.concatenate([S, S2]), np.concatenate([NC, NC2]); m += z; schicht = np.concatenate([schicht, np.full(z, 1.15)]); haengt = np.concatenate([haengt, np.ones(z, bool)]); ph = np.concatenate([ph, rng.uniform(0, 6.28, z)])
         if haengt.any(): w = ph[:, None] + t[None] * 4; S = np.where(haengt[:, None, None], eins(S + NC * (.6 * np.sin(w))[..., None]), S)
-        kipp = rng.normal(0, .22, m)[:, None, None]; NC = eins(NC + S * kipp); b = np.where(haengt, rng.uniform(.0040, .0085, m), wb * rng.uniform(.75, 1.25, m) * (1.12 - .30 * schicht))[:, None] * (1 - .35 * t[None] ** 2) * (.7 + .3 * smooth(0, .15, t))[None]
+        kipp = rng.normal(0, .22, m)[:, None, None]; NC = eins(NC + S * kipp); b = np.where(haengt, rng.uniform(.0040, .0085, m) * (.7 if art.get('pony') else 1), wb * rng.uniform(.75, 1.25, m) * (1.12 - .30 * schicht))[:, None] * (1 - .35 * t[None] ** 2) * (.7 + .3 * smooth(0, .15, t))[None]
         sp = np.where(schicht < .35, rng.integers(0, 2, m), np.where(schicht < .75, rng.integers(2, 4, m), rng.integers(3, 6, m))); self.karten('haar_k', C, S, NC, b, sp, W=self.kopfgew, fern=art.get('fern', 5))
 
     def rollen(self, art, Q):

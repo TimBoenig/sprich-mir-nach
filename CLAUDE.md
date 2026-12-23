@@ -17,7 +17,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run playtest -- --from act3.calls --to act3.tv` | nur ein Stück davon | |
 | `npm run playtest -- --mode pad` | dasselbe über ein nachgemachtes Gamepad | 120 s |
 | `npm run playtest -- --mode wander` | spielt wie ein Mensch: falsche Reihenfolge (`wander`), trödeln (`idle`), 100 % (`full`), sterben (`die`), Hauptmenü (`quit`), wegsehen und starren (`look`) | 5 bis 15 min |
-| `node tools/playtest/neuling.mjs` | schreibt mit, was ein Neuling liest, und meldet Stellen ohne Ziel (`--from`, `--to`, `--bilder`, `--lang en`) | 6 min |
+| `node tools/playtest/neuling.mjs` | schreibt mit, was ein Neuling liest, meldet Stellen ohne Ziel und misst, wie viel Text im Bild steht (`--from`, `--to`, `--bilder`, `--lang en`) | 6 min |
 | `npm run playtest -- --mode zweit` | zweiter Durchgang, mit den Auftritten der ersten Aufnahme | 5 min |
 | `node tools/playtest/reload.mjs` | lädt jeden Abschnitt mittendrin neu und spielt ihn zu Ende | 6 min |
 | `npm run playtest -- --difficulty full` | auf einem anderen Schwierigkeitsgrad (`visit`, `donation`, `full`) | 80 s |
