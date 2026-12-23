@@ -352,7 +352,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       }
     } else if (tab === 'comfort') {
       body.append(...slider(t('set.dread'), settings.dreadScale, 0, 1, 0.05, (v) => commit({ dreadScale: v }), t('set.dread.hint')));
-      body.append(...check(t('set.flashes'), settings.reduceFlashes, (v) => commit({ reduceFlashes: v })));
+      body.append(...check(t('set.flashes'), settings.reduceFlashes, (v) => commit({ reduceFlashes: v }), t('set.flashes.hint')));
       if (cb.comfortRows) body.append(...cb.comfortRows(widgets));
     } else {
       body.append(...check(t('set.stream'), settings.streamSafe, (v) => { commit({ streamSafe: v, dmcaSafeAudio: v ? true : settings.dmcaSafeAudio }); again(t('set.stream')); }, t('set.stream.hint')));

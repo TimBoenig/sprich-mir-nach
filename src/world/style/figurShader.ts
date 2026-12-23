@@ -7,8 +7,22 @@ import { ShaderChunk } from 'three';
  */
 export const FIGUR_LOCH = 0.25;
 
+/**
+ * Figuren stehen nachts nie voll im Licht: Das Taschenlicht kommt für sie von rechts unten aus der Hand und lässt die andere Gesichtshälfte
+ * schwarz. Ab vier Metern bleibt vor der hellen Wand fast nur der Umriss, erst aus der Nähe erkennt man sie. `sbFackel` ist der Abstand zur
+ * Taschenlampe (materials.ts, LIGHTS_PARS) und gilt nur für diese eine Lampe. Hauslicht, Sonne und Kamerablitz zeigen sie ganz.
+ */
+const SCHEU = `if (sbFackel > 0.0) {
+    float sbNah = 1.0 - smoothstep(1.3, 4.2, sbFackel);
+    directLight.direction = normalize(directLight.direction + vec3(1.15, -0.5, -0.25) * uSbScheu * mix(1.0, 0.7, sbNah));
+    directLight.color *= mix(1.0, mix(0.16, 0.62, sbNah), uSbScheu);
+    sbFackel = 0.0;
+  }`;
 const DIREKT = 'vec3 irradiance = dotNL * directLight.color;';
 const PHYSIK = ShaderChunk.lights_physical_pars_fragment.replace(
+  'void RE_Direct_Physical( const in IncidentLight directLight', 'void RE_Direct_Physical( in IncidentLight directLight',
+).replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', `${SCHEU}
+  float dotNL = saturate( dot( geometryNormal, directLight.direction ) );`).replace(
   DIREKT,
   `vec3 sbWrap = vec3(0.34, 0.13, 0.08) * sbHaut;
   vec3 irradiance = clamp((dot(geometryNormal, directLight.direction) + sbWrap) / (1.0 + sbWrap), 0.0, 1.0) * directLight.color;`,
@@ -16,7 +30,7 @@ const PHYSIK = ShaderChunk.lights_physical_pars_fragment.replace(
 
 export function figurShader(shader: { fragmentShader: string }): void {
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nfloat sbHaut = 0.0;\nfloat sbStumpf = 1.0;')
+    .replace('#include <common>', '#include <common>\nuniform float uSbScheu;\nfloat sbFackel = 0.0;\nfloat sbHaut = 0.0;\nfloat sbStumpf = 1.0;')
     .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
 sbStumpf = diffuseColor.a < 0.64 ? 0.86 : clamp((diffuseColor.a - 0.68) / 0.32, 0.0, 1.0);
 sbHaut = smoothstep(0.042, 0.026, abs(diffuseColor.a - 0.83));

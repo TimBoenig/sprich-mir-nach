@@ -24,7 +24,7 @@ describe('Dunkle Stellen', () => {
     expect(at('archiv', 'act4.echo')).toBe(1);
   });
   it('das Haus wird nach dem Stromausfall deutlich dunkler, finstere Räume sind es sofort', () => {
-    expect(at('sonnengang', 'act2.backhouse')).toBeLessThan(0.3);
+    expect(at('sonnengang', 'act2.backhouse')).toBeLessThan(0.4);
     expect(at('sonnengang', 'act3.boiler')).toBeGreaterThan(at('sonnengang', 'act3.calls'));
     expect(at('hinterhaus', 'act2.backhouse')).toBeGreaterThan(0.8);
   });

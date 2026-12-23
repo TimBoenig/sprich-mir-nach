@@ -126,6 +126,7 @@ export class Style {
     this.setDetail(quality);
     this.materials = new StyleMaterials(this.palette);
     this.lights = new StyleLights(this.scene, this.palette, this.renderer, quality);
+    this.lights.ruhig = this.opts.reduceFlashing;
     this.post = new StylePost(this.renderer, quality);
     this.dust = new Dust(this.scene);
     this.dust.setCount(QUALITY[quality].dust);
@@ -169,7 +170,7 @@ export class Style {
   }
 
   setReduceFlashing(on: boolean): void {
-    this.opts.reduceFlashing = on;
+    this.opts.reduceFlashing = this.lights.ruhig = on;
   }
 
   /** Der Spieler ist in einem anderen Raum: Farbstimmung nachziehen. */
@@ -272,6 +273,7 @@ export class Style {
     this.lights.update(dt, this.time, p, this.camera);
     this.materials.uniforms.uSbBouncePos.value.copy(this.lights.bouncePos);
     this.materials.uniforms.uSbBounceColor.value.copy(this.lights.bounceColor);
+    this.materials.uniforms.uSbScheu.value = this.lights.scheu;
     this.materials.uniforms.uSbRain.value = this.lights.weather.wet;
     let torch = 0;
     for (const f of this.lights.flashlights) torch = Math.max(torch, f.light.intensity / TORCH_CANDELA);

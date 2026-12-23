@@ -21,11 +21,11 @@ export const FINSTER: Record<string, number> = {
 
 /** Im Rest des Hauses wird es mit der Geschichte Schritt für Schritt dunkler. Gilt ab dem Abschnitt bis zum nächsten Eintrag. */
 export const HOUSE: { phase: string; dark: number }[] = [
-  { phase: 'act2.blind1', dark: 0.15 },
-  { phase: 'act2.foley', dark: 0.3 },
-  { phase: 'act3.calls', dark: 0.45 },
+  { phase: 'act2.blind1', dark: 0.35 },
+  { phase: 'act2.foley', dark: 0.5 },
+  { phase: 'act3.calls', dark: 0.6 },
   // Stromausfall: Danach ist das ganze Haus finster
-  { phase: 'act3.boiler', dark: 0.75 },
+  { phase: 'act3.boiler', dark: 0.8 },
 ];
 
 export interface FinsterRoom {
