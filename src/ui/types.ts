@@ -182,13 +182,15 @@ export interface UiCallbacks {
   /** Wenn gesetzt, öffnet Einstellungen von außen und „Zurück“ ruft dies auf. */
   onSettingsBack?(): void;
   /** Kurze Zusatzangaben an Menüeinträgen: Spielstand, Erfolge-Zähler, Bandzeit in der Pause. */
-  menuInfo?(): { continue?: string; achievements?: string; pause?: string };
+  menuInfo?(): { continue?: string; achievements?: string; pause?: string; choices?: string };
   /** Wenn gesetzt (Desktop-App), zeigt das Hauptmenü „Beenden“. */
   onExit?(): void;
   /** Browser: Vollbild umschalten. Fehlt in der Desktop-App. */
   onFullscreen?(): void;
   /** Wenn gesetzt, zeigen Hauptmenü und Pause „Erfolge“; die Übersicht baut src/achievements. */
   buildAchievements?(onBack: () => void): HTMLElement;
+  /** „Entscheidungen“ im Hauptmenü (src/weichen), sichtbar ab dem ersten Ende (`menuInfo().choices`). `onPlay`: zurückgespult, jetzt weiterspielen. */
+  buildChoices?(onBack: () => void, onPlay: () => void): HTMLElement;
   /** Esc schaltet Pause um (Standard true; false, wenn der Kern Esc selbst behandelt). */
   handleEscape?: boolean;
   /** Taste für Clip-Marker (event.code), Standard 'Insert'. */

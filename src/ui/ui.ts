@@ -140,6 +140,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (cb.onContinue && hasSave) list.append(withInfo(btn(t('menu.continue'), '', () => cb.onContinue!()), info.continue));
     list.append(btn(t('menu.start'), '', begin));
     if (cb.slots) { const all = cb.slots.list(); if (all.some((x) => x.used)) list.append(withInfo(btn(t('menu.slots'), '', () => { renderSlots(); show('slots'); }), `${all.filter((x) => x.used).length}/${all.length}`)); }
+    if (cb.buildChoices && info.choices) list.append(withInfo(btn(t('menu.choices'), '', () => ui.showCustom(cb.buildChoices!(() => ui.showMainMenu(), () => cb.onContinue?.()))), info.choices));
     if (cb.buildAchievements) list.append(withInfo(btn(t('menu.achievements'), '', () => openAchievements('main')), info.achievements));
     list.append(btn(t('menu.settings'), '', () => { settingsReturn = 'main'; ui.showSettings(); }));
     if (cb.onExit) list.append(btn(t('menu.exit'), '', () => cb.onExit!()));
