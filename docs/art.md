@@ -14,7 +14,7 @@ Warum dieser Stil: Er wirkt echt statt gezeichnet, ohne Fotorealismus zu brauche
 
 1. **Formen eckig und nüchtern**, wie echte Büromöbel und Wände von 1979. Keine runden Spielzeugformen. 1 Einheit = 1 Meter, Raumhöhe um 2,80 m.
 2. **Materialien nur aus der Fabrik:** `style.materials.get('wall')` oder `style.materials.make({ color: 'petrol' })`. Die Fabrik malt die Texturen selbst und legt sie nach der Lage im Raum auf, Geometrie braucht keine UVs.
-3. **Wände zweiteilig:** oben `wall` (Tapete), unten bis 0,90 m `wainscot` (Holz), dazwischen eine Leiste `trim`. Das macht sofort 1979.
+3. **Wände zweiteilig:** oben die Wand des Ortes (Abschnitt „Wände“), unten bis 0,90 m `wainscot` (Holz), dazwischen eine Leiste `trim`. Das macht sofort 1979.
 4. **Eigene Bilder** (Schilder, Plakate, Türnummern) über `make({ color: 'paper', map: textur })`.
 5. **Licht nur über das Lichtgerüst:** `style.lights.addLamp(...)`. Jede Deckenleuchte ist eine Leuchtfläche (`glow`) plus eine Lampe. Das Hauslicht stirbt mit dem Verfall von selbst.
 6. **Taschenlicht:** `style.lights.createFlashlight(ctx.render.camera)`. Im Dunkeln ist es die wichtigste Lichtquelle und wirft Schatten.
@@ -31,6 +31,7 @@ Warum dieser Stil: Er wirkt echt statt gezeichnet, ohne Fotorealismus zu brauche
 | `petrol` | #2F6F74 | Türen, Linoleum, Akzente |
 | `tinte` | #163F47 | dunkler Teppich (Empfang) |
 | `mint`, `sky`, `sun`, `lilac` | #8FBF9A, #9CC7D8, #E2B04A, #A58FB0 | Tupfer, Pflanzen, Glas, Deko |
+| `oliv`, `samt`, `altrosa` | #83803F, #85354A, #A85F63 | Wände von Regie, Foyer, Maske |
 | `gras`, `laub` | #7C8F45, #5C7A38 | Rasen, Hecken, Bäume und Zimmerpflanzen |
 | `wood` | #7A4A26 | Holz |
 | `coral` | #E2543A | Aufnahme-Rot. Am Anfang sparsam, am Ende die einzige Farbe |
@@ -51,6 +52,29 @@ Flächen werden mit dem Verfall nur etwas grauer und schmutziger. Dunkel wird es
 | 1.00 | **Verstörend** | Schwarz bis auf den Lichtkegel, Monitore und rote Lampen. Schweres Rauschen, Bandrisse, die Dunkelheit greift vom Rand ins Bild. |
 
 Der Wert soll langsam wandern (über Minuten) und nur bei Schocks springen. Vorschlag: Der Kern leitet ihn aus Akt und Vollständigkeit ab (Akt 1 bei 0 bis 0.2, Kipp-Moment Sprung auf 0.7, danach 0.6 bis 1) und gibt denselben Wert an `HudState.decay`.
+
+## Wände: jeder Ort hat seine eigene (23.12.)
+
+Anlass: Das Kreismuster hing in fünf Räumen, vier weitere waren nur gestrichen. Auf Standbildern sah alles gleich aus. Jetzt gilt: **Ein Muster gehört genau einem Ort.** Zuordnung in `src/world/levels/waende.ts`, gemalt wird in `src/world/style/tapeten.ts`, `tests/world.waende.test.ts` passt auf.
+
+| Ort | Wand |
+|---|---|
+| Sonnengang | die Kreise (`wall`, Muster `wallpaper`). Nur hier, dazu hinter dem Glas und auf dem Tapetenmann (`docs/haus.md`) |
+| Empfang | aufgehende Sonnen auf Petrol wie das Zeichen hinter dem Tresen, unten schmale Holzleisten |
+| Wartezimmer | Seetang und Blasen, Porträtwand petrol |
+| Regie | olivgrüne Lochplatten, verschraubt |
+| Teeküche | große Blüten über weißen Fliesen |
+| Foyer | weinrote Samtrauten mit Messingnägeln |
+| Geräuschkammer | Eierkartons |
+| Schneideraum | Kork über petrolfarbener Ölfarbe, Nordwand voller Filmstreifen. Auf einem Bild fehlt die Figur |
+| Maske | Scherenschnitte in ovalen Rahmen, manche leer. Hinter den Gipsmasken glatt, damit man sie abzählen kann |
+| Rohlingslager | rostiges Trapezblech über dunkler Ölfarbe |
+| Kulisse 0417 | Raufaser |
+| übrige Räume | wie gehabt: Ziegel, Schalung, Kacheln, Keilschaum, Holz |
+
+- **Neue Wand:** Maler in `TAPETEN` mit Kachelgröße in `TAPETEN_SCALE`, Eintrag in `WAENDE`. Die Kachel muss an allen Kanten passen (`rundum` hilft). Keine Schrift, gegenüberliegende Wände zeigen das Muster gespiegelt.
+- **Dunkle Kritzeleien und Abdrücke** brauchen eine mittelhelle Wand dahinter. Deshalb Kork und nicht überall Filmstreifen.
+- Löcher und Fugen machen eine Wand von Weitem viel dunkler als ihre Farbe. Immer mit `rundgang.mjs` prüfen, hell und mit `--torch`.
 
 ## Geräte (22.12.)
 

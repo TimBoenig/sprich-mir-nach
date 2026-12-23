@@ -18,14 +18,14 @@ Leitgedanke: Das Haus ist eine Kopie seiner selbst, und Kopien haben Fehler. An 
 | Abschnitt | Stelle | Ablauf |
 |---|---|---|
 | act2.foley | Licht unter der Tür | Unter der Tür zur Regie brennt Licht, zwei Füße stehen davor. Kommt man näher, treten sie weg, das Licht geht aus, einmal bewegt sich die Klinke. |
-| act2.darkroom, act2.phone | Tapete hinter dem Glas | Hinter Glastür und Fenstern von Empfang und Wartezimmer ist keine Straße mehr, nur noch Tapete. Bis zum Telefon. |
+| act2.darkroom, act2.phone | Tapete hinter dem Glas | Hinter Glastür und Fenstern von Empfang und Wartezimmer ist keine Straße mehr, nur noch die Kreistapete des Sonnengangs, die sonst nirgends hängt. Bis zum Telefon. |
 | act3.lures | Die Tapete sieht hin | Muster im Gang öffnen sich zu Augen, aber nur außerhalb des Lichtkegels. Sie folgen dem Spieler und schließen sich im Licht. Vor dem Schneideraum gehen alle auf einmal zu. |
 | act3.slides | Schatten ohne Körper | Im Hinterhaus läuft ein Schatten vor dem Spieler her. Bleibt der stehen, macht er zwei Schritte zu viel und dreht sich um. Er geht durch die Lagertür. |
 | act3.show (Flucht) | Der Empfang steht kopf | Möbel an der Decke, Lampen am Boden, Boden und Decke vertauscht. Die Möbel sperren nicht. Zurück, sobald der Raum nicht mehr im Bild ist. |
 | act3.plan | Etwas in der Wand | Gesicht und Hände drücken von hinten gegen die Tapete, folgen dem Spieler ein Stück und ziehen sich zurück. In Akt 4 ist die Tapete genau dort heruntergerissen. |
 | act3.blackout | Der Gang ist länger | Nach dem Stromausfall hört der Gang nicht auf. Ganz hinten dieselbe orange Tür, darunter Licht. Kurz vor dem Lager ein Schlag, eine halbe Sekunde finster, und die Wand steht wieder da. |
 
-Dazu dauerhaft die Requisite `tapetenbahn` (Orte in `levels/einrichtung.ts`): Ab dem Verfall `ab` hängt eine Bahn herunter, dahinter stehen Größenmarken mit Nummern, Striche, „Hier war meine Tür.“ Sie wechselt nie, solange jemand hinsieht.
+Dazu dauerhaft die Requisite `tapetenbahn` (Orte in `levels/einrichtung.ts`, `muster` ist die Tapete des Raums): Ab dem Verfall `ab` hängt eine Bahn herunter, dahinter stehen Größenmarken mit Nummern, Striche, „Hier war meine Tür.“ Sie wechselt nie, solange jemand hinsieht.
 
 ## Aufbau
 

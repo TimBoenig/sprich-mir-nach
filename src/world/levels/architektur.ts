@@ -2,6 +2,7 @@ import type { ConnectionDef, MaterialRef, PropDef, RoomDef, RoomPatch } from '..
 import { DEFAULT_ROOM_H } from '../core/defs';
 import { wall } from './bausteine';
 import { tr } from '../../i18n/lang';
+import { WAENDE } from './waende';
 
 /**
  * Bauliche Gestalt der Räume (Requisiten aus props/architektur.ts): Decken, Bögen, Sockel, Wandbilder, Geländer.
@@ -68,7 +69,7 @@ const BAU: Record<string, Bau> = {
     p('hinter_kulisse_2', 'kulissenwand', { x: 5.4, z: 0 }, { w: 4.55, felder: [{ text: tr('WAND NORD\nEmpfang'), y: 0.7 }, { text: tr('TÜR\nnur gemalt'), art: 'tuer', y: 0.62 }, { text: tr('MUTTER\nwinkend'), art: 'mutter' }] }),
     p('hinter_marken', 'standmarken', { x: 0, z: 0 }, { orte: [[1.3, 1.05, '0388'], [2.9, 0.85, '0402'], [4.6, 1.15, '0409'], [7.0, 1.0, '0416'], [8.4, 1.2, '0417']] }),
   ] },
-  rohlingslager: { patch: { ceiling: beton, wall: ziegel, wainscot: 1.05, wainscotMaterial: oelfarbe('petrol') }, props: (r) => [
+  rohlingslager: { patch: { ceiling: beton, wall: WAENDE.rohlingslager, wainscot: 1.05, wainscotMaterial: oelfarbe('tinte') }, props: (r) => [
     raster(r, [3.6, 5.7], [], { ...RIPPE, h: 0.18 }),
     p('lager_bahn', 'foerderbahn', { x: 0, z: 0, y: hoehe(r) }, { punkte: [[0.9, 1.15], [8.1, 1.15], [8.1, 2.95], [0.9, 2.95], [0.9, 4.65], [8.1, 4.65], [8.1, 6.35], [1.2, 6.35]] }),
   ] },

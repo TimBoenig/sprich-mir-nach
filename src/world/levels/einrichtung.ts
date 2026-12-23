@@ -19,7 +19,7 @@ const DEKO: Record<string, PropDef[]> = {
     p('empfang_korb', 'papierkorb', { x: 0.35, z: 3.75 }),
     p('empfang_loescher', 'feuerloescher', wall(S.empfang, 'e', 4.75, 1.1)),
     p('empfang_plakat', 'plakat', wall(S.empfang, 'n', 2.15, 1.45, 0.005), { art: 'konzert', w: 0.48 }),
-    bahn('empfang', S.empfang, 'e', 5.35, { w: 0.7, ab: 0.67, bis: 1.2, inhalt: 'striche' }),
+    bahn('empfang', S.empfang, 'e', 5.35, { w: 0.7, ab: 0.67, bis: 1.2, inhalt: 'striche', muster: 'sonnen' }),
   ],
   wartezimmer: [
     p('warte_korb', 'papierkorb', { x: 3.62, z: 5.72 }, { color: 'orange' }),

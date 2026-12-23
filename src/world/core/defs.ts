@@ -30,6 +30,8 @@ export interface MatSpec {
   emissiveIntensity?: number;
   opacity?: number;
   doubleSided?: boolean;
+  /** Rußschatten in Menschenform zulassen (wie bei der Vorlage `wall`). */
+  ghosts?: boolean;
   noJitter?: boolean;
 }
 

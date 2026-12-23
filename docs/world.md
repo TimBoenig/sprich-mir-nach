@@ -358,7 +358,7 @@ Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Bauteil
 
 ## Stil „Band 1979“
 
-Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `false` für Beton, Akustik und Studio). Formen eckig (`rbox` rundet nicht mehr). Deckenlicht als Leuchtstoffkasten. Schilder nehmen das Raumlicht an. Rohlinge in dunkler Kleidung mit bleichem Kopf, Maße wie `createRohling` des Stils, aber mit beweglichen Armen und Sitzhaltung.
+Wände: oben die Wand des Ortes (`levels/waende.ts`, `docs/art.md` „Wände“), unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `false` für Beton, Akustik und Studio). Formen eckig (`rbox` rundet nicht mehr). Deckenlicht als Leuchtstoffkasten. Schilder nehmen das Raumlicht an. Rohlinge in dunkler Kleidung mit bleichem Kopf, Maße wie `createRohling` des Stils, aber mit beweglichen Armen und Sitzhaltung.
 
 ## Abweichungen und offene Punkte
 

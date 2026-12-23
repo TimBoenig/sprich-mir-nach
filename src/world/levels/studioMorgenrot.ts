@@ -11,6 +11,7 @@ import { mitArchitektur, tiefenarchiv, tiefenVerbindungen } from './architektur'
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
 import { tr } from '../../i18n/lang';
+import { WAENDE } from './waende';
 
 /**
  * STUDIO MORGENROT, der Schauplatz aus docs/story.md (Raumliste in Abschnitt 11, R01 bis R17).
@@ -82,7 +83,7 @@ const empfangLicht = (nacht: boolean): LampDef[] => [
 ];
 const empfang: RoomDef = {
   id: 'empfang', name: tr('Empfang'), x: 0, z: 0, ...empfangSize, surface: 'teppich',
-  floor: { color: 'tinte', pattern: 'carpet', grime: 1.4, roughness: 1 }, wall: 'wall',
+  floor: { color: 'tinte', pattern: 'carpet', grime: 1.4, roughness: 1 }, wall: WAENDE.empfang, wainscotMaterial: WAENDE.lamellen,
   windows: [{ side: 'w', at: 4.7, width: 1.6 }],
   // Leuchten in den Balken (strahlendecke), dazu der Schein der Sonne
   lamps: empfangLicht(false),
@@ -155,7 +156,7 @@ const warteLicht = (wasser: number): LampDef[] => [
 const wartezimmer: RoomDef = {
   id: 'wartezimmer', name: 'Wartezimmer', x: 8.2, z: 0, ...warteSize, surface: 'teppich',
   // Blauer Teppich, orangefarbene Insel: Der Raum liegt „unter Wasser“, in der Mitte steht die Aquariumsäule (props/aquarium.ts)
-  floor: { color: 'petrol', pattern: 'carpet', patternColor: 'black', grime: 1 }, wall: { color: 'cream' }, walls: { n: { material: 'wallAccent' } },
+  floor: { color: 'petrol', pattern: 'carpet', patternColor: 'black', grime: 1 }, wall: WAENDE.wartezimmer, walls: { n: { material: 'wallAccent' } },
   windows: [{ side: 'e', at: 1.7, width: 1.6 }, { side: 'e', at: 4.0, width: 1.6 }],
   // Das Licht des Kranzes kommt aus zwei Lampen neben der Säule, das Wasser leuchtet selbst und geht nie aus
   lamps: warteLicht(0.45),
@@ -272,7 +273,7 @@ const sonnengang: RoomDef = {
 const regieSize = { w: 5, d: 4.5 };
 const regie: RoomDef = {
   id: 'regie', name: tr('Regie'), x: -2.4, z: -4.7, ...regieSize, surface: 'teppich',
-  floor: { color: 'tinte', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.14 }, wall: 'wall',
+  floor: { color: 'tinte', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.14 }, wall: WAENDE.regie,
   // Lampe 1: Zeiger und Lämpchen des Pults leuchten weiter, wenn das Raumlicht aus ist
   lamps: [{ x: 2.5, z: 2.6 }, { x: 2.6, z: 1.15, y: 1.25, kind: 'point', color: 'cream', range: 3.2, intensity: 0.14, always: true, fixture: 'none' }],
   props: [
@@ -344,7 +345,7 @@ const teeSize = { w: 4.5, d: 4 };
 const teekueche: RoomDef = {
   wainscot: false,
   id: 'teekueche', name: tr('Teeküche'), x: 6.0, z: -4.2, ...teeSize, surface: 'fliese',
-  floor: 'tiles', wall: { color: 'sun', pattern: 'wallpaper', patternColor: 'orange', patternScale: 0.6 },
+  floor: 'tiles', wall: WAENDE.teekueche,
   // Die Pendelleuchte über dem Tisch macht das Licht, die Decke hilft nur
   lamps: [{ x: 2.6, z: 2.7, y: 1.66, angle: 1.2, intensity: 0.2, fixture: 'none' }, { x: 1.9, z: 1.7, intensity: 0.36 }],
   props: [
@@ -510,7 +511,7 @@ const schnittMonitore: PropDef[] = Array.from({ length: 6 }, (_, i) => ({
 }));
 const schneideraum: RoomDef = {
   id: 'schneideraum', name: 'Schneideraum', x: -2.4, z: -14.6, ...schnittSize, surface: 'linoleum', tags: ['finster'], lightsOn: false,
-  floor: { color: 'fog', pattern: 'tiles', patternScale: 0.4 }, wall: { color: 'cream', grime: 1.5 },
+  floor: { color: 'fog', pattern: 'tiles', patternScale: 0.4 }, wall: WAENDE.schneideraum, wainscotMaterial: WAENDE.schnittsockel, walls: { n: { material: WAENDE.filmwand } },
   lamps: [{ x: 2.5, z: 2.8, range: 6 }],
   triggers: [{ id: 'schnitt_betreten', once: true }],
   props: [

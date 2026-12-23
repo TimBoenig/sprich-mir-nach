@@ -69,7 +69,7 @@ const INHALT: Record<string, Putz> = {
 registerProp('tapetenbahn', (b) => {
   /**
    * Eine Bahn Tapete hat sich oben gelöst und hängt vornüber, dahinter der alte Putz. Ursprung auf der Wand am Boden.
-   * params: w, oben (Oberkante), bis (so tief ist sie abgelöst), ab (Verfall, ab dem sie hängt), inhalt. Wechselt nie, während jemand hinsieht.
+   * params: w, oben (Oberkante), bis (so tief ist sie abgelöst), ab (Verfall, ab dem sie hängt), inhalt, muster (Tapete des Raums, Standard Kreise). Wechselt nie, während jemand hinsieht.
    */
   const w = b.p('w', 0.5), oben = b.p('oben', 2.78), bis = b.p('bis', 1.3), ab = b.p('ab', 0.6), h = oben - bis, inhalt = INHALT[b.p('inhalt', 'masse')];
   const g = put(b.group, part('bahn'));
@@ -102,7 +102,7 @@ registerProp('tapetenbahn', (b) => {
   for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const a = i * (m + 1) + k, c = a + m + 1; idx.push(a, a + 1, c, a + 1, c + 1, c, per + a, per + c, per + a + 1, per + a + 1, per + c, per + c + 1); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const blatt = put(g, new THREE.Mesh(geo, b.m({ color: 'clay', grime: 2, roughness: 1, pattern: 'wallpaper', patternColor: 'brown' } as never)), 0, bis, 0);
+  const blatt = put(g, new THREE.Mesh(geo, b.m({ color: 'clay', grime: 2, roughness: 1, pattern: b.p('muster', 'wallpaper'), patternColor: 'brown' } as never)), 0, bis, 0);
   blatt.userData.ownGeometry = true; blatt.receiveShadow = true;
   g.visible = false;
   let weg = 1;
