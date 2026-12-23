@@ -6,6 +6,7 @@ import { codeLabel } from '@core/input';
 import { DIFFICULTIES, RECOMMENDED } from '@core/difficulty';
 import type { Consent, DamageKind, FailReport, HudState, Settings, SlotView, Ui, UiCallbacks, Widgets } from './types';
 import { btn, el } from './dom';
+import { reportButton } from './device-tabs';
 import { setLang, t, formatTime } from './i18n';
 import { applyStreamRules, loadSettings, saveSettings } from './settings';
 import { cardToBlob, drawFailCard } from './failcard';
@@ -352,6 +353,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (cb.onPauseRestart) list.append(btn(t('menu.restart'), '', () => cb.onPauseRestart!()));
     list.append(btn(t('menu.quit'), '', () => cb.onQuitToMenu()));
     p.append(list);
+    if (cb.copyReport) p.append(reportButton(cb.copyReport, 'leise'));
     // Was die Prozentzahl bedeutet, stand im Spiel nur einmal kurz da.
     if ((lastHud?.act ?? 0) >= 2) p.append(el('p', 'tag percent', `${t('hud.complete')}: ${Math.round(lastHud!.completeness)} ${t('hud.completeSuffix')}. ${t('hud.completeTold')}`));
     const f = frame('list', '❚❚ PAUSE', p, info.pause);

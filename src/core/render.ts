@@ -5,6 +5,7 @@
  *   ctx.render.setRenderScale(0.5);
  */
 import * as THREE from 'three';
+import { installMatrixMemo } from './matrices';
 import { MAX_OUTPUT_HEIGHT, type QualityLevel } from './quality';
 
 export type RenderPipeline = (dt: number) => void;
@@ -26,6 +27,7 @@ export class RenderHost {
   height = 1;
 
   constructor(readonly container: HTMLElement) {
+    installMatrixMemo();
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -49,6 +51,9 @@ export class RenderHost {
     this._quality = level;
     this.resize();
   }
+
+  /** Wie groß die Szene gerechnet wird, gemessen an der Grafikstufe (Automatik, Ereignis graphics:scale). */
+  sceneScale = 1;
 
   /** Name der Grafikkarte für den Fehlerbericht. */
   gpuName(): string {

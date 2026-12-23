@@ -108,9 +108,18 @@ export function displayTab(ctx: GameContext): SettingsTab {
       out.push(w.select(t('set.fps'), String(s.fpsLimit), [['0', t('set.fps.none')], ['30', '30'], ['60', '60'], ['120', '120'], ['144', '144']], (v) => set({ fpsLimit: Number(v) })));
       out.push(...w.slider(t('set.brightness'), s.brightness, 0.5, 1.5, 0.05, (v) => set({ brightness: v }), t('set.brightness.hint')));
       out.push(...w.slider(t('set.fov'), s.fov, 60, 100, 1, (v) => set({ fov: v })));
+      const report = reportButton(() => ctx.services.get('report').copy());
+      out.push(report, el('p', 'hint', t('report.hint')));
       return out;
     },
   };
+}
+
+/** Kopiert Bildrate, Grafikkarte und Fehler als Text. Die Beschriftung sagt, ob es geklappt hat. */
+export function reportButton(copy: () => Promise<boolean>, cls = 'ghost'): HTMLButtonElement {
+  const b = btn(t('report.copy'), cls, () => { void copy().then((ok) => { b.textContent = t(ok ? 'report.done' : 'report.fail'); }); });
+  b.dataset.keep = 'report';
+  return b;
 }
 
 /** Kamera- und Mikrofon-Auswahl samt Anzeige, ob beides ankommt. */

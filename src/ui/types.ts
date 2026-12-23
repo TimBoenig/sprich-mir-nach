@@ -177,6 +177,8 @@ export interface UiCallbacks {
   onClipMarker?(tMs: number): void;
   /** true: Hauptmenü-Start geht ohne Einwilligungsseite durch (der Kern ruft 'optin' selbst auf). */
   skipConsentGate?: boolean;
+  /** Wenn gesetzt, zeigt die Pause „Technik-Bericht kopieren“. */
+  copyReport?(): Promise<boolean>;
   /** Wenn gesetzt, zeigt die Pause „Neu beginnen“. */
   onPauseRestart?(): void;
   /** Wenn gesetzt, öffnet Einstellungen von außen und „Zurück“ ruft dies auf. */

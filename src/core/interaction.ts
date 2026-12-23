@@ -77,6 +77,7 @@ export class InteractionSystem {
       ctx.bus.emit('interact:focus', { id: hit?.id ?? null, prompt: hit ? resolvePrompt(hit) : null });
     }
     ctx.services.get('ui').showPrompt(view ? view.prompt() : hit ? resolvePrompt(hit) : null);
+    if (!hit && !view && this.enabled && ctx.input.locked && ctx.input.wasPressed('interact')) ctx.bus.emit('interact:miss', {});
     if (hit && ctx.input.wasPressed('interact')) {
       ctx.bus.emit('interact:use', { id: hit.id });
       try { hit.onInteract(ctx); } catch (e) { console.error(`[interaction] ${hit.id}`, e); }

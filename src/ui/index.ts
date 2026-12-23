@@ -138,6 +138,7 @@ export default defineModule({
         extraTabs: [controlsTab(ctx), displayTab(ctx)],
         sensorRows: (w) => deviceRows(ctx, w),
         input: { device: () => ctx.input.device, label: (a) => ctx.input.label(a) },
+        copyReport: () => ctx.services.get('report').copy(),
       } : {}),
       ...(ctx.input ? { controls: () => {
         const pad = ctx.input.device === 'pad', k = (a: string) => ctx.input.label(a);

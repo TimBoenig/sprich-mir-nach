@@ -353,6 +353,7 @@ export const EN: Record<string, string> = {
   "Zum Titel": "Back to title",
   "Fehlerbericht kopieren": "Copy error report",
   "Kopiert": "Copied",
+  "Der erste Start dauert länger, danach geht es schneller.": "The first start takes longer. After that it is faster.",
   "Kopieren ging nicht": "Could not copy",
   "Die Grafik konnte nicht starten. Bitte schließe den Browser ganz, öffne ihn neu und prüfe, ob die Hardwarebeschleunigung an ist. Dein Stand bleibt erhalten.": "Graphics could not start. Please close the browser completely, open it again and check that hardware acceleration is on. Your progress is kept.",
   "Du bist dran": "Your turn",

@@ -526,6 +526,15 @@ export class StylePost {
   private readonly size = new Vector2(0, 0);
   private readonly inner = new Vector2(1, 1);
   private lines = 540;
+  private scale = 1;
+
+  /** Szene mit weniger Zeilen rechnen als die Stufe vorsieht. Das Bandbild darüber bleibt in voller Größe. */
+  setScale(scale: number): void {
+    if (scale === this.scale) return;
+    this.scale = scale;
+    this.size.set(0, 0); // nächstes setSize() rechnet neu
+  }
+
 
   constructor(
     private readonly renderer: WebGLRenderer,
@@ -689,7 +698,7 @@ export class StylePost {
     const h = Math.max(1, Math.floor(height));
     if (w === this.size.x && h === this.size.y) return;
     this.size.set(w, h);
-    const ih = Math.min(h, this.lines);
+    const ih = Math.min(h, Math.round(this.lines * this.scale));
     const iw = Math.max(1, Math.round((w / h) * ih));
     this.inner.set(iw, ih);
     this.rtScene.setSize(iw, ih);
@@ -743,12 +752,20 @@ export class StylePost {
   /** Brauchen die Flächen einen Glanzwert im Alphakanal? */
   get reflects(): boolean { return !!this.rtReflectA; }
 
+  /** Shader der Szene für den jetzigen Stand der Lampen übersetzen. */
+  compileScene(scene: Scene, camera: Camera): Promise<unknown> {
+    const r = this.renderer, before = r.getRenderTarget();
+    r.setRenderTarget(this.rtScene); // das Ziel bestimmt Farbraum und Tonwerte und damit den Shader
+    const ready = r.compileAsync(scene, camera);
+    r.setRenderTarget(before);
+    return ready;
+  }
+
   /** Shader der Szene und aller benutzten Bildstufen vorab übersetzen. Wartet, bis die Grafikkarte fertig ist. */
   async prepare(scene: Scene, camera: Camera): Promise<void> {
     const r = this.renderer, jobs: Promise<unknown>[] = [];
-    // Das Ziel bestimmt Farbraum und Tonwerte und damit den Shader.
+    jobs.push(this.compileScene(scene, camera));
     r.setRenderTarget(this.rtScene);
-    jobs.push(r.compileAsync(scene, camera));
     const quad = (m: ShaderMaterial): void => { this.quad.material = m; jobs.push(r.compileAsync(this.quadScene, this.quadCamera)); };
     if (this.rtAoA) quad(this.ao);
     if (this.rtHazeA) quad(this.haze);

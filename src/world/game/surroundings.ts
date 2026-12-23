@@ -137,11 +137,13 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
   const { mat: farMat, uniforms: wetness } = kulissenMaterial();
   const far = mesh('far', m.build(), farMat);
   far.frustumCulled = false;
+  // Eigenes Material: Teilten sich Kronen und Häuser eines, suchte three.js bei jedem Wechsel zwischen beiden den Shader neu heraus
+  const krone = kulissenMaterial(wetness).mat;
   for (const c of buildCrowns(TREES, isFarTree, mulberry(1987))) {
-    const o = new THREE.InstancedMesh(c.geo, farMat, c.count);
+    const o = new THREE.InstancedMesh(c.geo, krone, c.count);
     o.name = `surroundings:krone:${c.name}`;
     c.place(o);
-    owned.push({ geo: c.geo, mat: farMat, ownMat: true });
+    owned.push({ geo: c.geo, mat: krone, ownMat: true });
     group.add(o);
   }
   const druck = tafeln.build();
@@ -343,6 +345,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
       // Im Morgenrot steht die Straße als dunkler Umriss vor dem roten Himmel, nachts kühl
       druckMat.color.set(mode === 'dawn' ? '#5a3d3c' : mode === 'night' ? '#aebcd0' : '#ffffff');
       farMat.color.set(mode === 'dawn' ? '#5a3d3c' : mode === 'night' ? '#aebcd0' : '#ffffff');
+      krone.color.copy(farMat.color);
       ton.value.set(mode === 'dawn' ? '#7a4a44' : '#ffffff');
       // Wechsel zwischen Tag und Nacht passiert, wenn der Spieler ohnehin nichts sieht: Gestalten sofort setzen
       stage = -1;
@@ -374,7 +377,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
     },
     dispose() {
       scene.remove(group);
-      for (const o of owned) { o.geo.dispose(); if (o.ownMat && !opts.make) o.mat.dispose(); else if (o.mat instanceof THREE.MeshBasicMaterial || o.mat === farMat) o.mat.dispose(); }
+      for (const o of owned) { o.geo.dispose(); if (o.ownMat && !opts.make) o.mat.dispose(); else if (o.mat instanceof THREE.MeshBasicMaterial || o.mat === farMat || o.mat === krone) o.mat.dispose(); }
     },
   };
   paintSky(); paintGlow();

@@ -207,6 +207,8 @@ export interface Settings {
   graphics: QualitySetting;
   /** Was die Automatik auf diesem Rechner gefunden hat, null vor der ersten Messung. */
   graphicsFound: import('./quality').AutoLevel | null;
+  /** Auflösung, die die Automatik dazu gefunden hat, 1 ist voll. */
+  graphicsScale: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -243,6 +245,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideName: false,
   graphics: 'auto',
   graphicsFound: null,
+  graphicsScale: 1,
 };
 
 // ---------------------------------------------------------------- services
@@ -363,6 +366,8 @@ export interface HorrorApi {
 export interface Services {
   /** Fullscreen in the browser. Missing in the desktop app and where the browser has none. */
   browser: { toggle(): void; set(on: boolean): void };
+  /** Technik-Bericht (report.ts): Text ansehen oder in die Zwischenablage kopieren. */
+  report: { text(): string; copy(): Promise<boolean> };
   world: WorldApi;
   audio: AudioApi;
   ui: UiApi;

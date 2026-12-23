@@ -7,6 +7,8 @@
 - Mac ohne Apple-Zertifikat: nur „ad hoc“ signiert, der Nutzer muss den ersten Start in den Systemeinstellungen erlauben. Für die Veröffentlichung: `CSC_LINK`/`CSC_KEY_PASSWORD` setzen und `notarize` in `desktop/package.json` einschalten.
 - Startoptionen: `--fullscreen`, `--windowed`, `--debug`. F11 schaltet um. Fenster, Größe und VSync liegen in `display.json` im Benutzerordner; VSync wirkt erst nach Neustart. Vollbild ist randlos, exklusives Vollbild gibt es in Chromium nicht.
 - Kein Netz: `host-resolver-rules` löst keinen Namen außer localhost auf, damit auch Chromium selbst (Wörterbücher, Komponenten) nichts abruft. Wer später einen Server braucht, muss das dort ausnehmen.
+- Zwei Grafikchips im Laptop: `force_high_performance_gpu` nimmt den starken.
+- Zwischenablage (`clipboard-sanitized-write`) ist erlaubt, sonst ginge „Technik-Bericht kopieren“ nicht. Dateien liest `app://` nebenher, damit Eingaben dabei nicht stocken.
 - Ungeprüft: echtes Windows, echter Mac, Steam Deck, echtes Gamepad, echte Kamera.
 
 ## Steuerung

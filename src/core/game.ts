@@ -29,7 +29,8 @@ import { DebugOverlay, KeyEyelids, MockKeyHelp } from './debug';
 import { runOptIn } from './boot';
 import { CrashGuard } from './crash';
 import { AutoQuality, guessLevel } from './quality';
-import { loadingDone, loadingProgress, nextPaint } from './loading';
+import { buildName, copyText, TechReport } from './report';
+import { loadingDone, loadingPatience, loadingProgress, nextPaint, whileMoving } from './loading';
 
 /** So lange (und mindestens so viele Bilder) darf ein Kernteil am Stück scheitern, bevor der Neustart kommt. */
 const FATAL_SECONDS = 2;
@@ -38,8 +39,13 @@ const FATAL_FRAMES = 8;
 const MIC_GONE_S = 4;
 /** So lange darf die Grafikkarte weg sein (Treiber-Neustart dauert meist ein, zwei Sekunden). */
 const CONTEXT_TIMEOUT_MS = 8000;
-/** So lange wartet der Start höchstens auf die Shader. Danach übersetzt die Grafikkarte den Rest beim ersten Bild. */
-const SHADER_WAIT_MS = 20000;
+/**
+ * Der Start wartet auf die Shader, solange es vorangeht. Kommt so lange keiner dazu oder dauert es insgesamt zu lange, geht es ohne den Rest los,
+ * und die Grafikkarte übersetzt ihn beim ersten Blick. Zu früh loszulegen hieße auf langsamen Rechnern ein stehendes Bild.
+ */
+const SHADER_STALL_MS = 20000, SHADER_MAX_MS = 120000;
+/** Dauert das Laden länger, sagt die Anzeige, dass es nur beim ersten Mal so ist. */
+const PATIENCE_MS = 6000;
 
 export interface GameOptions {
   container: HTMLElement;
@@ -62,6 +68,10 @@ export class Game {
   private pad!: GamepadDriver;
   readonly crash = new CrashGuard();
   private auto: AutoQuality;
+  private report: TechReport;
+  /** Wann der Abschnitt begann und wie lange der Start gedauert hat, für den Technik-Bericht. */
+  private phaseAt = 0;
+  private startInfo = '';
   private failures = new Map<string, { row: number; since: number; total: number; fatal: boolean }>();
 
   constructor(private opts: GameOptions) {
@@ -133,9 +143,11 @@ export class Game {
     if (ctx.debug) this.debugOverlay = new DebugOverlay(ctx, opts.uiRoot);
     this.keyHelp = new MockKeyHelp(ctx, opts.uiRoot);
     this.eyelids = new KeyEyelids(ctx, opts.container);
-    this.auto = new AutoQuality(ctx.settings.graphicsFound ?? guessLevel(render.gpuName()));
+    this.auto = new AutoQuality(ctx.settings.graphicsFound ?? guessLevel(render.gpuName()), ctx.settings.graphicsScale);
     this.applyQuality();
     const gpu = render.gpuName();
+    this.report = new TechReport(`${buildName()} ${gpu}`);
+    this.wireReport(gpu);
     this.crash.info = () => `Grafik: ${gpu} · Stufe ${render.quality} · ${render.width}x${render.height} @${window.devicePixelRatio}\nBrowser: ${navigator.userAgent}`;
     if (!getDesktop()) this.wireBrowser();
     this.wireFlow();
@@ -159,9 +171,19 @@ export class Game {
     }
     loadingProgress(0.7);
     await nextPaint();
+    const built = performance.now(), patience = setTimeout(loadingPatience, PATIENCE_MS);
+    let ready = 0, all = 0, complete = false;
     try {
-      await Promise.race([ctx.render.prepare?.(), new Promise((r) => setTimeout(r, SHADER_WAIT_MS))]);
+      complete = await whileMoving(ctx.render.prepare?.() ?? Promise.resolve(), () => {
+        const list = (ctx.render.renderer.info.programs ?? []) as unknown as { isReady(): boolean }[];
+        all = list.length;
+        ready = list.filter((p) => p.isReady()).length;
+        if (all) loadingProgress(0.7 + 0.28 * (ready / all));
+        return ready;
+      }, SHADER_STALL_MS, SHADER_MAX_MS);
     } catch (e) { console.warn('[game] Shader vorab übersetzen', e); }
+    clearTimeout(patience);
+    this.startInfo = `Start: Haus nach ${(built / 1000).toFixed(1)} s, Shader noch einmal ${((performance.now() - built) / 1000).toFixed(1)} s${complete ? '' : ` (abgebrochen bei ${ready} von ${all})`}`;
     loadingProgress(1);
     ctx.bus.emit('game:ready', {});
     this.running = true;
@@ -197,6 +219,7 @@ export class Game {
       if (t < this.nextFrame - 0.5) return;
       this.nextFrame = Math.max(this.nextFrame + 1000 / limit, t);
     }
+    const began = performance.now();
     const rawDt = Math.max(0, (t - this.last) / 1000);
     const realDt = Math.min(0.1, rawDt);
     this.last = t;
@@ -250,6 +273,9 @@ export class Game {
     this.eyelids?.update();
     this.guard('render', () => ctx.render.render(dt), true);
     ctx.input.endFrame();
+    const now = performance.now();
+    if (time.paused || ctx.director.act === 'boot' || ctx.render.contextLost) this.report.gap();
+    else this.report.frame(ctx.director.current ?? '-', rawDt * 1000, now - began, (now - this.phaseAt) / 1000);
   };
 
   /**
@@ -277,6 +303,11 @@ export class Game {
   private applyQuality(): void {
     const { ctx } = this;
     const level = ctx.settings.graphics === 'auto' ? this.auto.level : ctx.settings.graphics;
+    const scale = ctx.settings.graphics === 'auto' ? this.auto.scale : 1;
+    if (scale !== ctx.render.sceneScale) {
+      ctx.render.sceneScale = scale;
+      ctx.bus.emit('graphics:scale', { scale });
+    }
     if (level === ctx.render.quality) return;
     ctx.render.setQuality(level);
     ctx.bus.emit('graphics:quality', { level });
@@ -287,10 +318,37 @@ export class Game {
     const { graphics, fpsLimit } = ctx.settings;
     if (fpsLimit > 0 && fpsLimit < 45) return; // selbst gewählte Grenze ist kein Ruckeln
     if (graphics !== 'auto' || ctx.time.paused || ctx.director.act === 'boot' || ctx.render.contextLost) return;
-    const level = this.auto.frame(rawDt);
-    if (!level) return;
-    console.info(`[game] Grafik-Automatik: ${level}`);
-    ctx.save.updateSettings({ graphicsFound: level }); // löst settings:change und damit applyQuality aus
+    const step = this.auto.frame(rawDt);
+    if (!step) return;
+    console.info(`[game] Grafik-Automatik: ${step.level}, Auflösung ${step.scale}`);
+    this.report.note(`Automatik: ${step.level}, Szene ${Math.round(step.scale * 100)} % in ${ctx.director.current}`);
+    ctx.save.updateSettings({ graphicsFound: step.level, graphicsScale: step.scale }); // löst settings:change und damit applyQuality aus
+  }
+
+  private wireReport(gpu: string): void {
+    const { ctx } = this;
+    const text = (): string => {
+      const s = ctx.settings, i = ctx.render.renderer.info, nav = navigator as Navigator & { deviceMemory?: number };
+      const heap = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize;
+      const errors = [...this.crash.errors], last = this.crash.report();
+      if (last && !errors.length) errors.push(...last.split('\n'));
+      return this.report.text([
+        `Zeit: ${new Date().toISOString()} · Fassung ${buildName()} · ${getDesktop() ? `Desktop (${getDesktop()!.platform})` : 'Browser'} · Abschnitt ${ctx.director.current ?? '-'}`,
+        `Grafikkarte: ${gpu}`,
+        `Grafik: ${s.graphics} (jetzt ${ctx.render.quality}, Szene ${Math.round(ctx.render.sceneScale * 100)} %, Auflösung ${Math.round(s.renderScale * 100)} %), Bild ${ctx.render.canvas.width}x${ctx.render.canvas.height}, Fenster ${ctx.render.width}x${ctx.render.height} @${window.devicePixelRatio}, Grenze ${s.fpsLimit || 'keine'}`,
+        `Rechner: ${nav.hardwareConcurrency ?? '?'} Kerne, ${nav.deviceMemory ? `mindestens ${nav.deviceMemory} GB` : '? GB'}, Spiel belegt ${heap ? `${Math.round(heap / 1048576)} MB` : '?'}`,
+        `Jetzt: ${i.programs?.length ?? 0} Shader, ${i.memory.geometries} Formen, ${i.memory.textures} Bilder auf der Karte`,
+        this.startInfo,
+        `Kamera ${ctx.sensors.isLive('camera') ? 'an' : 'aus'}, Mikro ${ctx.sensors.isLive('mic') ? 'an' : 'aus'}, Sprache ${getLang()}`,
+        `Browser: ${nav.userAgent}`,
+      ].filter(Boolean), errors);
+    };
+    this.crash.tech = text;
+    ctx.services.provide('report', { text, copy: () => copyText(text()) });
+    ctx.bus.on('report:note', ({ text: t }) => this.report.note(t));
+    ctx.bus.on('phase:change', () => { this.phaseAt = performance.now(); this.report.save(); });
+    window.addEventListener('pagehide', () => this.report.save());
+    document.addEventListener('visibilitychange', () => this.report.gap());
   }
 
   private abort(reason: 'graphics' | 'loop' | 'story', err: unknown, resume?: () => void): void {
