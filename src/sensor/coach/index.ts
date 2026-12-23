@@ -43,7 +43,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     quietOk: 'Still', quietTip: 'Zu laut. Ganz still sein',
     eyesOk: 'Augen zu erkannt', eyesTip: 'Augen ganz schließen',
     blinkNow: 'Einmal kurz blinzeln', blinkTip: 'Augen offen halten', headTip: 'Den echten Kopf drehen', headOk: 'Kopfdrehung erkannt',
-    faceOk: 'Gesicht erkannt', coverOk: 'Kamera sieht nichts', coverTip: 'Die Kamera sieht dich noch', listen: 'Hör zu …', yourTurn: 'Jetzt du: summ nach', lampWait: 'Lampe an: warten',
+    faceOk: 'Gesicht erkannt', coverOk: 'Kamera sieht nichts', coverTip: 'Die Kamera sieht dich noch', listen: 'Hör zu …', yourTurn: 'Jetzt du: summ nach', lampWait: 'Lampe an: warten', grimaceTip: 'Deutlich übertreiben und kurz halten',
   },
   en: {
     smile: 'SMILE', stopSmile: 'NEUTRAL', speak: 'SPEAK', whisper: 'WHISPER', shout: 'SHOUT', hum: 'HUM',
@@ -57,7 +57,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     quietOk: 'Quiet', quietTip: 'Too loud. Be completely still',
     eyesOk: 'Eyes closed detected', eyesTip: 'Close your eyes fully',
     blinkNow: 'Blink once', blinkTip: 'Keep your eyes open', headTip: 'Turn your real head', headOk: 'Head turn detected',
-    faceOk: 'Face detected', coverOk: 'Camera sees nothing', coverTip: 'The camera can still see you', listen: 'Listen …', yourTurn: 'Your turn: hum it back', lampWait: 'Lamp is on: wait',
+    faceOk: 'Face detected', coverOk: 'Camera sees nothing', coverTip: 'The camera can still see you', listen: 'Listen …', yourTurn: 'Your turn: hum it back', lampWait: 'Lamp is on: wait', grimaceTip: 'Overdo it and hold it briefly',
   },
 };
 /** Kurzanleitung je Aufgabe: `how` beim ersten Mal, `stuck` nach ein paar Sekunden ohne Erfolg. */
@@ -326,7 +326,7 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
       return { ok, bar: (y + 1) / 2, mark: null, text: ok ? T('headOk') : T('headTip') };
     }
     case 'face': return { ok: cam.faceVisible, bar: null, mark: null, text: cam.faceVisible ? T('faceOk') : T('noFace') };
-    case 'grimace': return { ok: !!cam.grimace, bar: null, mark: null, text: cam.grimace ? T('ok') : '' };
+    case 'grimace': return { ok: !!cam.grimace, bar: null, mark: null, text: cam.grimace ? T('ok') : T('grimaceTip') };
     default: break;
   }
   // microphone

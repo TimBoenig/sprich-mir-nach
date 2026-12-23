@@ -258,6 +258,10 @@ input.text.sel, input.text:focus { box-shadow: 0 0 0 2px var(--osd-hot); }
 /* Die Regelkarte braucht den Platz bis zur Prozentzahl. Der Tagesplan steht nachts ohnehin still. */
 .hud .tasks:has(.obj-rule) h3, .hud .tasks:has(.obj-rule) .task { display: none; }
 .hud .tasks:has(.obj-rule) .obj { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Reicht der Platz doch nicht, liegt das Ziel mit seiner Taste oben. */
+.hud .tasks:has(.obj-rule) { z-index: 1; }
+/* Mit Hilfe-Satz würde die Karte zu lang: Dann zählt der, das Wozu stand vorher schon da. */
+.hud .tasks:has(.obj-rule):has(.obj-hint) :is(.obj-why, .obj-detail) { display: none; }
 .obj-rule { margin-top: .4em; font-size: .9em; line-height: 1.12; text-transform: none; }
 .obj-rule div { position: relative; padding: .1em 0 .15em 1.3em; }
 .obj-rule div::before { position: absolute; left: .1em; }
@@ -346,7 +350,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; font: inherit; 
 .hud .obj-key kbd { background: var(--osd-hot); border-color: #9c6418; }
 .ipt kbd { margin-right: .25em; }
 /* Eine Taste, wenn sie zum ersten Mal gebraucht wird (src/guide/lessons.ts) */
-.lesson { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); display: none; align-items: center; gap: .3em; padding: .4em .9em .45em; pointer-events: none; white-space: nowrap;
+.lesson { position: absolute; left: 50%; top: 69%; transform: translateX(-50%); display: none; align-items: center; gap: .3em; padding: .4em .9em .45em; pointer-events: none; white-space: nowrap; /* unter der Mitte, damit es weder Zielkasten noch Regelkarte verdeckt */
   font: 400 calc(max(27px, 3.4vh) * var(--scale, 1)) 'VT323', 'Courier New', ui-monospace, monospace; letter-spacing: .05em; color: #fff; background: rgba(8,7,10,.78); border-bottom: 4px solid #ffb24a; }
 .lesson.on { display: flex; animation: lesson-in .3s ease-out; }
 .lesson span { margin-left: .5em; text-transform: uppercase; }

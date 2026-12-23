@@ -40,7 +40,7 @@ const WHY: Record<NightPhase, () => string> = {
   'act3.reverse': () => tr('Solange dein Abgleich offen ist, geht die Schleuse zum Archiv nicht auf.'),
   'act3.smilegate': () => tr('Hinter der Schleuse liegt das Archiv. Sie öffnet nur für lächelnde Gäste.'),
   'act3.meet': () => tr('Deine Kopie spricht jetzt selbst.'),
-  'act4.stairs': () => tr('Unten im Archiv hat alles angefangen.'),
+  'act4.stairs': () => tr('Unten im Archiv sitzt Dr. Morgenroth. Er hat die Ausgangstür gebaut.'),
   'act4.memory': () => tr('Das Haus prüft, wer sich besser an deinen Tag erinnert: du oder deine Kopie.'),
   'act4.archive': () => tr('Hier liegen die Bänder aller Gäste. Hinter den Regalen ist Junas Zimmer.'),
   'act4.room': () => tr('Juna zeigt dir, wer sie war und wie du an der Tür bestehst.'),

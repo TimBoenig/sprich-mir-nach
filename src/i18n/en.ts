@@ -684,7 +684,7 @@ export const EN: Record<string, string> = {
   "Solange dein Abgleich offen ist, geht die Schleuse zum Archiv nicht auf.": "As long as your matching is unfinished, the airlock to the archive stays shut.",
   "Hinter der Schleuse liegt das Archiv. Sie öffnet nur für lächelnde Gäste.": "The archive lies behind the airlock. It only opens for smiling guests.",
   "Deine Kopie spricht jetzt selbst.": "Your copy now speaks for itself.",
-  "Unten im Archiv hat alles angefangen.": "It all began down in the archive.",
+  "Unten im Archiv sitzt Dr. Morgenroth. Er hat die Ausgangstür gebaut.": "Dr. Morgenroth is down in the archive. He built the exit door.",
   "Das Haus prüft, wer sich besser an deinen Tag erinnert: du oder deine Kopie.": "The house is testing who remembers your day better: you or your copy.",
   "Hier liegen die Bänder aller Gäste. Hinter den Regalen ist Junas Zimmer.": "The tapes of all guests are kept here. Juna's room is behind the shelves.",
   "Juna zeigt dir, wer sie war und wie du an der Tür bestehst.": "Juna shows you who she was and how to pass the test at the door.",
