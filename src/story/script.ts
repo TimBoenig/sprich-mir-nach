@@ -332,6 +332,25 @@ export class Script {
     } finally { this.clearGoal(g); }
   }
 
+  /**
+   * Im Gehen zuhören: Das Ziel steht schon da, während `talk` noch läuft, damit niemand vor einem leeren Kasten wartet.
+   * Kommt erst zurück, wenn beides erledigt ist. `kind: 'use'` oder `soft`: nur ankündigen, das Ankommen gehört dem nächsten Schritt.
+   * Nur nehmen, wenn der Weg während des Redens schon offen ist und am Ziel nichts beginnt, was den Text braucht.
+   */
+  async lead(name: string, goal: string, talk: () => Promise<unknown>, o: { kind?: 'go' | 'use'; soft?: boolean; prompt?: string; hint?: string; radius?: number } = {}): Promise<void> {
+    this.check();
+    const known = !!this.obj(name), kind = o.kind ?? 'go', soft = o.soft === true || kind === 'use';
+    const there = (): boolean => this.near(name, o.radius);
+    let g = known && (kind === 'use' || !there()) ? this.goal(goal, { kind, target: name, prompt: o.prompt, hint: o.hint }) : 0;
+    const stop = this.every(() => { if (g && kind === 'go' && there()) { this.clearGoal(g); g = 0; } });
+    try {
+      await talk();
+      if (soft || !known) return;
+      if (g) await this.until(there);
+      else await this.reach(name, { goal, hint: o.hint, radius: o.radius });
+    } finally { stop(); if (g) this.clearGoal(g); }
+  }
+
   /** Player is looking at object `name` (within `deg` degrees). */
   lookingAt(name: string, deg = 14): boolean {
     const o = this.obj(name);

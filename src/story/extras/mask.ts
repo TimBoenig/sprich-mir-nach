@@ -56,14 +56,13 @@ export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', nex
   const cam = ctx.sensors.camera;
   // Das Band liegt nebenan im Schneideraum. Angeboten wird es hier, denn act3.cutting endet, sobald Juna davon erzählt hat.
   s.offer('cutting.tape3', tr('Diktatband 3 anhören'), () => void playTape(s, 3));
-  await s.say('A3_MAS_01');
-  await s.reach('zone.maske', { fallbackWait: 1, goal: T('ZIEL_MAS_1') });
+  await s.lead('zone.maske', T('ZIEL_MAS_1'), () => s.say('A3_MAS_01'));
   await s.say('A3_MAS_02');
   await s.say('A3_MAS_03');
   if (s.obj('mask.0415')) await findMargit(s);
   await s.say('A3_MAS_05', { hum: false });
   ctx.flags.set('has_mask', true);
-  await s.say('A3_MAS_06');
+  await s.lead('mask.0417', T('ZIEL_MAS_3'), () => s.say('A3_MAS_06'), { kind: 'use', prompt: tr('Maske abnehmen') });
 
   // Die eigene Maske. Der Abdruck läuft: nicht lächeln.
   await s.interact('mask.0417', tr('Maske abnehmen'), { fallbackWait: 1, goal: T('ZIEL_MAS_3') });
@@ -100,8 +99,9 @@ export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', nex
   } finally { ctx.player.movementLocked = false; s.cue('door.unlock:tuer_maske'); }
   s.cue('lamp.off:maske');
   for (const i of [1, 2]) s.cue(`prop.text:maske_platz_${i}`, { text: tr('Lach doch') });
-  await s.say('A3_MAS_10');
-  if (smiles <= 1) { ctx.completeness.erase(smiles ? 3 : 5); await s.say('A3_MAS_11'); }
-  await s.reach('zone.backhouse', { fallbackWait: 1, goal: tr('Geh zurück ins Hinterhaus') });
+  await s.lead('zone.backhouse', tr('Geh zurück ins Hinterhaus'), async () => {
+    await s.say('A3_MAS_10');
+    if (smiles <= 1) { ctx.completeness.erase(smiles ? 3 : 5); await s.say('A3_MAS_11'); }
+  });
   s.next();
 });

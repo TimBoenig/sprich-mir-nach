@@ -94,8 +94,7 @@ export const extraPhases: PhaseDef[] = [
     const cam = ctx.sensors.camera;
     const again = !!ctx.flags.get('kue_seen');
     s.cue('prop.show:tee_r_tisch', { on: true });
-    if (!again) await s.say('A2_KUE_01');
-    await s.reach('zone.kitchen', { fallbackWait: 1, goal: T('ZIEL_KUE_1') });
+    await s.lead('zone.kitchen', T('ZIEL_KUE_1'), async () => { if (!again) await s.say('A2_KUE_01'); });
     if (!again) await s.say('A2_KUE_02');
     s.sign('A2_KUE_03');
     await s.interact('fund.m1', T('MAPPE_11'), { fallbackWait: 1, goal: T('ZIEL_KUE_2') });
@@ -171,10 +170,7 @@ export const extraPhases: PhaseDef[] = [
       return;
     }
     s.cue('actor.hide:margit');
-    await s.say('A2_KUE_08');
-    await s.say('A2_KUE_09');
-    await s.say('A2_KUE_10');
-    await s.say('A2_KUE_11');
+    await s.lead('zone.reception', T('ZIEL_KUE_5'), () => s.sayAll('A2_KUE_08', 'A2_KUE_09', 'A2_KUE_10', 'A2_KUE_11'), { soft: true });
     mappe(s)?.fund('M1');
     s.next();
   }),
@@ -254,8 +250,7 @@ export const extraPhases: PhaseDef[] = [
     });
     await s.say('A3_BLG_09');
     hallFigures(s, false);
-    if (r.seen === 0) await s.say('A3_BLG_10');
-    await s.reach('zone.light', { fallbackWait: 1, goal: T('ZIEL_BLG_2') });
+    await s.lead('zone.light', T('ZIEL_BLG_2'), async () => { if (r.seen === 0) await s.say('A3_BLG_10'); });
     s.next();
   }),
 

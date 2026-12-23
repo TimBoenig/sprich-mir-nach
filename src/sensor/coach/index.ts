@@ -43,7 +43,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     quietOk: 'Still', quietTip: 'Zu laut. Ganz still sein',
     eyesOk: 'Augen zu erkannt', eyesTip: 'Augen ganz schließen',
     blinkNow: 'Einmal kurz blinzeln', blinkTip: 'Augen offen halten', headTip: 'Den echten Kopf drehen', headOk: 'Kopfdrehung erkannt',
-    faceOk: 'Gesicht erkannt', coverOk: 'Kamera sieht nichts', coverTip: 'Die Kamera sieht dich noch', listen: 'Hör zu …', yourTurn: 'Jetzt du: summ nach',
+    faceOk: 'Gesicht erkannt', coverOk: 'Kamera sieht nichts', coverTip: 'Die Kamera sieht dich noch', listen: 'Hör zu …', yourTurn: 'Jetzt du: summ nach', lampWait: 'Lampe an: warten', grimaceTip: 'Deutlich übertreiben und kurz halten',
   },
   en: {
     smile: 'SMILE', stopSmile: 'NEUTRAL', speak: 'SPEAK', whisper: 'WHISPER', shout: 'SHOUT', hum: 'HUM',
@@ -57,7 +57,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     quietOk: 'Quiet', quietTip: 'Too loud. Be completely still',
     eyesOk: 'Eyes closed detected', eyesTip: 'Close your eyes fully',
     blinkNow: 'Blink once', blinkTip: 'Keep your eyes open', headTip: 'Turn your real head', headOk: 'Head turn detected',
-    faceOk: 'Face detected', coverOk: 'Camera sees nothing', coverTip: 'The camera can still see you', listen: 'Listen …', yourTurn: 'Your turn: hum it back',
+    faceOk: 'Face detected', coverOk: 'Camera sees nothing', coverTip: 'The camera can still see you', listen: 'Listen …', yourTurn: 'Your turn: hum it back', lampWait: 'Lamp is on: wait', grimaceTip: 'Overdo it and hold it briefly',
   },
 };
 /** Kurzanleitung je Aufgabe: `how` beim ersten Mal, `stuck` nach ein paar Sekunden ohne Erfolg. */
@@ -68,7 +68,7 @@ const HOWTO: Record<Lang, Partial<Record<GoalSense, { how: string[]; stuck: stri
     head: { how: ['Beweg deinen echten Kopf, nicht die Maus'], stuck: 'Dreh ihn deutlich zur Seite, etwa zur Schulter.' },
     cover: { how: ['Hand flach vor die Webcam halten', 'Dort lassen, bis der Balken voll ist'], stuck: 'Ganz abdecken, auch ein Zettel oder die Kameraklappe geht.' },
     eyes: { how: ['Augen schließen und zu lassen', 'Hör auf Juna: Sie sagt, wann du sie öffnest'], stuck: 'Kopf gerade halten. Spiegelt die Brille? Bildschirm etwas dunkler stellen.' },
-    speak: { how: ['Lies den Satz laut vor', 'Normale Lautstärke reicht'], stuck: 'Näher ans Mikrofon. Ist im Browser das richtige gewählt?' },
+    speak: { how: ['Sprich es einfach laut aus', 'Normale Lautstärke reicht'], stuck: 'Näher ans Mikrofon. Ist im Browser das richtige gewählt?' },
     hum: { how: ['Mund zu, „Mmm“', 'Drei Töne, jeder tiefer als der davor', 'Wie hoch du anfängst, ist egal'], stuck: 'Jeden Ton etwa eine Sekunde halten, dann deutlich tiefer.' },
   },
   en: {
@@ -77,7 +77,7 @@ const HOWTO: Record<Lang, Partial<Record<GoalSense, { how: string[]; stuck: stri
     head: { how: ['Move your real head, not the mouse'], stuck: 'Turn it clearly to the side, towards your shoulder.' },
     cover: { how: ['Hold your hand flat over the webcam', 'Keep it there until the bar is full'], stuck: 'Cover it completely. A piece of paper or the camera shutter works too.' },
     eyes: { how: ['Close your eyes and keep them closed', 'Listen to Juna: she says when to open them'], stuck: 'Keep your head straight. Glasses reflecting? Dim the screen a little.' },
-    speak: { how: ['Read the sentence out loud', 'Your normal voice is enough'], stuck: 'Move closer to the microphone. Is the right one selected in the browser?' },
+    speak: { how: ['Just say it out loud', 'Your normal voice is enough'], stuck: 'Move closer to the microphone. Is the right one selected in the browser?' },
     hum: { how: ['Mouth closed, "mmm"', 'Three notes, each lower than the last', 'Start as high as you like'], stuck: 'Hold each note for about a second, then go clearly lower.' },
   },
 };
@@ -180,6 +180,8 @@ export default defineModule({
     /** Fortschritt ist gerade gestiegen: Das Spiel nimmt an, was kommt, auch mit Nachsicht unter der Schwelle. */
     let roseAt = -Infinity;
     let skip = false;
+    /** Stimmschloss: Solange die Lampe brennt, wäre „lauter sprechen“ genau das Falsche. */
+    let lock = false, lampOn = false;
     let struggle = 0;
     /** Wie `struggle`, aber ein kurzer Treffer löscht es nicht: Ein flackerndes Erkennen hilft niemandem. */
     let failing = 0;
@@ -218,6 +220,7 @@ export default defineModule({
       if (g.clear) { if (g.id === goalId) { goalId = 0; show(null); } return; }
       goalId = g.id;
       skip = g.skip === true;
+      lock = g.rule === 'voiceLock';
       // „Ein Wort“ zählt selbst und sichtbar mit. Der Pegel hier hielte ein kurzes Wort für zu leise.
       show(g.kind === 'do' && g.rule !== 'word' && g.sense && (CAMERA_SENSES.includes(g.sense) || MIC_SENSES.includes(g.sense)) ? g.sense : null);
     });
@@ -229,10 +232,11 @@ export default defineModule({
       if (melody && !sense) title.textContent = T('hum');
       box.classList.toggle('on', !!sense || !!melody);
     });
-    ctx.bus.on('horror:event' as never, (e: { type: string; id?: string; value?: number; visible?: boolean }) => {
+    ctx.bus.on('horror:event' as never, (e: { type: string; id?: string; value?: number; visible?: boolean; on?: boolean }) => {
+      if (e.type === 'lamp') lampOn = e.on === true;
       if (e.type === 'meter' && e.id === 'smile') progress = e.visible ? e.value ?? 0 : null;
     });
-    const hide = () => { goalId = 0; melody = null; show(null); };
+    const hide = () => { goalId = 0; melody = null; lampOn = false; show(null); };
     ctx.bus.on('phase:change', hide);
     ctx.bus.on('game:start', ({ newGame }) => { if (newGame) taught.clear(); hide(); });
 
@@ -245,15 +249,16 @@ export default defineModule({
       acc = 0;
       const menu = ctx.services.tryGet('ui')?.isMenuOpen?.() ?? false;
       box.style.visibility = menu ? 'hidden' : '';
-      const v = read(ctx, sense, T);
-      if (!v.ok && sense && ctx.time.realNow - roseAt < 0.25) {
+      const v = read(ctx, sense, T), hush = lock && lampOn;
+      if (hush) { v.ok = false; v.text = T('lampWait'); }
+      if (!hush && !v.ok && sense && ctx.time.realNow - roseAt < 0.25) {
         if (sense === 'smile') { v.ok = true; v.text = T('smileOk'); }
         if (sense === 'speak' || sense === 'whisper') { v.ok = true; v.text = T('hear'); }
       }
       if (sense && !menu && melody?.mode !== 'demo') {
         // Beim Summen zählt das Lied, nicht der einzelne Ton: Zeit läuft weiter, bis das Ziel weg ist.
-        struggle = v.ok && sense !== 'hum' ? 0 : struggle + step;
-        failing = v.ok ? Math.max(0, failing - step * 2) : failing + step;
+        struggle = hush || v.ok && sense !== 'hum' ? 0 : struggle + step;
+        failing = hush || v.ok ? Math.max(0, failing - step * 2) : failing + step;
         if (failing > ASSIST_S && !byKey(sense)) {
           failing = 0;
           if (sense === 'stopSmile') ctx.services.tryGet('camera')?.learnNeutral();
@@ -335,7 +340,7 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
       return { ok, bar: (y + 1) / 2, mark: null, text: ok ? T('headOk') : T('headTip') };
     }
     case 'face': return { ok: cam.faceVisible, bar: null, mark: null, text: cam.faceVisible ? T('faceOk') : T('noFace') };
-    case 'grimace': return { ok: !!cam.grimace, bar: null, mark: null, text: cam.grimace ? T('ok') : '' };
+    case 'grimace': return { ok: !!cam.grimace, bar: null, mark: null, text: cam.grimace ? T('ok') : T('grimaceTip') };
     default: break;
   }
   // microphone

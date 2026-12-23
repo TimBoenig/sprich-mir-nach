@@ -9,6 +9,11 @@ import { watchMonitor } from '../extras/night';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 
+/** Die Bandmaschine der Kabine läuft und zeigt damit, dass hier etwas zu tun ist. Nach dem Löschen steht sie. */
+export function reelRuns(s: Script, on: boolean): void {
+  s.cue(`prop.call:${s.phaseId === 'act3.booth2' ? 'kabine2_band' : 'kabine1_band'}`, { fn: 'run', args: [on, 0.5] });
+}
+
 /** "Band löschen" in a safe booth: 15 s eyes closed and total silence, −8 %, once per visit. */
 export async function eraseTape(s: Script, okLine: string, failLine: string): Promise<void> {
   const { ctx } = s;
@@ -16,6 +21,7 @@ export async function eraseTape(s: Script, okLine: string, failLine: string): Pr
   s.offer('booth.tape', tr('Band löschen'), () => {
     if (used.v) return;
     used.v = true;
+    reelRuns(s, true);
     void (async () => {
       try {
         s.ui('A2_KAB_07');
@@ -25,6 +31,7 @@ export async function eraseTape(s: Script, okLine: string, failLine: string): Pr
           ? (await h.eraseTape({ id: s.phaseId })).ok
           : (await s.hold(() => ctx.sensors.camera.eyesClosed && ['silent', 'breath'].includes(ctx.sensors.mic.voiceClass) && !ctx.sensors.mic.speaking, 15, 25)) && ctx.completeness.erase(8);
         s.check();
+        reelRuns(s, false);
         if (ok) await s.say(okLine);
         else await s.say(failLine);
       } catch { /* left */ }
@@ -111,11 +118,12 @@ export const act2: PhaseDef[] = [
     await s.say('A2_KAB_01');
     s.ui('A2_KAB_02');
     await s.say('A2_KAB_R1');
-    await s.sayAll('A2_KAB_03', 'A2_KAB_04', 'A2_KAB_05', 'A2_KAB_06');
+    await s.sayAll('A2_KAB_03', 'A2_KAB_04', 'A2_KAB_05');
+    reelRuns(s, true); // „Auf dem Tisch liegt dein Band“: Es dreht sich, und seine Lampe brennt
+    await s.say('A2_KAB_06');
     await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
     s.offer('booth1.tape2', tr('Diktatband 2 anhören'), () => void playTape(s, 2));
-    await s.say('A2_KAB_10');
-    await s.reach('zone.control', { fallbackWait: 4, goal: tr('Geh durch die Seitentür der Kabine in die Regie'), hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
+    await s.lead('zone.control', tr('Geh durch die Seitentür der Kabine in die Regie'), () => s.say('A2_KAB_10'), { hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
     s.next();
   }),
 
@@ -139,9 +147,8 @@ export const act2: PhaseDef[] = [
     const { ctx } = s;
     s.sign('A2_TEL_01'); s.sign('A2_TEL_02');
     s.cue('frame0417:sleepPhoto');
-    await s.say('A2_TEL_03');
     s.offer('waiting.aquarium', tr('Aquarium'), () => void s.say('A2_TEL_04').catch(() => {}));
-    await s.reach('zone.reception.door', { radius: 2, fallbackWait: 2, goal: tr('Geh zur Eingangstür, nach draußen') });
+    await s.lead('zone.reception.door', tr('Geh zur Eingangstür, nach draußen'), () => s.say('A2_TEL_03'), { radius: 2 });
     await s.say('A2_TEL_05');
     await interimCheck(s);
     await s.say('A2_TEL_06', { wait: false });

@@ -103,6 +103,14 @@ export function installClues(ctx: GameContext): Mappe {
     } catch { /* Abschnitt verlassen */ } finally { busy = false; }
   };
 
+  // Solange Gesicht oder Stimme gefragt sind, liegt kein Fundstück im Weg: Ein Band würde ins Mikro reden.
+  let tested = false;
+  ctx.bus.on('story:goal', (g) => { tested = !g.clear && !!g.sense; });
+  // Am Empfang liegt eins neben dem klingelnden Telefon.
+  let calls = false;
+  ctx.bus.on('story:cue', ({ id }) => { if (/^situation\.(on|off):vermittlung$/.test(id)) calls = id.includes('.on:'); });
+  ctx.bus.on('phase:change', () => { tested = false; calls = false; });
+
   const apply = (phase: string): void => {
     for (const o of offs) o();
     offs = [];
@@ -119,7 +127,7 @@ export function installClues(ctx: GameContext): Mappe {
         id: `fund:${c.id}`, range: 2.4,
         get object() { return world.getObject?.(c.obj) ?? obj; }, // Raumvarianten bauen Requisiten neu
         prompt: T(c.kind === 'doc' ? 'MAPPE_10' : 'MAPPE_11'),
-        enabled: () => !busy && !ctx.player.movementLocked && !mappe.isOpen,
+        enabled: () => !busy && !tested && !calls && !ctx.player.movementLocked && !mappe.isOpen,
         onInteract: () => { void use(c); },
       }));
     }
