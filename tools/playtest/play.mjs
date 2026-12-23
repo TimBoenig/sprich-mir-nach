@@ -4,7 +4,7 @@
  *   npm run playtest                                  alles
  *   npm run playtest -- --from act3.calls --to act3.tv   nur ein Stück (--to = Abschnitt, bei dem Schluss ist)
  *   Weitere: --lang en, --difficulty visit|donation|full, --mode lazy|blinky|turn|letter|silent|pad (alles über ein nachgemachtes Gamepad),
- *   idle|wander|full|stay|quit|die|look (menschliche Fehler, siehe human.js), --at 5 (Zeitpunkt der Störung), --seed 3, --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
+ *   zweit (zweiter Durchgang), idle|wander|full|stay|quit|die|look (menschliche Fehler, siehe human.js), --at 5 (Zeitpunkt der Störung), --seed 3, --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
  * Endet mit Code 1 bei Hängern, Abbrüchen oder Seitenfehlern. Protokolle: playtest-out/*.json
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -35,8 +35,10 @@ mkdirSync(out, { recursive: true });
 async function play(browser, url, { from, to }) {
   const messages = {}, pageErrors = [], spuk = {};
   const page = await openPage(browser, { width: 640, height: 360 }, opt.lang, { cap: +opt.cap, until: to, at: +opt.at, seed: +opt.seed, ...(opt.mode && { [opt.mode]: 1 }) });
+  // --mode zweit: jemand, der das Spiel schon einmal beendet hat. Ihm begegnet seine erste Aufnahme (src/weichen).
+  if (opt.mode === 'zweit') await page.addInitScript(() => localStorage.setItem('horrorgame.achievements.v1', JSON.stringify({ version: 1, unlocked: {}, stats: { endings: 1 } })));
   page.on('console', (m) => {
-    const s = /^\[dread\] (.+)/.exec(m.text())?.[1]; if (s) spuk[s] = (spuk[s] ?? 0) + 1;
+    const s = /^\[(?:dread|weichen)\] (.+)/.exec(m.text())?.[1]; if (s) spuk[s] = (spuk[s] ?? 0) + 1;
     if (!['error', 'warning'].includes(m.type()) || m.text().includes('GL Driver')) return;
     const t = m.text().slice(0, 300); messages[t] = (messages[t] ?? 0) + 1;
   });

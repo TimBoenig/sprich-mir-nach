@@ -17,6 +17,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run playtest -- --from act3.calls --to act3.tv` | nur ein Stück davon | |
 | `npm run playtest -- --mode pad` | dasselbe über ein nachgemachtes Gamepad | 120 s |
 | `npm run playtest -- --mode wander` | spielt wie ein Mensch: falsche Reihenfolge (`wander`), trödeln (`idle`), 100 % (`full`), sterben (`die`), Hauptmenü (`quit`), wegsehen und starren (`look`) | 5 bis 15 min |
+| `npm run playtest -- --mode zweit` | zweiter Durchgang, mit den Auftritten der ersten Aufnahme | 5 min |
 | `node tools/playtest/reload.mjs` | lädt jeden Abschnitt mittendrin neu und spielt ihn zu Ende | 6 min |
 | `npm run playtest -- --difficulty full` | auf einem anderen Schwierigkeitsgrad (`visit`, `donation`, `full`) | 80 s |
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
@@ -57,6 +58,7 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 | `src/ui` | Menüs, Untertitel, Anzeige | `ui.md` |
 | `src/photo` | Sofortbildkamera: Verborgenes, das nur auf Fotos zu sehen ist | `photo.md` |
 | `src/guide` | Ziele und Wegweiser | `guide.md` |
+| `src/weichen` | Entscheidungen, Zurückspulen, die erste Aufnahme im zweiten Durchgang | `weichen.md` |
 | `src/i18n` | Englisch | `desktop.md` |
 | `src/achievements`, `src/extras`, `src/eggs`, `src/stats` | Erfolge, Andenken-Album, Easter Eggs, Statistik | gleichnamig |
 | `desktop/`, `src/platform` | Electron-Hülle, Steam-Schicht | `desktop.md` |
