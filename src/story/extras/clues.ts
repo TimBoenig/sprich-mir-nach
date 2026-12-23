@@ -70,6 +70,7 @@ export const NOTE_AFTER: Record<string, string> = {
   // Fassung 4
   A1_FUER_02: 'FUER', A3_BLK_02: 'BLASS', A4_KOP_04: 'BAND', A4_KOP_06: '0418', A4_PLA_10: 'PLATZ',
   // Fassung 5
+  A3_ZIE_01: 'ZIEL', A3_PLN_05: 'VATER',
   A3_DIA_10: 'DIA', A3_PLN_02: 'VERRAT', A4_PLN_04: 'ABWEICHEN', A3_UMK_06: 'UMKEHR', A4_HAL_09: 'HALL',
 };
 

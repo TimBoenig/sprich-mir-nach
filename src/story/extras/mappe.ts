@@ -11,11 +11,11 @@ import { playHum } from '../hum';
 import { goText } from '../../guide/places';
 import { bildElement } from '../../world/build/bilder';
 import { createBuch, schriften, UMBRUCH, type Buch, type Kapitel } from './buch';
-import { recapFor, whoFor } from './recap';
+import { recapFor, whoFor, zweckFor } from './recap';
 import { T } from './text';
 
 /** Alle Fundstücke in der Reihenfolge der Mappe. */
-export const FUNDE = ['01', '02', '03', '05', '06', '07', '13', '09', '10', '14', '15', '16', '17', '18', '19', '20', '21', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'] as const;
+export const FUNDE = ['01', '02', '03', '05', '06', '07', '13', '09', '10', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'] as const;
 
 export interface Mappe {
   /** Notiz NOTIZ_<id> aufnehmen. true, wenn sie neu ist. */
@@ -206,7 +206,9 @@ export function createMappe(ctx: GameContext, fotoVon: (id: string) => string | 
       return `<p class="notiz eintrag" data-zu="${x}">${stift(html, fresh.has(x))}</p>`;
     });
     const rueck = recapFor(phase);
+    const zweck = zweckFor(phase);
     const jetzt: string[] = [
+      ...(zweck ? [`<h3>${esc(T('MAPPE_23'))}</h3><p>${esc(T(zweck))}</p>`] : []),
       ...(now ? [`<p class="jetzt">${esc(T('MAPPE_16', { text: now.text }))}</p>`] : []),
       `<h3>${esc(T('MAPPE_21'))}</h3>`, ...(eintraege.length ? eintraege : leer('MAPPE_04')),
       UMBRUCH,
