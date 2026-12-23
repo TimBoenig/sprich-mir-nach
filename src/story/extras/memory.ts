@@ -14,7 +14,7 @@ export const ROUNDS = 6;
 /** Sätze über das Haus, die jeder wissen kann. */
 const FACTS: Statement[] = [
   { id: 'A4_ZEU_W1', truth: true }, { id: 'A4_ZEU_W2', truth: true }, { id: 'A4_ZEU_W3', truth: false }, { id: 'A4_ZEU_W4', truth: true },
-  { id: 'A4_ZEU_W5', truth: false }, { id: 'A4_ZEU_W6', truth: true }, { id: 'A4_ZEU_W7', truth: false }, { id: 'A4_ZEU_W8', truth: false },
+  { id: 'A4_ZEU_W5', truth: false }, { id: 'A4_ZEU_W6', truth: true }, { id: 'A4_ZEU_W7', truth: false }, { id: 'A4_ZEU_W8', truth: false }, { id: 'A4_ZEU_W9', truth: true },
 ];
 
 /** Sätze über das, was der Spieler selbst getan hat. Fehlt ein Flag (Abschnitt übersprungen), fehlt auch der Satz. */

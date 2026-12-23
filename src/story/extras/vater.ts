@@ -120,6 +120,22 @@ export class Vater {
     ctx.flags.set('kopfhoerer', true);
   }
 
+  /** Seine Antwort: warum die Tür einen von beiden hinauslässt und was man für sie braucht. */
+  async zettel(): Promise<void> {
+    const { s } = this, mappe = s.ctx.services.tryGet('mappe');
+    if (mappe?.hasFund('22')) return;
+    this.ruf('zettel', true); this.ruf('hand', 'heben');
+    try {
+      await s.interact('archive.chair', T('ZIEL_VAT_1P'), { fallbackWait: 1, range: 2.6, goal: T('ZIEL_VAT_1') });
+      this.ruf('zettel', false);
+      sfx(s, 'page_turn', 'archive.chair', 1);
+      await mappe?.showDoc(T('FUND_22_T'), T('FUND_22_D'));
+      s.check();
+    } finally { this.ruf('zettel', false); this.ruf('hand', 'ruhe'); }
+    mappe?.fund('22');
+    await s.say('A4_VAT_01');
+  }
+
   /** Zum ersten Mal seit Jahrzehnten ist es still um ihn. Seine Hand sucht. */
   private async abnehmen(): Promise<void> {
     const { s } = this;

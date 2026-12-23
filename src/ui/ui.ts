@@ -672,11 +672,14 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
 /** Sprecher-Etikett aus dem Untertitel: Name, Rolle, Farbklasse. Die falsche Juna sieht aus wie Juna. */
 const SPEAKERS: Record<string, { cls: string; name?: string; role: string }> = {
   juna: { cls: 'juna', name: 'Juna', role: 'spk.juna' },
-  '???': { cls: 'nachhall', role: 'spk.nachhall' },
-  nachhall: { cls: 'nachhall', name: '???', role: 'spk.nachhall' },
+  '???': { cls: 'nachhall', role: 'spk.unbekannt' },
+  nachhall: { cls: 'nachhall', role: 'spk.nachhall' },
+  'the echo': { cls: 'nachhall', role: 'spk.nachhall' },
   durchsage: { cls: 'haus', role: 'spk.haus' },
   announcement: { cls: 'haus', role: 'spk.haus' },
   '0417': { cls: 'andenken', role: 'spk.andenken' },
+  'deine kopie': { cls: 'andenken', role: 'spk.andenken' },
+  'your copy': { cls: 'andenken', role: 'spk.andenken' },
   du: { cls: 'du', role: 'spk.du' },
   you: { cls: 'du', role: 'spk.du' },
   'dr. morgenroth': { cls: 'morgenroth', role: 'spk.morgenroth' },
