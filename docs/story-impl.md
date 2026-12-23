@@ -4,7 +4,7 @@ Stand: alle 34 Phasen aus `story.md` §18 sind gebaut (Akt 1–4, Lied, vier End
 
 ## Wie es läuft
 - Jede Phase ist ein Skript (`src/story/phases/act*.ts`). Verlässt man die Phase (Tod, Respawn, Debug-Sprung), bricht das Skript ab und `horror.abortAll()` beendet laufende Situationen.
-- Juna summt vor jeder `hum`-Zeile (zwei Töne, „ganze Lied" laut Regieanweisung voll). Ohne Ton-Modul synthetisiert `src/story/hum.ts` das Morgenlied. Ton-Modul kann es ersetzen mit Sounds `hum.full`, `hum.two`, `hum.wrong`, `hum.broken`.
+- Juna summt vor einer `hum`-Zeile (zwei Töne, „ganze Lied" laut Regieanweisung voll), sobald sie anfängt zu reden: im neuen Abschnitt, nach 14 s Schweigen, oder wenn dazwischen jemand anderes gesprochen hat. Redet sie weiter, summt sie nicht noch einmal. In den Abschnitten aus `SUMMT_IMMER` (`src/story/hum.ts`), in denen man sie von einer falschen Stimme unterscheiden muss, summt sie vor jedem Satz und mit Untertitel. „Ganze Lied“ und ein ausdrückliches `hum` in der Szene gelten immer. Ohne Ton-Modul synthetisiert `src/story/hum.ts` das Morgenlied. Ton-Modul kann es ersetzen mit Sounds `hum.full`, `hum.two`, `hum.wrong`, `hum.broken`.
 - Jede gesprochene Zeile: Bus-Ereignis `story:line {id, speaker, text, seconds}` + Untertitel. Ton-Modul spielt `voice.<id>`, falls vorhanden.
 - Schild-Zeilen (`SCHILD`): `story:sign {id, text}`. Die Welt zeigt sie am passenden Objekt.
 - Spieler-Aufnahmen: Service `clips` (`record`, `play`, `snap`, `getAudio`, `getImage`), nur Arbeitsspeicher, wird an `horror.registerClip` weitergereicht.

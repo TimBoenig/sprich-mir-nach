@@ -3,7 +3,8 @@ import { AudioService } from './service';
 import { Babble, BABBLE_BY_SPEAKER } from './babble';
 import { Speech, speakable } from './speech';
 import { attachHouse } from './house';
-import { STILL_AFTER } from './score';
+import { attachFiguren } from './figuren';
+import { STILL_AFTER, VOR_DEM_SCHLAG } from './score';
 
 /** Gründe für eine Pause, in der auch der Ton steht (Pausenmenü, Mikrofon weg, Grafik weg, Absturz-Tafel). */
 const HOLDS = new Set(['menu', 'mic', 'graphics', 'crash']);
@@ -12,6 +13,7 @@ const svc = new AudioService();
 let lastStep = 0;
 let wasMoving = false;
 let house: ReturnType<typeof attachHouse> | null = null;
+let figuren: ReturnType<typeof attachFiguren> | null = null;
 
 export const audioService = svc;
 
@@ -23,6 +25,7 @@ export default defineModule({
     svc.base = import.meta.env?.BASE_URL ?? './';
     ctx.services.provide('audio', svc);
     house = attachHouse(ctx, svc);
+    figuren = attachFiguren(ctx, svc);
 
     const applySettings = () => {
       const s = ctx.save.settings;
@@ -54,6 +57,24 @@ export default defineModule({
       const p = payload as { id?: string; cue?: string };
       if (type === ('story:cue' as never)) svc.cue(String(p.id ?? p.cue ?? ''));
     });
+
+    // Vor den großen Schlägen wird es wirklich still, und danach kommt der Raum nur langsam wieder (score.ts)
+    let warten: string | null = null;
+    const vorDemSchlag = (ab: string): void => {
+      for (const [id, s] of Object.entries(VOR_DEM_SCHLAG)) if (s.ab === ab && s.phase === ctx.director.current) { warten = id; svc.engine?.still(s.max, 1, true); }
+    };
+    ctx.bus.on('story:cue', ({ id }) => vorDemSchlag(id));
+    ctx.bus.on('voice:source', (v) => { if (!v.update) vorDemSchlag(v.line); });
+    ctx.bus.on('horror:event', (ev) => {
+      const m = ev as { type: string; id?: string };
+      if (m.type !== 'shock' || m.id !== warten) return;
+      warten = null;
+      const e = svc.engine;
+      if (!e) return;
+      e.tief = false; // Das Herz schlägt als Erstes wieder, allein
+      e.clock.after(5500, () => e.endStill(6));
+    });
+    ctx.bus.on('phase:change', () => { if (warten) { warten = null; svc.engine?.endStill(2); } });
 
     // Sprechstimmen: die Welt sagt, wo die Quelle ist; dort murmelt die Stimme des Sprechers.
     // Nur eigene Aufnahmen, nie die Stimme des Betriebssystems. Ohne Aufnahme bleibt das Silben-Gemurmel.
@@ -92,6 +113,7 @@ export default defineModule({
     const e = svc.engine;
     if (!e) return;
     house?.update(dt);
+    figuren?.update(dt);
     // Hörer = Kamera
     const m = ctx.player.camera.matrixWorld.elements;
     e.setListener({ x: m[12], y: m[13], z: m[14] }, { x: -m[8], y: -m[9], z: -m[10] }, { x: m[4], y: m[5], z: m[6] });
@@ -100,7 +122,9 @@ export default defineModule({
     const p = ctx.player;
     if (p.steps !== lastStep) {
       lastStep = p.steps;
-      e.sfx.play('footstep', { surface: svc.surface, gain: p.isCrouching ? 0.45 : p.isRunning ? 1.15 : 0.8 });
+      const gain = p.isCrouching ? 0.45 : p.isRunning ? 1.15 : 0.8;
+      e.sfx.play('footstep', { surface: svc.surface, gain });
+      figuren?.schritt(gain);
     }
     if (p.isMoving !== wasMoving) {
       wasMoving = p.isMoving;
@@ -111,6 +135,7 @@ export default defineModule({
   dispose() {
     house?.dispose();
     house = null;
+    figuren = null;
     svc.dispose();
   },
 });
