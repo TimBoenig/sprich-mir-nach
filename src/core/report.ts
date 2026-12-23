@@ -68,7 +68,8 @@ export class TechReport {
     const all: Stat = { n: 0, ms: 0, cpu: 0, bins: EDGES.map(() => 0), max: 0 };
     const rows = Object.entries(this.data.phases).filter(([, s]) => s.n > 0);
     for (const [, s] of rows) { all.n += s.n; all.ms += s.ms; all.cpu += s.cpu; all.max = Math.max(all.max, s.max); s.bins.forEach((b, i) => { all.bins[i] += b; }); }
-    const line = (s: Stat): string => `${Math.round((s.n * 1000) / s.ms)} Bilder/s, langsamstes Prozent ${Math.round(lowFps(s))}, Rechenzeit ${(s.cpu / s.n).toFixed(1)} ms, längstes Bild ${Math.round(s.max)} ms`;
+    const fps = (x: number): string => (x < 10 ? x.toFixed(1) : String(Math.round(x)));
+    const line = (s: Stat): string => `${fps((s.n * 1000) / s.ms)} Bilder/s, langsamstes Prozent ${fps(lowFps(s))}, Rechenzeit ${(s.cpu / s.n).toFixed(1)} ms, längstes Bild ${Math.round(s.max)} ms`;
     const out = ['SPRICH MIR NACH · Technik-Bericht / tech report', ...head, ''];
     out.push(all.n ? `Gesamt (${Math.round(all.ms / 60000)} min): ${line(all)}` : 'Noch keine Bilder gemessen.');
     // Die langsamsten Abschnitte zuerst

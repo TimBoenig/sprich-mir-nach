@@ -19,7 +19,7 @@ describe('Technik-Bericht', () => {
     for (let i = 0; i < 3; i++) r.frame('act3.dorm', 300, 250, 4);
     const t = r.text(['Grafikkarte: Test'], ['kaputt']);
     expect(t).toContain('act1.start: 63 Bilder/s');
-    expect(t).toMatch(/act3\.dorm: 35 Bilder\/s, langsamstes Prozent 5, .*längstes Bild 300 ms/);
+    expect(t).toMatch(/act3\.dorm: 35 Bilder\/s, langsamstes Prozent 5\.0, .*längstes Bild 300 ms/);
     expect(t.indexOf('act3.dorm')).toBeLessThan(t.indexOf('act1.start')); // Langsames zuerst
     expect(t).toContain('act3.dorm nach 4 s: 300 ms (Rechenzeit des Bildes 250 ms)');
     expect(t).toContain('kaputt');
