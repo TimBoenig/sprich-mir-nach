@@ -21,7 +21,7 @@ Tims Wunsch: Das Licht soll das Spiel viel gruseliger machen. Ziemlich dunkel, m
 ## Technik
 
 - `style.lights`: `fackel` und `hauslicht` (Anteile, 1 normal), `scheu` (0 bis 1, Halbschatten der Figuren), `ruhig`. Nur dieses Modul schreibt sie.
-- Halbschatten: `SCHEU` in `style/figurShader.ts`. Erkannt wird die Taschenlampe am Abfall von genau 1 (`LIGHTS_PARS` in `materials.ts`). Gilt für alle Materialien mit `figur: true`.
+- Halbschatten: `SCHEU` in `style/figurShader.ts`. Erkannt wird die Taschenlampe am Abfall von genau 1 (`LIGHTS_PARS` in `materials.ts`). Gilt für alle Materialien mit `figur: true`. Ausgenommen sind die Augen der Kopie (`sbAuge`): Sie werfen das Taschenlicht zurück, der Blick steht auch im dunklen Gesicht.
 - Die Deckenlampe ist eine vorhandene Lampe des Raums (`Lamp.setZucken`), sie kommt also immer aus einer sichtbaren Leuchte, und die Zahl der Lichter bleibt gleich. `lampeHinter` sucht sie aus. Passt keine, gibt nur die Taschenlampe nach.
 - Räume gelten während eines Moments weiter als dunkel oder hell wie vorher (`roomLightsOn`), Spielregeln ändern sich nicht.
 - Ansehen: `node tools/playtest/licht.mjs`, im Debug-Modus `__licht.moment('auftritt')`. Tests: `tests/grusellicht.test.ts`.

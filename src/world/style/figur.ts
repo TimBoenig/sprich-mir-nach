@@ -39,8 +39,8 @@ export const WESEN = ['pfoertner', 'kameramann', 'tapetenmann', 'blindekuh', 'ka
 export type Wesen = (typeof WESEN)[number];
 export const FIGUREN = [...GAESTE, ...GAESTE.map((g) => `${g}_leer` as const), 'morgenroth', 'margit', 'margit_leer', 'kopie', 'lauscher', ...WESEN] as const;
 export type FigurName = (typeof FIGUREN)[number];
-/** Wie weit die Kopie des Spielers entwickelt ist: weiß wie Fotopapier, halb, ganz. Nur `kopie` hat mehrere Oberflächen. */
-export type Stufe = '' | '_halb' | '_blass';
+/** Wie weit die Kopie des Spielers entwickelt ist: weiß wie Fotopapier, halb, ganz (`_voll`). `''` ist der Spieler selbst, ohne dunkle Augenhöhlen (Spiegel, Enden). Nur `kopie` hat mehrere Oberflächen. */
+export type Stufe = '' | '_voll' | '_halb' | '_blass';
 /** Gesichtsformen, in dieser Reihenfolge gespeichert. */
 export const GESICHTER = ['zu', 'offen', 'laecheln', 'schrei'] as const;
 /** Alle Gesichtsformen des Netzes: die gespeicherten und die beim Laden gerechneten (mimik.ts). Wer selbst ein Netz baut, braucht so viele Werte. */
@@ -192,7 +192,7 @@ async function holen(name: FigurName): Promise<void> {
 export function ladeFiguren(): Promise<void> {
   if (typeof document === 'undefined' || typeof Image === 'undefined') return Promise.resolve();
   // Auch die Bilder gleich holen, sonst wäre eine Figur beim Kippen einen Moment lang schwarz
-  if (!geladen) { for (const n of FIGUREN) bild(n, ''); bild('kopie', '_halb'); bild('kopie', '_blass'); }
+  if (!geladen) { for (const n of FIGUREN) bild(n, ''); bild('kopie', '_voll'); bild('kopie', '_halb'); bild('kopie', '_blass'); }
   return (geladen ??= Promise.all(FIGUREN.map(holen)).then(() => { wartend.clear(); }));
 }
 

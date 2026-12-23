@@ -116,28 +116,6 @@ ul.facts { padding-left: 1.2em; margin: .6em 0; line-height: 1.25; }
 /* HUD */
 .hud { position: absolute; inset: 0; display: none; pointer-events: none; }
 .hud.on { display: block; }
-.hud .tasks { position: absolute; top: 20px; left: 20px; min-width: 260px; padding: 12px 16px; background: rgba(255,251,242,.88); color: var(--ink); border: 3px solid var(--c-orange); border-radius: calc(16px * (1 - var(--decay) * .9)); }
-.hud .tasks h3 { margin: 0 0 6px; font-size: .85em; text-transform: uppercase; letter-spacing: .12em; color: var(--c-orange); }
-.hud .task { margin: 4px 0; }
-.hud .task.done { text-decoration: line-through; opacity: .6; }
-.hud .tasks { max-width: min(380px, 36vw); }
-.hud .tasks.empty { display: none; }
-.hud .task.done::before { content: '✓ '; }
-.hud .task.open { opacity: .7; }
-.hud .task.open:not(.open ~ .open) { opacity: 1; font-weight: 800; }
-.hud .task.open:not(.open ~ .open)::before { content: '▸ '; color: var(--c-orange); }
-.hud .obj { margin-top: 8px; padding-top: 8px; border-top: 2px dashed rgba(90,70,54,.35); }
-.hud .tasks:has(.task) .obj { margin-top: 10px; }
-.hud .tasks:not(:has(.task)) .obj { margin-top: 0; padding-top: 0; border-top: 0; }
-.hud .obj-tag { display: inline-block; padding: 1px 8px; margin-bottom: 4px; font: 800 .7em 'Courier New', monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--cream); background: var(--c-orange); }
-.hud .obj-tag::before { content: '▶ '; }
-.hud .obj-text { font-weight: 800; font-size: 1.05em; line-height: 1.25; }
-.hud .obj-detail { font-size: .82em; opacity: .8; margin-top: 2px; }
-.hud .obj-key { font: 700 .75em 'Courier New', monospace; margin-top: 4px; opacity: .75; }
-.hud .obj-hint { margin-top: 6px; padding: 5px 8px; font-size: .82em; background: rgba(255,209,102,.35); border-left: 4px solid var(--c-orange); }
-.hud .tasks.fresh { animation: objfresh 1.6s ease-out; }
-@keyframes objfresh { 0%, 30% { box-shadow: 0 0 0 4px var(--c-sun), 0 0 26px var(--c-orange); transform: scale(1.03); } 100% { box-shadow: 0 0 0 0 transparent; transform: none; } }
-.reduce-flashes .hud .tasks.fresh { animation: none; }
 /* Wegweiser (src/guide): Kameraschrift wie ein Camcorder-Display */
 .guide-mark { position: absolute; left: 0; top: 0; pointer-events: none; display: none; transform: translate(-50%, -50%); text-align: center; color: #fff8e6; font: 800 calc(max(17px, 2vh) * var(--scale, 1)) 'Courier New', monospace; letter-spacing: .08em; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 0 12px rgba(255,154,60,.7); white-space: nowrap; }
 .guide-mark.on { display: block; }
@@ -145,16 +123,9 @@ ul.facts { padding-left: 1.2em; margin: .6em 0; line-height: 1.25; }
 .guide-mark.edge .gm-icon { animation: none; }
 .guide-mark .gm-label { display: inline-block; margin-top: 3px; padding: 1px 7px; font-size: .8em; background: rgba(20,12,6,.55); border: 1px solid rgba(255,248,230,.5); }
 @keyframes gmbob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(4px) } }
-.hud .task.corrupted { color: var(--blood); font-family: 'Courier New', monospace; letter-spacing: .1em; animation: jit .18s steps(2) infinite; }
-.hud .sens { position: absolute; top: 20px; right: 20px; padding: 12px 16px; background: rgba(255,251,242,.88); color: var(--ink); border: 3px solid var(--c-orange); border-radius: calc(16px * (1 - var(--decay) * .9)); min-width: 220px; }
-.hud .sens div { display: flex; justify-content: space-between; gap: 16px; margin: 3px 0; }
-.hud .lost { color: var(--blood); font-weight: 800; }
 .hud .meter { height: 8px; background: rgba(255,255,255,.15); border-radius: 4px; overflow: hidden; margin-top: 4px; }
 .hud .meter i { display: block; height: 100%; width: 0; background: var(--mint); }
 .hud .meter i.hot { background: var(--blood); }
-.hud .complete { position: absolute; bottom: 24px; left: 20px; width: 280px; padding: 10px 14px; background: rgba(255,251,242,.88); border: 3px solid var(--c-orange); border-radius: calc(16px * (1 - var(--decay) * .9)); font-weight: 700; }
-.hud .complete.high { border-color: var(--blood); }
-.hud .complete.high .meter i { background: var(--blood); }
 .hud .prompt { position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%); font-size: 1.7em; font-weight: 800; color: var(--cream); text-shadow: 0 2px 8px #000; text-align: center; }
 .hud .timer { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); min-width: 280px; text-align: center; }
 .hud .timer .meter { height: 12px; }
@@ -195,9 +166,6 @@ ul.facts { padding-left: 1.2em; margin: .6em 0; line-height: 1.25; }
 .reduce-flashes .caption.spk-nachhall .cap-name { animation: none; }
 
 /* Schäden an der Anzeige */
-.ui-root.dmg-flicker .hud .tasks, .ui-root.dmg-flicker .hud .sens { animation: flick .12s steps(2) 8; }
-.reduce-flashes.ui-root.dmg-flicker .hud .tasks, .reduce-flashes.ui-root.dmg-flicker .hud .sens { animation: none; opacity: .55; }
-.ui-root.dmg-distort .hud .tasks, .ui-root.dmg-distort .hud .sens { transform: skewX(-6deg) translateX(3px); letter-spacing: .06em; }
 .ui-root.dmg-blackout::after { content: ''; position: absolute; inset: 0; background: #000; opacity: .94; animation: blackout .9s ease-out forwards; }
 .reduce-flashes.ui-root.dmg-blackout::after { animation-duration: 2s; opacity: .7; }
 
@@ -252,56 +220,14 @@ input.text.sel, input.text:focus { box-shadow: 0 0 0 2px var(--osd-hot); }
 
 /* ---------- Anzeige im Spiel (Fassung 2): Sucherbild einer Videokamera statt heller Kästen ---------- */
 .hud, .toast, .ipt, .overlay { --osd: #f2ead8; --osd-hot: #ffb24a; --osd-red: #ff4a3d; font-family: 'VT323', 'Courier New', ui-monospace, monospace; font-size: 1.3em; line-height: 1.15; letter-spacing: .05em; color: var(--osd); }
-.hud .tasks, .hud .sens, .hud .complete, .overlay { background: linear-gradient(rgba(255,255,255,.035) 50%, transparent 50%) 0 0 / 100% 4px, rgba(8,7,10,.62); color: var(--osd); border: 0; border-radius: 0; text-shadow: 1px 0 rgba(255,50,50,.45), -1px 0 rgba(50,210,255,.35); }
-.hud .tasks { top: 22px; left: 26px; min-width: 10.7em; max-width: min(17em, 36vw); padding: .35em .8em .45em; border-left: 4px solid var(--osd-hot); }
-.hud .tasks h3 { margin: 0 0 .15em; font-size: .78em; font-weight: 400; letter-spacing: .28em; color: var(--osd-hot); }
-.hud .tasks h3::before { content: '▶ '; font-size: .7em; }
-.hud .task { margin: .05em 0; text-transform: uppercase; }
-.hud .task.done { opacity: .5; }
-.hud .task.open { opacity: .65; }
-.hud .task.open:not(.open ~ .open) { opacity: 1; font-weight: 400; color: #fff; }
-.hud .task.open:not(.open ~ .open)::before { color: var(--osd-hot); }
-.hud .task.corrupted { color: var(--osd-red); font-family: inherit; }
-.hud .obj { margin-top: .4em; padding-top: .4em; border-top: 1px dashed rgba(242,234,216,.4); }
-.hud .obj-tag { padding: 0 .5em; margin-bottom: .2em; font: inherit; font-size: .72em; letter-spacing: .22em; color: #120e0c; background: var(--osd-hot); text-shadow: none; }
-.hud .obj-text { font-weight: 400; font-size: 1.12em; line-height: 1.1; color: #fff; text-transform: uppercase; }
-.hud .obj-detail { font-size: .85em; opacity: .8; margin-top: .15em; }
-.hud .obj-key { font: inherit; font-size: .8em; margin-top: .2em; color: var(--osd-hot); opacity: 1; }
-.hud .obj-hint { margin-top: .35em; padding: .15em .5em; font-size: .85em; background: rgba(255,178,74,.16); border-left: 3px solid var(--osd-hot); }
-/* Wozu, Regel und umgeschlagenes Zeichen (src/guide/why.ts, rules.ts) */
-.hud .obj-why { font-size: .88em; line-height: 1.12; margin-top: .25em; color: var(--osd-hot); }
-/* Die Regelkarte braucht den Platz bis zur Prozentzahl. Der Tagesplan steht nachts ohnehin still. */
-.hud .tasks:has(.obj-rule) h3, .hud .tasks:has(.obj-rule) .task { display: none; }
-.hud .tasks:has(.obj-rule) .obj { margin-top: 0; padding-top: 0; border-top: 0; }
-/* Reicht der Platz doch nicht, liegt das Ziel mit seiner Taste oben. */
-.hud .tasks:has(.obj-rule) { z-index: 1; }
-/* Mit Hilfe-Satz würde die Karte zu lang: Dann zählt der, das Wozu stand vorher schon da. */
-.hud .tasks:has(.obj-rule):has(.obj-hint) :is(.obj-why, .obj-detail) { display: none; }
 .obj-rule { margin-top: .4em; font-size: .9em; line-height: 1.12; text-transform: none; }
 .obj-rule div { position: relative; padding: .1em 0 .15em 1.3em; }
 .obj-rule div::before { position: absolute; left: .1em; }
 .obj-rule .yes::before { content: '+'; color: #9fe08a; }
 .obj-rule .no::before { content: '!'; color: var(--osd-red); }
-.hud .obj-sign { margin-top: .3em; padding: .1em .5em; color: #120e0c; background: var(--osd-hot); text-shadow: none; }
-@keyframes objfresh { 0%, 30% { box-shadow: 0 0 0 2px var(--osd-hot), 0 0 22px rgba(255,178,74,.7); transform: translateX(6px); } 100% { box-shadow: 0 0 0 0 transparent; transform: none; } }
-.hud .sens { top: 22px; right: 26px; min-width: 9.7em; padding: .3em .8em .4em; border-right: 4px solid var(--osd-hot); font-size: .88em; text-transform: uppercase; }
-.hud .sens div { margin: 0; gap: 1.2em; }
-.hud .lost { color: var(--osd-red); font-weight: 400; animation: blink 1s steps(2) infinite; }
-.reduce-flashes .hud .lost { animation: none; }
 .hud .meter { height: .42em; margin: .2em 0; border-radius: 0; background: repeating-linear-gradient(90deg, rgba(242,234,216,.22) 0 5px, transparent 5px 8px); }
 .hud .meter i { background: repeating-linear-gradient(90deg, var(--osd) 0 5px, transparent 5px 8px); }
 .hud .meter i.hot { background: repeating-linear-gradient(90deg, var(--osd-red) 0 5px, transparent 5px 8px); }
-.hud .complete { bottom: 26px; left: 26px; width: 15em; padding: .3em .8em .4em; border-left: 4px solid var(--osd-hot); font-weight: 400; text-transform: uppercase; }
-/* Warum die Zahl sich geändert hat, direkt über der Zahl (src/guide/cause.ts) */
-.hud .complete .change { display: flex; gap: .5em; margin-bottom: .25em; font-size: .92em; line-height: 1.1; text-transform: none; }
-.hud .complete .change b { flex: none; font-weight: 400; }
-.hud .complete .change.up { color: #ff8a7f; }
-.hud .complete .change.down { color: #9fe08a; }
-.hud .complete.bump { animation: cellbump .5s ease-out; }
-@keyframes cellbump { 0% { transform: translateX(8px); } 40% { transform: translateX(-4px); } 100% { transform: none; } }
-.reduce-flashes .hud .complete.bump { animation: none; }
-.hud .complete.high { border-color: var(--osd-red); color: #ffd9d4; }
-.hud .complete.high .meter i { background: repeating-linear-gradient(90deg, var(--osd-red) 0 5px, transparent 5px 8px); }
 .hud .prompt { font-size: 1.9em; font-weight: 400; text-transform: uppercase; color: #fff; text-shadow: 2px 0 rgba(255,50,50,.6), -2px 0 rgba(50,210,255,.5), 0 2px 10px #000; }
 .hud .timer { text-transform: uppercase; text-shadow: 0 0 6px #000; }
 .hud .timer .meter { height: .5em; }
@@ -317,7 +243,6 @@ input.text.sel, input.text:focus { box-shadow: 0 0 0 2px var(--osd-hot); }
 .caption .cap-name { font-weight: 400; font-size: 1.2em; }
 .caption .cap-role { font-style: normal; text-transform: uppercase; }
 .caption .cap-src { font: inherit; border-radius: 0; text-transform: uppercase; }
-.ui-root.dmg-distort .hud .tasks, .ui-root.dmg-distort .hud .sens { text-shadow: 4px 0 rgba(255,50,50,.8), -4px 0 rgba(50,210,255,.7); }
 .hud .lockdown { max-width: 44vw; text-align: center; }
 
 /* ---------- Untertitel (Fassung 3): groß, ruhig, mittig, höchstens zwei Zeilen ---------- */
@@ -362,7 +287,6 @@ body.pad, body.pad * { cursor: none !important; }
 
 /* ---------- Tasten, Einweisung, Pause (Fassung 4) ---------- */
 kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; font: inherit; line-height: 1.2; text-align: center; text-transform: uppercase; text-shadow: none; color: #120e0c; background: #f2ead8; border-bottom: .16em solid #a89c80; }
-.hud .obj-key kbd { background: var(--osd-hot); border-color: #9c6418; }
 .ipt kbd { margin-right: .25em; }
 /* Eine Taste, wenn sie zum ersten Mal gebraucht wird (src/guide/lessons.ts) */
 .lesson { position: absolute; left: 50%; top: 69%; transform: translateX(-50%); display: none; align-items: center; gap: .3em; padding: .4em .9em .45em; pointer-events: none; white-space: nowrap; /* unter der Mitte, damit es weder Zielkasten noch Regelkarte verdeckt */
@@ -371,9 +295,6 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; font: inherit; 
 .lesson span { margin-left: .5em; text-transform: uppercase; }
 @keyframes lesson-in { from { opacity: 0; margin-top: -10px; } }
 body.menu-open .lesson, body.film-on .lesson { visibility: hidden; }
-/* „Hör zu“: ruhig, damit die nächste Aufgabe auffällt */
-.hud .tasks.quiet .obj-text { font-weight: 400; opacity: .7; }
-.hud .complete.off { display: none; }
 /* Untertitel: Rolle und Quelle nur, wenn jemand anderes spricht. Die Richtung bleibt immer. */
 .caption.again .cap-role, .caption.again .src-where { display: none; }
 .caption.again .cap-src.no-dir { display: none; }
@@ -481,4 +402,60 @@ body.plain-font .hud, body.plain-font .toast, body.plain-font .overlay { font-si
 body.plain-font .ipt { font-size: 1.2em; }
 body.plain-font .caption .cap-head { font-size: .8em; }
 body.plain-font .lesson, body.plain-font .guide-mark { font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif; }
-body.plain-font .screen, body.plain-font .hud .tasks, body.plain-font .hud .sens, body.plain-font .hud .complete { --chroma: none; text-shadow: none; }
+body.plain-font .screen, body.plain-font .hud .now, body.plain-font .hud .complete { --chroma: none; text-shadow: none; }
+
+/* ---------- Anzeige im Spiel (Fassung 6): Das Bild gehört dem Haus ----------
+   Keine Kästen. Schrift liegt wie im Sucher direkt auf dem Bild, kommt, wenn sich etwas ändert, und blendet wieder aus.
+   Wann etwas zu sehen ist, entscheidet src/guide (Attention, pickExtras). */
+.hud .now { position: absolute; top: 24px; left: 28px; width: min(17.5em, 38vw); }
+.hud .plan, .hud .tasks, .hud .complete, .hud .loud { opacity: 0; transition: opacity .9s ease-in; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 10px rgba(0,0,0,.85); }
+.hud .plan.on, .hud .tasks.on, .hud .complete.on, .hud .loud.on { opacity: 1; transition-duration: .25s; }
+/* Schreck: alles sofort weg, nur eine Aufgabe, die jetzt eine Reaktion braucht, bleibt. */
+.hush .hud :is(.plan, .complete, .loud), .hush .toast { opacity: 0; transition-duration: .05s; }
+.hush .hud .tasks:not(.on) { transition-duration: .05s; }
+/* Ein weicher Schatten statt eines Kastens, damit die Schrift auch auf der hellen Tapete lesbar ist. */
+.hud .plan, .hud .tasks, .hud .complete { position: relative; }
+.hud .plan::before, .hud .tasks::before, .hud .complete::before { content: ''; position: absolute; z-index: -1; inset: -1.1em -2.4em -1.1em -1.6em; background: radial-gradient(closest-side, rgba(8,7,10,.62), rgba(8,7,10,.42) 55%, transparent); }
+.hud .now, .hud .complete { isolation: isolate; }
+.hud .plan { font-size: .82em; line-height: 1.15; }
+.hud .plan:not(.on) { position: absolute; }
+.hud .plan.on { margin-bottom: .8em; }
+.hud .plan h3 { margin: 0 0 .1em; font-size: 1em; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--osd-hot); }
+.hud .task.done { opacity: .6; }
+.hud .task.done::before { content: '✓ '; }
+.hud .task.open { opacity: .75; }
+.hud .task.open:not(.open ~ .open) { opacity: 1; color: #fff; }
+.hud .task.open:not(.open ~ .open)::before { content: '▸ '; color: var(--osd-hot); }
+.hud .task.corrupted { color: var(--osd-red); letter-spacing: .1em; animation: jit .18s steps(2) infinite; }
+.reduce-flashes .hud .task.corrupted { animation: none; }
+.hud .obj-text { font-size: 1.12em; line-height: 1.12; color: #fff; text-wrap: pretty; }
+.hud .obj-count { white-space: nowrap; }
+.hud .tasks.fresh .obj-text { animation: objfresh 1.8s ease-out; }
+@keyframes objfresh { 0%, 25% { color: var(--osd-hot); } }
+.reduce-flashes .hud .tasks.fresh .obj-text { animation: none; }
+.hud .obj > * + * { margin-top: .35em; }
+.hud .obj-detail, .hud .obj-why { font-size: .88em; line-height: 1.15; color: #e2d8c2; }
+.hud .obj-hint { font-size: .88em; line-height: 1.15; color: #ffcb85; }
+.hud .obj-key { font-size: .85em; }
+.hud .obj-key kbd { background: var(--osd-hot); border-color: #9c6418; }
+.hud .obj-sign { font-size: 1.05em; line-height: 1.12; color: var(--osd-hot); }
+.hud .complete { position: absolute; left: 28px; bottom: 26px; width: 15em; }
+.hud .complete .sum { font-size: .9em; }
+.hud .complete .change { display: flex; gap: .5em; margin-bottom: .2em; line-height: 1.1; }
+.hud .complete .change b { flex: none; font-weight: 400; }
+.hud .complete .change.up { color: #ff9a90; }
+.hud .complete .change.down { color: #9fe08a; }
+.hud .complete.high .sum { color: #ff8a7f; }
+.hud .complete.high .meter i { background: repeating-linear-gradient(90deg, var(--osd-red) 0 5px, transparent 5px 8px); }
+.hud .complete.bump { animation: cellbump .5s ease-out; }
+@keyframes cellbump { 0% { transform: translateX(8px); } 40% { transform: translateX(-4px); } 100% { transform: none; } }
+.reduce-flashes .hud .complete.bump { animation: none; }
+.hud .loud { position: absolute; top: 24px; right: 28px; width: 7em; font-size: .85em; color: #ff9a90; }
+.ui-root.dmg-flicker .hud .now { animation: flick .12s steps(2) 8; }
+.reduce-flashes.ui-root.dmg-flicker .hud .now { animation: none; opacity: .55; }
+.ui-root.dmg-distort .hud .now { transform: skewX(-6deg) translateX(3px); }
+/* Hinweise unten rechts und die Einweisung: dieselbe Schrift, kein Rahmen */
+.toast { padding: .2em .7em; background: rgba(8,7,10,.55); border-right: 0; text-transform: none; text-align: right; }
+.toast.ach { border: 0; }
+.lesson { background: rgba(8,7,10,.55); border-bottom: 0; }
+.lesson span { text-transform: none; }

@@ -60,7 +60,7 @@ const de: Dict = {
   'act.crouch': 'Ducken',
   'act.interact': 'Benutzen',
   'act.flashlight': 'Taschenlampe',
-  'act.hint': 'Weg zeigen',
+  'act.hint': 'Ziel und Weg zeigen',
   'act.folder': 'Mappe',
   'act.drop': 'Ablegen',
   'act.photo': 'Kamera heben / senken',
@@ -255,7 +255,6 @@ const de: Dict = {
   'consent.micOnlyHint': 'Ohne Kamera ersetzen Tasten Ihr Gesicht. Einige der stärksten Momente verlieren dann ihre Wirkung.',
   'hud.tasks': 'Heutiger Ablauf',
   'hud.now': 'Jetzt',
-  'hud.dryKey': 'Taste',
   'hud.completeTold': 'Dein Andenken wächst mit allem, was es von dir bekommt. Bei 100 % geht es statt dir.',
   'hud.complete': 'Andenken 0417',
   'hud.completeSuffix': 'vollständig',
@@ -358,6 +357,8 @@ const de: Dict = {
   'set.plainFont': 'Einfache Schrift',
   'set.plainFont.hint': 'Leichter zu lesen als die Schrift des Videorekorders.',
   'set.crosshair': 'Punkt in der Bildmitte',
+  'set.hudPinned': 'Ziel und Prozente immer zeigen',
+  'set.hudPinned.hint': 'Aus: Sie erscheinen nur, wenn sich etwas ändert, und auf {key}.',
   'set.toggleRun': 'Rennen: einmal drücken statt halten',
   'set.toggleCrouch': 'Ducken: einmal drücken statt halten',
   'set.toggle.hint': 'Am Gamepad ist das immer so.',
@@ -380,8 +381,7 @@ const de: Dict = {
   'about.figures': 'Körper der Figuren',
   'about.licences': 'Freie Software und Schriften',
   'about.fiction': 'Alle Personen und Orte sind erfunden. Kein Bild und kein Ton von dir verlässt dieses Gerät.',
-  'about.version': 'Fassung {v}',
-  'dmg.flicker': 'BILD INSTABIL'
+  'about.version': 'Fassung {v}'
 };
 
 const en: Dict = {
@@ -440,7 +440,7 @@ const en: Dict = {
   'act.crouch': 'Crouch',
   'act.interact': 'Use',
   'act.flashlight': 'Flashlight',
-  'act.hint': 'Show the way',
+  'act.hint': 'Show goal and way',
   'act.folder': 'Folder',
   'act.drop': 'Put down',
   'act.photo': 'Raise / lower the camera',
@@ -635,7 +635,6 @@ const en: Dict = {
   'consent.micOnlyHint': 'Without a camera, keys replace your face. Some of the strongest moments then lose their effect.',
   'hud.tasks': "Today's schedule",
   'hud.now': 'Now',
-  'hud.dryKey': 'Key',
   'hud.completeTold': 'Your keepsake grows with everything it gets from you. At 100%, it gets to leave instead of you.',
   'hud.complete': 'Keepsake 0417',
   'hud.completeSuffix': 'complete',
@@ -738,6 +737,8 @@ const en: Dict = {
   'set.plainFont': 'Plain font',
   'set.plainFont.hint': 'Easier to read than the video recorder lettering.',
   'set.crosshair': 'Center dot',
+  'set.hudPinned': 'Always show goal and percentage',
+  'set.hudPinned.hint': 'Off: they only appear when something changes, and on {key}.',
   'set.toggleRun': 'Run: press instead of hold',
   'set.toggleCrouch': 'Crouch: press instead of hold',
   'set.toggle.hint': 'Always on with a gamepad.',
@@ -760,8 +761,7 @@ const en: Dict = {
   'about.figures': 'Character base mesh',
   'about.licences': 'Open source software and fonts',
   'about.fiction': 'All people and places are fictional. No image or sound of you ever leaves this device.',
-  'about.version': 'Version {v}',
-  'dmg.flicker': 'PICTURE UNSTABLE'
+  'about.version': 'Version {v}'
 };
 
 const dicts: Record<Lang, Dict> = { de: { ...de, ...statsDe }, en: { ...en, ...statsEn } };

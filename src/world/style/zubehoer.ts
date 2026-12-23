@@ -14,13 +14,15 @@ import { wesenteile } from './wesenteile';
 export interface Zubehoer {
   /** Nur die Kopie: `zu` öffnet sie erst, wenn man sie ansieht, `blind` gar nicht. */
   lider?: 'auf' | 'zu' | 'blind';
+  /** Nur die Kopie: sieht gerade aus wie der Spieler selbst und benimmt sich auch so. */
+  ganz?: boolean;
   /** cam: Ort des Spielers in der Welt. */ update?(dt: number, time: number, leer: boolean, cam?: Vector3): void; api?: Record<string, (...a: never[]) => void> }
 
 /** Wie fertig die Kopie ist (Prozent). Die Welt schreibt es, alle Kopien lesen es (src/world/game/GameWorld.ts). */
 export const kopieStand = { prozent: 0 };
 /** Weiß wie Fotopapier, dann halb entwickelt, ab hier ganz und mit dem Gesicht des Spielers (docs/story.md, Abschnitt 12: ab 50 %). */
 export const KOPIE_HALB = 30, KOPIE_GANZ = 50;
-export const kopieStufe = (prozent: number): Stufe => (prozent >= KOPIE_GANZ ? '' : prozent >= KOPIE_HALB ? '_halb' : '_blass');
+export const kopieStufe = (prozent: number): Stufe => (prozent >= KOPIE_GANZ ? '_voll' : prozent >= KOPIE_HALB ? '_halb' : '_blass');
 
 const formen = new Map<string, BufferGeometry>();
 const form = (key: string, bau: () => BufferGeometry): BufferGeometry => { let g = formen.get(key); if (!g) formen.set(key, (g = bau())); return g; };
@@ -78,7 +80,7 @@ function kopie(figur: Figur): Zubehoer {
     lider: 'zu',
     api: {
       // Im Spiegel sieht sie schon aus wie der Spieler, egal wie viel ihr noch fehlt
-      setGanz: ((an: boolean) => { ganz = an; }) as never,
+      setGanz: ((an: boolean) => { ganz = z.ganz = an; }) as never,
       // Sie sieht durch die Kamera des Spielers. Hand davor: Ihre Augen fallen zu
       setBlind: ((an: boolean) => { blind = an; }) as never,
     },

@@ -128,6 +128,12 @@ class Figur(Teile):
             d = np.zeros_like(v)
             for t, x in mix.items(): d += mh.t(t) * x
             F[name] = d * k
+        if sp.get('grinsen'):
+            # Der Mund wird breiter, als die Mienen es hergeben: weich gezogen, die Zahnreihen gehen etwas weniger mit
+            q = self.P + F['laecheln']; y = q[:, 1] - self.eye[0][1]; g = np.exp(-(q[:, 0] / .050) ** 4 - ((y + .068) / .026) ** 2) * (q[:, 2] > self.eye[0][2] - .045)
+            z = sorted({i for t in ('helper-upper-teeth', 'helper-lower-teeth') for f_ in self.G[t] for i in f_}); z_ = self.P[z, 0]; g[z] = 0
+            F['laecheln'] = F['laecheln'] + np.stack([sp['grinsen'] * q[:, 0] * g, .002 * np.clip(np.abs(q[:, 0]) / .03, 0, 1.2) ** 2 * g, -.35 * sp['grinsen'] * np.abs(q[:, 0]) * g], 1)
+            F['laecheln'][z] += np.stack([.8 * sp['grinsen'] * self.P[z, 0], 0 * z_, .006 + 0 * z_], 1)
         self.morph = F
         # Fingerkuppen für gemalte Nägel: Spitze, Richtung, Richtung des Nagels
         self.finger = {}
@@ -192,7 +198,9 @@ class Figur(Teile):
         self.kopf = head
         topy = P[:13380, 1].max(); self.top = topy
         cz = P[:13380][P[:13380, 1] > J['head'][1] + 0.1][:, 2].mean(); self.cz = cz
-        uv = self.cyl(q, 0, cz, topy, collar - 0.06, 0.55)
+        # Die Achse des Feldes folgt am Hals der Halsmitte. Bei langen, vorgereckten Hälsen läge die Kehle sonst hinter ihr und das Feld risse dort auf
+        ey = self.eye[0][1]; mitte = q[np.abs(q[:, 0]) < .012]; h_ = np.linspace(collar - .05, ey - .085, 9); hals = np.interp(q[:, 1], h_, [np.mean([f(mitte[np.argsort(np.abs(mitte[:, 1] - y))[:14], 2]) for f in (np.min, np.max)]) for y in h_]); weg = np.clip((ey - .085 - q[:, 1]) / .05, 0, 1)
+        uv = self.cyl(q, 0, cz + (np.minimum(hals, cz) - cz) * weg * weg * (3 - 2 * weg), topy, collar - 0.06, 0.55)
         vt = np.zeros((len(P), 2))
         for f, ft in zip(self.mh.F, self.mh.FT):
             for a, b in zip(f, ft): vt[a] = self.mh.VT[b]
@@ -213,8 +221,10 @@ class Figur(Teile):
         for g, v0 in (('helper-upper-teeth', 0.02), ('helper-lower-teeth', 0.32)):
             i, T = self.sub(self.G[g]); d = P[i]; lo, hi = d.min(0), d.max(0)
             u = np.stack([(d[:, 0] - lo[0]) / (hi[0] - lo[0]), v0 + (hi[1] - d[:, 1]) / (hi[1] - lo[1]) * 0.26], 1); u[:, 0] = 0.02 + u[:, 0] * 0.4
+            # Barfuß ist das Feld der Schuhe frei: Dort haben Zähne nach Vorlage genug Platz
+            gross = sp.get('zaehne') and sp.get('barfuss'); u = np.stack([(u[:, 0] - .02) / .4 * .94 + .03, u[:, 1] * 1.6 + (.0 if v0 < .1 else -.02)], 1) if gross else u
             Wh = np.zeros((len(i), len(BONES))); Wh[:, B['head']] = 1
-            self.add(g, 'mund', d, T, Wh, u, {k: m[i] for k, m in self.morph.items()})
+            self.add(g, 'schuh' if gross else 'mund', d, T, Wh, u, {k: m[i] for k, m in self.morph.items()})
         # Hände
         for l, L, s in SIDES:
             names = [k for k in self.w if k.endswith('_' + l) and k.split('_')[0] in ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky')]

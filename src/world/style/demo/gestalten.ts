@@ -73,6 +73,7 @@ if (q.has('hang')) motion.setHang(2.78);
 if (q.has('gang')) motion.setGang(q.get('gang') as never);
 if (q.has('yaw')) halter.rotation.y = (Number(q.get('yaw')) * Math.PI) / 180;
 const zub = fig.userData.zubehoer as Zubehoer | undefined;
+if (q.has('ganz')) (zub?.api?.setGanz as ((an: boolean) => void) | undefined)?.(true);
 camera.position.set(shot === 'fern' ? -0.2 : 0.02, 1.58, 0);
 fig.updateWorldMatrix(true, true);
 for (let i = 0; i < Number(q.get('nach') ?? 0.48) / 0.04; i++) { motion.update(0.04, 1 + i * 0.04, { camPos: camera.position, camDir: new Vector3(0, 0, -1), eyesClosed: false, liveliness: 1 }); zub?.update?.(0.04, 1 + i * 0.04, !heil, new Vector3(0, 1.58, 0)); }
