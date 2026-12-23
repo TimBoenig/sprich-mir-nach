@@ -7535,9 +7535,15 @@
    "section": "Ziele Fassung 3"
   },
   {
+   "id": "ZIEL_DUN_L",
+   "speaker": "UI",
+   "text": "Geh zur Tür mit dem Zahlenschloss, neben den Plakaten",
+   "section": "Ziele Fassung 3"
+  },
+  {
    "id": "ZIEL_DUN_4",
    "speaker": "UI",
-   "text": "Fotografier die vier Orte von Margits Zettel ({n} von 4). Es fehlt: {offen}",
+   "text": "Fotografier die Orte von Margits Zettel ({n} von 4): {offen}",
    "section": "Ziele Fassung 3"
   },
   {

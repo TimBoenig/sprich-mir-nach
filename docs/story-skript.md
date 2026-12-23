@@ -1534,7 +1534,8 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_DUN_2 | UI | Fotografier das Zahlenschloss: {taste} hebt die Kamera, {foto} löst aus |  |
 | ZIEL_DUN_2H | UI | Tipp die Taste nur an, die Kamera bleibt oben. Pfeile im Sucher führen dich hin, bei grünem Rahmen löst du aus. | Hinweis |
 | ZIEL_DUN_3 | UI | Lies Margits Zettel neben der Tür |  |
-| ZIEL_DUN_4 | UI | Fotografier die vier Orte von Margits Zettel ({n} von 4). Es fehlt: {offen} |  |
+| ZIEL_DUN_L | UI | Geh zur Tür mit dem Zahlenschloss, neben den Plakaten |  |
+| ZIEL_DUN_4 | UI | Fotografier die Orte von Margits Zettel ({n} von 4): {offen} |  |
 | ZIEL_DUN_O1 | UI | die Tür, durch die niemand geht | Aufzählung in ZIEL_DUN_4 |
 | ZIEL_DUN_O2 | UI | der, der nie blinzelt | Aufzählung in ZIEL_DUN_4 |
 | ZIEL_DUN_O3 | UI | wo immer November ist | Aufzählung in ZIEL_DUN_4 |

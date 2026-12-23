@@ -12,7 +12,7 @@ const WHY: Record<NightPhase, () => string> = {
   'act2.backhouse': () => tr('Juna bringt dich heimlich hinaus. Der Weg führt durch das Hinterhaus.'),
   'act2.blanks': () => tr('Der Weg hinaus führt durch das Lager der Rohlinge.'),
   'act2.listen1': () => tr('Es horcht durch dein Mikrofon. Was es hört, bekommt deine Kopie.'),
-  'act2.booth1': () => tr('In der Kabine hört und sieht dich niemand. Hier kannst du Prozente loswerden.'),
+  'act2.booth1': () => tr('In der Kabine hört dich niemand. An der Bandmaschine wirst du Prozente wieder los.'),
   'act2.control': () => tr('Nach vorn geht es nur durch die Regie. Ihre Tür öffnet auf Stimmen.'),
   'act2.kitchen': () => tr('Margit, der Gast vor dir, hat in der Teeküche etwas für dich versteckt.'),
   'act2.foley': () => tr('Glaubt es, dass du nach Hause gehst, sucht es dich draußen.'),
@@ -24,7 +24,7 @@ const WHY: Record<NightPhase, () => string> = {
   'act3.cutting': () => tr('Hier schneidet es aus deinen Sätzen neue. Ihm fehlt noch ein einziges Wort.'),
   'act3.mask': () => tr('Bekommt Margit ihr Gesicht zurück, steht an der Tür eine weniger gegen dich.'),
   'act3.fakejuna': () => tr('In Stimmkabine 2 wärst du wieder sicher.'),
-  'act3.booth2': () => tr('Hier bist du sicher und kannst Prozente loswerden.'),
+  'act3.booth2': () => tr('Hier bist du sicher. An der Bandmaschine wirst du Prozente wieder los.'),
   'act3.slides': () => tr('Der Weg nach vorn ist zu. Hinter der Maske geht es über die Bühne weiter.'),
   'act3.show': () => tr('Das Haus will eine Vorstellung. Erst danach lässt es dich weiter.'),
   'act3.blindwalk': () => tr('Du musst durch den Sonnengang, und dort stehen sie jetzt.'),
@@ -55,6 +55,8 @@ const WHY: Record<NightPhase, () => string> = {
   'act4.door': () => tr('Die Tür lässt nur einen hinaus: den, der mehr du ist.'),
 };
 
-export function whyFor(phase: string | null | undefined): string | undefined {
+/** `fooled`: Der falsche Morgen ist noch nicht aufgeflogen. Bis dahin lügt auch der Zielkasten. */
+export function whyFor(phase: string | null | undefined, fooled = false): string | undefined {
+  if (fooled && phase === 'act4.morning') return tr('Es wird hell. Vorn ist die Tür nach draußen.');
   return phase && phase in WHY ? WHY[phase as NightPhase]() : undefined;
 }

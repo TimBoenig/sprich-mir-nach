@@ -122,7 +122,8 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
     await s.say('A4_MOR_03');
     await s.wait(1);
     await s.say('A4_MOR_04');
-    await s.say('A4_MOR_05');
+    // Vom Umsehen erzählt sie, während er sich schon umsieht.
+    await s.task(T('ZIEL_MOR_2'), () => s.say('A4_MOR_05'), { kind: 'go' });
     // Erster Durchgang: so sieht der richtige Gang aus.
     while (!await walk(T('ZIEL_MOR_2'))) { await fade(1, 0.35); place(null); await fade(0, 0.35); }
     await fade(1, 0.35);
@@ -168,6 +169,6 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
   aside(s, 'A4_MOR_14');
   await s.wait(6);
   s.cue('torch:on');
-  await s.say('A4_MOR_15');
+  await s.lead('zone.reception', tr('Geh zum Empfang. Dort ist die Tür nach draußen.'), () => s.say('A4_MOR_15'), { soft: true });
   s.next();
 });
