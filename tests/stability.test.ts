@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AutoQuality, guessLevel } from '../src/core/quality';
+import { AutoQuality, guessLevel, measuredLevel } from '../src/core/quality';
 import { CrashGuard } from '../src/core/crash';
 import { EventBus } from '../src/core/events';
 import { SaveManager, type KeyValueStorage } from '../src/core/save';
@@ -44,6 +44,18 @@ describe('Grafik-Automatik', () => {
     expect(new AutoQuality('medium', 0.85).scale).toBe(0.85);
     expect(new AutoQuality('medium', 0.1).scale).toBe(1);
   });
+  it('korrigiert die geratene Stufe nach der Messung am Titelbild', () => {
+    expect(measuredLevel('high', 6)).toBe('high');
+    expect(measuredLevel('high', 15)).toBe('medium');
+    expect(measuredLevel('high', 40)).toBe('low');
+    expect(measuredLevel('medium', 3)).toBe('high');
+    expect(measuredLevel('medium', 10)).toBe('medium');
+    expect(measuredLevel('medium', 25)).toBe('low');
+    expect(measuredLevel('low', 3)).toBe('medium'); // nie zwei Stufen auf einmal nach oben
+    expect(measuredLevel('low', 12)).toBe('low');
+    expect(measuredLevel('medium', NaN)).toBe('medium');
+  });
+
   it('rät die Startstufe aus der Grafikkarte, aber nie Ultra', () => {
     expect(guessLevel('ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Direct3D11)')).toBe('high');
     expect(guessLevel('ANGLE (Intel, Intel(R) UHD Graphics 620)')).toBe('low');

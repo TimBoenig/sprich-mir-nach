@@ -12,6 +12,7 @@ import { moodFor } from './mood';
 import { StylePost, type HazeInput, type PostFx } from './post';
 import { QUALITY } from './quality';
 import { setTextureDetail } from './textures';
+import { Vorab } from './vorab';
 
 export { DECAY_STAGES, decayParams, decayStage } from './decay';
 export type { DecayParams, DecayStageId } from './decay';
@@ -111,6 +112,7 @@ export class Style {
     // Die Farbstimmung macht der Stil selbst, eine zweite Tonwertkurve würde die Pastelltöne verfälschen.
     this.renderer.toneMapping = NoToneMapping;
     this.scene = options.scene;
+    this.vorab = new Vorab(this.renderer);
     this.camera = options.camera;
     this.opts = {
       decaySpeed: options.decaySpeed ?? 0.05,
@@ -185,8 +187,8 @@ export class Style {
    */
   setQuality(quality: Quality): void {
     this.wanted = quality;
-    if (quality === this.quality ) return;
-    if (!this.prepared) { this.apply(quality); return; }
+    if (quality === this.quality) return;
+    if (!this.prepared) { this.vorab.forget(); this.apply(quality); return; }
     if (this.switching) return; // sieht am Ende selbst nach, was inzwischen gewünscht ist
     this.switching = true;
     void (async () => {
@@ -195,12 +197,14 @@ export class Style {
         const later = this.laterMaterials();
         this.lights.setQuality(next);
         this.lights.update(0, this.time, this.params, this.camera);
-        this.scene.add(later);
-        const ready = this.post.compileScene(this.scene, this.camera);
-        this.scene.remove(later);
+        this.vorab.forget();
+        const all: Object3D[] = [];
+        for (const root of [this.scene, later]) root.traverse((o) => all.push(o));
+        this.order(all);
         this.lights.setQuality(before);
         this.lights.update(0, this.time, this.params, this.camera);
-        await Promise.race([ready, new Promise((ok) => setTimeout(ok, 60000))]);
+        const until = performance.now() + 60000;
+        await this.vorab.done(() => performance.now() > until);
         const shadows = QUALITY[before].shadow === 0 && QUALITY[this.wanted].shadow > 0;
         this.apply(this.wanted);
         if (shadows) this.warmShadows(later);
@@ -282,23 +286,52 @@ export class Style {
   }
 
   /**
-   * Alle Shader des Hauses übersetzen, bevor das erste Bild gezeichnet wird. Wo der Browser es kann, geschieht das
-   * nebenher; sonst käme es als Standbild beim ersten Blick und noch einmal beim Betreten neuer Räume.
+   * Shader fürs erste Bild übersetzen (style/vorab.ts): nur, was `visible` liefert, dazu die Bildschritte. Wartet, bis sie fertig sind.
    */
-  async prepare(): Promise<void> {
+  async prepareFirst(visible: () => Object3D[]): Promise<void> {
     this.update(0); // legt fest, welche Lampen leuchten; davon hängen die Shader ab
-    // Ohne geladene Formen fehlt den Figuren die Mimik im Shader: Er würde beim ersten Blick auf eine Figur neu übersetzt.
-    await Promise.race([ladeFiguren(), new Promise((ok) => setTimeout(ok, 6000))]);
-    const later = this.laterMaterials();
+    this.post.prepare();
+    this.order(visible());
+    // Schatten werfen auch Dinge außerhalb des Bilds, und es sind nur wenige kleine Shader
+    if (this.lights.sun.castShadow) { const all: Object3D[] = []; this.scene.traverse((o) => all.push(o)); this.vorab.orderShadows(all, this.scene, this.camera, this.post.sceneTarget); }
+    await this.vorab.done();
+    this.keepPrograms();
+  }
+
+  /**
+   * Der Rest des Hauses, in kleinen Stücken hinter dem Titelbild. Ohne das käme es als Standbild beim ersten Blick und noch einmal
+   * beim Betreten neuer Räume. `spaeter`: Dinge, die noch nicht im Haus stehen. `fremd`: Shader anderer Szenen, sobald die Figuren da sind.
+   */
+  async prepareRest(spaeter: readonly Object3D[] = [], fremd?: () => void): Promise<void> {
+    const later = this.laterMaterials(), all = (): Object3D[] => { const l: Object3D[] = []; this.scene.traverse((o) => l.push(o)); for (const root of [later, ...spaeter]) root.traverse((o) => l.push(o)); return l; };
     this.holdShaders(later);
-    this.scene.add(later);
-    // Three.js liest die Szene schon beim Aufruf; gewartet wird nur auf das Ergebnis.
-    const ready = this.post.prepare(this.scene, this.camera);
-    this.scene.remove(later);
-    await ready;
+    const rounds = async (): Promise<void> => {
+      const level = this.quality, list = this.vorab.fresh(all());
+      for (let i = 0; i < list.length;) {
+        if (level !== this.quality) return rounds(); // Stufe inzwischen gewechselt: andere Lampen, andere Shader
+        const end = performance.now() + 6;
+        do { this.orderFresh(list.slice(i, i + 12)); i += 12; } while (i < list.length && performance.now() < end);
+        await new Promise((ok) => setTimeout(ok, 0));
+      }
+    };
+    await rounds();
+    // Ohne geladene Formen fehlt den Figuren die Mimik im Shader: Er würde beim ersten Blick auf eine Figur neu übersetzt.
+    await Promise.race([ladeFiguren(), new Promise((ok) => setTimeout(ok, 15000))]);
+    this.holdShaders(later);
+    await rounds();
+    fremd?.();
+    await this.vorab.done();
     this.warmShadows(later);
     this.prepared = true;
     this.keepPrograms();
+  }
+  /** Übersetzt der Browser nebenher, ohne das Bild anzuhalten? */
+  get parallel(): boolean { return this.vorab.parallel; }
+  private readonly vorab: Vorab;
+  private order(objects: Iterable<Object3D>): void { this.orderFresh(this.vorab.fresh(objects)); }
+  private orderFresh(list: Object3D[]): void {
+    this.vorab.order(list, this.scene, this.camera, this.post.sceneTarget);
+    if (this.lights.sun.castShadow) this.vorab.orderShadows(list, this.scene, this.camera, this.post.sceneTarget);
   }
 
   /**
@@ -340,7 +373,7 @@ export class Style {
     const kinds = new Map<string, Mesh>();
     const note = (root: Object3D): void => root.traverse((o) => {
       const mesh = o as InstancedMesh & SkinnedMesh, m = mesh.material as MeshStandardMaterial | undefined;
-      if (!mesh.isMesh || !m || Array.isArray(m) || !(mesh.castShadow || mesh.isSkinnedMesh)) return;
+      if (!mesh.isMesh || !m || Array.isArray(m) || !(mesh.castShadow || mesh.userData.imSchatten || mesh.isSkinnedMesh)) return;
       const key = [!!mesh.isInstancedMesh, !!mesh.instanceColor, !!mesh.isSkinnedMesh, !!mesh.geometry.morphAttributes.position, m.side, !!m.map, m.alphaTest].join();
       if (!kinds.has(key)) kinds.set(key, mesh);
     });

@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three';
 import { defineModule, type GameContext } from '@core';
+import { greifStrahl } from '@core/layers';
 import { tr } from '../i18n/lang';
 import type { WorldStage } from '../dread';
 import { aimAt, FOV, framed, needle, project, turnTo } from './frame';
@@ -147,7 +148,7 @@ export default defineModule({
     const hidden = (e: THREE.Vector3, p: { x: number; z: number }): boolean => {
       const to = new THREE.Vector3(p.x - e.x, -0.1, p.z - e.z), far = to.length() - 0.1;
       const seen = (o: THREE.Object3D | null): boolean => !o || (o.visible && seen(o.parent));
-      const ray = new THREE.Raycaster(e, to.normalize(), 0.1, Math.max(0.2, far));
+      const ray = greifStrahl(e, to.normalize(), 0.1, Math.max(0.2, far));
       ray.camera = ctx.render.camera; // ohne sie werfen Sprites einen Fehler
       return ray.intersectObject(ctx.render.scene, true).some((h) => h.object instanceof THREE.Mesh && seen(h.object));
     };

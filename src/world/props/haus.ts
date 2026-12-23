@@ -118,13 +118,13 @@ registerProp('tapetenbahn', (b) => {
 
 registerProp('lichtspalt', (b) => {
   /** Unter einer Tür scheint Licht hervor, zwei Füße stehen davor. Ursprung auf der Wandfläche am Boden, Mitte der Tür. api: setze(licht 0..1, fuesse Versatz in m, da 0..1) */
-  const w = b.p('w', 0.88), uniforms = { uLicht: { value: 0 }, uVersatz: { value: 0 }, uDa: { value: 1 } };
+  const w = b.p('w', 0.88), uniforms = { uLicht: { value: 0 }, uVersatz: { value: 0 }, uDa: { value: 1 }, uW: { value: w } }; // Breite als Zahl von außen, damit es bei einem Shader für alle Türen bleibt
   const machen = (boden: boolean) => new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, defines: boden ? { BODEN: 1 } : {},
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: /* glsl */ `uniform float uLicht, uVersatz, uDa; varying vec2 vUv;
+    fragmentShader: /* glsl */ `uniform float uLicht, uVersatz, uDa, uW; varying vec2 vUv;
       void main(){
-        float x = (vUv.x - 0.5) * ${w.toFixed(3)}, d = 1.0 - vUv.y;
+        float x = (vUv.x - 0.5) * uW, d = 1.0 - vUv.y;
         #ifdef BODEN
           float l = exp(-d * 4.2) * 0.55 * smoothstep(0.0, 0.10 + 0.2 * d, 0.5 - abs(vUv.x - 0.5)), weich = 0.012 + 0.05 * d;
         #else

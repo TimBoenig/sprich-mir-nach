@@ -3,14 +3,15 @@
  * baut das Studio Morgenrot und zeichnet mit dem Stil aus src/world/style.
  * Alles Weitere: docs/world.md.
  */
-import type { Scene } from 'three';
+import type { Object3D, Scene } from 'three';
 import { ladeFiguren } from './style/figur';
 import { defineModule } from '@core/types';
 import type { WorldStyle } from './core/styleBridge';
+import { schattenrissShader, spaeteRequisiten } from './game/spaeter';
 import { createWarmup } from './game/warmup';
 import { createGameWorld, type FullStyle, type GameWorld } from './game/GameWorld';
 
-type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(target?: null, stage?: Scene | null): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setBrightness?(value: number): void; setQuality?(q: string): void; setScale?(k: number): void; prepare?(): Promise<void> } };
+type StyleModule = { createStyle(o: Record<string, unknown>): WorldStyle & { update(dt: number): void; render(target?: null, stage?: Scene | null): void; dispose?(): void; setReduceFlashing?(on: boolean): void; setBrightness?(value: number): void; setQuality?(q: string): void; setScale?(k: number): void; prepareFirst?(visible: () => Object3D[]): Promise<void>; prepareRest?(spaeter?: readonly Object3D[], fremd?: () => void): Promise<void>; readonly parallel?: boolean } };
 // Der Stil gehört dem Grafik-Thread. Fehlt er, läuft die Welt mit einem schlichten Ersatz weiter.
 const styles = import.meta.glob<StyleModule>('./style/index.ts', { eager: true });
 
@@ -33,7 +34,12 @@ export default defineModule({
         s.setScale?.(ctx.render.sceneScale);
         s.setBrightness?.(ctx.settings.brightness);
         ctx.bus.on('settings:change', ({ settings }) => s.setBrightness?.(settings.brightness));
-        ctx.render.prepare = async () => { await Promise.all([s.prepare?.(), warmup?.first()]); };
+        ctx.render.prepare = async () => {
+          game?.world.update(0); // der Startraum muss feststehen, sonst gälte das ganze Haus als sichtbar
+          await Promise.all([s.prepareFirst?.(() => game?.world.inView() ?? []), warmup?.first()]);
+        };
+        ctx.render.prepareRest = async () => { const w = game?.world; await s.prepareRest?.(w ? spaeteRequisiten(w) : [], () => { if (w) schattenrissShader(w, ctx.render.renderer, ctx.render.camera); }); };
+        ctx.render.parallel = s.parallel ?? false;
         ctx.render.setPipeline((dt) => {
           s.update(dt);
           if (ctx.render.stage) { s.render(null, ctx.render.stage); return; }

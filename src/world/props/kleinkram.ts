@@ -34,10 +34,10 @@ registerProp('sammlung', (b) => {
 });
 
 /** Durchsichtiges Bild auf einer Fläche (Abdruck, Fleck, Kreide). Nimmt das Raumlicht an. Zufall nur aus `r`, sonst ändert sich das Bild beim Neumalen. */
-export function decal(b: PropBuild, w: number, h: number, draw: (g: CanvasRenderingContext2D, W: number, H: number, r: () => number) => void, px = 512): THREE.Object3D {
+export function decal(b: PropBuild, w: number, h: number, draw: (g: CanvasRenderingContext2D, W: number, H: number, r: () => number) => void | Generator<void, void, void>, px = 512, stueckweise = false): THREE.Object3D {
   const holder = new THREE.Group();
   if (typeof document === 'undefined') return holder;
-  const map = lazyTexture(w >= h ? px : Math.round((px * w) / h), w >= h ? Math.round((px * h) / w) : px, (g, W, H) => draw(g, W, H, rng(b.id))).texture;
+  const map = lazyTexture(w >= h ? px : Math.round((px * w) / h), w >= h ? Math.round((px * h) / w) : px, (g, W, H) => draw(g, W, H, rng(b.id)), undefined, stueckweise ? 'stueckweise' : undefined).texture;
   map.colorSpace = THREE.SRGBColorSpace;
   const mat = b.ctx.style.materials.make({ color: 'white', map, opacity: 0.98, grime: 0 } as never);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
@@ -338,7 +338,7 @@ registerProp('abdruecke', (b) => {
 registerProp('gekritzel', (b) => {
   // Immer derselbe Satz, von Hand, immer enger. params: text, w, h, zeilen, farbe
   const w = b.p('w', 1.2), h = b.p('h', 1.1), rows = b.p('zeilen', 9), text = b.p('text', tr('sprich mir nach')), col = b.p('farbe', '22,8,6');
-  put(b.group, decal(b, w, h, (g, W, H, r) => {
+  put(b.group, decal(b, w, h, function* (g, W, H, r) {
     g.lineCap = 'round'; g.textBaseline = 'middle'; g.textAlign = 'center';
     for (let i = 0; i < rows; i++) {
       const size = (H / rows) * 1.12;
@@ -352,12 +352,13 @@ registerProp('gekritzel', (b) => {
           g.font = `${s}px "Segoe Print", "Bradley Hand", "Gill Sans", "Trebuchet MS", sans-serif`; g.fillStyle = g.strokeStyle = `rgba(${col},${ink})`; g.lineWidth = s * 0.035;
           g.fillText(ch, 0, 0); if (r() > 0.6) g.strokeText(ch, s * 0.03, s * 0.02);
           x += ch === ' ' ? size * 0.42 : g.measureText(ch).width * 0.95; g.restore();
+          yield; // mehrere hundert Buchstaben, jeder in eigener Größe: 20 bis 60 ms, zu viel für ein Bild
           if (x > end) break;
         }
         x += size * 0.35;
       }
     }
-  }, 768), 0, 0, 0.004);
+  }, 768, true), 0, 0, 0.004);
 });
 
 registerProp('kinderbild', (b) => {
