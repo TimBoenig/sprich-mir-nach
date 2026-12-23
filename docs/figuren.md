@@ -24,6 +24,8 @@ Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den 
 | `lehrer` | 40 | Locken, Vollbart, Nickelbrille, grünes Cordsakko über Rollkragen |
 | `mutter` | 30 | dunkle Locken, langes rotes Blumenkleid |
 
+**Stehendes Lächeln und Beifall.** `setFace('laecheln')` hält ein freundliches Lächeln ohne Lidschlag, `setGeste('klatschen', Sekunden)` klatscht im Takt `KLATSCH`, `setGeste('')` lässt die Hände sinken. Benutzt in `src/story/extras/gaeste.ts`.
+
 **Wer wo steht.** Ohne `wer` entscheidet `gastFuer(id)` in `figur.ts`: Der Name vor der Zahl gibt den Anfang, die Zahl zählt weiter. `gang_r_1` bis `gang_r_4` sind also vier verschiedene Leute, und dieselbe ID ist immer dieselbe Person. Neue Gruppen deshalb durchnummerieren und `wer` weglassen. `wer` nur setzen, wenn es genau dieser Mensch sein muss (Gruppenbild, der Gast in `dread/besuch.ts`).
 
 **Ansehen.** `/src/world/style/demo/gaeste.html?wer=oma,opa&leer=1&shot=ganz|kopf|hand|seite|hinten&pose=sitzen&fern=1`.

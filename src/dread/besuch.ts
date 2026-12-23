@@ -1,8 +1,7 @@
 /**
  * Besuch: Erscheinungen, die auf etwas antworten, das der Spieler schon kennt oder gerade tut.
  *
- *  - gast:         Akt 1. Ein gewöhnlicher Gast steht hinten im Raum und winkt. Sieht man weg, ist er gegangen.
- *  - gast_leer:    derselbe Mann ab Akt 2, mit demselben Winken. Jedes Mal steht er näher.
+ *  - gast_leer:    der Mann, der in Akt 1 winkt (story/extras/gaeste.ts), ab Akt 2 mit demselben Winken. Jedes Mal steht er näher.
  *  - nachsprecher: wiederholt mit der eigenen Stimme, was man sagt, und kommt mit jedem Satz näher (nachsprecher.ts)
  *  - versammlung:  Die Lampe setzt aus. Danach stehen sie im Halbkreis im Licht. Noch einmal, und sie sind näher.
  *  - lockvogel:    Vorn geht langsam eine Tür auf, dahinter ist niemand. Hinter dem Spieler schon.
@@ -15,7 +14,7 @@ import { clearLine } from './sicht';
 import { bogen, Nachsprecher, NACHSPRECHER } from './nachsprecher';
 import type { WesenEnv } from './wesen';
 
-export type BesuchId = 'gast' | 'gast_leer' | 'nachsprecher' | 'versammlung' | 'lockvogel';
+export type BesuchId = 'gast_leer' | 'nachsprecher' | 'versammlung' | 'lockvogel';
 const ID = 'dread_besuch';
 const KREIS = 5;
 
@@ -72,28 +71,7 @@ export function createBesuch(env: BesuchEnv) {
   };
   const big = (): boolean => { const r = here(); return !!r && !r.def.stairs && !r.def.open && r.def.w * r.def.d > 20; };
 
-  // ---------------------------------------------------------------- Der Gast
-  /** Akt 1: nichts daran ist unheimlich, außer dass er danach fort ist. */
-  const gast = (): boolean => {
-    const p = nearest(5.5);
-    if (!p || !put(p, 'locker', ID, { wer: 'herr' })) return false;
-    let age = 0, seen = 0, away = 0;
-    run = {
-      id: 'gast',
-      update(dt) {
-        age += dt;
-        if (sees(p)) {
-          if (seen < 0.4 && seen + dt >= 0.4) { api()?.setGeste?.('gruss'); ctx.flags.set('gast_gesehen', true); }
-          seen += dt; away = 0;
-        } else away += dt;
-        // Niemand steht ihm je gegenüber: Das Licht zuckt, und der Platz ist leer.
-        if (dist(p) < 2) { env.dark(0.12); end(); return; }
-        if (!world()?.isPropOnScreen(ID) && ((seen > 0.4 && away > 1.2) || age > 60)) end();
-      },
-    };
-    return true;
-  };
-
+  // ---------------------------------------------------------------- Der Gast. Zum ersten Mal winkt er in Akt 1, auf den Ruf des Spielers (src/story/extras/gaeste.ts)
   const gastLeer = (): boolean => {
     // In Akt 4 steht er immer nah, auch wenn er sich in Akt 2 nicht zeigen konnte.
     const times = Math.max(Number(ctx.flags.get('gast_mal', 0)), env.act() >= 4 ? 1 : 0);
@@ -261,9 +239,8 @@ export function createBesuch(env: BesuchEnv) {
     return true;
   };
 
-  const START: Record<BesuchId, () => boolean> = { gast, gast_leer: gastLeer, nachsprecher, versammlung, lockvogel };
+  const START: Record<BesuchId, () => boolean> = { gast_leer: gastLeer, nachsprecher, versammlung, lockvogel };
   const CAN: Record<BesuchId, () => boolean> = {
-    gast: () => big() && !ctx.flags.get('gast_gesehen') && !!nearest(5.5),
     gast_leer: () => big() && Number(ctx.flags.get('gast_mal', 0)) < 4 && !!nearest(5),
     nachsprecher: () => big() && !!nearest(5.5),
     versammlung: () => env.isDark() && env.torchOn() && big() && seats().length >= 3,

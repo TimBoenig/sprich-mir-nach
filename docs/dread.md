@@ -49,8 +49,7 @@ Tims Wunsch: gruseliger, von 6 auf 8 von 10. Diese Erscheinungen benutzen, was d
 
 | Id | Was | Ab Akt |
 |---|---|---|
-| `gast` | **Der Gast:** Ein gewöhnlicher Mann im braunen Anzug steht hinten im Raum und winkt freundlich. Sieht man weg, ist er gegangen. Zählt als Kleinigkeit, kein Ton. | nur 1, einmal |
-| `gast_leer` | Derselbe Mann winkt wieder, jetzt leer. Erst aus sieben Metern, dann fünf, dann dreieinhalb. Ab dem zweiten Mal wird es kurz dunkel, und er winkt direkt vor einem. Kommt zweimal: Ende Akt 2 und in Akt 4. | 2 |
+| `gast_leer` | **Der Gast:** Der Mann im braunen Anzug, der in Akt 1 auf den Ruf des Spielers winkt (`story/extras/gaeste.ts`), winkt wieder, jetzt leer. Erst aus sieben Metern, dann fünf, dann dreieinhalb. Ab dem zweiten Mal wird es kurz dunkel, und er winkt direkt vor einem. Kommt zweimal: Ende Akt 2 und in Akt 4. | 2 |
 | `lockvogel` | **Der Lockvogel:** Vorn geht langsam eine Tür auf, dahinter ist niemand. Dann atmet es im Rücken. Wer sich umdreht, sieht ihm ins Gesicht. Wer nicht, hört nur die Tür zuschlagen. | 2 |
 | `nachsprecher` | **Der Nachsprecher** (`nachsprecher.ts`): spricht mit der eigenen Stimme des Spielers nach, was dieser sagt, und kommt mit jedem Satz näher. Er fängt einmal von selbst an. Wer 6,5 s schweigt, wird ihn los. Während er spricht, hört er nicht zu, sonst antwortete er ohne Kopfhörer sich selbst. | 3 |
 | `versammlung` | **Die Versammlung:** Die Lampe setzt aus. Danach stehen drei bis fünf Leute im Halbkreis im Licht. Sie setzt noch einmal aus, und alle sind auf zwei Meter heran. | 3, nur im Dunkeln |

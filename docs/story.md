@@ -421,9 +421,9 @@ Passend zu `docs/architecture.md`. Die Namen sind ein Vorschlag, die Reihenfolge
 | `act1.start` | R01 `forecourt` | ja | Ankunft (A1.1) | Gesicht erkannt, Tür durchschritten |
 | `act1.reception` | R02 `reception` | | Name, Lächelfoto (A1.2) | Schild genommen |
 | `act1.waiting` | R03 `waiting` | | Fisch, Porträts (A1.3) | Durchsage nach zwei Runden oder 90 s |
-| `act1.booth` | R05 `booth1` | ja | Sätze, Flüstern, Rufen, Summen, Witz, Raumton (A1.4) | Raumton abgebrochen |
+| `act1.booth` | R05 `booth1` | ja | Sätze, Flüstern, Summen, Raumton, dann der Ruf im Gang (A1.4) | Lichtstudio betreten |
 | `act1.light` | R07 `light` | | Lächeln, Kopf, Schlafbild (A1.5) | Schlafbild fertig |
-| `act1.tea` | R08 `kitchen` | ja | Teepause, Band 1 (A1.6) | Tee getrunken oder 120 s |
+| `act1.tea` | R08 `kitchen` | ja | Teepause, Band 1, Witz, Beifall im Gang (A1.6) | Tee getrunken oder 120 s |
 | `act1.mirror` | R09 `mirror` | | Kipp-Moment (A1.7) | Zeile `A1_ABG_10` |
 | `act2.blind1` | R09 `mirror` | ja | erste Blind-Phase (A2.1) | Phase vorbei |
 | `act2.backhouse` | R10 `backhouse` | | Regeln (A2.2) | Tür zum Lager |
@@ -458,7 +458,7 @@ Flags, die die Story braucht:
 | `completeness_at_act2`, `_act3`, `_act4` | Zahl | Wert beim ersten Betreten des Akts, für den Neustart nach Ende B |
 | `tapes_heard` | Zahl 0 bis 5 | Diktatbänder. 5 ist Bedingung für Ende C |
 | `screams` | Zahl | archivierte Schreie |
-| `laugh_recorded` | ja/nein | Lachen in A1.4 erkannt |
+| `laugh_recorded` | ja/nein | Lachen in A1.6 erkannt |
 | `obeyed_fake_juna` | ja/nein | A3.3 |
 | `phone_answered` | ja/nein | A2.7 |
 | `farewell_given` | ja/nein | Wort für Juna gesprochen |
@@ -474,7 +474,7 @@ Anlass: Tim hat die erste Fassung in etwa 30 Minuten durchgespielt, die Geschich
 
 Die Geschichte wird jetzt dreimal gesagt, jedes Mal einfacher:
 
-1. **Begrüßungsfilm** im Wartezimmer (Pflicht, eine Minute): was ein Andenken ist, was „geben“ heißt, was die Prozentzahl zeigt, was der Abgleich ist. Im dritten Akt läuft derselbe Film noch einmal, mit der Stimme und dem Foto des Spielers.
+1. **Begrüßungsfilm** im Wartezimmer (Pflicht, eine halbe Minute): was ein Andenken ist, was „geben“ heißt, was die Prozentzahl zeigt, was der Abgleich ist. Im dritten Akt läuft derselbe Film noch einmal, mit der Stimme und dem Foto des Spielers.
 2. **Mappe 0417** (Taste M): Das Spiel schreibt nach jedem wichtigen Moment einen einzigen klaren Satz hinein („Die Prozentzahl zeigt, wie fertig meine Kopie ist.“). Wer den Faden verliert, liest dort in einer Minute alles nach.
 3. **Margit Sander, Nummer 0416**: die Besucherin vom Vortag. Sie hat sechs Sprachnotizen auf ihrem eigenen Diktiergerät im Haus versteckt. Sie erklärt die Regeln aus Sicht eines Gastes, einen Schritt bevor der Spieler sie braucht. Ihre Tasse steht in der Teeküche, ihre Akte hängt in der Regie, sie selbst steht als Rohling im Haus. Ihre letzte Notiz ist nicht mehr von ihr.
 
@@ -671,3 +671,17 @@ Wer das Spiel zum ersten Mal spielt, soll vier Fragen beantworten können. Dafü
 **Reihenfolge der Enthüllungen.** Dass Dr. Morgenroth Junas Vater ist, sagt Juna jetzt schon nach dem Sendeschluss. Was aus ihm geworden ist, sieht man weiter erst im Archiv.
 
 **Namen.** Der Sprecher „???“ heißt im Untertitel „Nachhall“, „0417“ heißt „Deine Kopie“. Zwei namenlose Stimmen auseinanderzuhalten, war für neue Spieler nicht zu schaffen.
+
+## 30. Die ersten zehn Minuten (23.12.)
+
+**Weniger Erklärung.** Einleitung 41 statt 67 Sekunden. Der Name wird gleich nach dem Formular aufgeschrieben. Radio und Juna reden, während man schon zum Fernseher geht, der Begrüßungsfilm dauert eine halbe Minute. In der Kabine bleiben Sätze, Flüstern, Morgenlied und Raumton. Der Ruf kommt im Sonnengang, der Witz beim Tee.
+
+**Die anderen Gäste (`extras/gaeste.ts`).** Akt 1 bleibt hell und freundlich, und die Leute sehen normal aus. Nur ihr Verhalten stimmt nicht. Fünf Stellen, jede einmal, ohne Schreckton:
+
+| Wo | Was |
+|---|---|
+| Empfang | Neben der Kamera lächelt eine Frau beim Lächelfoto mit. Sie hört nicht mehr auf, auch nicht, wenn man später wieder vorbeikommt. |
+| Wartezimmer | Fünf Leute beachten einen nicht. Beim Aufruf „vier-eins-sieben“ drehen sich alle im selben Augenblick um und lächeln. Aus dem Lautsprecher sagt die eigene Stimme den eigenen Namen. Dann sehen alle im selben Augenblick wieder weg. |
+| Stimmkabine | Zum Flüstern vor dem siebten Satz geht die rote Lampe aus. Margit steht hinter der Scheibe, klopft und schüttelt den Kopf. Bei „altes Band“ ist sie fort. |
+| Sonnengang | Man ruft „Hallo?“. Am anderen Ende dreht sich ein Mann um, antwortet mit der eigenen Stimme des Spielers und winkt, ohne aufzuhören. Er ist der Gast, der ab Akt 2 leer wiederkommt. |
+| Sonnengang vor dem Abgleich | Alle stehen Spalier und klatschen im Takt. Ist man vorbei, hören sie im selben Augenblick auf und starren an die Wand gegenüber. |

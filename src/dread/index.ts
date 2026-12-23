@@ -467,7 +467,7 @@ export default defineModule({
     const HAUNT: Record<HauntId, () => boolean> = {
       follower: () => wesen.start('follower'), peek: () => wesen.start('peek'), mimic: () => wesen.start('mimic'),
       corner: () => wesen.start('corner'), skitter: () => wesen.start('skitter'), ceiling: () => wesen.start('ceiling'),
-      gast: () => besuch.start('gast'), gast_leer: () => besuch.start('gast_leer'), nachsprecher: () => besuch.start('nachsprecher'),
+      gast_leer: () => besuch.start('gast_leer'), nachsprecher: () => besuch.start('nachsprecher'),
       versammlung: () => besuch.start('versammlung'), lockvogel: () => besuch.start('lockvogel'),
       turn_to_you: () => turnToYou(), heads_follow: headsFollow, moved_closer: () => movedCloser(), door_ajar: doorAjar, light_flick: lightFlick,
       knock: () => knock(), steps_behind: stepsBehind, far_slam: farSlam, scratch, own_words: ownWords, breath_sync: breathSync,
@@ -478,7 +478,7 @@ export default defineModule({
     const besuchCan = (id: BesuchId) => (): boolean => !figure && besuch.can(id);
     const CAN: Partial<Record<HauntId, () => boolean>> = {
       follower: wesenCan('follower'), peek: wesenCan('peek'), mimic: wesenCan('mimic'), corner: wesenCan('corner'), skitter: wesenCan('skitter'), ceiling: wesenCan('ceiling'),
-      gast: besuchCan('gast'), gast_leer: besuchCan('gast_leer'), nachsprecher: besuchCan('nachsprecher'), versammlung: besuchCan('versammlung'), lockvogel: besuchCan('lockvogel'),
+      gast_leer: besuchCan('gast_leer'), nachsprecher: besuchCan('nachsprecher'), versammlung: besuchCan('versammlung'), lockvogel: besuchCan('lockvogel'),
       turn_to_you: () => propsHere(TURNABLE).length > 0,
       heads_follow: () => figuresHere().length > 0,
       moved_closer: () => propsHere(MOVABLE).length > 0,

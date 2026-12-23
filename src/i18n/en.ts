@@ -55,6 +55,7 @@ export const EN: Record<string, string> = {
   "Starr Herrn Schuppe an. Nicht blinzeln!": "Stare at Mr. Scales. Don't blink!",
   "Geh zum Aquarium und begrüß Herrn Schuppe": "Go to the aquarium and greet Mr. Scales",
   "Kopfhörer aufsetzen": "Put on the headphones",
+  "Geh hinaus in den Sonnengang": "Step out into the sun hallway",
   "Setz die Kopfhörer auf": "Put on the headphones",
   "Band löschen": "Erase tape",
   "Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.": "Close your eyes and keep them closed. Only open them when Juna hums and says “Now”.",
@@ -482,9 +483,6 @@ export const EN: Record<string, string> = {
   "Worum es geht": "Why you are here",
   "Dein Andenken": "Your keepsake",
   "Eine Kopie von dir": "A copy of you",
-  "Was du tust": "What to do",
-  "Folge Juna": "Follow Juna",
-  "der Stimme aus den Lautsprechern": "the voice from the loudspeakers",
   "Leertaste: überspringen": "Space: skip",
   // Abspann (src/story/extras/abspann.ts)
   'gemacht von': 'made by',

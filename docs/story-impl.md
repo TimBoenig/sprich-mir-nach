@@ -33,6 +33,7 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 | Datei | Inhalt |
 |---|---|
 | `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
+| `extras/gaeste.ts` | Die anderen Gäste in Akt 1: fünf einmalige Stellen, an denen sich normale Leute falsch benehmen (`story.md` Abschnitt 30) |
 | `extras/blick.ts` | `gazeWalk`: Weg mit offenen Augen, dazwischen Licht aus, Augen zu bis zum Gong, falsche Stimmen. Nichts hängt an Richtung oder Tonhöhe, weil das mit Lautsprechern nicht zu hören ist (Tim, 22.12.2026) |
 | `extras/mappe.ts`, `buch.ts`, `buchStil.ts` | Mappe 0417 (Taste M) als Buch: Inhalt und Dienst `mappe`, Umbruch und Umblättern, Aussehen |
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |

@@ -1,6 +1,6 @@
 /**
  * Fassung 2: neue Abschnitte und Einschübe (docs/story.md, Abschnitt 19).
- * - welcomeFilm: Begrüßungsfilm im Wartezimmer (Akt 1), sagt in einer Minute, was ein Andenken ist.
+ * - welcomeFilm: Begrüßungsfilm im Wartezimmer (Akt 1), sagt in einer halben Minute, was ein Andenken ist.
  * - act2.kitchen: Teeküche bei Nacht. Margits erste Notiz, das Licht fällt aus, sie steht hinter dir.
  * - interimCheck: Zwischenabgleich an der Tür (Akt 2), die Zahl wird erklärt.
  * - act3.tv: Sendeschluss. Der Film läuft noch einmal, mit der Stimme des Spielers.
@@ -29,22 +29,20 @@ const show = (s: Script, clip: ClipId, id?: string, speed = 1): void => {
 };
 
 // ------------------------------------------------------------------ Akt 1: Begrüßungsfilm
-export async function welcomeFilm(s: Script): Promise<void> {
-  await s.say('A1_FILM_01');
+/** Der Fernseher geht schon an, während noch das Radio spielt. Wer davorsteht, sieht in einer halben Minute, was ein Andenken ist. */
+export const filmLaeuftAn = (s: Script): void => {
   s.cue('prop.on:warte_fernseher', { on: true });
   show(s, 'sonnenaufgang', 'A1_FILM_K0');
   s.cue('sfx:static_burst'); s.sub('SUB_42');
-  await s.reach('waiting.tv', { radius: 2.8, timeout: 30, fallbackWait: 1, goal: T('ZIEL_FILM') });
+};
+export async function welcomeFilm(s: Script): Promise<void> {
   const g = s.goal(T('ZIEL_FILM_2'), { kind: 'do' });
-  await s.hum('full');
-  show(s, 'fruehstueck', 'A1_FILM_K1'); await s.say('A1_FILM_02');
   show(s, 'aufnahme', 'A1_FILM_K2'); await s.say('A1_FILM_03');
   show(s, 'fernsehabend'); await s.say('A1_FILM_04');
-  show(s, 'schlafbild'); await s.say('A1_FILM_05');
   show(s, 'zeiger', 'A1_FILM_K3'); await s.say('A1_FILM_06');
   show(s, 'abgleich', 'A1_FILM_K4'); await s.say('A1_FILM_07');
   s.clearGoal(g);
-  await s.wait(0.8);
+  await s.wait(0.6);
   s.cue('prop.on:warte_fernseher', { on: false });
   await s.say('A1_FILM_09');
 }

@@ -76,7 +76,7 @@ describe('Farbstimmung', () => {
 
 describe('Einmalige Stücke', () => {
   it('haben genau die Längen, auf die die Bilder geschnitten sind', () => {
-    const want = { mus_einleitung: 53.6, mus_abspann: 72, mus_abspann_hell: 72, mus_ende_a: 32, mus_ende_a_hell: 32, mus_ende_b: 44, mus_ende_c: 40, mus_ende_d: 38 };
+    const want = { mus_einleitung: 31.5, mus_abspann: 72, mus_abspann_hell: 72, mus_ende_a: 32, mus_ende_a_hell: 32, mus_ende_b: 44, mus_ende_c: 40, mus_ende_d: 38 };
     for (const [id, s] of Object.entries(want)) expect(manifest.scores[id], id).toBeCloseTo(s, 1);
   });
 });

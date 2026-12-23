@@ -103,7 +103,7 @@ registerProp('rohling', (b) => {
    * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (ID einer Figur, der sie gleicht), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
-   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen').
+   * setFace('zu' | 'offen' | 'schrei' | 'laecheln' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen' | 'klatschen', Dauer).
    * lippen(Text | null, Stelle, Pegel): je Bild, solange die Figur spricht (macht voiceSource.ts bei Zeilen aus dem Skript von selbst).
    * setZustand('heil' | 'leer' | null). Margit: maske(an) setzt ihr die Gipsmaske auf. Lauscher: horche(x, z) dreht die Trichter zu einem Weltpunkt.
    * Wird die Requisite um weniger als 1,7 m versetzt, läuft der Körper sichtbar nach.
@@ -146,7 +146,7 @@ registerProp('rohling', (b) => {
   b.api('setHang', ((h: number | null) => motion.setHang(h)) as never);
   b.api('setPose', ((name: string | null, seconds?: number) => motion.setPose(name, seconds)) as never);
   b.api('setGang', ((art: Gangart | null) => motion.setGang(art)) as never);
-  b.api('setGeste', ((name: string) => motion.setGeste(name)) as never);
+  b.api('setGeste', ((name: string, seconds?: number) => motion.setGeste(name, seconds)) as never);
   b.api('lippen', ((text: string | null, u: number, pegel: number) => motion.lippen(text, u, pegel)) as never);
   /** Kopf dreht sich zu einem Weltpunkt (nur um die Hochachse, höchstens limit Grad). */
   b.api('lookAt', ((x: number, z: number, limit = 80, pitch = 0, roll = 0) => {

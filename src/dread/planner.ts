@@ -24,7 +24,7 @@ export type HauntId =
   // Figuren mit eigenem Verhalten (wesen.ts)
   | 'follower' | 'peek' | 'mimic' | 'corner' | 'skitter' | 'ceiling'
   // Besuch, der auf den Spieler antwortet (besuch.ts)
-  | 'gast' | 'gast_leer' | 'nachsprecher' | 'versammlung' | 'lockvogel';
+  | 'gast_leer' | 'nachsprecher' | 'versammlung' | 'lockvogel';
 
 export interface HauntDef {
   id: HauntId;
@@ -70,7 +70,6 @@ export interface Auftritt {
  * Der Gast ist der rote Faden: winkt in Akt 1, steht in Akt 2 leer da und in Akt 4 direkt vor einem.
  */
 export const AUFTRITTE: readonly Auftritt[] = [
-  { key: 'gast', ids: ['gast'], von: 'act1.waiting', bis: 'act1.tea' },
   { key: 'ecke', ids: ['corner', 'peek'], von: 'act2.blanks', bis: 'act2.control' },
   { key: 'gast_leer', ids: ['gast_leer'], von: 'act2.control', bis: 'act2.darkroom' },
   { key: 'folger', ids: ['follower'], von: 'act2.foley', bis: 'act2.darkroom' },

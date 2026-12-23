@@ -7,7 +7,7 @@ import { PHASE_ORDER } from '../src/story/extras/order';
 const rng = (seed = 7) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 /** Ein Abschnitt im Aufbau, in dem kein Auftritt ansteht. */
 const AUFBAU: Record<number, string> = { 0: 'boot.title', 1: 'act1.start', 2: 'act2.listen1', 3: 'act3.mask', 4: 'act4.memory' };
-const ohneAuftritt = (id: HauntId) => hauntTier(id) !== 'apparition' && id !== 'gast';
+const ohneAuftritt = (id: HauntId) => hauntTier(id) !== 'apparition';
 
 function run(seconds: number, view: Partial<PlannerView> & { act: number }, p = new DreadPlanner(rng()), can?: (id: HauntId) => boolean) {
   const out: { t: number; id: HauntId }[] = [];
@@ -27,11 +27,10 @@ function durchlauf(seconds: number, seed = 7, can?: (id: HauntId, phase: string)
 }
 
 describe('dread planner', () => {
-  it('Akt 1 bleibt fröhlich: höchstens zwei Kleinigkeiten und der Gast', () => {
+  it('Akt 1 bleibt fröhlich: höchstens zwei Kleinigkeiten, Auftritte macht dort nur die Story', () => {
     const got = durchlauf(180).filter((g) => g.phase.startsWith('act1'));
-    expect(got.filter((g) => g.id === 'gast').length).toBe(1);
-    expect(got.length).toBeLessThanOrEqual(3);
-    for (const g of got) expect(['turn_to_you', 'heads_follow', 'gast']).toContain(g.id);
+    expect(got.length).toBeLessThanOrEqual(2);
+    for (const g of got) expect(['turn_to_you', 'heads_follow']).toContain(g.id);
   });
 
   it('vor und nach dem Spiel passiert nichts', () => {
@@ -47,7 +46,7 @@ describe('dread planner', () => {
       const at = (p: string) => (PHASE_ORDER as readonly string[]).indexOf(p);
       for (const g of auf) expect(AUFTRITTE.some((a) => a.ids.includes(g.id) && at(g.phase) >= at(a.von) && at(g.phase) <= at(a.bis))).toBe(true);
       for (let i = 1; i < auf.length; i++) expect(auf[i].t - auf[i - 1].t).toBeGreaterThanOrEqual(AUFTRITT_GAP - 0.2);
-      for (const a of auf) if (a.id !== 'gast') expect(got.some((g) => g.t > a.t && g.t < a.t + QUIET_AFTER_APPARITION - 0.2)).toBe(false);
+      for (const a of auf) expect(got.some((g) => g.t > a.t && g.t < a.t + QUIET_AFTER_APPARITION - 0.2)).toBe(false);
       // Zweimal gibt es nur den roten Faden: Gast und Nachgänger.
       const mal = (id: HauntId) => auf.filter((g) => g.id === id).length;
       for (const id of new Set(auf.map((g) => g.id))) expect(mal(id)).toBeLessThanOrEqual(['gast_leer', 'follower'].includes(id) ? 2 : 1);

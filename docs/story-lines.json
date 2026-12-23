@@ -732,9 +732,9 @@
   {
    "id": "A1_STI_14",
    "speaker": "JUNA",
-   "text": "Und jetzt das Gegenteil. Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?\"",
+   "text": "Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?\"",
    "section": "A1.4 Stimmkabine (R05, R06)",
-   "direction": "summt. Aufnahme `LAUT`",
+   "direction": "summt. Im Sonnengang, gleich nach der Kabine. Aufnahme `LAUT`. Ganz hinten steht wirklich jemand: Er dreht sich um und winkt",
    "hum": true
   },
   {
@@ -846,6 +846,14 @@
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt wieder, eine Spur zu fröhlich",
    "hum": true
+  },
+  {
+   "id": "A1_STI_29",
+   "speaker": "DU_CLIP",
+   "text": "Hallo?",
+   "section": "A1.4 Stimmkabine (R05, R06)",
+   "direction": "Clip `LAUT`. Der Mann am anderen Ende vom Gang antwortet mit dem Ruf des Spielers, dann winkt er",
+   "clip": "LAUT"
   },
   {
    "id": "A1_LIC_01",
