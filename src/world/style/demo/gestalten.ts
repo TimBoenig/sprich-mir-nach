@@ -1,6 +1,6 @@
 /**
  * Testszene für die neuen Figuren. /src/world/style/demo/gestalten.html
- * ?v=gast|verhuellt &wer=herr|dame|margit|kopie|lauscher|morgenroth|pfoertner|kameramann|tapetenmann|blindekuh|kauernde &prozent=<Stand der Kopie> &maske=1 &heil=1 &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1
+ * ?v=gast|verhuellt &wer=herr|dame|margit|kopie|lauscher|morgenroth|pfoertner|kameramann|tapetenmann|blindekuh|kauernde &prozent=<Stand der Kopie> &maske=1 &heil=1 &shot=fern|nah|portrait &decay=0.8 &pose=<Name aus POSES> &sit=1 &frei=1 (Haltung setzen, Kopf nicht)
  */
 import { BoxGeometry, Group, Mesh, Vector3, PerspectiveCamera, Scene, WebGLRenderer, type Material, type MeshStandardMaterial } from 'three';
 import { createStyle, createTapeOsd, type Quality } from '../index';
@@ -67,7 +67,7 @@ halter.rotation.y = 0.12;
 scene.add(halter);
 // &face=zu|offen|schrei  &hang=1 (unter der Decke)  &yaw=<Grad>
 const motion = createGestaltMotion(fig, { seed: 0.4, sit: q.has('sit') });
-if (q.has('pose')) { motion.setPose(q.get('pose')); motion.setHead(0, 0, 0.1); }
+if (q.has('pose')) { motion.setPose(q.get('pose')); if (!q.has('frei')) motion.setHead(0, 0, 0.1); }
 if (q.has('face')) motion.setFace(q.get('face') as GestaltFace);
 if (q.has('hang')) motion.setHang(2.78);
 if (q.has('gang')) motion.setGang(q.get('gang') as never);
@@ -90,7 +90,7 @@ for (let i = 0; i < 40 && !fertig(); i++) await new Promise((r) => setTimeout(r,
 for (let i = 0; i < 2; i++) { style.update(0.016); style.render(); }
 osd.update(style);
 // Für Filme (tools/figur/film.mjs): Zeit von Hand weiterstellen, ein Bild je Aufruf
-const sense = { camPos: new Vector3(), camDir: new Vector3(), eyesClosed: false, liveliness: Math.min(1, Math.max(0, (decay - 0.1) / 0.5)) };
+const sense = { camPos: new Vector3(), camDir: new Vector3(), eyesClosed: false, stimme: 0, liveliness: Math.min(1, Math.max(0, (decay - 0.1) / 0.5)) };
 Object.assign(window, {
   // offen(): Seitenwände weg und ein breiter Boden, damit man jemanden von der Seite gehen sieht
   __demo: { zub, fig, halter, motion, camera, style, sense, offen(): void { for (const m of flur) if ((m as Mesh).isMesh) m.visible = false; box(9, 0.1, 9, M.get('lino'), 0, -0.05, -3); box(9, 2.8, 0.1, M.get('wall'), 0, 1.4, -4.6); scene.traverse((o) => { if ((o as Mesh).isMesh && Math.abs(o.position.x) > 1 && Math.abs(o.position.x) < 1.2) o.visible = false; }); } },

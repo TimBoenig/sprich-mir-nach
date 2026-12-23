@@ -30,7 +30,7 @@ Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den 
 
 ## Im Code
 
-- `src/world/style/figur.ts`: lädt `public/figur/*.bin` und `*.webp`, Klasse `Figur` (ein Netz mit 20 Gelenken, Füße inbegriffen, vier Gesichtsformen `zu`, `offen`, `laecheln`, `schrei`). Ab gut 4 m wird ein grobes Netz mit 4 700 bis 7 000 statt 22 000 bis 33 000 Dreiecken gezeichnet. Wer sein Netz schon hat, erscheint sofort und wartet nicht auf die übrigen. Die Bilder werden neben dem Spiel ausgepackt, auf Niedrig in halber Breite, und `warmup.ts` lädt die Leute der Nachbarräume vorab auf die Grafikkarte.
+- `src/world/style/figur.ts`: lädt `public/figur/*.bin` und `*.webp`, Klasse `Figur` (ein Netz mit 20 Gelenken, Füße inbegriffen, vier Gesichtsformen `zu`, `offen`, `laecheln`, `schrei` aus der Datei, dazu zwei Augengelenke und `rund`, `brauen`, `sorge`, die `mimik.ts` beim Laden ausrechnet). Ab gut 4 m wird ein grobes Netz mit 4 700 bis 7 000 statt 22 000 bis 33 000 Dreiecken gezeichnet. Wer sein Netz schon hat, erscheint sofort und wartet nicht auf die übrigen. Die Bilder werden neben dem Spiel ausgepackt, auf Niedrig in halber Breite, und `warmup.ts` lädt die Leute der Nachbarräume vorab auf die Grafikkarte.
 - `src/world/style/gestalten.ts`: `createGestalt(materials, { wer, leer, variant, pose … })`, Haltungen `POSES`, `HEILE_POSES` für vorher, `STANDING_POSES` für nachher. `variant: 'verhuellt'` legt ein Laken darüber.
 - `src/world/style/gestaltMotion.ts`: Bewegung, Mimik und der Wechsel heil/leer (Abschnitt Bewegung). `setFace('zu' | 'offen' | 'schrei' | null)`: `offen` ist aufgerissene Augen und Grinsen, `schrei` der ausgerenkte Kiefer.
 - `src/world/style/gang.ts`: Beine aus Fußzielen und die Schrittbilder, reine Rechnung (`tests/gang.test.ts`).
@@ -75,7 +75,7 @@ Bis zum 23.12. trugen alle Erscheinungen aus `src/dread` den gewöhnlichen Gast.
 | `kauernde` | nasses Haar bis auf den Boden, dahinter nur Haut und ein halber Mund | `corner` | `offen`: der Mund grinst |
 
 - Der Nachahmer (`mimic`) bleibt mit Absicht ein gewöhnlicher Gast: Er wirkt nur, wenn man ihn zuerst für einen Menschen hält.
-- Zubehör in `src/world/style/wesenteile.ts`. Es richtet sich nach den Gesichtsformen, deshalb müssen die Szenen nichts davon wissen: `setFace('schrei')` genügt. Keins bringt ein Licht mit.
+- Zubehör in `src/world/style/wesenteile.ts`. Es richtet sich nach den Gesichtsformen, deshalb müssen die Szenen nichts davon wissen: `setFace('schrei')` genügt. Bei der Kauernden teilt sich dabei das Haar vor dem Gesicht. Keins bringt ein Licht mit.
 - Das Haar der Kauernden sind 74 gerechnete Ketten, die auf Schultern, Knien und Boden liegen. Weiter als 14 m weg ruht die Rechnung.
 - Die Bilder lädt `warmup.ts` als Letztes vorab, weil die Figuren in keinem Raum stehen.
 - Bauen: `tuer` (Gesicht als Tür), `tapete` (Muster und Größe), `handschuh`, `rachen` (Farbe der Mundhöhle) in `vorlagen.py`.
@@ -96,7 +96,17 @@ Je Bild: Haltung als Ziel, dann Federn für den Übergang (Hüfte zuerst, Hände
 
 Neue Erscheinung: Ort in kleinen Schritten versetzen (`changeProp(…, 'now')`, etwa 20-mal je Sekunde), Gangart und Haltung setzen, fertig.
 
-**Ansehen.** `npm run dev`, dann `node tools/figur/film.mjs <ordner> [szene …]`: macht aus der Testszene kleine Filme und Bildfolgen (Gehen, Schleppen, Kriechen, Gesten, Haltungen, Decke …).
+**Ansehen.** `npm run dev`, dann `node tools/figur/film.mjs <ordner> [szene …]`: macht aus der Testszene kleine Filme und Bildfolgen (Gehen, Schleppen, Kriechen, Gesten, Haltungen, Decke, `blick`, `reden`, `redenLeer`, `nachsprechen`, `umdrehen`, `gesichter` …). `pfoertner:schleppenVorn` spielt dieselbe Szene mit einer anderen Figur. Zum Prüfen genügt `--fps 8 --stufe low`.
+
+## Gesicht, Blick und Lippen
+
+- **Lippen** (`style/lippen.ts`): Aus dem Text der Zeile wird eine Folge von Mundbildern, die Aufnahme sagt über ihre Lautstärke, wie weit sie ist und wie weit der Mund aufgeht. In Pausen ist er zu. `voiceSource.ts` ruft je Bild `api.lippen(text, stelle, pegel)` der sprechenden Figur auf. Ohne Aufnahme läuft ein gleichmäßiger Ersatz. Lautlos bleibt, wer nicht als Requisite im Raum steht, und die Schlafenden im Schlafsaal (Kopf unter der Decke).
+- **Augen**: springen zuerst, der Kopf folgt mit etwas Verzug, dann die Schultern. Das Oberlid folgt dem Auge, bei weiten Sprüngen blinzelt man. Gäste sehen auch einander an.
+- **Der Spieler redet** (`sense.stimme`, nur die Lautstärke): Gäste sehen her. Leere heben langsam das Kinn, die Hälfte von ihnen und immer die Kopie sprechen lautlos mit, ein Drittel Sekunde verspätet.
+- **Reden**: Brauen und Kopf betonen laute Stellen, dazu drei kleine Handgesten (`rede1` bis `rede3`).
+- Wer auf der Stelle gedreht wird, macht Schritte, statt zu rutschen.
+- Lange Schöße (`langerSchoss` in `figur.ts`) bekommen beim Laden neue Gewichte, sonst stößt der Schenkel durch Uniform und Rock.
+- Neue Formen nie mit festen Punktnummern bauen, sondern über `kopf.parts`: Die Dateien in `public/figur/` werden neu erzeugt.
 
 ## Neu bauen
 

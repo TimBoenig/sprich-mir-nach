@@ -289,6 +289,10 @@ export interface AudioApi {
   outputDb?(): number;
   /** Etwa so lange (Sekunden) dauert die laufende Zeile in echter Stimme; null = keine echte Stimme. */
   voiceEstimate?(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null;
+  /** Wo im Text die laufende Aufnahme gerade ist (0 bis 1) und wie laut, für die Lippen der Figuren. null = keine Aufnahme zu hören. */
+  voiceLips?(): { u: number; pegel: number } | null;
+  /** Dasselbe für die Stimme des Spielers, wenn das Spiel sie abspielt (`playBuffer`). */
+  echoLips?(): { u: number; pegel: number } | null;
   /** Laufende Sprechstimme sofort beenden (Szene übersprungen). */
   stopVoice?(): void;
   /** Must be called from a user gesture (title screen click). */

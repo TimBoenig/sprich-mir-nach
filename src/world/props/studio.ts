@@ -86,6 +86,7 @@ registerProp('rohling', (b) => {
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
    * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen').
+   * lippen(Text | null, Stelle, Pegel): je Bild, solange die Figur spricht (macht voiceSource.ts bei Zeilen aus dem Skript von selbst).
    * setZustand('heil' | 'leer' | null). Margit: maske(an) setzt ihr die Gipsmaske auf. Lauscher: horche(x, z) dreht die Trichter zu einem Weltpunkt.
    * Wird die Requisite um weniger als 1,7 m versetzt, läuft der Körper sichtbar nach.
    */
@@ -106,12 +107,12 @@ registerProp('rohling', (b) => {
   if (!sit && pose !== 'stehen') motion.setPose(pose);
   const zub = fig.userData.zubehoer as Zubehoer | undefined;
   const dir = new THREE.Vector3(), pos = new THREE.Vector3();
-  const sense = { camPos: pos, camDir: dir, eyesClosed: false, liveliness: 0 };
+  const sense = { camPos: pos, camDir: dir, eyesClosed: false, liveliness: 0, stimme: 0 };
   b.onUpdate((dt, time) => {
     if (!b.group.visible) return;
     const cam = b.ctx.camera;
     cam.getWorldPosition(pos); cam.getWorldDirection(dir);
-    sense.eyesClosed = b.ctx.eyesClosed;
+    sense.eyesClosed = b.ctx.eyesClosed; sense.stimme = b.ctx.stimme ?? 0;
     const decay = (b.ctx.style as { decay?: number }).decay ?? 0;
     sense.liveliness = zustand ? (zustand === 'leer' ? 1 : 0) : THREE.MathUtils.clamp((decay - 0.1) / 0.5, 0, 1);
     motion.update(dt, time, sense);
@@ -128,6 +129,7 @@ registerProp('rohling', (b) => {
   b.api('setPose', ((name: string | null, seconds?: number) => motion.setPose(name, seconds)) as never);
   b.api('setGang', ((art: Gangart | null) => motion.setGang(art)) as never);
   b.api('setGeste', ((name: string) => motion.setGeste(name)) as never);
+  b.api('lippen', ((text: string | null, u: number, pegel: number) => motion.lippen(text, u, pegel)) as never);
   /** Kopf dreht sich zu einem Weltpunkt (nur um die Hochachse, höchstens limit Grad). */
   b.api('lookAt', ((x: number, z: number, limit = 80, pitch = 0, roll = 0) => {
     const p = new THREE.Vector3(); b.group.getWorldPosition(p);

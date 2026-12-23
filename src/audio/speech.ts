@@ -1,5 +1,6 @@
 import type { AudioEngine } from './engine';
 import type { Vec3 } from './synth';
+import { huelle, huelleBei, type Huelle, type Lippen } from '../world/style/lippen';
 
 /**
  * Sprechstimmen aller Figuren: fertige Aufnahmen `public/voice/<sprache>/<zeilen-id>.mp3` (Liste in
@@ -130,6 +131,14 @@ export class Speech {
     return p;
   }
 
+  private huellen = new WeakMap<AudioBuffer, Huelle>();
+  private laeuft: { h: Huelle; ab: number } | null = null;
+  /** Wo die Aufnahme gerade ist, null solange nichts zu hören ist. */
+  lippen(): Lippen | null {
+    const e = this.getEngine(), l = this.laeuft;
+    return e && l ? huelleBei(l.h, e.ctx.currentTime - l.ab) : null;
+  }
+
   private async playClip(req: SpeakRequest, prof: Profile): Promise<void> {
     const token = {};
     this.token = token;
@@ -164,6 +173,9 @@ export class Speech {
       out.connect(d).connect(g).connect(sink); nodes.push(d, g);
     }
     src.start(ctx.currentTime + 0.05);
+    let h = this.huellen.get(buf);
+    if (!h) this.huellen.set(buf, (h = huelle(buf.getChannelData(0), buf.sampleRate)));
+    this.laeuft = { h, ab: ctx.currentTime + 0.05 };
     src.onended = () => { if (this.token === token) this.finish(); };
     this.stopClip = () => {
       for (const s of stops) { try { s.stop(); } catch { /* schon beendet */ } }
@@ -177,7 +189,7 @@ export class Speech {
   private finish(): void {
     this.safety?.(); this.safety = null;
     this.stopClip?.(); this.stopClip = null;
-    this.token = null;
+    this.token = null; this.laeuft = null;
     this.setBusy(false);
   }
 

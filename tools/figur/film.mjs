@@ -1,7 +1,8 @@
 /**
  * Filmt die Bewegung der Figuren in der Testszene und legt Film und Bildfolge ab.
  *   npm run dev            (in einem zweiten Fenster)
- *   node tools/figur/film.mjs <ordner> [szene …] [--wer dame] [--hell] [--fps 24]
+ *   node tools/figur/film.mjs <ordner> [szene …] [--wer dame] [--hell] [--fps 24] [--stufe low]
+ * Mit `pfoertner:gehenVorn` spielt eine andere Figur diese Szene.
  * Szenen stehen unten in SZENEN. Braucht ffmpeg.
  */
 import { createRequire } from 'node:module';
@@ -11,7 +12,7 @@ let pw;
 try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
 
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; }, flag = (n) => { const i = args.indexOf(`--${n}`); if (i >= 0) args.splice(i, 1); return i >= 0; };
-const fps = Number(opt('fps', 24)), wer = opt('wer', 'herr'), hell = flag('hell');
+const fps = Number(opt('fps', 24)), stufe = opt('stufe', 'medium'), wer = opt('wer', 'herr'), hell = flag('hell');
 const [out, ...namen] = args;
 
 /** q: Adresse der Testszene, s: Sekunden, start und bild laufen im Browser (d: fig, halter, motion, camera, sense; t: Zeit). */
@@ -31,17 +32,29 @@ const SZENEN = {
   kauern: { q: 'decay=0.82&d=2.6', s: 5, start: (d) => { d.motion.setPose('kauern'); d.halter.rotation.y = 2.6; d.motion.setHead(0, 0.35, 0); }, bild: (d, t) => { if (t > 2.4) { const k = Math.min(4, 1 + Math.floor((t - 2.4) / 0.24)); d.motion.setHead(-2.5 * k / 4, 0.35 - k * 0.14, k * 0.09); if (k === 4) d.motion.setFace('offen'); } } },
   decke: { q: 'decay=0.82&d=3', s: 3, start: (d) => { d.motion.setPose('kriechen'); d.motion.setGang('kriechen'); d.motion.setHang(2.78); d.camera.lookAt(0, 2.2, -3); d.halter.rotation.y = 0.4; }, bild: (d, t) => { if (t > 1) { d.halter.position.z = -3 - (t - 1) * 2.4; } } },
   mahnen: { q: 'decay=0.05&d=2.4', s: 5, start: (d) => { d.motion.setPose('locker'); }, bild: (d, t) => { if (t > 1 && !d.n) { d.n = 1; d.motion.setGeste('mahnen'); } } },
-  sitzen: { q: 'decay=0.05&d=2.6&sit=1', s: 4 },
+  /** Gesicht aus der Nähe: Augen, Lider, Brauen. Nach 7 s spricht der Spieler. */
+  blick: { q: 'decay=0.05&d=0.95&shot=portrait&pose=locker&frei=1', s: 12, bild: (d, t) => { d.sense.stimme = t > 7 && t < 9 ? 0.6 + 0.4 * Math.sin(t * 20) : 0; } },
+  /** Spricht einen Satz, ohne Ton mit gleichmäßiger Lautstärke. */
+  reden: { q: 'decay=0.05&d=0.95&shot=portrait&pose=locker&frei=1', s: 7, bild: (d, t) => { const u = (t - 1) / 5; if (u > 0 && u < 1) d.motion.lippen('Sie haben meine Notizen gefunden. Das freut mich. Ich hatte schon Sorge um den Nächsten.', u, 0.55 + 0.45 * Math.sin(t * 13)); } },
+  redenGanz: { q: 'decay=0.05&d=2&pose=locker&frei=1', s: 9, bild: (d, t) => { const u = (t - 1) / 7; if (u > 0 && u < 1) d.motion.lippen('Sie haben meine Notizen gefunden. Das freut mich. Ich hatte schon Sorge um den Nächsten.', u, 0.55 + 0.45 * Math.sin(t * 13)); } },
+  redenLeer: { q: 'decay=0.82&d=1.1&shot=portrait&pose=schief&prozent=40', s: 7, bild: (d, t) => { const u = (t - 1) / 5; if (u > 0 && u < 1) d.motion.lippen('Warum läufst du vor mir weg? Ich bin doch du. Ich weiß nicht, wer du bist.', u, 0.55 + 0.45 * Math.sin(t * 13)); } },
+  /** Leer, der Spieler redet, die Figur spricht lautlos mit. */
+  nachsprechen: { q: 'decay=0.82&d=1.1&shot=portrait&frei=1', s: 10, bild: (d, t) => { d.sense.stimme = t > 1 && t < 4.5 ? Math.max(0, 0.6 + 0.4 * Math.sin(t * 17)) : 0; } },
+  umdrehen: { q: 'decay=0.05&d=3&pose=locker&frei=1', s: 6, bild: (d, t) => { d.halter.rotation.y = 0.12 + (t > 1 ? 1.6 : 0) + (t > 3.5 ? 1.5 : 0); } },
+  /** Gesichter der Erscheinungen: still, offen, Schrei. */
+  gesichter: { q: 'decay=0.82&d=1.4&shot=portrait', s: 6, bild: (d, t) => { const n = t < 1.5 ? null : t < 3.5 ? 'offen' : t < 5 ? 'schrei' : null; if (n !== d.n) { d.n = n; d.motion.setFace(n); } } },
+  sitzen: { q: 'decay=0.05&d=2.1&sit=1', s: 4 },
 };
 
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 mkdirSync(out, { recursive: true });
-await Promise.all((namen.length ? namen : Object.keys(SZENEN)).map(async (name) => {
-  const z = SZENEN[name];
+const reihum = async (liste, tu) => { const l = [...liste]; await Promise.all([0, 1, 2].map(async () => { while (l.length) await tu(l.shift()); })); };
+await reihum(namen.length ? namen : Object.keys(SZENEN), async (eintrag) => {
+  const [figur, szene] = eintrag.includes(':') ? eintrag.split(':') : [wer, eintrag], z = SZENEN[szene], name = eintrag.replace(':', '-');
   if (!z) throw new Error(`Szene ${name} gibt es nicht`);
   const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
   page.on('pageerror', (e) => console.log(name, String(e)));
-  await page.goto(`http://localhost:5173/src/world/style/demo/gestalten.html?${z.q}&wer=${wer}&shot=nah&quality=medium${hell ? '&hell=1' : ''}`);
+  await page.goto(`http://localhost:5173/src/world/style/demo/gestalten.html?${z.q}${/shot=/.test(z.q) ? '' : '&shot=nah'}&wer=${figur}&quality=${stufe}${hell ? '&hell=1' : ''}`);
   await page.waitForFunction('window.__ready', null, { timeout: 60000 });
   await page.evaluate(`window.__z = { start: ${z.start ?? '() => {}'}, bild: ${z.bild ?? '() => {}'} }; window.__z.start(window.__demo); if (${!!z.offen}) window.__demo.offen?.()`);
   const dir = `${out}/.${name}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir);
@@ -57,5 +70,5 @@ await Promise.all((namen.length ? namen : Object.keys(SZENEN)).map(async (name) 
   rmSync(dir, { recursive: true });
   await page.close();
   console.log(name);
-}));
+});
 await browser.close();
