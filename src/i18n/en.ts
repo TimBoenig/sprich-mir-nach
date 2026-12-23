@@ -670,7 +670,7 @@ export const EN: Record<string, string> = {
   "Rennen und nicht umsehen. Eine Tür, die du hinter dir zumachst, hält es kurz auf.": "Run and don't look back. Closing a door behind you slows it down.",
   "Berührt es dich, kostet es, und es bleibt dir auf den Fersen.": "If it touches you, it takes something from you and stays right behind you.",
   "Alles wie beim ersten Mal: weiter bis ans Ende. Etwas anders, auch ein Geräusch: umkehren.": "If everything is like the first time, walk to the end. If anything is different, even a sound, turn back.",
-  "Falsch entschieden wirft dich zwei Durchgänge zurück.": "A wrong decision sets you back two rounds.",
+  "Falsch entschieden wirft dich einen Durchgang zurück.": "A wrong decision sets you back one round.",
   "Zwinkern, Backen aufblasen, Kussmund oder Augenbrauen hoch. Jedes Gesicht kurz halten.": "Wink, puff your cheeks, pucker your lips or raise your eyebrows. Hold each face for a moment.",
   "Lächeln kennt es schon. Was deine Kopie nachmacht, zählt nicht. Du hast weniger als eine Minute.": "It already knows your smile. Faces your copy can imitate don't count. You have less than a minute.",
   "Lampe an: warten": "Lamp on: wait",

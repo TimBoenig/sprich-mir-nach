@@ -1090,8 +1090,8 @@ Neu in Fassung 3. Falsches Ende. Die Tür geht auf, draußen scheint die Sonne, 
 | A4_MOR_09 | FALSCHE_JUNA | Aber nein. Es war doch alles in Ordnung. | kein Summen. Umgekehrt, obwohl alles stimmte |
 | A4_MOR_10 | FALSCHE_JUNA | Schön, dass es dir gefällt. Bleib doch. | kein Summen. Fehler übersehen |
 | A4_MOR_11 | JUNA | Da war etwas. Sieh dir alles an: Bilder, Pflanzen, Schilder, Lampen. Und hör hin. | summt zwei Töne. Nach einem übersehenen Fehler |
-| A4_MOR_12 | FALSCHE_JUNA | Guten Morgen! Lauf nicht so schnell. Der Tag ist doch so schön. | kein Summen. Zwischenruf ab dem dritten Durchgang |
-| A4_MOR_13 | ANDENKEN | Ich bin den Gang auch gegangen. Hundertmal. Für mich war immer alles richtig. | nach dem vierten richtigen Durchgang. Ratlos |
+| A4_MOR_12 | FALSCHE_JUNA | Guten Morgen! Lauf nicht so schnell. Der Tag ist doch so schön. | kein Summen. Zwischenruf nach dem dritten Durchgang |
+| A4_MOR_13 | ANDENKEN | Ich bin den Gang auch gegangen. Hundertmal. Für mich war immer alles richtig. | nach dem vierten richtigen Durchgang, danach reißt der Morgen. Ratlos |
 | A4_MOR_14 | NACHHALL | Bleib. / Bleib. / Es / war / doch / so / schön / hell. | der Morgen reißt, Licht aus |
 | A4_MOR_15 | JUNA | Hör zu, das ist wichtig. Ein Andenken findet die Fehler nicht. Für ein Andenken stimmt alles, was auf Band ist. Du hast sie gesehen. Also bist du der Mensch von euch beiden. Frag dich das nie wieder. | summt das ganze Lied |
 | A4_MOR_T1 | UI | Richtig: {n} von {max} | Zähler |

@@ -10,5 +10,5 @@ Tims Auftrag: von 6,5 auf 8 von 10. Lieber wenige unvergessliche Schrecks als vi
 
 - Stufen, Schläge und Regie: `docs/horror.md`. Auftritte der Figuren: `docs/dread.md`.
 - `extras/spiegelung.ts` (Schluss von `act3.tv`): Der tote Fernseher spiegelt den Spieler. Zeiten in `ABLAUF`, `nachlauf` lässt das Bild unmerklich zurückfallen, `Nachbild` hält die letzten sechs Sekunden und findet das Bild mit geschlossenen Augen. Ohne Kamera und im Streamer-Modus ein Schattenriss, der Maus und Stick folgt. Alle Flächen werden im `finally` verworfen. Test: `tests/story.spiegelung.test.ts`.
-- `act4.morning`, `eigeneBilder`: Beim Stand 5 hängen einmal die Schreckbilder des Spielers in den drei Rahmen (Dienst `andenken`, Requisite `bild` hat dafür `setTexture`). Richtig ist umkehren. Ohne Kamera kommt stattdessen ein gewöhnlicher Fehler.
+- `act4.morning`, `eigeneBilder`: Beim Stand 2 hängen einmal die Schreckbilder des Spielers in den drei Rahmen (Dienst `andenken`, Requisite `bild` hat dafür `setTexture`). Richtig ist umkehren. Ohne Kamera kommt stattdessen ein gewöhnlicher Fehler.
 - Schrecks in Szenen weiter mit `shock(s, id, stärke)`. Ob es knallt, entscheidet `src/horror/bogen.ts` nach der id.

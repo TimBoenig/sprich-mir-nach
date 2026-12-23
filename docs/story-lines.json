@@ -5335,14 +5335,14 @@
    "speaker": "FALSCHE_JUNA",
    "text": "Guten Morgen! Lauf nicht so schnell. Der Tag ist doch so schön.",
    "section": "A4.4b Der Morgen, der nicht aufhört",
-   "direction": "kein Summen. Zwischenruf ab dem dritten Durchgang"
+   "direction": "kein Summen. Zwischenruf nach dem dritten Durchgang"
   },
   {
    "id": "A4_MOR_13",
    "speaker": "ANDENKEN",
    "text": "Ich bin den Gang auch gegangen. Hundertmal. Für mich war immer alles richtig.",
    "section": "A4.4b Der Morgen, der nicht aufhört",
-   "direction": "nach dem vierten richtigen Durchgang. Ratlos"
+   "direction": "nach dem vierten richtigen Durchgang, danach reißt der Morgen. Ratlos"
   },
   {
    "id": "A4_MOR_14",
