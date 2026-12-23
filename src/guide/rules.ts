@@ -39,10 +39,6 @@ const RULES = {
     yes: tr('Es zählt, was in der Geschichte zuerst passiert, nicht, was zuerst dasteht.'),
     no: tr('Bei einem falschen Geräusch wird es misstrauisch, und du fängst von vorn an.'),
   }),
-  foleyStill: () => ({
-    yes: tr('Es prüft, ob du weg bist. Kein lauter Ton, bis die Lampe ausgeht.'),
-    no: tr('Antworte auf nichts. Wer weg ist, antwortet nicht.'),
-  }),
   calls: () => ({
     yes: tr('Frag nach und vergleich. Andere Worte: ein Mensch. Wort für Wort gleich: ein Band.'),
     no: tr('Nicken verbindet, Kopfschütteln legt auf. Ein verbundenes Band kostet dich.'),
@@ -86,10 +82,6 @@ const RULES = {
     no: tr('Bleibst du dazwischen stecken, drücken sie dich, und es kostet.'),
     short: true,
   }),
-  gaze: () => ({
-    yes: tr('Bei Licht einfach weitergehen. Geht es aus: Augen zu, bis der Gong kommt.'),
-    no: tr('Nur der Gong zählt, keine Stimme. Öffnest du früher, sieht es dich.'),
-  }),
   valves: () => ({
     yes: tr('Dröhnt der Kessel, ist es taub: Dreh jedes Ventil zweimal.'),
     no: tr('Ist es still, quietscht das Ventil. Das kostet, und die Drehung zählt nicht.'),
@@ -126,10 +118,6 @@ const RULES = {
   mirrorLead: () => ({
     yes: tr('Vier Bewegungen zählen: links neigen, rechts neigen, nicken, wegdrehen. Zwei davon reichen.'),
     no: tr('Dieselbe Bewegung zweimal zählt nur einmal.'),
-  }),
-  smile: () => ({
-    yes: tr('Lächle, bis der Balken voll ist. Nur der Balken sagt die Wahrheit. Auf Ansage Augen zu und weiterlächeln.'),
-    no: tr('Bricht dein Lächeln ab, fällst du zehn Sekunden zurück, und es kostet.'),
   }),
   witness: () => ({
     yes: tr('Es geht um das, was du heute erlebt hast. Stimmt der Satz: irgendetwas sagen. Stimmt er nicht: schweigen.'),

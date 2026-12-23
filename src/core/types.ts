@@ -381,7 +381,8 @@ export interface HorrorApi {
   /** Eye symbol open: player must physically look away while walking until goal(). */
   dontLook(o: { id: string; goal: () => boolean }): Promise<SituationResult>;
   /** Hold a smile for `duration`; last `eyesClosedLast` seconds with eyes closed. Drop = give.smile + restart. */
-  smileGate(o: { id: string; duration: number; eyesClosedLast?: number }): Promise<SituationResult>;
+  /** `distractions: false`: Die Szene lenkt selbst ab (story/extras/laecheln.ts). */
+  smileGate(o: { id: string; duration: number; eyesClosedLast?: number; distractions?: boolean }): Promise<SituationResult>;
   /** Exit door (A4.5): grimace duel against the copy. */
   exitDoor(o: { id: string; /** Wie viele neue Gesichter, Standard 2. */ need?: number }): Promise<'passed' | 'failed'>;
   /** Blank reaches the player: give.reached +12 and back to checkpoint (horror may call this itself). */

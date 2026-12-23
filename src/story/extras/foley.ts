@@ -1,11 +1,11 @@
 /**
- * act2.foley: Geräuschkammer (docs/story.md, Abschnitt 20). Der Nachhall glaubt, was er hört. Die Reihenfolge aus dem Hörspiel lesen, ausatmen, still bleiben. Beim Abhören ist ein Geräusch zu viel.
+ * act2.foley: Geräuschkammer (docs/story.md, Abschnitt 20). Der Nachhall glaubt, was er hört. Die Reihenfolge aus dem Hörspiel lesen, ausatmen, und dann läuft zu dem Band ein Film (vertonung.ts). Beim Abhören ist ein Geräusch zu viel.
  */
 import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
-import { horror } from '../horror';
 import { T } from './text';
-import { around, move, sfx, shock, situation } from './util';
+import { sfx, situation } from './util';
+import { vertonung } from './vertonung';
 
 const SOUNDS = {
   KEYS: { obj: 'foley.keys', sfx: 'keys', sub: 'SUB_60', label: 'A2_FOL_L_KEYS' },
@@ -61,33 +61,15 @@ export const foley: PhaseDef = scene('act2.foley', 'act2', { spawn: 'hall', next
   }
 
   // Der Mensch fehlt noch: ausatmen. Jedes hörbare Geräusch zählt, Atem erkennt nicht jedes Mikrofon.
-  await s.say('A2_FOL_08');
+  await s.lead('foley.mark', T('ZIEL_FIL_1'), () => s.say('A2_FOL_08'), { radius: 0.75 });
   await s.task(T('ZIEL_FOL_5'), () => s.hold(() => !ctx.sensors.mic.silent, 0.5, 14), { kind: 'do', sense: 'speak' });
-  await s.say('A2_FOL_09');
-  const r = await s.task(T('ZIEL_FOL_6'), () => horror(ctx).listen({ id: 'foley', duration: 22, provocations: ['A2_FOL_10', 'A2_FOL_11'], lamps: ['geraeuschkammer'] }), { kind: 'do', sense: 'silent', rule: 'foleyStill' });
-  s.check();
-  s.cue('lamp.off:geraeuschkammer');
-  if (r.ok) ctx.completeness.erase(5);
+  ctx.completeness.erase(5);
   await s.say('A2_FOL_12');
   await s.wait(0.8);
 
-  // Das Band lief mit.
-  await s.say('A2_FOL_13');
-  s.cue('sfx:tape_play');
-  await s.wait(1);
-  for (const k of STORY_ORDER) { ring(s, k); await s.wait(1.5); }
-  await s.wait(2.6);
-  sfx(s, 'breath', around(s, 160, 0.9));
-  s.sub('SUB_65');
-  s.cue('room.lights:geraeuschkammer', { on: false });
-  await s.wait(2.2);
-  // Die Tür im Rahmen führt nirgendwohin. Sie geht trotzdem auf.
-  sfx(s, 'knock', 'foley.door');
-  move(s, 'foley.door', 'knock');
-  await s.wait(1.4);
-  sfx(s, 'door_creak', 'foley.door');
-  move(s, 'foley.door', 'swing', 1);
-  shock(s, 'foley_sechs', 0.6);
+  // Das Band lief mit, und zu dem Band gibt es einen Film.
+  const { gesagt } = await vertonung(s, STORY_ORDER.map((k) => ({ play: () => ring(s, k), wort: T(SOUNDS[k].label) })));
+  if (!gesagt) { ctx.completeness.erase(3); ctx.services.get('ui').notice(T('A2_VER_U1'), 'info'); }
   await s.say('A2_FOL_14');
   s.next();
 });

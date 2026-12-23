@@ -89,6 +89,7 @@ Tests: `tests/dread.besuch.test.ts`.
 
 - **Nahbild** (`closeup.ts`): In Augen-zu-Phasen und bei der Inventur steht die Gestalt wirklich dort, wo die Schritte zu hören sind (`horror:event` `entity` mit `<id>_unseen`, Winkel und Abstand). Zuschauer sehen sie. Wer die Augen zu früh öffnet (`lunge`), hat sie für 0,9 s direkt vor sich.
 - **Überwachungsbild** (`cctv.ts`, Dienst `cctv`): Ein Monitor zeigt den aktuellen Raum von der Decke, zwei Bilder pro Sekunde. Wo der Spieler steht, steht eine Schlafende. Die Figuren sind nur während der Aufnahme sichtbar, im Raum ist nie jemand. Aufruf aus der Story: `src/story/extras/night.ts`.
+- **Filmbild** (`cctv.start({ film })`): dieselbe Kamera als Kinofilm oder Röhrenbild. Sie steht auf Augenhöhe in einer Ecke, zeigt die Spielfigur statt einer Schlafenden, malt über `male` eigene Schrift ins Bild und gibt die Miene vor (`miene`, `spricht`). `gast` stellt jemanden dazu, den es nur im Bild gibt, `nurImBild` ändert den Raum nur für die Dauer der Aufnahme (die Tür ist im Film offen, im Raum zu). `leer` lässt den Spieler weg. Genutzt in `act2.foley` und `act3.smilegate`.
 - `story:cue` `situation.on[:name]` / `situation.off[:name]`: Eine Story-Szene will Ruhe, solange gibt es keine Vorfälle und keine Zwischenrufe.
 
 ## Takt (`planner.ts`, reine Logik)

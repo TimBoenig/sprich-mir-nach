@@ -8,6 +8,8 @@ Tims Auftrag: von 6,5 auf 8 von 10. Lieber wenige unvergessliche Schrecks als vi
 
 **Die Kopie als roter Faden.** Zwischen diesen Szenen sieht man sie wenige Male, jedes Mal anders, und jedes Mal kann sie mehr: erst zwei Augen im Dunkeln, dann sitzt sie neben einem, geht wie man selbst, holt sich den Blick, spricht mit der eigenen Stimme und hält einem zuletzt die Tür auf. Die Reihenfolge steht in `docs/dread.md`. Sie ersetzt dafür vier beliebige Figuren.
 
+**Drei Momente mit eigener Stimme und eigenem Gesicht (`act2.foley`, `act3.blindwalk`, `act3.smilegate`).** Seit Fassung 10, siehe `docs/story.md`, Abschnitt 32. Ihre Schrecks `film_schrei`, `zahl_hier`, `bild_ernst` und `bild_hinten` sind in `bogen.ts` als `loch` eingetragen: Der Ton zieht sich zurück, statt zu knallen. Laut ist dabei nur der Spieler selbst.
+
 ## Technik
 
 - Stufen, Schläge und Regie: `docs/horror.md`. Auftritte der Figuren: `docs/dread.md`.

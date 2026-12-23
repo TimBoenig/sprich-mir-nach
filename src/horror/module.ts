@@ -133,7 +133,7 @@ export default defineModule({
       }),
       voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null, marginDb: tune().marginDb })),
       dontLook: o => situation(new DontLook({ graceS: tune().lookGraceS }), { goal: o.goal }),
-      smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5, graceS: tune().smileGraceS })),
+      smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5, distractions: o.distractions ?? true, graceS: tune().smileGraceS })),
       exitDoor: o => situation(new ExitDoor({ timeoutS: tune().exitS, camera: () => ctx.sensors.cameraLive, ...(o.need ? { need: o.need } : {}) })).then(r => (r.ok ? 'passed' : 'failed')),
       blankReached: () => sys.director.reached(),
       abortAll: () => sys.abortAll(),
@@ -166,6 +166,7 @@ export default defineModule({
 
     tick = () => {
       sys.senses.cameraFree = ctx.flags.get('camera_free') === true;
+      sys.senses.screamTaken = ctx.flags.get('scream_free') === true;
       sys.update(snapshot(ctx));
       for (const p of polls) p();
     };

@@ -1631,28 +1631,6 @@
    "hum": true
   },
   {
-   "id": "A2_FOL_09",
-   "speaker": "JUNA",
-   "text": "Und jetzt keinen Mucks. Du bist ja weg.",
-   "section": "A2.6c Geräuschkammer",
-   "direction": "summt zwei Töne, flüstert",
-   "hum": true
-  },
-  {
-   "id": "A2_FOL_10",
-   "speaker": "NACHHALL",
-   "text": "Ist / er / weg? / Ist / sie / weg?",
-   "section": "A2.6c Geräuschkammer",
-   "direction": "sucht. AUFNAHME brennt"
-  },
-  {
-   "id": "A2_FOL_11",
-   "speaker": "NACHHALL",
-   "text": "Scha-de. / So / schö-ne / Oh-ren.",
-   "section": "A2.6c Geräuschkammer",
-   "direction": "kurz vor dem Ende, enttäuscht"
-  },
-  {
    "id": "A2_FOL_12",
    "speaker": "JUNA",
    "text": "Es hat dir geglaubt. Es sucht dich auf der Straße. Das macht deine Kopie ein Stück leerer.",
@@ -3228,55 +3206,10 @@
    "direction": "Tafel am Ende"
   },
   {
-   "id": "A3_BLG_01",
-   "speaker": "JUNA",
-   "text": "Im Gang stehen sie jetzt. Auf beiden Seiten.",
-   "section": "A3.3b Der Blick im Sonnengang (R04)",
-   "direction": "summt",
-   "hum": true
-  },
-  {
-   "id": "A3_BLG_02",
-   "speaker": "JUNA",
-   "text": "Augen zu, wenn ich es sage.",
-   "section": "A3.3b Der Blick im Sonnengang (R04)",
-   "direction": "summt",
-   "hum": true
-  },
-  {
-   "id": "A3_BLG_03",
-   "speaker": "UI",
-   "text": "AUGEN ZU! Erst beim Gong wieder auf.",
-   "section": "A3.3b Der Blick im Sonnengang (R04)",
-   "direction": "bei jedem Blick"
-  },
-  {
-   "id": "A3_BLG_05",
-   "speaker": "FALSCHE_JUNA",
-   "text": "Hier bin ich. Du bist an mir vorbeigelaufen. Dreh dich um.",
-   "section": "A3.3b Der Blick im Sonnengang (R04)",
-   "direction": "kein Summen. Lüge, während die Augen zu sind"
-  },
-  {
-   "id": "A3_BLG_06",
-   "speaker": "JUNA",
-   "text": "Nicht umdrehen! Das war ich nicht.",
-   "section": "A3.3b Der Blick im Sonnengang (R04)",
-   "direction": "nach der ersten Lüge",
-   "hum": false
-  },
-  {
-   "id": "A3_BLG_08",
-   "speaker": "NACHHALL",
-   "text": "Da / bist / du / ja.",
-   "section": "A3.3b Der Blick im Sonnengang (R04)",
-   "direction": "wenn die Augen beim Blick offen bleiben. Die Rohlinge heben die Arme"
-  },
-  {
    "id": "A3_BLG_09",
    "speaker": "JUNA",
    "text": "Du bist durch.",
-   "section": "A3.3b Der Blick im Sonnengang (R04)",
+   "section": "A3.3b Eins, zwei, drei (R04)",
    "direction": "summt das ganze Lied",
    "hum": true
   },
@@ -3284,7 +3217,7 @@
    "id": "A3_BLG_10",
    "speaker": "JUNA",
    "text": "Das hat sich vor dir keiner getraut.",
-   "section": "A3.3b Der Blick im Sonnengang (R04)",
+   "section": "A3.3b Eins, zwei, drei (R04)",
    "direction": "summt",
    "hum": true
   },
@@ -6931,7 +6864,7 @@
   {
    "id": "NOTIZ_BLIND",
    "speaker": "UI",
-   "text": "Geht das Licht aus, schaut es durch meine Augen. Stehen bleiben, Augen zu, bis der Gong kommt. Stimmen zählen nicht.",
+   "text": "Es zählt mit meiner Stimme. Bei fünf muss ich weg sein. Fragt es, wer da ist, antworte ich nicht.",
    "section": "Mappe 0417: Notizen",
    "direction": "nach `A3_BLG_09`"
   },
@@ -7145,19 +7078,6 @@
    "speaker": "UI",
    "text": "Geh durch den Abgleichraum zurück in den Sonnengang",
    "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
-  },
-  {
-   "id": "ZIEL_BLG_1",
-   "speaker": "UI",
-   "text": "Geh durch den Gang. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt",
-   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)"
-  },
-  {
-   "id": "ZIEL_BLG_1H",
-   "speaker": "UI",
-   "text": "Solange das Licht brennt, passiert dir nichts. Geh einfach weiter.",
-   "section": "Ziele der neuen Abschnitte (Zielanzeige oben links)",
-   "direction": "Hinweis"
   },
   {
    "id": "ZIEL_BLICK",
@@ -10085,6 +10005,275 @@
    "text": "Junas Vater: Das ist Dr. Morgenroth. Er hat die Ausgangstür gebaut und sitzt unten im Archiv.",
    "section": "Fassung 9: Ein Ziel, ein Grund",
    "direction": "ab `act3.lures`"
+  },
+  {
+   "id": "A2_VER_C1",
+   "speaker": "UI",
+   "text": "Hallo?",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Erste Stelle im Film, die der Spieler spricht"
+  },
+  {
+   "id": "A2_VER_C2",
+   "speaker": "UI",
+   "text": "Wer ist da?",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Zweite Stelle. Im Film geht hinter ihm die Tür auf"
+  },
+  {
+   "id": "A2_VER_C3",
+   "speaker": "UI",
+   "text": "(SCHREI)",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Dritte Stelle. Im Film steht jemand hinter ihm"
+  },
+  {
+   "id": "A2_VER_REC",
+   "speaker": "UI",
+   "text": "AUFNAHME",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "roter Punkt in der Ecke des Films"
+  },
+  {
+   "id": "A2_VER_OT",
+   "speaker": "UI",
+   "text": "(ohne Ton)",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "wenn der Spieler an der Marke schweigt"
+  },
+  {
+   "id": "A2_VER_T1",
+   "speaker": "UI",
+   "text": "VERTONUNG",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Zwischentitel"
+  },
+  {
+   "id": "A2_VER_T1B",
+   "speaker": "UI",
+   "text": "Diesem Film fehlt noch Ihre Stimme.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Zeile darunter"
+  },
+  {
+   "id": "A2_VER_T2",
+   "speaker": "UI",
+   "text": "VORFÜHRUNG",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Zwischentitel nach der dritten Stelle"
+  },
+  {
+   "id": "A2_VER_T2B",
+   "speaker": "UI",
+   "text": "Derselbe Film. Jetzt mit Ton.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Zeile darunter"
+  },
+  {
+   "id": "A2_VER_U1",
+   "speaker": "UI",
+   "text": "Du hast dem Film keine Stimme gegeben. Deine Kopie ist ein Stück leerer.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "wer an allen drei Stellen schweigt"
+  },
+  {
+   "id": "ZIEL_FIL_1",
+   "speaker": "UI",
+   "text": "Stell dich ans Mikrofon",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "ZIEL_FIL_2",
+   "speaker": "UI",
+   "text": "Sag „{text}“, sobald der Text den Strich erreicht",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "ZIEL_FIL_3",
+   "speaker": "UI",
+   "text": "Schrei, sobald der Text den Strich erreicht. Ein leiser Schrei reicht",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "SUB_91",
+   "speaker": "UI",
+   "text": "[deine Stimme, aus dem Film] Hallo?",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "SUB_92",
+   "speaker": "UI",
+   "text": "[deine Stimme, aus dem Film] Wer ist da?",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "SUB_93",
+   "speaker": "UI",
+   "text": "[dein Schrei, direkt hinter dir]",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "SUB_94",
+   "speaker": "UI",
+   "text": "[Der Film bleibt stumm]",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "an Stellen ohne Aufnahme"
+  },
+  {
+   "id": "A3_VST_Z",
+   "speaker": "SCHILD",
+   "text": "Zähl laut bis fünf.\\nDann bin ich dran.\\nVersteck dich gut.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Zettel am Ende des Sonnengangs, Kinderschrift"
+  },
+  {
+   "id": "ZIEL_VST_1",
+   "speaker": "UI",
+   "text": "Zähl laut bis fünf",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "ZIEL_VST_1H",
+   "speaker": "UI",
+   "text": "Eine Zahl, kurze Pause, die nächste. Mit jeder Zahl geht im Gang eine Lampe aus.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Hinweis"
+  },
+  {
+   "id": "ZIEL_VST_2",
+   "speaker": "UI",
+   "text": "Versteck dich im Schneideraum, bevor es bei fünf ist",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "ZIEL_VST_3",
+   "speaker": "UI",
+   "text": "Kein Laut",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "ZIEL_VST_4",
+   "speaker": "UI",
+   "text": "Raus hier! Ins Lichtstudio, schräg gegenüber",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "SUB_95",
+   "speaker": "UI",
+   "text": "[deine Stimme, vom anderen Ende des Gangs] Eins.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "SUB_96",
+   "speaker": "UI",
+   "text": "[deine Stimme, näher] {zahl}.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "zwei bis vier"
+  },
+  {
+   "id": "SUB_97",
+   "speaker": "UI",
+   "text": "[deine Stimme, vor der Tür] Fünf.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "SUB_98",
+   "speaker": "UI",
+   "text": "[deine Stimme, hier im Raum] Eins.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "SUB_99",
+   "speaker": "UI",
+   "text": "[deine Stimme, vor der Tür] Hallo? … Wer ist da?",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "die Aufnahmen aus der Vertonung"
+  },
+  {
+   "id": "SUB_100",
+   "speaker": "UI",
+   "text": "[Es klopft: {zahl}]",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "statt der Stimme, wenn der Spieler nicht zählen wollte"
+  },
+  {
+   "id": "SUB_101",
+   "speaker": "UI",
+   "text": "[dein Schrei, aus dem Monitor]",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "`act3.smilegate`, das Bild schreit"
+  },
+  {
+   "id": "A3_VST_N1",
+   "speaker": "UI",
+   "text": "Eins",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "A3_VST_N2",
+   "speaker": "UI",
+   "text": "Zwei",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "A3_VST_N3",
+   "speaker": "UI",
+   "text": "Drei",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "A3_VST_N4",
+   "speaker": "UI",
+   "text": "Vier",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "A3_VST_N5",
+   "speaker": "UI",
+   "text": "Fünf",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht"
+  },
+  {
+   "id": "A3_VST_U1",
+   "speaker": "UI",
+   "text": "Du hast ihm keine Zahlen gegeben. Jetzt muss es klopfen.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "wer nicht zählt"
+  },
+  {
+   "id": "A3_SPM_1",
+   "speaker": "UI",
+   "text": "BITTE LÄCHELN",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Schrift unten im eigenen Bild auf dem Monitor der Schleuse"
+  },
+  {
+   "id": "A3_SPM_2",
+   "speaker": "UI",
+   "text": "LÄCHELN NICHT ECHT",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "sobald das Bild nicht mehr lächelt, der Spieler aber schon"
+  },
+  {
+   "id": "A3_SPM_3",
+   "speaker": "UI",
+   "text": "AUGEN ZU",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "die letzten fünf Sekunden"
+  },
+  {
+   "id": "A3_SPM_4",
+   "speaker": "UI",
+   "text": "DANKE. WIR HABEN ES.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "am Ende, der Bildschirm ist leer: Das Bild ist nicht mehr da"
+  },
+  {
+   "id": "ZIEL_SPM_H",
+   "speaker": "UI",
+   "text": "Dein Bild lächelt nicht mehr. Du schon. Nur der Balken rechts zählt: weiterlächeln.",
+   "section": "Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht",
+   "direction": "Hinweis"
   }
  ]
 }

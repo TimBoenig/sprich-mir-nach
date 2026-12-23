@@ -6,7 +6,6 @@ import type { PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { HeadGesture } from './gesture';
 import { flee } from './flucht';
-import { hallFigures } from './scenes';
 import { T } from './text';
 import { aside, move, sfx, shock, shuffle, situation } from './util';
 import { LAUFZEIT } from '../../world/props/orgel';
@@ -183,7 +182,6 @@ export const show: PhaseDef = scene('act3.show', 'act3', { spawn: 'sendesaal', n
     s.cue('sfx:flicker'); s.cue('torch:on');
   } finally { ctx.player.movementLocked = false; }
   s.cue('door.unlock:tuer_empfang');
-  hallFigures(s, false);
   // Sie sitzen nicht mehr. Das Publikum läuft dem Spieler nach, bis ans Ende des Sonnengangs.
   aside(s, 'A3_SHW_13');
   s.cue('door.lock:tuer_buehne'); // Der Weg durch die Maske ist zu, sonst wäre die Flucht nach zehn Schritten vorbei.

@@ -12,7 +12,7 @@ const FROM: Phase = 'act2.blind1', TO: Phase = 'act3.regler';
 /** So viel Angst liegt am Mischpult auf der Stimme (0 bis 100). */
 export const TOP = 60;
 /** Diese Aufnahmen bleiben, wie sie sind: Köder und Regler brauchen den echten Klang, Schreie sind schon Angst. */
-const UNTOUCHED = /^(KOEDER|ICH|SUMMEN|LACHEN|LEBWOHL|SCHREI_\d+)$/;
+const UNTOUCHED = /^(KOEDER|ICH|SUMMEN|LACHEN|LEBWOHL|FILM_\d|ZAHL_\d|SCHREI_\d+)$/;
 
 /** Angst (0 bis 100), die das Haus in diesem Abschnitt beimischt. `own`: was der Spieler am Mischpult eingestellt hat. */
 export function fearFor(phase: string | null | undefined, own?: number): number {

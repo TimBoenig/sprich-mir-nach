@@ -377,7 +377,7 @@ Wände: oben die Wand des Ortes (`levels/waende.ts`, `docs/art.md` „Wände“)
 Stand 23.12.: Die Stufen in `HOUSE` sind dunkler (0,35 / 0,5 / 0,6 / 0,8). Dazu spielt das Licht in gruseligen Momenten mit, siehe `docs/grusellicht.md`.
 
 - **Neuer finsterer Raum:** Eintrag in `FINSTER` und Tag `finster` im Level (`tests/world.finster.test.ts` vergleicht beides).
-- **Brennt das Raumlicht, ist es nicht finster.** Szenen, die Licht brauchen, schalten es über `room.lights:<raum>` ein. Der Blick (`story/extras/blick.ts`) lässt es an, deshalb löschen `act3.light` (Gang) und `act4.room` (Archiv) es wieder.
+- **Brennt das Raumlicht, ist es nicht finster.** Szenen, die Licht brauchen, schalten es über `room.lights:<raum>` ein. Das Versteckspiel (`story/extras/zahlen.ts`) lässt es an, deshalb löscht `act3.light` es im Gang wieder.
 - **Einzelne Lampe** im finsteren Raum: `world.setLamp(raum, nummer, an, { level, fade })`. Sie hält auch, wenn der Raum neu sichtbar wird, und gilt, bis das Raumlicht wechselt. `handle.setOn` direkt aufzurufen reicht nicht, die Welt schaltet dann wieder aus.
 - **Ohne Taschenlampe** gewöhnen sich die Augen in drei Sekunden ans Dunkel, dann ist das Restlicht wie früher da. Niemand steht vor einem schwarzen Bild.
 - **Wirkung:** `StyleLights.finster` und `adapted` in `style/lights.ts`: engerer Kegel, kürzere Reichweite, weniger Streulicht, kaum Grundhelligkeit. Die Zahl der Lichter bleibt gleich.

@@ -27,7 +27,7 @@ const WHY: Record<NightPhase, () => string> = {
   'act3.booth2': () => tr('Hier bist du sicher. An der Bandmaschine wirst du Prozente wieder los.'),
   'act3.slides': () => tr('Der Weg zum Archiv ist zu. Hinter der Maske geht es über die Bühne weiter.'),
   'act3.show': () => tr('Das Haus will eine Vorstellung. Erst danach lässt es dich weiter zum Archiv.'),
-  'act3.blindwalk': () => tr('Zum Archiv musst du durch den Sonnengang, und dort stehen sie jetzt.'),
+  'act3.blindwalk': () => tr('Es will spielen. Nur so lässt es dich durch den Gang weiter zum Archiv.'),
   'act3.light': () => tr('Im Lichtstudio fehlt noch ein Bild von dir. Ohne das Bild geht die Tür nicht auf.'),
   'act3.decoy': () => tr('Der Lauscher versperrt den Gang zum Archiv. Er muss weg, bevor du weiterkannst.'),
   'act3.plan': () => tr('In der Regie hängt die zweite Seite des Aufnahmeplans. Sie zeigt, was das Haus vorhat.'),

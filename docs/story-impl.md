@@ -32,9 +32,11 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 
 | Datei | Inhalt |
 |---|---|
-| `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
-| `extras/gaeste.ts` | Die anderen Gäste in Akt 1: fünf einmalige Stellen, an denen sich normale Leute falsch benehmen (`story.md` Abschnitt 30) |
-| `extras/blick.ts` | `gazeWalk`: Weg mit offenen Augen, dazwischen Licht aus, Augen zu bis zum Gong, falsche Stimmen. Nichts hängt an Richtung oder Tonhöhe, weil das mit Lautsprechern nicht zu hören ist (Tim, 22.12.2026) |
+| `extras/scenes.ts` | `welcomeFilm`, `interimCheck` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blackout` |
+| `extras/gaeste.ts` | Die anderen Gäste in Akt 1: fünf einmalige Stellen, an denen sich normale Leute falsch benehmen (`story.md` Abschnitt 31) |
+| `extras/vertonung.ts` | `vertonung`: zweite Hälfte von `act2.foley`. Der Film auf der Rollleinwand ist das Livebild des Raums (`cctv`, Filmbild). `laufX` und `ziffer` sind reine Rechnung. Solange ein Schrei bestellt ist, steht das Flag `scream_free`: Er kostet nichts und wird nicht archiviert. Die Aufnahmen `FILM_1` bis `FILM_3` bleiben für die beiden anderen Momente |
+| `extras/zahlen.ts` | `act3.blindwalk`: laut zählen, verstecken, gesucht werden. `zahlenAus` verteilt die Aufnahmen auf die Zahlen, wer in einem Stück zählt, wird trotzdem verstanden |
+| `extras/laecheln.ts` | `eigenesBild` für `act3.smilegate`. `szene(t)` sagt, was nach t gelächelten Sekunden im Bild ist, `pendel` spielt die ernsten Bilder vor und zurück. Alles hängt am `meter smile`, deshalb stimmt es auch nach einem Rückfall |
 | `extras/mappe.ts`, `buch.ts`, `buchStil.ts` | Mappe 0417 (Taste M) als Buch: Inhalt und Dienst `mappe`, Umbruch und Umblättern, Aussehen |
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
 | `extras/order.ts` | Reihenfolge aller Abschnitte, für die Sichtbarkeit der Fundstücke |

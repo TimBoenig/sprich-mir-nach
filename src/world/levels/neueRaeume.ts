@@ -72,6 +72,8 @@ const geraeuschkammer: RoomDef = {
     { id: 'geraeusch_wind', type: 'windmaschine', x: 0.62, z: 2.75, rot: 90 },
     { id: 'geraeusch_akustik_w', type: 'akustik', ...wall(geraeuschSize, 'w', 2.7, 1.6), params: { w: 3.6, h: 1.5, color: 'orange', color2: 'brown' } },
     { id: 'geraeusch_akustik_s', type: 'akustik', ...wall(geraeuschSize, 's', 3.0, 1.75), params: { w: 5.2, h: 1.4, color: 'orange', color2: 'brown' } },
+    // Rollleinwand vor der Akustikwand, erst in „Vertonung“ unten (story/extras/vertonung.ts)
+    { id: 'geraeusch_leinwand', type: 'leinwand', x: 2.6, z: 4.84, y: 2.8, rot: 180, params: { w: 2.8, h: 1.96, licht: 0.13 } },
     { id: 'geraeusch_kabel', type: 'kabel', x: 3.6, z: 2.0, rot: 20, params: { len: 2.6, n: 3 } },
     { id: 'geraeusch_stapel', type: 'stapel', x: 5.6, z: 3.1, params: { n: 5 } },
     { id: 'geraeusch_tafel', type: 'schild', ...wall(geraeuschSize, 'n', 4.4, 1.75), params: { text: tr('Nichts hier ist,\nwonach es klingt.'), w: 1.1, aspect: 2.8 } },
