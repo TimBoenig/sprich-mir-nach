@@ -25,6 +25,13 @@ const RIPPE = { t: 0.26, h: 0.24, color: 'clay', pattern: 'schalung', grime: 2 }
 /** Wo im Sonnengang die Rundbögen stehen (Raumkoordinate z). */
 export const GANGBOEGEN = [3.0, 5.42, 8.02, 9.75, 11.86, 14.12, 16.78];
 
+/** Farblinien am Boden des Sonnengangs, jede endet vor ihrer Tür (Farbe wie das Türblatt, wo es geht). Außen liegt, was zuerst abbiegt. */
+export const GANGLINIEN = [
+  { farbe: 'mint', x: 0.95, ziel: [0, 15.6], tuer: 'tuer_regie' }, { farbe: 'lilac', x: 1.06, ziel: [0, 11.2], tuer: 'tuer_kabine_1' }, { farbe: 'cream', x: 1.17, ziel: [0, 6.7], tuer: 'tuer_schnitt' },
+  { farbe: 'orange', x: 1.5, ziel: [1.5, 0], tuer: 'tuer_abgleich' },
+  { farbe: 'coral', x: 1.83, ziel: [3, 6.2], tuer: 'tuer_lager' }, { farbe: 'sky', x: 1.94, ziel: [3, 10.7], tuer: 'tuer_lichtstudio' }, { farbe: 'sun', x: 2.05, ziel: [3, 16.0], tuer: 'tuer_tee' },
+] as { farbe: string; x: number; ziel: [number, number]; tuer: string }[];
+
 /**
  * Schacht hinter dem Archiv, nur durch ein Fenster zu sehen, nie zu betreten: Boden sechs Meter tiefer, dreißig Meter lang.
  * Endet unter der Erde, damit draußen nichts herausschaut.
@@ -42,7 +49,10 @@ const BAU: Record<string, Bau> = {
     p('empfang_teppich', 'strahlenteppich', { x: 0, z: 0 }, { w: r.w, d: r.d, ringe: [['cream', 2.0, 2.12], ['sun', 2.22, 2.5], ['orange', 2.62, 3.02], ['coral', 3.16, 3.4]], strahlen: [['brown', 3.7], ['orange', 3.95]] }),
     p('empfang_bogen', 'bogenrahmen', wall(r, 'e', 3.0, 0, 0)),
   ] },
-  sonnengang: { patch: { ceiling: putz('cream', 1.4) }, props: (r) => GANGBOEGEN.map((z, k) => p(`gang_bogen_${k + 1}`, 'rundbogen', { x: r.w / 2, z }, { w: r.w, h: hoehe(r) })) },
+  sonnengang: { patch: { ceiling: putz('cream', 1.4) }, props: (r) => [
+    p('gang_schlund', 'gangschlund', { x: 0, z: 0 }, { w: r.w, h: hoehe(r), zs: GANGBOEGEN }),
+    p('gang_linien', 'leitlinien', { x: 0, z: 0 }, { von: r.d, laeufer: [1.5, 1.3, r.d], linien: GANGLINIEN, tape: { x: 1.3, ziel: [0, 2.2] } }),
+  ] },
   teekueche: { patch: { wainscot: 1.2, wainscotMaterial: { color: 'white', pattern: 'tiles', patternColor: 'sun', roughness: 0.3, grime: 1.3 } as MaterialRef } },
   lichtstudio: { patch: { ceiling: putz('black', 0.4) }, props: (r) => [
     raster(r, [0.9, 3.2, 6.1], [0.95, 2.0, 4.2, 5.25], { t: 0.05, h: 0.05, tief: 0.16, color: 'black' }),
@@ -50,13 +60,21 @@ const BAU: Record<string, Bau> = {
   ] },
   // Der Spiegel bringt Wand, Boden und Decke selbst mit (levels/abgleich.ts)
   abgleich: { patch: { ceiling: putz('black', 0.5) } }, abgleich_spiegel: { patch: { ceiling: putz('black', 0.5) } },
-  hinterhaus: { patch: { ceiling: beton, wall: ziegel, wainscot: 1.05, wainscotMaterial: oelfarbe('mint') }, props: (r) => [raster(r, [3.3, 6.7], [], { ...RIPPE, h: 0.14 })] },
+  hinterhaus: { patch: { ceiling: beton, wall: ziegel, wainscot: 1.05, wainscotMaterial: oelfarbe('mint') }, props: (r) => [raster(r, [3.3, 6.7], [], { ...RIPPE, h: 0.14 }),
+    // Die Nordwand ist die Rückseite der Kulissen. Die Südwand bleibt glatt: Dort läuft der Schatten (docs/haus.md).
+    p('hinter_kulisse_1', 'kulissenwand', { x: 0.03, z: 0 }, { w: 4.1, felder: [{ text: tr('HIMMEL\n2 von 4') }, { text: tr('FENSTER\nNachmittag'), art: 'fenster' }, { text: tr('GÄSTE\n3 Stück'), art: 'gaeste' }] }),
+    p('hinter_kulisse_2', 'kulissenwand', { x: 5.4, z: 0 }, { w: 4.55, felder: [{ text: tr('WAND NORD\nEmpfang'), y: 0.7 }, { text: tr('TÜR\nnur gemalt'), art: 'tuer', y: 0.62 }, { text: tr('MUTTER\nwinkend'), art: 'mutter' }] }),
+    p('hinter_marken', 'standmarken', { x: 0, z: 0 }, { orte: [[1.3, 1.05, '0388'], [2.9, 0.85, '0402'], [4.6, 1.15, '0409'], [7.0, 1.0, '0416'], [8.4, 1.2, '0417']] }),
+  ] },
   rohlingslager: { patch: { ceiling: beton, wall: ziegel, wainscot: 1.05, wainscotMaterial: oelfarbe('petrol') }, props: (r) => [
     raster(r, [3.6, 5.7], [], { ...RIPPE, h: 0.18 }),
     p('lager_bahn', 'foerderbahn', { x: 0, z: 0, y: hoehe(r) }, { punkte: [[0.9, 1.15], [8.1, 1.15], [8.1, 2.95], [0.9, 2.95], [0.9, 4.65], [8.1, 4.65], [8.1, 6.35], [1.2, 6.35]] }),
   ] },
-  schleuse: { patch: { ceiling: putz('black', 0.5) }, props: (r) => [1.18, 3.05].map((x, k) => p(`schleuse_tor_${k + 1}`, 'rundbogen', { x, z: r.d / 2, rot: 90 }, { w: r.d, h: hoehe(r), post: 0.12, top: 0.16, r: 0.28, tiefe: 0.24, color: 'petrol', kante: 'coral', birnen: 16 })) },
+  schleuse: { patch: { ceiling: putz('black', 0.5) }, props: (r) => [
+    p('schleuse_skala_n', 'laechelskala', wall(r, 'n', r.w / 2, 1.3, 0)), p('schleuse_skala_s', 'laechelskala', wall(r, 's', r.w / 2, 1.3, 0), { links: false }), ...[1.18, 3.05].map((x, k) => p(`schleuse_tor_${k + 1}`, 'rundbogen', { x, z: r.d / 2, rot: 90 }, { w: r.d, h: hoehe(r), post: 0.12, top: 0.16, r: 0.28, tiefe: 0.24, color: 'petrol', kante: 'coral', birnen: 16 }))] },
   treppenhaus: { patch: { ceiling: beton, wall: beton }, props: (r) => [
+    p('treppe_baender', 'bandharfe', { x: 0, z: 0 }, { w: r.w, weg: [[5.56, r.d - 0.015], [5.3, 6.3], [2.62, 1.25], [2.4, 0.015]], x0: 0.42, x1: r.w - 0.3, n: 26 }),
+    p('treppe_zahlen', 'stufenzahlen', { x: 0, z: 1.4 }),
     p('treppe_lauf_o', 'handlauf', { x: r.w, z: 1.4 }, { run: 5, rise: 3, seite: -1, oben: 0, streifen: ['brown', 'orange', 'sun'] }),
     p('treppe_lauf_w', 'handlauf', { x: 0, z: 1.4 }, { run: 5, rise: 3, oben: 1.2 }),
   ] },
@@ -76,7 +94,10 @@ const BAU: Record<string, Bau> = {
     p('saal_loge_3', 'loge', wall(r, 'n', 6.0, 3.05, 0), { gast: false }), p('saal_loge_4', 'loge', wall(r, 'n', 9.6, 3.05, 0)),
   ] },
   maske: { patch: { ceiling: putz('cream', 1.4) }, props: (r) => [raster(r, [], [1.55, 3.05], { t: 0.08, color: 'lilac' })] },
-  kellertreppe: { patch: { ceiling: beton, wall: ziegel }, props: (r) => [
+  // Rußiger Klinker über dem Ofen
+  kellertreppe: { patch: { ceiling: beton, wall: { color: 'cloth', pattern: 'ziegel', patternColor: 'clay', grime: 1 } }, props: (r) => [
+    p('keller_rutsche', 'bandrutsche', { x: 0, z: 0 }, { x: r.w, oben: [4.35, 1.75], unten: [1.1, r.d - 0.01], h: hoehe(r) }),
+    p('keller_rohre', 'steigrohre', { x: 0, z: 0 }, { wege: [[[5.0, 0], [5.0, 1.6], [2.35, 6.6], [2.35, r.d]], [[4.72, 0], [4.72, 1.5], [2.07, 6.5], [2.07, r.d]]] }),
     p('keller_lauf_o', 'handlauf', { x: r.w, z: 6.8, rot: 180 }, { run: 5, rise: 3, oben: 1.2 }),
     p('keller_lauf_w', 'handlauf', { x: 0, z: 6.8, rot: 180 }, { run: 5, rise: 3, oben: 0, seite: -1, streifen: ['coral'] }),
   ] },
@@ -85,7 +106,11 @@ const BAU: Record<string, Bau> = {
     raster(r, [], [3.4, 6.6], { ...RIPPE, color: 'white', pattern: undefined, h: 0.16 }),
     p('schlaf_fenster_1', 'scheinfenster', wall(r, 's', 1.45, 1.62, 0.012)), p('schlaf_fenster_2', 'scheinfenster', wall(r, 's', 4.75, 1.62, 0.012)),
   ] },
-  hoftreppe: { patch: { ceiling: beton, wall: ziegel }, props: (r) => [
+  // Dunkel gestrichen, sonst sähe man die Kreide nicht
+  hoftreppe: { patch: { ceiling: beton, wall: { color: 'petrol', pattern: 'ziegel', patternColor: 'tinte', grime: 1.4 } }, props: (r) => [
+    // Boden der Zeichnung 1,05 m über den Stufen. Die Nordwand sieht man von Süden (x läuft nach Osten), die Südwand umgekehrt.
+    p('hof_kreide_n', 'leuchtkreide', { x: 0, z: 0 }, { w: r.w, h: hoehe(r), boden: [[0, 4.05], [1.6, 4.05], [7.8, 1.05], [r.w, 1.05]], frei: [[6.0, 7.2], [8.0, 9.3]], saat: 'draussen1' }),
+    p('hof_kreide_s', 'leuchtkreide', { x: r.w, z: r.d, rot: 180 }, { w: r.w, h: hoehe(r), boden: [[0, 1.05], [2.4, 1.05], [8.6, 4.05], [r.w, 4.05]], frei: [[0.2, 1.6], [4.0, 6.0]], saat: 'draussen2' }),
     p('hof_lauf_n', 'handlauf', { x: 7.8, z: 0, rot: -90 }, { run: 6.2, rise: 3, oben: 1.2, seite: 1 }),
     p('hof_lauf_s', 'handlauf', { x: 7.8, z: r.d, rot: -90 }, { run: 6.2, rise: 3, oben: 1.2, seite: -1 }),
   ] },
@@ -98,7 +123,7 @@ export function mitArchitektur(room: RoomDef): RoomDef {
   if (!bau) return room;
   const r = { ...room, ...bau.patch };
   // Schalter in Räumen aus Mauerwerk und Beton haben ein sichtbares Rohr bis unter die Decke
-  const roh = bau.patch?.wall === beton || bau.patch?.wall === ziegel;
+  const mauer = bau.patch?.wall, roh = typeof mauer === 'object' && 'pattern' in mauer && (mauer.pattern === 'ziegel' || mauer.pattern === 'schalung');
   const props = (room.props ?? []).map((q) => (roh && q.type === 'lichtschalter' ? { ...q, params: { ...q.params, leitung: hoehe(r) - (q.y ?? 1.25) } } : q));
   return { ...r, props: [...props, ...(bau.props?.(r) ?? [])] };
 }

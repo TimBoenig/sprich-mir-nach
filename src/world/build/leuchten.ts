@@ -22,3 +22,18 @@ export function deckenleuchte(mat: (ref: MaterialRef) => THREE.Material): THREE.
   g.traverse((o) => { o.castShadow = false; });
   return g;
 }
+
+/** Langes Oval in der Decke, quer zur Tür gedacht: Farbringe wie um eine Sonne, in der Mitte die Leuchtfläche. Für den Sonnengang. */
+export function ovalleuchte(mat: (ref: MaterialRef) => THREE.Material): THREE.Group {
+  const g = new THREE.Group(), an = put(g, part('bulb')), L = 1.0;
+  const oval = (parent: THREE.Object3D, r: number, tief: number, m: THREE.Material): void => {
+    const s = new THREE.Shape(); s.absarc(0, L / 2, r, 0, Math.PI, false); s.absarc(0, -L / 2, r, Math.PI, Math.PI * 2, false); s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, { depth: tief, bevelEnabled: false, curveSegments: 12 }); geo.rotateX(Math.PI / 2);
+    const o = put(parent, new THREE.Mesh(geo, m)); o.userData.ownGeometry = o.userData.baked = true;
+  };
+  oval(g, 0.42, 0.018, mat({ color: 'brown', roughness: 0.5, grime: 1 } as never)); oval(g, 0.34, 0.032, mat({ color: 'orange', roughness: 0.5, grime: 1 } as never)); oval(g, 0.26, 0.046, mat({ color: 'sun', roughness: 0.5, grime: 1 } as never)); oval(g, 0.18, 0.056, mat({ color: 'clay', roughness: 0.4, grime: 0.8 } as never));
+  oval(an, 0.165, 0.062, mat('glow'));
+  bake(an); bake(g);
+  g.traverse((o) => { o.castShadow = false; });
+  return g;
+}

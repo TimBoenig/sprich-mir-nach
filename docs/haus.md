@@ -32,7 +32,7 @@ Dazu dauerhaft die Requisite `tapetenbahn` (Orte in `levels/einrichtung.ts`): Ab
 - `stellen.ts`: Ablauf je Stelle, `STELLEN` ordnet sie den Abschnitten zu. `start(umwelt)` gibt `update`, `ende` und wahlweise `cue` zurück.
 - `muster.ts`: wo die Muster der Tapete sitzen. Rechnet dieselbe Wellung wie `uSbPatternWarp` in `style/materials.ts`. Wer Maßstab, Lage der Motive oder Rauschen dort ändert, ändert es hier mit.
 - `index.ts`: Modul, startet und beendet. Ein Fehler in einer Stelle lässt nur diese ausfallen.
-- `src/world/props/haus.ts`: Aussehen (`lichtspalt`, `tapetenwand`, `tapetenaugen`, `wandschatten`, `wandrelief`, `gangverlaengerung`, `tapetenbahn`).
+- `src/world/props/haus.ts`: Aussehen (`lichtspalt`, `tapetenwand`, `tapetenaugen`, `wandschatten`, `wandrelief`, `tapetenbahn`). `gangverlaengerung` steht in `src/world/props/flure.ts`, weil sie dieselben Ringe, Läufer und Linien wie der echte Gang braucht.
 - Ereignisse: `haus:stelle` {id, an}, `dread:rest` {seconds} (src/dread zeigt so lange nichts). Debug: `__haus.aktiv()`.
 
 Der lange Gang baut den Raum nicht neu: Nordwand, Sockel und Leisten dieser Seite und die Tür `tuer_abgleich` werden nur nicht gezeichnet, die Kollision bleibt. Deshalb muss er zu sein, bevor der Spieler dort ankommt (`GANG_ZU`).

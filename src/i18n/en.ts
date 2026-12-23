@@ -582,6 +582,13 @@ export const EN: Record<string, string> = {
   "Hinter Türen, aus denen deine eigene Stimme kommt, steht jemand anderes.": "Behind doors where you hear your own voice, someone else is standing.",
   "Sag das Wort auf den Monitoren, laut und immer wieder. Du darfst auch schweigen.": "Say the word on the monitors, out loud, again and again. You may also stay silent.",
   "Jedes Mal, wenn du es sagst, gehört es ein Stück mehr dem Haus.": "Each time you say it, a little more of it belongs to the house.",
+  // Flure (props/flure.ts)
+  "HIMMEL\n2 von 4": "SKY\n2 of 4",
+  "FENSTER\nNachmittag": "WINDOW\nafternoon",
+  "GÄSTE\n3 Stück": "GUESTS\nqty 3",
+  "WAND NORD\nEmpfang": "NORTH WALL\nreception",
+  "MUTTER\nwinkend": "MOTHER\nwaving",
+  "TÜR\nnur gemalt": "DOOR\npainted only",
   "Einmal benutzen: anhören. Noch einmal: abnehmen. Lies vorher das Buch auf dem Schminktisch.": "Use once: listen. Use again: take down. Read the book on the make-up table first.",
   "Jede falsche Maske, die du abnimmst, kostet.": "Every wrong mask you take down costs you.",
   "Vier Witze lang ernst bleiben, mit deinem echten Gesicht.": "Keep a straight face for four jokes, with your real face.",

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { cyl, label, part, put, rbox } from '../build/shapes';
+import { part, put } from '../build/shapes';
 import { tr } from '../../i18n/lang';
-import { bogenForm, eigen } from './architektur';
 import { decal } from './kleinkram';
 import { decayOf, registerProp, watched } from './registry';
 
@@ -255,46 +254,3 @@ registerProp('wandrelief', (b) => {
 
 // ---------------------------------------------------------------- Der Gang geht weiter
 
-registerProp('gangverlaengerung', (b) => {
-  /** Der Sonnengang hinter seiner Nordwand noch einmal, länger, mit denselben Türen. Ursprung: Nordwestecke am Boden, läuft nach -Z. Nur zum Ansehen, keine Kollision. params: w, h, len */
-  const w = b.p('w', 3), h = b.p('h', 2.8), len = b.p('len', 19), T = 0.2, mitte = -len / 2;
-  const kasten = (x: number, y: number, z: number, bx: number, by: number, bz: number, mat: THREE.Material) => eigen(b.group, new THREE.BoxGeometry(bx, by, bz), mat, x, y, z);
-  const wand = b.m('wall'), sockel = b.m('wainscot'), leiste = b.m('trim'), metall = b.m('metal');
-  kasten(w / 2, -0.05, mitte, w, 0.1, len, b.m('lino'));
-  kasten(w / 2, h + 0.05, mitte, w, 0.1, len, b.m({ color: 'cream', grime: 1.4 } as never));
-  for (const s of [-1, 1]) {
-    const x = s < 0 ? 0 : w;
-    kasten(x + (s * T) / 2, h / 2, mitte, T, h, len, wand);
-    kasten(x - s * 0.006, 0.5, mitte, 0.012, 0.8, len, sockel);
-    kasten(x - s * 0.012, 0.925, mitte, 0.024, 0.05, len, leiste);
-    kasten(x - s * 0.0125, 0.05, mitte, 0.025, 0.1, len, leiste);
-  }
-  const tuer = (parent: THREE.Object3D, farbe: string): void => {
-    put(parent, rbox(0.95, 2.07, 0.05, b.m({ color: farbe } as never), 0.02), 0, 1.04, 0.012);
-    for (const s of [-1, 1]) put(parent, rbox(0.07, 2.15, 0.06, leiste, 0), s * 0.51, 1.075, 0.015);
-    put(parent, rbox(1.09, 0.07, 0.06, leiste, 0), 0, 2.11, 0.015);
-    put(parent, cyl(0.03, 0.03, 0.07, b.m({ color: 'sun' } as never), 8), 0.38, 1.02, 0.06, PI / 2);
-  };
-  const farben = ['petrol', 'sun', 'lilac', 'mint', 'cream', 'sky'];
-  for (let k = 0; k * 4.4 + 2.4 < len - 1; k++) for (const s of [-1, 1]) {
-    const g = put(b.group, new THREE.Group(), s < 0 ? 0 : w, 0, -(k * 4.4 + (s < 0 ? 2.4 : 3.1)), 0, (-s * PI) / 2);
-    tuer(g, farben[(k * 2 + (s < 0 ? 0 : 1)) % farben.length]);
-  }
-  for (let z = 1.2; z < len; z += 2.35) {
-    for (const [t, dicke, farbe] of [[0, 0.16, 'wood'], [0.022, 0.072, 'orange']] as const) {
-      const geo = new THREE.ExtrudeGeometry(bogenForm(w, h, 0.1 + t, 0.2 + t, 0.35), { depth: dicke, bevelEnabled: false, curveSegments: 8 });
-      geo.translate(0, 0, -dicke / 2);
-      eigen(b.group, geo, b.m({ color: farbe, pattern: farbe === 'wood' ? 'panel' : undefined, patternColor: 'black', roughness: 0.5, grime: 1 } as never), w / 2, 0, -z);
-    }
-  }
-  for (let z = 1.5; z < len; z += 3) put(b.group, rbox(1.26, 0.05, 0.36, metall), w / 2, h - 0.025, -z);
-  // Ganz hinten dieselbe orange Tür. Darunter brennt Licht.
-  kasten(w / 2, h / 2, -len - T / 2, w, h, T, wand);
-  const ende = put(b.group, new THREE.Group(), w / 2, 0, -len);
-  tuer(ende, 'orange');
-  put(ende, label(tr('Abgleich'), { width: 0.62, aspect: 3.6 }), 0, 1.6, 0.042);
-  const licht = put(ende, new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.045), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 1.9, 0.75) })), 0, 0.025, 0.05);
-  const schein = put(ende, new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.9), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.16, 0.06), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), 0, 0.012, 0.5, -PI / 2);
-  for (const m of [licht, schein]) m.userData.ownGeometry = m.userData.keep = true;
-  b.group.userData.dispose = () => { (licht.material as THREE.Material).dispose(); (schein.material as THREE.Material).dispose(); };
-});

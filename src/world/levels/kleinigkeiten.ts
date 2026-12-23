@@ -94,7 +94,7 @@ const PLAN: Record<string, Satz> = {
   abgleich_spiegel: { nacht: [i('abdruecke', at(2.5, 0.03, 0, 1.2), { w: 2.4, h: 1.2, n: 9, zieh: 0.8 })] },
 
   hinterhaus: { immer: [
-    i('kabeltrasse', at(5, 0.36, 0, 2.5), { len: 9.7, haengt: 6 }), HH.an('gekritzel', 'n', 2.9, 1.15, { w: 1.4, h: 1.3 }), HH.an('gekritzel', 's', 5.75, 1.0, { w: 0.9, h: 1.2 }), HH.an('abdruecke', 's', 3.25, 1.15, { w: 0.8 }), HH.an('abdruecke', 'n', 6.95, 1.1, { w: 0.8, n: 6, zieh: 0.9 }),
+    i('kabeltrasse', at(5, 0.36, 0, 2.5), { len: 9.7, haengt: 6 }), i('gekritzel', at(0.75, 0.036, 0, 0.75), { w: 1.0, h: 0.8 }), HH.an('gekritzel', 's', 5.75, 1.0, { w: 0.9, h: 1.2 }), HH.an('abdruecke', 's', 3.25, 1.15, { w: 0.8 }), i('abdruecke', at(6.2, 0.036, 0, 0.8), { w: 0.8, n: 6, zieh: 0.9 }),
     i('koffer', at(9.68, 1.15, -88), { n: 3, tags: ['0388', '0402', '0408'] }), i('schleifspur', at(6.6, 1.0, 90), { len: 3.6 }), i('papiere', at(3.4, 0.9), { n: 7, spread: 0.5 }), HH.webe('n'), HH.webe('s'), HH.webe('e'),
   ] },
   rohlingslager: { immer: [
@@ -105,7 +105,7 @@ const PLAN: Record<string, Satz> = {
     i('steckfeld', at(4.15, 5.26, 180), { h: 1.75 }), i('filmgalgen', at(4.72, 1.35, -90)), i('bandsalat', at(1.7, 3.5), { r: 0.45, n: 9 }), i('bandsalat', at(3.1, 2.3), { r: 0.35 }), i('schreibtischlampe', at(3.22, 3.06, -120, 0.74)), i('papiere', at(2.35, 3.05, 10, 0.742), { n: 3, spread: 0.05 }),
     S.an('foto', 's', 2.95, 1.5, { bild: 'technik', mode: 'zerkratzt', schief: -6 }), S.an('gekritzel', 'e', 2.15, 1.3, { w: 0.7, h: 1.1, zeilen: 12 }), i('kabeltrasse', at(2.5, 0.4, 0, 2.8), { len: 4.8, haengt: 4 }), S.webe('n'), S.webe('w'),
   ] },
-  schleuse: { immer: [SL.an('abdruecke', 's', 1.55, 1.1, { w: 0.9, n: 6 }), i('schleifspur', at(2.1, 1.2, 90), { len: 3.8 }), SL.an('fleck', 'n', 3.6, 1.9, { w: 0.9 })] },
+  schleuse: { immer: [i('schleifspur', at(2.1, 1.2, 90), { len: 3.8 }), SL.an('fleck', 'n', 3.6, 1.9, { w: 0.9 })] },
   treppenhaus: { immer: [
     ...[[6.9, 4.65], [5.6, 4.1], [4.2, 3.15], [2.8, 2.2]].map(([z, y], k) => TH.an('foto', 'w', z, y, { art: 'bildnis', w: 0.34, ratio: 1.25, nr: 31 + k, mode: k < 1 ? 'heil' : k < 3 ? 'leer' : 'zerkratzt', schief: k * 3 })),
     TH.an('abdruecke', 'e', 3.6, 2.6, { w: 1, n: 6, zieh: 0.9 }), TH.an('gekritzel', 'e', 1.3, 1.4, { w: 1.3, h: 1.3 }), TH.webe('n', 0.8), TH.webe('s', 0.8),

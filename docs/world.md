@@ -237,12 +237,31 @@ Das ganze Archiv ist eine einzige Bandmaschine und Morgenroth ihr Tonkopf (`prop
 ## Architektur (22.12.)
 - `levels/architektur.ts` legt je Raum in der Tabelle `BAU` Decke, Wandmaterial, Sockel und feste Bauteile fest (Ids `bau_…`, Fabriken in `props/architektur.ts`). Maße, Türen und Namen der Räume bleiben, wie sie sind.
 - **Regel:** Oben ist das Haus aus Holz und Tapete, hinten und unten aus Mauerwerk (`ziegel`) und Sichtbeton (`schalung`). Man soll am Baustoff merken, wo man ist.
-- **Rundbögen im Gang** stehen bei `GANGBOEGEN`. Wer dort etwas an die Wand hängt oder eine Tür verschiebt, hält 10 cm Abstand (`tests/world.architektur.test.ts`).
+- **Farbringe im Gang** (`gangschlund`) stehen bei `GANGBOEGEN`. Wer dort etwas an die Wand hängt oder eine Tür verschiebt, hält 10 cm Abstand (`tests/world.architektur.test.ts`).
 - **Balken** (`deckenraster`) laufen zwischen den Lampen durch, nicht darüber. Lage in Raumkoordinaten.
 - **Leuchtschrift** auf dem Dach (`dachschrift`): Mit dem Verfall fallen Buchstaben aus, bis nur noch „ROT“ leuchtet.
 - **Tiefenarchiv:** Raum `tiefenarchiv` hinter dem Durchbruch `fenster_tiefe` im Archiv (Verbindung vom Typ `window` mit `glass: false`: offen, aber kein Durchgang). Neun Meter unter dem Erdgeschoss, dreißig Meter lang, nie zu betreten. Auf dem zweiten Steg steht jemand. Die Lämpchen (`tiefenlichter`) hängen am Archiv und bekommen den Mikro-Pegel: Die eigene Stimme läuft als Lichtwelle nach hinten und kommt leiser zurück.
 - `RoomPatch.wainscotMaterial`: eigenes Material für den Sockel (Fliesen, Ölfarbe).
 - Flache Wandbilder über einem Sockel rückt `vorSockel()` in `levels/kleinigkeiten.ts` von selbst nach vorn.
+
+## Flure und Treppen (23.12.)
+
+Jeder Weg hat eine eigene Idee, damit man ihn wiedererkennt. Fabriken in `props/flure.ts`, aufgestellt in `levels/architektur.ts`, Tests `tests/world.flure.test.ts`. Keine neuen Lichter, keine neue Kollision.
+
+| Ort | Idee | Requisiten |
+|---|---|---|
+| Sonnengang | Ringe von Nacht nach Morgen, Läufer mit Farblinien in jede Tür. Nachts atmen die Ringe, und wer verstummt, dessen Stimme schluckt der Gang als Welle nach Norden. Dazu wächst ungesehen ein Tonband bis zur Archivtür | `gangschlund`, `leitlinien` |
+| Hinterhaus | Rückseite der Kulissen, Standmarken der Gäste. **Südwand glatt lassen**, dort läuft der Schatten (`haus.md`) | `kulissenwand`, `standmarken` |
+| Schleuse | Messlatte für das Lächeln, 0 bis 417 Prozent | `laechelskala` |
+| Archivtreppe | Alle Bänder des Hauses laufen hinunter und schwingen bei der Stimme. Die Stufen sind gezählt, nach der Zwölf kommt die Zwölf | `bandharfe`, `stufenzahlen` |
+| Kellertreppe | rußiger Klinker, Rinne, in der Spulen zum Ofen rollen | `bandrutsche`, `steigrohre` |
+| Hoftreppe | dunkler Klinker mit Kreidebild. Es leuchtet nach, wo die Taschenlampe war, und zeigt dann mehr als im Licht | `leuchtkreide`, `Leuchtspeicher` |
+
+- **Neue Tür am Gang oder Tür verschoben:** `GANGLINIEN` in `levels/architektur.ts` nachziehen, der Test vergleicht Linie und Tür.
+- In der Fassung `geteilt` (act3.dontlook) liegt rechts Teppich, links Fliesen, wie im Text. Deshalb bleibt unter dem Läufer der Schachbrettboden.
+- `gangschlund` und `bandharfe` bekommen den Mikro-Pegel (`PEGEL_REQUISITEN` in `game/GameWorld.ts`), `leuchtkreide` den Zustand der Taschenlampe.
+- Lampen haben jetzt die Bauart `fixture: 'ceiling' | 'oval' | 'none'`.
+- Bilder von fester Stelle: `node tools/playtest/rundgang.mjs --phase act1.waiting --cam "sonnengang:1.5,17>1.5,0;hoftreppe:0.6,1.1>10,1.1@-0.35" --stat` (Raum: Standort > Blickpunkt @ Neigung, `--stat` nennt Dreiecke und Aufrufe). `--tun "js"` läuft vor jedem Bild, um etwas auszulösen.
 
 ## Welt verändern
 
