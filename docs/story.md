@@ -1,7 +1,7 @@
 # SPRICH MIR NACH — Story und Spielkonzept
 
 Stand: Fassung 1.0. Zuständig: Thread „Schreibe Story und Spielkonzept".
-Englischer Titel: REPEAT AFTER ME. Wiederkehrender Slogan im Spiel: „Bitte lächeln."
+Englischer Titel: SAY IT BACK (seit 23.12.2026, „Repeat After Me“ war auf Steam vergeben). Junas Sendung und ihre gesprochenen Sätze heißen englisch weiter „Repeat After Me“. Wiederkehrender Slogan im Spiel: „Bitte lächeln."
 
 Dazu gehören:
 - `docs/story-skript.md`: alle Texte und Dialoge mit festen IDs.
