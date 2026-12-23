@@ -250,7 +250,7 @@ function fallbackPoint(ctx: GameContext, name: string): { point: THREE.Vector3; 
 }
 
 function describe(ctx: GameContext, g: StoryGoal, t: Parameters<typeof showWay>[1], ruleOn: boolean) {
-  const byKey = (s: GoalSense) => ctx.sensors.mode === 'mock' || (CAMERA_SENSES.includes(s) && !ctx.sensors.cameraLive);
+  const byKey = (s: GoalSense) => ctx.sensors.mode === 'mock' || (CAMERA_SENSES.includes(s) && ctx.sensors.faceKeys);
   let text = g.text ?? '';
   let detail: string | undefined;
   if (g.kind === 'use' && g.hiddenWay) text = g.text ?? text; // ein Rätsel: nicht verraten, wo

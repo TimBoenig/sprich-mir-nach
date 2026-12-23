@@ -105,7 +105,7 @@ export class Senses {
     }
 
     // --- Aufgestanden / Gesicht weg (Kamera läuft aber) ---
-    const left = required && !this.cameraFree && s.cameraOk && !s.seen && s.awayFor > 5 && !(mech && mech.id === 'dont_look');
+    const left = required && !this.cameraFree && s.cameraOk && !s.seen && s.awayFor > 5 && !s.present && !(mech && mech.id === 'dont_look');
     if (left) {
       this.wasLeft = true;
       this.say('SYS_WEG_01');

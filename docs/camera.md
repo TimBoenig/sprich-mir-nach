@@ -29,7 +29,7 @@ Regel für alle: zuerst `signals.health` prüfen. Ist es `covered`, `frozen` ode
 |---|---|---|
 | Gesicht da / weg (`face.present`, `faceFound/faceLost`) | **verlässlich** | ab ~0,15 s gefunden, nach 0,6 s ohne Gesicht weg. Starkes Gegenlicht oder > 60° Kopfdrehung = weg. Für die Glastür (A1.1) und „Wer aufsteht…“ gut. |
 | Kamera abgedeckt (`health: 'covered'`) | **verlässlich** | Hand/Deckel/Schieber (schwarz) nach ~0,4 s, Klebeband/Papier (flach, hell) nach ~1,4 s. |
-| Eingefrorenes Bild (`frozen`) | **verlässlich** | Standbild-Kamera (OBS) oder hängender Treiber nach 2 s. |
+| Eingefrorenes Bild (`frozen`) | **verlässlich** | Standbild-Kamera (OBS) oder hängender Treiber nach 2 s, nur bei exakt gleichen Bildern. |
 | Kamera weg (`lost`) | **verlässlich** | Kabel gezogen, Zugriff im Betriebssystem entzogen. |
 | Augen zu gehalten (`eyes.state`, `eyesClosed/eyesOpened`, `closedForMs`) | **verlässlich nach Kalibrierung** | `eyesClosed` feuert nach 0,35 s Geschlossensein (kein Blinzeln). Zwinkern zählt nicht als „zu“. Brillen, Gegenlicht und Blick nach unten machen Augen „zuer“; deshalb gleicht das Modul Kopfneigung und Lächeln aus. Für Blind-Phasen: `state === 'closed'` als Pflicht, `unknown` (kein Gesicht) **nicht** als „offen“ bestrafen, sondern kurz tolerieren. |
 | Blinzeln (`blink`, `blinkCount`) | **brauchbar bis verlässlich** | bei 30 fps auch Ein-Bild-Blinzler. Sehr schnelle Blinzler (< 60 ms) können fehlen, sehr schlechtes Licht erzeugt selten Fehl-Blinzler. Für den Blinzel-Raum fair: Rohling rückt pro Blinzler einen Schritt, nicht „sofort tot“. `blinkCount` zählt jedes Schließen. |
@@ -88,3 +88,23 @@ Im Spiel ruft niemand `calibrate()` auf, also muss alles ohne Kalibrierung stimm
 - **Horror-Schicht**: nur noch die Kamera-Auswertung entscheidet, ob die Augen zu sind (vorher zweite Schwelle in `signals.ts`).
 - **Lächel-Schleuse**: Findet die Kamera das Gesicht nicht (Licht aus), hält die Zeit bis zu 5 s an, statt zurückzufallen.
 - **Kopf nach links/rechts** (A1.5): Vorzeichen war vertauscht, es zählte nur weites Wegdrehen.
+
+## Änderungen 23.12.2026: fremde Webcams
+Prüfstand `node tools/sensortest/bild.mjs` (`--only dunkel`, `--v`, `--alle`, `--bilder ordner`): acht erfundene Leute mit offenen und geschlossenen Augen, 19 Bildbedingungen, echtes MediaPipe und echte Auswertung. Spiegelungen, Rauschen und Dunkelheit sind gemalt, die Personen erzeugt.
+
+| Bedingung | Augen zu erkannt, vorher | jetzt |
+|---|---|---|
+| gut, Abendlicht, Gegenlicht, weit weg, alte Webcam, dicke Brille | 100 % | 100 % |
+| nur Bildschirmlicht | 17 % | 100 % |
+| sehr dunkel (Helligkeit 0,06) | 0 % | 81 bis 94 % |
+| Brille im Dunkeln | 50 % | 77 bis 100 % |
+| Brille spiegelt etwas | 44 % | 75 % |
+| Brille spiegelt stark, fast schwarzes Bild | 0 % | 0 %, dort helfen die Tasten |
+
+- **Schwelle aus dem eigenen Blinzeln** (`closeThreshold`): Ab drei Lidschlägen weiß das Spiel, wie weit der Wert in diesem Bild wirklich geht. Davor sinkt die Schwelle nur im Dunkeln.
+- **Verschmierte Linse**: Offene Augen galten zu 61 % als zu, jetzt 0 %. Die erste Sekunde lehrt das offene Auge immer.
+- **Augen zu galt zugleich als Wegsehen** (Lider zu liest MediaPipe als Blick nach unten). Bei geschlossenen Augen zählt nur der Kopf.
+- **Webcam neben dem Bildschirm**: Die Mitte des Blicks rückt mit der Gewohnheit der letzten Minute nach (bis 35 Grad).
+- **Dunkles Zimmer ist keine verdeckte Linse**: `covered` nur ohne Gesicht und wenn das Bild deutlich dunkler wurde. `CameraState.blind` heißt: zu dunkel, um jemanden zu sehen. Darauf nie strafen.
+- **`frozen`** nur noch bei wirklich gleichen Bildern. Glättende Treiber und stille Sitzer galten sonst als Standbild.
+- **`learnNeutral()`**: „Neutral schauen“ klappt nicht, dann gilt das Gesicht von jetzt als neutral.

@@ -178,7 +178,9 @@ export default defineModule({
         }
         // left the frame (not covered): 5 s / 10 s, and back
         if (ctx.sensors.cameraLive || ctx.sensors.mock.noFace) {
-          if (!cam.faceVisible && !cam.covered && !cam.eyesClosed) {
+          // Wer gerade Tasten oder Maus bewegt, sitzt da. Und im dunklen Zimmer sieht die Kamera niemanden, ob er da ist oder nicht.
+          const gone = !cam.faceVisible && !cam.covered && !cam.eyesClosed && !cam.blind;
+          if (gone && (ctx.sensors.mock.noFace || !ctx.sensors.playerActive)) {
             if (noFaceSince < 0) noFaceSince = now;
             const t = now - noFaceSince;
             if (t > 5 && wegSaid < 1) { wegSaid = 1; say(ctx, 'SYS_WEG_01'); }

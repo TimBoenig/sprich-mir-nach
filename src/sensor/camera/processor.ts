@@ -31,12 +31,15 @@ export const DEFAULT_TUNING = {
   coveredContrast: 0.05,
   /** Picture flat enough to count as covered even if not dark (finger / tape over the lens), when no face is visible. */
   flatContrast: 0.025,
+  /** A dark picture only counts as covered if it is clearly darker than while the face was visible (share of that brightness). */
+  coveredDrop: 0.78,
   coveredOnMs: 400,
   coveredOffMs: 300,
   darkBrightness: 0.1,
   darkOnMs: 1000,
   darkOffMs: 500,
-  frozenDiff: 0.0004,
+  /** A stuck camera repeats the same picture exactly. Smoothing drivers and still sitters come down to about 0.0002, that is not frozen. */
+  frozenDiff: 0.00005,
   frozenOnMs: 2000,
   frozenOffMs: 200,
   // --- scene ---
@@ -56,6 +59,14 @@ export const DEFAULT_TUNING = {
   /** Calibrated closure above which eyes count as closed / below which as open again. */
   eyesCloseAt: 0.62,
   eyesOpenAt: 0.4,
+  /**
+   * Weak pictures (dark room, reflections on glasses, dirty lens) show closed eyes only half as clearly. The player's own
+   * blinks tell how far the value really goes, and the thresholds sink to that share of it, never below eyesCloseMin.
+   */
+  eyesCloseShare: 0.72,
+  eyesCloseMin: 0.36,
+  /** Until enough blinks were seen: brightness below which the threshold sinks (to eyesCloseMin at 0.05). */
+  eyesDimBelow: 0.11,
   /** Frames above the threshold needed to count as closed (0 = first frame, keeps short blinks). */
   eyesCloseDebounceMs: 0,
   eyesOpenDebounceMs: 40,
@@ -95,6 +106,8 @@ export const DEFAULT_TUNING = {
   onScreenYaw: 28,
   onScreenPitchUp: 22,
   onScreenPitchDown: 30,
+  /** So far (degrees) the learned middle may sit beside the camera. */
+  gazeRestMax: 35,
   /** Degrees per blendshape unit of eye gaze. */
   eyeGazeGain: 40,
   lookAwayOnMs: 350,
@@ -181,11 +194,21 @@ export class CameraSignalProcessor {
   private eyeStateSince = 0;
   private eyesClosedFired = false;
   private blinks = new WindowCounter(60_000);
+  /** Where this player usually looks: a camera beside the monitor or on the laptop next to it sees everybody from the side. */
+  private gazeRestX = new RestLevel(60_000, 0.5);
+  private gazeRestY = new RestLevel(60_000, 0.5);
+  /** Peaks of the last short closures: how "closed" this player's eyes get in this picture. */
+  private blinkPeaks: number[] = [];
+  private dip: { from: number; peak: number } | null = null;
+  /** Brightness of the picture while a face was visible. */
+  private litLevel = NaN;
   // expressions
   private smiling = new DebouncedBool(0, 0);
   /** Resting smile: low percentile of the last minute and a half, so no smile task can become the new "rest". */
   private smileRest = new RestLevel(90_000, 0.2);
   private smileBase = -1;
+  /** Smile value the player calls neutral (learnNeutral). Replaces the learned one if that is lower. */
+  private smileNeutral = 0;
   /** The player's own open eyes, learned while they are open: blink score and lid gap. */
   private blinkRest = new RestLevel(30_000, 0.4);
   private lidRest = new RestLevel(30_000, 0.6);
@@ -280,9 +303,13 @@ export class CameraSignalProcessor {
       const m = clamp((st.diff - cal.motionNoise * 1.5) / k.motionScale, 0, 1);
       s.scene.motion = ema(s.scene.motion, m, dt, 150);
 
+      // A face in the picture is proof enough: a very dark room with the player in it is not a covered lens.
+      const seenNow = rawFace || (t - this.rawFaceLastSeen < 400 && !(st.brightness < this.litLevel * 0.5));
+      if (rawFace) this.litLevel = ema(this.litLevel, st.brightness, dt, 2000);
+      const dropped = !(st.brightness > this.litLevel * k.coveredDrop);
       const isCovered =
-        (st.brightness < k.coveredBrightness && st.contrast < k.coveredContrast) ||
-        (st.contrast < k.flatContrast && !faceRecently);
+        (st.brightness < k.coveredBrightness && st.contrast < k.coveredContrast && !seenNow && dropped) ||
+        (st.contrast < k.flatContrast && !faceRecently && (dropped || st.brightness > k.darkBrightness));
       this.covered.update(isCovered, t);
       this.dark.update(st.brightness < k.darkBrightness && !this.covered.value, t);
       this.frozen.update(st.diff < k.frozenDiff, t);
@@ -383,19 +410,22 @@ export class CameraSignalProcessor {
 
       // eyes (calibrated closure)
       // Without a calibration the open value is learned: glasses, eye shape and a camera above the screen shift it.
-      const open = cal.createdAt > 0 ? cal.eyeOpen : clamp(this.blinkRest.value ?? cal.eyeOpen, 0.02, 0.3);
-      const span = Math.max(0.1, cal.eyeClosed - open);
+      const open = cal.createdAt > 0 ? cal.eyeOpen : clamp(this.blinkRest.value ?? cal.eyeOpen, 0.02, 0.6);
+      const span = Math.max(0.2, cal.eyeClosed - open);
       const cL = (f.blinkL - open) / span;
       const cR = (f.blinkR - open) / span;
       // Weighted towards the more open eye, so a wink does not count as "eyes closed".
       let closure = clamp(0.7 * Math.min(cL, cR) + 0.3 * Math.max(cL, cR), 0, 1.2);
       if (f.lidGap !== undefined) {
         // Two witnesses: the blink score and the measured gap between the lids. Looking down fools the first one.
-        const gapOpen = clamp(this.lidRest.value ?? 0.3, 0.12, 0.45);
+        const gapOpen = clamp(this.lidRest.value ?? 0.3, 0.05, 0.45);
         const byLid = clamp((1 - f.lidGap / gapOpen) / (1 - k.lidClosedShare), 0, 1.1);
         closure = (closure + byLid) / 2;
       }
-      if (this.eyeState !== 'closed' && closure < 0.5) {
+      this.watchBlink(closure, t);
+      // The first second teaches the open eyes in any case: through a dirty lens they look half closed from the start.
+      const learning = this.blinkRest.value === null || this.lidRest.value === null;
+      if (learning || (this.eyeState !== 'closed' && closure < 0.5)) {
         this.blinkRest.add((f.blinkL + f.blinkR) / 2, t);
         if (f.lidGap !== undefined && Math.abs(yaw) < 20) this.lidRest.add(f.lidGap, t);
       }
@@ -404,10 +434,14 @@ export class CameraSignalProcessor {
         cL > k.winkClosed && cR < k.winkOpen ? 'left' : cR > k.winkClosed && cL < k.winkOpen ? 'right' : 'none';
 
       // gaze
-      const gx = (f.gazeX - cal.neutralGazeX) * k.eyeGazeGain + yaw;
-      const gy = (f.gazeY - cal.neutralGazeY) * k.eyeGazeGain + pitch;
+      // Closed lids read as "looking down": then only the head counts, or closing the eyes would be looking away too.
+      const eyesShut = this.eyeState === 'closed' || closure > 0.4;
+      const gx = (eyesShut ? 0 : (f.gazeX - cal.neutralGazeX) * k.eyeGazeGain) + yaw;
+      const gy = (eyesShut ? 0 : (f.gazeY - cal.neutralGazeY) * k.eyeGazeGain) + pitch;
       s.gaze.x = ema(s.gaze.x, clamp(gx / 40, -1, 1), dt, 100);
       s.gaze.y = ema(s.gaze.y, clamp(gy / 40, -1, 1), dt, 100);
+
+      if (!eyesShut) { this.gazeRestX.add(gx, t); this.gazeRestY.add(gy, t); }
 
       // expressions
       s.expression.smile = ema(s.expression.smile, f.smile, dt, 100);
@@ -444,8 +478,9 @@ export class CameraSignalProcessor {
       eyeState = 'unknown';
     } else {
       const comp = Math.max(0, -s.head.pitch - 10) * k.eyesPitchCompensation + s.expression.smile * k.eyesSmileCompensation;
-      const closeAt = k.eyesCloseAt + comp;
-      const openAt = k.eyesOpenAt + comp;
+      const base = this.closeThreshold();
+      const closeAt = base + comp;
+      const openAt = base * (k.eyesOpenAt / k.eyesCloseAt) + comp;
       const rawClosed = this.eyesRawClosed.value ? s.eyes.closure > openAt : s.eyes.closure > closeAt;
       eyeState = this.eyesRawClosed.update(rawClosed, t) ? 'closed' : 'open';
     }
@@ -480,7 +515,7 @@ export class CameraSignalProcessor {
     if (faceOk && f) this.smileRest.add(f.smile, t);
     const rest = this.smileRest.value;
     // Never above 0.4: a player who smiles from the first second on must not teach us that this is neutral.
-    this.smileBase = rest === null ? -1 : Math.min(0.4, rest);
+    this.smileBase = rest === null ? -1 : Math.max(this.smileNeutral, Math.min(0.4, rest));
     const smileAt = this.smileBase < 0 ? calAt : Math.min(Math.max(calAt, this.smileBase + k.smileDelta * 0.7), Math.max(k.smileMin, this.smileBase + k.smileDelta));
     ex.smileThreshold = smileAt;
     const prevSmiling = this.smiling.value;
@@ -512,8 +547,10 @@ export class CameraSignalProcessor {
     }
 
     // ---------------- gaze on screen ----------------
-    const gxDeg = s.gaze.x * 40;
-    const gyDeg = s.gaze.y * 40;
+    // A calibration has set the middle already. Without one it follows the habit of the last minute.
+    const learnt = cal.createdAt > 0 || s.source === 'mock' ? 0 : 1;
+    const gxDeg = s.gaze.x * 40 - learnt * clamp(this.gazeRestX.value ?? 0, -k.gazeRestMax, k.gazeRestMax);
+    const gyDeg = s.gaze.y * 40 - learnt * clamp(this.gazeRestY.value ?? 0, -k.gazeRestMax, k.gazeRestMax);
     const rawOn =
       present && Math.abs(gxDeg) < k.onScreenYaw && gyDeg < k.onScreenPitchUp && gyDeg > -k.onScreenPitchDown;
     const prevOn = this.onScreen.value;
@@ -565,6 +602,35 @@ export class CameraSignalProcessor {
     } else if (s.hand.tracking) {
       s.hand.gestureForMs = this.gesture.forMs(t);
     }
+  }
+
+  /** Notes how far the eyes close during short dips (blinks). Long ones could be a look at the keyboard and teach nothing. */
+  private watchBlink(closure: number, t: number): void {
+    if (!this.dip) {
+      if (closure > 0.25) this.dip = { from: t, peak: closure };
+      return;
+    }
+    this.dip.peak = Math.max(this.dip.peak, closure);
+    if (closure > 0.15) return;
+    if (t - this.dip.from < 450) {
+      this.blinkPeaks.push(this.dip.peak);
+      if (this.blinkPeaks.length > 12) this.blinkPeaks.shift();
+    }
+    this.dip = null;
+  }
+
+  /** The player was asked for a neutral face, tries for a while and still counts as smiling: then this face is the neutral one. */
+  learnNeutral(): void { this.smileNeutral = clamp(this.signals.expression.smile, 0, 0.7); }
+
+  /** Closure above which the eyes count as closed, for this player in this picture. */
+  closeThreshold(): number {
+    const k = this.tuning, full = k.eyesCloseAt;
+    if (this.blinkPeaks.length >= 3) {
+      const sorted = [...this.blinkPeaks].sort((a, b) => a - b);
+      return clamp(sorted[Math.floor((sorted.length - 1) * 0.7)] * k.eyesCloseShare, Math.min(full, k.eyesCloseMin), full);
+    }
+    const dim = clamp((k.eyesDimBelow - this.signals.scene.brightness) / (k.eyesDimBelow - 0.05), 0, 1);
+    return this.signals.source === 'mock' ? full : full - Math.max(0, full - k.eyesCloseMin) * dim;
   }
 
   private smileStartedAt = 0;

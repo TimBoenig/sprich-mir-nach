@@ -2,6 +2,7 @@
  * Einstellungen rund ums Gerät: „Steuerung“ (Tasten, Gamepad, Maus), „Bild“ (Fenster, Auflösung, Bildrate)
  * und die Geräteauswahl unter „Kamera & Mikro“. Spricht direkt mit dem Kern; ui.ts zeigt nur die Reiter an.
  */
+import { deviceCheck } from './device-check';
 import { codeLabel, rebind, buildBindings, PAD_REBINDABLE, REBINDABLE, type GameContext, type Settings as CoreSettings } from '@core';
 import { CAMERA_KEYS } from '@core/sensors';
 import { FACE_BUTTONS } from '@core/gamepad';
@@ -150,6 +151,7 @@ export function comfortRows(ctx: GameContext, w: Widgets): Node[] {
 export function deviceRows(ctx: GameContext, w: Widgets): Node[] {
   const box = el('div', 'devices');
   const status = el('p', 'hint devstate', '');
+  const check = deviceCheck(ctx);
   void (async () => {
     let list: MediaDeviceInfo[] = [];
     try { list = (await navigator.mediaDevices?.enumerateDevices?.()) ?? []; } catch { /* gesperrt */ }
@@ -164,10 +166,11 @@ export function deviceRows(ctx: GameContext, w: Widgets): Node[] {
       row('audioinput', t('set.mic'), ctx.settings.micId, (id) => ctx.save.updateSettings({ micId: id })),
     );
     if (!list.some((d) => d.deviceId)) box.append(el('p', 'hint', t('set.device.locked')));
-    else box.append(status);
+    else box.append(status, check.node);
   })();
   const timer = setInterval(() => {
     if (!box.isConnected) { clearInterval(timer); return; }
+    check.update(0.15);
     const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
     if (cam.status === 'off' && mic.status === 'off') { status.textContent = t('set.device.later'); return; }
     const bar = Math.round(Math.min(1, mic.level) * 12);

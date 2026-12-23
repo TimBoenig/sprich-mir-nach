@@ -176,7 +176,7 @@ export function snapshot(ctx: GameContext): SensorSnapshot {
   const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
   const mock = ctx.sensors.mode === 'mock';
   const noCam = !ctx.sensors.cameraLive; // Tasten statt Kamera
-  const sig = ctx.services.tryGet('mic' as never) as { signals?: () => { relDb: number; spike: boolean } | null } | null;
+  const sig = ctx.services.tryGet('mic' as never) as { signals?: () => { relDb: number; overRoom?: number; spike: boolean } | null } | null;
   const ms = mock ? null : sig?.signals?.() ?? null;
   const on = (st: string) => st === 'live' || st === 'mock';
   return {
@@ -186,6 +186,8 @@ export function snapshot(ctx: GameContext): SensorSnapshot {
       available: on(cam.status) || noCam,
       covered: cam.covered || ctx.sensors.isLost('camera'),
       faceVisible: cam.faceVisible,
+      blind: !cam.faceVisible && (cam.blind ?? false),
+      present: !cam.faceVisible && ctx.sensors.cameraLive && ctx.sensors.playerActive,
       faceCount: cam.faceCount ?? (cam.faceVisible ? 1 : 0),
       // Ob die Augen zu sind, entscheidet allein die Kamera-Auswertung (sie kennt Kopfneigung und Ruhewerte).
       // Halb zu, z. B. beim Blick nach unten, darf hier nicht ein zweites Mal an einer anderen Schwelle als zu gelten.
@@ -205,7 +207,8 @@ export function snapshot(ctx: GameContext): SensorSnapshot {
       available: on(mic.status) || mock,
       muted: mic.muted || ctx.sensors.isLost('mic'),
       levelDb: mic.db,
-      relDb: ms ? ms.relDb : null,
+      // Wer an der Straße wohnt oder nicht allein ist, soll fürs Stillsein nicht mehr zahlen als andere.
+      relDb: ms ? ms.overRoom ?? ms.relDb : null,
       voice: mic.speaking,
       whisper: mic.voiceClass === 'whisper',
       shout: mic.screaming ?? false,

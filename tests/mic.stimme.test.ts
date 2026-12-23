@@ -1,6 +1,7 @@
 /** Tims Meldung vom 22.12.2026: Das Spiel meinte, er habe gesprochen, obwohl er still war. Geräusche und der Ton des Spiels sind keine Stimme. */
 import { describe, expect, it } from 'vitest';
 import { MicAnalyzer, Synth } from '../src/sensor/mic';
+import { SpeechMeter } from '../src/sensor/mic/speechMeter';
 import type { MicSignals } from '../src/sensor/mic/types';
 
 const SR = 48000, N = 1024, DT = N / SR;
@@ -81,5 +82,40 @@ describe('Ton des Spiels aus den Lautsprechern', () => {
     const x = setup(); talk(x, 8, -80);
     const me = new Synth(SR, 9);
     expect(vocal(talk(x, 1.5, -80, () => me.voiced(N, -47, 120))) * DT).toBeGreaterThan(0.8);
+  });
+});
+
+/** Gemessen mit tools/sensortest/ton.mjs. */
+describe('Fremde Mikrofone und Räume', () => {
+  it('Netzbrummen, so laut wie die Stimme: Sprechen kommt durch, Schweigen ist still', () => {
+    const { s, play } = setup();
+    const hum = () => s.hum(N, -38, 50);
+    play(6, hum);
+    const still = play(4, hum);
+    expect(vocal(still)).toBe(0);
+    expect(Math.max(...still.map((x) => x.overRoom))).toBeLessThan(7);
+    const said = play(1.5, () => { const x = hum(), v = s.voiced(N, -36, 140); for (let i = 0; i < N; i++) x[i] += v[i]; return x; });
+    expect(vocal(said) * DT).toBeGreaterThan(0.5);
+  });
+  it('unruhige Straße: Wer schweigt, gilt nicht als laut', () => {
+    const { s, play } = setup();
+    const cars = (i: number) => s.room(N, -50 + 9 * Math.sin(i / 60));
+    play(30, cars);
+    const r = play(10, cars);
+    expect(r.filter((x) => x.overRoom > 7).length / r.length).toBeLessThan(0.05);
+  });
+  it('normales Sprechen ist auch an einem lauten Mikrofon kein Schrei', () => {
+    const { s, play } = setup();
+    expect(play(4, (i) => (i % 30 < 24 ? s.voiced(N, -11, 150) : null)).some((x) => x.cls === 'shout')).toBe(false);
+  });
+  it('ein einzelnes kurzes Wort auf einer Tonhöhe zählt, wenn das Spiel darum gebeten hat', () => {
+    const { s, play } = setup(), m = new SpeechMeter();
+    for (const x of play(1.2, (i) => (i > 10 && i < 22 ? s.voiced(N, -34, 130) : null))) m.push(x, DT);
+    expect(m.heard).toBeGreaterThan(0.2);
+  });
+  it('SpeechMeter: Lüfter und Tippen zählen auch nach einer Minute nicht', () => {
+    const { s, play } = setup(), m = new SpeechMeter();
+    for (const x of play(40, (i) => { const x = s.hum(N, -45, 120); if (i % 9 === 0) s.click(N, -40).forEach((v, j) => (x[j] += v)); return x; })) m.push(x, DT);
+    expect(m.heard).toBeLessThan(0.3);
   });
 });

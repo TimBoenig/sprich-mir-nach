@@ -19,6 +19,7 @@ import { tr } from '../i18n/lang';
 import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
 import { hum, type HumKind } from './hum';
 import type { RuleId } from '../guide/rules';
+import { SpeechMeter } from '../sensor/mic/speechMeter';
 
 export class Abort extends Error { constructor() { super('phase left'); this.name = 'Abort'; } }
 
@@ -336,39 +337,28 @@ export class Script {
 
   /**
    * Accumulate `seconds` of voice. "Nachsprechen" without speech recognition: any voice counts
-   * (whisper, speech, shout), the level is learned from the room. After 3 s without success a quiet but
-   * clearly voiced sound counts as well (soft speakers, distant mics). Enter skips. Once enough was heard, waits until
+   * (whisper, speech, shout), the level is learned from the room. After a few seconds without success
+   * quieter voices count as well (SpeechMeter: soft speakers, distant mics). Enter skips. Once enough was heard, waits until
    * the player has finished the sentence (short pause, max 3 s) so nobody is talked over.
    */
   async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'whisper' || c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak'): Promise<boolean> {
-    const t0 = this.ctx.time.now;
     let skipped = false;
-    let acc = 0;
-    let quiet = 0, was = false;
+    const meter = new SpeechMeter();
+    let quiet = 0;
     const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense, skip: this.phaseId.startsWith('act1.') });
     const stop = this.every((dt) => {
-      const m = this.ctx.sensors.mic;
-      const voiced = this.heardVoice(accept) || (this.ctx.time.now - t0 > 3 && this.softVoice());
-      // Bis die Stimme sicher erkannt ist, sind schon ein paar Zehntel gesprochen. Die zählen mit, sonst fehlt ein kurzer Name.
-      if (voiced) acc += was ? dt : Math.max(dt, Math.min(0.3, this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals()?.vocalFor ?? 0 : 0));
-      was = voiced;
+      const live = this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals() ?? null : null;
+      const voiced = meter.push(live, dt, this.heardVoice(accept));
       // Mit echtem Mikro zählt die wirkliche Pause: Der Satz ist gleich nach dem letzten Wort zu Ende.
-      const pause = this.ctx.sensors.mode === 'live' ? this.ctx.services.tryGet('mic')?.signals()?.pauseFor : undefined;
+      const pause = live?.pauseFor;
       quiet = pause !== undefined ? pause - 0.15 : voiced ? 0 : quiet + dt;
-      this.ctx.bus.emit('coach:progress', { value: Math.min(1, acc / seconds) });
+      this.ctx.bus.emit('coach:progress', { value: Math.min(1, meter.heard / seconds) });
     });
     try {
-      const ok = await this.until(() => acc >= seconds || (skipped ||= this.skipped()), timeout);
-      if (ok && !skipped) { const a0 = acc; await this.until(() => quiet >= 0.4 || acc - a0 > 3, 4); }
+      const ok = await this.until(() => meter.heard >= seconds || (skipped ||= this.skipped()), timeout);
+      if (ok && !skipped) { const a0 = meter.heard; await this.until(() => quiet >= 0.4 || meter.heard - a0 > 3, 4); }
       return ok;
     } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); this.clearGoal(g); }
-  }
-
-  /** Quiet voice below the normal threshold: clearly a voice (moving pitch), and above the room noise. */
-  private softVoice(): boolean {
-    if (this.ctx.sensors.mode !== 'live') return false;
-    const s = this.ctx.services.tryGet('mic')?.signals();
-    return !!s && s.sensor === 'ok' && s.voiceSeen && s.relDb > 5 && s.voicing >= 0.6 && !s.spike;
   }
 
   /** Ob es wirklich eine Stimme ist und kein Geräusch, entscheidet das Mikro-Modul am Klang (src/sensor/mic/evidence.ts). */

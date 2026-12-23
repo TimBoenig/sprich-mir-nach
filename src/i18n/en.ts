@@ -166,6 +166,7 @@ export const EN: Record<string, string> = {
   "J nicht drücken (J = blinzeln)": "don't press J (J = blink)",
   "Kamera weg. Bis sie zurück ist, helfen die Tasten ({key} zeigt sie).": "Camera lost. Until it's back, use the keys instead ({key} shows them).",
   "Kamera wieder da.": "The camera is back.",
+  "Die Kamera findet kein Gesicht. Solange helfen die Tasten ({key} zeigt sie). Licht von vorn hilft ihr.": "The camera can't find a face. Use the keys for now ({key} shows them). Light from the front helps it.",
   "Ohne Kamera: diese Tasten ersetzen dein Gesicht   (F1 ein/aus)": "No camera: these keys replace your face   (F1 on/off)",
   "Dein Schrei wurde aufgenommen.": "Your scream was recorded.",
   "geschrien": "screamed",

@@ -92,3 +92,15 @@ Tim wurde gehört, obwohl er schwieg. Ursache: Alles, was 0,12 s lang mehr als 9
 
 ## Einzelne kurze Wörter („Ein Wort“, Fassung 8)
 Ein wiederholtes „ich“ belegt die Stimmerkennung nicht: Von 16 wurden je nach Stimme 0 bis 5 erkannt, meist als `breath` oder `noise`. `WordCounter` in `src/story/extras/wort.ts` zählt deshalb jeden kurzen Laut mit Grundton. Gemessen mit Ausschnitten aus zehn Aufnahmen des Spiels: bei sieben 15 oder 16 von 16, bei einer 9 bis 12, bei einer zu viele (22 bis 27, das Wort zerfällt in zwei Laute), bei einer gehauchten 0. Stille, Atem, Rauschen, Tippen: 0. Ein Handy, das auf dem Tisch brummt, zählt mit.
+
+## Änderungen 23.12.2026: fremde Mikrofone und Räume
+Prüfstand `node tools/sensortest/ton.mjs` (braucht ffmpeg; `--only`, `--teil sprechen,summen,geraeusche`, `--schnell`): 19 nachgebildete Mikrofone und Räume, 26 Sätze aus dem Spiel, Flüstern daraus nachgebildet.
+- **Ergebnis**: Sprechen beim ersten Satz 96 bis 100 %, bei lautem Lüfter (6 dB Abstand) 77 % (vorher 27), bei Netzbrummen so laut wie die Stimme 81 %. Flüstern spätestens beim zweiten Satz 65 bis 100 %, aber fast nie bei Lüfterrauschen, starkem Eigenrauschen oder Rauschunterdrückung: Dort liegt es unter dem Rauschen.
+- Ein **Hochpass** (110 Hz) nimmt Brummen und Trittschall weg, Maschinentöne wandern sofort in den Raumpegel.
+- **Unruhe des Raums** (`overRoom` statt `relDb`): Wer an der Straße wohnt, zahlt fürs Stillsein nicht mehr als andere (43 % der Zeit zu laut, jetzt 0). Alles, was Lautstärke bestraft, nimmt `overRoom`.
+- **Leise Stimmen weit unter der eigenen** (Fernseher nebenan) zählen höchstens als Flüstern oder Geräusch.
+- **`SpeechMeter`** zählt Sprechzeit, solange das Spiel darum bittet, und wird nach 3 und 5 s nachsichtiger. `toneish` lässt einzelne kurze Wörter gelten („Ja“, ein Name): von 60 sehr kurzen Aufnahmen 51 statt 46 beim ersten Mal. Nur benutzen, wenn das Spiel gerade um die Stimme gebeten hat.
+- **Schrei** erst, wenn die eigene Stimme bekannt ist. Rufen klappt mit Pegelautomatik und übersteuerten Mikrofonen nicht, Rufen und Summen brauchen deshalb immer Überspringen oder ein Zeitlimit.
+- Das **Stimmschloss** nimmt nach 25 s jeden anhaltenden Laut und geht nach 75 s auch so auf.
+- Gespeichert werden nur die eigene Sprechlautstärke und eine Prüfzahl des Geräts, nie sein Name.
+- Ungeprüft: echte Mikrofone, echte Lautsprecher, echtes Flüstern.

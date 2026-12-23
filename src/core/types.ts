@@ -44,6 +44,8 @@ export interface CameraState {
   brightness: number;
   /** Lens covered / black frame / frozen image. */
   covered: boolean;
+  /** The camera works but could not see anybody right now, because the room is too dark. Says nothing about the player. */
+  blind?: boolean;
   /** Frame-to-frame motion 0..1 (player moving in front of the camera). */
   motion: number;
   /** Detection confidence 0..1. */

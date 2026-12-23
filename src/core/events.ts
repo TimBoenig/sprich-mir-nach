@@ -29,7 +29,9 @@ export interface GameEvents {
   'sensor:restored': { kind: SensorKind };
   'sensor:mode': { mode: 'live' | 'mock' };
   /** Camera switched between the real device and the keys (player's choice, failure or recovery). */
-  'sensor:camera': { live: boolean; reason: 'choice' | 'failed' | 'back' };
+  'sensor:camera': { live: boolean; reason: 'choice' | 'failed' | 'unseen' | 'back' };
+  /** The camera runs but does not recognise this player well enough: the camera keys now count as well. */
+  'sensor:assist': { on: boolean };
   /** Player blinked (camera blinkCount increased). */
   'sensor:blink': { count: number };
   /** Rising edge of a scream/shout. */

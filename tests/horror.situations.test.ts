@@ -197,6 +197,16 @@ describe('Situation 4: Stimmschloss', () => {
     expect(b.pct).toBeGreaterThan(2);
   });
 
+  it('Mikrofon macht aus der Stimme ein Rauschen: Nach einer Weile zählt jeder Laut, und am Ende geht die Tür auch so auf', async () => {
+    const a = act(2); const pa = a.sys.run(new VoiceLock({ needS: 1.2 }));
+    a.run(5, { rel: 15 }); expect(a.of('door').length).toBe(0);
+    a.run(21, {}); a.run(4, { rel: 15 });
+    await expect(pa).resolves.toBe('passed');
+    const b = act(2); const pb = b.sys.run(new VoiceLock({ needS: 1.2 }));
+    b.run(80, {});
+    await expect(pb).resolves.toBe('passed');
+  });
+
   it('falsche Juna: Namen sagen = +15 %, schweigen = Klappe geht auf', async () => {
     const a = act(3); const la = new VoiceLock({ trap: true });
     const pa = a.sys.run(la); a.run(1, { voice: true });

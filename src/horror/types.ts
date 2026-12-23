@@ -13,6 +13,10 @@ export interface CameraSnapshot {
   /** Abgedeckt / schwarz / eingefroren, oder der Kern meldet sensor:lost. */
   covered: boolean;
   faceVisible: boolean;
+  /** Zu dunkel, um jemanden zu sehen: Das fehlende Gesicht sagt nichts. */
+  blind?: boolean;
+  /** Das Gesicht fehlt, aber Tasten oder Maus bewegen sich: Der Spieler ist da. */
+  present?: boolean;
   /** Anzahl Gesichter, falls die Kamera das liefert (sonst 1 bzw. 0). */
   faceCount: number;
   /** 0 = Augen offen, 1 = Augen zu. Möglichst UNENTPRELLT, sonst gehen Lidschläge verloren. */

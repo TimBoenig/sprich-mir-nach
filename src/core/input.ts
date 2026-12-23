@@ -203,6 +203,11 @@ export class Input {
   /** Name of that key for prompts: "E", "A", "RT". */
   label(action: ActionName): string { return codeLabel(this.primary(action)); }
 
+  /** Somebody is touching keys, mouse or gamepad in this frame. */
+  get busy(): boolean {
+    return this.down.size > 0 || this.pressed.size > 0 || this.mouseDX !== 0 || this.mouseDY !== 0 || Math.hypot(this.padMove.x, this.padMove.y, this.padLook.x, this.padLook.y) > 0.2;
+  }
+
   /** Raw key state, ignores `enabled` (used by dev hotkeys and sensor mocks). */
   isKeyDown(code: string): boolean { return this.down.has(code); }
   wasKeyPressed(code: string): boolean { return this.pressed.has(code); }
