@@ -34,7 +34,7 @@ export async function duell(s: Script): Promise<'passed' | 'failed'> {
   await s.lead(KOPIE, tr('Tritt neben deine Kopie vor die Tür'), () => s.say('A4_TUE_01'), { radius: 2.4 });
   s.cue('room.lights:empfang', { on: true });
   sfx(s, 'switch');
-  s.decay(0.6);
+  s.decay(0.45); // Beide Gesichter müssen zu erkennen sein
   move(s, KOPIE, 'setPose', 'gerade');
   if (!ctx.flags.get('door_proben')) {
     const stockt = [

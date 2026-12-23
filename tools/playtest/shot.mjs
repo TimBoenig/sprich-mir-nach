@@ -43,7 +43,8 @@ try {
       g.player.yaw = Math.atan2(-d.x, -d.z); g.player.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
     }
     // Zeit fast anhalten, wieder richtig zeichnen, nach 24 Bildern stehen bleiben. Der Look bekommt dabei sechs Sekunden:
-    // Beim Vorspulen wurde nicht gezeichnet, Verfall und Blitzlichter wären sonst noch nicht angekommen.
+    // Beim Vorspulen wurde nicht gezeichnet, Blitzlichter wären sonst noch nicht angekommen. Der Verfall braucht länger und wird gesetzt.
+    g.bus.emit('decay:set', { value: g.flags.get('decay') ?? 0, instant: true });
     let n = 0;
     g.time.scale = 0.01;
     g.render.setPipeline(() => { B.pipe(0.25); if (++n >= 24) { B.hold = true; B.drawn = true; } });
