@@ -32,6 +32,7 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `node tools/playtest/rundgang.mjs --phase act2.control --rooms regie,maske` | Bilder aus Räumen und wie viel davon ausbrennt (`--torch`, `--near`, `--lights off`, `--lights spiel` wie im Abschnitt), feste Blicke mit `--cam`, Dreiecke mit `--stat` | 10 s je Raum |
 | `node tools/sensortest/spielton.mjs /tmp/mischung` | misst, ob das Mikrofon den Spielton aus Boxen für den Spieler hält (vorher `mischung.mjs --wav /tmp/mischung`) | 15 s |
 | `node tools/sensortest/ton.mjs`, `node tools/sensortest/bild.mjs` | misst die Erkennung an nachgebildeten Mikrofonen und Webcams (`--only`), nach jeder Änderung an Schwellen | je 60 s |
+| `node tools/steam/bilder.mjs`, `trailer.mjs`, `texte.mjs` | Steam-Seite frisch aus dem Spiel: Werbebilder, Screenshots, Trailer, Texte (`docs/steam.md`) | 5 bis 30 min |
 
 Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
 

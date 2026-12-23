@@ -1,0 +1,60 @@
+== SHORT DESCRIPTION
+A friendly recording studio from the seventies would like to keep a copy of you. Repeat the sentences. Smile for the camera. Then the copy starts using your own voice. First-person psychological horror that listens through your microphone and watches through your webcam.
+
+== ABOUT THIS GAME
+[h2]Please smile.[/h2]
+You are guest number 0417 at Studio Morgenrot. Someone who misses you recommended you. The carpets are orange, the fish is friendly, and Juna, the voice in the speakers, leads you through the day. You repeat a few sentences. You smile for a photo. You close your eyes for the sleep picture.
+
+Out of all that, the studio builds a keepsake: a copy that talks like you and smiles like you.
+
+Four hundred and sixteen guests came before you. They are all still here.
+
+[h2]Your voice and your face are the controls[/h2]
+[list]
+[*][b]Close your eyes.[/b] Your real ones. It only sees what you see. Then listen to it walk past you.
+[*][b]Stay silent.[/b] While the red lamp is lit, it hears your room.
+[*][b]Whisper, speak, hum.[/b] Some doors open only for your voice.
+[*][b]Do not blink.[/b] They move when you do.
+[*][b]Smile.[/b] For thirty seconds. No matter who is standing next to you.
+[*][b]Look away.[/b] From the screen. And keep walking.
+[/list]
+
+[h2]Everything you give, it keeps[/h2]
+What you say in the morning comes back at night, in your own voice, from a telephone that has not rung in years. The more you give the house, the more complete your copy becomes. At one hundred percent, it goes home instead of you.
+
+[h2]In the game[/h2]
+[list]
+[*]A complete story with four endings
+[*]A house from the seventies on worn video tape, with a new idea in every room
+[*]An instant camera that shows what your eyes do not
+[*]Three difficulty levels, options for softer scares and fewer flashes
+[*]Fully voiced in English and German
+[*]Keyboard and mouse or controller
+[/list]
+
+[h2]Before you buy[/h2]
+[b]A microphone is required.[/b] A webcam is optional but strongly recommended. Without one, keys or controller buttons replace your face, and some of the strongest moments lose their effect.
+
+[b]Nothing leaves your PC.[/b] Picture and sound are analysed on your device only. Recordings exist in memory while you play and are gone when you close the game.
+
+== MATURE CONTENT DESCRIPTION
+Psychological horror with sudden loud scares, darkness, flashing images, pursuit, and themes of death, grief and losing one's identity. The game plays recordings of the player's own voice and pictures of the player's own face back in a threatening context. No blood, no gore, no sexual content.
+
+== AI DISCLOSURE (pre-generated)
+This game was made by one person working with generative AI. The character voices, part of the sound effects, the videos on the in-game televisions, and photos, posters and drawings in the house were generated with ElevenLabs tools. Story, dialogue, translation, program code and 3D models were created with the help of Claude (the figures are based on MakeHuman). The music is computed by our own code. All people shown are fictional. Everything was generated before release and ships as fixed files.
+
+== AI DISCLOSURE (live-generated)
+None. The game does not generate content with AI while it runs. It does use a local face-tracking model (MediaPipe) to recognise closed eyes, blinking and smiles. It creates no pictures, text or sound, and nothing is sent anywhere.
+
+== PRIVACY NOTICE
+[b]Camera and microphone.[/b] {TITEL} reacts to your voice and, if you allow it, to your face. Both are switched on only after you agree. The microphone is required, the camera is optional.
+
+[b]Everything stays on your device.[/b] Picture and sound are analysed on your computer only. They are not sent to us or to anyone else. The game does not recognise what you say, only how loud you are and which note you hum.
+
+[b]What is not stored.[/b] Voice recordings and pictures of you exist in memory only and are gone when you close the game. A picture becomes a file only if you save it yourself.
+
+[b]What is stored.[/b] Save games, settings, achievements and calibration numbers for camera and microphone, for example how loud your room is, are kept on your computer. If you enter a name, it is part of the save game. After a crash, an error report with technical details such as your graphics card is kept there too.
+
+[b]Withdrawing consent.[/b] You can withdraw your consent at any time in the settings.
+
+[b]Contact.[/b] {ANBIETER}, {KONTAKT}

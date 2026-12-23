@@ -1,0 +1,60 @@
+== KURZBESCHREIBUNG
+Ein freundliches Aufnahmestudio aus den Siebzigern möchte eine Kopie von dir behalten. Sprich die Sätze nach. Lächle in die Kamera. Dann benutzt die Kopie deine eigene Stimme. Psychologischer Horror aus der Ego-Perspektive, der durch dein Mikrofon hört und durch deine Webcam sieht.
+
+== ÜBER DIESES SPIEL
+[h2]Bitte lächeln.[/h2]
+Du bist Gast Nummer 0417 im Studio Morgenrot. Jemand, der dich vermisst, hat dich empfohlen. Die Teppiche sind orange, der Fisch ist freundlich, und Juna, die Stimme aus den Lautsprechern, führt dich durch den Tag. Du sprichst ein paar Sätze nach. Du lächelst für ein Foto. Du machst die Augen zu, für das Schlafbild.
+
+Daraus baut das Studio dein Andenken: eine Kopie, die spricht wie du und lächelt wie du.
+
+Vierhundertsechzehn Gäste waren vor dir hier. Alle sind noch da.
+
+[h2]Deine Stimme und dein Gesicht sind die Steuerung[/h2]
+[list]
+[*][b]Mach die Augen zu.[/b] Deine echten. Es sieht nur, was du siehst. Dann hör zu, wie es an dir vorbeigeht.
+[*][b]Sei still.[/b] Solange die rote Lampe leuchtet, hört es dein Zimmer.
+[*][b]Flüstere, sprich, summe.[/b] Manche Türen öffnen nur auf deine Stimme.
+[*][b]Blinzle nicht.[/b] Wenn du blinzelst, bewegen sie sich.
+[*][b]Lächle.[/b] Dreißig Sekunden lang. Egal, wer neben dir steht.
+[*][b]Sieh weg.[/b] Vom Bildschirm. Und geh trotzdem weiter.
+[/list]
+
+[h2]Was du gibst, behält es[/h2]
+Was du am Morgen sagst, kommt in der Nacht zurück: mit deiner eigenen Stimme, aus einem Telefon, das seit Jahren nicht geklingelt hat. Je mehr du dem Haus gibst, desto vollständiger wird deine Kopie. Bei hundert Prozent geht sie statt dir nach Hause.
+
+[h2]Im Spiel[/h2]
+[list]
+[*]Eine abgeschlossene Geschichte mit vier Enden
+[*]Ein Haus aus den Siebzigern auf abgenutztem Videoband, mit einer neuen Idee in jedem Raum
+[*]Eine Sofortbildkamera, die zeigt, was deine Augen nicht sehen
+[*]Drei Schwierigkeitsgrade, dazu Optionen für sanftere Schrecken und weniger Lichtblitze
+[*]Komplett vertont auf Deutsch und Englisch
+[*]Tastatur und Maus oder Controller
+[/list]
+
+[h2]Vor dem Kauf[/h2]
+[b]Ein Mikrofon ist nötig.[/b] Eine Webcam ist freiwillig, aber sehr zu empfehlen. Ohne sie ersetzen Tasten oder Controller-Knöpfe dein Gesicht, und einige der stärksten Momente verlieren ihre Wirkung.
+
+[b]Nichts verlässt deinen PC.[/b] Bild und Ton werden nur auf deinem Gerät ausgewertet. Aufnahmen liegen während des Spielens im Arbeitsspeicher und sind weg, sobald du das Spiel schließt.
+
+== BESCHREIBUNG NICHT JUGENDFREIER INHALTE
+Psychologischer Horror mit plötzlichen lauten Schreckmomenten, Dunkelheit, Bildblitzen und Verfolgung. Es geht um Tod, Trauer und den Verlust der eigenen Identität. Das Spiel spielt Aufnahmen der eigenen Stimme und Bilder des eigenen Gesichts in bedrohlichem Zusammenhang wieder ab. Kein Blut, keine sexuellen Inhalte.
+
+== KI-ANGABE (vorab erzeugt)
+Dieses Spiel hat eine Einzelperson mit generativer KI gemacht. Die Stimmen der Figuren, ein Teil der Geräusche, die Videos auf den Fernsehern im Spiel sowie Fotos, Plakate und Zeichnungen im Haus wurden mit Werkzeugen von ElevenLabs erzeugt. Geschichte, Dialoge, Übersetzung, Programmcode und 3D-Modelle entstanden mit Hilfe von Claude (die Figuren auf Grundlage von MakeHuman). Die Musik wird von eigenem Code berechnet. Alle gezeigten Menschen sind erfunden. Alles wurde vor der Veröffentlichung erzeugt und liegt dem Spiel als feste Datei bei.
+
+== KI-ANGABE (im laufenden Spiel erzeugt)
+Keine. Das Spiel erzeugt im Betrieb keine Inhalte mit KI. Es benutzt ein lokales Modell zur Gesichtserkennung (MediaPipe), um geschlossene Augen, Blinzeln und Lächeln zu erkennen. Es erzeugt weder Bilder noch Text oder Ton, und nichts wird versendet.
+
+== DATENSCHUTZ
+[b]Kamera und Mikrofon.[/b] {TITEL} reagiert auf deine Stimme und, wenn du es erlaubst, auf dein Gesicht. Beides wird erst nach deiner Zustimmung eingeschaltet. Das Mikrofon ist nötig, die Kamera freiwillig.
+
+[b]Alles bleibt auf deinem Gerät.[/b] Bild und Ton werden nur auf deinem Computer ausgewertet. Sie werden weder an uns noch an andere gesendet. Das Spiel erkennt nicht, was du sagst, sondern nur, wie laut du bist und welchen Ton du summst.
+
+[b]Was nicht gespeichert wird.[/b] Stimmaufnahmen und Bilder von dir liegen nur im Arbeitsspeicher und sind weg, sobald du das Spiel schließt. Ein Bild wird nur dann zur Datei, wenn du es selbst speicherst.
+
+[b]Was gespeichert wird.[/b] Auf deinem Computer liegen Spielstände, Einstellungen, Erfolge und Messwerte zu Kamera und Mikrofon, zum Beispiel wie laut dein Raum ist. Gibst du einen Namen ein, steht er im Spielstand. Nach einem Absturz liegt dort außerdem ein Fehlerbericht mit technischen Angaben wie der Grafikkarte.
+
+[b]Widerruf.[/b] Du kannst deine Zustimmung jederzeit in den Einstellungen zurückziehen.
+
+[b]Kontakt.[/b] {ANBIETER}, {KONTAKT}
