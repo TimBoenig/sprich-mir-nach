@@ -374,7 +374,7 @@ Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `fals
 
 `game/finster.ts`: In elf Räumen sieht man nachts fast nur, was die Taschenlampe trifft (Hinterhaus, Rohlingslager, Geräuschkammer, Schneideraum, Maske, Kellertreppe, Heizungskeller, Schlafsaal, Hoftreppe, Treppenhaus, Archiv). Der Rest des Hauses wird in Stufen dunkler (`HOUSE`), am deutlichsten nach dem Stromausfall ab `act3.boiler`. Akt 1, der falsche Morgen und Räume mit Tag `sicher` bleiben, wie sie sind.
 
-- **Neuer finsterer Raum:** Eintrag in `FINSTER` und Tag `finster` im Level (`tests/world.finster.test.ts` vergleicht beides). Auf das Tag hört auch `src/dread`.
+- **Neuer finsterer Raum:** Eintrag in `FINSTER` und Tag `finster` im Level (`tests/world.finster.test.ts` vergleicht beides).
 - **Brennt das Raumlicht, ist es nicht finster.** Szenen, die Licht brauchen, schalten es über `room.lights:<raum>` ein. Der Blick (`story/extras/blick.ts`) lässt es an, deshalb löschen `act3.light` (Gang) und `act4.room` (Archiv) es wieder.
 - **Einzelne Lampe** im finsteren Raum: `world.setLamp(raum, nummer, an, { level, fade })`. Sie hält auch, wenn der Raum neu sichtbar wird, und gilt, bis das Raumlicht wechselt. `handle.setOn` direkt aufzurufen reicht nicht, die Welt schaltet dann wieder aus.
 - **Ohne Taschenlampe** gewöhnen sich die Augen in drei Sekunden ans Dunkel, dann ist das Restlicht wie früher da. Niemand steht vor einem schwarzen Bild.

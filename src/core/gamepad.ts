@@ -56,6 +56,9 @@ export class GamepadDriver {
   capture: ((code: string) => void) | null = null;
   onDisconnect: (() => void) | null = null;
   vibration = true;
+  /** From the settings. */
+  dead = DEAD;
+  swapSticks = false;
   /** Set by the game: no camera, so the pad has to stand in for the face. */
   faceKeys = false;
   /** The face grip is held right now. */
@@ -93,7 +96,7 @@ export class GamepadDriver {
       return;
     }
     if (this.index !== pad.index) { this.index = pad.index; setPadId(pad.id ?? ''); }
-    const l = deadzone(pad.axes[0] ?? 0, pad.axes[1] ?? 0), r = deadzone(pad.axes[2] ?? 0, pad.axes[3] ?? 0);
+    const l = deadzone(pad.axes[0] ?? 0, pad.axes[1] ?? 0, this.dead), r = deadzone(pad.axes[2] ?? 0, pad.axes[3] ?? 0, this.dead);
     if (l.x || l.y || r.x || r.y || pad.buttons.some((b) => b.pressed)) this.input.setDevice('pad');
 
     for (const i of ORDER) {
@@ -106,7 +109,7 @@ export class GamepadDriver {
 
     if (menu) { if (this.input.device === 'pad') this.input.setSticks(0, 0, 0, 0); this.navigate(dt, l); this.scroll(dt, r.y); } else {
       this.endDir();
-      if (this.input.device === 'pad') this.input.setSticks(l.x, l.y, r.x, r.y);
+      if (this.input.device === 'pad') { const [move, look] = this.swapSticks ? [r, l] : [l, r]; this.input.setSticks(move.x, move.y, look.x, look.y); }
     }
   }
 

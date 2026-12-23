@@ -6,6 +6,7 @@ import { defaultCameraState, defaultMicState, SensorHub } from '../src/core/sens
 import type { CameraSource, MicFailure, MicSource } from '../src/core/types';
 import { micFailure } from '../src/sensor/mic/sources';
 import { browserKind, buildMicGate, helpKey } from '../src/ui/mic-gate';
+import { camState, micTip } from '../src/ui/device-check';
 import { splitAfter } from '../src/ui/captions';
 import { setLang } from '../src/ui/i18n';
 
@@ -36,7 +37,7 @@ function world(works?: Parameters<typeof devices>[0], settings: Record<string, u
   sensors.setMicSource(d.mic);
   sensors.setCameraSource(d.camera);
   const ctx: any = {
-    bus, sensors, settings: { useCamera: true, micChecked: false, micId: '', streamerMode: false, sensorConsent: true, sensorMode: 'live', ...settings },
+    bus, sensors, services: { tryGet: () => null }, settings: { useCamera: true, micChecked: false, micId: '', streamerMode: false, sensorConsent: true, sensorMode: 'live', ...settings },
     save: { updateSettings: (p: object) => Object.assign(ctx.settings, p) },
   };
   const press = (code: string) => keys.dispatchEvent(Object.assign(new Event('keydown'), { code, repeat: false }));
@@ -154,6 +155,90 @@ describe('Tonprobe', () => {
     await g.wait(1);
     expect(g.done).toEqual(['ok']);
     expect(w.sensors.cameraLive).toBe(false);
+  });
+});
+
+describe('Tonprobe auf fremden Rechnern', () => {
+  beforeEach(() => { vi.useFakeTimers(); setLang('de'); document.body.innerHTML = ''; });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  const run = async (opts: { lost: boolean; muted?: boolean }, alive: string | null) => {
+    const old = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+    const list = ['a', 'b', 'c'].map((id) => ({ kind: 'audioinput', deviceId: id, label: `Mikro ${id}` }));
+    Object.defineProperty(navigator, 'mediaDevices', { value: { enumerateDevices: async () => list, addEventListener() {}, removeEventListener() {} }, configurable: true });
+    const w = world({ camera: false });
+    const box = buildMicGate(w.ctx, opts, () => {});
+    document.body.append(box);
+    const seen: string[] = [];
+    for (let i = 0; i < 150; i++) {
+      w.micState.db = alive !== null && w.ctx.settings.micId === alive ? -55 : -100;
+      w.sensors.update(0.1); await vi.advanceTimersByTimeAsync(100);
+      if (seen.at(-1) !== w.ctx.settings.micId) seen.push(w.ctx.settings.micId);
+    }
+    if (old) Object.defineProperty(navigator, 'mediaDevices', old); else delete (navigator as { mediaDevices?: unknown }).mediaDevices;
+    return { seen, text: box.textContent ?? '', micId: w.ctx.settings.micId };
+  };
+  it('das Standard-Mikrofon ist ein stummes virtuelles Gerät: findet von selbst das echte', async () => {
+    const r = await run({ lost: false }, 'b');
+    expect(r.micId).toBe('b');
+    expect(r.text).toContain('Mikro b');
+  });
+  it('keins liefert Ton: bleibt am Ende bei der eigenen Wahl', async () => {
+    const r = await run({ lost: false }, null);
+    expect(r.seen).toEqual(['', 'a', 'b', 'c', '']);
+    expect(r.text).toContain('gar kein Ton');
+  });
+  it('wer sich stummgeschaltet hat, behält sein Gerät', async () => {
+    const r = await run({ lost: true, muted: true }, 'b');
+    expect(r.seen).toEqual(['']);
+    expect(r.text).toContain('stumm');
+  });
+  it('rät je nach Lage zu einer Sache', () => {
+    const ok = { live: true, clippedFor: 0, voiceDb: -30, floorDb: -60, speakers: false };
+    expect([ok, { ...ok, clippedFor: 1 }, { ...ok, floorDb: -40 }, { ...ok, voiceDb: -56, floorDb: -80 }, { ...ok, speakers: true }, { ...ok, voiceDb: null }].map(micTip)).toEqual([null, 'clip', 'noisy', 'faint', 'speakers', null]);
+    const see = { live: true, covered: false, face: true, brightness: 0.4, size: 0.3 };
+    expect([see, { ...see, face: false }, { ...see, face: false, brightness: 0.05 }, { ...see, brightness: 0.06 }, { ...see, size: 0.05 }, { ...see, covered: true }].map(camState)).toEqual(['ok', 'none', 'dark', 'dim', 'far', 'covered']);
+  });
+});
+
+describe('Kamera erkennt den Spieler nicht (SensorHub)', () => {
+  const ready = async () => { const w = world(); await w.sensors.startLive(); const log: string[] = []; w.bus.on('sensor:camera', (e) => log.push(`${e.reason}:${e.live}`)); return { ...w, log }; };
+  const tick = (w: { sensors: SensorHub }, s: number) => { for (let i = 0; i < s * 10; i++) w.sensors.update(0.1); };
+  it('wer spielt, aber nicht gefunden wird, bekommt die Tasten und später die Kamera zurück', async () => {
+    const w = await ready();
+    w.camState.faceVisible = false;
+    w.press('KeyW'); // gedrückt gehalten: Da sitzt jemand
+    tick(w, 11);
+    expect(w.log).toEqual(['unseen:false']);
+    w.camState.faceVisible = true;
+    tick(w, 1); expect(w.sensors.cameraLive).toBe(false);
+    tick(w, 2); expect(w.log).toEqual(['unseen:false', 'back:true']);
+  });
+  it('wer wirklich aufsteht, bekommt keine Tasten; eine zugehaltene Linse auch nicht', async () => {
+    const w = await ready();
+    w.camState.faceVisible = false;
+    tick(w, 30);
+    expect(w.log).toEqual([]);
+    w.press('KeyW'); w.camState.covered = true;
+    tick(w, 30);
+    expect(w.log).toEqual([]);
+  });
+  it('sehr dunkles Bild ist kein Ausfall, solange das Gesicht zu sehen ist oder das Zimmer einfach finster ist', async () => {
+    const w = await ready();
+    w.camState.brightness = 0.02;
+    tick(w, 3); expect(w.sensors.isLost('camera')).toBe(false);
+    w.camState.faceVisible = false; w.camState.blind = true;
+    tick(w, 3); expect(w.sensors.isLost('camera')).toBe(false);
+    w.camState.blind = false;
+    tick(w, 3); expect(w.sensors.isLost('camera')).toBe(true);
+  });
+  it('Hilfe an: Die Taste gilt zusätzlich, das echte Gesicht weiter', async () => {
+    const w = await ready();
+    w.camState.smiling = true;
+    w.press('KeyC');
+    w.sensors.update(0.1); expect(w.sensors.camera.eyesClosed).toBe(false);
+    w.sensors.setCameraAssist(true);
+    w.sensors.update(0.1);
+    expect([w.sensors.camera.eyesClosed, w.sensors.camera.smiling, w.sensors.cameraLive, w.sensors.faceKeys]).toEqual([true, true, true, true]);
   });
 });
 

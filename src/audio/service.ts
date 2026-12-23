@@ -5,6 +5,7 @@ import type { Surface, SfxName } from './sfx';
 import type { ShockKind, ShockOpts } from './shocks';
 import type { VoiceMode } from './voice';
 import type { Speech } from './speech';
+import type { Lippen } from '../world/style/lippen';
 import { PauseMusic } from './pauseMusic';
 import type { ScoreOpts } from './scorePlayer';
 
@@ -85,6 +86,8 @@ export class AudioService implements AudioApi {
 
   /** Spricht gerade eine Figur (Aufnahme)? Die Story wartet darauf. */
   voiceBusy(): boolean { return !!this.speech?.busy; }
+  voiceLips(): Lippen | null { return this.speech?.lippen() ?? null; }
+  echoLips(): Lippen | null { return this.engine?.voice.lippen() ?? null; }
   stopVoice(): void { this.speech?.stop(); }
   /** Wie lange die Stimme für diese Zeile etwa braucht, oder null ohne echte Stimme. */
   voiceEstimate(req: { id: string; text: string; speaker: string; lang: 'de' | 'en' }): number | null {

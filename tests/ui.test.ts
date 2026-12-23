@@ -31,7 +31,7 @@ describe('Zielkasten', () => {
     expect(root.querySelector('.hud .obj-text')?.textContent).toBe('Ziel (1 von 3)');
     expect(root.querySelector('.hud .obj-rule')?.textContent).toBe('HilftKostet');
     expect(root.querySelector('.hud .obj-why')).toBeNull();
-    expect(root.querySelector('.change.down')?.textContent).toBe('−4 %Gelöscht');
+    expect(root.querySelector('.change.down')?.textContent).toBe('−4%Gelöscht');
     ui.updateHud(state({ objective: { ...objective, ruleOn: false } }));
     expect(root.querySelector('.hud .obj-rule')).toBeNull();
     expect(root.querySelector('.change')).toBeNull();

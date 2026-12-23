@@ -1,5 +1,6 @@
 import { RepeatWrapping, SRGBColorSpace, type CanvasTexture } from 'three';
 import { lazyTexture } from '../build/lazyTexture';
+import { nebenherMalen } from './maler';
 
 /** Muster, die als Textur gemalt werden. Eine Kachel deckt `patternScale` Meter. */
 export type PatternName =
@@ -421,7 +422,12 @@ function foliage(g: G, s: number, base: string, r: () => number, n: number, draw
 /** Schmale Adern dort, wo das Rauschen durch null geht. */
 function lerpAbs(n: number): number { return Math.max(0, 1 - Math.abs(n) * 5); }
 
-interface Painted { texture: CanvasTexture; resize(size: number): void; pattern: PatternName }
+/** Ein Muster in eine Zeichenfläche malen. Gleiche Angaben ergeben immer dasselbe Bild, auch in malerWorker.ts. */
+export function malen(g: G, s: number, pattern: PatternName, base: string, accent: string): void {
+  PAINT[pattern](g, s, base, accent, rng(pattern.length * 7919 + 13));
+}
+
+interface Painted { texture: CanvasTexture; resize(size: number): Promise<boolean>; pattern: PatternName }
 const cache = new Map<string, Painted>();
 let detail = 512;
 let anisotropy = 4;
@@ -429,17 +435,26 @@ let anisotropy = 4;
 /** Glatte Flächen brauchen keine großen Bilder. Davon gibt es für jede Farbe eines. */
 const sizeOf = (pattern: PatternName): number => Math.min(detail, pattern === 'none' || pattern === 'dots' ? 256 : ['stripes', 'cord', 'stoff', 'leder', 'geflecht', 'furnier', 'furnierquer'].includes(pattern) ? 512 : 1024);
 
-/** Texturgröße und Schärfe im flachen Winkel für die Grafikstufe. Malt vorhandene Texturen neu, wenn sich etwas ändert. */
-export function setTextureDetail(size: number, aniso: number): void {
+/**
+ * Texturgröße und Schärfe im flachen Winkel für die Grafikstufe. Was schon auf der Karte liegt, wird nacheinander nebenher neu gemalt
+ * und erst getauscht, wenn es fertig ist; alles auf einmal hielte das Spiel an.
+ */
+export function setTextureDetail(size: number, aniso: number, upload: (t: CanvasTexture) => void): void {
   if (size === detail && aniso === anisotropy) return;
-  const before = detail;
   detail = size; anisotropy = aniso;
-  for (const p of cache.values()) {
-    p.texture.anisotropy = aniso;
-    if (before !== size) p.resize(sizeOf(p.pattern));
-    p.texture.needsUpdate = true;
-  }
+  const run = ++detailRun;
+  void (async () => {
+    for (const [key, p] of [...cache]) {
+      if (run !== detailRun) return;
+      if (cache.get(key) !== p) continue;
+      p.texture.anisotropy = aniso; // gilt ab dem nächsten Hochladen
+      if (!await p.resize(sizeOf(p.pattern))) continue;
+      upload(p.texture);
+      await new Promise((ok) => setTimeout(ok, 40));
+    }
+  })();
 }
+let detailRun = 0;
 
 /** Malt eine kachelbare Textur in zwei Palettenfarben. Gleiche Anfragen teilen sich eine Textur. */
 export function paintTexture(pattern: PatternName, base: string, accent: string): CanvasTexture {
@@ -447,13 +462,13 @@ export function paintTexture(pattern: PatternName, base: string, accent: string)
   const old = cache.get(key);
   if (old) return old.texture;
   const size = sizeOf(pattern);
-  const image = lazyTexture(size, size, (g, s) => PAINT[pattern](g, s, base, accent, rng(pattern.length * 7919 + 13)), { willReadFrequently: true });
+  const image = lazyTexture(size, size, (g, s) => malen(g, s, pattern, base, accent), { willReadFrequently: true }, (s) => nebenherMalen({ pattern, base, accent, size: s }));
   const t = image.texture;
   t.colorSpace = SRGBColorSpace;
   t.wrapS = t.wrapT = RepeatWrapping;
   t.anisotropy = anisotropy;
   t.name = `style:${key}`;
-  cache.set(key, { texture: t, resize: (n) => image.repaint(n, n), pattern });
+  cache.set(key, { texture: t, resize: (n) => image.resize(n), pattern });
   return t;
 }
 

@@ -195,7 +195,9 @@ export class AudioEngine {
     this.meter = ctx.createAnalyser();
     this.meter.fftSize = 2048;
     this.meterBuf = new Float32Array(this.meter.fftSize);
-    this.gate.connect(this.meter);
+    // Wie im Mikrofon ohne Rumpeln gemessen (HighPass in dsp.ts), sonst rechnet es bei tiefem Raumton mit zu viel oder zu wenig Echo.
+    const cut = ctx.createBiquadFilter(); cut.type = 'highpass'; cut.frequency.value = 110; cut.Q.value = -3.01;
+    this.gate.connect(cut).connect(this.meter);
 
     // Hall
     this.reverbIn = ctx.createGain();

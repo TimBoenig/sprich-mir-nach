@@ -27,7 +27,7 @@ export interface WebcamSensorOptions extends SensorOptions {
   deviceId?: string;
 }
 
-const MIN_FACE = 0.3;
+export const MIN_FACE = 0.3;
 const STATS_W = 64;
 const STATS_H = 48;
 /** Neustarts der Kamera nach einem Abbruch: Versuche und Pause (ms × Versuch). */

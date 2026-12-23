@@ -10,7 +10,6 @@
  * - Andenken: Webcam-Standbilder in Schreckmomenten (nur Arbeitsspeicher), Album nach dem Ende.
  * - Titel: "zuletzt gesehen", ein Satz flackert durch (nach Abbruch oder Ende).
  */
-import * as THREE from 'three';
 import { getLang } from '../i18n/lang';
 import { defineModule, type GameContext } from '@core';
 import { clock, duration, timeKey, tx, type ExtraKey, type Lang } from './lines';
@@ -40,7 +39,7 @@ declare module '@core/types' {
 
 const PLAY_ACTS = new Set(['act1', 'act2', 'act3', 'act4']);
 const DARK_ACTS = new Set(['act2', 'act3', 'act4']);
-const OWN_VOICE_CLIPS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'NAME'];
+
 
 function storage(): Storage | null {
   try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; }
@@ -162,27 +161,6 @@ export default defineModule({
       });
     }
 
-    // ------------------------------------------------------------ own voice from behind (act 3/4)
-    let voiceIn = 200 + Math.random() * 120;
-    const tmp = new THREE.Vector3(), back = new THREE.Vector3();
-    function ownVoice(): boolean {
-      const clips = ctx.services.tryGet('clips');
-      const audio = ctx.services.tryGet('audio');
-      if (!clips || !audio?.playBuffer || busy()) return false;
-      const have = OWN_VOICE_CLIPS.filter((c) => clips.hasAudio(c));
-      if (!have.length) return false;
-      const buf = clips.getAudio(have[Math.floor(Math.random() * have.length)]);
-      if (!buf) return false;
-      const cam = ctx.player.camera;
-      cam.getWorldPosition(tmp);
-      cam.getWorldDirection(back);
-      back.y = 0; back.normalize().multiplyScalar(-2.2);
-      tmp.add(back);
-      audio.playBuffer(buf, { bus: 'voice', volume: 0.6, effect: 'whisper', position: tmp.clone() });
-      if (ctx.settings.subtitles) ctx.services.tryGet('ui')?.subtitle(tx(lang(), 'ownvoice'), { duration: 2.5 });
-      return true;
-    }
-
     // ------------------------------------------------------------ keepsake photos
     const canSnap = () => ctx.sensors.cameraLive && !ctx.settings.streamerMode && !!ctx.sensors.cameraSource?.getVideo?.();
     const snap = (kind: Parameters<Keepsake['take']>[0], score: number, afterMs: number, cond: () => boolean = () => true) => {
@@ -269,15 +247,6 @@ export default defineModule({
         }
       }
       if (touchAcc > 60) { touchAcc = 0; if (PLAY_ACTS.has(ctx.director.act)) meta.touch(realNow()); }
-      const act = ctx.director.act;
-      if ((act === 'act3' || act === 'act4') && ctx.sensors.mode === 'live') {
-        voiceIn -= dt;
-        if (voiceIn <= 0) {
-          const n = Number(ctx.flags.get('x_ownvoice', 0));
-          if (n < 3 && ownVoice()) { ctx.flags.set('x_ownvoice', n + 1); voiceIn = 240 + Math.random() * 180; }
-          else voiceIn = 20;
-        }
-      }
     };
 
     if (ctx.debug && typeof window !== 'undefined') {

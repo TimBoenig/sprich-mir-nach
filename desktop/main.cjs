@@ -29,6 +29,8 @@ if (process.argv.includes('--fullscreen')) shown.fullscreen = true;
 if (process.argv.includes('--windowed')) shown.fullscreen = false;
 const vsyncActive = shown.vsync;
 if (!vsyncActive) { app.commandLine.appendSwitch('disable-gpu-vsync'); app.commandLine.appendSwitch('disable-frame-rate-limit'); }
+// Laptops mit zwei Grafikchips: den starken nehmen. Sonst läuft das Spiel oft auf dem sparsamen.
+app.commandLine.appendSwitch('force_high_performance_gpu');
 // Das Spiel spricht mit keinem Server, auch Chromium nicht (Wörterbücher, Komponenten): kein Name außer localhost wird aufgelöst.
 app.commandLine.appendSwitch('disable-component-update');
 app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1');
@@ -65,16 +67,15 @@ function registerIpc() {
 }
 
 function registerAppProtocol() {
-  protocol.handle('app', (request) => {
+  protocol.handle('app', async (request) => {
     let rel = decodeURIComponent(new URL(request.url).pathname);
     if (rel === '/' || rel === '') rel = '/index.html';
     const file = path.normalize(path.join(APP_DIR, rel));
     if (!file.startsWith(APP_DIR)) return new Response('Forbidden', { status: 403 });
-    let stat;
-    try { stat = fs.statSync(file); } catch { return new Response('Not found', { status: 404 }); }
-    if (!stat.isFile()) return new Response('Not found', { status: 404 });
     const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
-    const data = fs.readFileSync(file);
+    // Nebenher lesen: Dieser Prozess reicht auch die Eingaben weiter, beim Nachladen von Stimmen darf er nicht stehen.
+    let data;
+    try { data = await fs.promises.readFile(file); } catch { return new Response('Not found', { status: 404 }); }
     return new Response(data, { status: 200, headers: { 'content-type': type, 'content-length': String(data.length) } });
   });
 }
@@ -83,7 +84,8 @@ function allowMediaOnly() {
   const ses = session.defaultSession;
   ses.setSpellCheckerLanguages([]); // sonst will Chromium Wörterbücher von einem Google-Server laden
   ses.setSpellCheckerEnabled(false);
-  const ok = (perm) => perm === 'media' || perm === 'fullscreen' || perm === 'pointerLock' || perm === 'audioCapture' || perm === 'videoCapture';
+  const ok = (perm) => perm === 'media' || perm === 'fullscreen' || perm === 'pointerLock' || perm === 'audioCapture' || perm === 'videoCapture'
+    || perm === 'clipboard-sanitized-write'; // „Technik-Bericht kopieren“
   ses.setPermissionRequestHandler(async (_wc, perm, cb, details) => {
     // macOS fragt zusätzlich selbst; ohne diese Abfrage liefert die Kamera nur Schwarz.
     if (perm === 'media' && process.platform === 'darwin') {

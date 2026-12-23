@@ -13,6 +13,10 @@ export interface CameraSnapshot {
   /** Abgedeckt / schwarz / eingefroren, oder der Kern meldet sensor:lost. */
   covered: boolean;
   faceVisible: boolean;
+  /** Zu dunkel, um jemanden zu sehen: Das fehlende Gesicht sagt nichts. */
+  blind?: boolean;
+  /** Das Gesicht fehlt, aber Tasten oder Maus bewegen sich: Der Spieler ist da. */
+  present?: boolean;
   /** Anzahl Gesichter, falls die Kamera das liefert (sonst 1 bzw. 0). */
   faceCount: number;
   /** 0 = Augen offen, 1 = Augen zu. Möglichst UNENTPRELLT, sonst gehen Lidschläge verloren. */
@@ -69,6 +73,8 @@ export type GiveKind =
 /** UI-Schadensarten (src/ui/types.ts DamageKind). */
 export type UiDamage = 'flicker' | 'distort' | 'tapeTear' | 'completenessUp' | 'blackout' | 'taskCorrupt';
 
+import type { Wucht } from './bogen';
+
 export type TensionPhase = 'calm' | 'build' | 'peak' | 'relax';
 export type VoiceClipId = string;
 export type EchoTransform = 'none' | 'reverse' | 'demon' | 'child' | 'ring' | 'stutter' | 'whisper' | 'echo' | 'crush';
@@ -83,7 +89,7 @@ export type HorrorEvent =
   | { type: 'flash'; color: 'coral' | 'ink' | 'paper'; duration: number }
   | { type: 'damage'; kind: UiDamage; intensity: number }
   // Schock: kurz, hart, immer mit Ursache
-  | { type: 'shock'; id: string; intensity: number; cause: GiveKind | 'scripted' }
+  | { type: 'shock'; id: string; intensity: number; cause: GiveKind | 'scripted'; art: Wucht }
   // Audio
   /** `angle` in Grad um den Spieler: 0 vorn, 90 rechts, 180 hinten. Sonst zählt `pan` (-1 links, 1 rechts). */
   | { type: 'sound'; cue: string; pan?: number; angle?: number; distance?: number; gain?: number }

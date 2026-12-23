@@ -120,14 +120,17 @@ async function render(name, scene) {
   } finally { void browser.close().catch(() => {}); }
 }
 console.log(`${'Stelle'.padEnd(22)}  leise Mittel   laut  Spitze |  Musik   Raum | Stimme  Abstand schlecht`);
-const weak = [];
-await Promise.all([0, 1, 2, 3].map(async () => {
+const weak = [], missing = [];
+await Promise.all([0, 1, 2].map(async () => {
   for (let j; (j = jobs.shift());) {
     const [name, scene] = j;
-    const pcm = await render(name, scene).catch(() => render(name, scene));
+    // Chromium bleibt unter Last ab und zu stehen, dann noch einmal. Klappt es nie, fehlt die Stelle, die anderen laufen weiter.
+    let pcm = null;
+    for (let n = 0; n < 4 && !pcm; n++) pcm = await render(name, scene).catch(() => null);
+    if (!pcm) { console.log(`${name.padEnd(22)}  nicht gemessen, der Browser blieb viermal stehen`); missing.push(name); continue; }
     if (measure(name, scene, pcm)) weak.push(name);
     if (dir) wav(join(dir, `${name}.wav`), pcm);
   }
 }));
 if (weak.length) { console.log(`Zu schlecht zu verstehen (unter ${MIN_GAP} dB Abstand): ${weak.join(', ')}`); process.exit(1); }
-process.exit(0);
+process.exit(missing.length ? 1 : 0);

@@ -34,7 +34,7 @@ const TXT: Record<Lang, Record<string, string>> = {
   de: {
     smile: 'LÄCHELN', stopSmile: 'NEUTRAL', speak: 'SPRECHEN', whisper: 'FLÜSTERN', shout: 'RUFEN', hum: 'SUMMEN',
     silent: 'STILLE', eyes: 'AUGEN ZU', blink: 'BLINZELN', noBlink: 'NICHT BLINZELN', head: 'KOPF DREHEN', face: 'GESICHT', grimace: 'GRIMASSE', cover: 'HAND VOR DIE KAMERA',
-    ok: 'erkannt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Ohne Kamera: Die Taste steht beim Ziel ({key} zeigt alle)',
+    ok: 'erkannt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Ohne Kamera: Die Taste steht beim Ziel ({key} zeigt alle)', assist: 'Die Kamera tut sich schwer. Ab jetzt gilt auch die Taste beim Ziel.',
     smileMore: 'Breiter lächeln, ruhig mit Zähnen', smileOk: 'Lächeln erkannt', smileOff: 'Lächeln lockerlassen', neutralOk: 'Neutral',
     louder: 'Etwas lauter, normal sprechen', hear: 'Ich höre dich', muted: 'Mikro stumm oder aus?',
     whisperOk: 'Flüstern gehört', whisperTip: 'Leise ins Mikro flüstern',
@@ -48,7 +48,7 @@ const TXT: Record<Lang, Record<string, string>> = {
   en: {
     smile: 'SMILE', stopSmile: 'NEUTRAL', speak: 'SPEAK', whisper: 'WHISPER', shout: 'SHOUT', hum: 'HUM',
     silent: 'SILENCE', eyes: 'EYES CLOSED', blink: 'BLINK', noBlink: "DON'T BLINK", head: 'TURN HEAD', face: 'FACE', grimace: 'GRIMACE', cover: 'HAND OVER CAMERA',
-    ok: 'detected', noFace: 'Face not in view. Move closer or add light?', camOff: 'No camera: the key is shown next to the goal ({key} lists all)',
+    ok: 'detected', noFace: 'Face not in view. Move closer or add light?', camOff: 'No camera: the key is shown next to the goal ({key} lists all)', assist: 'The camera is struggling. From now on the key next to the goal counts too.',
     smileMore: 'Smile wider, teeth are fine', smileOk: 'Smile detected', smileOff: 'Let the smile go', neutralOk: 'Neutral',
     louder: 'A bit louder, normal voice', hear: 'I can hear you', muted: 'Mic muted or off?',
     whisperOk: 'Whisper heard', whisperTip: 'Whisper softly into the mic',
@@ -87,6 +87,10 @@ const KEYS: Record<Lang, { skip: string; replay: string }> = {
 };
 /** So lange ohne Erfolg, dann kommen Tipp und Überspringen. */
 const STUCK_S = 6;
+/** So lange klappt eine Gesichts-Aufgabe insgesamt nicht, dann gelten zusätzlich die Tasten. Nur die Webcam darf nie aufhalten. */
+const ASSIST_S = 14;
+/** Aufgaben, bei denen eine Taste das Gesicht ersetzen kann. */
+const ASSISTED: GoalSense[] = ['smile', 'eyes', 'blink', 'head', 'grimace', 'face', 'cover'];
 const SYLL: Record<Lang, string[]> = { de: ['Mor', 'gen', 'rot'], en: ['Mor', 'ning', 'red'] };
 
 const MIC_SENSES: GoalSense[] = ['speak', 'whisper', 'shout', 'hum', 'silent'];
@@ -170,11 +174,15 @@ export default defineModule({
 
     let sense: GoalSense | null = null;
     let goalId = 0;
+    /** Ziel, bei dem die Tasten dazukamen: Dort steht der Hinweis. */
+    let assistedAt = -1;
     let progress: number | null = null;
     /** Fortschritt ist gerade gestiegen: Das Spiel nimmt an, was kommt, auch mit Nachsicht unter der Schwelle. */
     let roseAt = -Infinity;
     let skip = false;
     let struggle = 0;
+    /** Wie `struggle`, aber ein kurzer Treffer löscht es nicht: Ein flackerndes Erkennen hilft niemandem. */
+    let failing = 0;
     const taught = new Set<GoalSense>();
     let melody: { mode: 'demo' | 'you'; t0: number; toneS: number } | null = null;
     const lang = (): Lang => getLang();
@@ -196,7 +204,7 @@ export default defineModule({
       progress = null;
       box.classList.toggle('on', !!s || !!melody);
       if (s) title.textContent = T(s);
-      struggle = 0;
+      struggle = failing = 0;
       const guide = s && !byKey(s) ? HOWTO[lang()][s] : undefined;
       // Anleitung beim ersten Mal; das Spiegelzimmer zeigt sie noch einmal, dort zählt jeder Schritt.
       const first = !!s && (!taught.has(s) || ctx.director.current === 'act1.mirror');
@@ -245,8 +253,14 @@ export default defineModule({
       if (sense && !menu && melody?.mode !== 'demo') {
         // Beim Summen zählt das Lied, nicht der einzelne Ton: Zeit läuft weiter, bis das Ziel weg ist.
         struggle = v.ok && sense !== 'hum' ? 0 : struggle + step;
-        const stuck = struggle > (sense === 'hum' ? STUCK_S * 1.5 : STUCK_S);
-        setText(tip, stuck ? (byKey(sense) ? T('camOff').replace('{key}', ctx.input.label('help')) : HOWTO[lang()][sense]?.stuck ?? '') : tip.textContent ?? '');
+        failing = v.ok ? Math.max(0, failing - step * 2) : failing + step;
+        if (failing > ASSIST_S && !byKey(sense)) {
+          failing = 0;
+          if (sense === 'stopSmile') ctx.services.tryGet('camera')?.learnNeutral();
+          else if (ASSISTED.includes(sense) && !ctx.sensors.cameraAssist) { ctx.sensors.setCameraAssist(true); assistedAt = goalId; }
+        }
+        const stuck = assistedAt === goalId || struggle > (sense === 'hum' ? STUCK_S * 1.5 : STUCK_S);
+        setText(tip, stuck ? (byKey(sense) ? T('camOff').replace('{key}', ctx.input.label('help')) : assistedAt === goalId ? T('assist') : HOWTO[lang()][sense]?.stuck ?? '') : tip.textContent ?? '');
         const pad = ctx.input.device === 'pad';
         const k = [melody?.mode === 'you' ? KEYS[lang()].replay.replace('{key}', pad ? ctx.input.label('replay') : 'R') : '', (stuck || keys.dataset.skip === String(goalId)) && skip ? KEYS[lang()].skip.replace('{key}', pad ? ctx.input.label('skip') : 'ENTER') : ''].filter(Boolean).join('   ');
         if (stuck && skip) keys.dataset.skip = String(goalId);
@@ -329,7 +343,7 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
   const sig = ctx.services.tryGet('mic')?.signals();
   const an = ctx.services.tryGet('mic')?.live.sys.analyzer;
   // Bar in dB over the room floor; 0..40 dB.
-  const rel = sig ? Math.max(0, sig.relDb) : mic.level * 40;
+  const rel = sig ? Math.max(0, sense === 'silent' ? sig.overRoom : sig.relDb) : mic.level * 40;
   const barV = Math.min(1, rel / 40);
   const at = (db: number) => Math.min(1, db / 40);
   const vc = mic.voiceClass;

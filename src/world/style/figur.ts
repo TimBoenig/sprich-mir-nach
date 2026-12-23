@@ -1,3 +1,4 @@
+import { augenMitte, ZUSATZ, zusatzformen } from './mimik';
 import {
   Bone,
   Box3,
@@ -42,11 +43,18 @@ export type FigurName = (typeof FIGUREN)[number];
 export type Stufe = '' | '_halb' | '_band';
 /** Gesichtsformen, in dieser Reihenfolge gespeichert. */
 export const GESICHTER = ['zu', 'offen', 'laecheln', 'schrei'] as const;
+/** Alle Gesichtsformen des Netzes: die gespeicherten und die beim Laden gerechneten (mimik.ts). Wer selbst ein Netz baut, braucht so viele Werte. */
+export const MIENEN = [...GESICHTER, ...ZUSATZ] as const;
+export type Miene = (typeof MIENEN)[number];
 
 export const GELENKE = ['pelvis', 'spine', 'neck', 'head', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'hipL', 'hipR', 'kneeL', 'kneeR',
   'handL', 'handR', 'fingerL', 'fingerR', 'tipL', 'tipR', 'footL', 'footR'] as const;
 export type Gelenk = (typeof GELENKE)[number];
+/** Zwei Gelenke mehr als in der Datei: die Augäpfel, sie hängen am Kopf. */
+export const AUGEN = ['augeL', 'augeR'] as const;
+export const AUGE_AB = GELENKE.length;
 const ELTERN = [-1, 0, 1, 2, 1, 1, 4, 5, 0, 0, 8, 9, 6, 7, 12, 13, 14, 15, 10, 11];
+const KOPF = GELENKE.indexOf('head');
 
 export interface FigurKopf {
   vertices: number; triangles: number; far: number;
@@ -64,7 +72,10 @@ export interface FigurForm {
   kopf: FigurKopf;
   nah: BufferGeometry;
   fern: BufferGeometry;
+  /** Je Gelenk, danach je Auge. */
   inverses: Matrix4[];
+  /** Mitte der Augäpfel in Ruhe. */
+  augen: [Vector3, Vector3];
   /** Punkte, die beim Aufstellen den Boden oder die Decke berühren können, je mit dem Gelenk, an dem sie hängen (Lage relativ zum Gelenk). */
   fuehler: { gelenk: number; p: Vector3 }[];
 }
@@ -72,6 +83,28 @@ export interface FigurForm {
 const KUGEL = new Sphere(new Vector3(0, 0.9, 0), 1.45);
 const strahl = new Ray(), umkehr = new Matrix4(), treffer = new Vector3();
 const KASTEN = new Box3(new Vector3(-0.35, 0, -0.25), new Vector3(0.35, 1.8, 0.3));
+
+/**
+ * Lange Schöße (Uniform des Pförtners, Margits Strickjacke) hängen in der Datei zur Hälfte am Becken, dann stößt bei jedem Schritt der Schenkel hindurch.
+ * Vorn sollen sie dem Schenkel folgen wie die Röcke in `tools/figur/bauen.py`, hinten bleibt der Stoff am Gesäß.
+ */
+function langerSchoss(kopf: FigurKopf, pos: Float32Array, si: Uint8Array, sw: Uint8Array): void {
+  const saum = kopf.parts.saum;
+  if (!saum) return;
+  const g = (n: Gelenk): number => GELENKE.indexOf(n), hueft = kopf.joints[g('hipL')][1], knie = kopf.joints[g('kneeL')][1], glatt = (x: number, a: number, b: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let unten = Infinity;
+  for (let i = saum[0]; i < saum[0] + saum[1]; i++) unten = Math.min(unten, pos[i * 3 + 1]);
+  if (unten > hueft - 0.25) return;
+  for (let i = saum[0]; i < saum[0] + saum[1]; i++) {
+    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], vorn = glatt(z, -0.05, 0.05), alt = [0, 1, 2, 3].reduce((w, c) => w + (si[i * 4 + c] === g('pelvis') ? 0 : sw[i * 4 + c] / 255), 0);
+    const bein = Math.max(alt, glatt(y - hueft, 0.045, -0.05) * vorn), rechts = glatt(x, -0.05, 0.05), k = glatt(y, knie + 0.05, knie - 0.12) * 0.95;
+    // Vier Plätze, fünf Gelenke: Der kleinste Anteil fällt weg
+    const teile: [number, number][] = ([[g('pelvis'), 1 - bein], [g('hipR'), bein * rechts * (1 - k)], [g('hipL'), bein * (1 - rechts) * (1 - k)], [g('kneeR'), bein * rechts * k], [g('kneeL'), bein * (1 - rechts) * k]] as [number, number][]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const summe = teile.reduce((w, t) => w + t[1], 0);
+    let rest = 255;
+    teile.forEach(([j, w], c) => { const v = c === 3 ? rest : Math.min(rest, Math.round((w / summe) * 255)); si[i * 4 + c] = j; sw[i * 4 + c] = v; rest -= v; });
+  }
+}
 
 /** Liest eine Datei aus `tools/figur/bauen.py`. */
 export function leseFigur(buffer: ArrayBuffer): FigurForm {
@@ -89,7 +122,8 @@ export function leseFigur(buffer: ArrayBuffer): FigurForm {
   for (let i = 0; i < nor.length; i++) nor[i] = nb[i] / 127;
   nah.setAttribute('normal', new BufferAttribute(nor, 3));
   nah.setAttribute('uv', new BufferAttribute(new Uint16Array(buffer, at('uv'), n * 2), 2, true));
-  const si = new Uint8Array(buffer, at('skinIndex'), n * 4), sw = new Uint8Array(buffer, at('skinWeight'), n * 4);
+  const si = new Uint8Array(buffer, at('skinIndex'), n * 4).slice(), sw = new Uint8Array(buffer, at('skinWeight'), n * 4).slice();
+  langerSchoss(kopf, pos, si, sw);
   nah.setAttribute('skinIndex', new BufferAttribute(si, 4));
   nah.setAttribute('skinWeight', new BufferAttribute(sw, 4, true));
   nah.setIndex(new BufferAttribute(new Uint16Array(buffer, at('index'), kopf.triangles * 3), 1));
@@ -105,6 +139,7 @@ export function leseFigur(buffer: ArrayBuffer): FigurForm {
     }
     return new BufferAttribute(out, 3);
   });
+  for (const f of zusatzformen(kopf, pos, nah.morphAttributes.position[GESICHTER.indexOf('schrei')].array as Float32Array)) nah.morphAttributes.position.push(new BufferAttribute(f, 3));
   for (const g of [nah, fern]) { g.boundingSphere = KUGEL.clone(); g.boundingBox = KASTEN.clone(); }
   // Fühler: je Gelenk die Punkte, die in 14 Richtungen am weitesten außen liegen
   const fuehler: FigurForm['fuehler'] = [];
@@ -124,7 +159,10 @@ export function leseFigur(buffer: ArrayBuffer): FigurForm {
     const j = kopf.joints[gelenk];
     for (const i of new Set(list.map((x) => x.i))) if (i >= 0) fuehler.push({ gelenk, p: new Vector3(pos[i * 3] - j[0], pos[i * 3 + 1] - j[1], pos[i * 3 + 2] - j[2]) });
   });
-  return { kopf, nah, fern, inverses: kopf.joints.map((j) => new Matrix4().makeTranslation(-j[0], -j[1], -j[2])), fuehler };
+  // Jeder Augapfel bekommt sein eigenes Gelenk. Erst hier, die Fühler oben kennen nur die Gelenke der Datei
+  const augen: [Vector3, Vector3] = [augenMitte(kopf, pos, true), augenMitte(kopf, pos, false)];
+  AUGEN.forEach((name, a) => { const [von, zahl] = kopf.parts[name] ?? [0, 0]; for (let i = von; i < von + zahl; i++) si[i * 4] = AUGE_AB + a; });
+  return { kopf, nah, fern, inverses: [...kopf.joints, ...augen.map((a) => a.toArray())].map((j) => new Matrix4().makeTranslation(-j[0], -j[1], -j[2])), augen, fuehler };
 }
 
 // ---------------------------------------------------------------- Laden
@@ -211,7 +249,7 @@ export function figurMaterial(materials: FigurMaterials, name: FigurName, stufe:
   const key = `${name}${stufe}:${hell}`;
   let mat = m.get(key);
   if (!mat) {
-    m.set(key, (mat = materials.make({ color: 'white', map: bild(name, stufe), roughness: stufe ? 0.55 : 0.82, grime: hell !== 1 ? 0.3 : name.endsWith('leer') || name === 'lauscher' || (WESEN as readonly string[]).includes(name) ? 0.5 : 0.15 } as never)));
+    m.set(key, (mat = materials.make({ color: 'white', figur: true, doubleSided: true, map: bild(name, stufe), roughness: stufe ? 0.55 : 0.82, grime: hell !== 1 ? 0.3 : name.endsWith('leer') || name === 'lauscher' || (WESEN as readonly string[]).includes(name) ? 0.5 : 0.15 } as never)));
     if (hell !== 1) (mat as unknown as { color: { multiplyScalar(k: number): void } }).color.multiplyScalar(hell);
   }
   return mat;
@@ -227,19 +265,22 @@ export class Figur {
   private fern = false;
   private stufe: Stufe = '';
   private readonly bones: Bone[];
+  /** Augäpfel, links und rechts. */
+  readonly augen: [Bone, Bone];
 
   constructor(private readonly materials: FigurMaterials, parent: Object3D, name: FigurName) {
     this.name = name;
     this.bones = GELENKE.map((g) => { const b = new Bone(); b.name = g; return b; });
     this.gelenke = Object.fromEntries(GELENKE.map((g, i) => [g, this.bones[i]])) as Record<Gelenk, Bone>;
     ELTERN.forEach((e, i) => (e < 0 ? parent : this.bones[e]).add(this.bones[i]));
+    this.augen = AUGEN.map((g) => { const b = new Bone(); b.name = g; this.gelenke.head.add(b); return b; }) as [Bone, Bone];
     this.gesicht = new Bone();
     this.gelenke.head.add(this.gesicht);
     this.mesh = new SkinnedMesh(new BufferGeometry(), figurMaterial(materials, name));
     this.mesh.name = 'figur';
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.visible = false;
-    this.mesh.morphTargetInfluences = GESICHTER.map(() => 0);
+    this.mesh.morphTargetInfluences = MIENEN.map(() => 0);
     this.mesh.boundingSphere = KUGEL.clone();
     this.mesh.boundingBox = KASTEN.clone();
     // Anklicken trifft einen Quader um die Figur statt 24 000 einzelne Dreiecke.
@@ -276,10 +317,11 @@ export class Figur {
     }
     this.form = form;
     this.lage(form.kopf.joints);
-    const h = form.kopf.joints[3], f = form.kopf.face;
+    const h = form.kopf.joints[KOPF], f = form.kopf.face;
     this.gesicht.position.set(f[0] - h[0], f[1] - h[1], f[2] - h[2]);
+    form.augen.forEach((a, i) => this.augen[i].position.set(a.x - h[0], a.y - h[1], a.z - h[2]));
     this.mesh.skeleton?.dispose();
-    this.mesh.bind(new Skeleton(this.bones, form.inverses), new Matrix4());
+    this.mesh.bind(new Skeleton([...this.bones, ...this.augen], form.inverses), new Matrix4());
     this.netz();
     this.mesh.visible = true;
     danach?.();
@@ -298,7 +340,19 @@ export class Figur {
     const f = this.fern ? d > 3.9 : d > 4.4;
     if (f !== this.fern) { this.fern = f; this.netz(); }
   }
-  gesichtsform(name: (typeof GESICHTER)[number], wert: number): void { this.mesh.morphTargetInfluences![GESICHTER.indexOf(name)] = wert; }
+  gesichtsform(name: Miene, wert: number): void { this.mesh.morphTargetInfluences![MIENEN.indexOf(name)] = wert; }
+  /** Zeichnet gerade das grobe Netz ohne Gesichtsformen? */
+  get grob(): boolean { return this.fern; }
+  /** Beide Augen auf einen Punkt richten (Lage relativ zum Kopfgelenk), so weit Augen sich drehen. Rückgabe: wie weit nach unten. */
+  blicke(ziel: Vector3, dx = 0, dy = 0): number {
+    let nick = 0;
+    for (const a of this.augen) {
+      const x = ziel.x - a.position.x, y = ziel.y - a.position.y, z = Math.max(0.05, ziel.z - a.position.z);
+      nick = Math.min(0.42, Math.max(-0.36, -Math.atan2(y, Math.hypot(x, z)) + dy));
+      a.rotation.set(nick, Math.min(0.55, Math.max(-0.55, Math.atan2(x, z) + dx)), 0, 'YXZ');
+    }
+    return nick;
+  }
 
   /** Tiefster und höchster Punkt in Weltkoordinaten. Vorher `updateWorldMatrix(true, true)` am obersten Knoten aufrufen. */
   hoehe(): { min: number; max: number } {

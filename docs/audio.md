@@ -118,7 +118,7 @@ Eigene Musik einzeln neu rechnen: `python3 tools/sound/build.py --nur mus_pause,
 ## Annahmen und offene Punkte
 - Akt-Spannung ist ein Vorschlag. Story/Horror dürfen `setTension` jederzeit überschreiben, am besten per Phase.
 - Kein Mikro-Stream-Zugriff nötig; `attach(stream)` existiert nur als Option.
-- Schritte des Spielers nutzen den Stride 1,7 m (gehen), 2,3 m (rennen), 1,2 m (ducken).
+- Schritte des Spielers kommen vom Kern: `player.steps` zählt jedes Aufsetzen, im selben Takt wie das Wippen des Kopfes (`STRIDE` in `src/core/player.ts`: 1,25 m gehen, 1,75 m rennen, 0,95 m ducken).
 
 ## Story-Anbindung (Ergänzung)
 - Das Modul hört auf `story:cue` (Ids wie `sfx:gong`, `phone.ring`, `radio.on:waiting`, `headphones.on/off`, `safe.enter/leave` = toter Raumklang, Herzschlag aus). `play('hum.full')` usw. liefert ein Handle, die Story nutzt dann dieses Summen.

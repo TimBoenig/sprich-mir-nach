@@ -75,3 +75,28 @@ export function foldOctave(st: number, ref: number): number {
   const k = Math.round((st - ref) / 12);
   return k !== 0 && Math.abs(st - ref - 12 * k) < 1.5 ? st - 12 * k : st;
 }
+
+/**
+ * Hochpass für die Pegelmessung (2. Ordnung, läuft über die Tonstücke hinweg weiter). Netzbrummen, Trittschall und das Wummern von
+ * Lüftern liegen darunter, von einer Stimme bleibt fast alles.
+ */
+export class HighPass {
+  private x1 = 0; private x2 = 0; private y1 = 0; private y2 = 0; private sr = 0;
+  private b0 = 1; private b1 = 0; private a1 = 0; private a2 = 0;
+  constructor(private hz = 110) {}
+  run(x: Float32Array, sr: number): Float32Array {
+    if (sr !== this.sr) {
+      this.sr = sr;
+      const w = (2 * Math.PI * this.hz) / sr, c = Math.cos(w), a = Math.sin(w) / Math.SQRT2, a0 = 1 + a;
+      this.b0 = (1 + c) / 2 / a0; this.b1 = -(1 + c) / a0; this.a1 = (-2 * c) / a0; this.a2 = (1 - a) / a0;
+      // Erstes Tonstück: ein Gleichanteil des Mikrofons soll keinen Einschaltknack ergeben.
+      this.x1 = this.x2 = x[0] ?? 0; this.y1 = this.y2 = 0;
+    }
+    const y = new Float32Array(x.length);
+    for (let i = 0; i < x.length; i++) {
+      const v = this.b0 * (x[i] + this.x2) + this.b1 * this.x1 - this.a1 * this.y1 - this.a2 * this.y2;
+      this.x2 = this.x1; this.x1 = x[i]; this.y2 = this.y1; this.y1 = Math.abs(v) < 1e-12 ? 0 : v; y[i] = this.y1;
+    }
+    return y;
+  }
+}

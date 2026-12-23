@@ -7,10 +7,9 @@ import { STILL_AFTER } from './score';
 
 /** Gründe für eine Pause, in der auch der Ton steht (Pausenmenü, Mikrofon weg, Grafik weg, Absturz-Tafel). */
 const HOLDS = new Set(['menu', 'mic', 'graphics', 'crash']);
-const STRIDE = { walk: 1.7, run: 2.3, crouch: 1.2 };
 
 const svc = new AudioService();
-let nextStep = 0;
+let lastStep = 0;
 let wasMoving = false;
 let house: ReturnType<typeof attachHouse> | null = null;
 
@@ -85,7 +84,7 @@ export default defineModule({
     ctx.bus.on('game:resume', () => { if (svc.held) svc.hold(false); });
 
     ctx.bus.on('game:start', () => {
-      nextStep = ctx.player.stepDistance;
+      lastStep = ctx.player.steps;
     });
   },
 
@@ -99,12 +98,10 @@ export default defineModule({
 
     // Schritte des Spielers
     const p = ctx.player;
-    const stride = p.isCrouching ? STRIDE.crouch : p.isRunning ? STRIDE.run : STRIDE.walk;
-    if (p.isMoving && p.stepDistance >= nextStep) {
+    if (p.steps !== lastStep) {
+      lastStep = p.steps;
       e.sfx.play('footstep', { surface: svc.surface, gain: p.isCrouching ? 0.45 : p.isRunning ? 1.15 : 0.8 });
-      nextStep = p.stepDistance + stride;
     }
-    if (!p.isMoving) nextStep = p.stepDistance + stride * 0.5;
     if (p.isMoving !== wasMoving) {
       wasMoving = p.isMoving;
       e.stalker.setPlayerMoving(p.isMoving);

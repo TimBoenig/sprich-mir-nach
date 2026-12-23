@@ -60,7 +60,7 @@ export function talkIndicator(b: PropBuild, o: TalkOptions): void {
 
   // Schallwellen: Ringe, die aus der Membran nach vorn wachsen und verblassen.
   const waves = [0, 1, 2].map(() => {
-    const mat = new THREE.MeshBasicMaterial({ color: TALK_COLORS.sun, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+    const mat = new THREE.MeshBasicMaterial({ color: TALK_COLORS.sun, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
     const mesh = put(b.group, torus(o.radius * 1.15, o.radius * 0.06, mat), o.x, o.y, o.z + 0.02);
     mesh.visible = false;
     mesh.userData.keep = true;
