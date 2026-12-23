@@ -22,7 +22,7 @@ const score = (s: Script): Score => s.ctx.services.get('audio') as unknown as Sc
 export function prepareScores(s: Script, ...names: string[]): void { for (const n of names) void score(s).prepareScore?.(n); }
 
 /** Eine Folge mit ihrer Musik spielen, danach Schwarz (`hold: null`: gleich zurück zum Spieler). Kehrt immer zurück, auch übersprungen oder ohne Kamera-Dienst. */
-export async function drive(s: Script, music: string | null, shots: readonly Shot[], o: { hold?: 'black' | 'white' | null } = {}): Promise<void> {
+export async function drive(s: Script, music: string | null, shots: readonly Shot[], o: { hold?: 'black' | 'white' | 'last' | null } = {}): Promise<void> {
   const kino = s.ctx.services.tryGet('kino'), audio = score(s);
   if (!kino) return;
   const total = shots.reduce((n, x) => n + x.seconds, 0);

@@ -38,6 +38,8 @@ import { floorFor } from './extras/floor';
 import { fearFor } from './extras/angst';
 import { installClock } from './extras/uhr';
 import { installClues } from './extras/clues';
+import { demoPhases } from './extras/demo';
+import { DEMO, DEMO_END } from '../platform/demo';
 
 export { line, fill } from './lines';
 import { hasLine } from './lines';
@@ -70,7 +72,8 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, wort, plan, regler, home, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    const phases = [...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, wort, plan, regler, home, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings];
+    ctx.director.registerMany(DEMO ? demoPhases(phases) : phases);
     installClues(ctx);
     installShadows(ctx);
 
@@ -111,7 +114,7 @@ export default defineModule({
       ctx.flags.set('ending_b_act', ctx.director.act);
       horror(ctx).abortAll();
       bumpGeneration();
-      ctx.director.goto('ending.b');
+      ctx.director.goto(DEMO ? DEMO_END : 'ending.b');
     });
 
     ctx.bus.on('completeness:threshold', ({ threshold }) => {

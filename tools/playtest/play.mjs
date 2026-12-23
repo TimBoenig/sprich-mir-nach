@@ -5,6 +5,7 @@
  *   npm run playtest -- --from act3.calls --to act3.tv   nur ein Stück (--to = Abschnitt, bei dem Schluss ist)
  *   Weitere: --lang en, --difficulty visit|donation|full, --mode lazy|blinky|turn|letter|silent|pad (alles über ein nachgemachtes Gamepad),
  *   zweit (zweiter Durchgang), idle|wander|full|stay|quit|die|look (menschliche Fehler, siehe human.js), --at 5 (Zeitpunkt der Störung), --seed 3, --cap 60 (Prozent-Deckel), --minutes 4 (Höchstdauer je Stück), --no-build
+ * --demo: die Demo (docs/demo.md), vom Anfang oder --from bis zu ihrer letzten Tafel
  * Endet mit Code 1 bei Hängern, Abbrüchen oder Seitenfehlern. Protokolle: playtest-out/*.json
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ import { gameUrl, launch, openPage, phaseOrder, root, serve } from './common.mjs
 
 const { values: opt } = parseArgs({ options: {
   from: { type: 'string' }, to: { type: 'string' }, mode: { type: 'string' },
-  lang: { type: 'string', default: 'de' }, difficulty: { type: 'string', default: 'donation' }, at: { type: 'string', default: '0' }, seed: { type: 'string', default: '0' }, cap: { type: 'string', default: '60' }, minutes: { type: 'string', default: '4' }, 'no-build': { type: 'boolean', default: false },
+  lang: { type: 'string', default: 'de' }, difficulty: { type: 'string', default: 'donation' }, at: { type: 'string', default: '0' }, seed: { type: 'string', default: '0' }, cap: { type: 'string', default: '60' }, minutes: { type: 'string', default: '4' }, 'no-build': { type: 'boolean', default: false }, demo: { type: 'boolean', default: false },
 } });
 
 /** Anfänge der Teilstücke, so gewählt, dass alle etwa gleich lang dauern. */
@@ -25,7 +26,7 @@ const STARTS = opt.mode && ['idle', 'wander', 'full', 'quit', 'die', 'look', 'st
 
 const order = phaseOrder();
 for (const id of [...STARTS, opt.from, opt.to]) if (id && !order.includes(id)) { console.error(`Unbekannter Abschnitt: ${id}`); process.exit(2); }
-const parts = opt.from || opt.to
+const parts = opt.from || opt.to || opt.demo
   ? [{ from: opt.from ?? order[0], to: opt.to ?? '' }]
   : STARTS.map((from, i) => ({ from, to: STARTS[i + 1] ?? '' }));
 
@@ -42,6 +43,8 @@ async function play(browser, url, { from, to }) {
     if (!['error', 'warning'].includes(m.type()) || m.text().includes('GL Driver')) return;
     const t = m.text().slice(0, 300); messages[t] = (messages[t] ?? 0) + 1;
   });
+  // Der Vorschau-Server schickt statt einer fehlenden Datei die Startseite: So fällt auf, wenn der Demo-Bau zu viel weglässt.
+  page.on('response', (r) => { const path = new URL(r.url()).pathname; if (path !== '/' && r.headers()['content-type']?.includes('text/html')) pageErrors.push(`Datei fehlt: ${path}`); });
   page.on('pageerror', (e) => pageErrors.push(String(e.stack ?? e).slice(0, 500)));
   // Auf langsamen Rechnern (GitHub) belegen die anderen Teilstücke die CPU, dann dauert schon das Laden lange.
   await page.goto(gameUrl(url, from, 1, opt.difficulty), { waitUntil: 'domcontentloaded', timeout: 120_000 });
@@ -61,7 +64,7 @@ async function play(browser, url, { from, to }) {
   return r;
 }
 
-const server = await serve({ noBuild: opt['no-build'] });
+const server = await serve({ noBuild: opt['no-build'], demo: opt.demo });
 const browser = await launch();
 const queue = [...parts], results = new Map();
 await Promise.all(Array.from({ length: Math.min(parts.length, availableParallelism()) }, async () => {

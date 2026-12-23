@@ -4,8 +4,9 @@
  * Ereignis `achievement:unlocked` für andere Bereiche (End-Statistik, Andenken).
  */
 import { getLang } from '../i18n/lang';
+import { DEMO } from '../platform/demo';
 import { defineModule, type GameContext } from '@core';
-import { detectBackend } from './backend';
+import { detectBackend, localBackend } from './backend';
 import { AchievementStore } from './store';
 import { AchievementSystem, type AchievementApi } from './system';
 import { AchievementView } from './view';
@@ -21,7 +22,7 @@ export default defineModule({
   id: 'achievements',
   priority: 45,
   init(ctx: GameContext) {
-    const sys = new AchievementSystem(ctx.bus, new AchievementStore(), detectBackend());
+    const sys = new AchievementSystem(ctx.bus, new AchievementStore(), DEMO ? localBackend : detectBackend());
     const view = new AchievementView(sys, () => getLang(), () => ctx.settings.reduceFlashes);
     const api: AchievementApi = {
       unlock: (id) => sys.unlock(id),
@@ -38,7 +39,8 @@ export default defineModule({
       },
     };
     ctx.services.provide('achievements', api);
-    ctx.bus.on('achievement:unlocked', ({ id }) => view.toast(id));
+    // Erfolge gehören zum ganzen Spiel: Die Demo zählt still mit und zeigt nichts an.
+    if (!DEMO) ctx.bus.on('achievement:unlocked', ({ id }) => view.toast(id));
     sys.start();
   },
 });

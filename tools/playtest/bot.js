@@ -104,6 +104,7 @@
     if (window.__human?.(g, goal, { goalAt, phaseAt, key, tap, aim, walk, held, release: () => { for (const c of [...held]) key(c, false); } })) return; // human.js: Verhalten, das der Testspieler sonst nie zeigt
     if (g.player.view?.close && goal && now0() - goalAt > 15 && !g.time.paused) { if (B.frames % 20 === 0) tap('KeyE'); return; } // steht noch vor einem Bildschirm (wander): zurück in den Raum
     if (B.phase === 'boot.title' && B.phases.at(-2)?.id.startsWith('ending')) { B.done = true; B.stop = true; return; }
+    if (document.querySelector('.screen.on .demo-ende')) { B.done = true; B.stop = true; return; } // letzte Tafel der Demo
     if (B.until && B.phase === B.until) { B.done = true; B.stop = true; return; }
     if (now0() > 4 * 3600) { B.stop = true; }
     // menus

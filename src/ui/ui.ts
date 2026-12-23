@@ -141,7 +141,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const info = cb.menuInfo?.() ?? {};
     const logo = el('h1', 'logo', t('title'));
     logo.dataset.text = t('title');
-    p.append(el('div', 'brand', t('brand.presents')), logo, el('p', 'tag', t('tagline')));
+    p.append(el('div', 'brand', t('brand.presents')), logo, ...(cb.demo ? [el('div', 'demo-badge', t('demo.badge'))] : []), el('p', 'tag', t('tagline')));
     const list = el('div', 'menu-list');
     const start = () => (settings.consent.given || cb.skipConsentGate ? (renderGrade((d) => cb.onStart(d), () => ui.showMainMenu()), show('grade')) : (renderConsent(), show('consent')));
     // Liegt schon ein Spielstand im Rekorder, erst fragen, welche Kassette bespielt wird.

@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, preview } from 'vite';
+import { buildDemo, DEMO_DIST } from '../../scripts/build-demo.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url));
 export const root = join(here, '../..');
@@ -28,9 +29,10 @@ export const launch = () => playwright().chromium.launch({
 });
 
 /** Baut (außer mit noBuild) und liefert dist/ aus. Nie gegen den Vite-Entwicklungsserver testen: der lädt bei Dateiänderungen neu. */
-export async function serve({ noBuild = false } = {}) {
-  if (!noBuild || !existsSync(join(root, 'dist/index.html'))) await build({ root, logLevel: 'error' });
-  const server = await preview({ root, logLevel: 'error', preview: { port: 0, host: '127.0.0.1' } });
+export async function serve({ noBuild = false, demo = false } = {}) {
+  const outDir = demo ? DEMO_DIST : join(root, 'dist');
+  if (!noBuild || !existsSync(join(outDir, 'index.html'))) await (demo ? buildDemo({ logLevel: 'error' }) : build({ root, logLevel: 'error' }));
+  const server = await preview({ root, logLevel: 'error', build: { outDir }, preview: { port: 0, host: '127.0.0.1' } });
   return { url: `http://127.0.0.1:${server.httpServer.address().port}`, close: () => server.close() };
 }
 
