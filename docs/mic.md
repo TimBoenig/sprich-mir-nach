@@ -104,3 +104,13 @@ Prüfstand `node tools/sensortest/ton.mjs` (braucht ffmpeg; `--only`, `--teil sp
 - Das **Stimmschloss** nimmt nach 25 s jeden anhaltenden Laut und geht nach 75 s auch so auf.
 - Gespeichert werden nur die eigene Sprechlautstärke und eine Prüfzahl des Geräts, nie sein Name.
 - Ungeprüft: echte Mikrofone, echte Lautsprecher, echtes Flüstern.
+
+## Messung mit der neuen Mischung (23.12.2026)
+Der gerechnete Spielton aus `tools/sound/mischung.mjs` (10 Minuten, 16 Stellen) lief durch `MicAnalyzer`, 14, 22 und 30 dB leiser und 80 ms später, als käme er aus Lautsprechern. Niemand spricht:
+
+| | alte Mischung | neue Mischung |
+|---|---|---|
+| als Stimme gezählt, während nur Raum und Musik laufen | 0,9 bis 1,0 s | 0 s |
+| als Stimme gezählt, insgesamt (auch während Figuren sprechen) | 2,0 bis 2,3 s | 0,8 bis 2,3 s |
+
+Junas Lied (act4.song, wer spricht, verliert) löst nichts aus, sobald `SpeakerLeak` den Weg einmal gelernt hat. Lädt man genau dort neu und dreht die Boxen sehr laut (10 bis 14 dB unter Vollausgabe am Mikro), kann es in den ersten Sekunden falsch anschlagen. Echte Lautsprecher und echtes Mikro sind ungeprüft.

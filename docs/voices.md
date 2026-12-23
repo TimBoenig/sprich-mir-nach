@@ -26,6 +26,7 @@ Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
 - Erzeugung: pro Sprache und Figur ein langer Text (≤ ~25 Zeilen) mit Spielanweisungen wie `[softly]`, Zeilen durch `[long pause]` getrennt; danach in Stücke geschnitten (Stille-Erkennung) und mit Tonband-Klang versehen (Hochpass, Tiefpass, leichtes Eiern, 12-Bit, Rauschen). Werkzeuge: `tools/voice/elevenlabs-batch/` (`plan.py`, `split.py`, `fetch.py`, `qa.py`, `mkfix.py`; Pfade dort sind die der Sandbox und müssen angepasst werden).
 - Klang pro Figur (Tiefpass Hz, Rauschen, Eiern) steht in `split.py` (`TAPE`). Änderbar, ohne neu zu erzeugen, wenn man die Rohdateien hat.
 - Nicht nach Gehör geprüft. Am 23.12.2026 hat eine Spracherkennung (wav2vec2, lokal) alle 680 englischen und 680 deutschen Aufnahmen mit dem Text verglichen, siehe unten.
+- Die Lautstärke muss beim Aufnehmen nicht stimmen: `speech.ts` bringt jede Datei beim Laden auf `PROFILES[…].loud` (docs/audio.md, Mischung).
 - Zusätzlich legt `speech.ts` je Figur noch einen Filter (lo/hi) über die Aufnahmen. Falls es zu dumpf klingt: `PROFILES` für Clips lockern.
 
 ## Fassung 9 (23.12.2026)

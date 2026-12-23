@@ -71,9 +71,9 @@ export class Babble {
     const u = Math.min(0.24, speakTime / units);
 
     const out = ctx.createGain();
-    out.gain.value = sp.gain;
+    out.gain.value = sp.gain * 1.6;
     let emitter: ReturnType<AudioEngine['createEmitter']> | null = null;
-    if (at) { emitter = e.createEmitter(at, { bus: 'voice', refDistance: 1.6, rolloff: 0.9 }); out.connect(emitter.input); }
+    if (at) { emitter = e.createEmitter(at, { bus: 'voice', refDistance: 2.5, rolloff: 0.35 }); out.connect(emitter.input); }
     else out.connect(e.buses.voice.input);
 
     // Lautsprecher-Klang: Band begrenzen

@@ -1,6 +1,10 @@
 import type { AudioEngine } from './engine';
+import { loudness } from './loudness';
 import { Vec3, clamp, rand } from './synth';
 import { huelle, huelleBei, type Huelle, type Lippen } from '../world/style/lippen';
+
+/** Lautheit der eigenen Stimme des Spielers beim Abspielen (LUFS), kaum lauter als die Figuren. */
+const OWN_LOUD = -18;
 
 export type VoiceMode =
   | 'plain' // so, wie aufgenommen (Mischpult: der Vergleich darf nichts anderes verändern)
@@ -172,10 +176,10 @@ export class VoiceEcho {
     const mode = opts.mode ?? 'whisper';
     const buf = ctx.createBuffer(1, sn.length, opts.sampleRate ?? ctx.sampleRate);
     const data = buf.getChannelData(0);
-    // Normalisieren
+    // So laut wie die Figuren, egal wie weit weg das Mikrofon stand. Die Spitze bleibt unter der Vollaussteuerung.
     let peak = 0;
     for (let i = 0; i < sn.length; i++) peak = Math.max(peak, Math.abs(sn[i]));
-    const k = peak > 0 ? 0.8 / peak : 1;
+    const k = peak > 0 ? Math.min(0.95 / peak, 10 ** ((OWN_LOUD - loudness(sn, opts.sampleRate ?? ctx.sampleRate)) / 20)) : 1;
     for (let i = 0; i < sn.length; i++) data[i] = sn[i] * k;
     if (mode === 'reverse') data.reverse();
 

@@ -3,6 +3,7 @@ import { AudioService } from './service';
 import { Babble, BABBLE_BY_SPEAKER } from './babble';
 import { Speech, speakable } from './speech';
 import { attachHouse } from './house';
+import { STILL_AFTER } from './score';
 
 /** Gründe für eine Pause, in der auch der Ton steht (Pausenmenü, Mikrofon weg, Grafik weg, Absturz-Tafel). */
 const HOLDS = new Set(['menu', 'mic', 'graphics', 'crash']);
@@ -59,6 +60,7 @@ export default defineModule({
     let babble: Babble | null = null;
     const speech = new Speech(() => svc.engine, import.meta.env?.BASE_URL ?? './');
     svc.speech = speech;
+    speech.onSpoken = (id) => { const s = STILL_AFTER[id]; if (s) svc.engine?.still(s); };
     ctx.bus.on('voice:source', (v) => {
       if (v.update) return;
       const e = svc.engine;
@@ -66,9 +68,9 @@ export default defineModule({
       speech.enabled = ctx.settings.voiceover !== false;
       const spoken = speech.speak({
         id: v.line, speaker: v.speaker, text: v.text, seconds: v.seconds, lang: ctx.settings.language,
-        at: v.at, volume: ctx.settings.masterVolume,
+        at: v.at, volume: 1,
         // Moderator im Sendesaal: Die Saalanlage trägt bis auf die Bühne.
-        carry: v.speaker === 'FILM' && v.kind === 'all' ? 3.2 : undefined,
+        carry: v.speaker === 'FILM' && v.kind === 'all' ? 5 : undefined,
       });
       if (spoken) { babble?.stop(); return; }
       const voice = BABBLE_BY_SPEAKER[v.speaker];
@@ -76,7 +78,7 @@ export default defineModule({
       babble ??= new Babble(e);
       babble.speak(voice, v.text, v.seconds, v.at);
     });
-    ctx.bus.on('phase:change', () => { babble?.stop(); speech.stop(); });
+    ctx.bus.on('phase:change', () => { babble?.stop(); speech.stop(); if (svc.engine?.score.name === 'mus_lied') svc.engine.score.stop(0.8); });
     // Mappe, Album und Minispiele halten nur das Spiel an, nicht den Ton: Dort hört man Bänder ab.
     ctx.bus.on('game:pause', ({ reason }) => { if (HOLDS.has(reason)) svc.hold(true, reason === 'menu' || reason === 'mic'); });
     ctx.bus.on('game:resume', () => { if (svc.held) svc.hold(false); });

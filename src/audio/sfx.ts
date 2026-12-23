@@ -5,7 +5,7 @@ export type Surface = 'tile' | 'wood' | 'carpet' | 'concrete' | 'metal' | 'grass
 
 export type SfxName =
   // Menü
-  | 'ui_hover' | 'ui_click' | 'ui_confirm' | 'ui_back' | 'ui_error'
+  | 'ui_hover' | 'ui_click' | 'ui_confirm' | 'ui_back' | 'ui_error' | 'system_error'
   // Fröhliche Welt
   | 'task_ok' | 'task_fail' | 'chime_happy' | 'pickup' | 'bird' | 'clock_tick'
   // Objekte und Räume
@@ -58,6 +58,8 @@ export interface SfxOpts {
   delay?: number;
   surface?: Surface;
   count?: number;
+  /** Schrecken: läuft über `engine.hard`. */
+  hard?: boolean;
   /** 'in' | 'out' bei breath; 'real' | 'fake' bei morgenlied */
   variant?: string;
 }
@@ -84,10 +86,10 @@ export class Sfx {
     const fn = this.table[name];
     if (!fn) return 0;
     const t = this.ctx.currentTime + (opts.delay ?? 0);
-    let dest: AudioNode = this.engine.buses.sfx.input;
+    let dest: AudioNode = opts.hard ? this.engine.hard : this.engine.buses.sfx.input;
     let emitter;
     if (opts.at) {
-      emitter = this.engine.createEmitter(opts.at, name === 'morgenlied' ? HUM_SPACE : undefined);
+      emitter = this.engine.createEmitter(opts.at, name === 'morgenlied' ? HUM_SPACE : { hard: opts.hard });
       dest = emitter.input;
     } else if (name === 'morgenlied') dest = this.engine.buses.voice.input;
     const g = opts.gain ?? 1;
@@ -526,6 +528,8 @@ export class Sfx {
       cam_blip: ui(1250, 0.05, 0.05, 'square'),
       scan: (d, t) => { tone(ctx, d, { freq: 300, freqEnd: 1800, t, dur: 0.9, gain: 0.06, attack: 0.05 }); tone(ctx, d, { freq: 305, freqEnd: 1820, t, dur: 0.9, gain: 0.04, attack: 0.05 }); return 1; },
       rec_start: (d, t) => { tone(ctx, d, { type: 'square', freq: 780, t, dur: 0.07, gain: 0.04 }); tone(ctx, d, { type: 'square', freq: 1170, t: t + 0.12, dur: 0.1, gain: 0.04 }); return 0.3; },
+      // Fehlerton eines Betriebssystems, das es nicht gibt (act4.song, falscher Absturz)
+      system_error: (d, t) => { for (const [f, w] of [[523, 0], [392, 0.13]] as const) for (const k of [1, 2, 3]) tone(ctx, d, { freq: f * k, t: t + w, dur: 0.7, gain: 0.16 / k ** 1.5, attack: 0.004, decay: true }); return 0.9; },
       sensor_fail: (d, t) => { for (let i = 0; i < 4; i++) tone(ctx, d, { type: 'square', freq: i % 2 ? 330 : 440, t: t + i * 0.22, dur: 0.18, gain: 0.1 }); thump(d, t, 55, 0.5, 0.4); return 1.1; },
       lockdown: (d, t) => {
         for (let i = 0; i < 3; i++) tone(ctx, d, { type: 'sawtooth', freq: 380, freqEnd: 760, t: t + i * 0.7, dur: 0.65, gain: 0.12, attack: 0.1 });

@@ -2,7 +2,7 @@
  * Musikregie: welches Thema in welchem Abschnitt läuft, wie heiß es dort zugeht und wann die Musik schweigt.
  * Reine Daten und Rechnung, geprüft in tests/audio.score.test.ts. Komponiert in tools/sound/musik.py.
  */
-export type Theme = 'mus_morgen' | 'mus_gang' | 'mus_keller' | 'mus_show' | 'mus_erinnerung' | 'mus_finale';
+export type Theme = 'mus_morgen' | 'mus_gang' | 'mus_keller' | 'mus_show' | 'mus_erinnerung' | 'mus_finale' | 'mus_sog' | 'mus_fremd';
 
 export interface Cue {
   theme: Theme | null;
@@ -27,9 +27,28 @@ export const ACT_CUES: Record<string, Cue> = {
   boot: C('mus_morgen', 0.55, 0, HELL),
   act1: C('mus_morgen', 0.6, 0, HELL),
   act2: C('mus_gang', 0.8, 0.4, { radio: 1 }),
-  act3: C('mus_gang', 0.85, 0.6, { radio: 1 }),
+  act3: C('mus_sog', 0.7, 0.6, { radio: 1 }),
   act4: C('mus_erinnerung', 0.75, 0.6, { rest: 35 }),
   ending: C(null, 0, 0.1, HELL),
+};
+
+/**
+ * Wo das Haus nach einem Satz schweigt: Zeilen-ID und Sekunden ohne Raumton und Musik (engine.still). Sparsam bleiben,
+ * sonst nutzt es sich ab. IDs, die es nicht mehr gibt, schaden nicht.
+ */
+export const STILL_AFTER: Record<string, number> = {
+  A3_ANR_07: 6, // Das war ein echter Mensch, und jetzt ist die Leitung tot.
+  A3_FAL_07: 5, // Hast du nicht zugehört?
+  A3_DIA_09: 7, // Für wen ist da gedeckt?
+  A3_SCL_Q4N: 6, // Auf einmal stand ich vor der Tür
+  A3_SCL_13: 7, // Was davor war, habe ich nicht gesehen.
+  A3_UMK_12: 6, // Da sitzt niemand. Auch du nicht.
+  A4_KOP_02: 4, A4_KOP_03: 8, // Keiner ist angekommen.
+  A4_JUN_02: 7, // Ich bin nicht angekommen.
+  A4_JUN_C2: 6, // … in keiner einzigen verabschiede ich mich.
+  A4_LIED_09: 13, // Bis gleich. Wer jetzt noch still ist, hat es geschafft.
+  A4_HAL_07: 5, // Bis gleich, Papa.
+  A4_HAL_11: 9, // Still ist es. Es fällt mir nicht mehr ein.
 };
 
 export const PHASE_CUES: Record<string, Cue> = {
@@ -50,7 +69,8 @@ export const PHASE_CUES: Record<string, Cue> = {
   'act2.darkroom': C('mus_keller', 0.45, 0.45, { wait: 15, rest: 60 }),
   'act2.phone': C(null, 0, 0.55),
 
-  // Akt 3: Suchen, dann die Sendung, dann hinunter.
+  // Akt 3: Der Boden gibt nach (mus_sog). Suchen, dann die Sendung, dann hinunter.
+  'act3.calls': C('mus_gang', 0.7, 0.55, { wait: 14, rest: 60, radio: 1 }),
   'act3.tv': C(null, 0, 0.55, { radio: 1 }),
   'act3.lures': C(null, 0, 0.6),
   'act3.cutting': C(null, 0, 0.5),
@@ -62,15 +82,19 @@ export const PHASE_CUES: Record<string, Cue> = {
   'act3.regler': C(null, 0, 0.55),
   'act3.blackout': C('mus_keller', 0.65, 0.7, { wait: 16 }),
   'act3.boiler': C('mus_keller', 0.8, 0.75, { wait: 5, play: 100, rest: 25 }),
-  'act3.dorm': C('mus_keller', 0.5, 0.65, { wait: 20, play: 50, rest: 60 }),
-  'act3.dontlook': C('mus_gang', 0.6, 0.8, { wait: 3 }),
-  'act3.reverse': C('mus_gang', 0.7, 0.75),
+  'act3.light': C('mus_fremd', 0.35, 0.55, { wait: 16, play: 50, rest: 60 }),
+  'act3.decoy': C('mus_fremd', 0.6, 0.6, { wait: 8 }),
+  // Hier atmet der ganze Saal, das ist Musik genug.
+  'act3.dorm': C(null, 0, 0.6),
+  'act3.home': C('mus_fremd', 0.7, 0.45, { wait: 6, rest: 40 }),
+  'act3.dontlook': C('mus_sog', 0.75, 0.8, { wait: 3 }),
+  'act3.reverse': C('mus_sog', 0.9, 0.75, { wait: 2, play: 100, rest: 25 }),
   'act3.meet': C('mus_erinnerung', 0.6, 0.45, { wait: 10 }),
 
   // Akt 4: Trauer, dann der Weg hinaus.
   'act4.stairs': C(null, 0, 0.6),
   'act4.song': C(null, 0, 0.3),
-  'act4.place': C('mus_gang', 0.7, 0.65, { wait: 12 }),
+  'act4.place': C('mus_fremd', 0.7, 0.65, { wait: 12 }),
   'act4.echo': C(null, 0, 0.7),
   'act4.return': C('mus_finale', 0.55, 0.8, { wait: 8, play: 90, rest: 20 }),
   'act4.erase': C(null, 0, 0.75),

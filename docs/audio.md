@@ -1,6 +1,6 @@
 # Sound und Musik (src/audio)
 
-Stand 22.12.2026: Aufnahmen (ElevenLabs, `public/sound/`, 6 MB) über erzeugten Klängen (WebAudio). Jeder aufgenommene Klang hat einen erzeugten Ersatz, der spielt, solange die Datei nicht geladen ist oder fehlt. **Nach Gehör hat das noch niemand geprüft**, nur Pegel und Spektren sind gemessen.
+Stand 22.12.2026: Aufnahmen (ElevenLabs, `public/sound/`, 6 MB) über erzeugten Klängen (WebAudio). Jeder aufgenommene Klang hat einen erzeugten Ersatz, der spielt, solange die Datei nicht geladen ist oder fehlt. Mischung neu am 23.12.2026, siehe unten. **Nach Gehör hat das noch niemand geprüft**, nur Pegel und Spektren sind gemessen.
 
 ## Aufbau
 | Datei | Inhalt |
@@ -15,6 +15,7 @@ Stand 22.12.2026: Aufnahmen (ElevenLabs, `public/sound/`, 6 MB) über erzeugten 
 | `radio.ts` | Hausfunk: Musik aus einem Lautsprecher im Nachbarraum |
 | `sfx.ts` | alle Einzelklänge: `TAKES` (Aufnahme und Pegel) und die erzeugte Fassung |
 | `shocks.ts` | Schocks: Aufnahme oben, erzeugter Bass darunter |
+| `loudness.ts` | misst jede Sprachaufnahme beim Laden und bringt sie auf die Ziel-Lautheit ihrer Figur |
 
 Neuer Raum: Eintrag in `ROOM_SOUNDS`, sonst schlägt `tests/audio.rooms.test.mjs` fehl.
 
@@ -24,9 +25,22 @@ Neuer Raum: Eintrag in `ROOM_SOUNDS`, sonst schlägt `tests/audio.rooms.test.mjs
 - **Türen und Schalter** klingen an ihrer Stelle. Was das Spiel in den ersten 1,2 s eines Abschnitts umbaut, bleibt stumm. `world:door` trägt dafür `slam`.
 - **Atempausen:** Ab Spannung 0,42 fallen Raumton und Musik alle ein bis zwei Minuten für 3 bis 6 s weg, danach kommt manchmal ein Geräusch.
 - **Hinhören:** Bei `blind_phase`, `listen`, `voice_lock`, `inventory` geht die Musik auf ein Viertel und nichts Zufälliges kommt nah heran. Das ist auch nötig, weil Lautsprecher ins Mikro streuen.
-- **Sprache:** Spricht jemand, gehen Musik (7 dB) und Raumton (4 dB) zurück.
+- **Sprache:** Spricht jemand, gehen Musik (8 dB), Raumton (6 dB) und Geräusche (3 dB) zurück, dazu eine Kerbe im Sprachbereich. Zufallsgeräusche warten, bis der Satz zu Ende ist.
 - **Summen:** Junas Morgenlied ist eine Spielregel und liegt deshalb auf dem Stimmen-Bus. Jeder Ton ist gleich laut (`humTone` in `sfx.ts`, rund -20 LUFS, wie die Sprechstimmen), Musik und Raumton treten so lange noch weiter zurück (`engine.attend`). Aus der Ferne trägt es weiter als Geräusche (8 m: rund 6 dB leiser). Das falsche Summen schwebt und fällt am Ende zu tief. Nur `src/story/hum.ts` spielt es, das Ereignis `story:hum` ist nur eine Meldung (Lautsprecher leuchtet).
 - **Schrecken der Horror-Schicht:** `scare(intensity)` wechselt zwischen passenden Schlägen und lässt nur 0,09 s Stille davor, damit Ton und Bild zusammen treffen. „Sanftere Schrecken“ gilt für jeden Schock.
+
+## Mischung (23.12.2026)
+Vorher lagen Raumton und Musik so laut wie die Stimmen, weil der gemeinsame Kompressor alles Leise um 6 dB anhob. Gemessen in 16 Stellen: Sprache im Sprachbereich -8 bis +5 dB gegenüber dem Rest. Jetzt sind es +9 bis +20 dB, und ein ruhiger Raum ist 8 bis 15 dB leiser als vorher.
+
+- **Wege im `engine.ts`:** Musik, Raumton, Geräusche und Hall laufen durch Dämpfung, Kerbe und Sammelbremse. **Stimmen**, **Herzschlag** (`pulse`) und **Schrecken** (`hard`) laufen daran vorbei. `unmakeup` nimmt den Kompressoren die eingebaute Anhebung.
+- **Stimmen:** `PROFILES[…].loud` ist die Ziel-Lautheit in LUFS. Neue Aufnahmen brauchen nichts, sie werden beim Laden gemessen. Das gilt auch für die eigene Stimme des Spielers (`voice.ts`). Mit dem Abstand werden Stimmen nur wenig leiser (7 m: 4 dB).
+- **Hall:** je Raum eigene erste Rückwürfe (`size`), Stimmen bekommen weniger Hall als Geräusche (`voice`). Beim Raumwechsel klingt der alte Raum aus.
+- **Klingende Dinge:** `PROP_SOUNDS`, je umgebautem Raum das eine Ding, das man dort hört (gerechnet in `tools/sound/raeume.py`). `sag`: Der Klang sackt mit der Spannung ab. Die Story greift ein: Wacht der Schlafsaal auf, hören alle auf zu atmen; die Bandmaschine im Archiv folgt `lauf`.
+- **Gesetzte Stille:** `STILL_AFTER` in `score.ts` (Zeile, Sekunden) und nach jedem starken Schreck, über `engine.still(sekunden)`. Raumton und Musik weg, Schritte und Stimmen bleiben. Sparsam einsetzen.
+- **Junas Lied** (`mus_lied`, act4.song): spielte vorher nie, der Cue hatte keinen Empfänger. Ganze Strophe, bei 42 s hängt der Ton (`score.jam`), ab 54 s bringt sie Sol Mi Do leise zu Ende. Ändert sich die Szene, `stuecke.py` mitziehen.
+- **Mikro:** Bei Zielen mit `sense` aus `MIC_SENSES` gilt dasselbe wie bei `LISTENING`. Messung mit nachgestellter Lautsprecher-Rückkopplung in `docs/mic.md`.
+
+**Messen:** `node tools/sound/mischung.mjs` (rund 90 s, `--nur saal`, `--wav ordner` zum Anhören). Endet mit Fehler, wenn eine Stimme im Mittel unter 6 dB Abstand hat.
 
 ## Musikregie (22.12.)
 `score.ts` legt je Abschnitt fest: `theme` (Schleife), `level`, `heat` (wo die Geschichte steht, mischt sich mit der Spannung der Horror-Schicht), `wait` (so lange ist nach dem Abschnittswechsel nur das Haus zu hören), `play` und `rest` (Musik und Pause im Wechsel). Fehlt ein Abschnitt, gilt der Eintrag seines Akts.
@@ -34,8 +48,10 @@ Neuer Raum: Eintrag in `ROOM_SOUNDS`, sonst schlägt `tests/audio.rooms.test.mjs
 | Thema | Wo |
 |---|---|
 | `mus_morgen` | Akt 1 und der falsche Morgen: leichte Fernsehmusik von 1979, gepfiffenes Morgenlied. Beim Ausfall bleibt das Band hörbar stehen |
-| `mus_gang` | allein im Haus: einzelne Klaviertöne, viel Leere |
-| `mus_keller` | Lager, Heizungskeller, Schlafsaal: Puls, Atem, Eisen, Chor hinter der Wand |
+| `mus_gang` | Akt 2, allein im Haus: einzelne Klaviertöne, viel Leere. Das Morgenlied findet seinen letzten Ton nicht |
+| `mus_sog` | Akt 3: ein Ton, der endlos fällt. Das Morgenlied landet jedes Mal zu tief |
+| `mus_fremd` | nachgebautes Zuhause, Köder, der Platz: Die Kopie spielt die Musik vom Morgen nach, stur und mit falschem Schluss |
+| `mus_keller` | Lager, Heizungskeller: Puls, Atem, Eisen, Chor hinter der Wand |
 | `mus_show` | Sendesaal, von fern auch Maske und Lichtbildvortrag: Kinoorgel |
 | `mus_erinnerung` | Archiv, Junas Zimmer: Klavier und Cello |
 | `mus_finale` | Rückweg, Flucht, Tür |

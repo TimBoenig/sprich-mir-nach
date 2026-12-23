@@ -1,4 +1,5 @@
 import type { AudioEngine } from './engine';
+import { smoothstep } from './synth';
 
 /**
  * Eine Schleife mit weichem Ein- und Ausblenden. `set(level)` genügt: Geladen wird erst, wenn sie
@@ -12,7 +13,10 @@ export class LoopLayer {
   private silentFor = 0;
   private closed = false;
 
-  constructor(private engine: AudioEngine, readonly name: string, dest: AudioNode) {
+  /** Bandgeschwindigkeit: `base` stellt die Story, `sag` ist, wie weit der Klang mit der Spannung absackt. */
+  private base = 1;
+
+  constructor(private engine: AudioEngine, readonly name: string, dest: AudioNode, private sag = 0) {
     this.gain = engine.ctx.createGain();
     this.gain.gain.value = 0;
     this.gain.connect(dest);
@@ -39,10 +43,21 @@ export class LoopLayer {
     src.loop = true;
     src.loopStart = clip.start;
     src.loopEnd = clip.end;
+    src.playbackRate.value = this.rate();
     src.connect(this.gain);
     // Nicht immer dieselbe Stelle, wenn man in den Raum zurückkommt.
     src.start(0, clip.start + (this.name.startsWith('mus_') ? 0 : Math.random() * (clip.end - clip.start)));
     this.src = src;
+  }
+
+  private rate(): number {
+    const t = this.engine.tension, k = this.sag * smoothstep(0.3, 0.95, t);
+    return this.base * (1 - k * (1 + 0.12 * Math.sin(this.engine.ctx.currentTime * 0.9)));
+  }
+
+  setSpeed(v: number, seconds = 1): void {
+    this.base = Math.max(0.05, v);
+    this.src?.playbackRate.setTargetAtTime(this.rate(), this.engine.ctx.currentTime, Math.max(0.02, seconds / 3));
   }
 
   /** Bandstopp: Die Schleife läuft hörbar aus. Danach `close`. */
@@ -51,6 +66,7 @@ export class LoopLayer {
   }
 
   update(dt: number): void {
+    if (this.sag && this.src) this.src.playbackRate.setTargetAtTime(this.rate(), this.engine.ctx.currentTime, 0.5);
     if (this.level > 0.001 || !this.src) return;
     this.silentFor += dt;
     if (this.silentFor > 25) this.release();
