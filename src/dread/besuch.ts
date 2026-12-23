@@ -159,8 +159,10 @@ export function createBesuch(env: BesuchEnv) {
         }
         unseen = visible ? 0 : unseen + dt;
         if (unseen > 8 || dist(pos) > 12) { end(); return; }
-        // Der Kiefer klappt nur auf, solange die Stimme läuft.
-        if (mouth !== rules.talking) { mouth = rules.talking; api()?.setFace?.(mouth ? 'schrei' : 'offen'); }
+        // Die Lippen gehen nur, solange die Stimme läuft. Es ist die des Spielers.
+        if (rules.talking && !mouth) { mouth = true; api()?.setFace?.('offen'); }
+        const l = ctx.services.tryGet('audio')?.echoLips?.();
+        if (rules.talking) api()?.lippen?.(null, l ? l.u : (age * 0.35) % 1, l ? l.pegel : 0.75);
         const s = rules.update(dt, { speaking: ctx.sensors.mic.speaking || ctx.sensors.mic.screaming, distance: dist(pos) });
         if (s === 'prompt') talk(false);
         else if (s === 'repeat') {

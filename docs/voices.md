@@ -17,6 +17,7 @@ Ziel: Man sieht und hört bei jeder gesprochenen Zeile, wer spricht und woher.
 - **Ton** (`src/audio/babble.ts`): Silben-Gemurmel je Sprecher, so lang wie die Zeile, räumlich an der Quelle.
   Keine Worte, nur Stimmfarbe: Juna hell, Durchsage flach mit Hall, Nachhall zerhackt und doppelt, Morgenroth tief mit Bandrauschen.
 - Farben: Juna gelb, Durchsage creme, Nachhall kaltblau, Morgenroth orange, Du mint. Rot bleibt allein der AUFNAHME-Lampe.
+- **Lippen**: Steht der Sprecher als Figur im Raum, bewegt er den Mund zur Aufnahme (`docs/figuren.md`, „Gesicht, Blick und Lippen“). Neue Aufnahmen brauchen dafür nichts Zusätzliches
 
 ## Echte Sprechstimmen (ElevenLabs, eleven_v4)
 

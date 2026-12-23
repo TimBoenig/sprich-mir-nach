@@ -26,7 +26,7 @@ export function wesenteile(wer: Wer, rig: GestaltRig, figur: Figur, materials: G
   if (wer === 'kameramann') return kameramann(rig, figur, mat);
   if (wer === 'tapetenmann') return tapetenmann(rig, mat);
   if (wer === 'blindekuh') return blindekuh(rig, figur, materials);
-  if (wer === 'kauernde') return kauernde(rig, mat);
+  if (wer === 'kauernde') return kauernde(rig, figur, mat);
   return undefined;
 }
 
@@ -271,7 +271,7 @@ function blindekuh(rig: GestaltRig, figur: Figur, materials: GestaltMaterials): 
 
 // ---------------------------------------------------------------- Die Kauernde
 
-function kauernde(rig: GestaltRig, mat: Mat): Zubehoer {
+function kauernde(rig: GestaltRig, figur: Figur, mat: Mat): Zubehoer {
   // Haar als hängende Ketten von Punkten: fällt über Schultern und Knie und läuft auf dem Boden aus
   const N = 74, K = 11, F = 3, GLIED = 0.115, rnd = zufall(57), haar = mat({ color: 'black', roughness: 0.42, grime: 0.6, doubleSided: true });
   const ansatz = Array.from({ length: N }, (_, i) => { const a = 0.36 + (i / N) * (Math.PI * 2 - 0.72) + rnd(-0.04, 0.04), vorn = Math.cos(a) > 0.80, h = vorn ? 0.098 : rnd(0.02, 0.105), r = Math.sqrt(Math.max(0, 1 - ((h - 0.02) / 0.112) ** 2)); return { p: new Vector3(Math.sin(a) * 0.086 * r, h, Math.cos(a) * 0.108 * r), breit: rnd(0.014, 0.026), l: rnd(0.72, 1.08) * (vorn ? 0.8 : 1), a }; });
@@ -283,7 +283,8 @@ function kauernde(rig: GestaltRig, mat: Mat): Zubehoer {
   const root = rig.pelvis.parent!.parent!; root.add(netz);
   const KUGELN: [Object3D, number, number, number, number][] = [[rig.head, 0, 0.055, 0.0, 0.108], [rig.spine, 0, 0.24, -0.01, 0.165], [rig.spine, 0, 0.06, 0, 0.165], [rig.pelvis, 0, 0, 0, 0.18], [rig.kneeL, 0, 0, 0, 0.085], [rig.kneeR, 0, 0, 0, 0.085], [rig.shoulderL, 0, 0, 0, 0.085], [rig.shoulderR, 0, 0, 0, 0.085]];
   const mitte = KUGELN.map(() => new Vector3()), v = new Vector3(), ort = new Vector3(), alt = new Vector3(NaN), um = new Matrix4();
-  let rest = 0;
+  let rest = 0, scheitel = 0;
+  const quer_ = new Vector3();
   const schritt = (h: number, ruhig: number): void => {
     for (let i = 0; i < N; i++) {
       const s = ansatz[i], o = i * K * 3, l = GLIED * s.l;
@@ -316,10 +317,14 @@ function kauernde(rig: GestaltRig, mat: Mat): Zubehoer {
       um.copy(root.matrixWorld).invert();
       // Jede Kette trägt drei schmale Strähnen, die sich nach unten voneinander lösen und ausdünnen
       const dreh = root.parent?.rotation.y ?? 0;
+      // Öffnet sie den Mund, teilt sich das Haar vor dem Gesicht wie ein Vorhang
+      scheitel = zu(scheitel, Math.min(1, form(figur, 'schrei') + 0.55 * form(figur, 'offen')), 7, dt);
+      quer_.setFromMatrixColumn(rig.head.matrixWorld, 0).normalize();
       for (let i = 0; i < N; i++) for (let f = 0; f < F; f++) for (let k = 0; k < K; k++) {
         const s = ansatz[i], q = (i * K + k) * 3, t = k / (K - 1), w = s.breit * (k === 0 ? 0.5 : 0.62 * (1 - t ** 3) + 0.03), a = s.a + dreh + 0.4 * Math.sin(i * 3 + k * 0.7), n = i * 7 + f * 2.4;
         const quer = (f - 1) * (s.breit * 0.75 + 0.045 * t * t) + 0.05 * t * Math.sin(k * 0.9 + n), laengs = 0.05 * t * Math.cos(k * 0.75 + n * 1.3);
-        const mx = P[q] + Math.cos(a) * quer + Math.sin(a) * laengs, mz = P[q + 2] - Math.sin(a) * quer + Math.cos(a) * laengs, cx = Math.cos(a) * w, cz = -Math.sin(a) * w, y = P[q + 1] + 0.0015 * f, z = ((i * F + f) * K + k) * 6;
+        const teil = scheitel * Math.cos(s.a) > 0.3 * scheitel ? Math.sign(s.p.x || 1) * scheitel * (0.15 - Math.min(0.1, Math.abs(s.p.x))) * Math.sin(Math.min(1, k / 2.5) * Math.PI * 0.5) * (1 - 0.35 * t) : 0;
+        const mx = P[q] + Math.cos(a) * quer + Math.sin(a) * laengs + quer_.x * teil, mz = P[q + 2] - Math.sin(a) * quer + Math.cos(a) * laengs + quer_.z * teil, cx = Math.cos(a) * w, cz = -Math.sin(a) * w, y = P[q + 1] + 0.0015 * f, z = ((i * F + f) * K + k) * 6;
         v.set(mx - cx, y, mz - cz).applyMatrix4(um); feld[z] = v.x; feld[z + 1] = v.y; feld[z + 2] = v.z;
         v.set(mx + cx, y, mz + cz).applyMatrix4(um); feld[z + 3] = v.x; feld[z + 4] = v.y; feld[z + 5] = v.z;
       }

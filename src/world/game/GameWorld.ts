@@ -435,6 +435,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     // Spiegelbild: Der Rohling sitzt uns gegenüber, also dreht er sich zur selben Bildschirmseite wie wir.
     const kopf = [clamp(deg(s.yaw), -60, 60), clamp(-deg(s.pitch), -35, 35), clamp(-deg(s.roll), -40, 40) + mirror.tiltAlone * 38] as const;
     call('spiegelbild', 'setHead', ...kopf); reihe.kopf(...kopf);
+    // Es ist ein Spiegel: Sein Mund geht mit
+    if (world.stimme > 0) call('spiegelbild', 'lippen', null, (now * 0.3) % 1, world.stimme);
   };
   // Ab 50 % trägt die Kopie auch außerhalb des Spiegels das Gesicht des Spielers (Story, Abschnitt 12)
   const kopieGesicht = new MirrorFace(ctx, 0.5, true);
@@ -803,6 +805,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     for (let i = timers.length - 1; i >= 0; i--) if ((timers[i].t -= dt) <= 0) { const t = timers.splice(i, 1)[0]; t.fn(); }
 
     world.setEyesClosed(ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
+    // Nur die Lautstärke, damit Figuren hinhören und Münder mitgehen können
+    { const m = ctx.sensors.mic; world.stimme = m.speaking || m.screaming ? clamp((m.level - 0.22) * 2.4, 0.15, 1) : 0; }
     world.update(dt);
     setpieces.update(dt, (style as { decay?: number } | undefined)?.decay ?? 0, ctx.sensors.camera.eyesClosed && ctx.sensors.camera.faceVisible);
     updateWeather(dt);

@@ -137,6 +137,7 @@ export class World implements WorldContext {
   private pinOwner: string | null = null;
   /** Vom Kamera-Modul gesetzt: Spieler hat die Augen zu. */
   eyesClosed = false;
+  stimme = 0;
   /** Laufzeit der Welt in Sekunden. */
   time = 0;
   /** Wie viele Räume weit durch offene Türen gezeichnet wird. */

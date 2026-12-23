@@ -1,5 +1,6 @@
 import type { AudioEngine } from './engine';
 import { Vec3, clamp, rand } from './synth';
+import { huelle, huelleBei, type Huelle, type Lippen } from '../world/style/lippen';
 
 export type VoiceMode =
   | 'plain' // so, wie aufgenommen (Mischpult: der Vergleich darf nichts anderes verändern)
@@ -65,6 +66,14 @@ export class VoiceEcho {
 
   get isPlaying(): boolean {
     return this.ctx.currentTime < this.playingUntil;
+  }
+
+  private laeuft: { h: Huelle; ab: number; tempo: number } | null = null;
+  /** Wo der zuletzt abgespielte Schnipsel gerade ist (erste Stimme, ohne die Echos), für die Lippen der Figuren. */
+  lippen(): Lippen | null {
+    const l = this.laeuft;
+    if (!l || !this.isPlaying) return null;
+    return huelleBei(l.h, (this.ctx.currentTime - l.ab) * l.tempo);
   }
 
   /** Anzahl erkannter, abspielbarer Sprachschnipsel. */
@@ -170,6 +179,7 @@ export class VoiceEcho {
     for (let i = 0; i < sn.length; i++) data[i] = sn[i] * k;
     if (mode === 'reverse') data.reverse();
 
+    this.laeuft = null;
     const start = ctx.currentTime + (opts.delay ?? 0);
     const g = opts.gain ?? 1;
     const spawn = (rate: number, at: Vec3 | undefined, gain: number, delay: number, extraNodes?: (src: AudioBufferSourceNode, out: AudioNode) => AudioNode) => {
@@ -189,6 +199,7 @@ export class VoiceEcho {
         gn.connect(this.engine.buses.voice.input);
       }
       src.start(start + delay);
+      this.laeuft ??= { h: huelle(data, buf.sampleRate), ab: start + delay, tempo: rate };
       this.playingUntil = Math.max(this.playingUntil, start + delay + buf.duration / rate);
     };
     const behind = opts.at ?? this.engine.behind(rand(0.5, 1.4), rand(-0.5, 0.5), 0.2);

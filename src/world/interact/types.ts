@@ -48,6 +48,8 @@ export interface WorldContext {
   readonly camera: THREE.PerspectiveCamera;
   /** Der Spieler hat gerade die Augen zu (Webcam). */
   readonly eyesClosed: boolean;
+  /** Wie laut der Spieler gerade spricht, 0 bis 1. 0 auch bei Geräuschen, die keine Stimme sind. */
+  readonly stimme?: number;
   /** Spieler an einen Platz binden (Stationen) und wieder lösen. */
   pinPlayer(pin: PlayerPin | null, owner?: string): void;
   setRoomLights(roomId: string, on: boolean, by?: 'player' | 'script'): void;
