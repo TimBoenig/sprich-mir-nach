@@ -1,6 +1,6 @@
 import { Euler, Quaternion, Vector3, type Group, type Mesh } from 'three';
 import { applyPose, festerZustand, formName, HEILE_POSES, ohneSchild, POSES, sheetGeometry, STANDING_POSES, type GestaltPose, type GestaltRig } from './gestalten';
-import { MIENEN, type Figur, type FigurForm } from './figur';
+import { GAESTE, MIENEN, type Figur, type FigurForm, type Gast } from './figur';
 import { mundBei, mundfolge, type Laut } from './lippen';
 import { KOPIE_GANZ, kopieStand, type Zubehoer } from './zubehoer';
 import { beinMass, beinSetzen, beinStellen, gang, gangbild, kriechen, standAus, zyklus, type BeinWinkel, type Fuss, type Gangart } from './gang';
@@ -129,7 +129,29 @@ const IRGENDWAS = mundfolge('ba le mo ni ra du se wa ko li ma fe to bi scha lu n
 /** Wie tief der Körper in einer Bodenhaltung liegt, je Form einmal gemessen. */
 const tiefen = new WeakMap<FigurForm, Map<string, { min: number; max: number }>>();
 
-export function createGestaltMotion(root: Group, options: { seed?: number; sit?: boolean; id?: string } = {}): GestaltMotion {
+/** Haltungen im Stehen, die jeder Gast auf seine Art einnimmt. */
+const STEHEND = new Set(['gerade', 'locker', 'schief', 'blick', 'zurueck', 'hoeflich']);
+/** Dieselbe Haltung, wie sie genau dieser Mensch steht: Standbein, runde oder gerade Schultern, ein Arm mehr gebeugt, Füße verschieden gestellt. */
+export function eigenart(p: GestaltPose, saat: number): GestaltPose {
+  const z = (i: number): number => { const x = Math.sin(saat * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const um = (i: number, weite: number): number => (z(i) * 2 - 1) * weite;
+  const plus = (r: [number, number, number] | undefined, x: number, y: number, w: number): [number, number, number] => [(r?.[0] ?? 0) + x, (r?.[1] ?? 0) + y, (r?.[2] ?? 0) + w];
+  // Das Standbein trägt, die Hüfte kippt darüber, die Schultern gleichen aus. Das andere Knie ist weich, der Fuß steht vor und nach außen.
+  const seite = z(0) < 0.5 ? 1 : -1, last = 0.35 + 0.65 * z(1), frei = 0.1 + 0.2 * last, rund = 0.02 + 0.12 * z(2);
+  const haende = p === POSES.hoeflich ? 0 : 1; // gefaltete Hände bleiben gefaltet
+  const spiel = (links: boolean): number => (links === seite > 0 ? 0 : 1);
+  return {
+    ...p,
+    pelvis: plus(p.pelvis, 0, um(3, 0.08), 0.06 * seite * last),
+    spine: plus(p.spine, rund, um(4, 0.1), -0.1 * seite * last), neck: plus(p.neck, 0.05 - rund * 0.6, 0, 0.05 * seite * last),
+    shoulderL: plus(p.shoulderL, haende * (um(5, 0.12) - rund), haende * 0.12, haende * -0.02), shoulderR: plus(p.shoulderR, haende * (um(6, 0.12) - rund), haende * -0.12, haende * 0.02),
+    elbowL: (p.elbowL ?? 0) + haende * (0.08 + 0.26 * z(7)), elbowR: (p.elbowR ?? 0) + haende * (0.08 + 0.26 * z(8)),
+    hipL: plus(p.hipL, -frei * 0.75 * spiel(true), 0.06 + 0.2 * z(9) * spiel(true), 0.03 - 0.06 * seite * last), hipR: plus(p.hipR, -frei * 0.75 * spiel(false), -0.06 - 0.2 * z(10) * spiel(false), -0.03 - 0.06 * seite * last),
+    kneeL: (p.kneeL ?? 0) + frei * spiel(true), kneeR: (p.kneeR ?? 0) + frei * spiel(false),
+  };
+}
+
+export function createGestaltMotion(root: Group, options: { seed?: number; sit?: boolean; id?: string; eigen?: boolean } = {}): GestaltMotion {
   const rig = root.userData.rig as GestaltRig;
   const figur = root.userData.figur as Figur;
   const body = root.userData.body as Group;
@@ -253,16 +275,25 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     }
     return t;
   };
+  /** Haltung dieser Figur: Gäste stehen jeder auf seine Art, sonst sieht eine Reihe wie Schaufensterpuppen aus. */
+  const eigene = new Map<string, GestaltPose>();
+  const haltung = (name: string): GestaltPose => {
+    const p = POSES[name] ?? POSES.schief;
+    if (!(options.eigen ?? GAESTE.includes(wer as Gast)) || !STEHEND.has(name)) return p;
+    let q = eigene.get(name);
+    if (!q) eigene.set(name, (q = eigenart(p, eigen)));
+    return q;
+  };
   /** Ziele aus der aktuellen Haltung ableiten. */
   const zieleSetzen = (): void => {
-    const p = POSES[pose] ?? POSES.schief;
+    const p = haltung(pose);
     const h = standAus(p, figur.ruhe, zielL, zielR);
     zielHoehe = BODEN.has(pose) ? (hang !== null ? 0 : -messen(pose).min) : h;
   };
   const kopfZiel = (): void => { kopfF[0].setze(cur.yaw); kopfF[1].setze(cur.pitch); kopfF[2].setze(cur.roll); };
   /** Sofort in der Haltung stehen, ohne Übergang. */
   const einrasten = (): void => {
-    const p = POSES[pose] ?? POSES.schief;
+    const p = haltung(pose);
     TEILE.forEach((t, i) => { for (let k = 0; k < 3; k++) winkelF[i][k].setze(p[t]?.[k] ?? 0); });
     KNICKE.forEach((t, i) => knickF[i].setze(p[t] ?? 0));
     FUSSTEILE.forEach((t, i) => { fussF[0][i].setze(zielL[t]); fussF[1][i].setze(zielR[t]); });
@@ -341,7 +372,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
   // ---------------------------------------------------------------- Ein Bild rechnen
   const rechne = (dt: number, time: number, L: number, dist: number, seen: boolean): void => {
     if (sheet) return; // unter dem Laken bleibt der Körper gerade, nur das Gesicht im Stoff bewegt sich
-    const p = POSES[pose] ?? POSES.schief;
+    const p = haltung(pose);
     const T = dauer || 0.3, amBoden = BODEN.has(pose);
     rennt = tempo > (rennt ? 1.9 : 2.3);
     const grund: Gangart = gangWahl ?? (pose.startsWith('kriechen') ? 'kriechen' : huelle() ? 'schleppen' : 'gehen'), art: Gangart = rennt && grund !== 'kriechen' ? 'rennen' : grund;

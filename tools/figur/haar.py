@@ -112,7 +112,7 @@ class Haar:
         gut = L[:, -1] > .018; C, NC, schicht, lift, haengt, ph, lg = C[gut], NC[gut], schicht[gut], lift[gut], haengt[gut], ph[gut], L[gut, -1]; m = len(C); NC = eins(NC); tan = eins(np.gradient(C, axis=1)); S = eins(np.cross(NC, tan)); C = C + NC * (lift[:, None] * np.sin(np.pi * np.clip(t * .85 + .12, 0, 1)))[..., None]
         if kr:
             # Wellen und Korkenzieher: Die Karte schraubt sich um ihre Bahn
-            A, lam = kr; w = ph[:, None] + t[None] * lg[:, None] / lam * 6.28; st = smooth(.05, .3, t)[None] * A; C = C + S * (st * np.sin(w))[..., None] + NC * (st * .8 * (1 + np.cos(w)))[..., None]; S = eins(S + NC * (.7 * np.sin(w + .8) * smooth(.1, .4, t)[None])[..., None])
+            A, lam = kr; w = ph[:, None] + t[None] * lg[:, None] / lam * 6.28; st = smooth(.05, .3, t)[None] * A * np.where(haengt, .0 if 'bild' in self.spec else 1., 1.)[:, None]; C = C + S * (st * np.sin(w))[..., None] + NC * (st * .8 * (1 + np.cos(w)))[..., None]; S = eins(S + NC * (.7 * np.sin(w + .8) * smooth(.1, .4, t)[None])[..., None])
         if art.get('pony'):
             # Einzelne Strähnen, die über die Stirn fallen: (Winkel am Haaransatz, Länge, wie weit sie zur Seite kippen in Grad)
             hinzu = []
@@ -205,8 +205,9 @@ def karten_malen(sp):
         if kraus: g, a = _straehnen(rng, b, H, 15, -.3, .16, 1.3, (0, .02), (.35, .95), .72)
         elif rolle: g, a = _straehnen(rng, b, H, 19, .30, .05, 2.6, (0, .05), (.66, 1.), .90)
         elif leer: g, a = _straehnen(rng, b, H, 9 if k > 2 else 13, .45, .03 + wel * .7, 2.6 if k < 3 else 2.0, (0, .10), (.6, 1.), .82)
+        elif 'bild' in sp: g, a = _straehnen(rng, b, H, 40 if k < 3 else 30, .25 if k < 4 else .5, wel, 1.35 if k < 3 else 1.1, (0, .22), (.58, 1.), .96)
         else: g, a = _straehnen(rng, b, H, 26 if k < 3 else 21, .30 if k < 4 else .45, wel, 2.3 if k < 3 else 1.9, (0, .34), (.62, 1.), .94)
-        ton = (.80, .86, .92, .97, 1.02, 1.08)[k]; f = h * ton * (1 + (hell - 1) * (0, .06, .14, .22, .28, .40)[k]); v = np.linspace(0, 1, H)[:, None]
+        ton = (.80, .86, .92, .97, 1.02, 1.08)[k]; ton = .94 + (ton - .94) * (.55 if 'bild' in sp else 1); f = h * ton * (1 + (hell - 1) * (0, .06, .14, .22, .28, .40)[k] * (.6 if 'bild' in sp else 1)); v = np.linspace(0, 1, H)[:, None]
         c = f[None, None] * g[..., None] ** (.8 if grau else 1.); c = c * (.72 + .28 * smooth(0, .25, v))[..., None]
         if rolle: c = c * (.66 + .46 * np.exp(-((v - .42) / .20) ** 2))[..., None]
         if not leer and not kraus and not rolle: c = c + (h * .5 + 12)[None, None] * (.30 * np.exp(-((v - .30 - .03 * np.sin(k * 2)) / .10) ** 2) * smooth(.9, 1.3, g))[..., None]
