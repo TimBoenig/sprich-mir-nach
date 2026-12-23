@@ -2,7 +2,7 @@
 """Baut public/sound/ aus den Rohaufnahmen (docs/audio.md, Abschnitt "Aufnahmen").
 
     python3 tools/sound/build.py <ordner-mit-rohaufnahmen>
-    python3 tools/sound/build.py --nur mus_pause      (nur diese eigenen Musikstücke neu, mit Komma getrennt, ohne Rohaufnahmen)
+    python3 tools/sound/build.py --nur mus_pause      (nur diese gerechneten Klänge neu, mit Komma getrennt, ohne Rohaufnahmen)
     python3 tools/sound/build.py --dazu bed_rain,thunder_far  (nur diese Aufnahmen neu, der Rest bleibt, wie er ist)
 
 Rohaufnahmen heißen <klang>-<nummer>.mp3. Braucht ffmpeg, numpy und scipy.
@@ -14,6 +14,7 @@ import glob, json, os, re, subprocess, sys
 import numpy as np
 from scipy.signal import butter, sosfilt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figuren import FIGUREN
 from musik import OWN
 from raeume import ROOMS
 from stuecke import SCORES
@@ -167,12 +168,27 @@ def keep_score(man, name):
     print(f'{name:16s} Stück, {len(y) / SR:.1f} s')
 
 
+def keep_shots(man, name, parts, kbps=72):
+    """Einzelklang: alle Varianten hintereinander in eine Datei, Beginn und Dauer ins Verzeichnis."""
+    out, marks, at = [np.zeros((int(LEAD * SR), 1))], [], LEAD
+    for p in (level(p, -18) for p in parts):
+        marks.append([round(at, 4), round(len(p) / SR, 4)])
+        gap = np.zeros((int(GAP * SR), 1))
+        out += [p, gap]
+        at += (len(p) + len(gap)) / SR
+    save(name, np.concatenate(out), kbps)
+    man['shots'][name] = marks
+    print(f'{name:16s} {len(marks)} Varianten, {at:.1f} s')
+
+
 def only(names):
     with open(os.path.join(OUT, 'manifest.json')) as fh:
         man = json.load(fh)
     for name in names:
         if name in SCORES:
             keep_score(man, name)
+        elif name in FIGUREN:
+            keep_shots(man, name, [fade(trim(highpass(p[:, None], 60))) for p in FIGUREN[name]()])
         else:
             y = OWN[name]()
             mono = name == 'mus_hausfunk' or name in ROOMS  # kommt von einer Stelle im Raum
@@ -198,7 +214,7 @@ def main(chosen=None):
             man = json.load(fh)
     else:
         write_manifest(man)
-        only([*OWN, *SCORES])
+        only([*OWN, *FIGUREN, *SCORES])
         with open(os.path.join(OUT, 'manifest.json')) as fh:
             man = json.load(fh)
     for name, files in groups.items():
@@ -223,16 +239,7 @@ def main(chosen=None):
             lv = np.array([20 * np.log10(env(p).max()) for p in parts])
             order = np.argsort(np.abs(lv - np.median(lv)))[:9 if step else 5]
             parts = [parts[i] for i in sorted(order)]
-        parts = [level(p, -18) for p in parts]
-        out, marks, at = [np.zeros((int(LEAD * SR), 1))], [], LEAD
-        for p in parts:
-            marks.append([round(at, 4), round(len(p) / SR, 4)])
-            gap = np.zeros((int(GAP * SR), 1))
-            out += [p, gap]
-            at += (len(p) + len(gap)) / SR
-        save(name, np.concatenate(out), 72)
-        man['shots'][name] = marks
-        print(f'{name:16s} {len(marks)} Varianten, {at:.1f} s')
+        keep_shots(man, name, parts)
     write_manifest(man)
     size = sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, '*')))
     print(f'{len(man["shots"])} Klänge, {len(man["loops"])} Schleifen, {size / 1e6:.1f} MB')

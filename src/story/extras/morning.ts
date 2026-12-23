@@ -194,7 +194,9 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
     }
   } finally { clear(); }
 
-  // Der Morgen reißt.
+  // Der Morgen reißt. Erst hören nur die Vögel auf.
+  s.cue('stille:5');
+  await s.wait(1.9);
   place(null);
   s.decay(1);
   s.cue('lights.out:all');

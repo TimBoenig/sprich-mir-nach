@@ -1,7 +1,7 @@
 /**
  * The Morgenlied (story.md §6): three tones like "Mor-gen-rot", semitones 0 −3 −7 (Sol Mi Do), ~0.7 s each,
- * last tone double. False version falls too far at the end (−9, Sol Mi Sib) and sounds sour. Juna ALWAYS hums before she speaks:
- * this is a game rule, so the hum must exist even without the audio module (synth fallback here).
+ * last tone double. False version falls too far at the end (−9, Sol Mi Sib) and sounds sour. Juna hums whenever she starts to speak
+ * (see Vorsummen): this is a game rule, so the hum must exist even without the audio module (synth fallback here).
  * The audio module can replace it by providing sounds 'hum.full' | 'hum.two' | 'hum.wrong' | 'hum.broken'.
  */
 import type { GameContext } from '@core';
@@ -24,6 +24,32 @@ export function humNotes(kind: HumKind): number[] {
 export function humSeconds(kind: HumKind): number {
   const n = humNotes(kind).length;
   return kind === 'full' || kind === 'wrong' ? (n + 1) * TONE : n * TONE * 0.8;
+}
+
+/** Hier gibt sich eine andere Stimme als Juna aus, oder ihr Summen entscheidet, was man tun soll: Sie summt vor jedem Satz, mit Untertitel. */
+export const SUMMT_IMMER: ReadonlySet<string> = new Set([
+  'act3.lures', 'act3.fakejuna', 'act3.show', 'act3.blindwalk', 'act3.decoy', 'act3.dontlook',
+  'act4.stairs', 'act4.memory', 'act4.room', 'act4.return', 'act4.corridor', 'act4.morning',
+]);
+/** Nach so vielen Sekunden Schweigen meldet sie sich neu und summt wieder. */
+export const NEU_NACH = 14;
+
+/**
+ * Wann Juna vorher summt. Die Regel „Was nicht summt, bin nicht ich“ bleibt wahr: Sie summt immer, wenn sie anfängt zu reden.
+ * Redet sie einfach weiter, summt sie nicht vor jedem Satz neu (vorher 204-mal im Spiel, jedes Mal gut eine Sekunde Warten).
+ * Hat inzwischen jemand anderes gesprochen, muss sie sich wieder ausweisen.
+ */
+export class Vorsummen {
+  private phase = '';
+  private bis = -Infinity;
+  /** Vor einer Zeile von Juna: Muss sie jetzt summen? */
+  noetig(phase: string, now: number): boolean {
+    return SUMMT_IMMER.has(phase) || phase !== this.phase || now > this.bis + NEU_NACH || now < this.bis - 60;
+  }
+  /** Eine Zeile beginnt. `ende`: wann sie voraussichtlich vorbei ist. */
+  gesprochen(speaker: string, phase: string, ende: number): void {
+    if (speaker === 'JUNA') { this.phase = phase; this.bis = ende; } else this.phase = '';
+  }
 }
 
 let ownCtx: AudioContext | null = null;

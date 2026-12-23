@@ -8,6 +8,7 @@ Stand 22.12.2026: Aufnahmen (ElevenLabs, `public/sound/`, 6 MB) über erzeugten 
 | `rooms.ts` | Daten: je Raum Raumton, Hall, Eigenschaften (`traits`); klingende Requisiten; Bodenbeläge; schwere Türen; welche Situationen Hinhören (`LISTENING`) oder Antreiben (`DRIVING`) sind; Dämpfung durch Wände |
 | `house.ts` | hört auf `world:*` und `horror:event` und setzt das um: Raum, Boden, Türen, Schalter, Taschenlampe, Dinge in der Hand |
 | `samples.ts`, `loops.ts` | lädt Einzelklänge im Hintergrund, Schleifen erst bei Bedarf; gibt ungenutzte nach 25 s frei |
+| `figuren.ts` | jede Figur klingt nach sich selbst (Abschnitt „Figuren“) |
 | `ambience.ts` | Raumton, `houseEvents` (was das Haus gerade von sich gibt), Herzschlag, Atempausen |
 | `score.ts` | **Musikregie**: Thema, Pegel, Dramaturgie und Pausen je Abschnitt (reine Daten) |
 | `music.ts` | spielt Thema, Schichten und Spieluhr, Mischung in `musicMix` |
@@ -20,7 +21,7 @@ Stand 22.12.2026: Aufnahmen (ElevenLabs, `public/sound/`, 6 MB) über erzeugten 
 Neuer Raum: Eintrag in `ROOM_SOUNDS`, sonst schlägt `tests/audio.rooms.test.mjs` fehl.
 
 ## Was der Spieler hört
-- **Räume:** eigener Raumton, Hall und Bodenbelag. Uhren ticken (stehengebliebene nicht), Kühlschrank, Ofen und Bandschleifen brummen am richtigen Ort. Stimmkabinen und Junas Zimmer sind schalltot, dort gibt es keine Zufallsgeräusche. Im Heizungskeller dämpfen die Cues `boiler:quiet`, `boiler:loud`, `boiler:off` Raumton, Ofen und Musik in den stillen Pausen auf ein Fünftel: Aufkochen gegen Stille gut 20 dB, vorher war beides etwa gleich laut (gemessen am Ausgang, nicht gehört).
+- **Räume:** eigener Raumton, Hall und Bodenbelag. Uhren ticken (stehengebliebene nicht), Kühlschrank, Ofen und Bandschleifen brummen am richtigen Ort. Stimmkabinen und Junas Zimmer sind schalltot, dort gibt es keine Zufallsgeräusche, nur ihren leisen eigenen Klang. Im Heizungskeller dämpfen die Cues `boiler:quiet`, `boiler:loud`, `boiler:off` Raumton, Ofen und Musik in den stillen Pausen auf ein Fünftel: Aufkochen gegen Stille gut 20 dB, vorher war beides etwa gleich laut (gemessen am Ausgang, nicht gehört).
 - **Wände:** Geräusche aus anderen Räumen klingen dumpf, durch eine offene Tür weniger. Ausnahmen: Stimmen, alles unter 2,5 m, Augen zu, `LISTENING`.
 - **Türen und Schalter** klingen an ihrer Stelle. Was das Spiel in den ersten 1,2 s eines Abschnitts umbaut, bleibt stumm. `world:door` trägt dafür `slam`.
 - **Atempausen:** Ab Spannung 0,42 fallen Raumton und Musik alle ein bis zwei Minuten für 3 bis 6 s weg, danach kommt manchmal ein Geräusch.
@@ -41,6 +42,34 @@ Vorher lagen Raumton und Musik so laut wie die Stimmen, weil der gemeinsame Komp
 - **Mikro:** Bei Zielen mit `sense` aus `MIC_SENSES` gilt dasselbe wie bei `LISTENING`. Messung mit nachgestellter Lautsprecher-Rückkopplung in `docs/mic.md`.
 
 **Messen:** `node tools/sound/mischung.mjs` (rund 90 s, `--nur saal`, `--wav ordner` zum Anhören). Endet mit Fehler, wenn eine Stimme im Mittel unter 6 dB Abstand hat.
+
+## Figuren (23.12.2026)
+Bis dahin teilten sich alle Figuren `barefoot_step`, `breath` und `sub_boom`. Jetzt hat jede ihr Geräusch (`FIGUR_KLANG` in `figuren.ts`, gerechnet in `tools/sound/figuren.py`). **Szenen müssen nichts tun:** Spielen sie `barefoot_step` oder `breath` dort, wo eine Figur steht, kommt deren Klang. Bewegt sich eine Figur stumm, hört man ihre Schritte trotzdem. Steht sie nur da, meldet sie sich alle 5 bis 15 s (höchstens die zwei nächsten bis 8 m).
+
+| Figur | Schritt | Steht da, atmet |
+|---|---|---|
+| **Kopie** | macht jeden Schritt des Spielers 0,6 s später nach, in seinen Schuhen | atmet nur ein, nie aus; starrt man sie 1,5 s an, knirschen beim Grinsen die Zähne |
+| Pförtner | Schuhe und Schlüsselbund | im Türgesicht dreht sich ein Schlüssel |
+| Kameramann | Stativspitze, Motor | der Film läuft, die Schärfe fährt nach |
+| Mann aus der Tapete | Papier | eine Bahn reißt weiter |
+| Blinde Kuh | Hände tasten | zählt summend hinter den Händen |
+| Kauernde | nasses Haar | Schluchzen ohne Stimme, ein Tropfen |
+| Lauscher | Messinggelenk | der Raum klingt wie in einer Muschel |
+| Nachhall | loses Band | viele Münder fangen ein Wort an |
+| Margit | Brillenkette | redet gegen die Haut (nur ohne Gesicht) |
+| Morgenroth | Schuhe | pfeifender alter Atem |
+| Gäste | heil: Schuhe, leer: barfuß, ein Bein schleift nach | nichts |
+
+- **Um die Kopie verstummt der Raum:** Ab 6 m sackt der Raumton weg, auf Armlänge bleiben 15 % (`ambience.setNear`). Das merkt man ohne Kopfhörer und ohne Richtung.
+- Beim Hinhören, während jemand spricht und in gesetzter Stille meldet sich niemand von selbst. Schritte der Szenen bleiben.
+- Ein neuer Körper braucht einen Eintrag in `FIGUR_KLANG`, sonst klingt er wie ein Gast. `tests/audio.figuren.test.mjs` prüft alle wichtigen.
+- Prüfen im laufenden Spiel: `node tools/playtest/klang.mjs kopie pfoertner` schreibt mit, was klingt.
+
+## Eigener Klang je Raum
+Jeder Raum hat mindestens eine Quelle, die es sonst nirgends gibt: entweder ein klingendes Ding (`PROP_SOUNDS`) oder `own` in `ROOM_SOUNDS` (`prop`: von welcher Requisite er kommt, sonst Raummitte). Gerechnet in `tools/sound/raeume.py`. Beim Hinhören geht `own` auf 30 % zurück. Neue Räume brauchen beides nicht doppelt, der Test meldet Räume ohne eigenen Klang.
+
+## Stille vor dem Schlag
+Vor den sieben großen Schlägen (`SCHLAEGE`) wird es ganz still: Musik, Raumton, Regen, Zufall und Herzschlag weg, gemessen kein Signal außer den Geräuschen der Szene. Ab welcher Zeile oder welchem Cue, steht in `VOR_DEM_SCHLAG` (`score.ts`). Nach dem Schlag kommt erst das Herz wieder, dann über 6 s der Raum. Andere Szenen nehmen den Cue `stille:<sekunden>` (`stille:0` bricht ab). Nur für wirklich große Momente, sonst nutzt es sich ab.
 
 ## Musikregie (22.12.)
 `score.ts` legt je Abschnitt fest: `theme` (Schleife), `level`, `heat` (wo die Geschichte steht, mischt sich mit der Spannung der Horror-Schicht), `wait` (so lange ist nach dem Abschnittswechsel nur das Haus zu hören), `play` und `rest` (Musik und Pause im Wechsel). Fehlt ein Abschnitt, gilt der Eintrag seines Akts.

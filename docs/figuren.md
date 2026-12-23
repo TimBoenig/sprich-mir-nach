@@ -9,6 +9,9 @@ Tims Urteil über Fassung 3 (Puppe im Kittel mit Gipsmaske): schlechtes Modell, 
 
 Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den Raum gerade betritt. Starrt er neun Sekunden lang, geschieht es vor seinen Augen. Passt zur Geschichte: Die Rohlinge waren Gäste.
 
+
+Wie jede Figur klingt, steht in `audio.md`, Abschnitt „Figuren“. Es geschieht von selbst nach `wer`.
+
 ## Die zehn Gäste
 
 | Name | Wer | Woran man ihn erkennt |

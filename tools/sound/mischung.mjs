@@ -41,6 +41,18 @@ const SCENES = {
   a4_hallraum: at('hallraum', 'act4.echo', 0.7, ['schallkammer'], [line(22, 'A4_HAL_09', 'JUNA', 6)]),
   a4_flucht: at('sonnengang', 'act4.corridor', 1, ['gangschlund'], [line(12, 'A4_RUE_07', 'JUNA', 7)]),
   schreck: at('sonnengang', 'act3.calls', 0.6, ['gangschlund'], [{ t: 12, shock: 'hit' }], 24),
+  // Figuren im Raumton, je zwei Schritte und das, was sie von selbst tun (src/audio/figuren.ts), 2,5 m entfernt
+  figuren: at('foyer', 'act3.calls', 0.6, [], [['barefoot_step', 'fig_kopie_atem'], ['fig_schluessel', 'fig_schloss'], ['fig_stativ', 'fig_filmlauf'], ['fig_papier', 'fig_riss'], ['fig_tasten', 'fig_summen'], ['fig_nass', 'fig_schluchzen'],
+    ['fig_messing', 'fig_horchen'], ['fig_bandschritt', 'fig_muender'], ['fig_kette', 'fig_haut'], ['footstep', 'fig_pfeifatem'], ['fig_nachziehen', 'fig_kopie_zaehne']]
+    .flatMap(([a, b], i) => [{ t: 8 + i * 6, sfx: a, dist: 2.5, reach: 1.6 }, { t: 8.7 + i * 6, sfx: a, dist: 2.5, reach: 1.6 }, { t: 9.7 + i * 6, sfx: b, dist: 2.5, gain: 0.85, reach: 2 }]), 76),
+  // Die Kopie kommt näher: eigene Schritte, ihre 0,6 s später, der Raum sackt weg
+  kopie: at('regie', 'act4.erase', 0.6, [], [...Array.from({ length: 16 }, (_, i) => [{ t: 8 + i * 0.75, sfx: 'footstep', surface: 'carpet', gain: 0.8 }, { t: 8.6 + i * 0.75, sfx: 'footstep', surface: 'carpet', gain: 0.9, dist: 5 - i * 0.25, up: -1.5, reach: 2.4 }]).flat(),
+    ...Array.from({ length: 12 }, (_, i) => ({ t: 8 + i, near: i / 11 })), { t: 21.5, sfx: 'fig_kopie_atem', dist: 1.2, gain: 0.85, reach: 2 }, { t: 25, sfx: 'fig_kopie_zaehne', dist: 1.2, reach: 2.4 }], 30),
+  // Totenstille vor dem Schlag (score.ts, VOR_DEM_SCHLAG)
+  stille: at('abgleich', 'act3.reverse', 0.75, ['schirmspiegel'], [{ t: 10, call: 'still', args: [30, 1, true] }, ...[15, 15.6, 16.2].map((t) => ({ t, sfx: 'barefoot_step', dist: 2 })), { t: 19, shock: 'hit' }, { t: 20.8, call: 'endStill', args: [6] }], 32),
+  // Räume mit neuem eigenen Klang
+  ...Object.fromEntries([['vorplatz', 0.05], ['innenhof', 0.45], ['foyer', 0.5], ['regie', 0.3], ['maske', 0.7], ['schleuse', 0.7], ['geraeuschkammer', 0.6], ['hoftreppe', 0.6], ['stimmkabine_1', 0.1], ['stimmkabine_2', 0.7]]
+    .map(([r, t]) => [`raum_${r}`, at(r, t < 0.2 ? 'act1.booth' : 'act3.calls', t, [], [line(16, 'A3_KEL_01', 'JUNA', 4)], 26)])),
   schrei: at('sonnengang', 'act3.calls', 0.6, ['gangschlund'], [{ t: 12, shock: 'scream' }], 24),
 };
 
