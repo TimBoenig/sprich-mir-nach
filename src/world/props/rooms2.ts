@@ -452,7 +452,7 @@ registerProp('schlaefer', (b) => {
   /**
    * Eine Schlafende im Bett: Kopf auf dem Kissen (-Z), Körper unter der Decke, die sich hebt und senkt.
    * Der Atem stockt, wenn der Spieler nah ist. Schaut man weg, dreht sich der Kopf zu ihm; beim Blinzeln sind die Augen offen.
-   * params: pose 'sitzen' setzt sie auf (die Story ändert das hinter dem Rücken des Spielers).
+   * params: pose 'sitzen' setzt sie auf, decke false lässt die eigene Decke weg (Schlafsaal: eine für alle, props/nachtsaal.ts).
    * api: setHead(Grad), setUp(0..1) richtet sie langsam auf, setArms ohne Wirkung (gleiche Schnittstelle wie rohling)
    */
   const wool = b.m({ color: b.p('color', 'petrol'), pattern: 'carpet', grime: 1.4, roughness: 1, patternInObjectSpace: true } as never);
@@ -469,11 +469,11 @@ registerProp('schlaefer', (b) => {
     p.setXYZ(i, Math.sign(x) * Math.min(Math.abs(x), 0.455), 0.565 + y, z); base[i] = 0.565 + y;
   }
   g.computeVertexNormals();
-  const m = put(blanket, new THREE.Mesh(g, wool)); m.userData.ownGeometry = true; m.castShadow = true; m.receiveShadow = true;
+  const m = put(blanket, new THREE.Mesh(g, wool)); m.visible = b.p('decke', true); m.userData.ownGeometry = true; m.castShadow = true; m.receiveShadow = true;
   // Auf dem Rücken: Kopf bei -Z, Gesicht nach oben, Beine unter der Decke
   const lie = put(b.group, part('oberkoerper'), 0, 0.565, 0.84, -Math.PI / 2);
   const figur = new Figur(b.ctx.style.materials, lie, `${gastFuer(b.id)}_leer`), rig = figur.gelenke, head = rig.head;
-  for (const s of ['L', 'R'] as const) { rig[`hip${s}`].rotation.x = 0.03; rig[`shoulder${s}`].rotation.x = 0.34; }
+  for (const s of ['L', 'R'] as const) { rig[`hip${s}`].rotation.x = b.p('decke', true) ? 0.03 : 0.27; rig[`shoulder${s}`].rotation.x = b.p('decke', true) ? 0.34 : 0; }
   let offen = false, time = 0;
   let roll = (rnd() - 0.5) * 0.5, target = roll, up = b.p<string>('pose', 'liegen') === 'sitzen' ? 1 : 0, wantUp = up, wait = 1, phase = rnd() * 6, manual = false, hold = 0;
   const cam = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
@@ -482,12 +482,12 @@ registerProp('schlaefer', (b) => {
     b.ctx.camera.getWorldPosition(cam); b.ctx.camera.getWorldDirection(dir); head.getWorldPosition(w);
     const to = w.clone().sub(cam), dist = to.length(), seen = !b.ctx.eyesClosed && to.dot(dir) / Math.max(0.01, dist) > 0.7, decay = (b.ctx.style as { decay?: number }).decay ?? 0;
     phase += dt * (dist < 1.6 ? 0.12 : 1.05); // hält den Atem an
-    if (++tick % 3 === 0 && dist < 14) { const k = 0.5 + 0.5 * Math.sin(phase); for (let i = 0; i < p.count; i++) { const z = p.getZ(i); p.setY(i, base[i] + 0.02 * k * Math.exp(-((z + 0.2) ** 2) / 0.12)); } p.needsUpdate = true; }
+    if (m.visible && ++tick % 3 === 0 && dist < 14) { const k = 0.5 + 0.5 * Math.sin(phase); for (let i = 0; i < p.count; i++) { const z = p.getZ(i); p.setY(i, base[i] + 0.02 * k * Math.exp(-((z + 0.2) ** 2) / 0.12)); } p.needsUpdate = true; }
     if (!seen && !manual && decay > 0.2) { wait -= dt; if (wait <= 0) { wait = 0.8 + rnd() * 2; const l = b.group.worldToLocal(cam.clone()); target = THREE.MathUtils.clamp(-Math.atan2(l.x, 0.7), -1.35, 1.35); roll = target; } }
     if (b.ctx.eyesClosed) hold = 0.2; else hold -= dt; const o = decay > 0.3 && (b.ctx.eyesClosed || hold > 0); if (o !== offen || !time) { offen = o; time = 1; figur.gesichtsform('zu', o ? 0 : 1); figur.gesichtsform('offen', o ? 1 : 0); }
     figur.entfernung(dist);
     head.rotation.y += (-roll - head.rotation.y) * Math.min(1, dt * 6);
-    up += (wantUp - up) * Math.min(1, dt * 1.2); rig.spine.rotation.x = 0.2 + up * 1.05;
+    up += (wantUp - up) * Math.min(1, dt * 2.6); rig.spine.rotation.x = 0.2 + up * 1.05;
   });
   b.api('setHead', ((d: number) => { manual = true; roll = deg(-d); }) as never); b.api('releaseHead', (() => { manual = false; }) as never); b.api('setUp', ((v: number) => { wantUp = v; }) as never); b.api('setArms', (() => {}) as never);
   b.anchor('head', head); b.anchor('face', figur.gesicht);

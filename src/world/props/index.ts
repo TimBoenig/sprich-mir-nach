@@ -6,6 +6,7 @@ import './stations';
 import './story';
 import './rooms2';
 import './kessel';
+import './nachtsaal';
 import './aquarium';
 import './lager';
 import './schirmspiegel';

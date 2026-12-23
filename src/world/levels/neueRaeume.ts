@@ -1,4 +1,5 @@
 import type { ConnectionDef, PropDef, RoomDef, SpawnDef } from '../core/defs';
+import { SAAL, SCHLAEFER } from '../props/nachtsaal';
 import { tr } from '../../i18n/lang';
 import { foyerDunkel } from './dunkelkammer';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
@@ -212,34 +213,30 @@ const heizungskeller: RoomDef = {
 
 // ---------------------------------------------------------------- Schlafsaal und Hoftreppe
 
-const schlafSize = { w: 6.4, d: 9.6 };
-const BETTEN: { x: number; z: number; rot: number; nr: string }[] = [
-  ...[2.1, 3.65, 5.2, 6.75].map((z, i) => ({ x: 1.12, z, rot: 90, nr: String(405 + i).padStart(4, '0') })),
-  ...[2.45, 4.0, 5.55, 7.1].map((z, i) => ({ x: 5.28, z, rot: -90, nr: String(410 + i).padStart(4, '0') })),
-];
-const DECKEN = ['petrol', 'clay', 'mint', 'petrol', 'brown', 'petrol', 'clay', 'mint'];
+const schlafSize = { w: SAAL.w, d: SAAL.d };
+/** Wie lange die Andenken zu Hause bleiben durften. Reihenfolge wie SCHLAEFER. */
+const ZURUECK = [tr('0405\nzurück nach 9 Tagen'), tr('0406\nzurück nach 1 Nacht'), tr('0407\nzurück nach 3 Nächten'), tr('0408\nzurück nach 2 Wochen'), tr('0410\nzurück nach 6 Tagen'), tr('0411\nzurück nach 1 Stunde'), tr('0412\nzurück, Kind weint'), tr('0413\nnicht abgeholt')];
 const schlafsaal: RoomDef = {
   id: 'schlafsaal', name: 'Schlafsaal', x: 23.6, z: -9.8, ...schlafSize, y: UNTEN, h: 2.9, surface: 'linoleum', tags: ['finster'], wainscot: false,
-  floor: { color: 'fog', pattern: 'tiles', patternScale: 0.4, grime: 1.4 }, wall: { color: 'mint', grime: 1.6 },
-  lamps: [{ x: 3.2, z: 1.8, range: 6 }, { x: 3.2, z: 5.0, range: 6 }, { x: 3.2, z: 8.2, range: 6 }],
+  floor: { color: 'brown', grime: 1.4 }, wall: { color: 'cream', grime: 1.4 },
+  // Die mittlere Lampe ist das Nachtlicht. Ihre Stärke kommt aus setpieces.ts
+  lamps: [{ x: 3.2, z: 1.4, y: 2.75, range: 6, fixture: 'none' }, { x: SAAL.licht.x, z: SAAL.licht.z, y: 1.75, range: 5.5, kind: 'point', color: 'sun', intensity: 0.35, always: true, fixture: 'none' }, { x: 3.2, z: 7.9, y: 2.75, range: 6, fixture: 'none' }],
   triggers: [{ id: 'schlaf_betreten', once: true }, { id: 'schlaf_mitte', x: 0, z: 4, w: 6.4, d: 2.4 }],
   props: [
-    ...BETTEN.flatMap((p, i): PropDef[] => [
-      { id: `schlaf_bett_${i}`, type: 'krankenbett', x: p.x, z: p.z, rot: p.rot, params: { nr: p.nr, state: 'belegt' } },
-      { id: `schlaf_r_${i}`, type: 'schlaefer', x: p.x, z: p.z, rot: p.rot, params: { color: DECKEN[i] } },
+    { id: 'schlaf_saal', type: 'nachtsaal', x: 0, z: 0 },
+    ...SCHLAEFER.flatMap((p, i): PropDef[] => [
+      { id: `schlaf_r_${i}`, type: 'schlaefer', x: p.x, z: p.z, rot: p.rot, params: { decke: false } },
+      { id: `schlaf_nr_${i}`, type: 'schild', ...wall(schlafSize, p.seite === 'w' ? 'w' : 'e', p.z, 1.33), params: { text: ZURUECK[i], w: 0.32, aspect: 2.7, art: 'zettel' } },
     ]),
-    { id: 'schlaf_bett_0416', type: 'krankenbett', x: 5.28, z: 0.9, rot: -90, params: { nr: '0416', state: 'offen', color: 'coral' } },
-    { id: 'schlaf_bett_0417', type: 'krankenbett', x: 5.28, z: 8.65, rot: -90, params: { nr: '0417', state: 'gemacht', color: 'sun' } },
-    { id: 'schlaf_stuhl', type: 'stuhl', x: 3.75, z: 8.95, rot: 90, params: { color: 'petrol' } },
-    { id: 'schlaf_wagen', type: 'rollwagen', x: 2.75, z: 0.4 },
-    { id: 'schlaf_akte', type: 'heft', x: 2.95, z: 0.42, y: 0.93, rot: -8, params: { text: tr('AKTE 0417\nSchlafplatz'), w: 0.2, color: 'sun' } },
-    ...[2.88, 4.43, 5.98].map((z, i): PropDef => ({ id: `schlaf_vorhang_w${i}`, type: 'bettvorhang', x: 1.05, z, rot: 90, params: { len: i === 1 ? 0.7 : 1.9 } })),
-    ...[1.68, 4.78, 7.88].map((z, i): PropDef => ({ id: `schlaf_vorhang_e${i}`, type: 'bettvorhang', x: 5.35, z, rot: 90, params: { len: 1.9 } })),
-    { id: 'schlaf_nacht_1', type: 'nachttisch', x: 6.12, z: 3.22, rot: -90 }, { id: 'schlaf_nacht_2', type: 'nachttisch', x: 6.12, z: 6.32, rot: -90 }, { id: 'schlaf_nacht_3', type: 'nachttisch', x: 0.28, z: 7.6, rot: 90 },
-    plakat('schlaf_plakat', schlafSize, 'n', 4.0, 'ruhe', 0.55, 1.6),
-    { id: 'schlaf_heizung', type: 'heizkoerper', ...wall(schlafSize, 's', 3.2, 0, 0), params: { w: 1.3 } },
-    { id: 'schlaf_uhr', type: 'uhr', ...wall(schlafSize, 's', 3.2, 2.1), params: { running: false, time: 3 * 60 + 7 } },
-    aufnahme('schlaf_aufnahme', schlafSize, 'n', 2.4, 2.4), speaker('schlaf_lautsprecher', schlafSize, 's', 5.6, 2.3), lightSwitch('schlaf_schalter', schlafSize, 'n', 0.5),
+    { id: 'schlaf_bett_0416', type: 'schlafnest', x: 5.32, z: SAAL.nest.z, rot: -90 },
+    { id: 'schlaf_nr_0416', type: 'schild', ...wall(schlafSize, 'e', SAAL.nest.z, 1.33), params: { text: tr('0416\nzurück an der Tür'), w: 0.32, aspect: 2.7, art: 'zettel' } },
+    { id: 'schlaf_bett_0417', type: 'krankenbett', ...SAAL.bett, rot: 180, params: { nr: '0417', state: 'bezogen' } },
+    { id: 'schlaf_stuhl', type: 'stuhl', x: 4.78, z: 8.5, rot: -90, params: { color: 'petrol' } },
+    { id: 'schlaf_wagen', type: 'rollwagen', x: 4.9, z: 0.4 },
+    { id: 'schlaf_akte', type: 'heft', x: 5.1, z: 0.42, y: 0.93, rot: -8, params: { text: tr('AKTE 0417\nSchlafplatz'), w: 0.2, color: 'sun' } },
+    { id: 'schlaf_nacht_3', type: 'nachttisch', x: 0.28, z: 7.05, rot: 90 },
+    { id: 'schlaf_uhr', type: 'uhr', ...wall(schlafSize, 'n', 3.2, 2.1), params: { running: false, time: 3 * 60 + 7 } },
+    aufnahme('schlaf_aufnahme', schlafSize, 'n', 2.4, 2.3), speaker('schlaf_lautsprecher', schlafSize, 'n', 4.2, 2.1), lightSwitch('schlaf_schalter', schlafSize, 'n', 0.5),
   ],
 };
 
@@ -282,7 +279,7 @@ export const neueSpawns: Record<string, SpawnDef> = {
   maske: { room: 'maske', x: 4.8, z: 3.05, yaw: 70 },
   kellertreppe: { room: 'kellertreppe', x: 1.1, z: 0.9, yaw: 180 },
   heizungskeller: { room: 'heizungskeller', x: 2.9, z: 0.8, yaw: 200 },
-  schlafsaal: { room: 'schlafsaal', x: 0.9, z: 0.8, yaw: -140 },
+  schlafsaal: { room: 'schlafsaal', x: 0.9, z: 0.8, yaw: -160 },
   hoftreppe: { room: 'hoftreppe', x: 9.4, z: 1.1, yaw: 90 },
   innenhof: { room: 'innenhof', x: 1.2, z: 2.6, yaw: 90 },
 };
