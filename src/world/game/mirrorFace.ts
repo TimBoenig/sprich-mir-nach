@@ -50,6 +50,28 @@ export function gesichtshaut(form: FigurForm | undefined): THREE.BufferGeometry 
   return g;
 }
 
+/** Der Entwickler läuft der Kopie aus den Augen nach oben, auch über das Kamerabild. Einmal gemalt, in Bildpunkten des Gesichts. */
+function malSpuren(): HTMLCanvasElement {
+  const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d')!;
+  g.lineCap = 'round';
+  for (const [hof, farbe] of [[2.6, 'rgba(60,46,42,0.32)'], [0, 'rgba(12,10,10,0.92)']] as const) {
+    g.strokeStyle = g.fillStyle = farbe;
+    for (const [x0, y0, lang, breit, seed] of SPUREN) {
+      let x: number = x0, y: number = y0;
+      for (let i = 0; i < lang; i++) {
+        const nx = x0 + Math.sin(i * 0.19 + seed) * 1.7 + Math.sin(i * 0.47 + seed * 3) * 0.8;
+        g.lineWidth = hof + breit * (1 - 0.55 * (i / lang)) * (1 + 0.3 * Math.sin(i * 0.7 + seed));
+        g.beginPath(); g.moveTo(x, y); g.lineTo(nx, y - 1); g.stroke();
+        x = nx; y--;
+      }
+      g.beginPath(); g.arc(x, y, (hof + breit) * 0.55, 0, 7); g.fill();
+    }
+  }
+  return c;
+}
+/** Beginn, Länge und Breite der Spuren: beide Augen, beide Mundwinkel. */
+const SPUREN = [[34, 48, 40, 3, 1], [30, 48, 20, 2, 2], [62, 48, 30, 2.8, 3], [67, 49, 42, 2.2, 4], [36, 86, 14, 2.2, 5], [61, 86, 10, 2, 6]] as const;
+
 interface Frame { t: number; c: HTMLCanvasElement; smiling: boolean }
 
 export class MirrorFace {
@@ -63,6 +85,9 @@ export class MirrorFace {
   private acc = 0;
   private frozen: HTMLCanvasElement | null = null;
   delay = 0.5;
+  /** Schwarze Entwicklerspuren über dem Bild. Nur bei der Kopie, nie beim Spieler selbst. */
+  spuren = false;
+  private spurBild: HTMLCanvasElement | null = null;
   /** Belichtung: gleicht helle und dunkle Webcams an die blasse Haut der Kopie an. Gemessen wird nur ein Mittelwert. */
   private hell = 1.08;
   private messer: CanvasRenderingContext2D | null = null;
@@ -98,6 +123,7 @@ export class MirrorFace {
       const g = this.out.getContext('2d')!;
       g.clearRect(0, 0, W, H);
       g.drawImage(show, 0, 0);
+      if (this.spuren) g.drawImage((this.spurBild ??= malSpuren()), 0, 0);
       // Rand auslaufen lassen, sonst klebt das Gesicht wie ein Foto auf dem Kopf
       g.save(); g.globalCompositeOperation = 'destination-in'; g.scale(W / H, 1);
       const m = g.createRadialGradient(H / 2, H / 2, H * 0.3, H / 2, H / 2, H * 0.49);

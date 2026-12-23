@@ -443,6 +443,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const updateKopie = (dt: number): void => {
     kopieStand.prozent = ctx.completeness.value;
     const id = kopieStand.prozent >= KOPIE_GANZ && !mirror.on ? ['andenken_tuer', 'andenken', 'platz_du', 'ende_glas', 'ende_ich'].find((x) => world.prop(x)?.group.visible) : undefined;
+    kopieGesicht.spuren = id !== 'ende_ich'; // im Ende ist es der Spieler selbst
     if (id) kopieGesicht.update(dt, world.prop(id)?.anchors.face); else kopieGesicht.detach();
   };
   const mirrorGuest = (action: string, side = 1): void => {

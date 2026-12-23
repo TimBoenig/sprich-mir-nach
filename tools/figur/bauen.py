@@ -192,7 +192,9 @@ class Figur(Teile):
         self.kopf = head
         topy = P[:13380, 1].max(); self.top = topy
         cz = P[:13380][P[:13380, 1] > J['head'][1] + 0.1][:, 2].mean(); self.cz = cz
-        uv = self.cyl(q, 0, cz, topy, collar - 0.06, 0.55)
+        # Die Achse des Feldes folgt am Hals der Halsmitte. Bei langen, vorgereckten Hälsen läge die Kehle sonst hinter ihr und das Feld risse dort auf
+        ey = self.eye[0][1]; hals = np.median(q[np.abs(q[:, 1] - J['neck'][1] - .03) < .02][:, 2]); weg = np.clip((ey - .085 - q[:, 1]) / .05, 0, 1)
+        uv = self.cyl(q, 0, cz + (min(hals, cz) - cz) * weg * weg * (3 - 2 * weg), topy, collar - 0.06, 0.55)
         vt = np.zeros((len(P), 2))
         for f, ft in zip(self.mh.F, self.mh.FT):
             for a, b in zip(f, ft): vt[a] = self.mh.VT[b]

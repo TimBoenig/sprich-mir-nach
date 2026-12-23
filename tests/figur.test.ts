@@ -125,8 +125,8 @@ describe('Zehn Gäste', () => {
 
 describe('Einmalige Figuren', () => {
   it('die Kopie wird mit jedem Prozent fertiger, und jede Stufe hat ihr Bild', () => {
-    expect([0, 29, 30, 49, 50, 100].map(kopieStufe)).toEqual(['_blass', '_blass', '_halb', '_halb', '', '']);
-    for (const stufe of ['', '_halb', '_blass']) expect(readFileSync(`public/figur/kopie${stufe}.webp`).length).toBeGreaterThan(1000);
+    expect([0, 29, 30, 49, 50, 100].map(kopieStufe)).toEqual(['_blass', '_blass', '_halb', '_halb', '_voll', '_voll']);
+    for (const stufe of ['', '_voll', '_halb', '_blass']) expect(readFileSync(`public/figur/kopie${stufe}.webp`).length).toBeGreaterThan(1000);
   });
 
   it('Kopie und Lauscher sind nie heil, Margit wechselt', () => {

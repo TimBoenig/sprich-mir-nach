@@ -152,20 +152,23 @@ def fuesse(fig, sp, c, q, n):
     return mix(c, (96, 86, 76), .75 * smooth(-.2, -.7, n[:, 1]) * (.6 + .4 * noise(q, 60, 5)) + .4 * smooth(.012, .002, q[:, 1]))
 
 
-def entwickeln(C, stufe, haut, augen, haar, stoff, p, lid):
+def entwickeln(C, stufe, haut, augen, haar, stoff, p, lid, nass):
     """Die Kopie entwickelt sich wie ein Foto auf Papier: erst fast weiß, nur die Schatten stehen schon da, dann kommen Lippen, Brauen, Iris, Haar und zuletzt die Farbe.
-    Gemalt wird jede Stufe aus dem fertigen Bild, damit es immer derselbe Mensch ist."""
+    Gemalt wird jede Stufe aus dem fertigen Bild, damit es immer derselbe Mensch ist. `nass`: wo ihm der Entwickler aus Augen, Nase und Mund läuft und an Fingern und Zehen klebt.
+    Die Augen bleiben am längsten falsch: schwarz mit weißer Pupille wie auf dem Negativ."""
     if not stufe: return C
-    k = {'_halb': .52, '_blass': .90}[stufe]; g = (C @ np.array([.3, .59, .11]))[:, None]; papier = np.array((176, 173, 165), float); c = C.copy()
+    k, neg, spur = {'_voll': (.12, .0, .80), '_halb': (.45, .92, .88), '_blass': (.90, 1., .96)}[stufe]; g = (C @ np.array([.3, .59, .11]))[:, None]; papier = np.array((176, 173, 165), float); c = C.copy()
     # Haut: Hell wird Papier, dunkle Züge bleiben als blasse Zeichnung stehen
-    med = np.median(g[haut]); zug = np.clip(g / med, 0, 1.12) ** (1 - .25 * k); weiss = papier * zug
+    med = np.median(g[haut]); zug = np.clip(g / med, 0, 1.12) ** (1 + .12 * k); weiss = papier * zug
     c[haut] = (C + (weiss - C) * k)[haut]
-    # Dünne Haut: Adern scheinen durch, Lider und Nasenflügel bleiben gerötet wie bei jemandem, der geweint hat
-    v = np.abs(fbm(p, 15, 9, 3)); c = mix(c, (150, 164, 186), haut * k * .42 * smooth(.040, .0, v) * smooth(-.25, .3, fbm(p, 7, 12))); c = mix(c, (142, 92, 92), haut * k * .72 * lid)
-    c[haar] = (C + ((np.array((196, 190, 176)) * np.clip(g / np.median(g[haar]), .45, 1.35)) - C) * k * .94)[haar]
+    # Dünne Haut: Adern scheinen durch, um die Augen ist sie dunkel wie ein Bluterguss
+    v = np.abs(fbm(p, 15, 9, 3)); c = mix(c, (96, 104, 124), haut * (.10 + .16 * k) * smooth(.028, .0, v) * smooth(-.25, .3, fbm(p, 7, 12))); c = mix(c, (72, 52, 56), haut * (.45 + .30 * k) * lid)
+    c[haar] = (C + ((np.array((196, 190, 176)) * np.clip(g / np.median(g[haar]), .45, 1.35)) - C) * {'_voll': 0., '_halb': .22, '_blass': .82}[stufe])[haar]
     c[stoff] = (C + (np.array((152, 150, 142)) * (g / np.median(g[stoff])) - C) * k * .55)[stoff]
-    iris = augen & (g[:, 0] < 150); c[iris] = (C + (np.array((176, 180, 180)) * np.clip(g / 90, .25, 1.1) - C) * k * .75)[iris]
-    return c
+    c[augen] = (C + (np.clip(np.array((236, 240, 236)) - 1.12 * g, 6, 236) - C) * neg)[augen]
+    if stufe == '_voll': c[augen] = (c * np.array((1.0, .90, .86)))[augen]
+    # Entwickler: fast schwarz, am Rand silbrig braun
+    c = mix(c, (74, 60, 54), spur * .75 * smooth(.04, .5, nass)); return mix(c, (13, 11, 11), spur * smooth(.42, .85, nass))
 
 
 def tapezieren(fig, sp, C, p, n, ao, who, ex, ey, my):
@@ -418,4 +421,20 @@ def oberflaeche(fig, P, T, N, sp):
         return Image.fromarray(out.astype('uint8'), 'RGBA')
     if 'stufen' not in sp: return fertig(C)
     q = np.abs(p[:, 0]); lid = who('kopf') * (p[:, 2] > fig.cz) * np.clip(np.exp(-((q - ex) / .017) ** 2 - ((p[:, 1] - ey) / .0085) ** 2) + .55 * np.exp(-(q / .015) ** 2 - ((p[:, 1] - ey + .046) / .010) ** 2) + .35 * lp, 0, 1)
-    return {st: fertig(entwickeln(C, st, who('kopf', 'hand', 'fuss'), who('auge'), who('haar', 'str'), who(*STOFF), p, lid), {'': None, '_halb': .5, '_blass': .86}[st]) for st in sp['stufen']}
+    lid = np.maximum(lid, .85 * who('kopf') * (p[:, 2] > fig.cz) * np.exp(-((q - ex) / .023) ** 2 - ((p[:, 1] - ey + .004) / .017) ** 2))
+    # Laufspuren. Der Abzug hing kopfüber an der Leine: Der Entwickler ist ihm aus Augen und Mundwinkeln nach OBEN gelaufen, über die Stirn bis ins Haar.
+    # Jede Spur schlängelt sich, wird dünner, reißt ab und endet in einem Tropfen, darum herum ein verwischter Hof
+    nass = np.zeros(len(p)); hof = nass.copy(); vorn = who('kopf') & (p[:, 2] > fig.cz + .01)
+    for x0, y0, lang, breit, sam in ((ex - .005, ey + .006, .088, .0032, 1), (ex + .008, ey + .005, .044, .0020, 2), (-ex + .002, ey + .006, .058, .0030, 3), (-ex - .008, ey + .005, .100, .0022, 4), (ex + .001, ey + .006, .030, .0018, 8), (.0245, my - .001, .046, .0026, 6), (-.0245, my - .001, .034, .0022, 7)):
+        t = (p[:, 1] - y0) / lang; ny = np.stack([0 * t, p[:, 1], 0 * t], 1); bahn = x0 + .0052 * noise(ny, 42, sam) + .0016 * noise(ny, 150, sam + 3) + .06 * (p[:, 1] - y0) * np.sign(x0)
+        w = breit * (1 - .55 * np.clip(t, 0, 1)) * (1 + .75 * noise(ny, 80, sam + 9)) + breit * .45 * np.exp(-((t - .95) / .05) ** 2); da = np.abs(p[:, 0] - bahn); fest = smooth(-.03, .04, t) * smooth(1.03, .97, t)
+        nass = np.maximum(nass, vorn * fest * smooth(1.5, .35, da / np.maximum(w, 1e-4)) * (1 - .45 * smooth(.3, .7, noise(ny, 60, sam + 5) + .45 * t))); hof = np.maximum(hof, vorn * fest * np.exp(-(da / (breit * 2.6)) ** 2) * (.6 + .4 * noise(p, 90, sam)))
+    # Augenhöhlen und Mundwinkel sind davon verfärbt, nicht nachgezogen
+    fleck = np.exp(-((q - ex) / .017) ** 2 - ((p[:, 1] - ey - .002) / .0125) ** 2) * (.75 + .5 * fbm(p, 60, 31)); nass = np.maximum(nass, np.maximum(.46 * hof, .55 * vorn * np.clip(fleck, 0, 1)))
+    for name, j in (('handL', 'handL'), ('handR', 'handR')):
+        m = np.zeros(len(p), bool)
+        for i, x in enumerate(names): m |= (pt == i) & bool(x.startswith(name))
+        if m.any(): d = np.linalg.norm(p[m] - fig.J[j], axis=1); nass[m] = np.maximum(nass[m], smooth(.50, .92, d / d.max() + .10 * noise(p[m], 45, 21)))
+    m = who('fuss')
+    if m.any(): nass[m] = np.maximum(nass[m], .85 * smooth(.030, .006, p[m][:, 1] + .010 * noise(p[m], 40, 22)))
+    return {st: fertig(entwickeln(C, st, who('kopf', 'hand', 'fuss'), who('auge'), who('haar', 'str'), who(*STOFF), p, lid, nass), {'': None, '_voll': None, '_halb': .5, '_blass': .86}[st]) for st in sp['stufen']}
