@@ -20,8 +20,8 @@ function buehne(id: string, variant?: string): { w: World; call: (id: string, fn
   };
 }
 
-/** Stellen (Raster 5 cm), die ein Körper mit Radius `r` vom Punkt `start` aus erreicht. */
-function erreichbar(w: World, id: string, start: [number, number], r: number): Set<string> {
+/** Stellen (Raster 5 cm), an denen ein Körper mit Radius `r` Platz hat; mit `start` nur, was er von dort aus erreicht. */
+function platz(w: World, id: string, r: number, start?: readonly [number, number]): Set<string> {
   const raum = L.rooms.find((o) => o.id === id)!, y = raum.y ?? 0, S = 0.05;
   const boxen = w.colliders().filter((c) => c.maxX > raum.x && c.minX < raum.x + raum.w && c.maxZ > raum.z && c.minZ < raum.z + raum.d && (c.maxY ?? 9) > y + 0.3);
   const frei = (i: number, k: number): boolean => {
@@ -29,7 +29,9 @@ function erreichbar(w: World, id: string, start: [number, number], r: number): S
     if (i * S < r || k * S < r || i * S > raum.w - r || k * S > raum.d - r) return false;
     return !boxen.some((c) => Math.hypot(x - Math.max(c.minX, Math.min(c.maxX, x)), z - Math.max(c.minZ, Math.min(c.maxZ, z))) < r);
   };
-  const da = new Set<string>(), offen: [number, number][] = [[Math.round(start[0] / S), Math.round(start[1] / S)]];
+  const da = new Set<string>();
+  if (!start) { for (let i = 0; i * S < raum.w; i++) for (let k = 0; k * S < raum.d; k++) if (frei(i, k)) da.add(`${i},${k}`); return da; }
+  const offen: [number, number][] = [[Math.round(start[0] / S), Math.round(start[1] / S)]];
   while (offen.length) {
     const [i, k] = offen.pop()!, key = `${i},${k}`;
     if (da.has(key) || !frei(i, k)) continue;
@@ -39,9 +41,9 @@ function erreichbar(w: World, id: string, start: [number, number], r: number): S
 }
 
 describe('Klemmstellen', () => {
-  // Durch einen Spalt, der kaum breiter ist als der Spieler (Radius 0,28), kommt man hinein, aber schwer wieder heraus.
+  // Der Spieler (Radius 0,28) rutscht auch durch Spalte, die etwas zu eng sind, und kommt schwer wieder heraus. Darum darf es dahinter gar keinen Platz geben.
   it.each([['lichtstudio', undefined, [1, 3.1]], ['lichtstudio', 'nachhall', [1, 3.1]], ['dunkelkammer', undefined, [2.2, 2.2]]] as const)('%s (%s) hat keine Tasche hinter einem engen Spalt', (id, variant, start) => {
-    const { w } = buehne(id, variant), eng = erreichbar(w, id, [...start], 0.27), weit = erreichbar(w, id, [...start], 0.31);
+    const { w } = buehne(id, variant), eng = platz(w, id, 0.27), weit = platz(w, id, 0.31, start);
     expect(weit.size).toBeGreaterThan(500);
     const tasche = [...eng].filter((k) => { const [i, j] = k.split(',').map(Number); for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) if (weit.has(`${i + a},${j + b}`)) return false; return true; });
     expect(tasche.map((k) => k.split(',').map((n) => (+n * 0.05).toFixed(2)).join(' '))).toEqual([]);

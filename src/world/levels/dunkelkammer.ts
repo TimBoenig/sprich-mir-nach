@@ -27,7 +27,7 @@ export const dunkelkammer: RoomDef = {
     { id: 'dunkel_abzug', type: 'wandabzug', ...wall(size, 'w', 1.85, 0, 0), params: { spur: SPUR } },
     { id: 'dunkel_dach', type: 'abzugdach', x: 0, z: 0, params: { leinen: [[1.35, 4.5, 0.55, 2.42, 8], [1.35, 4.5, 1.0, 2.46, 8], [1.35, 4.5, 1.45, 2.42, 8]] } },
     { id: 'dunkel_geraet', type: 'vergroesserer', ...wall(size, 'e', 0.95, 0, 0.32) },
-    { id: 'dunkel_regal', type: 'filmtrockner', ...wall(size, 'n', 2.75, 0, 0) },
+    { id: 'dunkel_regal', type: 'filmtrockner', ...wall(size, 'n', 2.8, 0, 0) },
     { id: 'dunkel_hocker', type: 'hocker', x: 3.45, z: 1.35 },
     { id: 'dunkel_schild', type: 'schild', ...wall(size, 's', 1.4, 1.55), params: { text: tr('Kein Licht!\nEs sieht sonst mit.'), w: 0.7, aspect: 2.4, art: 'zettel' } },
     { id: 'dunkel_korb', type: 'papierkorb', x: 4.3, z: 2.0 },
