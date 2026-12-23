@@ -17,6 +17,8 @@ type Stage = { warm?(rooms: readonly string[]): void; world?: { room(id: string)
 const ROOMS = ['empfang', 'wartezimmer', 'sonnengang', 'lichtstudio', 'stimmkabine_1', 'regie', 'rohlingslager'];
 /** Sekunde im dunklen Lager, in der das Licht angeht und alle zur Kamera sehen. */
 const TURN = 3.2;
+/** Sekunde, in der die Blende der Studiokamera zufällt */
+const BLINZELN = 3.6;
 const END: [number, number, number] = [7.1, 1.55, -12.1];
 
 const kino = (s: Script) => s.ctx.services.tryGet('kino');
@@ -27,7 +29,7 @@ const sonne = (s: Script, an: boolean): void => { for (const id of ['empfang_son
 export function introShots(s: Script): Shot[] {
   const stage = s.ctx.services.tryGet('worldStage' as never) as Stage | null;
   const guests = () => [...(stage?.world?.room('rohlingslager')?.props ?? [])].filter(([id]) => id.startsWith('lager_r_')).map(([, p]) => p.api);
-  let turned = false;
+  let turned = false, geblinzelt = false;
   return [
     { // Straße aus der Luft, hinunter vor das Tor
       seconds: 10, path: [[16, 17, 46], [9, 12, 34], [5.5, 7, 26], [4, 2.1, 17.5]], look: [[4, 1, 0], [4, 1.5, 0]], fov: [42, 46], room: 'vorplatz', fadeIn: { seconds: 1.2 },
@@ -54,6 +56,8 @@ export function introShots(s: Script): Shot[] {
     { // das Auge
       seconds: 4.8, path: [[11.2, 1.35, -7.5], [10.2, 1.33, -7.5]], look: [9.3, 1.32, -7.5], fov: [36, 24],
       onStart: () => voice(s, 'A0_EIN_06'),
+      // Kurz vor dem Glas blinzelt es
+      onFrame: (t) => { if (t < BLINZELN || geblinzelt) return; geblinzelt = true; s.cue('prop.call:light.camera', { fn: 'blitz' }); },
     },
     { // der lange Gang
       seconds: 8, path: [[4.3, 1.5, -0.9], [4.3, 1.5, -13.5]], look: [4.3, 1.5, -24], fov: [58, 44], shake: 0.3,

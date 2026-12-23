@@ -13,7 +13,7 @@ import {
   type Object3D,
   type Texture,
 } from 'three';
-import { Figur, gast, type FigurName, type Gast, type Gelenk } from './figur';
+import { Figur, gast, type FigurName, type Gast, type Gelenk, type Wesen } from './figur';
 import type { MaterialSpec } from './materials';
 import { zubehoer } from './zubehoer';
 
@@ -46,12 +46,18 @@ export interface GestaltPose {
   kneeR?: number;
 }
 
-export type Wer = Gast | 'morgenroth' | 'margit' | 'kopie' | 'lauscher';
+export type Wer = Gast | 'morgenroth' | 'margit' | 'kopie' | 'lauscher' | Wesen;
 /** Wer nicht nach dem Verfall geht: `heil` und `leer` stehen fest. `form`: Es gibt nur einen Körper, auch wenn die Figur sich leer bewegt. */
-const EIGEN: Partial<Record<Wer, { zustand?: 'heil' | 'leer'; form?: FigurName; schild?: boolean }>> = {
+const EIGEN: Partial<Record<Wer, { zustand?: 'heil' | 'leer'; form?: FigurName; schild?: boolean; gross?: number }>> = {
   morgenroth: { zustand: 'heil', form: 'morgenroth' },
   lauscher: { zustand: 'leer', form: 'lauscher' },
   kopie: { zustand: 'leer', form: 'kopie', schild: true },
+  // Die Erscheinungen (wesenteile.ts). `gross`: größer als ein Gast
+  pfoertner: { zustand: 'leer', form: 'pfoertner', gross: 1.06 },
+  kameramann: { zustand: 'leer', form: 'kameramann' },
+  tapetenmann: { zustand: 'leer', form: 'tapetenmann', gross: 1.08 },
+  blindekuh: { zustand: 'leer', form: 'blindekuh' },
+  kauernde: { zustand: 'leer', form: 'kauernde' },
 };
 export const festerZustand = (wer: string): 'heil' | 'leer' | undefined => EIGEN[wer as Wer]?.zustand;
 /** Der Vater und der Lauscher tragen keine Nummer, die Kopie immer. */
@@ -594,7 +600,7 @@ export function createGestalt(materials: GestaltMaterials, options: GestaltOptio
   root.userData.body = body;
   root.userData.head = rig.head;
   root.userData.face = figur.gesicht;
-  root.scale.setScalar((options.height ?? 1.8) / NORM);
+  root.scale.setScalar(((options.height ?? 1.8) / NORM) * (EIGEN[wer]?.gross ?? 1));
 
   const stehen = (): void => {
     if (verhuellt) return;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { WorldEvents } from './core/events';
-import { FULL_SCREEN, throughOpening, type ScreenRect } from './core/portals';
+import { cullOutside, FULL_SCREEN, throughOpening, type ScreenRect } from './core/portals';
 import { circleTouchesBox, pointInRect, resolveCircle, type Box } from './core/collision';
 import {
   applyPatch, connectionDims, DEFAULT_ROOM_H, floorHeightIn, sharedEdge, validateWorldDef, WALL_T,
@@ -9,7 +9,7 @@ import {
 import { createFallbackStyle, MaterialCache, type LampHandle, type LampSpec, type WorldStyle } from './core/styleBridge';
 import { buildRoomShell, type Opening } from './build/roomShell';
 import { disposeTree } from './build/shapes';
-import { deckenleuchte } from './build/leuchten';
+import { deckenleuchte, ovalleuchte } from './build/leuchten';
 import { buildProp, type PropInstance } from './props/registry';
 import { imRaumHalten } from './build/gruen';
 import { Door, type DoorState } from './interact/Door';
@@ -86,6 +86,7 @@ export interface RoomRuntime {
   extraProps: PropDef[];
   bounds: THREE.Box3;
   visible: boolean;
+  fensterBoxen?: THREE.Box3[];
 }
 
 interface ConnRuntime { def: ConnectionDef; enabled: boolean; door?: Door }
@@ -293,7 +294,7 @@ export class World implements WorldContext {
   }
 
   private buildRoom(rt: RoomRuntime): void {
-    rt.def = applyPatch(rt.base, rt.variant ? rt.base.variants?.[rt.variant] : undefined);
+    rt.def = applyPatch(rt.base, rt.variant ? rt.base.variants?.[rt.variant] : undefined); rt.fensterBoxen = undefined;
     const d = rt.def, h = d.h ?? DEFAULT_ROOM_H;
     const shell = buildRoomShell(d, this.openingsFor(rt), (ref) => this.mat(ref));
     rt.group = shell.group;
@@ -309,8 +310,8 @@ export class World implements WorldContext {
       const top = by + h;
       const handle = this.addLamp({ position: pos, kind: l.kind ?? 'ceiling', color: l.color ?? 'cream', range: l.range ?? 9, intensity: l.intensity ?? 0.7, immune: !!l.always, flicker: l.flicker ?? 1, angle: l.angle });
       let fixture: THREE.Object3D | undefined;
-      if ((l.fixture ?? 'ceiling') === 'ceiling') {
-        fixture = deckenleuchte((ref) => this.mat(ref));
+      if (l.fixture !== 'none') {
+        fixture = (l.fixture === 'oval' ? ovalleuchte : deckenleuchte)((ref) => this.mat(ref));
         fixture.position.copy(pos);
         fixture.position.y = top - by; // die Raumgruppe ist schon angehoben
         rt.group.add(fixture);
@@ -782,6 +783,16 @@ export class World implements WorldContext {
   }
   private readonly opening = new THREE.Box3();
 
+  private windowBoxes(rt: RoomRuntime): THREE.Box3[] {
+    return (rt.fensterBoxen ??= (rt.def.windows ?? []).map(({ side, at, width }) => {
+      const d = rt.def, y = d.y ?? 0, h = width / 2 + 0.05, quer = side === 'n' || side === 's', box = new THREE.Box3();
+      const wand = side === 'n' ? d.z : side === 's' ? d.z + d.d : side === 'w' ? d.x : d.x + d.w, mitte = (quer ? d.x : d.z) + at;
+      box.min.set(quer ? mitte - h : wand - 2 * WALL_T, y, quer ? wand - 2 * WALL_T : mitte - h);
+      box.max.set(quer ? mitte + h : wand + 2 * WALL_T, y + (d.h ?? DEFAULT_ROOM_H), quer ? wand + 2 * WALL_T : mitte + h);
+      return box;
+    }));
+  }
+
   /** Steht eine Requisite des Raums außerhalb seiner Wände (Figuren wandern)? Dann darf er nicht ausgeblendet werden. */
   private hasStrays(rt: RoomRuntime): boolean {
     const d = rt.def;
@@ -801,21 +812,34 @@ export class World implements WorldContext {
     if (draussen && !(cur.def.open && this.roomAt(cam.x, cam.z) === null)) return () => {};
     this.camera.updateMatrixWorld();
     this.projView.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
-    const shown = new Set([cur.id]);
+    /** Räume im Bild und die Ausschnitte des Bildschirms, durch die man sie sieht. */
+    const shown = new Map<string, ScreenRect[]>([[cur.id, [FULL_SCREEN]]]), frei: ScreenRect[] = [];
+    const add = (id: string, r: ScreenRect): void => { const l = shown.get(id); if (l) l.push(r); else shown.set(id, [r]); };
     const visit = (id: string, clip: ScreenRect, path: string[]): void => {
       if (path.length > this.viewDepth) return;
       for (const c of this.conns.values()) {
         if (!c.enabled || (c.def.a !== id && c.def.b !== id)) continue;
+        if (c.def.type === 'door' && !c.door?.isOpen && !c.def.door?.porthole && !c.def.door?.glass) continue;
         const next = c.def.a === id ? c.def.b : c.def.a;
         if (path.includes(next) || !this.rooms.get(next)?.visible) continue;
         const box = this.openingBox(c, draussen), rect = box && throughOpening(box, this.projView, clip);
         if (box && !rect) continue;
-        shown.add(next);
+        add(next, rect ?? clip);
         visit(next, rect ?? clip, [...path, next]);
       }
+      // Fenster ins Freie, hinter denen kein Raum liegt
+      const rt = this.rooms.get(id)!;
+      if (!rt.def.open) for (const box of this.windowBoxes(rt)) { const rect = throughOpening(box, this.projView, clip); if (rect) frei.push(rect); }
     };
-    if (draussen) for (const rt of this.rooms.values()) if (rt.def.open) shown.add(rt.id);
+    if (draussen) for (const rt of this.rooms.values()) if (rt.def.open) add(rt.id, FULL_SCREEN);
     visit(cur.id, FULL_SCREEN, [cur.id]);
+    // Und von draußen durch dieselben Fenster hinein
+    if (cur.def.open) for (const rt of this.rooms.values()) if (rt.visible && !rt.def.open) for (const box of this.windowBoxes(rt)) {
+      const rect = throughOpening(box, this.projView, FULL_SCREEN);
+      if (rect) { add(rt.id, rect); visit(rt.id, rect, [cur.id, rt.id]); }
+    }
+    for (const [id, clips] of shown) if (this.rooms.get(id)!.def.open) frei.push(...clips);
+    this.frei = frei;
     const hidden: THREE.Object3D[] = [];
     for (const rt of this.rooms.values()) if (rt.group.visible && !shown.has(rt.id) && !this.hasStrays(rt)) { rt.group.visible = false; hidden.push(rt.group); }
     // Türen zwischen zwei ausgeblendeten Räumen
@@ -824,8 +848,46 @@ export class World implements WorldContext {
     if (draussen) for (const rt of this.rooms.values()) if (rt.group.visible && !rt.def.open) for (const p of rt.props.values()) {
       if (p.group.visible && this.radius(p.group) < 0.014 * p.group.position.distanceTo(cam)) { p.group.visible = false; hidden.push(p.group); }
     }
-    return () => { for (const g of hidden) g.visible = true; };
+    this.ausschnitte = shown;
+    this.hookScene();
+    return () => { this.ausschnitte = null; this.showCulled(); for (const g of hidden) g.visible = true; };
   }
+
+  /** Alles vor dem Haus (surroundings.ts). Wird nur gezeichnet, wo eine Öffnung ins Freie im Bild ist. */
+  kulisse: THREE.Object3D | null = null;
+  /** Ausschnitte, in denen das Freie zu sehen ist. */
+  private frei: ScreenRect[] = [];
+  private ausschnitte: Map<string, ScreenRect[]> | null = null;
+  private readonly culled: THREE.Object3D[] = [];
+  private showCulled(): void { for (const o of this.culled) o.layers.mask = 1; this.culled.length = 0; }
+
+  /**
+   * Zweite Stufe von `cullRooms`: In Nachbarräumen fällt weg, was neben der Türöffnung hinter der Wand liegt. Läuft in
+   * `scene.onBeforeRender`, weil three erst dort alle Matrizen für das Bild gerechnet hat, und endet vor den Schatten, damit
+   * diese vollständig bleiben.
+   */
+  private hookScene(): void {
+    if (this.hooked) return;
+    this.hooked = true;
+    this.scene.onBeforeRender = (renderer, _scene, camera) => {
+      const cuts = this.ausschnitte;
+      if (!cuts || camera !== this.camera) return;
+      const map = (renderer as THREE.WebGLRenderer).shadowMap as THREE.WebGLShadowMap & { render(...a: unknown[]): void; __welt?: boolean };
+      if (!map.__welt) {
+        map.__welt = true;
+        const render = map.render;
+        map.render = (...a) => { this.showCulled(); render.apply(map, a); };
+      }
+      this.projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      for (const [id, clips] of cuts) {
+        const rt = this.rooms.get(id)!;
+        // Was gerade außerhalb seines Raums steht (wandernde Figuren), bleibt
+        cullOutside(rt.group, this.projView, clips, this.culled, (c) => !pointInRect(c.x, c.z, rt.def, WALL_T));
+      }
+      if (this.kulisse) cullOutside(this.kulisse, this.projView, this.frei, this.culled);
+    };
+  }
+  private hooked = false;
   private readonly radien = new WeakMap<THREE.Object3D, number>();
   /** Halbe Raumdiagonale einer Requisite, einmal vermessen. */
   private radius(o: THREE.Object3D): number {

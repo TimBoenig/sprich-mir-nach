@@ -65,7 +65,7 @@ export type FullStyle = WorldStyle & {
 };
 
 /** Requisiten, die den Mikro-Pegel zeigen (setLevel) und mitgehen, wenn eine Stimme spricht (setTalk). */
-const PEGEL_REQUISITEN = new Set(['aquarium', 'vu', 'tiefenlichter', 'morgensonne', 'strahlendecke', 'bandwerk', 'grossmaschine']);
+const PEGEL_REQUISITEN = new Set(['aquarium', 'vu', 'tiefenlichter', 'morgensonne', 'strahlendecke', 'bandwerk', 'grossmaschine', 'schwellwerk', 'spieltisch', 'pfeifenwerk', 'nachtsaal', 'gangschlund', 'bandharfe']);
 const rad = THREE.MathUtils.degToRad;
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
@@ -235,6 +235,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   // Draußen: Straße, Nachbarhäuser, Bäume, Himmel (surroundings.ts). Nachts und im Morgenrot verändert sich die Umgebung.
   let night = false, dawn = false;
   const outside = createSurroundings(scene, { make: mats?.make ? (spec) => mats.make!(spec) : undefined });
+  world.kulisse = outside.group;
   // Wetter: zieht mit der Geschichte auf (weather.ts)
   const weather = new WeatherClock();
   const rain = new RainView(studioMorgenrot);
@@ -847,6 +848,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       if (rt) {
         let redet = false; // spricht gerade jemand aus einem Lautsprecher im Raum?
         for (const p of rt.props.values()) if ((p.api as unknown as Api).isTalking?.()) redet = true;
+        for (const p of rt.props.values()) if (p.def.type === 'leuchtkreide') (p.api as unknown as Api).setTorch?.(torchOn);
         for (const p of rt.props.values()) if (PEGEL_REQUISITEN.has(p.def.type)) { const a = p.api as unknown as Api; a.setLevel?.(level); a.setTalk?.(redet); }
       }
     }

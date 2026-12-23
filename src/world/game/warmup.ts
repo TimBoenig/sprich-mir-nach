@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { World } from '../World';
+import { wesenBilder } from '../style/figur';
 
 /** So viele Türen weit wird vorausgemalt. */
 const DEPTH = 2;
@@ -37,6 +38,8 @@ export function createWarmup(world: World, renderer: THREE.WebGLRenderer): { upd
     update() {
       if (world.currentRoom !== at) { at = world.currentRoom; if (at) plan(); }
       while (!queue.length && (wanted.length || rooms.length)) collect((wanted.shift() ?? rooms.shift())!);
+      // Die Erscheinungen stehen in keinem Raum und kommen zuletzt dran
+      if (!queue.length) for (const w of wesenBilder()) if (w.image && !done.has(w)) { done.add(w); queue.push(w); }
       const t = queue.shift();
       if (t) renderer.initTexture(t);
     },

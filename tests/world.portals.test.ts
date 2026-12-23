@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { FULL_SCREEN, throughOpening } from '../src/world/core/portals';
+import { cullOutside, FULL_SCREEN, throughOpening } from '../src/world/core/portals';
 import { bake, put, rbox } from '../src/world/build/shapes';
 import { lazyTexture } from '../src/world/build/lazyTexture';
 import { World } from '../src/world/World';
@@ -26,6 +26,25 @@ describe('Blick durch Türen', () => {
     expect(throughOpening(door(3, -8), m, r)).toBeNull();
     // mitten in der Öffnung: nichts wegschneiden
     expect(throughOpening(door(0, 0), m, r)).toEqual(r);
+  });
+
+  it('lässt weg, was neben der Öffnung hinter der Wand liegt, und behält, was durch eine von mehreren zu sehen ist', () => {
+    const cam = camera(), m = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    const root = new THREE.Group(), at = (x: number): THREE.Mesh => { const o = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3)); o.position.set(x, 1.6, -8); root.add(o); return o; };
+    const mitte = at(0), daneben = at(5), links = at(-5), kind = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1));
+    kind.position.x = -5; daneben.add(kind); root.updateMatrixWorld(true);
+    const tuer = throughOpening(new THREE.Box3(new THREE.Vector3(-0.5, 0, -4.1), new THREE.Vector3(0.5, 2.1, -3.9)), m, FULL_SCREEN)!;
+    const weg: THREE.Object3D[] = [];
+    cullOutside(root, m, [tuer], weg);
+    expect(weg).toEqual([daneben, links]);
+    for (const o of weg.splice(0)) o.layers.mask = 1;
+    cullOutside(root, m, [tuer, [-1, -1, -0.2, 1]], weg);
+    expect(weg).toEqual([daneben]);
+    for (const o of weg.splice(0)) o.layers.mask = 1;
+    cullOutside(root, m, [tuer, FULL_SCREEN], weg);
+    expect(weg).toEqual([]);
+    cullOutside(root, m, [], weg);
+    expect(weg).toEqual([mitte, daneben, kind, links]);
   });
 
   it('lässt den eigenen Raum stehen, stellt alles wieder her und rührt die Sichtbarkeit der Räume nicht an', () => {

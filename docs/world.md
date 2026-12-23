@@ -14,6 +14,7 @@ Stand: Welt läuft im Spiel mit Kern, Story, Horror und dem Stil „Band 1979“
 | `levels/studioMorgenrot.ts` | Der Schauplatz als Daten: 19 Räume des alten Hauses, Türen, Requisiten, Varianten, Startpunkte |
 | `levels/neueRaeume.ts` | Westflügel und Untergeschoss: acht weitere Räume (siehe „Westflügel und Untergeschoss“) |
 | `levels/einrichtung.ts` | Kleinkram in den alten Räumen (Rohre, Kabel, Plakate, Pfützen), ids beginnen mit `deko_` |
+| `levels/sendesaal.ts` | Der Sendesaal: Maße, Plätze, Wandstücke (siehe „Sendesaal“) |
 | `levels/architektur.ts` | Bauliche Gestalt je Raum: Decken, Balken, Bögen, Sockel, Geländer, Tiefenarchiv (siehe „Architektur“) |
 | `levels/bausteine.ts` | Kurzschreibweisen (`wall`, `rohling`, `speaker` …) für beide Raumlisten |
 | `game/setpieces.ts` | Stille Vorfälle in den neuen Räumen, schweigt während `situation.on` |
@@ -87,14 +88,13 @@ Requisiten mit eigener Bewegung (über `api`, `prop.on:<name>`, `prop.text:<name
 | Requisite | Was sie kann |
 |---|---|
 | `anzeigetafel` | `setText`, `setOn`, `setChase` (Lauflicht) |
-| `fluegel` | `press(true)`: Tasten bewegen sich von selbst, stumm |
 | `lichtschacht` | `setOn`: sichtbarer Lichtkegel, keine echte Lampe |
 | `geraeuschtuer`, `donnerblech`, `schluesselbrett` | `play` führt die Bewegung vor, dazu `knock`, `swing`, `shake`, `jingle` |
 | `gipsmaske` | `setOpen(true/false/null)`. Von selbst: Augen kurz nach dem Wegsehen offen, dreht sich im Rücken zum Spieler (ab Verfall 0,3) |
 | `schminkplatz` | `setText` schreibt mit Lippenstift auf den Spiegel |
 | `schlaefer` | Schlafende im Bett: Decke hebt sich, Atem stockt in der Nähe. `params.pose: 'sitzen'` oder `setUp(1)` richtet sie auf |
 
-Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freistehende Tür geht auf, der Flügel spielt aus der Ferne, der Rollwagen steht woanders.
+Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freistehende Tür geht auf, die Orgel spielt aus der Ferne, der Rollwagen steht woanders.
 
 **Wege:** `tests/world.wege.test.ts` rechnet nach, dass man bei offenen Türen vom Vorplatz jeden Startpunkt und jede benannte Requisite erreicht, auch mit den Figuren der Nacht. Wer Möbel oder Figuren stellt, lässt diesen Test laufen.
 
@@ -153,6 +153,24 @@ Alles in `props/lager.ts`. Das Lager bewahrt Menschen als Hohlform auf, die Rohl
 - Zwischen Eingangstür und Form 0417 bleibt eine Gasse frei: Der erste Blick fällt auf sie (`tests/world.lager.test.ts`).
 - Gipsgrau statt Weiß: Reines Weiß brennt im Taschenlicht aus.
 
+## Schlafsaal (Neubau 23.12.)
+
+Alles in `props/nachtsaal.ts`, Szene `story/extras/dorm.ts`. Ein Kinderzimmer für Erwachsene: Alle Zurückgebrachten liegen unter **einer einzigen Decke**, zusammengenäht aus den Decken ihrer Familien. Im Gang steht ein **Nachtlicht**, dessen Schatten über Wände und Tonnengewölbe wandern. Sie erzählen, wie ein Andenken abgeholt wird, zu Hause am Tisch sitzt, nachts am Kinderbett steht und zu zweit zurückgetragen wird. Der Raum zeigt die Regel der Aufgabe selbst:
+
+| `setState` | Nachtlicht | Schlafende |
+|---|---|---|
+| `schlaf` | dreht sich, warm | atmen, die Decke hebt sich |
+| `wach` | bleibt stehen, wird fahl, alle Schatten haben Augen | alle halten den Atem an, einer sitzt (`auf(nr, an)`, dazu `setUp` am `schlaefer`) |
+| `aus` | dunkel | |
+| `leer` | dreht sich, aber alle Bilder sind weg | |
+
+- **Etwas kriecht mit** (`beule(true)`, nach dem ersten Traum): eine Beule unter der Ostdecke folgt dem Spieler. Sieht er genau hin, liegt sie still und wird flach. Nach dem Namensschild läuft sie zu Bett 0417 und füllt es (`insBett`).
+- **Schatten ohne Besitzer** (`geist`): Nach dem Stromausfall ist Bett 0417 leer, sein Schatten sitzt noch an der Südwand (`sitzt`), steht dann auf und geht zur Hoftür (`geht`). Die Südwand bleibt dafür frei.
+- **Licht:** `nacht()` rechnet Trommel, Sterne und den Schatten des Spielers im Shader, ohne Schattenkarte. Nur Material aus `saalMaterial` bekommt es ab. Figuren und Möbel beleuchtet die mittlere Lampe des Raums (`always`, Stärke `getLight`, gelesen in `setpieces.ts`); heller gestellt, wäscht sie die Schattenbilder aus.
+- Maße in `SAAL`, Plätze in `SCHLAEFER`. In `VERSTECKT` liegen Hügel ohne Kopf. Das Schild 0416 liegt im `schlafnest`, dort ist der ganze Platz zum Anfassen da.
+- Neben dem Nachtlicht bleibt der Gang auf beiden Seiten frei (`tests/world.schlafsaal.test.ts`).
+- Die Taschenlampen-Ausfälle aus `src/dread` ruhen hier, weil das Nachtlicht weiterbrennt.
+
 ## Abgleichraum (Neubau 22.12.)
 
 Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/schirmspiegel.ts`, Bewegung in `game/spiegelreihe.ts`. Der Spiegel hat die Form eines Bildschirms mit Leuchtröhren im Gehäuse, und der Raum sieht aus wie eine Kamera, die ihren eigenen Bildschirm filmt: Schirm im Schirm, jeder ein Stück weiter verdreht, auf Teppich, Decke und im Glas. Keine Sonne und keine Birnen, die gehören dem Empfang. Hinter dem eigenen Bild hängt ein zweiter Spiegel, darin sitzt man noch einmal, und noch einmal: fünf Figuren in einer Reihe, die nach links wegbiegt.
@@ -165,17 +183,49 @@ Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/schirmspiegel.ts`
 - Die Röhren eines Rahmens sind ein `InstancedMesh` ohne eigene Lampe. Das Licht der Reihe sind zwei Punktlampen (Nummer 2 und 3 des Spiegelraums).
 - Auf dem Stuhl zieht sich das Blickfeld langsam auf 80 % zusammen (`SEATS[].zoom`, `player.zoom`).
 
-## Dunkelkammer (Fassung 5)
+## Lichtstudio (Neubau 23.12.)
 
-`levels/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. Möbel in `props/dunkelkammer.ts`. Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.
+Raum in `levels/studioMorgenrot.ts`, Requisiten in `props/lichtstudio.ts`, Blitze in `story/extras/studioblitz.ts`. **Idee:** Die Hohlkehle ist mit Nachleuchtfarbe gestrichen. Nach jedem Blitz leuchtet sie grün nach, und wer davorstand, bleibt als Schatten darauf stehen.
+
+- `leuchtwand`: `blitz(renderer, objekte, leute)` belichtet einen Schattenriss (`build/schattenriss.ts`) von der Linse aus. Figuren aus `leute` werfen einen Schatten, auch wenn im Raum niemand steht. Das Leuchten ist Eigenlicht im Material, keine Lampe.
+- In der Fassung `nachhall` (`params.geist`) hängt noch der Schatten vom Nachmittag. Jedes Mal, wenn man ihn angesehen und dann weggesehen hat, steht er näher (`SCHRITTE`), zum Schluss fehlt er.
+- `st_platz` mit `visual: 'atelier'`: große Plattenkamera. Die Blende schließt sich, wenn der Spieler die Augen schließt. Auf der Mattscheibe hinten steht der Raum auf dem Kopf, in `nachhall` sitzt dort jemand (`params.besetzt`).
+- `blitzfluegel` (zwei Rahmen mit je 28 Schalen, ein `InstancedMesh`), `farbrollen`, `messlinie`, `leuchtschrift_studio`.
+- Schlafbild (`act1.light`): Nach dem Augenöffnen stehen zwei Schatten auf der Wand. Gruppenbild (`act3.light`): Auf dem ersten Bild sitzt ein Schatten auf dem leeren Hocker, auf dem letzten ist niemand zu sehen, aber die Schatten der Gruppe sind da.
+- Die Einleitungsfahrt zeigt die Musterfigur vor den Farbrollen und fährt danach auf die Linse zu (`story/extras/einleitung.ts`, feste Weltpunkte). Nach dem Verschieben von Kamera oder Rollen `npm run fahrt -- act1.start --at 18,28,31` ansehen.
+
+## Dunkelkammer (Neubau 23.12.)
+
+`levels/dunkelkammer.ts` und `props/dunkelkammer.ts`, südlich vom Foyer, ohne Fenster, nur Rotlicht (brennt auch ohne Hauslicht). Tür `tuer_dunkel` geht erst über das Zahlenschloss auf, ab `act2.phone` ist sie offen. `foyerDunkel` legt Kamera, Zettel und Schloss ins Foyer. **Idee:** Ein lebensgroßer Abzug steht in seinem Bad und entwickelt sich von selbst.
+
+- `wandabzug`: Das Bild kommt in `ENTWICKLUNG` Sekunden, im Taschenlicht schneller. `fertig()` springt fast ans Ende, `leer()` lässt die Figur verschwinden, aber nur, solange niemand hinsieht. Dann bleiben ein weißer Umriss und nasse Fußspuren zur Tür. Ab `act2.phone` steht der Raum in der Fassung `leer`.
+- `abzugdach`: 24 Abzüge auf Leinen unter der Decke. Im Strahl der Taschenlampe werden sie schwarz, nur die Augen bleiben.
+- `entwicklerbank` (drei Schalen, Oberfläche als eigener Shader), `filmtrockner`, `vergroesserer`, `rotlicht` (hängt an der Decke, Lage in `ROT`).
+- Rechts neben der Entwicklerbank darf keine Lücke bleiben, dort klemmt man fest.
 
 ## Kulisse 0417 (Fassung 4)
 
 `src/world/levels/deinPlatz.ts`: ein nachgebautes Zimmer neben Junas Zimmer, Tür `tuer_platz` vom Archiv, verschlossen bis `act4.place`. Zonen `zone.place`, `zone.place.desk`. Objekte `place.desk`, `place.screen`, `place.monitor`, dazu `reception.printer`.
 
-## Sendesaal (Fassung 5)
+## Sendesaal (Neubau 23.12.)
 
-Requisiten in `props/vortrag.ts` (`diaprojektor` in `props/geraete.ts`): `leinwand`, `diaprojektor`, `platzkarte`.
+Maße, Plätze und Requisitenliste in `levels/sendesaal.ts`, Requisiten in `props/orgel.ts`. **Idee:** Der Saal ist das Innere einer Kinoorgel, und das Publikum ist ihre Klaviatur. Aus der Windlade hinter der Bühne steigen 32 Pfeifen, laufen über die Decke und enden als Schalltrichter über je einem Platz.
+
+| Requisite | Was | api |
+|---|---|---|
+| `pfeifenwerk` (`saal_pfeifen`) | alle Pfeifen, Trichter mit Licht. Die 33. ist dünn und krumm, hängt über dem Mikrofon und gehört Juna | `gast(n)` Licht läuft in `LAUFZEIT` zu `saal_r_<n>`, der Trichter bleibt rot; `puls(reihe, platz)`, `summ()`, `platz(an)`, `alle(an)`, `still()`, `rot()` |
+| `spieltisch` (`saal_orgel`) | Hufeisen mit Registern, drei Manualen und Glassäulen, die mit jeder Stimme steigen. Auf den Pedalen steht ein Paar Schuhe | `press(an)`, `saeulen()` |
+| `schwellwerk` (`SCHWELLWERKE`, drei Stück) | Seitenwände aus Klappen. Spricht der Spieler, drehen sie sich von der Bühne her auf, und dahinter ist es rot | `setZwang(0..1 oder null)`, `setBesetzt(an)`, `setNah(0..1)`, `setMund(an)`, `setSeite(1 oder -1)`, `offen()` |
+| `stimmbogen` (`saal_bogen`) | Leuchtstäbe um die Anzeigetafel, von EINER bis ALLE: Anteil des Publikums, der schon steht | `setWert(0..1)` |
+
+- **In der Sendung** (`story/extras/show.ts`): Summt Juna, leuchtet ihre Pfeife golden, aber nur in den ersten sechs Runden. Danach zählt allein das Ohr. Ein Fehler läuft als rotes Licht über den Spieler hinweg zu einem Gast, der dann aufsteht. In der Publikumsrunde gehen die Wände einen Spalt auf, im Chor ganz, und die Leute dahinter sprechen mit. Nach dem Dunkel stehen sie offen, und niemand ist mehr da.
+- **Im Lichtbildvortrag** ist hinter den Wänden noch niemand. Es leuchtet nur der Trichter über dem reservierten Platz.
+- **Ende „Bleiben“:** Wände offen, alle Plätze besetzt.
+- Die Leute hinter der Wand sind gerechnet: ein Viereck je Wand, dessen Shader (`HINTEN`) vier Reihen auf zwei Rängen mit echter Verschiebung zeigt. Wer dort steht, wechselt nur bei geschlossener Wand.
+- `TRICHTER_Y` und die Lage der Rohre (4,24 m) lassen die Leinwand vom reservierten Platz aus frei und passen unter das Portal (`tests/world.saal.test.ts`).
+- `zone.sendesaal.stage` liegt nur um das Mikrofon, und die Szene dreht den Blick zum Publikum. Vorher konnte man hinter dem Seitenvorhang festgehalten werden.
+- Aufwand: höchstens etwa 12 % mehr Dreiecke als vorher, gleich viele Lampen. Bildrate auf echter Grafikkarte nicht gemessen.
+- Für den Lichtbildvortrag stehen `leinwand`, `platzkarte` in `props/vortrag.ts`, `diaprojektor` in `props/geraete.ts`. Das letzte Dia `public/dia/saal.webp` zeigt diesen Raum und muss mitgeändert werden.
 
 ## Hallraum (Neubau 22.12.)
 
@@ -237,12 +287,31 @@ Das ganze Archiv ist eine einzige Bandmaschine und Morgenroth ihr Tonkopf (`prop
 ## Architektur (22.12.)
 - `levels/architektur.ts` legt je Raum in der Tabelle `BAU` Decke, Wandmaterial, Sockel und feste Bauteile fest (Ids `bau_…`, Fabriken in `props/architektur.ts`). Maße, Türen und Namen der Räume bleiben, wie sie sind.
 - **Regel:** Oben ist das Haus aus Holz und Tapete, hinten und unten aus Mauerwerk (`ziegel`) und Sichtbeton (`schalung`). Man soll am Baustoff merken, wo man ist.
-- **Rundbögen im Gang** stehen bei `GANGBOEGEN`. Wer dort etwas an die Wand hängt oder eine Tür verschiebt, hält 10 cm Abstand (`tests/world.architektur.test.ts`).
+- **Farbringe im Gang** (`gangschlund`) stehen bei `GANGBOEGEN`. Wer dort etwas an die Wand hängt oder eine Tür verschiebt, hält 10 cm Abstand (`tests/world.architektur.test.ts`).
 - **Balken** (`deckenraster`) laufen zwischen den Lampen durch, nicht darüber. Lage in Raumkoordinaten.
 - **Leuchtschrift** auf dem Dach (`dachschrift`): Mit dem Verfall fallen Buchstaben aus, bis nur noch „ROT“ leuchtet.
 - **Tiefenarchiv:** Raum `tiefenarchiv` hinter dem Durchbruch `fenster_tiefe` im Archiv (Verbindung vom Typ `window` mit `glass: false`: offen, aber kein Durchgang). Neun Meter unter dem Erdgeschoss, dreißig Meter lang, nie zu betreten. Auf dem zweiten Steg steht jemand. Die Lämpchen (`tiefenlichter`) hängen am Archiv und bekommen den Mikro-Pegel: Die eigene Stimme läuft als Lichtwelle nach hinten und kommt leiser zurück.
 - `RoomPatch.wainscotMaterial`: eigenes Material für den Sockel (Fliesen, Ölfarbe).
 - Flache Wandbilder über einem Sockel rückt `vorSockel()` in `levels/kleinigkeiten.ts` von selbst nach vorn.
+
+## Flure und Treppen (23.12.)
+
+Jeder Weg hat eine eigene Idee, damit man ihn wiedererkennt. Fabriken in `props/flure.ts`, aufgestellt in `levels/architektur.ts`, Tests `tests/world.flure.test.ts`. Keine neuen Lichter, keine neue Kollision.
+
+| Ort | Idee | Requisiten |
+|---|---|---|
+| Sonnengang | Ringe von Nacht nach Morgen, Läufer mit Farblinien in jede Tür. Nachts atmen die Ringe, und wer verstummt, dessen Stimme schluckt der Gang als Welle nach Norden. Dazu wächst ungesehen ein Tonband bis zur Archivtür | `gangschlund`, `leitlinien` |
+| Hinterhaus | Rückseite der Kulissen, Standmarken der Gäste. **Südwand glatt lassen**, dort läuft der Schatten (`haus.md`) | `kulissenwand`, `standmarken` |
+| Schleuse | Messlatte für das Lächeln, 0 bis 417 Prozent | `laechelskala` |
+| Archivtreppe | Alle Bänder des Hauses laufen hinunter und schwingen bei der Stimme. Die Stufen sind gezählt, nach der Zwölf kommt die Zwölf | `bandharfe`, `stufenzahlen` |
+| Kellertreppe | rußiger Klinker, Rinne, in der Spulen zum Ofen rollen | `bandrutsche`, `steigrohre` |
+| Hoftreppe | dunkler Klinker mit Kreidebild. Es leuchtet nach, wo die Taschenlampe war, und zeigt dann mehr als im Licht | `leuchtkreide`, `Leuchtspeicher` |
+
+- **Neue Tür am Gang oder Tür verschoben:** `GANGLINIEN` in `levels/architektur.ts` nachziehen, der Test vergleicht Linie und Tür.
+- In der Fassung `geteilt` (act3.dontlook) liegt rechts Teppich, links Fliesen, wie im Text. Deshalb bleibt unter dem Läufer der Schachbrettboden.
+- `gangschlund` und `bandharfe` bekommen den Mikro-Pegel (`PEGEL_REQUISITEN` in `game/GameWorld.ts`), `leuchtkreide` den Zustand der Taschenlampe.
+- Lampen haben jetzt die Bauart `fixture: 'ceiling' | 'oval' | 'none'`.
+- Bilder von fester Stelle: `node tools/playtest/rundgang.mjs --phase act1.waiting --cam "sonnengang:1.5,17>1.5,0;hoftreppe:0.6,1.1>10,1.1@-0.35" --stat` (Raum: Standort > Blickpunkt @ Neigung, `--stat` nennt Dreiecke und Aufrufe). `--tun "js"` läuft vor jedem Bild, um etwas auszulösen.
 
 ## Welt verändern
 

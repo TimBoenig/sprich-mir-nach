@@ -18,7 +18,7 @@ export const SECRET_SPOTS: SecretSpot[] = [
   { id: 'egg_mausetuer', type: 'egg_mausetuer', room: 'empfang', x: 6.25, z: 0.03, from: 1 },
   { id: 'egg_messlatte', type: 'egg_messlatte', room: 'teekueche', x: 0.02, z: 0.95, rot: 90, from: 1 },
   { id: 'egg_tapetenauge', type: 'egg_tapetenauge', room: 'sonnengang', x: 2.996, z: 3.7, y: 1.45, rot: -90, from: 2 },
-  { id: 'egg_sterne', type: 'egg_sterne', room: 'schlafsaal', x: 4.95, z: 8.35, y: 2.885, rot: 90, from: 3 },
+  { id: 'egg_sterne', type: 'egg_sterne', room: 'schlafsaal', x: 3.2, z: 8.3, y: 2.79, rot: 90, from: 3 },
   { id: 'egg_schrift_hof', type: 'egg_leuchtschrift', room: 'hoftreppe', x: 9.25, z: 2.185, y: 1.5, rot: 180, from: 3, text: 'secret.glow.court' },
   { id: 'egg_schrift_treppe', type: 'egg_leuchtschrift', room: 'treppenhaus', x: 0.015, z: 0.85, y: 1.5, rot: 90, from: 3, text: 'secret.glow.stairs' },
   { id: 'egg_ritz', type: 'egg_ritz', room: 'archiv', x: 0.5, z: 0.015, y: 0.52, from: 4 },
@@ -29,9 +29,9 @@ export const SMALL_SPOTS: { id: string; room: string; x: number; z: number; y: n
   { id: 'egg_kleiner_1', room: 'hinterhaus', x: 9.62, z: 0.3, y: 0.4, rot: -60, from: 2 }, // auf der Kiste am Ende
   { id: 'egg_kleiner_2', room: 'teekueche', x: 3.7, z: 0.2, y: 1.188, rot: 15, from: 2 }, // auf dem Schrank
   { id: 'egg_kleiner_3', room: 'schneideraum', x: 2.4, z: 5.17, y: 1.888, rot: 170, from: 3 }, // oben auf dem Bandregal, an der Kante
-  { id: 'egg_kleiner_4', room: 'sendesaal', x: 1.3, z: 2.2, y: 1.372, rot: 90, from: 3 }, // auf dem Flügel (Bühne liegt 0,30 m höher)
+  { id: 'egg_kleiner_4', room: 'sendesaal', x: 0.97, z: 4.0, y: 1.3, rot: 90, from: 3 }, // auf der Orgel (Bühne liegt 0,30 m höher)
   { id: 'egg_kleiner_5', room: 'heizungskeller', x: 0.4, z: 3.5, y: 0.74, rot: 80, from: 3 }, // auf dem Tisch, neben dem Band
-  { id: 'egg_kleiner_6', room: 'schlafsaal', x: 0.2, z: 7.5, y: 0.58, rot: 90, from: 3 }, // auf dem Nachttisch
+  { id: 'egg_kleiner_6', room: 'schlafsaal', x: 0.2, z: 6.95, y: 0.58, rot: 90, from: 3 }, // auf dem Nachttisch
   { id: 'egg_kleiner_7', room: 'archiv', x: 13.3, z: 6.6, y: 0.401, rot: -90, from: 4 }, // auf der Kiste
 ];
 /** Wer mindestens so viele gesehen hat, findet ihn zuletzt in Junas Zimmer. Nicht mehr allein. */

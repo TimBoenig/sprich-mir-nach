@@ -3,15 +3,15 @@
  * Bilderfolge einer Erscheinung aus src/dread, ohne auf sie zu warten:
  *   node tools/playtest/spuk.mjs versammlung lichtstudio --at 3.5,5.4,0 --times 0.5,2,4 [--dark] [--turn 1] [--phase act3.lures]
  * --at: Ort im Raum in Metern und Blickrichtung in Grad (0 = -Z), --times: Sekunden nach dem Auslösen,
- * --walk: kommt vorher so viele Meter in Blickrichtung an (der Nachgänger braucht eine Spur), --away 0.5,2: sieht in dieser Zeit vom Bildschirm weg; `nichts` als Name löst nichts aus.
- * --turn: dreht nach so vielen Sekunden zur Figur (viele stellen sich hinter dem Rücken auf), --say: spricht zu diesen Zeiten je eine Sekunde (Tastatur statt Mikro).
+ * --walk: kommt vorher so viele Meter in Blickrichtung an (der Nachgänger braucht eine Spur), --away 0.5,2: sieht in dieser Zeit vom Bildschirm weg; `nichts` als Name löst nichts aus, `nahlauf` stellt die Gestalt der Augen-zu-Phase vor das Gesicht, `nah` ist ihr Schreck.
+ * --turn: dreht nach so vielen Sekunden zur Figur (viele stellen sich hinter dem Rücken auf), --near: geht danach bis auf so viele Meter an sie heran, --say: spricht zu diesen Zeiten je eine Sekunde (Tastatur statt Mikro).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { launch, openPage, serve } from './common.mjs';
 
 const { values: o, positionals: [id, room] } = parseArgs({ allowPositionals: true, options: {
-  at: { type: 'string', default: '2,2,0' }, times: { type: 'string', default: '1' }, turn: { type: 'string' }, say: { type: 'string', default: '' }, phase: { type: 'string', default: 'act3.lures' },
+  at: { type: 'string', default: '2,2,0' }, times: { type: 'string', default: '1' }, turn: { type: 'string' }, near: { type: 'string' }, say: { type: 'string', default: '' }, phase: { type: 'string', default: 'act3.lures' },
   walk: { type: 'string', default: '0' }, away: { type: 'string', default: '' }, flags: { type: 'string', default: '{}' }, dark: { type: 'boolean', default: false }, out: { type: 'string', default: 'playtest-out/spuk' }, 'no-build': { type: 'boolean', default: false },
 } });
 const server = await serve({ noBuild: o['no-build'] }), browser = await launch();
@@ -43,14 +43,18 @@ try {
     window.__draw = (n, dt) => { for (let i = 0; i < n; i++) { g.services.get('worldStage').style.fx.setEyelid(0); B.pipe(dt); } };
     window.__draw(24, 0.25);
     window.__t0 = g.time.now;
-    return { ok: id === 'nichts' || window.__dread.fire(id), room: w.currentRoom, torch: window.__dread.state().torchOn };
+    if (id === 'nah' || id === 'nahlauf') {
+      g.bus.emit('horror:event', { type: 'mechanic', id: 'blind_phase', state: 'started' });
+      g.bus.emit('horror:event', id === 'nah' ? { type: 'entity', id: 'spuk', action: 'lunge' } : { type: 'entity', id: 'spuk_unseen', action: 'move', angle: 0, distance: 1.6, progress: 1 });
+    }
+    return { ok: ['nichts', 'nah', 'nahlauf'].includes(id) || Array.from({ length: 30 }).some(() => window.__dread.fire(id)) /* manche würfeln ihren Platz */, room: w.currentRoom, torch: window.__dread.state().torchOn };
   }, { id, room, at: o.at.split(',').map(Number), dark: o.dark, walk: +o.walk, flags: JSON.parse(o.flags) });
   console.log(JSON.stringify(ok));
   if (!ok.ok) code = 1;
   mkdirSync(o.out, { recursive: true });
   const says = o.say ? o.say.split(',').map(Number) : [];
   for (const t of o.times.split(',').map(Number)) {
-    const s = await page.evaluate(({ t, turn, says, away }) => {
+    const s = await page.evaluate(({ t, turn, says, away, near }) => {
       const g = window.__game, D = window.__dread;
       while (g.time.now - window.__t0 < t) {
         const a = g.time.now - window.__t0;
@@ -59,12 +63,16 @@ try {
         if (a >= away[0] && a < away[1]) g.input.down.add('KeyK'); else g.input.down.delete('KeyK');
         const p = D.state().where ?? D.state().figure;
         if (turn !== null && a >= turn && p) g.player.yaw = Math.atan2(-(p.x - g.player.position.x), -(p.z - g.player.position.z));
+        if (near !== null && p && a > (turn ?? 0) + 0.5) {
+          const q = g.player.position, d = Math.hypot(p.x - q.x, p.z - q.z), k = Math.min(0.03, d - near) / d;
+          if (d > near) g.player.teleport(q.clone().set(q.x + (p.x - q.x) * k, q.y, q.z + (p.z - q.z) * k), g.player.yaw);
+        }
         window.__step(1);
       }
       window.__draw(3, 0.05);
       const st = D.state();
       return { t, wesen: st.wesen, figure: !!st.figure, black: +st.blackout, url: g.render.renderer.domElement.toDataURL('image/jpeg', 0.85) };
-    }, { t, turn: o.turn === undefined ? null : +o.turn, says, away: o.away.split(',').map(Number) });
+    }, { t, turn: o.turn === undefined ? null : +o.turn, near: o.near === undefined ? null : +o.near, says, away: o.away.split(',').map(Number) });
     const file = `${o.out}/${id}-${t}.jpg`;
     writeFileSync(file, Buffer.from(s.url.split(',')[1], 'base64'));
     console.log(file, JSON.stringify({ ...s, url: undefined }));

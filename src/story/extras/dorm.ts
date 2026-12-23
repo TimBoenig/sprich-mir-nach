@@ -15,6 +15,10 @@ const SLEEPERS = 8;
 const DREAMS = ['A3_SCL_03', 'A3_SCL_04'];
 const QUESTIONS = 5;
 
+const call = (s: Script, id: string, fn: string, ...args: unknown[]): void => s.cue(`prop.call:${id}`, { fn, args });
+/** Große Decke und Nachtlicht (src/world/props/nachtsaal.ts). */
+const saal = (s: Script, fn: string, ...args: unknown[]): void => call(s, 'dorm.saal', fn, ...args);
+
 /** „Schlaf gut“: true, wenn geflüstert wurde; false bei lauter Stimme oder wenn nichts kommt. */
 async function lullaby(s: Script): Promise<boolean> {
   const mic = s.ctx.sensors.mic;
@@ -39,7 +43,8 @@ async function wake(s: Script, dream: string, awake: Set<number>): Promise<void>
     if (d < bd) { bd = d; best = i; }
   }
   const id = `schlaf_r_${best}`;
-  if (best >= 0) { awake.add(best); s.cue(`prop.change:${id}`, { params: { pose: 'sitzen' } }); sfx(s, 'bed_creak', id); }
+  if (best >= 0) { awake.add(best); call(s, id, 'setUp', 1); saal(s, 'auf', best, true); sfx(s, 'bed_creak', id); }
+  saal(s, 'setState', 'wach'); // Das Nachtlicht bleibt stehen, die Schatten sehen her
   s.sub('SUB_69');
   shock(s, 'schlafsaal_auf', 0.45);
   await s.say(dream);
@@ -48,11 +53,15 @@ async function wake(s: Script, dream: string, awake: Set<number>): Promise<void>
     s.ctx.completeness.give('give.noise', 3);
     await s.say('A3_SCL_07');
   }
-  if (best >= 0) { s.cue(`prop.reset:${id}`); sfx(s, 'bed_creak', undefined, 0.5); }
+  saal(s, 'setState', 'schlaf');
+  if (best >= 0) { call(s, id, 'setUp', 0); saal(s, 'auf', best, false); sfx(s, 'bed_creak', undefined, 0.5); }
 }
 
 export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', next: 'act3.home', checkpoint: true, decay: 0.84 }, async (s) => {
   const { ctx } = s;
+  // Auch nach einem Neustart mitten im Abschnitt schlafen alle
+  for (let i = 0; i < SLEEPERS; i++) { call(s, `schlaf_r_${i}`, 'setUp', 0); saal(s, 'auf', i, false); }
+  saal(s, 'setState', 'schlaf'); saal(s, 'beule', false); saal(s, 'bettLeer'); saal(s, 'geist', null); s.cue('prop.on:dorm.bed0416', { on: true });
   s.brief('dorm');
   await s.say('A3_SCL_01');
   await s.say('A3_SCL_02');
@@ -64,6 +73,7 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
       await s.until(() => ctx.player.position.distanceTo(from) > 1.5, 9);
       await s.wait(1.2);
       await wake(s, dream, awake);
+      saal(s, 'beule', true); // ab jetzt kriecht etwas unter der Decke mit
       s.goal(T('ZIEL_SCL_1'), { kind: 'go', target: 'dorm.bed0416', rule: 'dorm' });
     }
   });
@@ -73,9 +83,11 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
   await s.interact('dorm.bed0416', tr('Namensschild nehmen'), { fallbackWait: 1, goal: T('ZIEL_SCL_3') });
   sfx(s, 'pickup');
   ctx.flags.set('has_badge', true);
+  s.cue('prop.on:dorm.bed0416', { on: false });
+  saal(s, 'insBett');
 
   // Bett 0417
-  await s.wait(1.2);
+  await s.wait(2.4);
   await s.say('A3_SCL_09');
   await s.interact('dorm.chair', tr('Hinsetzen'), { fallbackWait: 1, goal: T('ZIEL_SCL_4') });
   ctx.player.movementLocked = true;
@@ -83,6 +95,7 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
   const bed = s.obj('dorm.bed0417')?.getWorldPosition(new THREE.Vector3());
   if (bed) {
     s.cue('actor.place:bett_0417', { room: 'schlafsaal', wx: bed.x, wz: bed.z, face: true, params: { color: 'paper', pose: 'sitzen' } });
+    saal(s, 'bettLeer');
     void ctx.player.lookAt(bed.setY(bed.y + 1.2), 1.2);
   }
   s.brief('questions');
@@ -103,13 +116,17 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
       if (silent === QUESTIONS) ctx.completeness.erase(4);
     });
     await s.say('A3_SCL_11');
-    s.cue('torch:off'); s.cue('room.lights:schlafsaal', { on: false }); s.cue('sfx:power_down');
+    s.cue('torch:off'); s.cue('room.lights:schlafsaal', { on: false }); saal(s, 'setState', 'aus'); s.cue('sfx:power_down');
     await s.wait(2.4);
     s.cue('actor.hide:bett_0417');
     s.cue('sfx:flicker'); s.cue('torch:on');
+    // Das Bett ist leer, sein Schatten sitzt noch an der Wand
+    saal(s, 'geist', 'sitzt'); saal(s, 'setState', 'leer');
+    if (bed) void ctx.player.lookAt(new THREE.Vector3(bed.x, bed.y + 0.1, bed.z + 1), 1.4);
     shock(s, 'bett_leer', 0.5);
   } finally { ctx.player.movementLocked = false; s.cue('player.standUp'); }
   await s.say('A3_SCL_12');
+  saal(s, 'geist', 'geht');
   await s.say('A3_SCL_13');
 
   // Hinauf in den Innenhof: Die Tür zur Teeküche gab es heute Morgen nicht.

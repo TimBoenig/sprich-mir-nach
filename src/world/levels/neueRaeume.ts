@@ -1,6 +1,8 @@
 import type { ConnectionDef, PropDef, RoomDef, SpawnDef } from '../core/defs';
+import { SAAL, SCHLAEFER } from '../props/nachtsaal';
 import { tr } from '../../i18n/lang';
 import { foyerDunkel } from './dunkelkammer';
+import { sendesaal } from './sendesaal';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 
 /**
@@ -71,57 +73,6 @@ const geraeuschkammer: RoomDef = {
     { id: 'geraeusch_tafel', type: 'schild', ...wall(geraeuschSize, 'n', 4.4, 1.75), params: { text: tr('Nichts hier ist,\nwonach es klingt.'), w: 1.1, aspect: 2.8 } },
     aufnahme('geraeusch_aufnahme', geraeuschSize, 'n', 1.4, 2.55), speaker('geraeusch_lautsprecher', geraeuschSize, 'e', 3.6, 2.3), vu('geraeusch_vu', geraeuschSize, 'n', 3.5, 1.6), lightSwitch('geraeusch_schalter', geraeuschSize, 'e', 2.6),
   ],
-};
-
-// ---------------------------------------------------------------- Sendesaal
-
-const saalSize = { w: 12, d: 9 };
-const REIHEN = [5.6, 6.9, 8.2, 9.5];
-const SITZE = [1.3, 1.95, 2.6, 3.25, 5.75, 6.4, 7.05, 7.7];
-/** Wer im Publikum sitzt: Reihe, Platz. Lücken, damit es nach echten Leuten aussieht. */
-const PUBLIKUM: [number, number][] = [[0, 1], [0, 3], [0, 5], [1, 0], [1, 2], [1, 4], [1, 6], [1, 7], [2, 1], [2, 3], [2, 5], [2, 7], [3, 2], [3, 6]];
-const sendesaal: RoomDef = {
-  id: 'sendesaal', name: 'Sendesaal', x: -14.6, z: -9.2, ...saalSize, h: 4.8, surface: 'teppich', wainscot: false,
-  floor: { color: 'coral', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.18, grime: 1.2 }, wall: { color: 'brown', grime: 1 },
-  platforms: [{ x: 0, z: 0.6, w: 3.6, d: 7.8, h: 0.3 }],
-  lamps: [
-    { x: 2.6, z: 4.5, y: 4.5, range: 8, intensity: 1.1, fixture: 'none' }, { x: 7.6, z: 2.4, y: 3.5, range: 8, fixture: 'none' }, { x: 7.6, z: 6.6, y: 3.5, range: 8, fixture: 'none' },
-    { x: 10.2, z: 8.6, y: 2.3, kind: 'point', color: 'mint', range: 3.2, intensity: 0.45, fixture: 'none', always: true },
-  ],
-  triggers: [{ id: 'saal_betreten', once: true }, { id: 'saal_buehne', x: 0, z: 0.6, w: 3.6, d: 7.8 }],
-  props: [
-    { id: 'saal_buehne', type: 'buehne', x: 1.8, z: 4.5, y: -0.3, rot: 90, params: { w: 7.8, d: 3.6, h: 0.3 } },
-    { id: 'saal_vorhang_h', type: 'samtvorhang', x: 0.3, z: 4.5, rot: 90, params: { w: 7.7, h: 4.1, color: 'petrol' } },
-    { id: 'saal_vorhang_l', type: 'samtvorhang', x: 3.35, z: 1.25, rot: 90, params: { w: 1.3, h: 4.2, rail: false } },
-    { id: 'saal_vorhang_r', type: 'samtvorhang', x: 3.35, z: 7.75, rot: 90, params: { w: 1.3, h: 4.2, rail: false } },
-    { id: 'saal_schabracke', type: 'schabracke', x: 3.5, z: 4.5, y: 4.45, rot: 90, params: { w: 8.9, n: 7 } },
-    { id: 'saal_fluegel', type: 'fluegel', x: 1.55, z: 2.6 },
-    // Einsprechseite zur Bühne: Wer hier spricht, steht dahinter und schaut ins Publikum.
-    { id: 'saal_mikro', type: 'mikro', x: 3.1, z: 4.6, rot: -90 },
-    { id: 'saal_tafel', type: 'anzeigetafel', ...wall(saalSize, 'e', 4.5, 3.35) },
-    { id: 'saal_programm', type: 'heft', x: 3.1, z: 5.5, y: 0, rot: 70, params: { text: tr('PROGRAMM\nHeute:\n0417'), w: 0.24 } },
-    ...REIHEN.flatMap((x, r) => [2.275, 6.725].map((z, k): PropDef => ({ id: `saal_reihe_${r}${k}`, type: 'stuhlreihe', x, z, rot: -90, params: { n: 4, pitch: 0.65, up: [(r * 3 + k) % 4] } }))),
-    ...PUBLIKUM.map(([r, s], i) => rohling(`saal_r_${i}`, REIHEN[r] - 0.06, SITZE[s], -90, { pose: 'sitzen', solid: false, scale: 0.94 + (i % 4) * 0.03 })),
-    { id: 'saal_lamellen_s', type: 'holzlamellen', ...wall(saalSize, 's', 6.7, 0.1, 0), params: { w: 5.2, h: 3.4 } },
-    { id: 'saal_lamellen_n1', type: 'holzlamellen', ...wall(saalSize, 'n', 5.4, 0.1, 0), params: { w: 2.6, h: 3.4 } },
-    { id: 'saal_lamellen_n2', type: 'holzlamellen', ...wall(saalSize, 'n', 9.9, 0.1, 0), params: { w: 3.4, h: 3.4 } },
-    { id: 'saal_kugeln_1', type: 'kugellampen', x: 7.6, z: 2.4, y: 4.8, params: { n: 7, r: 0.6, drop: 1.0 } },
-    { id: 'saal_kugeln_2', type: 'kugellampen', x: 7.6, z: 6.6, y: 4.8, params: { n: 7, r: 0.6, drop: 1.0 } },
-    ...[2.4, 4.6, 6.8].map((z, i): PropDef => ({ id: `saal_scheinwerfer_${i + 1}`, type: 'scheinwerfer', x: 4.6, z, y: 4.8, rot: -90, params: { tilt: -28 } })),
-    { id: 'saal_kegel', type: 'lichtschacht', x: 4.5, z: 4.6, y: 4.25, params: { h: 4.3, r0: 0.14, r1: 0.85, tiltZ: -24 } },
-    // Lichtbildvortrag (act3.slides): Leinwand hochgerollt, bis die Story sie herunterlässt
-    { id: 'saal_leinwand', type: 'leinwand', x: 3.75, z: 4.5, y: 4.05, rot: 90, params: { w: 4.2, h: 2.8 } },
-    { id: 'saal_projektor', type: 'diaprojektor', x: 10.7, z: 4.5, rot: -90, params: { dist: 6.9, w: 4.2, h: 2.8, rise: 1.31 } },
-    { id: 'saal_platz', type: 'platzkarte', x: REIHEN[3] - 0.06, z: SITZE[3], rot: -90 },
-    { id: 'saal_pult', type: 'mischpult', x: 11.1, z: 3.0, rot: 90, params: { w: 1.4 } },
-    { id: 'saal_notausgang', type: 'notausgang', ...wall(saalSize, 's', 10.2, 2.45, 0) },
-    { id: 'saal_loescher', type: 'feuerloescher', ...wall(saalSize, 's', 11.4, 1.1) },
-    aufnahme('saal_aufnahme', saalSize, 'n', 8.05, 2.75), speaker('saal_lautsprecher', saalSize, 'n', 4.0, 3.6), speaker('saal_lautsprecher_2', saalSize, 's', 4.0, 3.6), lightSwitch('saal_schalter', saalSize, 's', 11.05),
-  ],
-  variants: {
-    /** Der Saal vor der Vorstellung: alle Plätze leer. */
-    leer: { removeProps: PUBLIKUM.map((_, i) => `saal_r_${i}`) },
-  },
 };
 
 // ---------------------------------------------------------------- Maske
@@ -212,34 +163,30 @@ const heizungskeller: RoomDef = {
 
 // ---------------------------------------------------------------- Schlafsaal und Hoftreppe
 
-const schlafSize = { w: 6.4, d: 9.6 };
-const BETTEN: { x: number; z: number; rot: number; nr: string }[] = [
-  ...[2.1, 3.65, 5.2, 6.75].map((z, i) => ({ x: 1.12, z, rot: 90, nr: String(405 + i).padStart(4, '0') })),
-  ...[2.45, 4.0, 5.55, 7.1].map((z, i) => ({ x: 5.28, z, rot: -90, nr: String(410 + i).padStart(4, '0') })),
-];
-const DECKEN = ['petrol', 'clay', 'mint', 'petrol', 'brown', 'petrol', 'clay', 'mint'];
+const schlafSize = { w: SAAL.w, d: SAAL.d };
+/** Wie lange die Andenken zu Hause bleiben durften. Reihenfolge wie SCHLAEFER. */
+const ZURUECK = [tr('0405\nzurück nach 9 Tagen'), tr('0406\nzurück nach 1 Nacht'), tr('0407\nzurück nach 3 Nächten'), tr('0408\nzurück nach 2 Wochen'), tr('0410\nzurück nach 6 Tagen'), tr('0411\nzurück nach 1 Stunde'), tr('0412\nzurück, Kind weint'), tr('0413\nnicht abgeholt')];
 const schlafsaal: RoomDef = {
   id: 'schlafsaal', name: 'Schlafsaal', x: 23.6, z: -9.8, ...schlafSize, y: UNTEN, h: 2.9, surface: 'linoleum', tags: ['finster'], wainscot: false,
-  floor: { color: 'fog', pattern: 'tiles', patternScale: 0.4, grime: 1.4 }, wall: { color: 'mint', grime: 1.6 },
-  lamps: [{ x: 3.2, z: 1.8, range: 6 }, { x: 3.2, z: 5.0, range: 6 }, { x: 3.2, z: 8.2, range: 6 }],
+  floor: { color: 'brown', grime: 1.4 }, wall: { color: 'cream', grime: 1.4 },
+  // Die mittlere Lampe ist das Nachtlicht. Ihre Stärke kommt aus setpieces.ts
+  lamps: [{ x: 3.2, z: 1.4, y: 2.75, range: 6, fixture: 'none' }, { x: SAAL.licht.x, z: SAAL.licht.z, y: 1.75, range: 5.5, kind: 'point', color: 'sun', intensity: 0.35, always: true, fixture: 'none' }, { x: 3.2, z: 7.9, y: 2.75, range: 6, fixture: 'none' }],
   triggers: [{ id: 'schlaf_betreten', once: true }, { id: 'schlaf_mitte', x: 0, z: 4, w: 6.4, d: 2.4 }],
   props: [
-    ...BETTEN.flatMap((p, i): PropDef[] => [
-      { id: `schlaf_bett_${i}`, type: 'krankenbett', x: p.x, z: p.z, rot: p.rot, params: { nr: p.nr, state: 'belegt' } },
-      { id: `schlaf_r_${i}`, type: 'schlaefer', x: p.x, z: p.z, rot: p.rot, params: { color: DECKEN[i] } },
+    { id: 'schlaf_saal', type: 'nachtsaal', x: 0, z: 0 },
+    ...SCHLAEFER.flatMap((p, i): PropDef[] => [
+      { id: `schlaf_r_${i}`, type: 'schlaefer', x: p.x, z: p.z, rot: p.rot, params: { decke: false } },
+      { id: `schlaf_nr_${i}`, type: 'schild', ...wall(schlafSize, p.seite === 'w' ? 'w' : 'e', p.z, 1.33), params: { text: ZURUECK[i], w: 0.32, aspect: 2.7, art: 'zettel' } },
     ]),
-    { id: 'schlaf_bett_0416', type: 'krankenbett', x: 5.28, z: 0.9, rot: -90, params: { nr: '0416', state: 'offen', color: 'coral' } },
-    { id: 'schlaf_bett_0417', type: 'krankenbett', x: 5.28, z: 8.65, rot: -90, params: { nr: '0417', state: 'gemacht', color: 'sun' } },
-    { id: 'schlaf_stuhl', type: 'stuhl', x: 3.75, z: 8.95, rot: 90, params: { color: 'petrol' } },
-    { id: 'schlaf_wagen', type: 'rollwagen', x: 2.75, z: 0.4 },
-    { id: 'schlaf_akte', type: 'heft', x: 2.95, z: 0.42, y: 0.93, rot: -8, params: { text: tr('AKTE 0417\nSchlafplatz'), w: 0.2, color: 'sun' } },
-    ...[2.88, 4.43, 5.98].map((z, i): PropDef => ({ id: `schlaf_vorhang_w${i}`, type: 'bettvorhang', x: 1.05, z, rot: 90, params: { len: i === 1 ? 0.7 : 1.9 } })),
-    ...[1.68, 4.78, 7.88].map((z, i): PropDef => ({ id: `schlaf_vorhang_e${i}`, type: 'bettvorhang', x: 5.35, z, rot: 90, params: { len: 1.9 } })),
-    { id: 'schlaf_nacht_1', type: 'nachttisch', x: 6.12, z: 3.22, rot: -90 }, { id: 'schlaf_nacht_2', type: 'nachttisch', x: 6.12, z: 6.32, rot: -90 }, { id: 'schlaf_nacht_3', type: 'nachttisch', x: 0.28, z: 7.6, rot: 90 },
-    plakat('schlaf_plakat', schlafSize, 'n', 4.0, 'ruhe', 0.55, 1.6),
-    { id: 'schlaf_heizung', type: 'heizkoerper', ...wall(schlafSize, 's', 3.2, 0, 0), params: { w: 1.3 } },
-    { id: 'schlaf_uhr', type: 'uhr', ...wall(schlafSize, 's', 3.2, 2.1), params: { running: false, time: 3 * 60 + 7 } },
-    aufnahme('schlaf_aufnahme', schlafSize, 'n', 2.4, 2.4), speaker('schlaf_lautsprecher', schlafSize, 's', 5.6, 2.3), lightSwitch('schlaf_schalter', schlafSize, 'n', 0.5),
+    { id: 'schlaf_bett_0416', type: 'schlafnest', x: 5.32, z: SAAL.nest.z, rot: -90 },
+    { id: 'schlaf_nr_0416', type: 'schild', ...wall(schlafSize, 'e', SAAL.nest.z, 1.33), params: { text: tr('0416\nzurück an der Tür'), w: 0.32, aspect: 2.7, art: 'zettel' } },
+    { id: 'schlaf_bett_0417', type: 'krankenbett', ...SAAL.bett, rot: 180, params: { nr: '0417', state: 'bezogen' } },
+    { id: 'schlaf_stuhl', type: 'stuhl', x: 4.78, z: 8.5, rot: -90, params: { color: 'petrol' } },
+    { id: 'schlaf_wagen', type: 'rollwagen', x: 4.9, z: 0.4 },
+    { id: 'schlaf_akte', type: 'heft', x: 5.1, z: 0.42, y: 0.93, rot: -8, params: { text: tr('AKTE 0417\nSchlafplatz'), w: 0.2, color: 'sun' } },
+    { id: 'schlaf_nacht_3', type: 'nachttisch', x: 0.28, z: 7.05, rot: 90 },
+    { id: 'schlaf_uhr', type: 'uhr', ...wall(schlafSize, 'n', 3.2, 2.1), params: { running: false, time: 3 * 60 + 7 } },
+    aufnahme('schlaf_aufnahme', schlafSize, 'n', 2.4, 2.3), speaker('schlaf_lautsprecher', schlafSize, 'n', 4.2, 2.1), lightSwitch('schlaf_schalter', schlafSize, 'n', 0.5),
   ],
 };
 
@@ -282,7 +229,7 @@ export const neueSpawns: Record<string, SpawnDef> = {
   maske: { room: 'maske', x: 4.8, z: 3.05, yaw: 70 },
   kellertreppe: { room: 'kellertreppe', x: 1.1, z: 0.9, yaw: 180 },
   heizungskeller: { room: 'heizungskeller', x: 2.9, z: 0.8, yaw: 200 },
-  schlafsaal: { room: 'schlafsaal', x: 0.9, z: 0.8, yaw: -140 },
+  schlafsaal: { room: 'schlafsaal', x: 0.9, z: 0.8, yaw: -160 },
   hoftreppe: { room: 'hoftreppe', x: 9.4, z: 1.1, yaw: 90 },
   innenhof: { room: 'innenhof', x: 1.2, z: 2.6, yaw: 90 },
 };

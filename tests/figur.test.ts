@@ -2,8 +2,9 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { FIGUREN, GAESTE, GELENKE, GESICHTER, gastFuer, leseFigur } from '../src/world/style/figur';
+import { FIGUREN, GAESTE, GELENKE, GESICHTER, WESEN, gastFuer, leseFigur } from '../src/world/style/figur';
 import { applyPose, createGestalt, festerZustand, formName, ohneSchild, POSES } from '../src/world/style/gestalten';
+import { KOERPER } from '../src/dread/wesen';
 import { kopieStufe } from '../src/world/style/zubehoer';
 import { createGestaltMotion } from '../src/world/style/gestaltMotion';
 
@@ -84,6 +85,17 @@ describe('Einmalige Figuren', () => {
     expect([festerZustand('kopie'), festerZustand('lauscher'), festerZustand('margit'), festerZustand('morgenroth')]).toEqual(['leer', 'leer', undefined, 'heil']);
     expect([formName('margit', true), formName('margit', false), formName('kopie', true)]).toEqual(['margit_leer', 'margit', 'kopie']);
     expect([ohneSchild('kopie'), ohneSchild('lauscher'), ohneSchild('herr')]).toEqual([false, true, false]);
+  });
+
+  it('jede Erscheinung hat ihren eigenen Körper, ist nie heil und bekommt ihr Zubehör', () => {
+    const { follower, peek, mimic, corner, skitter } = KOERPER;
+    expect(new Set([follower, peek, corner, skitter, 'blindekuh'])).toEqual(new Set(WESEN));
+    expect(mimic).toBeUndefined(); // der Nachahmer soll wie ein gewöhnlicher Mensch dastehen
+    for (const wer of WESEN) {
+      expect([festerZustand(wer), ohneSchild(wer)], wer).toEqual(['leer', true]);
+      const fig = createGestalt(materials, { seed: 0.4, wer }), netze = (): number => { let n = 0; fig.traverse((o: THREE.Object3D) => { if ((o as THREE.Mesh).isMesh) n++; if ((o as THREE.Light).isLight) throw new Error(`${wer} bringt ein Licht mit`); }); return n; };
+      expect(netze(), wer).toBeGreaterThan(wer === 'blindekuh' ? 5 : 1);
+    }
   });
 
   it('setZustand hält Margit fest, auch wenn es heller wird', () => {

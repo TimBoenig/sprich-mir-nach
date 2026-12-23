@@ -158,6 +158,7 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
   sfx(s, 'pickup');
   s.cue(`prop.show:${CHOICES[chosen][0]}`, { on: false });
   move(s, 'dark.tray', 'setPhoto', true);
+  move(s, 'dunkel_abzug', 'fertig');
   await s.say('A2_DUN_10');
   await rock(s);
   ctx.flags.set('fixed', chosen);
@@ -171,9 +172,12 @@ export const darkroom: PhaseDef = scene('act2.darkroom', 'act2', { spawn: 'darkr
   // Die Kamera löst von selbst aus.
   s.sub('SUB_80');
   photo.self();
+  // Der große Abzug hinter ihm ist danach leer, eine nasse Spur führt zur Tür
+  move(s, 'dunkel_abzug', 'leer', true);
   await s.wait(3);
   shock(s, 'foto_selbst', 0.7);
   sfx(s, 'breath', around(s, 180, 0.7));
+  sfx(s, 'drip', 'dunkel_abzug', 1);
   await s.say('A2_DUN_12');
   await s.say('A2_DUN_13');
   await s.reach('zone.reception', { fallbackWait: 1, goal: T('ZIEL_FOL_7') });

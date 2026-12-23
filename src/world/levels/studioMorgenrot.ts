@@ -196,7 +196,7 @@ const gangSize = { w: 3, d: 18 };
 const sonnengang: RoomDef = {
   id: 'sonnengang', name: 'Sonnengang', x: 2.8, z: -18.2, ...gangSize, surface: 'linoleum',
   floor: 'lino', wall: 'wall',
-  lamps: [{ x: 1.5, z: 1.5 }, { x: 1.5, z: 4.5 }, { x: 1.5, z: 7.5 }, { x: 1.5, z: 10.5 }, { x: 1.5, z: 13.5 }, { x: 1.5, z: 16.5 }],
+  lamps: [1.5, 4.5, 7.5, 10.5, 13.5, 16.5].map((z) => ({ x: 1.5, z, fixture: 'oval' as const })),
   triggers: [
     { id: 'gang_anfang', x: 0, z: 14.5, w: 3, d: 3.5 }, { id: 'gang_mitte', x: 0, z: 7.5, w: 3, d: 3 },
     { id: 'gang_ende', x: 0, z: 0, w: 3, d: 3 },
@@ -386,27 +386,31 @@ const studioSize = { w: 7, d: 6.2 };
 const lichtstudio: RoomDef = {
   wainscot: false,
   id: 'lichtstudio', name: 'Lichtstudio', x: 6.0, z: -10.6, ...studioSize, h: 3.2, surface: 'holz',
-  floor: 'floor', wall: { color: 'white' },
+  // Dunkle Wände: Leuchten soll nur die Hohlkehle (props/lichtstudio.ts)
+  floor: 'floor', wall: { color: 'tinte', grime: 1.2 },
   lamps: [{ x: 2, z: 3.1 }, { x: 5, z: 3.1, color: 'white' }],
   props: [
-    { id: 'studio_hintergrund', type: 'hintergrund', x: 6.7, z: 3.1, rot: -90, params: { w: 3.2, color: 'sky' } },
+    { id: 'studio_wand', type: 'leuchtwand', x: 6.96, z: 3.1, rot: -90 },
     // Spieler sitzt auf dem Hocker vor dem Hintergrund und schaut in die Kamera.
-    { id: 'studio_kamera', type: 'st_platz', x: 3.3, z: 3.1, rot: 90, params: { visual: 'kamera', prompt: tr('Auf den Hocker setzen'), dist: 2.2, seated: true, lookLimit: 80 } },
+    { id: 'studio_kamera', type: 'st_platz', x: 3.3, z: 3.1, rot: 90, params: { visual: 'atelier', prompt: tr('Auf den Hocker setzen'), dist: 2.2, seated: true, lookLimit: 80 } },
     // Nach dem Schlafbild steht er einen halben Meter näher: world.changeProp('studio_hocker', { x: 5.25 }, 'eyesClosed')
     { id: 'studio_hocker', type: 'hocker', x: 5.75, z: 3.1, params: { h: 0.5, color: 'sun' } },
-    { id: 'studio_softbox_l', type: 'softbox', x: 3.7, z: 1.3, rot: 50 },
-    { id: 'studio_softbox_r', type: 'softbox', x: 3.8, z: 4.9, rot: 130 },
-    { id: 'studio_monitor', type: 'monitor', x: 2.5, z: 1.0, rot: 35, params: { stand: 0.95, text: tr('Bitte lächeln') } },
-    { id: 'studio_puppe', type: 'rohling', x: 0.9, z: 5.5, rot: 140 },
+    { id: 'studio_blitz_l', type: 'blitzfluegel', x: 3.6, z: 0.95, rot: 50 },
+    { id: 'studio_blitz_r', type: 'blitzfluegel', x: 3.6, z: 5.15, rot: 130 },
+    { id: 'studio_monitor', type: 'monitor', x: 2.35, z: 0.85, rot: 48, params: { stand: 0.95, text: tr('Bitte lächeln') } },
+    { id: 'studio_puppe', type: 'rohling', x: 0.82, z: 5.47, rot: 140 },
     { id: 'studio_puppe_schild', type: 'schild', ...wall(studioSize, 's', 1.9, 1.5), params: { text: tr('Musterfigur\nBitte nicht berühren'), w: 0.6, aspect: 2.4 } },
-    { id: 'studio_regal', type: 'regal', x: 1.2, z: 0.2, params: { w: 1.4, fill: 'akten' } },
-    { id: 'studio_spruch', type: 'schild', ...wall(studioSize, 'n', 4.6, 2.3), params: { text: tr('Bitte lächeln.'), w: 1.4, aspect: 4 } },
+    { id: 'studio_regal', type: 'regal', x: 1.0, z: 0.2, params: { w: 1.4, fill: 'akten' } },
+    { id: 'studio_spruch', type: 'leuchtschrift_studio', ...wall(studioSize, 'n', 4.6, 2.35, 0), params: { text: tr('Bitte lächeln.'), w: 1.5 } },
+    { id: 'studio_farbrollen', type: 'farbrollen', ...wall(studioSize, 's', 4.5, 0, 0) },
+    { id: 'studio_messlinie', type: 'messlinie', x: 3.62, z: 3.1, rot: 90, params: { len: 2 } },
     { id: 'studio_kiste', type: 'kiste', x: 2.7, z: 5.75, rot: 15 },
     // Bandmaschinen: am Aufnahmetag nur Einrichtung, auf dem Rückweg in Akt 4 laufen darauf die letzten Kopien (act4.erase)
-    { id: 'studio_band_1', type: 'tonband', x: 5.1, z: 0.4, params: { prompt: null } },
-    { id: 'studio_band_2', type: 'tonband', x: 5.9, z: 5.75, rot: 180, params: { prompt: null } },
+    { id: 'studio_band_1', type: 'tonband', x: 5.2, z: 0.4, params: { prompt: null } },
+    // Nummer 2 steht dicht an der Leuchtwand: In einer Lücke dazwischen klemmte man fest
+    { id: 'studio_band_2', type: 'tonband', x: 6.4, z: 5.75, rot: 180, params: { prompt: null } },
     { id: 'studio_band_3', type: 'tonband', x: 0.45, z: 4.4, rot: 90, params: { prompt: null } },
-    aufnahme('studio_aufnahme', studioSize, 'w', 3.1, 2.55), vu('studio_vu', studioSize, 'w', 4.3), speaker('studio_lautsprecher', studioSize, 's', 4.5, 2.6),
+    aufnahme('studio_aufnahme', studioSize, 'w', 3.1, 2.55), vu('studio_vu', studioSize, 'w', 4.3), speaker('studio_lautsprecher', studioSize, 's', 2.75, 2.6),
     lightSwitch('studio_schalter', studioSize, 'w', 2.25),
   ],
   variants: {
@@ -414,7 +418,8 @@ const lichtstudio: RoomDef = {
     nachhall: {
       lightsOn: false,
       removeProps: ['studio_puppe'],
-      changeProps: { studio_softbox_l: { params: { on: false } }, studio_softbox_r: { params: { on: false } }, studio_monitor: { params: { text: tr('Bitte lächeln.\nBitte lächeln.\nBitte lächeln.') } }, studio_puppe_schild: { params: { text: tr('Musterfigur\n ') } } },
+      // Der Schatten vom Nachmittag steht noch auf der Wand, und auf der Mattscheibe sitzt jemand
+      changeProps: { studio_wand: { params: { geist: true } }, studio_kamera: { params: { besetzt: true } }, studio_monitor: { params: { text: tr('Bitte lächeln.\nBitte lächeln.\nBitte lächeln.') } }, studio_puppe_schild: { params: { text: tr('Musterfigur\n ') } } },
       addProps: [rohling('studio_puppe_hocker', 5.75, 3.1, -90, { pose: 'sitzen', solid: false })],
     },
   },
@@ -526,7 +531,7 @@ const schleuse: RoomDef = {
     // Spieler steht in der Mitte und schaut nach Westen auf Kamera und Monitor über der Ausgangstür.
     { id: 'schleuse_marke', type: 'st_platz', x: 2.5, z: 1.2, rot: -90, params: { visual: 'marke', prompt: tr('Auf die Markierung stellen'), lookDist: 2.2, lookY: 1.9, lookLimit: 35, allowLeave: false } },
     { id: 'schleuse_monitor', type: 'monitor', x: 0.22, z: 0.45, y: 1.55, rot: 90, params: { size: 0.8, text: tr('BITTE\nLÄCHELN') } },
-    { id: 'schleuse_spruch', type: 'schild', ...wall(schleuseSize, 'n', 2.1, 1.75), params: { text: tr('Bitte lächeln.'), w: 1.2, aspect: 4 } },
+    { id: 'schleuse_spruch', type: 'schild', ...wall(schleuseSize, 'n', 2.1, 1.86), params: { text: tr('Bitte lächeln.'), w: 1.2, aspect: 4 } },
     aufnahme('schleuse_aufnahme', schleuseSize, 's', 2.1, 2.2), vu('schleuse_vu', schleuseSize, 's', 0.9),
   ],
 };

@@ -1,6 +1,7 @@
 /**
  * Die Gestalt in den Augen-zu-Situationen (Blind-Phase, Inventur).
  *
+ * Hier kommt die „Blinde Kuh“ (docs/figuren.md): Fremde Hände halten ihr das Gesicht zu, beim Schreck lassen sie los.
  * Solange der Spieler die Augen zu hat, geht sie dort um ihn herum, wo er die Schritte hört: `horror:event`
  * `entity` mit der ID `<situation>_unseen`. Er sieht sie nie, wer zuschaut schon. Öffnet er zu früh
  * (`lunge`), steht sie einen Moment lang direkt vor seinem Gesicht und ist dann mit einem Bandriss weg.
@@ -29,7 +30,7 @@ export function attachCloseup(ctx: GameContext, stage: () => WorldStage | null):
     const rot = Math.atan2(p.x - d.x - x, p.z - d.z - z) / rad;
     if (roomId !== r.id || !r.extraProps.some((q) => q.id === ID)) {
       s.world.removeProp(ID);
-      s.world.spawnProp(r.id, { id: ID, type: 'rohling', x, z, rot, params: { solid: false } });
+      s.world.spawnProp(r.id, { id: ID, type: 'rohling', x, z, rot, params: { solid: false, wer: 'blindekuh' } });
       roomId = r.id;
     } else s.world.changeProp(ID, { x, z, rot, hidden: false }, 'now');
     const api = s.world.prop(ID)?.api as unknown as Api | undefined;

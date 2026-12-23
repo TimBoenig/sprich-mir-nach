@@ -46,6 +46,9 @@ export interface WesenEnv {
   doorways(): { door: Door; room: string }[];
 }
 
+/** Jede Erscheinung hat einen eigenen Körper (docs/figuren.md). Nur der Nachahmer ist ein gewöhnlicher Gast: Er soll wie ein Mensch dastehen, bis er sich bewegt. */
+export const KOERPER: Record<WesenId, string | undefined> = { follower: 'pfoertner', peek: 'tapetenmann', mimic: undefined, corner: 'kauernde', skitter: 'kameramann', ceiling: 'kameramann' };
+
 interface Run { id: WesenId; update(dt: number): void; stop?(): void }
 
 /** Fester Takt, in dem der Ort einer Figur weitergestellt wird. */
@@ -62,6 +65,8 @@ export function createWesen(env: WesenEnv) {
   const trail = new Spur();
   let run: Run | null = null;
   let room: string | null = null;
+  /** Wer gerade aufgestellt wird, und wer dort schon steht. */
+  let wer: string | undefined, steht: string | undefined;
   let lastBlink = ctx.sensors.camera.blinkCount;
   let blinked = false;
 
@@ -81,8 +86,8 @@ export function createWesen(env: WesenEnv) {
     const w = world(), r = w?.room(roomId);
     if (!w || !r || r.def.stairs) return false;
     const at = { x: x - r.def.x, z: z - r.def.z, rot };
-    if (room === roomId && r.extraProps.some((p) => p.id === WESEN)) w.changeProp(WESEN, { ...at, hidden: false }, 'now');
-    else { w.removeProp(WESEN); w.spawnProp(roomId, { id: WESEN, type: 'rohling', ...at, params: { solid: false } }); }
+    if (room === roomId && steht === wer && r.extraProps.some((p) => p.id === WESEN)) w.changeProp(WESEN, { ...at, hidden: false }, 'now');
+    else { w.removeProp(WESEN); w.spawnProp(roomId, { id: WESEN, type: 'rohling', ...at, params: { solid: false, ...(wer && { wer }) } }); steht = wer; }
     room = roomId;
     api()?.setGang?.(gang);
     api()?.setPose?.(pose);
@@ -489,6 +494,7 @@ export function createWesen(env: WesenEnv) {
     can: (id: WesenId): boolean => !run && CAN[id](),
     start: (id: WesenId): boolean => {
       if (run) return false;
+      wer = KOERPER[id];
       const ok = START[id]();
       if (ok) api()?.setFace?.(null);
       return ok;

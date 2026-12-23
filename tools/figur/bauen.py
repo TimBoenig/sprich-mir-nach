@@ -228,6 +228,7 @@ class Figur(Teile):
                 u = np.stack([(hi[1] - q[a, 1]) / (hi[1] - lo[1]) * 0.98 + 0.01, (q[a, 2] - lo[2]) / (hi[2] - lo[2]) * 0.47 + 0.015 + 0.5 * half], 1)
                 self.add(f'hand{L}{half}', 'hand', q[a], t.reshape(-1, 3), W[i][a], u)
         if 'zugewachsen' in sp: self.zugewachsen(**sp['zugewachsen'])
+        if 'tuer' in sp: self.gesichtstuer(**sp['tuer'])
         self.kleidung(kleid)
         if 'tracht' in sp:
             self.tuch_fertig(B)
@@ -422,6 +423,44 @@ class Figur(Teile):
             r = pr + (ziel - pr) * tiefe; p['P'] = np.stack([np.sin(pa) * r, c[:, 1], np.cos(pa) * r + cz], 1)
             for name in p['morph']: p['morph'][name] = p['morph'][name] * (1 - tiefe)[:, None]
 
+    def gesichtstuer(self, breite, oben, unten, weit=(1.65, .62, .20)):
+        """Ein Gesicht als Tür (Pförtner), nach `zugewachsen`: Blatt mit Schlüsselloch, dahinter eine Höhle. Die Gesichtsformen öffnen sie: schrei, offen, laecheln (Winkel in `weit`)."""
+        J, cz, ey = self.J, self.cz, self.eye[0][1]; g = next(p for p in self.parts if p['name'] == 'glatt'); mitte = ey + (oben + unten) / 2; hoch = (oben - unten) / 2
+        # Lage in der Tür: innen < 1, oben rund wie ein Torbogen
+        def e(P):
+            a = np.arctan2(P[:, 0], P[:, 2] - cz) / breite; y = (P[:, 1] - mitte) / hoch; bogen = np.maximum(0, y - .35) / .65; return np.maximum(np.abs(a) ** 1.0 + 0 * y, np.where(y > .35, np.hypot(a, bogen), np.abs(y)))
+        k = trimesh.Trimesh(g['P'], g['T'], process=False)
+        def flaeche(a, y):
+            d = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); o = np.stack([0 * a, y, 0 * a + cz], 1) + d * .4; loc, ri, _ = k.ray.intersects_location(o, -d, multiple_hits=False); r = np.full(len(a), np.nan); r[ri] = np.hypot(loc[:, 0], loc[:, 2] - cz); return np.where(np.isnan(r), np.nanmedian(r), r)
+        # Loch im Kopf und in der Haut darüber, Augen und Zähne fallen weg
+        for p in self.parts:
+            if p['name'] in ('glatt', 'kopf', 'rachen'): p['T'] = p['T'][(e(p['P'])[p['T']] > (.96 if p['name'] == 'glatt' else 1.03)).any(1) | (p['P'][p['T']][:, :, 2] < cz).any(1)]
+            elif p['name'].startswith(('auge', 'helper')): p['P'] = p['P'] * [1, 1, 0] + [0, 0, cz - .02]; p['T'] = p['T'][:1]; p['morph'] = {n: 0 * m for n, m in p['morph'].items()}
+        # Blatt: feines Gitter auf derselben Fläche, Füllungen eingelassen
+        NA, NT = 45, 57; A, Y = np.meshgrid(np.linspace(-breite, breite, NA), np.linspace(ey + oben, ey + unten, NT)); a, y = A.ravel(), Y.ravel(); r = flaeche(a, y); u, v = a / breite, (y - mitte) / hoch
+        q = np.stack([np.sin(a) * r, y, np.cos(a) * r + cz], 1); en = e(q); x = np.sin(a) * r; ly = y - (mitte - .004)
+        loch = np.minimum(np.hypot(x, ly - .010) / .0085, np.maximum(np.abs(x) / np.interp(ly, [-.022, .006], [.0085, .0040]), np.abs(ly + .008) / .0145))
+        tief = smooth(.86, .78, np.abs(u) ** 1.) * smooth(.88, .80, np.abs(v) + .12 * u * u) * smooth(.30, .36, np.abs(v + .02)); r2 = r + .0035 - .0040 * tief; n = lambda r: np.stack([np.sin(a) * r, y, np.cos(a) * r + cz], 1)
+        T = np.array([t for i in range(NT - 1) for j in range(NA - 1) for t in ([i * NA + j, (i + 1) * NA + j, i * NA + j + 1], [i * NA + j + 1, (i + 1) * NA + j, (i + 1) * NA + j + 1])]); T = T[(en[T] < .985).all(1) & (loch[T] > 1).all(1)]; ids, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3)
+        W = np.zeros((len(ids), len(BONES))); W[:, B['head']] = 1; r0 = float(np.median(r[np.abs(u) > .97])); angel = np.array([-np.sin(breite) * r0, 0, np.cos(breite) * r0 + cz])
+        def auf(P, w): c, s = np.cos(w), np.sin(w); d = P - angel; return angel + np.stack([d[:, 0] * c + d[:, 2] * -s, d[:, 1], d[:, 0] * s + d[:, 2] * c], 1) - P
+        from vorlagen import GESICHTSTUER as reihe
+        uv = self.cyl(q[ids], 0, cz, self.top, J['neck'][1] + self.spec.get('ausschnitt', -.01) - .06, .55)
+        for name, P, T_, isl, uv_ in (('tuer', n(r2)[ids], T, 'kopf', uv), ('innen', n(r - .0035)[ids], T[:, ::-1], 'auge', np.stack([.06 + .88 * (u[ids] * .5 + .5), .06 + .88 * (v[ids] * .5 + .5)], 1))):
+            mo = {f: auf(P, w) if w else -.0030 * np.stack([np.sin(a[ids]), 0 * ids, np.cos(a[ids])], 1) for f, w in zip(reihe, (0., weit[1], weit[2], weit[0]))}
+            self.add(name, isl, P, T_, W, uv_, mo, tu=u[ids], tv=v[ids], tl=loch[ids])
+        # Kante des Blatts und Höhle dahinter
+        NB, NH = 48, 7; w = np.linspace(-np.pi, np.pi, NB, endpoint=False); V = []
+        def rand(k):
+            c, s = np.cos(w), np.sin(w); m = np.maximum(np.abs(c), np.abs(s)) ** .8; yy = np.where(s > 0, s, s / m); aa = np.where(s > 0, c, c / m); return np.clip(aa, -1, 1) * breite * k, mitte + np.clip(yy, -1, 1) * hoch * k
+        aa, yy = rand(1.02); rr = flaeche(aa, yy)
+        for i in range(NH + 1):
+            t = i / NH; k_ = np.cos(t * np.pi / 2) ** .45 if i < NH else .02; R = rr * (1 - t ** .8 * .80) + .001; V.append(np.stack([np.sin(aa) * rr * k_, mitte + (yy - mitte) * k_, np.cos(aa) * R + cz], 1))
+        V = np.concatenate(V); T = np.array([x for i in range(NH) for j in range(NB) for b_ in [(j + 1) % NB] for x in ([i * NB + j, (i + 1) * NB + j, i * NB + b_], [i * NB + b_, (i + 1) * NB + j, (i + 1) * NB + b_])]); m = trimesh.Trimesh(V, T, process=False)
+        if (m.face_normals[:, 2] * m.area_faces).sum() < 0: T = T[:, ::-1]
+        W = np.zeros((len(V), len(BONES))); W[:, B['head']] = 1; self.add('rachen_h', 'mund', V, T, W, np.full((len(V), 2), [.1, .8]))
+        rm = flaeche(np.array([0.]), np.array([mitte - .004]))[0]; self.tuerlage = dict(angel=[float(v) for v in angel], loch=[0., float(mitte - .004), float(rm + cz + .0035)], weit=list(map(float, (0., weit[1], weit[2], weit[0]))), auge=[0., float(mitte + .004), float(cz + rm * .52)])
+
     def dutt(self, hoch, radius):
         """Haarknoten am Hinterkopf, aus zwei ineinander gedrehten Lagen."""
         P, J = self.P, self.J; y0 = self.eye[0][1] + hoch; m = trimesh.Trimesh(P, tri([f for f in self.G['body'] if min(P[f][:, 1]) > J['neck'][1]]), process=False)
@@ -599,7 +638,7 @@ def schreiben(fig, out, name):
     o = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, o, 1); w4 /= w4.sum(1, keepdims=True)
     w4 = np.round(w4 * 255).astype(int); w4[:, 0] += 255 - w4.sum(1)
     lo, hi = P.min(0), P.max(0)
-    blocks = []; head = dict(vertices=len(P), triangles=len(T), min=lo.tolist(), max=hi.tolist(), bones=BONES, parent=PARENT, joints=[fig.J[b].tolist() for b in BONES], eye=float(fig.eye[0][1]), top=float(fig.top), face=[0, float(fig.eye[0][1]), float(fig.eye[0][2] + 0.02)], parts={}, morphs=[], blocks={}, **({'schild': fig.schildlage()} if 'tracht' in fig.spec else {}))
+    blocks = []; head = dict(vertices=len(P), triangles=len(T), min=lo.tolist(), max=hi.tolist(), bones=BONES, parent=PARENT, joints=[fig.J[b].tolist() for b in BONES], eye=float(fig.eye[0][1]), top=float(fig.top), face=[0, float(fig.eye[0][1]), float(fig.eye[0][2] + 0.02)], parts={}, morphs=[], blocks={}, **({'schild': fig.schildlage()} if 'tracht' in fig.spec else {}), **({'tuer': fig.tuerlage} if 'tuer' in fig.spec else {}))
     def blk(k, a):
         head['blocks'][k] = sum(len(b) for b in blocks); b = a.tobytes(); blocks.append(b + b'\0' * (-len(b) % 4))
     blk('position', np.round((P - lo) / (hi - lo) * 65535).astype('<u2')); blk('normal', np.round(N * 127).astype('i1')); blk('uv', np.round(UV * 65535).astype('<u2'))
@@ -607,7 +646,7 @@ def schreiben(fig, out, name):
     # Grobes Netz für die Ferne: dieselben Punkte, weniger Dreiecke
     G = []; n = 0
     for p in fig.parts:
-        k = {'glatt': .15, 'kapuze': .4, 'kopf': .13, 'rachen': 0, 'haar_i': 0, 'haar_b': 0, 'haar': .28 if 'tracht' in fig.spec else .4, 'bart': .12 if 'tracht' in fig.spec else .4, 'hand': .11 if 'tracht' in fig.spec else .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'saum': .5 if 'tracht' in fig.spec else 1, 'bein': .25 if 'tracht' in fig.spec else .3, 'schuh': .12, 'str': .25 if 'tracht' in fig.spec else .5}
+        k = {'glatt': .15, 'tuer': .12, 'innen': 0, 'kapuze': .4, 'kopf': .13, 'rachen': 0, 'haar_i': 0, 'haar_b': 0, 'haar': .28 if 'tracht' in fig.spec else .4, 'bart': .12 if 'tracht' in fig.spec else .4, 'hand': .11 if 'tracht' in fig.spec else .12, 'auge': .3, 'helper': 0, 'stulpe': 0, 'rumpf': .35, 'arm': .25, 'saum': .5 if 'tracht' in fig.spec else 1, 'bein': .25 if 'tracht' in fig.spec else .3, 'schuh': .12, 'str': .25 if 'tracht' in fig.spec else .5}
         f = getattr(fig, 'fernteil', {}).get(p['name'][2:]) if p['name'].startswith('x_') else next((x for a, x in k.items() if p['name'].startswith(a)), 1)
         if f: G.append((vereinfachen(p['P'], p['T'], int(len(p['T']) * f)) if f < 1 else p['T']) + n)
         n += len(p['P'])
