@@ -1,0 +1,31 @@
+# Steam-Seite: Texte, Bilder, Trailer
+
+Alles für die Seite entsteht aus dem Spiel selbst und lässt sich nach jeder Änderung neu aufnehmen. Texte zum Einfügen: `tools/steam/texte/`. Entwurf mit Zeitplan: https://claude.ai/artifact/5s71D4eckw7LJCpAVWiSVb
+
+```bash
+npx vite build                                                        # einmal, danach überall --no-build
+node tools/steam/texte.mjs   --out <ordner>                           # Texte mit eingesetztem Titel
+node tools/steam/bilder.mjs  --out <ordner> --no-build                # Werbebilder, Logo, Symbole, Screenshots
+node tools/steam/trailer.mjs --out <ordner> --no-build --lang en      # Trailer in 1920x1080, danach --lang de
+```
+
+`--nur <name>` nimmt nur einzelne Bilder oder Szenen auf, `trailer.mjs --nur-schnitt` schneidet ohne neuen Dreh. `trailer.mjs` überspringt fertige Szenen: nach Änderungen am Spiel `--neu` oder einen leeren Ordner nehmen.
+
+| Datei | Inhalt |
+|---|---|
+| `tools/steam/titel.json` | **der Spieltitel**, einzige Stelle. Schriftzug, Bilder, Trailer und Texte ziehen ihn von hier. Der Titel im Spiel selbst (Menü, Schild im Sendesaal) steht in `src/i18n/en.ts` und `docs/story-lines.en.json` |
+| `szenen.mjs` | Szenen: Abschnitt, Zeitpunkt, Kameraweg |
+| `schnitt.mjs` | Schnittliste, Einblendungen, Stimmen, Musik. Die zweite Hälfte liegt auf den Schlägen von `mus_ende_d` |
+| `aufnahme.mjs` | dreht Bild für Bild, unabhängig vom Tempo des Rechners |
+| `schrift.mjs` | Schriftzug und Stil |
+
+## Regeln von Steam (geprüft 23.12.2026)
+- Werbebilder: nur Titel und Bild, kein weiterer Text. Deshalb blendet die Szene `plakat` alle Schilder aus. Das große Bibliotheksbild (`bibliothek_hero`) trägt gar keine Schrift.
+- Screenshots: mindestens fünf, 1920x1080, nur echtes Spiel. Der erste Trailer soll vor allem Spiel zeigen und ohne Ton verständlich sein.
+- Beschreibung ohne Links. Bilder darin unter 5 MB, zusammen unter 15 MB.
+- Quellen: [Bilder](https://partner.steamgames.com/doc/store/assets/standard), [Bibliothek](https://partner.steamgames.com/doc/store/assets/libraryassets), [Regeln](https://partner.steamgames.com/doc/store/assets/rules), [Trailer](https://partner.steamgames.com/doc/store/trailer), [Texte](https://partner.steamgames.com/doc/store/page/description), [Fragebogen](https://partner.steamgames.com/doc/gettingstarted/contentsurvey).
+
+## Beim Nachführen
+- Behauptungen in `texte/` müssen im Spiel stimmen (Enden, Schwierigkeitsgrade, Bedienung, was gespeichert wird). Steam prüft die Version gegen die Beschreibung.
+- Neue KI-Inhalte (Stimmen, Bilder, Videos) in der KI-Angabe nachtragen, in beiden Sprachen.
+- Die Anzeige zeigt im Testmodus „Tasten“ hinter Kamera und Mikro. Die Aufnahme schreibt dort „an“, wie es mit echten Geräten aussieht.
