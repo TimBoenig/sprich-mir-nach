@@ -111,6 +111,7 @@ def gesicht(fig, sp, c, q, n, front, leer, ex, ey, my, haut, lip, lid, ohr):
         if glat: k = smooth(48, 66, np.abs(grad)) * smooth(L - .004, L + .012, y + st_) * smooth(ey + glat + .018, ey + glat - .014, y + st_) * .5; c = mix(c, hf * .8, k); c = mix(c, haut * (1.10, 1.05, .98), .35 * smooth(fig.top - .04, fig.top, y))
         else: c = mix(c, hf * .55, dichte * (.28 * smooth(L - .016, L + .004, y + st_) + .72 * smooth(L - .003, L + .010, y + st_)))
     for name, g in [(p['name'], p) for p in fig.parts if p['name'][5:] in dict(sp.get('fell', ()))]: art = dict(sp['fell'])[name[5:]]['maske']; k = fig.bartform(art)(q); c = mix(c, hf * .75 + 8, .85 * smooth(.0, .22, k + .10 * noise(q, 380, 3)) * (k > .001))
+    if 'bart_' in sp: c = mix(c, hf * .9 * (1 + .35 * noise(q * [1, .3, 1], 420, 5))[:, None], .92 * smooth(.05, .55, fig.bartform(sp['bart_'])(q) + .12 * noise(q, 380, 3)))
     if not leer:
         if 'sommersprossen' in sp: c = mix(c, haut * (.80, .60, .48), sp['sommersprossen'] * .8 * smooth(.38, .62, noise(q, 330, 71)) * smooth(ey - .075, ey - .03, y) * smooth(ey + .03, ey - .008, y) * front)
         if sp['gender'] > .5 and not dunkelhaut: c = mix(c, haut * (.74, .74, .76), (sp.get('bartschatten', .22) * 1.5) * smooth(ey - .048, ey - .07, y) * smooth(ey - .145, ey - .11, y) * (.75 + .5 * noise(q, 520, 4)) * smooth(-.01, .03, q[:, 2] - fig.cz) * (1 - li) * (1 - .8 * G(ex * 1.35, ey - .055, .014, .018)))
@@ -179,6 +180,42 @@ def nach_vorbild(fig, sp, C, stufe, who, p, n, D, ao, ex, ey, my):
         z = who('helper'); bild, _ = vorbild.abnehmen('kopie_grinst', p[z] + D[z], ey, grund); c[z] = np.clip(med * bild * 1.15, 6, 235)
         blass = {'_blass': .62, '_halb': .38, '_voll': .12}[stufe]; g = c @ np.array([.3, .59, .11]); c[haut] = mix(c, g[:, None] * np.array((1.03, 1.02, .95)), blass * haut)[haut]
     return c
+
+
+def nach_bild(fig, sp, c, q, n, leer, ex, ey, my, lip):
+    """Gäste: Haut, Brauen, Falten und Lippen aus dem Bild ihres Gesichts (vorbild.py), Schminke darüber.
+    Leer sind es dieselben Züge, nur ausgelaufen: kein Blut in der Haut, tiefe Höhlen, rohe Lidränder, aufgesprungene Lippen, aus Augen und Mund ist etwas Dunkles getrocknet."""
+    haut = np.array(sp['haut'], float); farbe, w, _ = vorbild.haut_nach(sp['bild'], q, n, vorbild.am_kopf(fig.P), ey); li = smooth(.25, .75, lip); x, y = q[:, 0], q[:, 1]; ax = np.abs(x); vorn = smooth(0, .5, n[:, 2]); G = lambda cx, cy, sx, sy: np.exp(-((ax - cx) / sx) ** 2 - ((y - cy) / sy) ** 2)
+    # Was im Bild zwischen den Lidern liegt, ist Auge. Auf der Figur ist dort das eingefaltete Lid, das man erst beim Blinzeln sieht: Es bekommt Haut
+    decke = np.zeros(len(q))
+    for s_, L in ((1, 'R'), (-1, 'L')):
+        if L not in getattr(fig, 'lid', {}): continue
+        lx, yo, yu = fig.lid[L]; o = np.argsort(lx); lx, yo, yu = lx[o], yo[o], yu[o]; o_, u_ = np.interp(x, lx, yo), np.interp(x, lx, yu); quer = smooth(lx[0] - .003, lx[0], x) * smooth(lx[-1] + .003, lx[-1], x) * (q[:, 2] > fig.eye[0][2])
+        decke = np.maximum(decke, quer * smooth(u_ - .0012, u_ - .0002, y) * np.maximum(smooth(o_ + .0010, o_ + .0002, y), smooth(o_ + .0085, o_ + .0070, y) * smooth(.60, .35, n[:, 2])))
+    c = mix(c, haut * (.92, .80, .75), decke); w = w * (1 - decke); farbe = np.clip(farbe, .04, 1.7); hell = farbe.mean(1, keepdims=True)
+    if not leer:
+        b = haut * farbe
+        if 'lidschatten' in sp: b = mix(b, np.array(sp['lidschatten'], float) * hell, .42 * G(ex * 1.02, ey + .0125, .017, .0065) * smooth(ey + .003, ey + .008, y))
+        if 'rouge' in sp: b = mix(b, np.array(sp['rouge'], float) * hell, .22 * G(ex * 1.55, ey - .032, .022, .014))
+        if 'lippen' in sp: b = mix(b, np.array(sp['lippen'], float) * hell ** .8 * 1.25, .62 * li)
+        return c + (b - c) * w[:, None], decke
+    grau = mix(haut[None], haut.mean() * np.array((1.02, 1.0, .93)), np.array([.55]))[0]; c = c * (grau / haut); b = grau * np.clip(hell ** 1.45, .05, 1.25) * (farbe / hell) ** .35; b = c + (b - c) * w[:, None]
+    ader = smooth(.055, .0, np.abs(fbm(q, 21, 9, 3))) * smooth(-.15, .3, fbm(q, 8, 12)); b = mix(b, haut * (.60, .64, .74), .28 * ader * vorn * (1 - G(0, my, .03, .03)))
+    b = b * (1 - np.array((.62, .70, .72)) * np.exp(-(((ax - ex) / .0225) ** 2 + ((y - ey + .003) / .0155) ** 2) ** 1.3)[:, None] * vorn[:, None])   # Augenhöhlen
+    b = mix(b, haut * (.62, .56, .54), .55 * G(ex * 1.40, ey - .056, .011, .024) * vorn)   # eingefallene Wangen
+    for s_, L in ((1, 'R'), (-1, 'L')):
+        if L not in getattr(fig, 'lid', {}): continue
+        lx, yo, yu = fig.lid[L]; o = np.argsort(lx); u = (x - lx[o][0]) / np.ptp(lx); im = smooth(-.12, .02, u) * smooth(1.14, .98, u) * (x * s_ > 0) * vorn; b = mix(b, (104, 34, 28), .75 * im * smooth(.0030, .0008, np.abs(y - np.interp(x, lx[o], yu[o]) + .0010))); b = mix(b, (30, 14, 12), .85 * im * smooth(.0024, .0006, np.abs(y - np.interp(x, lx[o], yo[o]) - .0004)))
+    ml = np.interp(x, *fig.mundlinie) if hasattr(fig, 'mundlinie') else my; riss = smooth(.35, .75, noise(np.stack([x * 520, y * 60, 0 * x], 1), 1, 7))
+    b = mix(b, haut * (.60, .50, .50), .60 * li); b = mix(b, (48, 18, 15), .75 * li * riss); b = mix(b, (14, 7, 6), .92 * np.exp(-((y - ml) / .0015) ** 2) * smooth(.029, .023, ax) * vorn)
+    rng = np.random.default_rng(sp.get('zufall', 1)); dunkel = (22, 13, 10); lauf = np.zeros(len(q))
+    satt = .55 + .65 * noise(q * [1, .35, 1], 70, 51) + .25 * noise(q, 300, 52)   # die Spur reißt ab, wo sie abgeplatzt ist
+    def spur(x0, y0, l, br, driftet, ph): t = (y0 - y) / l; k = np.clip(t, 0, 1); return np.exp(-((x - x0 - .0020 * noise(np.stack([0 * y, y * 70, 0 * y + ph], 1), 1, 53) - driftet * k) / (br * (1.25 - .75 * k))) ** 2) * smooth(0, .03, t) * smooth(1., .6, t)
+    for s_ in rng.permutation([-1, 1]):   # aus den Augen ein bis zwei Spuren, jede an anderer Stelle
+        for k in range(rng.integers(1, 3)): lauf = np.maximum(lauf, spur(s_ * ex + rng.uniform(-.009, .010), ey - .007, rng.uniform(.018, .085), rng.uniform(.0007, .0013), s_ * rng.uniform(0, .007), 3 * k + s_))
+    for k in range(rng.integers(1, 3)): lauf = np.maximum(lauf, spur(rng.choice([-1, 1]) * rng.uniform(.010, .025), my + .002, rng.uniform(.025, .065), rng.uniform(.0011, .0019), 0, 20 + k))
+    lauf = lauf * np.clip(satt + .35, .15, 1)
+    b = mix(b, dunkel, .30 * smooth(.02, .35, lauf) * vorn); return mix(b, dunkel, .80 * smooth(.25, .75, lauf) * vorn), decke
 
 
 def tapezieren(fig, sp, C, p, n, ao, who, ex, ey, my):
@@ -258,7 +295,8 @@ def oberflaeche(fig, P, T, N, sp):
     mouth = np.array(fig.parts[names.index('helper-upper-teeth')]['P']).mean(0); my = mouth[1] - 0.004
     G = lambda cx, cy, sx, sy: np.exp(-((np.abs(x) - cx) / sx) ** 2 - ((y - cy) / sy) ** 2) * front
     c = gesicht(fig, sp, c, q, nn, front, leer, ex, ey, my, np.array(sp['haut'], float), lip, lid, ohr)
-    if leer:
+    if 'bild' in sp: c, decke = nach_bild(fig, sp, c, q, nn, leer, ex, ey, my, lip)
+    elif leer:
         c = mix(c, (44, 36, 34), .92 * G(ex, ey - .002, .019, .015)); c = mix(c, (70, 54, 48), .6 * G(ex * .95, ey - .018, .016, .013))
         c = mix(c, (74, 66, 58), .5 * G(ex * 1.45, ey - .055, .012, .026)); c = mix(c, (70, 44, 40), .75 * smooth(.3, .7, lip))
         c = mix(c, (52, 32, 28), .7 * G(0, my - .002, .034, .012))
@@ -270,8 +308,8 @@ def oberflaeche(fig, P, T, N, sp):
     # Unter den Brauen ein Schatten, darüber einzelne Haare aus haar.py
     felder = karten_malen(sp); br = felder.pop('braue')
     bd, bh, bb, bl = sp.get('braue', (1., 0., 1., 1.)); bx = (np.abs(x) - ex * 1.05) / (.022 * bl); by = ey + .0215 + bh + .003 * bb * (1 - bx ** 2) - (.002 if 'tracht' not in sp else -.0012) * bx
-    c = mix(c, np.array(sp.get('brauenfarbe', sp['haarfarbe'])) * .9, (.30 if 'zugewachsen' not in sp else .7) * smooth(1.10, .6, np.abs(bx)) * smooth(.0050 * bd, .0012 * bd, np.abs(y - by) * (1 + .5 * np.maximum(0, bx))) * front)
-    if 'zugewachsen' not in sp:
+    c = mix(c, np.array(sp.get('brauenfarbe', sp['haarfarbe'])) * .9, (0. if 'bild' in sp else .30 if 'zugewachsen' not in sp else .7) * smooth(1.10, .6, np.abs(bx)) * smooth(.0050 * bd, .0012 * bd, np.abs(y - by) * (1 + .5 * np.maximum(0, bx))) * front)
+    if 'zugewachsen' not in sp and 'bild' not in sp:
         bu, bv = (bx / 1.12 + 1) / 2 * (br.shape[1] - 1), (.5 - (y - by) / (.0150 * max(.8, bd ** .5))) * (br.shape[0] - 1); im = (bu > 0) & (bu < br.shape[1] - 1) & (bv > 0) & (bv < br.shape[0] - 1); b_ = np.stack([map_coordinates(br[..., i], [bv, bu], order=1, mode='nearest') for i in range(4)], 1); c = c + (b_[:, :3] - c) * (b_[:, 3] * im * front * (.80 if not leer else .5))[:, None]
     C[m] = c
     if 'glatt' in names:
@@ -306,7 +344,8 @@ def oberflaeche(fig, P, T, N, sp):
         c = np.tile(np.array((222, 210, 198) if not leer else (205, 200, 186), float), (len(q), 1)); dx, dy = q[:, 0] - e[0], q[:, 1] - e[1]; w = np.arctan2(dy, dx)
         if leer:
             c = mix(c, (128, 60, 50), .6 * smooth(.006, .012, r) * smooth(-.1, .3, noise(q, 420, 8)))
-            c = mix(c, (150, 150, 140), smooth(.0062, .0052, r) * fr); c = mix(c, (8, 7, 6), smooth(.0019, .0013, r) * fr)
+            trueb = (150, 150, 140) if 'bild' not in sp else .42 * np.array(sp['iris'], float) + (104, 104, 98)   # die eigene Augenfarbe, wie beschlagen
+            c = mix(c, trueb, smooth(.0062, .0052, r) * fr); c = mix(c, (40, 34, 30), .7 * ('bild' in sp) * smooth(.0011, .0003, np.abs(r - .0058)) * fr); c = mix(c, (8, 7, 6), smooth(.0019, .0013, r) * fr)
         else:
             ir = np.array(sp.get('iris', (74, 52, 34)), float); c = mix(c, (196, 120, 104), .5 * smooth(.0085, .0125, np.abs(dx)) + .30 * smooth(.35, .6, fbm(np.stack([w * 2.2, r * 30, 0 * r], 1), 2, 8)) * smooth(.007, .011, r)); c = mix(c, (190, 104, 92), .8 * smooth(.0118, .0135, -s * dx))
             i_ = ir[None] * (1.18 - .55 * smooth(.0040, .0061, r) + .30 * np.sin(w * 23 + 4 * noise(q, 900, 5)) * smooth(.0024, .004, r))[:, None]; i_ = i_ * (1 + .35 * smooth(0, -.004, dy))[:, None]; i_ = mix(i_, ir * (1.3, 1.0, .7), .45 * np.exp(-((r - .0032) / .0008) ** 2))
@@ -389,6 +428,7 @@ def oberflaeche(fig, P, T, N, sp):
         # Strähnen in mehreren Tönen, Glanzband, dunkle Täler zwischen den Locken
         h = np.array(sp['haarfarbe'], float); f = noise(np.stack([a * 30, q[:, 1] * 3, a * 0], 1), 1, 14); c = mix(C[m], h * sp.get('straehne', (1.35, 1.28, 1.15)), .5 * smooth(.1, .6, f)); c = mix(c, h * .62, .45 * smooth(-.15, -.6, f)); r = np.hypot(q[:, 0], q[:, 2] - fig.cz)
         if not leer: c = mix(c, h * 1.5 + 14, .38 * np.exp(-((q[:, 1] - ey - .085 - .008 * np.sin(a * 9)) / .012) ** 2) * (.5 + .5 * f) * (0 if sp['haar'].get('locken') else 1))
+        if 'bild' in sp and 'rollen' not in sp['haar'] and 'kraus_' not in sp['haar']: c = h * .80 * (1 + .22 * noise(np.stack([a * 90, q[:, 1] * 5, a * 0], 1), 1, 24) + .22 * noise(np.stack([a * 210, q[:, 1] * 9, a * 0], 1), 1, 25))[:, None]   # nur der dunkle Grund zwischen den Karten
         off = 0; tal = np.zeros(len(p))
         for i, g in enumerate(fig.parts):
             k = pt == i
@@ -396,6 +436,8 @@ def oberflaeche(fig, P, T, N, sp):
             off += len(g['P'])
         if sp['haar'].get('locken'): c = np.where(who('bart')[m][:, None], c, (h + 6) * ((1.12 if 'kraus_' in sp['haar'] else .78) * (1 - .62 * tal[m]) * (1 + .55 * noise(q, 260, 8) + .30 * noise(q, 130, 9)))[:, None])
         C[m] = c
+    if 'bild' in sp and who('bart').any():
+        m = who('bart'); farbe, w, _ = vorbild.haut_nach(sp['bild'], p[m], n[m], vorbild.am_kopf(fig.P), ey); C[m] = mix(C[m], np.array(sp['haut'], float) * np.clip(farbe, .04, 1.2), w)
 
     # ------------------------------------------------ Verfall
     if leer:
@@ -408,9 +450,11 @@ def oberflaeche(fig, P, T, N, sp):
     k[who('haar')] *= .45
     k[who('glatt')] *= .3
     if hasattr(fig, 'dekollete'): k[fig.dekollete] *= .35; hm = who('kopf'); k[hm] *= (.3 + .7 * smooth(fig.J['neck'][1] + .01, fig.J['neck'][1] + .05, p[hm, 1]))[:, None]
+    if 'bild' in sp: k[who('kopf')] *= 1 - .85 * decke[:, None]
     C *= 1 - k * (1 - dark)
     # Das Taschenlicht kommt von vorn und brennt helle Flächen aus, darum ist die leere Haut viel dunkler, als sie wirkt.
-    if leer: C[who('kopf', 'hand', 'glatt', 'tuer')] = 136 * (C[who('kopf', 'hand', 'glatt', 'tuer')] / 156) ** 1.9; C[who('auge')] *= .75; C[who(*STOFF)] *= .66; C[who('haar', 'str', 'bart')] *= .4 if sum(sp['haarfarbe']) < 240 else .58
+    bild = 'bild' in sp   # Leere Gäste bleiben heller, damit man sie wiedererkennt
+    if leer: hb = who('kopf', 'hand', 'glatt', 'tuer'); C[hb] = 128 * (C[hb] / 156) ** 1.45 if bild else 136 * (C[hb] / 156) ** 1.9; C[who('auge')] *= .75; C[who(*STOFF)] *= .66; C[who('haar', 'str', 'bart')] *= .8 if bild else .4 if sum(sp['haarfarbe']) < 240 else .58
     else: C[:] = 255 * (C / 255) ** .86
     if 'handschuh' in sp: m = who('hand'); C[m] = np.array(sp['handschuh'], float) * (1 + .10 * fbm(p[m], 40, 3) - .5 * smooth(-.1, .5, fbm(p[m], 22, 8)) * smooth(fig.J['fingerL'][1], fig.J['tipL'][1] - .03, p[m][:, 1]))[:, None]
     if 'tapete' in sp: C = tapezieren(fig, sp, C, p, n, ao, who, ex, ey, my)
@@ -426,10 +470,10 @@ def oberflaeche(fig, P, T, N, sp):
         out = np.zeros((H, S, 4)); out[:] = (60, 50, 42, 255); out[ys, xs, :3] = np.clip(C, 0, 255); out[ys, xs, 3] = A * 255
         out[340:356, 740:760, :3] = sp.get('rachen', (14, 6, 5))  # Rachen und Ärmelinneres
         for (x0, y0, w, h), k in felder.items():
-            out[y0 - 4:y0 + h + 7, x0 - 6:x0 + w + 6] = (*(k[..., :3].mean((0, 1)) * .5), 0)   # Rand leer, sonst zieht die Texturfilterung Striche hinein
+            out[y0 - 4:y0 + h + 7, x0 - 6:x0 + w + 6] = (*(k[..., :3].mean((0, 1)) * (.85 if 'bild' in sp else .5)), 0)   # Rand leer, sonst zieht die Texturfilterung Striche hinein
             if k.shape[1] < 200 and h < 60: out[y0 + h:y0 + h + 5, x0 - 6:x0 + w + 6, 3] = 148
             f = k[..., :3].copy()
-            f = f * ((.4 if sum(sp['haarfarbe']) < 240 else .58)) if leer else 255 * (np.clip(f, 0, 255) / 255) ** .86; out[y0:y0 + h, x0:x0 + w, :3] = np.clip(f, 0, 255); out[y0:y0 + h, x0:x0 + w, 3] = np.clip(k[..., 3], 0, 1) * .58 * 255
+            f = f * (.8 if 'bild' in sp else .4 if sum(sp['haarfarbe']) < 240 else .58) if leer else 255 * (np.clip(f, 0, 255) / 255) ** .86; out[y0:y0 + h, x0:x0 + w, :3] = np.clip(f, 0, 255); out[y0:y0 + h, x0:x0 + w, 3] = np.clip(k[..., 3], 0, 1) * .58 * 255
         return Image.fromarray(out.astype('uint8'), 'RGBA')
     if 'stufen' not in sp: return fertig(C)
     D = np.concatenate([x['morph']['laecheln'] for x in fig.parts]); D = (D[T[t]] * b[:, :, None]).sum(1)

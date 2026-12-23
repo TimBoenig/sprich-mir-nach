@@ -18,13 +18,13 @@ Wie jede Figur klingt, steht in `audio.md`, Abschnitt „Figuren“. Es geschieh
 |---|---|---|
 | `herr` | Mitte 30 | brauner Nadelstreifen, Streifenkrawatte, Einstecktuch |
 | `oma` | über 70, 1,60 m | graue Dauerwelle, Brille, Blümchenkleid, Spitzkragen, Perlenkette |
-| `student` | 20 | Afro, Schnauzer, Ringelpulli, Jeans mit Schlag |
+| `student` | 20 | kurzes krauses Haar, Schnauzer, Ringelpulli, Jeans mit Schlag |
 | `sekretaerin` | Ende 20 | Turmfrisur, Hornbrille, Bluse mit Kreisen, Tweedrock |
 | `opa` | über 70 | Glatze, Hornbrille, Pullunder mit Rauten |
 | `maedel` | 18 | glattes blondes Haar mit Mittelscheitel, Sommersprossen, Rollkragen, Cordhose mit Schlag |
 | `vertreter` | 45 | Halbglatze, Walrossbart, Koteletten, Karosakko, breite Krawatte |
 | `dame` | Mitte 30 | Pagenkopf, petrolfarbenes Kleid mit Punkten und Schluppe |
-| `lehrer` | 40 | Locken, Vollbart, Nickelbrille, grünes Cordsakko über Rollkragen |
+| `lehrer` | 40 | zurückgekämmte Locken, Vollbart, Nickelbrille, grünes Cordsakko über Rollkragen |
 | `mutter` | 30 | dunkle Locken, langes rotes Blumenkleid |
 
 **Stehendes Lächeln und Beifall.** `setFace('laecheln')` hält ein freundliches Lächeln ohne Lidschlag, `setGeste('klatschen', Sekunden)` klatscht im Takt `KLATSCH`, `setGeste('')` lässt die Hände sinken. Benutzt in `src/story/extras/gaeste.ts`.
@@ -94,13 +94,23 @@ Bis zum 23.12. trugen alle Erscheinungen aus `src/dread` den gewöhnlichen Gast.
 - Bauen: `tuer` (Gesicht als Tür), `tapete` (Muster und Größe), `handschuh`, `rachen` (Farbe der Mundhöhle) in `vorlagen.py`.
 - Ansehen: `demo/gestalten.html?wer=pfoertner&face=schrei&shot=portrait`, im Spiel `node tools/playtest/spuk.mjs follower sonnengang --at 1.5,6,0 --walk 9 --times 6 --turn 5`. `nah` statt `follower` zeigt den Schreck der Augen-zu-Phase.
 
+## Gesichter nach Vorbild
+
+Seit 23.12. abends: Jeder Gast hat ein eigenes, erfundenes Gesicht. Zehn Porträts von Leuten, die es nicht gibt, kamen als ein Bogen aus einer Bild-KI (ElevenLabs, 85 Credits) und liegen zugeschnitten in `tools/figur/vorbild/<name>.jpg`. Im Spiel landet davon nur, was die fertige Figur zeigt. Für Steam gehört das in die KI-Angabe.
+
+- **Einschalten:** `bild` im Eintrag (`vorlagen.py`, bei Gästen von selbst der Name). Figuren ohne `bild` baut der Code unverändert.
+- **Form:** `vorbild.formen` zieht Kopf, Zähne und Zunge in Breite und Höhe auf die Maße des Porträts. Die Tiefe bleibt von MakeHuman. Dazu dienen Gesichtspunkte in `vorbild/punkte.json`: `kopf` sagt, wo jeder der 468 MediaPipe-Punkte auf der Grundform liegt (Dreieck und Anteile), die Namen, wo er im Porträt liegt.
+- **Haut:** `vorbild.haut_nach` nimmt aus dem Porträt nur das Verhältnis zur mittleren Hautfarbe, das Licht des Fotos ist herausgerechnet. `malen.nach_bild` macht daraus heile und leere Haut. Es ist dieselbe Vorlage, deshalb erkennt man den Menschen danach wieder.
+- **Neue Person:** ein gerade blickendes, gleichmäßig beleuchtetes, geschlossenes Gesicht als `vorbild/<name>.jpg` (400 × 570), die 478 Punkte des MediaPipe-Modells aus `src/sensor/camera` darauf bestimmen und in Bildpunkten unter dem Namen in `punkte.json` eintragen. Nie echte Menschen als Vorlage nehmen.
+- Pförtner, Kameramann, Blinde Kuh und Kauernde erben Frisuren der Gäste. Ihre Dateien sind noch die alten. Wer sie neu baut, sieht sich danach das Haar an.
+
 ## Haut, Augen und Haar aus der Nähe
 
 Seit 23.12.: Vorher war jede Frisur eine geschlossene Schale und sah aus wie ein Helm.
 
 - **Haar** (`tools/figur/haar.py`): eine dünne Kappe trägt nur die Farbe, darauf liegen Karten mit gemalten Strähnen, die einem Wuchsfeld folgen (`fluss`: `pony`, `seite`, `zurueck`, `turm`, `knoten`). Werte je Gast in `haar` (`vorlagen.py`): `karten` Zahl, `lang`, `breit`, `wirr`, `lagen`, `kringel` (Welle), `rollen` (Dauerwelle), `kraus_` (Afro), `glieder` Stücke je Karte, `fern` jede wievielte im groben Netz bleibt. Wimpern und Barthaare sind dieselben Karten.
 - **Normalen des Haars** zeigen vom Kopf weg (`rund`), nicht von der Karte. Sonst liegt der Haaransatz im Schatten und wirkt wie eine Hutkrempe.
-- **Alphakanal der Bilder** ist kein Durchscheinen, sondern sagt dem Material (`src/world/style/figurShader.ts`), was es ist: unter 0,25 Loch, 0,58 Haar, 0,70 nasses Auge, um 0,77 Lippen und Metall, um 0,83 Haut, 1 Stoff. Haut bekommt am Schattenrand einen roten Saum. Rückseiten zeichnet nur das Haar. Wer Bilder neu speichert, muss den Alphakanal behalten.
+- **Alphakanal der Bilder** ist kein Durchscheinen, sondern sagt dem Material (`src/world/style/figurShader.ts`), was es ist: unter 0,25 Loch, 0,58 Haar, 0,70 nasses Auge, um 0,77 Lippen und Metall, um 0,83 Haut, 1 Stoff. Haut bekommt am Schattenrand einen roten Saum, unter hellen Hauslampen einen fast neutralen, und Hauslicht ist auf Figuren gedeckelt: Sonst stand jeder direkt unter einer Deckenlampe mit roter Maske und weißer Nase da. Rückseiten zeichnet nur das Haar. Wer Bilder neu speichert, muss den Alphakanal behalten.
 - **Gesicht** (`gesicht` in `malen.py`): Farbzonen, Lidränder, Lippen entlang des echten Mundspalts, Falten, weicher Haaransatz. Die Brauen sind gemalt, Karten sahen dort aufgeklebt aus.
 - Margit, die Kopie und seit dem 23.12. Morgenroth laufen über `tracht` und `teile` wie die Gäste, nur der Lauscher noch über den alten Kleiderweg.
 - Vergleichen: `demo/gaeste.html?wer=herr,dame&shot=kopf&yaw=70` (neutrales Licht, `yaw` dreht, `leer=1`).
@@ -115,6 +125,8 @@ Je Bild: Haltung als Ziel, dann Federn für den Übergang (Hüfte zuerst, Hände
 |---|---|
 | **heil** | atmet, blinzelt, wechselt das Standbein, sieht sich um und den Spieler an, nickt oder winkt einmal zum Gruß. Gesten: `uhr`, `kragen`, `kinn`, `winken`, dazu `gruss` mit hohem Arm nur von außen (`setGeste`) |
 | **leer** | steht fast still: flacher Atem mit Pausen, kriechende Finger, Kopf dreht sich unmerklich nach. Wer lange hinsieht, sieht das Grinsen wachsen. Selten reißt es Kopf und Schulter. Kauernde schluchzen |
+
+**Eigenart.** Jeder Gast steht auf seine Art: `eigenart` legt auf die Haltungen im Stehen ein Standbein, runde oder gerade Schultern, ungleich gebeugte Arme und verschieden gestellte Füße, fest je Person. Andere Figuren bekommen das mit dem Parameter `eigen: true` (die Kopien hinter dem Spiegelglas in `act3.reverse`).
 
 **Gang.** Niemand spielt eine Gehanimation ab. Versetzt jemand die Requisite um weniger als 1,7 m, läuft der Körper der neuen Stelle nach, und der wirklich zurückgelegte Weg treibt die Schritte. Weitere Sprünge gelten sofort, ebenso alles bei geschlossenen Augen (außer mit gesetzter Gangart). `setGang`: `gehen` (heile Gäste, Nachahmer), `schleppen` (leer, zieht das rechte Bein nach), `kriechen`. Ab rund 2,3 m/s wird daraus von selbst `rennen` (Verfolger in `flucht.ts`). Zieht die Requisite in einen anderen Raum um, wird sie neu gebaut, der Schritt läuft weiter (`laeufe`). Wer sich nach dem Nachgänger umdreht, sieht noch das Ende seines Schritts, dann bleibt er mitten darin stehen.
 

@@ -425,6 +425,7 @@ registerProp('schlaefer', (b) => {
   const lie = put(b.group, part('oberkoerper'), 0, 0.565, 0.84, -Math.PI / 2);
   const figur = new Figur(b.ctx.style.materials, lie, `${gastFuer(b.id)}_leer`), rig = figur.gelenke, head = rig.head;
   for (const s of ['L', 'R'] as const) { rig[`hip${s}`].rotation.x = b.p('decke', true) ? 0.03 : 0.27; rig[`shoulder${s}`].rotation.x = b.p('decke', true) ? 0.34 : 0; }
+  const schief = (rnd() - 0.5) * 0.24, arme = b.p('decke', true) ? 0.34 : 0;
   let offen = false, time = 0;
   let roll = (rnd() - 0.5) * 0.5, target = roll, up = b.p<string>('pose', 'liegen') === 'sitzen' ? 1 : 0, wantUp = up, wait = 1, phase = rnd() * 6, manual = false, hold = 0;
   const cam = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
@@ -439,6 +440,12 @@ registerProp('schlaefer', (b) => {
     figur.entfernung(dist);
     head.rotation.y += (-roll - head.rotation.y) * Math.min(1, dt * 6);
     up += (wantUp - up) * Math.min(1, dt * 2.6); rig.spine.rotation.x = 0.2 + up * 1.05;
+    // Aufgerichtet hängt sie in sich zusammen wie jemand, der aus dem Schlaf hochkommt: runder Nacken, eine Schulter tiefer, Hände im Schoß
+    rig.spine.rotation.z = up * schief; rig.neck.rotation.set(up * 0.34, 0, up * -schief * 0.7); head.rotation.x = up * -0.12;
+    for (const [s, l] of [['L', 1], ['R', -1]] as const) {
+      rig[`shoulder${s}`].rotation.set(arme - up * (0.32 + l * schief * 0.8), up * l * 0.22, 0); rig[`elbow${s}`].rotation.x = -up * (0.62 - l * schief);
+      rig[`finger${s}`].rotation.z = l * (0.12 + 0.2 * up); rig[`tip${s}`].rotation.z = l * (0.16 + 0.3 * up);
+    }
   });
   b.api('setHead', ((d: number) => { manual = true; roll = deg(-d); }) as never); b.api('releaseHead', (() => { manual = false; }) as never); b.api('setUp', ((v: number) => { wantUp = v; }) as never); b.api('setArms', (() => {}) as never);
   b.anchor('head', head); b.anchor('face', figur.gesicht);

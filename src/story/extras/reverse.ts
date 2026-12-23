@@ -145,7 +145,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
       s.cue('actor.arms:spiegel_nah', { l: 70 });
       // … und mit ihm die ganze Reihe
       for (let i = 1; i <= REIHE_FIGUREN; i++) s.cue(`prop.show:${COPY}_${i}`, { on: false });
-      for (const [id, dx, dz] of DICHT) s.cue(`actor.place:${id}`, { room: 'abgleich_spiegel', wx: p.x + dx, wz: -23.95 - dz, face: true, params: { color: 'paper' } });
+      for (const [id, dx, dz] of DICHT) s.cue(`actor.place:${id}`, { room: 'abgleich_spiegel', wx: p.x + dx, wz: -23.95 - dz, face: true, params: { color: 'paper', eigen: true } });
       for (const t of [0.6, 0.6, 0.6]) { sfx(s, 'barefoot_step', 'mirror.glass', 1); await s.wait(t); }
       await s.task(T('ZIEL_UMK_6'), () => s.hold(() => cam.eyesClosed, 2.5, 8), { kind: 'do', sense: 'eyes' });
       await s.say('A3_UMK_10');

@@ -12,7 +12,7 @@ import numpy as np
 import trimesh
 from PIL import Image
 from makehuman import MH
-import malen
+import malen, vorbild
 from teile import Teile, beschneiden
 from vereinfachen import vereinfachen
 
@@ -123,6 +123,10 @@ class Figur(Teile):
         self.w = w
         self.G = {g: [f for f, x in zip(mh.F, mh.G) if x == g] for g in ('body', 'helper-tights', 'helper-l-eye', 'helper-r-eye', 'helper-upper-teeth', 'helper-lower-teeth', 'helper-tongue')}
         self.eye = [self.P[sorted({i for f in self.G[f'helper-{l}-eye'] for i in f})].mean(0) for l in 'lr']
+        if 'bild' in sp:
+            # Gesichtszüge nach dem Bild. Zähne und Zunge gehen mit dem Mund mit
+            nur = np.zeros(len(self.P), bool); nur[:13380] = True; nur[sorted({i for g in ('helper-upper-teeth', 'helper-lower-teeth', 'helper-tongue') for f in self.G[g] for i in f})] = True
+            self.P = np.where(nur[:, None], vorbild.formen(self.P, self.eye, sp['bild'], self.eye[0][2]), self.P)
         F = {}
         for name, mix in sp['faces'].items():
             d = np.zeros_like(v)
@@ -135,6 +139,7 @@ class Figur(Teile):
             F['laecheln'] = F['laecheln'] + np.stack([sp['grinsen'] * q[:, 0] * g, .002 * np.clip(np.abs(q[:, 0]) / .03, 0, 1.2) ** 2 * g, -.35 * sp['grinsen'] * np.abs(q[:, 0]) * g], 1)
             F['laecheln'][z] += np.stack([.8 * sp['grinsen'] * self.P[z, 0], 0 * z_, .006 + 0 * z_], 1)
         self.morph = F
+        if 'bild' in sp: self.haende_locker()
         # Fingerkuppen für gemalte Nägel: Spitze, Richtung, Richtung des Nagels
         self.finger = {}
         for l, L, s in SIDES:
@@ -144,6 +149,21 @@ class Figur(Teile):
                 self.finger[f + L] = (b[np.argmax(b @ d)], d, o, a)
 
     # ---------------------------------------------------------------- Teile
+
+    def haende_locker(self):
+        """Die Grundform spreizt die Finger wie zum Anatomiebild. Hier hängen sie: nebeneinander, zum kleinen Finger hin stärker gekrümmt."""
+        w = self.w; eng = .35 if self.spec['kleid'] == 'rock' else .8   # am weiten Rock stießen gekrümmte Finger durch den Stoff
+        for l, L, s in SIDES:
+            glied = lambda f, i: w[f'{f}_0{i}_{l}']
+            mitte = lambda g: (self.P * g[:, None]).sum(0) / g.sum()
+            richtung = lambda f: mitte(glied(f, 3)) - mitte(glied(f, 1))
+            m = richtung('middle'); wm = np.arctan2(m[2], -m[1])
+            for f, krumm in (('index', .55), ('middle', .8), ('ring', 1.), ('pinky', 1.2)):
+                d = richtung(f); a = .75 * (np.arctan2(d[2], -d[1]) - wm); g = sum(glied(f, i) for i in (1, 2, 3)); fuss = mitte(glied(f, 1) * w[f'hand_{l}'] + 1e-9 * glied(f, 1))
+                self.P += g[:, None] * ((self.P - fuss) @ rx(a).T + fuss - self.P)
+                for i, k in ((1, .16), (2, .30), (3, .20)):
+                    vor = w[f'hand_{l}'] if i == 1 else glied(f, i - 1); g = sum(glied(f, j) for j in range(i, 4)); fuss = mitte(glied(f, i) * vor + 1e-9 * glied(f, i)); c, q = np.cos(-s * k * krumm * eng), np.sin(-s * k * krumm * eng)
+                    self.P += g[:, None] * ((self.P - fuss) @ np.array([[c, -q, 0], [q, c, 0], [0, 0, 1]]).T + fuss - self.P)
 
     def sub(self, faces, P=None, W=None):
         """Teilnetz: nur die benutzten Punkte."""
@@ -247,7 +267,7 @@ class Figur(Teile):
             self.tuch_fertig(B)
             for name, k in sp.get('fell', ()): self.fell(name, **k)
             self.anziehen(sp)
-            if sp.get('fell'): self.bartkarten()
+            if sp.get('fell') and 'bild' not in sp: self.bartkarten()
             if sp.get('langbart'): self.langbart(**sp['langbart'])
         if 'haar' in sp: self.frisur(sp['haar'])
         if 'zugewachsen' not in sp and 'tapete' not in sp: self.wimpern(.0085 if sp['gender'] < .5 else .0058)
@@ -309,7 +329,7 @@ class Figur(Teile):
             yy = np.array([J['hand' + L][1], J['elbow' + L][1], J['shoulder' + L][1]])
             cx = np.interp(g[:, 1], yy, [J['hand' + L][0], J['elbow' + L][0], J['shoulder' + L][0]]); cz = np.interp(g[:, 1], yy, [J['hand' + L][2], J['elbow' + L][2], J['shoulder' + L][2]])
             m = g.copy(); m[:, 0] = (g[:, 0] - cx) * s; m[:, 2] = g[:, 2] - cz
-            self.add('arm' + L, 'arm', g, t.reshape(-1, 3), Wi[a], self.cyl(m, 0, 0, J['shoulderL'][1] + 0.08, wr - 0.03))
+            self.add('arm' + L, 'arm', g, t.reshape(-1, 3), Wi[a], self.cyl(m, 0, 0, J['shoulderL'][1] + (.115 if 'bild' in sp else .08), wr - 0.03))
             # Innenseite des Ärmels: dunkler Trichter, damit man nicht durchsieht
             self.stulpe(r, rim, Ai[L] > 0.5, Wi, L)
         # Schoß: Ringe unter dem Rumpf, Jacke oder Rock
@@ -589,6 +609,10 @@ def schreiben(fig, out, name):
         if 'N' in p['attr']: N[o_:o_ + len(p['P'])] = p['attr']['N']   # Haare: weiche Normalen der Frisur statt der Karte
         o_ += len(p['P'])
     N[np.linalg.norm(N, axis=1) < 1e-12] = (0, 0, 1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    if 'bild' in fig.spec:
+        # Das Lid liegt offen eingefaltet, seine Normalen zeigten ins Auge und machten jedes Blinzeln zu zwei schwarzen Löchern. Es behält die des geschlossenen Auges
+        i = [p['name'] for p in fig.parts].index('kopf'); a = sum(len(p['P']) for p in fig.parts[:i]); k = fig.parts[i]; zu = k['morph']['zu']; Q = k['P'] + zu; e = np.array(fig.eye); r = Q[:, None] - e[None]; j = np.linalg.norm(r, axis=2).argmin(1); r = r[np.arange(len(Q)), j]; r /= np.linalg.norm(r, axis=1, keepdims=True) + 1e-9
+        w = smooth(.0010, .0035, np.linalg.norm(zu, axis=1))[:, None]; m = N[a:a + len(Q)] * (1 - w) + r * w; N[a:a + len(Q)] = m / (np.linalg.norm(m, axis=1, keepdims=True) + 1e-12)
     o = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, o, 1); w4 /= w4.sum(1, keepdims=True)
     w4 = np.round(w4 * 255).astype(int); w4[:, 0] += 255 - w4.sum(1)
     lo, hi = P.min(0), P.max(0)

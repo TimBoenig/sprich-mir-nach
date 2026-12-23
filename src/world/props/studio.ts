@@ -102,7 +102,7 @@ registerProp('rohling', (b) => {
    * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
    * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts.
    * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer (einer der Gäste aus `GAESTE` | 'margit' | 'kopie' | 'lauscher' | 'morgenroth' | eines der `WESEN`; ohne Angabe ein Gast nach der ID, siehe `gastFuer`), color (die Kopie des Spielers),
-   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (ID einer Figur, der sie gleicht), solid.
+   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (ID einer Figur, der sie gleicht), eigen (steht auf ihre eigene Art; Gäste immer, siehe `eigenart`), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
    * setFace('zu' | 'offen' | 'schrei' | 'laecheln' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen' | 'klatschen', Dauer).
@@ -124,7 +124,7 @@ registerProp('rohling', (b) => {
   });
   fig.userData.keep = true; // nicht zu einem Stück verschmelzen, die Gelenke bewegen sich
   b.group.add(fig);
-  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit, id: b.id });
+  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit, id: b.id, eigen: b.p<boolean | undefined>('eigen', undefined) });
   if (!sit && pose !== 'stehen') motion.setPose(pose);
   const zub = fig.userData.zubehoer as Zubehoer | undefined;
   // Margit spielt ihre Sätze (style/spiel.ts)
