@@ -39,6 +39,14 @@ function kegel(projView: THREE.Matrix4, clip: ScreenRect): THREE.Plane[] {
   });
 }
 
+type Mesh = THREE.Mesh & { boundingSphere?: THREE.Sphere | null; computeBoundingSphere?: () => void };
+/** Hüllkugel in der Welt nach `sphere`, wie THREE.Frustum.intersectsObject: Figuren und Instanzen haben eine eigene. */
+function huelle(m: Mesh): void {
+  if (m.boundingSphere !== undefined) { if (m.boundingSphere === null) m.computeBoundingSphere!(); sphere.copy(m.boundingSphere!); }
+  else { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); sphere.copy(m.geometry.boundingSphere!); }
+  sphere.applyMatrix4(m.matrixWorld);
+}
+
 /**
  * Nimmt Meshes unter `root`, die in keinem der Ausschnitte `clips` liegen, für dieses Bild aus dem Rennen (über `layers` statt
  * `visible`, damit Kinder bleiben). `raus` sammelt sie zum Zurückstellen. `ausnahme`: Mesh mit diesem Mittelpunkt bleibt stehen.
@@ -47,14 +55,11 @@ export function cullOutside(root: THREE.Object3D, projView: THREE.Matrix4, clips
   if (clips.some(volles)) return;
   const cones = clips.map((c) => kegel(projView, c));
   root.traverseVisible((o) => {
-    const m = o as THREE.Mesh & { boundingSphere?: THREE.Sphere | null; computeBoundingSphere?: () => void };
-    if (!m.geometry || !m.layers.mask) return;
+    const m = o as Mesh;
+    if (!m.geometry || !(m.layers.mask & 1)) return;
     if (clips.length) {
       if (!m.frustumCulled) return;
-      // Wie THREE.Frustum.intersectsObject: Figuren und Instanzen haben eine eigene Hüllkugel
-      if (m.boundingSphere !== undefined) { if (m.boundingSphere === null) m.computeBoundingSphere!(); sphere.copy(m.boundingSphere!); }
-      else { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); sphere.copy(m.geometry.boundingSphere!); }
-      sphere.applyMatrix4(m.matrixWorld);
+      huelle(m);
       if (cones.some((c) => c.every((q) => q.distanceToPoint(sphere.center) >= -sphere.radius - RAND_M)) || ausnahme?.(sphere.center)) return;
     }
     m.layers.mask = 0;

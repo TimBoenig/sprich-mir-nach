@@ -39,6 +39,8 @@ export const OBJECTS: Record<string, string> = {
   'archive.card': 'prop:archiv_kartei',
   'archive.tape4': 'prop:diktat_4',
   'juna.record': 'prop:juna_plattenspieler',
+  'juna.poster': 'prop:juna_poster',
+  'juna.mic': 'prop:juna_mikro',
   // Fassung 2 (docs/story.md, Abschnitt 19): Fundstücke, Fernseher, Ziele der Blindgänge
   'waiting.tv': 'point:wartezimmer,4.42,1.2,1.05',
   'fund.einladung': 'prop:fund_einladung',
@@ -73,6 +75,8 @@ export const OBJECTS: Record<string, string> = {
   'foley.keys': 'prop:geraeusch_schluessel',
   'foley.thunder': 'prop:geraeusch_donner',
   'foley.mic': 'prop:geraeusch_mikro',
+  'foley.mark': 'point:geraeuschkammer,2.5,1.2,2.1',
+  'foley.screen': 'prop:geraeusch_leinwand',
   'mask.0388': 'prop:maske_0388',
   'mask.0402': 'prop:maske_0402',
   'mask.0411': 'prop:maske_0411',
@@ -147,12 +151,16 @@ export const ZONES: Record<string, ZoneDef> = {
   'zone.blanks.middle': { room: 'rohlingslager', rect: [3, 2.5, 3, 2.4] },
   'zone.blanks.exit': { room: 'rohlingslager', rect: [0, 5.0, 1.8, 2.4] },
   'zone.hall': { room: 'sonnengang' },
+  /** Weit genug aus der Tür von Kabine 1, um den ganzen Gang zu sehen (Akt 1, „Hallo?“) */
+  'zone.hall.ruf': { room: 'sonnengang', rect: [0.95, 8.6, 2.05, 5] },
   'zone.hall.tiles': { room: 'sonnengang', rect: [0, 2, 1.5, 13] },
   'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 3] },
   // Fassung 3: hinter dem Startpunkt der Morgen-Schleife (umkehren)
   'zone.hall.back': { room: 'sonnengang', rect: [0, 16.7, 3, 1.3] },
   'zone.control': { room: 'regie' },
   'zone.cutting': { room: 'schneideraum' },
+  /** Ganz im Raum, weg von der Tür zum Gang: Erst dann darf sie zufallen (act3.blindwalk). */
+  'zone.cutting.inside': { room: 'schneideraum', rect: [0.4, 0.4, 3.7, 4.6] },
   'zone.gate': { room: 'schleuse', rect: [0.8, 0.3, 2.6, 1.8] },
   'zone.gate_out': { room: 'treppenhaus', rect: [0, 6.2, 2.6, 2.0] },
   'zone.archive': { room: 'archiv' },
@@ -287,7 +295,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.slides', unlock: ['tuer_lager', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
   { phase: 'act3.show' },
   { phase: 'act3.blindwalk', unlock: ['tuer_schnitt', 'tuer_personal', 'tuer_empfang'], variants: { foyer: 'nachhall' } },
-  // Der Blick (story/extras/blick.ts) lässt das Licht im Gang und später im Archiv an, danach ist es dort wieder dunkel.
+  // Nach dem Versteckspiel (story/extras/zahlen.ts) ist es im Gang wieder dunkel.
   { phase: 'act3.light', lightsOff: ['sonnengang'] },
   { phase: 'act3.decoy', unlock: ['tuer_regie', 'tuer_kabine_1', 'tuer_kabine_regie'] },
   { phase: 'act3.plan' },

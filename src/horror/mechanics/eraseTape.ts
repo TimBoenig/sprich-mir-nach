@@ -1,5 +1,5 @@
 /**
- * Band löschen (Stimmkabinen, Speicherpunkte). 15 Sekunden Augen zu und völlige Stille:
+ * Band löschen (Stimmkabinen, Speicherpunkte). 8 Sekunden Augen zu und völlige Stille:
  * Vollständigkeit −8 %. Einmal je Kabinenbesuch (das prüft system.ts). Kein Risiko:
  * Wer bricht, fängt einfach von vorn an. In "Vollabgleich" gibt es das nicht.
  */
@@ -8,7 +8,7 @@ import type { Mechanic, MechanicContext, MechanicStatus } from './mechanic';
 import { tr } from '../../i18n/lang';
 
 export interface EraseTapeOptions { needS: number; silentRelDb: number }
-const DEFAULTS: EraseTapeOptions = { needS: 15, silentRelDb: 4 };
+const DEFAULTS: EraseTapeOptions = { needS: 8, silentRelDb: 4 };
 
 export class EraseTape implements Mechanic {
   readonly id = 'erase_tape';

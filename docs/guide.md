@@ -24,6 +24,8 @@ Ab Akt 2 beantwortet der Kasten drei Fragen, ohne die Lösung zu verraten:
 
 Zeichen der Situation (Lampe an, Auge auf) erklärt der Kasten nur die ersten drei Male (`signText`), danach muss der Spieler sie selbst lesen. Zähler („2 von 3“) kommen aus `s.count(n, max)`.
 
+**Verfolger:** Karten mit `short: true` zeigen von selbst nur den Satz mit `+`, den zweiten erst auf Q und in der Pause.
+
 **Neue Situation:** Karte in `RULES`, `rule` am Ziel, `s.brief` vor der Erklärung. **Neuer Abschnitt:** Satz in `why.ts`. **Neuer `give.*`-Grund:** Text in `cause.ts`. Texte höchstens 110 Zeichen, deutsch und englisch. `tests/guide.klarheit.test.ts` meldet Lücken. Die Karte nennt die Regel, nie die Lösung eines Rätsels.
 
 ## Vertrag mit der Story

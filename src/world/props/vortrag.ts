@@ -7,7 +7,7 @@ import { registerProp } from './registry';
 
 registerProp('leinwand', (b) => {
   /**
-   * Rollleinwand, hängt mit der Oberkante am Ursprung. Schaut nach +Z. params: w, h (Bildfläche).
+   * Rollleinwand, hängt mit der Oberkante am Ursprung. Schaut nach +Z. params: w, h (Bildfläche), licht (wie stark es den Raum erhellt).
    * api: setDown(an), setTexture(Textur oder null). Das Bild leuchtet selbst und wirft etwas Licht in den Saal.
    */
   const w = b.p('w', 4.2), h = b.p('h', 2.8), black = b.m({ color: 'black' });
@@ -18,7 +18,7 @@ registerProp('leinwand', (b) => {
   const picture = new THREE.MeshBasicMaterial({ color: 0x0d0b09, toneMapped: false });
   const face = put(cloth, new THREE.Mesh(new THREE.PlaneGeometry(w, h), picture), 0, -h / 2 - 0.12, 0.012);
   put(cloth, rbox(w + 0.3, 0.05, 0.05, b.m('metal'), 0), 0, -h - 0.26, 0);
-  const lamp = b.ctx.addLamp({ position: b.group.localToWorld(new THREE.Vector3(0, -h / 2, 1.6)), color: 'cream', range: 9, intensity: 0.5, immune: true });
+  const lamp = b.ctx.addLamp({ position: b.group.localToWorld(new THREE.Vector3(0, -h / 2, 1.6)), color: 'cream', range: 9, intensity: b.p('licht', 0.5), immune: true });
   lamp.setOn?.(false);
   let down = 0, want = 0, tex: THREE.Texture | null = null;
   cloth.visible = false;

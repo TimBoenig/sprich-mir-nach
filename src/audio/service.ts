@@ -133,6 +133,8 @@ export class AudioService implements AudioApi {
     if (id === 'headphones.on') { e.sfx.play('breath_headphones'); return true; }
     if (id === 'headphones.off') { e.setMuffle(0, 0.2); return true; }
     if (id.startsWith('boiler:')) { e.ambience.setSwell(id === 'boiler:quiet' ? 0.2 : 1); return true; }
+    // Totenstille vor einem großen Moment: `stille:4` für vier Sekunden, `stille:0` bricht sie ab
+    if (id.startsWith('stille:')) { const n = Number(id.slice(7)); if (n > 0) e.still(n, 0.25, true); else e.endStill(); return true; }
     // Die Story lässt den Spieler auf ein Zeichen hören (Der Blick: Gong). Musik und Zufall treten zurück.
     if (id === 'listen.on' || id === 'listen.off') { this.listenCue = id === 'listen.on'; this.onListenCue?.(); return true; }
     // Junas Lied (tools/sound/stuecke.py, `lied`). Der falsche Absturz reißt es vor dem Schlusston ab, danach bringt sie es leise zu Ende.

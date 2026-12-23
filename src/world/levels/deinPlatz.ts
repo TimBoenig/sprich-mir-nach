@@ -1,6 +1,7 @@
 import type { ConnectionDef, PropDef, RoomDef, SpawnDef } from '../core/defs';
 import { tr } from '../../i18n/lang';
 import { aufnahme, wall } from './bausteine';
+import { WAENDE } from './waende';
 
 /**
  * Kulisse 0417 (Story, act4.place): Das Haus hat den Platz nachgebaut, an dem der Spieler gerade sitzt.
@@ -11,7 +12,7 @@ const zettel = (id: string, at: Omit<PropDef, 'id' | 'type' | 'params'>, text: s
 
 export const kulisse0417: RoomDef = {
   id: 'kulisse_0417', name: tr('Kulisse 0417'), x: -6.4, z: -40.8, ...size, y: -3, h: 2.7, surface: 'holz', wainscot: false, lightsOn: false,
-  floor: { color: 'wood', grime: 0.4 }, wall: { color: 'petrol', grime: 0.5 },
+  floor: { color: 'wood', grime: 0.4 }, wall: WAENDE.kulisse,
   // Nur die Schreibtischlampe und das Licht des Bildschirms, wie bei jemandem, der abends spielt
   lamps: [{ x: 3.45, z: 0.75, y: 1.45, range: 4.6, color: 'sun', kind: 'point', fixture: 'none', intensity: 0.8 }],
   triggers: [{ id: 'platz_betreten', once: true }],

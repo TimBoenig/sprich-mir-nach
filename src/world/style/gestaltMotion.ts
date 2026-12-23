@@ -1,7 +1,10 @@
 import { Euler, Quaternion, Vector3, type Group, type Mesh } from 'three';
 import { applyPose, festerZustand, formName, HEILE_POSES, ohneSchild, POSES, sheetGeometry, STANDING_POSES, type GestaltPose, type GestaltRig } from './gestalten';
-import { MIENEN, type Figur, type FigurForm } from './figur';
+import { GAESTE, MIENEN, type Figur, type FigurForm, type Gast } from './figur';
 import { mundBei, mundfolge, type Laut } from './lippen';
+import { Feder } from './feder';
+import { createHand } from './haende';
+import type { Regung } from './spiel';
 import { KOPIE_GANZ, kopieStand, type Zubehoer } from './zubehoer';
 import { beinMass, beinSetzen, beinStellen, gang, gangbild, kriechen, standAus, zyklus, type BeinWinkel, type Fuss, type Gangart } from './gang';
 
@@ -34,7 +37,8 @@ export interface GestaltSense {
   stimme?: number;
 }
 
-export type GestaltFace = 'zu' | 'offen' | 'schrei';
+/** `laecheln`: freundliches Lächeln, das stehen bleibt. Wer es trägt, blinzelt nicht. */
+export type GestaltFace = 'zu' | 'offen' | 'schrei' | 'laecheln';
 
 export interface GestaltMotion {
   update(dt: number, time: number, sense: GestaltSense): void;
@@ -47,8 +51,8 @@ export interface GestaltMotion {
   setPose(name: string | null, dauer?: number): void;
   /** Gangart, mit der die Figur einem Ortswechsel nachläuft. `null` wählt selbst: heil geht, leer schleppt sich. */
   setGang(art: Gangart | null): void;
-  /** Kleine Handlung anstoßen: 'uhr', 'kragen', 'winken', 'gruss', 'kinn', 'mahnen'. */
-  setGeste(name: string): void;
+  /** Kleine Handlung anstoßen: 'uhr', 'kragen', 'winken', 'gruss', 'kinn', 'mahnen', 'klatschen'. `dauer` in Sekunden statt der eigenen, '' lässt die Hände sinken. */
+  setGeste(name: string, dauer?: number): void;
   /** Gesicht erzwingen: Augen zu, aufgerissene Augen mit Grinsen, aufgerissener Mund. `null` gibt es wieder frei. */
   setFace(face: GestaltFace | null): void;
   /**
@@ -56,6 +60,8 @@ export interface GestaltMotion {
    * Ohne Text (Stimme des Spielers) kommen die Mundbilder aus irgendwelchen Silben.
    */
   lippen(text: string | null, u: number, pegel: number): void;
+  /** Schauspiel (spiel.ts): Hände, Blick, Kopf, Rumpf und Miene über alles andere gelegt. `null` lässt los. `sek`: so lange braucht der Übergang ungefähr. */
+  setSpiel(regung: Regung | null, sek?: number): void;
   /** Kopfüber unter der Decke hängen (Höhe in Metern über dem Boden) oder mit `null` wieder auf dem Boden stehen. */
   setHang(height: number | null): void;
   /** Zustand festhalten, gleich und vor aller Augen (Margit bekommt ihr Gesicht zurück), oder mit `null` wieder dem Verfall überlassen. */
@@ -74,21 +80,10 @@ const UNHEIMLICH = new Set(['packen', 'kauern', 'kriechen', 'kriechen2', 'spaehe
 const BODEN = new Set(['kauern', 'kriechen', 'kriechen2', 'sitzen', 'versunken']);
 /** Hier führen die Arme die Haltung auch im Gehen. */
 const ARME_FEST = new Set(['packen', 'greifen']);
+const GRAD = Math.PI / 180;
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const weich = (t: number): number => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); };
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-
-/** Gedämpfte Feder, die ihr Ziel in etwa `T` Sekunden ohne Überschwingen erreicht. */
-class Feder {
-  v = 0;
-  constructor(public x = 0) {}
-  zu(ziel: number, T: number, dt: number): number {
-    const w = 2 / Math.max(T, 1e-3), k = w * dt, ex = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k), d = this.x - ziel, tmp = (this.v + w * d) * dt;
-    this.v = (this.v - w * tmp) * ex;
-    return (this.x = ziel + (d + tmp) * ex);
-  }
-  setze(x: number): void { this.x = x; this.v = 0; }
-}
 
 /** Reihenfolge der Winkel im Haltungsspeicher und wie träge sie folgen. */
 const TEILE = ['pelvis', 'spine', 'neck', 'shoulderL', 'shoulderR', 'hipL', 'hipR'] as const;
@@ -97,7 +92,7 @@ const KNICKE = ['elbowL', 'elbowR', 'kneeL', 'kneeR'] as const;
 const KNICK_TRAEGE = [1.45, 1.6, 0.9, 0.9];
 const FUSSTEILE = ['x', 'y', 'z', 'nick', 'gier'] as const;
 
-interface Geste { dauer: number; arme: GestaltPose; kopf?: [number, number]; schwung?: 'winken' | 'reden' }
+interface Geste { dauer: number; arme: GestaltPose; kopf?: [number, number]; schwung?: 'winken' | 'reden' | 'klatschen' }
 /** Kleine Handlungen der heilen Gäste, über die Haltung gelegt. `kopf`: Gier und Nicken. */
 const GESTEN: Record<string, Geste> = {
   uhr: { dauer: 3.4, kopf: [-0.3, 0.42], arme: { shoulderL: [-0.42, 0.75, -0.06], elbowL: 1.72 } },
@@ -105,14 +100,22 @@ const GESTEN: Record<string, Geste> = {
   winken: { dauer: 2.3, arme: { shoulderR: [-0.5, 0.35, 0.5], elbowR: 2.15 }, schwung: 'winken' },
   /** Mit hoch gehobenem Arm, auch durch den ganzen Raum zu erkennen (Der Gast, src/dread/besuch.ts). */
   gruss: { dauer: 3, arme: { shoulderR: [-0.15, 0, 2.35], elbowR: 0.55 }, schwung: 'winken' },
+  /** Beifall vor der Brust, in festem Takt (`KLATSCH`). */
+  klatschen: { dauer: 3, arme: { shoulderL: [-0.6, 0.86, -0.05], elbowL: 1.5, shoulderR: [-0.6, -0.86, 0.05], elbowR: 1.5 }, schwung: 'klatschen' },
   /** Erhobener Zeigefinger: Margit bringt eine Klasse zur Ruhe. */
   mahnen: { dauer: 5.5, kopf: [0, 0.1], arme: { shoulderR: [-1.0, -0.15, 0.25], elbowR: 1.75, shoulderL: [0.1, 0.7, -0.35], elbowL: 1.5 } },
+  /** „Nach dir“: Der Arm zeigt zur Seite hinaus und bleibt dort (Kopie an der Tür, src/dread/kopie.ts). Links und rechts. */
+  bitte: { dauer: 60, kopf: [0, 0.12], arme: { shoulderL: [-0.35, 0, -1.05], elbowL: 0.35 } },
+  bitte2: { dauer: 60, kopf: [0, 0.12], arme: { shoulderR: [-0.35, 0, 1.05], elbowR: 0.35 } },
   /** Beim Reden: eine Hand geht mit, beide öffnen sich, die Hand kurz an die Brust. */
   rede1: { dauer: 1.7, arme: { shoulderR: [-0.42, -0.2, 0.16], elbowR: 1.25 }, schwung: 'reden' },
   rede2: { dauer: 2.2, arme: { shoulderL: [-0.3, 0.12, -0.2], elbowL: 1.15, shoulderR: [-0.3, -0.12, 0.2], elbowR: 1.1 }, schwung: 'reden' },
   rede3: { dauer: 2.0, arme: { shoulderR: [-0.5, -0.72, 0.06], elbowR: 1.72 } },
   kinn: { dauer: 4.6, kopf: [0.25, 0.1], arme: { shoulderL: [-0.12, 0.85, -0.05], elbowL: 1.5, shoulderR: [-0.5, -0.5, 0.03], elbowR: 2.2 } },
 };
+
+/** Sekunden von einem Klatschen zum nächsten. */
+export const KLATSCH = 0.42;
 
 /** Haltungen, die nur „unterwegs“ meinen. Den Schritt selbst macht der Gang. */
 const UNTERWEGS = new Set(['schritt', 'schritt2']);
@@ -129,7 +132,29 @@ const IRGENDWAS = mundfolge('ba le mo ni ra du se wa ko li ma fe to bi scha lu n
 /** Wie tief der Körper in einer Bodenhaltung liegt, je Form einmal gemessen. */
 const tiefen = new WeakMap<FigurForm, Map<string, { min: number; max: number }>>();
 
-export function createGestaltMotion(root: Group, options: { seed?: number; sit?: boolean; id?: string } = {}): GestaltMotion {
+/** Haltungen im Stehen, die jeder Gast auf seine Art einnimmt. */
+const STEHEND = new Set(['gerade', 'locker', 'schief', 'blick', 'zurueck', 'hoeflich']);
+/** Dieselbe Haltung, wie sie genau dieser Mensch steht: Standbein, runde oder gerade Schultern, ein Arm mehr gebeugt, Füße verschieden gestellt. */
+export function eigenart(p: GestaltPose, saat: number): GestaltPose {
+  const z = (i: number): number => { const x = Math.sin(saat * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const um = (i: number, weite: number): number => (z(i) * 2 - 1) * weite;
+  const plus = (r: [number, number, number] | undefined, x: number, y: number, w: number): [number, number, number] => [(r?.[0] ?? 0) + x, (r?.[1] ?? 0) + y, (r?.[2] ?? 0) + w];
+  // Das Standbein trägt, die Hüfte kippt darüber, die Schultern gleichen aus. Das andere Knie ist weich, der Fuß steht vor und nach außen.
+  const seite = z(0) < 0.5 ? 1 : -1, last = 0.35 + 0.65 * z(1), frei = 0.1 + 0.2 * last, rund = 0.02 + 0.12 * z(2);
+  const haende = p === POSES.hoeflich ? 0 : 1; // gefaltete Hände bleiben gefaltet
+  const spiel = (links: boolean): number => (links === seite > 0 ? 0 : 1);
+  return {
+    ...p,
+    pelvis: plus(p.pelvis, 0, um(3, 0.08), 0.06 * seite * last),
+    spine: plus(p.spine, rund, um(4, 0.1), -0.1 * seite * last), neck: plus(p.neck, 0.05 - rund * 0.6, 0, 0.05 * seite * last),
+    shoulderL: plus(p.shoulderL, haende * (um(5, 0.12) - rund), haende * 0.12, haende * -0.02), shoulderR: plus(p.shoulderR, haende * (um(6, 0.12) - rund), haende * -0.12, haende * 0.02),
+    elbowL: (p.elbowL ?? 0) + haende * (0.08 + 0.26 * z(7)), elbowR: (p.elbowR ?? 0) + haende * (0.08 + 0.26 * z(8)),
+    hipL: plus(p.hipL, -frei * 0.75 * spiel(true), 0.06 + 0.2 * z(9) * spiel(true), 0.03 - 0.06 * seite * last), hipR: plus(p.hipR, -frei * 0.75 * spiel(false), -0.06 - 0.2 * z(10) * spiel(false), -0.03 - 0.06 * seite * last),
+    kneeL: (p.kneeL ?? 0) + frei * spiel(true), kneeR: (p.kneeR ?? 0) + frei * spiel(false),
+  };
+}
+
+export function createGestaltMotion(root: Group, options: { seed?: number; sit?: boolean; id?: string; eigen?: boolean } = {}): GestaltMotion {
   const rig = root.userData.rig as GestaltRig;
   const figur = root.userData.figur as Figur;
   const body = root.userData.body as Group;
@@ -223,6 +248,12 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     angesehen(von) { if (!leer && !manualHead && !blickF.an && rnd() < 0.6) { schauZu(von); blickF.in = 1.2 + rnd() * 1.8; if (rnd() < 0.5) nicken = 0.8; freude = Math.max(freude, 0.6); } },
   };
 
+  // Schauspiel: Hände entstehen erst, wenn jemand sie braucht
+  let regie: Regung | null = null, regieT = 0.8, haende: ReturnType<typeof createHand>[] | null = null;
+  const regieF = Array.from({ length: 7 }, () => new Feder()), rw = [0, 0, 0, 0, 0, 0, 0], blickWar = { art: '' };
+  let regieRest = 0;
+  const spielerOrt = new Vector3();
+
   // Rechenplatz
   const local = new Vector3(), headPos = new Vector3(), toHead = new Vector3(), ort = new Vector3(), becken = new Vector3();
   const auge = new Vector3();
@@ -253,16 +284,25 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     }
     return t;
   };
+  /** Haltung dieser Figur: Gäste stehen jeder auf seine Art, sonst sieht eine Reihe wie Schaufensterpuppen aus. */
+  const eigene = new Map<string, GestaltPose>();
+  const haltung = (name: string): GestaltPose => {
+    const p = POSES[name] ?? POSES.schief;
+    if (!(options.eigen ?? GAESTE.includes(wer as Gast)) || !STEHEND.has(name)) return p;
+    let q = eigene.get(name);
+    if (!q) eigene.set(name, (q = eigenart(p, eigen)));
+    return q;
+  };
   /** Ziele aus der aktuellen Haltung ableiten. */
   const zieleSetzen = (): void => {
-    const p = POSES[pose] ?? POSES.schief;
+    const p = haltung(pose);
     const h = standAus(p, figur.ruhe, zielL, zielR);
     zielHoehe = BODEN.has(pose) ? (hang !== null ? 0 : -messen(pose).min) : h;
   };
   const kopfZiel = (): void => { kopfF[0].setze(cur.yaw); kopfF[1].setze(cur.pitch); kopfF[2].setze(cur.roll); };
   /** Sofort in der Haltung stehen, ohne Übergang. */
   const einrasten = (): void => {
-    const p = POSES[pose] ?? POSES.schief;
+    const p = haltung(pose);
     TEILE.forEach((t, i) => { for (let k = 0; k < 3; k++) winkelF[i][k].setze(p[t]?.[k] ?? 0); });
     KNICKE.forEach((t, i) => knickF[i].setze(p[t] ?? 0));
     FUSSTEILE.forEach((t, i) => { fussF[0][i].setze(zielL[t]); fussF[1][i].setze(zielR[t]); });
@@ -291,15 +331,25 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       zu: f === 'zu' ? 1 : kopie && leer ? (f === 'schrei' && zubehoer?.lider !== 'blind' ? 0 : 1 - 1.28 * wach * (1 - (f === null && !fremd ? Math.max(lid, lidBlick) : 0))) : f === null && !leer ? Math.max(lid, lidBlick) : 0,
       offen: f === 'offen' ? 1 : 0,
       // Wer eine leere Figur lange ansieht, sieht ihr Grinsen wachsen
-      laecheln: (f === 'offen' ? 1 : f === null ? (leer ? (fremd ? 0.12 + 0.88 * grinst : kopie ? 0 : dauerblick * 0.85) : 0.22 + 0.28 * nah * (blickF.an ? 1 : 0.4) + 0.4 * freude) : 0) * (1 - 0.75 * spricht) + (frei_ ? 0.45 * mund.breit : 0),
+      laecheln: (f === 'laecheln' ? 1.4 : f === 'offen' ? 1 : f === null ? (leer ? (fremd ? 0.12 + 0.88 * grinst : kopie ? 0 : dauerblick * 0.85) : 0.22 + 0.28 * nah * (blickF.an ? 1 : 0.4) + 0.4 * freude) : 0) * (1 - 0.75 * spricht) + (frei_ ? 0.45 * mund.breit : 0),
       schrei: f === 'schrei' ? 1 : frei_ ? (leer ? 0.55 : 0.42) * mund.auf : 0,
       rund: frei_ ? 0.9 * mund.rund : 0,
       brauen: f === null || f === 'offen' ? 0.75 * weich(staunen) + 0.7 * weich((betont - 0.45) * 2) + (huelle() ? 0 : 0.25 * hinhoeren) : 0,
       // Lächeln mit traurigen Brauen: bei den Leeren erst, wenn man sie anstarrt. Die Kopie zieht sie stattdessen zusammen (negativ), sonst sieht ihr Starren mitleidig aus. Den Gästen wird mulmig, je dunkler das Haus wird
       sorge: f === 'schrei' ? 0.9 : f === null || (kopie && f === 'offen') ? (kopie && leer ? (fremd ? -0.15 - 0.4 * grinst : 0.3) : leer ? dauerblick : weich((belebt - 0.05) / 0.3) * 0.7 * (1 - freude)) : 0,
     };
+    const m = regie?.miene;
+    if (m) {
+      const zittert = (regie?.zittern ?? 0) * 0.1 * Math.max(0, Math.sin(finger * 23) * Math.sin(finger * 7.3));
+      // Lider: Wer die Augen geschlossen hält, öffnet sie nur, wenn die Regung es sagt. Wer sie offen hat, blinzelt weiter
+      if (m.zu !== undefined) ziel.zu = f === 'zu' ? m.zu - zittert : Math.max(ziel.zu, m.zu);
+      ziel.laecheln = (m.laecheln ?? 0) * (1 - 0.45 * spricht) + (frei_ ? 0.35 * mund.breit : 0);
+      ziel.sorge = m.sorge ?? 0;
+      ziel.brauen = Math.max(m.brauen ?? 0, ziel.brauen * 0.6);
+      if (m.offen !== undefined) ziel.offen = m.offen;
+    }
     for (const g of MIENEN) {
-      const T = dt <= 0 ? 0 : g === 'zu' ? 0.018 : g === 'schrei' ? (f === 'schrei' ? 0.07 : 0.03) : g === 'rund' ? 0.03 : g === 'offen' ? 0.06 : f === 'offen' || spricht > 0.1 ? 0.1 : g === 'brauen' ? 0.09 : 0.35;
+      const T = dt <= 0 ? 0 : g === 'zu' ? 0.018 : g === 'schrei' ? (f === 'schrei' ? 0.07 : 0.03) : g === 'rund' ? 0.03 : g === 'offen' ? 0.06 : f === 'offen' || spricht > 0.1 ? 0.1 : m ? Math.max(0.12, regieT * 0.4) : g === 'brauen' ? 0.09 : 0.35;
       mimik[g] = T <= 0 ? ziel[g] : mimik[g] + (ziel[g] - mimik[g]) * (1 - Math.exp(-dt / T));
       figur.gesichtsform(g, mimik[g]);
     }
@@ -341,7 +391,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
   // ---------------------------------------------------------------- Ein Bild rechnen
   const rechne = (dt: number, time: number, L: number, dist: number, seen: boolean): void => {
     if (sheet) return; // unter dem Laken bleibt der Körper gerade, nur das Gesicht im Stoff bewegt sich
-    const p = POSES[pose] ?? POSES.schief;
+    const p = haltung(pose);
     const T = dauer || 0.3, amBoden = BODEN.has(pose);
     rennt = tempo > (rennt ? 1.9 : 2.3);
     const grund: Gangart = gangWahl ?? (pose.startsWith('kriechen') ? 'kriechen' : huelle() ? 'schleppen' : 'gehen'), art: Gangart = rennt && grund !== 'kriechen' ? 'rennen' : grund;
@@ -430,13 +480,25 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     const mit = schulterBlick.zu(!leer && !manualHead ? Math.sign(cur.yaw) * Math.max(0, Math.abs(cur.yaw) - 0.4) * (amBoden ? 0.25 : 0.42) * (1 - g) : 0, 0.55, dt);
     const spY = sp[1].x * rest + bild.spine[1] * g + mit;
     rig.spine.rotation.set(sp[0].x * rest + bild.spine[0] * g - atem * hub + schluchz, spY, sp[2].x * rest + bild.spine[2] * g + seite * 0.075 + zs * 0.12);
+    // Schauspiel über der Haltung
+    const re = regie;
+    if (re) regieRest = 4;
+    if (regieRest > 0) {
+      regieRest -= dt;
+      for (let i = 0; i < 7; i++) rw[i] = regieF[i].zu(i < 3 ? (re?.kopf?.[i] ?? 0) * GRAD : i < 6 ? (re?.rumpf?.[i - 3] ?? 0) * GRAD : re?.schultern ?? 0, regieT * 1.1, dt);
+      rig.shoulderL.position.y = figur.ruhe[4][1] - figur.ruhe[1][1] + 0.022 * rw[6]; rig.shoulderR.position.y = figur.ruhe[5][1] - figur.ruhe[1][1] + 0.022 * rw[6];
+    }
+    const [rn, ry, rr, bv, bd, bn] = rw;
+    rig.spine.rotation.x += bv; rig.spine.rotation.y += bd; rig.spine.rotation.z += bn;
 
     // Arme: Haltung, Regie, Pendeln
     const frei_ = ARME_FEST.has(pose) ? 0 : g;
     const wink = geste?.schwung === 'winken' ? Math.sin(gesteT * 9.5) * 0.3 * gE : 0, rede = geste?.schwung === 'reden' ? (betont - 0.35) * 0.4 * gE : 0;
+    // Hände zusammen genau zum Takt, kurz und hart, langsam wieder auseinander
+    const auf = geste?.schwung === 'klatschen' ? Math.pow(Math.abs(Math.sin((gesteT / KLATSCH) * Math.PI)), 0.7) * 0.5 * gE : 0;
     const sl = winkelF[3], sr = winkelF[4], kl = kr > 0 ? 0 : 1;
-    rig.shoulderL.rotation.set(sl[0].x * (1 - frei_) + bild.armL * frei_ - armLF.zu(armL, 0.14, dt) - zs * 0.7 * kl + atem * hub * 0.7, sl[1].x * (1 - frei_), sl[2].x - atem * hub * 0.7 - 0.02 * frei_);
-    rig.shoulderR.rotation.set(sr[0].x * (1 - frei_) + bild.armR * frei_ - armRF.zu(armR, 0.17, dt) + zs * 0.4 * kl + atem * hub * 0.7, sr[1].x * (1 - frei_), sr[2].x + atem * hub * 0.7 + 0.02 * frei_ + wink);
+    rig.shoulderL.rotation.set(sl[0].x * (1 - frei_) + bild.armL * frei_ - armLF.zu(armL, 0.14, dt) - zs * 0.7 * kl + atem * hub * 0.7, sl[1].x * (1 - frei_) - auf, sl[2].x - atem * hub * 0.7 - 0.02 * frei_);
+    rig.shoulderR.rotation.set(sr[0].x * (1 - frei_) + bild.armR * frei_ - armRF.zu(armR, 0.17, dt) + zs * 0.4 * kl + atem * hub * 0.7, sr[1].x * (1 - frei_) + auf, sr[2].x + atem * hub * 0.7 + 0.02 * frei_ + wink);
     rig.elbowL.rotation.x = -Math.max(0.02, rede + knickF[0].x * (1 - frei_) + bild.ellbogenL * frei_ + Math.max(0, zs) * 0.9 * kl);
     rig.elbowR.rotation.x = -Math.max(0.02, rede + knickF[1].x * (1 - frei_) + bild.ellbogenR * frei_);
 
@@ -448,7 +510,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       const kriecht = huelle() ? Math.sin(finger * 0.7 + o) * Math.sin(finger * 1.9 + o * 2) * 0.2 * L : Math.sin(finger * 0.4 + o) * 0.05;
       rig[`finger${seiteN}`].rotation.z = m * (fk + kriecht);
       rig[`tip${seiteN}`].rotation.z = m * ((huelle() ? 0.55 : fk * 1.4) + kriecht * 1.6);
-      rig[`hand${seiteN}`].rotation.x = pose === 'verbergen' ? 0 : pose.startsWith('kriechen') ? -1.15 : huelle() ? -0.18 + kriecht * 0.4 : 0;
+      rig[`hand${seiteN}`].rotation.x = pose === 'verbergen' ? 0 : pose === 'versunken' ? -0.42 : pose.startsWith('kriechen') ? -1.15 : huelle() ? -0.18 + kriecht * 0.4 : 0;
     }
 
     // Kopf: Der Hals trägt einen Teil der Drehung, damit der Kopf weiter herumkommt, als ein Hals es sollte. Er gleicht aus, was der Rumpf im Gehen tut.
@@ -460,8 +522,9 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     heben += ((leer && !amBoden && hang === null && pose !== 'verbergen' ? Math.max(hinhoeren, stille < 0.4 ? 1 : 0) : 0) - heben) * (1 - Math.exp(-dt / 0.7));
     // Wer redet, unterstreicht mit dem Kopf
     const nick = Math.sin((1 - nicken) * Math.PI * 3) * nicken * 0.16 + betont * (leer ? 0.05 : 0.085) - (stille < 0.3 ? 0.03 : 0);
-    rig.neck.rotation.set(n[0].x * (1 - 0.5 * g) * (1 - 0.7 * heben) + atem * hub * 0.6 - schluchz * 0.6, yaw * 0.4, n[2].x * 0.5 - seite * 0.03);
-    rig.head.rotation.set(kp + zp + nick - 0.24 * heben - (bild.spine[0] - 0.03) * 0.6 * g + bild.kopf[0] * g, yaw * 0.6 + zy, kro + zr + bild.kopf[2] * g);
+    rig.neck.rotation.set(n[0].x * (1 - 0.5 * g) * (1 - 0.7 * heben) + atem * hub * 0.6 - schluchz * 0.6 + rn * 0.35 - bv * 0.5, yaw * 0.4 + ry * 0.4 - bd * 0.4, n[2].x * 0.5 - seite * 0.03 + rr * 0.35);
+    rig.head.rotation.set(kp + zp + nick - 0.24 * heben - (bild.spine[0] - 0.03) * 0.6 * g + bild.kopf[0] * g, yaw * 0.6 + zy + ry * 0.6 - bd * 0.6, kro + zr + bild.kopf[2] * g + rr * 0.65);
+    rig.head.rotation.x += rn * 0.65 - bv * 0.5;
 
     // Wer kriecht, kauert oder zupackt, hat den Rumpf so weit geneigt, dass der Kopf sein Ziel nur im Raum gerechnet trifft
     packF.zu(pose === 'packen' ? 0.85 : 0, 0.15, dt);
@@ -490,6 +553,9 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       }
     }
 
+    // Hände, die ein Ziel haben
+    if (haende) for (const h of haende) h.update(dt, time, re?.zittern ?? 0, spielerOrt, figur.form);
+
     // Lage des ganzen Körpers
     body.position.set((versatzX.x * c - versatzZ.x * si) * k, 0, (versatzX.x * si + versatzZ.x * c) * k);
     body.rotation.set(0, versatzR.x, hang !== null ? Math.PI : 0);
@@ -515,7 +581,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     if (stille > 0.2 || geste || sit || BODEN.has(pose) || ARME_FEST.has(pose) || tempo > 0.1 || (leer && !(kopie && kopieStand.prozent >= KOPIE_GANZ))) return;
     if ((redeIn -= dt) <= 0 && betont > 0.5) { redeIn = 0.8 + rnd() * 2.2; zeige(['rede1', 'rede2', 'rede3', 'rede1'][Math.floor(rnd() * 4)]); }
   };
-  const zeige = (name: string): void => { geste = GESTEN[name] ?? null; gesteT = 0; };
+  const zeige = (name: string, zeit?: number): void => { const g = GESTEN[name]; geste = g ? (zeit ? { ...g, dauer: zeit } : g) : null; gesteT = 0; };
   const zucken = (kraft = 1): void => { zuck.stufen = 1 + Math.ceil(rnd() * 3 * kraft); zuck.an = 0; };
 
   if (!sheet) { nimm(pose, 0); rechne(0.0001, 0, 0, 20, false); }
@@ -528,7 +594,13 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     setZustand(z) { zustand = z; if (z && leer !== (z === 'leer')) kippe(z === 'leer'); },
     setHang(h) { if (h === hang) return; hang = h; root.userData.hang = h; if (!sheet) nimm(pose, 0); },
     setGang(art) { gangWahl = art; },
-    setGeste(name) { zeige(name); },
+    setGeste(name, zeit) { zeige(name, zeit); },
+    setSpiel(r, sek = 0.8) {
+      if (r && !haende && (r.links || r.rechts) && !sheet) haende = [createHand(rig, true), createHand(rig, false)];
+      if (haende) { if (haende[0].griff !== (r?.links ?? null)) haende[0].nimm(r?.links ?? null, sek); if (haende[1].griff !== (r?.rechts ?? null)) haende[1].nimm(r?.rechts ?? null, sek); }
+      if (!r && regie?.blick) blickF.in = 0.4;
+      regie = r; regieT = sek;
+    },
     lippen(text, u, pegel) {
       if (text !== zeile || !folge.length) { zeile = text; folge = text === null ? IRGENDWAS : mundfolge(text); redeIn = 0.3 + rnd() * 0.6; }
       stille = 0; wort = clamp(pegel, 0, 1);
@@ -646,6 +718,7 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
       reden(dt);
       sah = seen; neu = false;
 
+      if (haende) { rig.spine.updateWorldMatrix(true, false); rig.spine.worldToLocal(spielerOrt.copy(sense.camPos)); }
       if (dt > 0) { rechne(Math.min(dt, 0.1), time, L, dist, seen); if (!sheet) augen(Math.min(dt, 0.1), sense.camPos); }
       // Ort des Körpers, nicht der Requisite: Dort setzt die neu gebaute Figur an
       if (options.id && (tempo > 0.1 || laeufe.has(options.id))) {
@@ -693,9 +766,26 @@ export function createGestaltMotion(root: Group, options: { seed?: number; sit?:
     wach += (auf - wach) * (1 - Math.exp(-dt / (auf > 0.5 ? 0.05 : 0.12)));
   }
 
+  /** Blick aus dem Schauspiel: Die Augen springen, der Kopf kommt nach, bei kleinen Wegen nur halb. */
+  function fuehren(dt: number, ziel: NonNullable<Regung['blick']>): void {
+    let y = want.yaw, p = want.pitch;
+    if (ziel === 'hand') {
+      rig.handR.getWorldPosition(local);
+      y = clamp(wrap(Math.atan2(local.x - headPos.x, local.z - headPos.z) - gier), -0.8, 0.8); p = clamp(Math.atan2(headPos.y - 0.06 - local.y, Math.hypot(local.x - headPos.x, local.z - headPos.z)), -0.2, 0.75);
+    } else if (ziel !== 'spieler') { y = ziel[0] * GRAD; p = ziel[1] * GRAD; }
+    const art = String(ziel);
+    if (art !== blickWar.art) { blickWar.art = art; schau(y, p, ziel === 'spieler'); blickF.an = ziel === 'spieler'; }
+    if (ziel === 'hand') { blick.yaw = y; blick.pitch = p; }
+    if (manualHead || (blick.kopfIn -= dt) > 0) return;
+    const k = ziel === 'spieler' ? 0.92 : ziel === 'hand' ? 0.8 : 0.6;
+    cur.yaw = clamp(y, -1.25, 1.25) * k; cur.pitch = p * k; cur.roll = 0;
+  }
+
   /** Was ein gewöhnlicher Gast tut, während er wartet. */
   function gast(dt: number, dist: number, seen: boolean, time: number): void {
     lidschlag(dt);
+    if (regie?.blick) { fuehren(dt, regie.blick); return; }
+    blickWar.art = '';
     // Blick: sieht den Spieler an, wenn er nah ist, und dann wieder woandershin, zu einem Nachbarn oder ins Leere
     const kann = dist < 5 && Math.abs(want.yaw) < 1.25;
     if (!blickF.an && kann && !manualHead && ((hinhoeren > 0.5 && dist < 5) || stille < 0.2)) { blickF.in = 0; staunen = Math.max(staunen, 0.7); }

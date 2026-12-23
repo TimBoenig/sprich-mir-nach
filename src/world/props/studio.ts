@@ -4,9 +4,11 @@ import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
 import { createGestalt, type GestaltVariant, type Wer } from '../style/gestalten';
 import type { Zubehoer } from '../style/zubehoer';
-import { gastFuer } from '../style/figur';
+import { gastFuer, type Figur } from '../style/figur';
 import { createGestaltMotion, type GestaltFace } from '../style/gestaltMotion';
 import type { Gangart } from '../style/gang';
+import { createSchauspiel } from '../style/spiel';
+import { createTraenen } from '../style/traenen';
 import { tr } from '../../i18n/lang';
 import { openScreenView } from './screenView';
 
@@ -100,11 +102,12 @@ registerProp('rohling', (b) => {
    * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
    * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts.
    * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer (einer der Gäste aus `GAESTE` | 'margit' | 'kopie' | 'lauscher' | 'morgenroth' | eines der `WESEN`; ohne Angabe ein Gast nach der ID, siehe `gastFuer`), color (die Kopie des Spielers),
-   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (ID einer Figur, der sie gleicht), solid.
+   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (ID einer Figur, der sie gleicht), eigen (steht auf ihre eigene Art; Gäste immer, siehe `eigenart`), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
-   * setFace('zu' | 'offen' | 'schrei' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen').
+   * setFace('zu' | 'offen' | 'schrei' | 'laecheln' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen' | 'klatschen', Dauer).
    * lippen(Text | null, Stelle, Pegel): je Bild, solange die Figur spricht (macht voiceSource.ts bei Zeilen aus dem Skript von selbst).
+   * moment(Name | null): eine Regung aus `SPIEL` ohne Worte (nur Margit), zeile/stelle: ihre Sätze, ruft voiceSource.ts.
    * setZustand('heil' | 'leer' | null). Margit: maske(an) setzt ihr die Gipsmaske auf. Lauscher: horche(x, z) dreht die Trichter zu einem Weltpunkt.
    * Wird die Requisite um weniger als 1,7 m versetzt, läuft der Körper sichtbar nach.
    */
@@ -121,9 +124,17 @@ registerProp('rohling', (b) => {
   });
   fig.userData.keep = true; // nicht zu einem Stück verschmelzen, die Gelenke bewegen sich
   b.group.add(fig);
-  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit, id: b.id });
+  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit, id: b.id, eigen: b.p<boolean | undefined>('eigen', undefined) });
   if (!sit && pose !== 'stehen') motion.setPose(pose);
   const zub = fig.userData.zubehoer as Zubehoer | undefined;
+  // Margit spielt ihre Sätze (style/spiel.ts)
+  const traenen = wer === 'margit' ? createTraenen(fig.userData.head as THREE.Object3D, fig.userData.figur as Figur, b.m({ color: 'white', roughness: 0.05, grime: 0, opacity: 0.75 } as never)) : null;
+  const spiel = traenen ? createSchauspiel('margit', motion, () => traenen.start()) : null;
+  if (spiel) {
+    b.api('zeile', ((id: string | null, text?: string) => spiel.zeile(id, text)) as never);
+    b.api('stelle', ((_text: string, u: number) => spiel.stelle(u)) as never);
+    b.api('moment', ((name: string | null) => spiel.moment(name)) as never);
+  }
   const dir = new THREE.Vector3(), pos = new THREE.Vector3();
   const sense = { camPos: pos, camDir: dir, eyesClosed: false, liveliness: 0, stimme: 0 };
   b.onUpdate((dt, time) => {
@@ -133,7 +144,9 @@ registerProp('rohling', (b) => {
     sense.eyesClosed = b.ctx.eyesClosed; sense.stimme = b.ctx.stimme ?? 0;
     const decay = (b.ctx.style as { decay?: number }).decay ?? 0;
     sense.liveliness = zustand ? (zustand === 'leer' ? 1 : 0) : THREE.MathUtils.clamp((decay - 0.1) / 0.5, 0, 1);
+    spiel?.update(dt);
     motion.update(dt, time, sense);
+    traenen?.update(dt);
     zub?.update?.(dt, time, motion.leer, pos);
   });
   for (const [name, fn] of Object.entries(zub?.api ?? {})) b.api(name, fn as never);
@@ -146,7 +159,7 @@ registerProp('rohling', (b) => {
   b.api('setHang', ((h: number | null) => motion.setHang(h)) as never);
   b.api('setPose', ((name: string | null, seconds?: number) => motion.setPose(name, seconds)) as never);
   b.api('setGang', ((art: Gangart | null) => motion.setGang(art)) as never);
-  b.api('setGeste', ((name: string) => motion.setGeste(name)) as never);
+  b.api('setGeste', ((name: string, seconds?: number) => motion.setGeste(name, seconds)) as never);
   b.api('lippen', ((text: string | null, u: number, pegel: number) => motion.lippen(text, u, pegel)) as never);
   /** Kopf dreht sich zu einem Weltpunkt (nur um die Hochachse, höchstens limit Grad). */
   b.api('lookAt', ((x: number, z: number, limit = 80, pitch = 0, roll = 0) => {

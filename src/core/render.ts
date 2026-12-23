@@ -67,8 +67,12 @@ export class RenderHost {
   /** Eigene Szene statt der Spielwelt, solange eine Kamerafahrt (src/kino) dort spielt. */
   stage: THREE.Scene | null = null;
 
-  /** Vom Stil gesetzt: Shader vorab übersetzen, solange die Ladeanzeige steht. */
+  /** Vom Stil gesetzt: Shader für das erste Bild übersetzen, solange die Ladeanzeige steht. */
   prepare: (() => Promise<void>) | null = null;
+  /** Ebenso: der Rest des Hauses, hinter dem Menü. Muss vor dem ersten Abschnitt fertig sein. */
+  prepareRest: (() => Promise<void>) | null = null;
+  /** Übersetzt der Browser Shader nebenher? Sonst stünde das Menü dabei still. */
+  parallel = false;
 
   setPipeline(fn: RenderPipeline | null): void { this.pipeline = fn; }
 

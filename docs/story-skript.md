@@ -174,7 +174,7 @@ Pflichtszene vor dem Fisch. Der Film sagt dem Spieler in einer Minute, was hier 
 | A1_FUER_Z | UI | Sag den Namen des Menschen, für den dein Andenken ist | Ziel |
 | A1_FUER_H | UI | Ein Name reicht. Er bleibt in diesem Spiel und ist weg, sobald du es schließt. | Einblendung |
 | A1_STI_12 | JUNA | Jetzt ganz leise. Flüstern. So, dass nur das Mikrofon es hört: „Schlaf gut." | summt, flüstert selbst. Aufnahme `FLUESTERN` |
-| A1_STI_14 | JUNA | Und jetzt das Gegenteil. Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?" | summt. Aufnahme `LAUT` |
+| A1_STI_14 | JUNA | Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?" | summt. Im Sonnengang, gleich nach der Kabine. Aufnahme `LAUT`. Ganz hinten steht wirklich jemand: Er dreht sich um und winkt |
 | A1_STI_15 | JUNA | Huch! Da hat sich der Zeiger erschrocken. | summt, lacht |
 | A1_STI_16 | JUNA | Jetzt mein Lieblingsteil. Das Morgenlied. Drei Töne, wie „Mor-gen-rot“: hoch, Mitte, tief. Ich summe es dir zweimal vor, dann du. | summt es zweimal langsam vor, die Töne leuchten mit |
 | A1_STI_17 | UI | Summ mit. Der Mund bleibt zu. | `prompt.hum` |
@@ -189,6 +189,7 @@ Pflichtszene vor dem Fisch. Der Film sagt dem Spieler in einer Minute, was hier 
 | A1_STI_26 | JUNA | Schsch. Von vorn. Stille ist schwerer, als man denkt. | summt. Falls Geräusch |
 | A1_STI_27 | JUNA | So! Das reicht. Das reicht schon. Wunderbar still warst du. | Bei Sekunde 6 ist fremdes Atmen im Kopfhörer. Juna bricht bei Sekunde 7 ab. Zu schnell, **ohne Summen**. Das erste Mal |
 | A1_STI_28 | JUNA | Weiter geht's. Lichtstudio. Bis gleich! | summt wieder, eine Spur zu fröhlich |
+| A1_STI_29 | DU_CLIP | Hallo? | Clip `LAUT`. Der Mann am anderen Ende vom Gang antwortet mit dem Ruf des Spielers, dann winkt er |
 
 ### A1.5 Lichtstudio (R07)
 
@@ -308,7 +309,7 @@ Ton: Juna flüstert. Sie summt vor jeder Zeile, manchmal nur zwei Töne, weil di
 | A2_KAB_04 | JUNA | Ich bin kein Mensch, der hier arbeitet. Ich bin das, was von einem übrig ist. Aber ich bin die Einzige, die fast ganz ist. Deshalb bin ich noch ich. | summt |
 | A2_KAB_05 | JUNA | Es hält meine Bänder. Wenn es will, dass ich Gäste empfange, empfange ich Gäste. Ich habe dich hereingebeten. Das tut mir leid. Das hat mir bei allen leidgetan. | summt |
 | A2_KAB_06 | JUNA | Ich kann eins für dich tun. Auf dem Tisch liegt dein Band. Wenn du still bist, ganz still, und die Augen zu hast, kann ich ein Stück davon löschen. Löschen braucht Stille. | summt |
-| A2_KAB_07 | UI | Band löschen: 15 Sekunden Augen zu und völlige Stille. | |
+| A2_KAB_07 | UI | Band löschen: 8 Sekunden Augen zu und völlige Stille. | |
 | A2_KAB_08 | JUNA | Weg. Das hat es nicht mehr. | summt. Nach Erfolg, Zahl sinkt |
 | A2_KAB_09 | JUNA | Das Band hat dich gehört. Dann bleibt es, wie es ist. | summt. Nach Fehler |
 | A2_KAB_10 | JUNA | Du musst zum Empfang. Die Tür nach draußen ist die einzige. Durch die Regie, dann vorn herum. | summt |
@@ -362,9 +363,6 @@ Neu in Fassung 3. Der Nachhall glaubt, was er hört. Also spielt der Spieler ihm
 | A2_FOL_06 | NACHHALL | Das / klang / nicht / nach / Ge-hen. | falsches Geräusch |
 | A2_FOL_07 | JUNA | Es war fast überzeugt. Noch mal von vorn. Lies genau, was zuerst passiert. | summt zwei Töne. Nach einem Fehler |
 | A2_FOL_08 | JUNA | Fehlt nur noch der Mensch. Stell dich ans Mikrofon und atme aus. Laut. So wie man ausatmet, wenn man endlich zu Hause ist. | summt. Nach dem fünften Geräusch |
-| A2_FOL_09 | JUNA | Und jetzt keinen Mucks. Du bist ja weg. | summt zwei Töne, flüstert |
-| A2_FOL_10 | NACHHALL | Ist / er / weg? / Ist / sie / weg? | sucht. AUFNAHME brennt |
-| A2_FOL_11 | NACHHALL | Scha-de. / So / schö-ne / Oh-ren. | kurz vor dem Ende, enttäuscht |
 | A2_FOL_12 | JUNA | Es hat dir geglaubt. Es sucht dich auf der Straße. Das macht deine Kopie ein Stück leerer. | summt. Erfolg, Zahl sinkt |
 | A2_FOL_13 | JUNA | Warte. Das Band ist mitgelaufen. Hör es dir an. | summt, unsicher. Danach laufen alle Geräusche noch einmal, und am Ende eines, das niemand gemacht hat |
 | A2_FOL_14 | JUNA | Du hast fünf Geräusche gemacht. Ich habe sechs gezählt. Komm da raus. Leise. | summt zwei Töne |
@@ -499,7 +497,7 @@ Neu in Fassung 2. Nach dem Telefon springt im Wartezimmer der Fernseher an. Der 
 | A3_TV_11 | ANDENKEN | Auf meiner Schachtel steht noch kein Name. Dann suche ich mir jemanden aus. | aus dem Fernseher. Wenn das Feld frei blieb |
 | A3_TV_07 | SCHILD | ANDENKEN 0417: {prozent} % · SENDESCHLUSS | Texttafel, Testbild-Ton |
 | A3_TV_08 | JUNA | Das ist kein Film mehr. Das ist der Plan. Es will mit deiner Stimme und deinem Gesicht nach Hause gehen. Zu deinen Leuten. Und du bleibst hier, bei uns. | summt |
-| A3_TV_09 | JUNA | Auf dem Sofa saß eben noch keiner. Sieh nicht hin. Geh in den Gang. | summt zwei Töne. Fernseher aus, im Dunkeln sitzt ein Rohling neben dem Spieler |
+| A3_TV_09 | JUNA | Auf dem Sofa saß eben noch keiner. Sieh nicht hin. Geh in den Gang. | summt zwei Töne. Fernseher aus, im Dunkeln sitzt die Kopie neben dem Spieler |
 
 ### A3.1 Lockrufe
 
@@ -661,18 +659,12 @@ Neu in Fassung 3. „Sprich mir nach“ war in den Siebzigern eine Live-Sendung.
 | A3_SHW_T2 | SCHILD | NUR WENN SIE SUMMT | Tafel, erste Runde als Merkhilfe |
 | A3_SHW_T3 | SCHILD | APPLAUS | Tafel am Ende |
 
-### A3.3b Der Blick im Sonnengang (R04)
+### A3.3b Eins, zwei, drei (R04)
 
-Im Sonnengang stehen Rohlinge an beiden Wänden, der Weg ist zu sehen. Dreimal geht das Licht aus: stehen bleiben, Augen zu, bis der Gong kommt. Danach stehen sie näher. Beim dritten Mal lügt eine Stimme. Ersetzt den Blindgang nach Gehör, der mit Lautsprechern nicht spielbar war.
+Seit Fassung 10 ein Versteckspiel mit der eigenen Stimme (`docs/story.md`, Abschnitt 30, neue Zeilen `A3_VST_*`). Von der alten Fassung bleiben nur Junas zwei Sätze am Ende.
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| A3_BLG_01 | JUNA | Im Gang stehen sie jetzt. Auf beiden Seiten. | summt |
-| A3_BLG_02 | JUNA | Augen zu, wenn ich es sage. | summt |
-| A3_BLG_03 | UI | AUGEN ZU! Erst beim Gong wieder auf. | bei jedem Blick |
-| A3_BLG_05 | FALSCHE_JUNA | Hier bin ich. Du bist an mir vorbeigelaufen. Dreh dich um. | kein Summen. Lüge, während die Augen zu sind |
-| A3_BLG_06 | JUNA | Nicht umdrehen! Das war ich nicht. | nach der ersten Lüge |
-| A3_BLG_08 | NACHHALL | Da / bist / du / ja. | wenn die Augen beim Blick offen bleiben. Die Rohlinge heben die Arme |
 | A3_BLG_09 | JUNA | Du bist durch. | summt das ganze Lied |
 | A3_BLG_10 | JUNA | Das hat sich vor dir keiner getraut. | summt |
 
@@ -830,7 +822,6 @@ Erst nachmachen, dann stillhalten, dann selbst führen, dann Augen zu.
 | A3_UMK_10 | JUNA | Ich höre Schritte. Drüben. … Es hat die Augen zu und ist trotzdem aufgestanden. Mach sie auf. | summt, flüstert. Augen des Spielers zu |
 | A3_UMK_11 | HAUS | Der Nachabgleich ist abgeschlossen. Original und Kopie sind nicht mehr zu unterscheiden. Wir danken Ihnen beiden. | freundlich |
 | A3_UMK_12 | JUNA | Schau noch mal in den Spiegel, bevor du gehst. Da sitzt niemand. Auch du nicht. … Geh zur Schleuse. Schnell. | summt |
-| A3_UMK_T | UI | ({neigen}: neigen · {nicken}: nicken · {weg}: wegdrehen) | nur ohne Kamera, hinter dem Ziel |
 
 ### A3.6 Lächel-Schleuse (R14)
 
@@ -842,7 +833,7 @@ Erst nachmachen, dann stillhalten, dann selbst führen, dann Augen zu.
 | A3_LAE_04 | JUNA | Das ist eine alte Tür. Die macht nur für Leute auf, denen es gut geht. Lächle. Egal was kommt. Dreißig Sekunden. | summt |
 | A3_LAE_05 | HAUS | Vielen Dank. Bitte weiterlächeln. | Sekunde 5. Das Licht geht aus |
 | A3_LAE_06 | HAUS | Sie machen das sehr gut. | Sekunde 12. Ein Rohling steht direkt vor der Linse |
-| A3_LAE_07 | SCHILD | LÄCHELN NICHT ERKANNT | Sekunde 18. Lüge auf dem Monitor, die Tür läuft trotzdem weiter |
+| A3_LAE_07 | SCHILD | LÄCHELN NICHT ECHT | Sekunde 18. Lüge auf dem Monitor, die Tür läuft trotzdem weiter |
 | A3_LAE_08 | HAUS | Bitte schließen Sie nun die Augen. Bitte weiterlächeln. | Sekunde 25 |
 | A3_LAE_09 | HAUS | Lächeln unterbrochen. Der Vorgang beginnt von vorn. Vielen Dank für Ihr Verständnis. | bei Abbruch |
 | A3_LAE_10 | NACHHALL | So / ein / schö-nes / Lä-cheln. / Das / be-hal-ten / wir. | bei Abbruch, danach A2_SON_07 |
@@ -1090,8 +1081,8 @@ Neu in Fassung 3. Falsches Ende. Die Tür geht auf, draußen scheint die Sonne, 
 | A4_MOR_09 | FALSCHE_JUNA | Aber nein. Es war doch alles in Ordnung. | kein Summen. Umgekehrt, obwohl alles stimmte |
 | A4_MOR_10 | FALSCHE_JUNA | Schön, dass es dir gefällt. Bleib doch. | kein Summen. Fehler übersehen |
 | A4_MOR_11 | JUNA | Da war etwas. Sieh dir alles an: Bilder, Pflanzen, Schilder, Lampen. Und hör hin. | summt zwei Töne. Nach einem übersehenen Fehler |
-| A4_MOR_12 | FALSCHE_JUNA | Guten Morgen! Lauf nicht so schnell. Der Tag ist doch so schön. | kein Summen. Zwischenruf ab dem dritten Durchgang |
-| A4_MOR_13 | ANDENKEN | Ich bin den Gang auch gegangen. Hundertmal. Für mich war immer alles richtig. | nach dem vierten richtigen Durchgang. Ratlos |
+| A4_MOR_12 | FALSCHE_JUNA | Guten Morgen! Lauf nicht so schnell. Der Tag ist doch so schön. | kein Summen. Zwischenruf nach dem dritten Durchgang |
+| A4_MOR_13 | ANDENKEN | Ich bin den Gang auch gegangen. Hundertmal. Für mich war immer alles richtig. | nach dem vierten richtigen Durchgang, danach reißt der Morgen. Ratlos |
 | A4_MOR_14 | NACHHALL | Bleib. / Bleib. / Es / war / doch / so / schön / hell. | der Morgen reißt, Licht aus |
 | A4_MOR_15 | JUNA | Hör zu, das ist wichtig. Ein Andenken findet die Fehler nicht. Für ein Andenken stimmt alles, was auf Band ist. Du hast sie gesehen. Also bist du der Mensch von euch beiden. Frag dich das nie wieder. | summt das ganze Lied |
 | A4_MOR_T1 | UI | Richtig: {n} von {max} | Zähler |
@@ -1410,13 +1401,13 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | NOTIZ_BLINZELN | UI | Rohlinge bewegen sich nur, wenn ich nicht hinsehe, also auch beim Blinzeln. Summen lässt sie schlafen. | nach `A2_ROH_05` |
 | NOTIZ_LAMPE | UI | Brennt die rote Lampe AUFNAHME, lauscht es. Dann kein Laut. Flüstern geht. | nach `A2_SON_02` |
 | NOTIZ_JUNA | UI | Juna ist das erste Andenken, gebaut von ihrem Vater. Sie hilft mir, aber der Nachhall hält ihre Bänder. | nach `A2_KAB_05` |
-| NOTIZ_KABINE | UI | In den Stimmkabinen bin ich sicher. Dort kann ich ein Stück meines Bandes löschen: 15 Sekunden Augen zu und still. | nach `A2_KAB_06` |
+| NOTIZ_KABINE | UI | In den Stimmkabinen bin ich sicher. Dort kann ich ein Stück meines Bandes löschen: 8 Sekunden Augen zu und still. | nach `A2_KAB_06` |
 | NOTIZ_ROHLING | UI | Die Rohlinge waren Gäste. Wer bei 100 % ankommt, bleibt als Rohling im Haus. | nach `A2_KUE_08` |
 | NOTIZ_ABGLEICH | UI | Die Tür nach draußen vergleicht mich mit meiner Kopie. Bei 100 % öffnet sie, aber für die Kopie. | nach `A2_ZWI_07` |
 | NOTIZ_PLAN | UI | Der Plan des Hauses: Meine Kopie geht mit meiner Stimme und meinem Gesicht zu mir nach Hause. | nach `A3_TV_08` |
 | NOTIZ_STIMME | UI | Es hat meine Sätze und ruft mich mit meiner eigenen Stimme. Nicht darauf hören. | nach `A3_LOC_06` |
 | NOTIZ_NAME | UI | Juna sagt meinen Namen nie. Wer ihn sagt, ist nicht Juna. | nach `A3_FAL_09` |
-| NOTIZ_BLIND | UI | Geht das Licht aus, schaut es durch meine Augen. Stehen bleiben, Augen zu, bis der Gong kommt. Stimmen zählen nicht. | nach `A3_BLG_09` |
+| NOTIZ_BLIND | UI | Es zählt mit meiner Stimme. Bei fünf muss ich weg sein. Fragt es, wer da ist, antworte ich nicht. | nach `A3_BLG_09` |
 | NOTIZ_STROM | UI | Ohne Strom ist Juna stumm. Meine Kopie hilft mir nur, solange sie mich noch braucht. | nach `A3_STR_08` |
 | NOTIZ_KOPIE | UI | Meine Kopie spricht jetzt selbst. Sie glaubt, sie sei ich, und sie hat Angst. | nach `A3_HIN_04` |
 | NOTIZ_FALSCH | UI | Der Nachhall kann jetzt fast summen. Sein letzter Ton rutscht zu tief und klingt schief. Junas Melodie klingt sauber. | nach `A4_TRE_05` |
@@ -1456,13 +1447,11 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_TV_1 | UI | Im Wartezimmer läuft der Fernseher. Sieh nach |  |
 | ZIEL_TV_2 | UI | Geh in den Sonnengang |  |
 | ZIEL_BLG_0 | UI | Geh durch den Abgleichraum zurück in den Sonnengang |  |
-| ZIEL_BLG_1 | UI | Geh durch den Gang. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt |  |
-| ZIEL_BLG_1H | UI | Solange das Licht brennt, passiert dir nichts. Geh einfach weiter. | Hinweis |
 | ZIEL_BLICK | UI | Augen zu! Zu lassen, bis der Gong kommt |  |
 | ZIEL_BLICK_H | UI | Mach die Augen zu. Mit offenen Augen steigt die Zahl. | Hinweis |
 | ZIEL_BLG_2 | UI | Geh ins Lichtstudio, die Tür ist links |  |
 | ZIEL_KOE_1 | UI | Hol leise das Diktiergerät aus der Regie |  |
-| ZIEL_KOE_1H | UI | Der Lauscher hört Rennen, Reden, Türen und den Auslöser der Kamera. Geduckt hört er dich kaum. |  |
+| ZIEL_KOE_1H | UI | Der Lauscher hört Rennen, Reden, Türen und den Auslöser der Kamera. Geduckt hört er dich kaum. Bleibt er vor dir stehen, rühr dich nicht. |  |
 | ZIEL_KOE_2 | UI | Sprich einen Satz auf das Band |  |
 | ZIEL_KOE_3 | UI | Leg das Band in Stimmkabine 1 ab ({taste}) |  |
 | ZIEL_KOE_3H | UI | Nach dem Ablegen dauert es fünf Sekunden, bis es spricht. Du kannst es wieder aufheben. |  |
@@ -1496,7 +1485,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_UMK_1P | UI | Hinsetzen |  |
 | ZIEL_UMK_2 | UI | Mach mit dem Kopf nach, was dein Spiegelbild tut |  |
 | ZIEL_UMK_3 | UI | Halt den Kopf still. Mach nichts nach |  |
-| ZIEL_UMK_4 | UI | Beweg den Kopf auf drei verschiedene Arten. Es muss dir folgen |  |
+| ZIEL_UMK_4 | UI | Beweg den Kopf auf zwei verschiedene Arten. Es muss dir folgen |  |
 | ZIEL_UMK_5 | UI | Mach die Augen zu |  |
 | ZIEL_UMK_6 | UI | Lass die Augen zu und hör hin |  |
 | ZIEL_HAL_1 | UI | Geh in den Hallraum neben dem Archiv |  |
@@ -1548,7 +1537,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_DUN_6 | UI | Geh in die Dunkelkammer |  |
 | ZIEL_DUN_7 | UI | Nimm ein Bild von der Leine. Nur dieses eine bleibt. |  |
 | ZIEL_DUN_7H | UI | Nimm, wen du behalten willst. Jedes Bild hilft dir auf andere Weise, falsch ist keins. | Hinweis |
-| ZIEL_DUN_8 | UI | Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 6) |  |
+| ZIEL_DUN_8 | UI | Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 4) |  |
 | ZIEL_MAS_1 | UI | Geh in den Maskenraum |  |
 | ZIEL_MAS_2 | UI | Finde Margits echtes Gesicht. Hör alle Masken an, dann nimm die richtige ab |  |
 | ZIEL_MAS_2H | UI | Das Buch hilft: Margit siezt jeden, hat geblinzelt und kam erst gestern. Die Nummern sind vertauscht. |  |
@@ -1826,8 +1815,9 @@ Technik und Aufbau: docs/story.md, Abschnitt 25.
 | ZIEL_VER_3 | UI | Es steht vor dir. Augen zu! |  |
 | ZIEL_VER_H | UI | Sprich nicht. Mach die Augen zu, sobald es vor der Tür steht, und erst wieder auf, wenn es geht. | Hinweis |
 | ZIEL_FLU_1 | UI | Lauf ans hintere Ende des Sonnengangs! |  |
+| ZIEL_FLU_1H | UI | {taste} halten zum Rennen. Kommen sie zu nah, ruf laut etwas: Sie müssen es nachsprechen und bleiben so lange stehen. | Hinweis |
 | ZIEL_FLU_2 | UI | Lauf zum Empfang, hinten herum durch den Schneideraum! |  |
-| ZIEL_FLU_H | UI | {taste} halten zum Rennen. Nicht umsehen. Türen hinter dir zumachen hält es auf. | Hinweis |
+| ZIEL_FLU_H | UI | {taste} halten zum Rennen. Nicht umsehen, nicht stehen bleiben. Türen hinter dir zumachen hält sie auf. | Hinweis |
 
 ### Fassung 7: Der Plan und der Anruf zu Hause
 
@@ -1981,4 +1971,60 @@ Wer bin ich, was passiert, worum geht es, warum endet es so. Konzept: `docs/stor
 | ZWECK_4 | UI | Ich muss vor sechs zur Tür und ihr etwas zeigen, das meine Kopie nicht kann. | ab `act4.room` |
 | A4_ZEU_W9 | SCHILD | Auf deiner Einladung stand M. S. | wahr |
 | EA_19 | UI | Juna ist noch im Haus. Zum Gehen fehlt ihr ein Wort. | Ende A, ohne „Auf Wiedersehen“ |
+| EA_20 | UI | Auf Margit wartet niemand. Sie steht am Tor und weiß noch nicht, in welche Richtung. | Ende A, vor dem Tor. Nur wenn Helga nicht verbunden wurde |
+| EA_21 | UI | In deiner Jackentasche steckt ein Foto. Margit lacht darauf. Jetzt weiß sie wieder, wie das geht. | nur, wenn Margits Bild fixiert wurde |
+| EA_22 | UI | In deiner Jackentasche steckt ein Foto. Du bist darauf. Das Haus hat keines von dir. | nur, wenn das eigene Bild fixiert wurde |
+| EA_23 | UI | Es kann alles, was du ihm gegeben hast. Nur deinen Namen weiß es nicht mehr. | statt `EA_07`, wenn der Name verbrannt wurde |
+| EA_24 | UI | Es kann alles, was du ihm gegeben hast. Nur lachen kann es nicht mehr. | statt `EA_07`, wenn das Lachen verbrannt wurde |
+| EA_25 | UI | Es kann alles, was du ihm gegeben hast. Nur schlafen kann es nicht mehr. | statt `EA_07`, wenn das Schlaffoto verbrannt wurde |
+| EC_09 | UI | Deine Kopie konnte nur, was du ihr gegeben hast. Zuletzt war das ein Abschied. | Ende C, die Kopie verblasst nach dem Clip `LEBWOHL` |
+| ED_07 | UI | Deine Kopie steht auf der Bühne. Sie sagt, was du gesagt hast. | Ende D, im Saal |
 | WER_VATER | UI | Junas Vater: Das ist Dr. Morgenroth. Er hat die Ausgangstür gebaut und sitzt unten im Archiv. | ab `act3.lures` |
+
+### Fassung 10: Drei Momente mit eigener Stimme und eigenem Gesicht
+
+Konzept: `docs/story.md`, Abschnitt 30. Alles nur Schrift, gesprochen wird mit der Stimme des Spielers.
+
+| ID | Sprecher | Text | Hinweis |
+|---|---|---|---|
+| A2_VER_C1 | UI | Hallo? | Erste Stelle im Film, die der Spieler spricht |
+| A2_VER_C2 | UI | Wer ist da? | Zweite Stelle. Im Film geht hinter ihm die Tür auf |
+| A2_VER_C3 | UI | (SCHREI) | Dritte Stelle. Im Film steht jemand hinter ihm |
+| A2_VER_REC | UI | AUFNAHME | roter Punkt in der Ecke des Films |
+| A2_VER_OT | UI | (ohne Ton) | wenn der Spieler an der Marke schweigt |
+| A2_VER_T1 | UI | VERTONUNG | Zwischentitel |
+| A2_VER_T1B | UI | Diesem Film fehlt noch Ihre Stimme. | Zeile darunter |
+| A2_VER_T2 | UI | VORFÜHRUNG | Zwischentitel nach der dritten Stelle |
+| A2_VER_T2B | UI | Derselbe Film. Jetzt mit Ton. | Zeile darunter |
+| A2_VER_U1 | UI | Du hast dem Film keine Stimme gegeben. Deine Kopie ist ein Stück leerer. | wer an allen drei Stellen schweigt |
+| ZIEL_FIL_1 | UI | Stell dich ans Mikrofon |  |
+| ZIEL_FIL_2 | UI | Sag „{text}“, sobald der Text den Strich erreicht |  |
+| ZIEL_FIL_3 | UI | Schrei, sobald der Text den Strich erreicht. Ein leiser Schrei reicht |  |
+| SUB_91 | UI | [deine Stimme, aus dem Film] Hallo? |  |
+| SUB_92 | UI | [deine Stimme, aus dem Film] Wer ist da? |  |
+| SUB_93 | UI | [dein Schrei, direkt hinter dir] |  |
+| SUB_94 | UI | [Der Film bleibt stumm] | an Stellen ohne Aufnahme |
+| A3_VST_Z | SCHILD | Zähl laut bis fünf.\nDann bin ich dran.\nVersteck dich gut. | Zettel am Ende des Sonnengangs, Kinderschrift |
+| ZIEL_VST_1 | UI | Zähl laut bis fünf |  |
+| ZIEL_VST_1H | UI | Eine Zahl, kurze Pause, die nächste. Mit jeder Zahl geht im Gang eine Lampe aus. | Hinweis |
+| ZIEL_VST_2 | UI | Versteck dich im Schneideraum, bevor es bei fünf ist |  |
+| ZIEL_VST_3 | UI | Kein Laut |  |
+| ZIEL_VST_4 | UI | Raus hier! Ins Lichtstudio, schräg gegenüber |  |
+| SUB_95 | UI | [deine Stimme, vom anderen Ende des Gangs] Eins. |  |
+| SUB_96 | UI | [deine Stimme, näher] {zahl}. | zwei bis vier |
+| SUB_97 | UI | [deine Stimme, vor der Tür] Fünf. |  |
+| SUB_98 | UI | [deine Stimme, hier im Raum] Eins. |  |
+| SUB_99 | UI | [deine Stimme, vor der Tür] Hallo? … Wer ist da? | die Aufnahmen aus der Vertonung |
+| SUB_100 | UI | [Es klopft: {zahl}] | statt der Stimme, wenn der Spieler nicht zählen wollte |
+| SUB_101 | UI | [dein Schrei, aus dem Monitor] | `act3.smilegate`, das Bild schreit |
+| A3_VST_N1 | UI | Eins |  |
+| A3_VST_N2 | UI | Zwei |  |
+| A3_VST_N3 | UI | Drei |  |
+| A3_VST_N4 | UI | Vier |  |
+| A3_VST_N5 | UI | Fünf |  |
+| A3_VST_U1 | UI | Du hast ihm keine Zahlen gegeben. Jetzt muss es klopfen. | wer nicht zählt |
+| A3_SPM_1 | UI | BITTE LÄCHELN | Schrift unten im eigenen Bild auf dem Monitor der Schleuse |
+| A3_SPM_2 | UI | LÄCHELN NICHT ECHT | sobald das Bild nicht mehr lächelt, der Spieler aber schon |
+| A3_SPM_3 | UI | AUGEN ZU | die letzten fünf Sekunden |
+| A3_SPM_4 | UI | DANKE. WIR HABEN ES. | am Ende, der Bildschirm ist leer: Das Bild ist nicht mehr da |
+| ZIEL_SPM_H | UI | Dein Bild lächelt nicht mehr. Du schon. Nur der Balken rechts zählt: weiterlächeln. | Hinweis |

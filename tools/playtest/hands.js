@@ -23,7 +23,7 @@
   window.__botExtra = (g, goal, api) => {
     if (wiredG !== g) wire(g);
     const ph = g.director.current, now = api.now;
-    if (!/^act2\.(foley|darkroom)|^act3\.(calls|light|decoy|mask|slides|reverse|show|boiler|cutting|dorm|plan|regler|home)|^act4\.(memory|return|morning|erase|place|door|echo)/.test(ph)) return false;
+    if (!/^act2\.(foley|darkroom)|^act3\.(calls|light|decoy|mask|slides|reverse|show|boiler|cutting|dorm|plan|regler|home)|^act4\.(memory|return|morning|erase|place|door|echo|corridor)/.test(ph)) return false;
     const only = (o) => { window.__bot.own = true; for (const c of HANDS) api.key(c, !!o[c]); };
     const press = (id) => { // hingehen, ansehen, E
       const it = g.interaction.get(`${ph}:${id}`); if (!it) return false;
@@ -31,6 +31,12 @@
       if (w !== 'walk' && w !== 'door') { api.key('KeyW', false); api.aim(it.object, Math.floor(now * 5)); if (g.interaction.focusedId === it.id && now - st.use > 1.2) { api.tap('KeyE'); st.use = now; } }
       return true;
     };
+    if (ph === 'act4.corridor') { // die Saaltür klemmt: hinlaufen und dreimal dagegenstoßen
+      const it = g.interaction.get(`${ph}:klemmt`); if (!it) return false;
+      const w = api.walk('door:tuer_saal', 1.1);
+      if (w !== 'walk' && w !== 'door') { api.key('KeyW', false); api.aim(it.object, 0); if (now - st.use > 0.35) { api.tap('KeyE'); st.use = now; } }
+      return true;
+    }
     if (ph === 'act3.calls' && goal?.sense === 'head') { if (/ANR_H\dB$/.test(st.line)) only({ KeyH: Math.floor(now * 2) % 2 }); else only({ KeyK: Math.floor(now * 2) % 2 }); return true; }
     if (ph === 'act3.light') { // auslösen, dann Kopf schütteln (__bot.still: stillhalten)
       if (goal?.rule === 'exposure') { only(window.__bot.still ? {} : { KeyK: Math.floor(now * 2) % 2 }); return true; }
@@ -141,8 +147,8 @@
       return false;
     }
     if (ph === 'act3.mask' && goal?.target === 'mask.book') {
-      st.heard ??= new Set(); const ms = ['0388', '0402', '0411', '0416', '0415'];
-      const all = { A3_MAS_M1: '0388', A3_MAS_M2: '0402', A3_MAS_M3: '0411', A3_MAS_M5: '0416', A3_MAS_M4: '0415' }; if (all[st.line]) st.heard.add(all[st.line]);
+      st.heard ??= new Set(); const ms = ['0402', '0416', '0415'];
+      const all = { A3_MAS_M2: '0402', A3_MAS_M5: '0416', A3_MAS_M4: '0415' }; if (all[st.line]) st.heard.add(all[st.line]);
       const next = ms.find((x) => !st.heard.has(x)) || '0415'; return press('mask.' + next);
     }
     if (ph === 'act3.boiler') {

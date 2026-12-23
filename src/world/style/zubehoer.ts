@@ -2,7 +2,7 @@
  * Was eine Figur unverwechselbar macht und nicht zum Körper gehört (docs/figuren.md, „Einmalige Figuren“):
  * Margits Brille und Gipsmaske, die Hörtrichter des Lauschers.
  */
-import { Group, LatheGeometry, MathUtils, Mesh, TorusGeometry, Vector2, Vector3, type BufferGeometry, type Material, type Object3D } from 'three';
+import { Group, LatheGeometry, MathUtils, Mesh, MeshBasicMaterial, SphereGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type Material, type Object3D } from 'three';
 import { capsule, put } from '../build/shapes';
 import { Streifen } from '../build/streifen';
 import { CatmullRomCurve3 } from 'three';
@@ -32,7 +32,7 @@ const zu = (x: number, ziel: number, tempo: number, dt: number): number => x + (
 export function zubehoer(wer: Wer, rig: GestaltRig, figur: Figur, materials: GestaltMaterials): Zubehoer | undefined {
   const mat = (spec: Record<string, unknown>): Material => materials.make(spec as never);
   if (wer === 'margit') return margit(rig, figur, materials, mat);
-  if (wer === 'kopie') return kopie(figur);
+  if (wer === 'kopie') return kopie(rig, figur);
   if (wer === 'lauscher') return lauscher(rig, figur, mat);
   return wesenteile(wer, rig, figur, materials);
 }
@@ -73,19 +73,36 @@ function margit(rig: GestaltRig, figur: Figur, materials: GestaltMaterials, mat:
   };
 }
 
+const schein = new MeshBasicMaterial({ color: '#f2f7dc', fog: false, toneMapped: false });
+
 /** Die Kopie trägt nichts Fremdes an sich, sie entwickelt sich nur: Hier wechselt ihre Oberfläche, und hier steht, ob sie gerade sehen kann. */
-function kopie(figur: Figur): Zubehoer {
-  let ganz = false;
+function kopie(rig: GestaltRig, figur: Figur): Zubehoer {
+  let ganz = false, stand: number | null = null, punkte: Mesh[] = [];
+  /**
+   * Augen, die das Licht zurückwerfen wie bei einem Tier. Von weitem ist das Gesicht zu klein, um offene Augen zu erkennen, dies sind die
+   * zwei Punkte im Dunkeln. Winzige Kugeln an den Augen, keine Lichter. Aus der Nähe ausschalten, dort hat sie ihren eigenen Blick.
+   */
+  const leuchten = (an: boolean): void => {
+    if (an && !punkte.length) {
+      const augen: Object3D[] = [];
+      rig.head.traverse((o) => { if (/^auge[LR]$/.test(o.name)) augen.push(o); });
+      punkte = augen.map((o) => { const m = new Mesh(form('punkt', () => new SphereGeometry(0.02, 8, 6)), schein); m.position.z = 0.012; o.add(m); return m; });
+    }
+    for (const m of punkte) m.visible = an;
+  };
   const z: Zubehoer = {
     lider: 'zu',
     api: {
       // Im Spiegel sieht sie schon aus wie der Spieler, egal wie viel ihr noch fehlt
       setGanz: ((an: boolean) => { ganz = z.ganz = an; }) as never,
+      // Ende C: Diese eine Kopie verblasst wieder, egal wie weit der Spieler gekommen ist. null: wieder der echte Stand
+      setStand: ((prozent: number | null) => { stand = prozent; }) as never,
       // Sie sieht durch die Kamera des Spielers. Hand davor: Ihre Augen fallen zu
       setBlind: ((an: boolean) => { blind = an; }) as never,
+      setLeuchten: leuchten as never,
     },
     update(_dt, _time, leer) {
-      const stufe = leer && !ganz ? kopieStufe(kopieStand.prozent) : '';
+      const stufe = stand !== null ? kopieStufe(stand) : leer && !ganz ? kopieStufe(kopieStand.prozent) : '';
       figur.setzeStufe(stufe);
       z.lider = blind ? 'blind' : stufe === '_blass' ? 'zu' : 'auf';
     },

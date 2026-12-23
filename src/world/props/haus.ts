@@ -69,7 +69,7 @@ const INHALT: Record<string, Putz> = {
 registerProp('tapetenbahn', (b) => {
   /**
    * Eine Bahn Tapete hat sich oben gelöst und hängt vornüber, dahinter der alte Putz. Ursprung auf der Wand am Boden.
-   * params: w, oben (Oberkante), bis (so tief ist sie abgelöst), ab (Verfall, ab dem sie hängt), inhalt. Wechselt nie, während jemand hinsieht.
+   * params: w, oben (Oberkante), bis (so tief ist sie abgelöst), ab (Verfall, ab dem sie hängt), inhalt, muster (Tapete des Raums, Standard Kreise). Wechselt nie, während jemand hinsieht.
    */
   const w = b.p('w', 0.5), oben = b.p('oben', 2.78), bis = b.p('bis', 1.3), ab = b.p('ab', 0.6), h = oben - bis, inhalt = INHALT[b.p('inhalt', 'masse')];
   const g = put(b.group, part('bahn'));
@@ -102,7 +102,7 @@ registerProp('tapetenbahn', (b) => {
   for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const a = i * (m + 1) + k, c = a + m + 1; idx.push(a, a + 1, c, a + 1, c + 1, c, per + a, per + c, per + a + 1, per + a + 1, per + c, per + c + 1); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const blatt = put(g, new THREE.Mesh(geo, b.m({ color: 'clay', grime: 2, roughness: 1, pattern: 'wallpaper', patternColor: 'brown' } as never)), 0, bis, 0);
+  const blatt = put(g, new THREE.Mesh(geo, b.m({ color: 'clay', grime: 2, roughness: 1, pattern: b.p('muster', 'wallpaper'), patternColor: 'brown' } as never)), 0, bis, 0);
   blatt.userData.ownGeometry = true; blatt.receiveShadow = true;
   g.visible = false;
   let weg = 1;
@@ -118,13 +118,13 @@ registerProp('tapetenbahn', (b) => {
 
 registerProp('lichtspalt', (b) => {
   /** Unter einer Tür scheint Licht hervor, zwei Füße stehen davor. Ursprung auf der Wandfläche am Boden, Mitte der Tür. api: setze(licht 0..1, fuesse Versatz in m, da 0..1) */
-  const w = b.p('w', 0.88), uniforms = { uLicht: { value: 0 }, uVersatz: { value: 0 }, uDa: { value: 1 } };
+  const w = b.p('w', 0.88), uniforms = { uLicht: { value: 0 }, uVersatz: { value: 0 }, uDa: { value: 1 }, uW: { value: w } }; // Breite als Zahl von außen, damit es bei einem Shader für alle Türen bleibt
   const machen = (boden: boolean) => new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, defines: boden ? { BODEN: 1 } : {},
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: /* glsl */ `uniform float uLicht, uVersatz, uDa; varying vec2 vUv;
+    fragmentShader: /* glsl */ `uniform float uLicht, uVersatz, uDa, uW; varying vec2 vUv;
       void main(){
-        float x = (vUv.x - 0.5) * ${w.toFixed(3)}, d = 1.0 - vUv.y;
+        float x = (vUv.x - 0.5) * uW, d = 1.0 - vUv.y;
         #ifdef BODEN
           float l = exp(-d * 4.2) * 0.55 * smoothstep(0.0, 0.10 + 0.2 * d, 0.5 - abs(vUv.x - 0.5)), weich = 0.012 + 0.05 * d;
         #else

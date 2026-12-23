@@ -6,7 +6,7 @@
  */
 import { tr } from '../i18n/lang';
 
-export interface Rule { /** Das hilft. */ yes: string; /** Das kostet. */ no: string }
+export interface Rule { /** Das hilft. */ yes: string; /** Das kostet. */ no: string; /** Von selbst steht nur `yes` da, `no` erst auf Q und in der Pause: Wer verfolgt wird, liest nicht zwei Sätze. */ short?: boolean }
 
 const RULES = {
   blindFirst: () => ({
@@ -16,9 +16,10 @@ const RULES = {
   blanks: () => ({
     yes: tr('Sieh in den Raum und geh weiter. Solange du summst, schlafen sie.'),
     no: tr('Jedes Blinzeln ist ein Schritt auf dich zu. Drehst du den echten Kopf weg, laufen sie.'),
+    short: true,
   }),
   listen: () => ({
-    yes: tr('Still sein, bis die Lampe ausgeht, etwa 40 Sekunden. Atmen und Flüstern gehen.'),
+    yes: tr('Geh weiter, aber ohne einen Laut, bis die Lampe ausgeht. Atmen und Flüstern gehen.'),
     no: tr('Es stellt Fragen und macht Krach. Wer antwortet oder aufschreit, gibt ihm etwas.'),
   }),
   voiceLock: () => ({
@@ -28,6 +29,7 @@ const RULES = {
   margit: () => ({
     yes: tr('Geh rückwärts und behalt Margit im Blick. Summen hält sie an.'),
     no: tr('Blinzelst du oder siehst du weg, kommt sie einen Schritt näher.'),
+    short: true,
   }),
   offer: () => ({
     yes: tr('Du darfst ablehnen. Warte einfach, dann geht es weiter.'),
@@ -37,17 +39,19 @@ const RULES = {
     yes: tr('Es zählt, was in der Geschichte zuerst passiert, nicht, was zuerst dasteht.'),
     no: tr('Bei einem falschen Geräusch wird es misstrauisch, und du fängst von vorn an.'),
   }),
-  foleyStill: () => ({
-    yes: tr('Es prüft, ob du weg bist. Kein lauter Ton, bis die Lampe ausgeht.'),
-    no: tr('Antworte auf nichts. Wer weg ist, antwortet nicht.'),
-  }),
   calls: () => ({
     yes: tr('Frag nach und vergleich. Andere Worte: ein Mensch. Wort für Wort gleich: ein Band.'),
     no: tr('Nicken verbindet, Kopfschütteln legt auf. Ein verbundenes Band kostet dich.'),
   }),
   lures: () => ({
-    yes: tr('Bleib stehen und hör hin. Geh dorthin, wo es summt.'),
+    yes: tr('Geh einfach weiter. Der Weg steht im Ziel, nicht in dem, was du hörst.'),
     no: tr('Hinter Türen, aus denen deine eigene Stimme kommt, steht jemand anderes.'),
+    short: true,
+  }),
+  shut: () => ({
+    yes: tr('Drück die Tür zu, bevor es da ist.'),
+    no: tr('Es kommt auf die Tür zu. Bleibst du stehen, hat es dich.'),
+    short: true,
   }),
   word: () => ({
     yes: tr('Sag das Wort auf den Monitoren, laut und immer wieder. Du darfst auch schweigen.'),
@@ -58,7 +62,7 @@ const RULES = {
     no: tr('Jede falsche Maske, die du abnimmst, kostet.'),
   }),
   stoneface: () => ({
-    yes: tr('Vier Witze lang ernst bleiben, mit deinem echten Gesicht.'),
+    yes: tr('Drei Witze lang ernst bleiben, mit deinem echten Gesicht.'),
     no: tr('Lächelst du, kostet es, und der Witz kommt noch einmal.'),
   }),
   fakeJuna: () => ({
@@ -76,10 +80,7 @@ const RULES = {
   racks: () => ({
     yes: tr('Es ist immer nur ein Gang offen. Fahren die Regale zusammen, renn weiter bis ans Ende.'),
     no: tr('Bleibst du dazwischen stecken, drücken sie dich, und es kostet.'),
-  }),
-  gaze: () => ({
-    yes: tr('Bei Licht einfach weitergehen. Geht es aus: Augen zu, bis der Gong kommt.'),
-    no: tr('Nur der Gong zählt, keine Stimme. Öffnest du früher, sieht es dich.'),
+    short: true,
   }),
   valves: () => ({
     yes: tr('Dröhnt der Kessel, ist es taub: Dreh jedes Ventil zweimal.'),
@@ -90,8 +91,9 @@ const RULES = {
     no: tr('Das Band will, dass du stillhältst. Wer stillhält, schenkt seiner Kopie ein scharfes Gesicht.'),
   }),
   decoy: () => ({
-    yes: tr('Der Plan: Deine Stimme vom Band lockt ihn in Stimmkabine 1, du sperrst ihn dort ein.'),
-    no: tr('Er ist blind, aber er hört Rennen, Reden und Türen. Geduckt hört er dich kaum.'),
+    yes: tr('Er ist blind, aber er hört dich. Bleibt er dicht vor dir stehen, rühr dich nicht.'),
+    no: tr('Rennen, Reden und Türen locken ihn an. Der Plan: Deine Stimme vom Band lockt ihn in Stimmkabine 1.'),
+    short: true,
   }),
   dorm: () => ({
     yes: tr('Setzt sich jemand auf, flüstere „Schlaf gut“. Dann legt er sich wieder hin.'),
@@ -114,12 +116,8 @@ const RULES = {
     no: tr('Jede Bewegung, die du nachmachst, kostet.'),
   }),
   mirrorLead: () => ({
-    yes: tr('Vier Bewegungen zählen: links neigen, rechts neigen, nicken, wegdrehen. Drei davon reichen.'),
+    yes: tr('Vier Bewegungen zählen: links neigen, rechts neigen, nicken, wegdrehen. Zwei davon reichen.'),
     no: tr('Dieselbe Bewegung zweimal zählt nur einmal.'),
-  }),
-  smile: () => ({
-    yes: tr('Lächle, bis der Balken voll ist. Nur der Balken sagt die Wahrheit. Auf Ansage Augen zu und weiterlächeln.'),
-    no: tr('Bricht dein Lächeln ab, fällst du zehn Sekunden zurück, und es kostet.'),
   }),
   witness: () => ({
     yes: tr('Es geht um das, was du heute erlebt hast. Stimmt der Satz: irgendetwas sagen. Stimmt er nicht: schweigen.'),
@@ -132,9 +130,10 @@ const RULES = {
   echo: () => ({
     yes: tr('Jedes Flüstern macht für ein paar Sekunden Licht. Zieh dabei die drei Vorhänge zu.'),
     no: tr('Bist du laut oder zu lange im Dunkeln, kommt es näher.'),
+    short: true,
   }),
   inventory: () => ({
-    yes: tr('Eine Dreiviertelminute: Augen zu, still, und auch vor deiner echten Kamera nicht bewegen.'),
+    yes: tr('Eine halbe Minute: Augen zu, still, und auch vor deiner echten Kamera nicht bewegen.'),
     no: tr('Antworte nicht, wenn deine Nummer kommt. Jede Bewegung kostet.'),
   }),
   march: () => ({
@@ -144,14 +143,21 @@ const RULES = {
   erase: () => ({
     yes: tr('Halt deine echte Hand vor die Kamera: Dann bleibt deine Kopie stehen, und das Band wird gelöscht.'),
     no: tr('Sieht sie dich oder hört sie dich reden, kommt sie auf dich zu.'),
+    short: true,
+  }),
+  crowd: () => ({
+    yes: tr('Rennen. Kommen sie zu nah, ruf etwas: Sie bleiben stehen und müssen es nachsprechen.'),
+    no: tr('Jedes Mal hält es sie kürzer auf. Berühren sie dich zu oft, sitzt du wieder im Saal.'),
+    short: true,
   }),
   flee: () => ({
-    yes: tr('Rennen und nicht umsehen. Eine Tür, die du hinter dir zumachst, hält es kurz auf.'),
-    no: tr('Berührt es dich, kostet es, und es bleibt dir auf den Fersen.'),
+    yes: tr('Sie läuft genau deinen Weg ab, ein paar Sekunden später. Bleib in Bewegung und mach Türen hinter dir zu.'),
+    no: tr('Bleibst du stehen oder siehst du dich um, holt sie auf. Berührt sie dich zu oft, spult das Band zurück.'),
+    short: true,
   }),
   morning: () => ({
     yes: tr('Alles wie beim ersten Mal: weiter bis ans Ende. Etwas anders, auch ein Geräusch: umkehren.'),
-    no: tr('Falsch entschieden wirft dich zwei Durchgänge zurück.'),
+    no: tr('Falsch entschieden wirft dich einen Durchgang zurück.'),
   }),
   door: () => ({
     yes: tr('Zwinkern, Backen aufblasen, Kussmund oder Augenbrauen hoch. Jedes Gesicht kurz halten.'),

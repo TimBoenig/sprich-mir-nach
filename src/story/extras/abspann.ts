@@ -44,12 +44,26 @@ const roll = (d: HTMLElement, head: string, rows: readonly (readonly [string, st
 
 const ENDING: Record<EndingKey, string> = { a: 'EA_04', b: 'EB_05', c: 'EC_05', d: 'ED_04' };
 
+/** Wer nach Hause gekommen ist und wer nicht, je nach Ende und Entscheidungen. */
+export function verbleib(s: Script, id: EndingKey): [string, string][] {
+  const an = (name: string): boolean => !!s.ctx.flags.get(name);
+  const heim = tr('nach Hause gegangen'), sessel = tr('im zweiten Sessel');
+  const margit = id === 'c' ? heim : !an('margit_free') ? tr('auf Band') : id !== 'a' ? tr('hat Aufsicht') : an('helga') ? tr('mit Helga nach Hause') : tr('allein nach Hause');
+  const juna = id === 'c' ? tr('hat aufgelegt') : an('farewell_given') ? tr('wartet auf ihren Vater') : an('echo_off') ? tr('still') : tr('wartet auf ein Wort');
+  return [
+    [tr('Margit'), margit], [tr('Juna'), juna], [tr('Dr. Morgenroth'), id === 'c' ? heim : tr('im ersten Sessel')],
+    [tr('Deine Kopie'), { a: sessel, b: tr('bei dir zu Hause'), c: tr('ein leeres Blatt'), d: tr('auf der Bühne') }[id]],
+    [tr('Du'), id === 'a' || id === 'c' ? heim : sessel],
+  ];
+}
+
 function sheets(s: Script, id: EndingKey): Sheet[] {
-  const percent = Math.round(s.ctx.completeness.value);
+  // In Ende B ist der Wert schon für den nächsten Versuch zurückgesetzt
+  const percent = id === 'b' ? 100 : Math.round(s.ctx.completeness.value);
   return [
     { from: HITS.name, to: 13.6, className: 'wer hart', build: (d) => { add(d, 'small', tr('gemacht von')); add(d, 'b', AUTHOR); } },
-    { from: 14.6, to: 20.6, build: (d) => roll(d, tr('Es sprachen'), [[tr('Juna'), tr('die Stimme aus den Lautsprechern')], [tr('Dr. Morgenroth'), tr('auf Band')], [tr('Margit'), '0416']]) },
-    { from: 21.6, to: 26.6, build: (d) => roll(d, tr('Es sprach nach'), [[tr('Der Nachhall'), tr('mit geliehenen Stimmen')], [tr('Das Haus'), tr('durchgehend')]]) },
+    { from: 14.6, to: 20.6, build: (d) => roll(d, tr('Es sprachen'), [[tr('Juna'), tr('die Stimme aus den Lautsprechern')], [tr('Dr. Morgenroth'), tr('auf Band')], [tr('Margit'), '0416'], [tr('Der Nachhall'), tr('mit geliehenen Stimmen')]]) },
+    { from: 21.6, to: 26.6, build: (d) => roll(d, tr('Wer ging und wer blieb'), verbleib(s, id)) },
     { from: 27.6, to: 33, className: 'wer', build: (d) => { add(d, 'small', tr('Andenken 0417, zu {n} %', { n: percent })); add(d, 'b', tr('DU')); } },
     { from: 34, to: 39.6, build: (d) => roll(d, tr('Technik'), [[tr('Stimmen und Geräusche'), 'ElevenLabs'], [tr('Figuren'), 'MakeHuman'], [tr('Gesichtserkennung'), 'MediaPipe'], ['3D', 'three.js']]) },
     { from: 40.6, to: 47.4, className: 'mitte', build: (d) => { add(d, 'p', line('ABS_02').text); add(d, 'p', line('ABS_03').text); } },
@@ -149,7 +163,8 @@ export async function abspann(s: Script, id: EndingKey, bright: boolean): Promis
     if (bright) return;
     for (let i = 0; i < 8; i++) b.put(`abspann_${i}`, 'sonnengang', i % 2 ? 5.35 : 3.25, -3.5 - i * 1.6, i % 2 ? -90 : 90);
     b.put('abspann_du', 'archiv', -7.65, -26.28, 165, { pose: 'sitzen', color: 'paper' });
-    b.call('abspann_du', 'setGanz', true);
+    // In Ende A sitzt dort die Kopie, unfertig. Sonst der Spieler
+    if (id !== 'a') b.call('abspann_du', 'setGanz', true);
   };
   ctx.render.scene.add(sign.group);
   try {

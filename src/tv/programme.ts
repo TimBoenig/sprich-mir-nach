@@ -19,7 +19,7 @@ export const isClip = (id: string): id is ClipId => (CLIPS as readonly string[])
 
 /** Filme der Story je Abschnitt; werden beim Betreten des Abschnitts vorgeladen. */
 export const FILMS: Readonly<Record<string, readonly ClipId[]>> = {
-  'act1.waiting': ['sonnenaufgang', 'fruehstueck', 'aufnahme', 'fernsehabend', 'schlafbild', 'zeiger', 'abgleich'],
+  'act1.waiting': ['sonnenaufgang', 'aufnahme', 'fernsehabend', 'zeiger', 'abgleich'],
   'act3.tv': ['sonnenuntergang', 'fruehstueck_417', 'aufnahme_417', 'unterwegs'],
 };
 

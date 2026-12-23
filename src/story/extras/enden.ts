@@ -2,7 +2,7 @@
  * Die vier Enden als Kamerafahrten durch das echte Haus (src/kino). Bild und Musik sind auf dieselben Sekunden gebaut:
  * Die Schläge stehen in docs/enden.md, die Stücke in tools/sound/musik.py (mus_ende_*). Beides nur zusammen ändern.
  */
-import { REIHEN, SCHWELLWERKE, SITZE, sendesaal } from '../../world/levels/sendesaal';
+import { MIKRO, REIHEN, SCHWELLWERKE, SITZE, sendesaal } from '../../world/levels/sendesaal';
 import * as THREE from 'three';
 import type { Script } from '../script';
 import type { P3, Shot } from '../../kino';
@@ -22,7 +22,7 @@ const score = (s: Script): Score => s.ctx.services.get('audio') as unknown as Sc
 export function prepareScores(s: Script, ...names: string[]): void { for (const n of names) void score(s).prepareScore?.(n); }
 
 /** Eine Folge mit ihrer Musik spielen, danach Schwarz (`hold: null`: gleich zurück zum Spieler). Kehrt immer zurück, auch übersprungen oder ohne Kamera-Dienst. */
-export async function drive(s: Script, music: string | null, shots: readonly Shot[], o: { hold?: 'black' | 'white' | null } = {}): Promise<void> {
+export async function drive(s: Script, music: string | null, shots: readonly Shot[], o: { hold?: 'black' | 'white' | 'last' | null } = {}): Promise<void> {
   const kino = s.ctx.services.tryGet('kino'), audio = score(s);
   if (!kino) return;
   const total = shots.reduce((n, x) => n + x.seconds, 0);
@@ -62,6 +62,13 @@ const rush = (u: number): number => 0.12 * u + 0.88 * u ** 2.6;
 // ---------------------------------------------------------------- Ende A: Es sieht dir nach
 /** `soft`: mit der Einladung in der Tasche. Niemand winkt, das Haus geht einfach schlafen. */
 function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
+  // Wer mit hinausgegangen ist (folgen.ts, aufbruch), geht vor uns die Straße hinunter
+  const margit = !!s.ctx.flags?.get('margit_free'), helga = margit && !!s.ctx.flags?.get('helga'), taxi = !!s.ctx.flags?.get('taxi');
+  const gehen = (t: number): void => {
+    if (margit) b.walk('ende_margit', helga ? [[3.75, 12.6], [-14, 12.75]] : [[4, 12.2], [4.3, 12.7], [22, 12.75]], t - (helga ? 0.5 : 3), helga ? 0.62 : 0.8);
+    if (helga) b.walk('ende_helga', [[3.6, 13.2], [-14, 13.3]], t - 0.5, 0.62);
+  };
+  const fahren = (t: number): void => { if (taxi) b.cue('outside.taxi', t < 22 ? { x: 7.2 - 0.5 * 1.9 * Math.max(0, t - 5) ** 2 } : {}); };
   const windows: [string, string, number, number, number][] = [
     ['ende_f1', 'empfang', 1.5, 5.45, 17], ['ende_f2', 'empfang', 6.5, 5.45, 18.5],
     ['ende_f3', 'wartezimmer', 10.4, 5.3, 20], ['ende_f4', 'wartezimmer', 11.3, 5.35, 21.5],
@@ -71,8 +78,13 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
     {
       // Mit eigenen Augen: hinaus in den Morgen
       seconds: 7, path: [[4, 1.62, 3.4], [4, 1.6, 6.4], [4, 1.62, 10.6]], look: [[4, 1.5, 24], [4.4, 1.9, 34], [5.4, 3.4, 44]], fov: [72, 60], shake: 1.1, ease: 'linear', fadeIn: { seconds: 1.4 },
-      onStart: () => { s.cue('dawn.outside'); decay(s, 0); lights(true); b.door('glastuer', true); b.door('tuer_empfang', false); },
-      onFrame: cues([[4.6, () => { b.door('glastuer', false); b.sfx('door_close', 0.8, [4, 1.2, 6]); }]]),
+      onStart: () => {
+        s.cue('dawn.outside'); decay(s, 0); lights(true); b.door('glastuer', true); b.door('tuer_empfang', false);
+        fahren(0);
+        if (margit) { b.put('ende_margit', 'vorplatz', 4, 12, SOUTH, { wer: 'margit' }); b.call('ende_margit', 'setZustand', 'heil'); b.call('ende_margit', 'setGang', 'gehen'); }
+        if (helga) { b.put('ende_helga', 'vorplatz', 3.6, 12, SOUTH, { wer: 'oma' }); b.call('ende_helga', 'setZustand', 'heil'); b.call('ende_helga', 'setGang', 'gehen'); }
+      },
+      onFrame: ((once) => (t: number) => { gehen(t); once(t); })(cues([[4.6, () => { b.door('glastuer', false); b.sfx('door_close', 0.8, [4, 1.2, 6]); }]])),
     },
     {
       // Der Blick zurück, vor dem Juna gewarnt hat
@@ -95,7 +107,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
       // Hoch über Zaun und Straße, und in jedem Fenster steht jemand
       seconds: 16, path: [[4, 1.6, 11.5], [4.1, 1.9, 14], [3.6, 3.2, 18.5], [2.4, 6.2, 24]], look: [[4, 1.5, 6], [5.6, 1.6, 6], [6.6, 2.0, 5]], fov: [42, 62], ease: 'inOut', room: 'vorplatz',
       fadeOut: soft ? { color: 'white', seconds: 3 } : undefined,
-      onFrame: cues(soft ? [
+      onFrame: ((once) => (t: number) => { gehen(t + 13); fahren(t); once(t); })(cues(soft ? [
         [6, () => b.light('wartezimmer', false)], [10, () => b.light('empfang', false)],
       ] : [
         ...windows.map(([id, room, x, z, at]): [number, () => void] => [at - 13, () => b.put(id, room, x, z, SOUTH)]),
@@ -103,8 +115,8 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
         [10, () => { for (const id of ['ende_glas', ...windows.map((w) => w[0])]) { b.call(id, 'setArms', 0, 0); b.call(id, 'setGeste', 'winken'); } }],
         [12.4, () => { for (const id of ['ende_glas', ...windows.map((w) => w[0])]) b.call(id, 'setGeste', 'winken'); }],
         [15, () => { lights(false); b.sfx('power_down', 0.8); }],
-      ]),
-      onEnd: () => { b.doorLabel('glastuer', true); lights(true); b.strike(); decay(s, 0); },
+      ])),
+      onEnd: () => { b.doorLabel('glastuer', true); lights(true); b.strike(); b.cue('outside.taxi', {}); decay(s, 0); },
     },
     { seconds: 3, path: [0, 0, 1], look: [0, 0, 0], scene: new THREE.Scene(), fadeOut: soft ? { color: 'white', seconds: 3 } : undefined, fadeIn: soft ? { color: 'white', seconds: 3 } : undefined },
   ];
@@ -262,6 +274,44 @@ function endingC(s: Script, b: Buehne): Shot[] {
   ];
 }
 
+/** Alle sind fort, nur deine Kopie steht noch hinter der Scheibe. Sie gibt dir zurück, was du ihr zuletzt gegeben hast, und verblasst. */
+export function abschiedShots(s: Script, b: Buehne): Shot[] {
+  const winken = (t: number): number => 78 * THREE.MathUtils.smoothstep(t, 2.2, 3.4);
+  return [
+    {
+      seconds: 8.5, path: [[4.6, 1.55, 7.4], [4.2, 1.58, 6.5]], look: [[4, 1.42, 4.5], [4, 1.55, 4.5]], fov: [38, 30], shake: 0.4, ease: 'inOut', room: 'vorplatz', fadeIn: { color: 'white', seconds: 1.6 },
+      onStart: () => {
+        s.cue('day.outside'); decay(s, 0.32); b.light('empfang', true);
+        b.door('glastuer', true); b.doorLabel('glastuer', false);
+        b.put('ende_letzte', 'empfang', 4, 4.5, SOUTH, { color: 'paper' });
+        b.call('ende_letzte', 'setPose', 'gerade'); b.call('ende_letzte', 'setGanz', true);
+      },
+      onFrame: ((once) => (t: number) => {
+        b.call('ende_letzte', 'setArms', 0, winken(t));
+        if (t > 3.2 && t < 4.7) b.call('ende_letzte', 'lippen', null, (t - 3.2) / 1.5, 0.7);
+        once(t);
+      })(cues([
+        [3.2, () => void s.clip('LEBWOHL', line('EC_05').text.replace(/^[^:]*: */, '')).catch(() => { /* Abschnitt verlassen */ })],
+        [6.4, () => b.call('ende_letzte', 'setHead', 0, 10, 0)],
+      ])),
+    },
+    {
+      // Von drinnen gegen das Licht: Das Bild von dir geht zurück ins Papier
+      seconds: 9, path: [[3.2, 1.5, 2.4], [3.5, 1.5, 3.1]], look: [[4, 1.35, 5.4], [4, 1.4, 5.4]], fov: [42, 34], shake: 0.3, ease: 'inOut', room: 'empfang', fadeOut: { color: 'white', seconds: 2.6 },
+      card: { title: '', text: line('EC_09').text, at: 0.8 },
+      onStart: () => { b.call('ende_letzte', 'releaseHead'); b.move('ende_letzte', 4, 5, 215); b.call('ende_letzte', 'setStand', 40); },
+      onFrame: ((once) => (t: number) => { b.call('ende_letzte', 'setArms', 0, 78 * (1 - THREE.MathUtils.smoothstep(t, 2.4, 4.6))); once(t); })(cues([
+        [3, () => b.sfx('tape_stop', 0.35)], [3.2, () => { b.call('ende_letzte', 'setStand', 0); b.call('ende_letzte', 'setPose', 'haengend', 1.8); }],
+      ])),
+      onEnd: () => { b.strike(); b.doorLabel('glastuer', true); decay(s, 0); },
+    },
+  ];
+}
+export async function abschied(s: Script): Promise<void> {
+  const b = new Buehne(s.ctx);
+  try { await drive(s, null, abschiedShots(s, b), { hold: 'white' }); } finally { b.strike(); }
+}
+
 // ---------------------------------------------------------------- Ende D: Bleiben
 /** Plätze, auf denen noch niemand sitzt (PUBLIKUM in levels/sendesaal.ts). */
 const FREE: [number, number][] = [[0, 0], [0, 2], [0, 4], [0, 6], [0, 7], [1, 1], [1, 3], [1, 5], [2, 0], [2, 2], [2, 4], [2, 6], [3, 0], [3, 1], [3, 3], [3, 4], [3, 5], [3, 7]];
@@ -297,8 +347,9 @@ function endingD(s: Script, b: Buehne): Shot[] {
     hit(1.5, 5, [seat[0], -1.95, seat[2] - 0.1], around(182, 2, -1.45), [80, 74]),
     { ...hit(1.5, 6, [seat[0], -1.95, seat[2] - 0.1], around(180, 1.6, -1.2), [74, 50], true) },
     {
-      // Der Saal ist ausverkauft. Heute und morgen.
-      seconds: 10, path: [[-6.9, 1.5, -4.7], [-6.2, 1.9, -4.7], [-3.4, 3.2, -4.7]], look: [[-14, 1.3, -4.7], [-12, 1.2, -4.7], [-10, 0.7, -4.7]], fov: [30, 66], ease: 'inOut', room: 'sendesaal',
+      // Der Saal ist ausverkauft. Heute und morgen. Auf der Bühne steht deine Kopie und sagt deinen Satz
+      seconds: 10, path: [[-6.9, 1.5, -4.7], [-6.2, 1.9, -4.7], [-3.4, 3.2, -4.7]], look: [[-14, 1.3, -4.7], [-12, 1.2, -4.7], [-10, 0.7, -4.7]], fov: [24, 66], ease: 'inOut', room: 'sendesaal',
+      card: { title: '', text: line('ED_07').text, at: 4, until: 9.2 },
       onStart: () => {
         for (const c of crowd) b.hide(c.id);
         b.light('archiv', true); b.light('sendesaal', true); b.variant('sendesaal', null);
@@ -306,7 +357,12 @@ function endingD(s: Script, b: Buehne): Shot[] {
         for (const w of SCHWELLWERKE) { b.call(w.id, 'setSeite', -1); b.call(w.id, 'setBesetzt', true); b.call(w.id, 'setNah', 1); b.call(w.id, 'setZwang', 1); }
         b.call('saal_bogen', 'setWert', 1); b.call('saal_pfeifen', 'alle', true);
         for (const [i, [row, place]] of FREE.entries()) b.put(`ende_p${i}`, 'sendesaal', sendesaal.x + REIHEN[row] - 0.06, sendesaal.z + SITZE[place], -90, { pose: 'sitzen' });
+        b.put('ende_saal', 'sendesaal', sendesaal.x + MIKRO.x - 0.5, sendesaal.z + MIKRO.z, 90, { color: 'paper' });
+        b.call('ende_saal', 'setGanz', true); b.call('ende_saal', 'setPose', 'gerade');
       },
+      onFrame: ((once) => (t: number) => { if (t > 0.9 && t < 2.6) b.call('ende_saal', 'lippen', null, (t - 0.9) / 1.7, 0.75); once(t); })(cues([
+        [0.9, () => void s.say('EB_03', { wait: false }).catch(() => { /* Abschnitt verlassen */ })], [3.2, () => b.call('ende_saal', 'setFace', 'offen')], [4.4, () => b.sfx('clap', 0.8)],
+      ])),
     },
     {
       seconds: 4, path: [0, 0, 1], look: [0, 0, 0], scene: new THREE.Scene(),

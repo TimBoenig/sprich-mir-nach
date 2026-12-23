@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { groundGestalt } from '../src/world/style/gestalten';
 import { HeadGesture } from '../src/story/extras/gesture';
-import { makeRounds } from '../src/story/extras/show';
+import { AFTER, BEFORE, makeRounds } from '../src/story/extras/show';
 import { ANOMALIES, nextPass } from '../src/story/extras/morning';
 import { callOrder, isTape } from '../src/story/extras/calls';
 import { stepTowards } from '../src/story/extras/erase';
@@ -40,12 +40,12 @@ describe('Nicken und Kopfschütteln', () => {
 });
 
 describe('Fassung 3', () => {
-  it('Sendung: 11 Runden, erst echt, echt, Falle, danach gemischt, nie zweimal dieselbe Aktion', () => {
+  it('Sendung: 7 Runden, erst echt, echt, Falle, danach gemischt, nie zweimal dieselbe Aktion', () => {
     for (let k = 0; k < 50; k++) {
       const r = makeRounds(rnd);
-      expect(r).toHaveLength(11);
+      expect(r).toHaveLength(BEFORE + AFTER);
       expect(r.slice(0, 3).map((x) => x.real)).toEqual([true, true, false]);
-      expect(r.filter((x) => !x.real)).toHaveLength(5);
+      expect(r.filter((x) => !x.real)).toHaveLength(3);
       r.forEach((x, i) => { expect(x.action).toBeGreaterThanOrEqual(0); expect(x.action).toBeLessThan(5); if (i) expect(x.action).not.toBe(r[i - 1].action); });
     }
   });
@@ -62,11 +62,11 @@ describe('Fassung 3', () => {
     }
   });
 
-  it('Vermittlung: erst ein Band, dann ein Mensch, niemand ruft zweimal an', () => {
+  it('Vermittlung: beide Menschen und ein Band, gemischt, niemand ruft zweimal an', () => {
     for (let k = 0; k < 50; k++) {
       const o = callOrder(rnd);
-      expect(new Set(o.map((c) => c.id)).size).toBe(4);
-      expect([isTape(o[0]), isTape(o[1])]).toEqual([true, false]);
+      expect(new Set(o.map((c) => c.id)).size).toBe(3);
+      expect(o.filter(isTape)).toHaveLength(1);
       expect(o.filter((c) => !isTape(c)).every((c) => c.flag && c.thanks)).toBe(true);
     }
   });

@@ -19,8 +19,10 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `npm run playtest -- --mode wander` | spielt wie ein Mensch: falsche Reihenfolge (`wander`), trödeln (`idle`), 100 % (`full`), sterben (`die`), Hauptmenü (`quit`), wegsehen und starren (`look`) | 5 bis 15 min |
 | `node tools/playtest/neuling.mjs` | schreibt mit, was ein Neuling liest, meldet Stellen ohne Ziel und misst, wie viel Text im Bild steht (`--from`, `--to`, `--bilder`, `--lang en`) | 6 min |
 | `npm run playtest -- --mode zweit` | zweiter Durchgang, mit den Auftritten der ersten Aufnahme | 5 min |
+| `node tools/playtest/gefahr.mjs` | macht an jeder Verfolgung absichtlich das Falsche oder das Kluge und prüft Kosten und Rückweg (einzelne Fälle, `--difficulty`, `--bild 1.5`) | 90 s |
 | `node tools/playtest/reload.mjs` | lädt jeden Abschnitt mittendrin neu und spielt ihn zu Ende | 6 min |
 | `npm run playtest -- --difficulty full` | auf einem anderen Schwierigkeitsgrad (`visit`, `donation`, `full`) | 80 s |
+| `npm run playtest -- --demo` | baut die Demo und spielt sie bis zur letzten Tafel (`docs/demo.md`) | 100 s |
 | `npm run shot -- act3.calls --line A3_ANR_H2B --look winker` | Bild einer Szene | 10 s |
 | `npm run fahrt -- act1.start --at 1,5,20` | Bilder aus einer Kamerafahrt | 30 s |
 | `node tools/playtest/nah.mjs regie_pult regie_vu=0.8,14,0.1` | Gegenstände aus der Nähe (Weite, Drehung, Höhe) | 30 s |
@@ -28,13 +30,15 @@ Dieses Repo ist die einzige Quelle. Kein Code aus anderen Ordnern hineinkopieren
 | `node tools/playtest/schau.mjs sofa 'tisch={"params":{"w":2}}'` | Möbel und Lampen im leeren Zimmer, hell und im Taschenlicht, mit Dreiecken und Zeichenaufrufen | 15 s |
 | `node tools/playtest/draussen.mjs --view haus,strasse --mode nacht` | Bilder von draußen mit freier Kamera (`tag`, `nacht`, `morgen`, `--cam`, `--stat`) | 20 s |
 | `node tools/sound/mischung.mjs` | misst, ob Stimmen über Musik und Raumton verständlich sind (`--nur saal`, `--wav ordner`) | 90 s |
+| `node tools/playtest/klang.mjs kopie pfoertner` | stellt Figuren neben den Spieler und schreibt mit, was klingt | 40 s |
+| `node tools/playtest/szene.mjs act4.margit --from A4_MAR_03 --look margit_tuer --every 1.5 --count 12` | gespielte Stelle als Bilderfolge oder Film (`--film x.mp4`), mit Kamerafahrten, zum Prüfen von Schauspiel und Licht | 60 s |
 | `node tools/playtest/licht.mjs sonnengang:1.5,6,0:4 --moment auftritt --times 0.2,0.9,2.5` | stellt eine Figur ins Taschenlicht, löst einen Lichtmoment aus, macht Bilder | 15 s |
 | `node tools/playtest/rundgang.mjs --phase act2.control --rooms regie,maske` | Bilder aus Räumen und wie viel davon ausbrennt (`--torch`, `--near`, `--lights off`, `--lights spiel` wie im Abschnitt), feste Blicke mit `--cam`, Dreiecke mit `--stat` | 10 s je Raum |
 | `node tools/sensortest/spielton.mjs /tmp/mischung` | misst, ob das Mikrofon den Spielton aus Boxen für den Spieler hält (vorher `mischung.mjs --wav /tmp/mischung`) | 15 s |
 | `node tools/sensortest/ton.mjs`, `node tools/sensortest/bild.mjs` | misst die Erkennung an nachgebildeten Mikrofonen und Webcams (`--only`), nach jeder Änderung an Schwellen | je 60 s |
 | `node tools/steam/bilder.mjs`, `trailer.mjs`, `texte.mjs` | Steam-Seite frisch aus dem Spiel: Werbebilder, Screenshots, Trailer, Texte (`docs/steam.md`) | 5 bis 30 min |
 
-Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
+Zusätze für URL: `?debug=1` (F3 Anzeige, F2 nächster Abschnitt), `?mock=1` (Tastatur statt Kamera und Mikro), `?phase=<abschnitt>`, `?fresh=1` (Spielstand löschen), `?demo=1` (als Demo, eigener Spielstand). Im Debug-Modus liegen `window.__game` und `window.__world` offen. Tastenliste: `docs/architecture.md`.
 
 ## Vor dem Push
 
@@ -68,7 +72,7 @@ Jeder Ordner in `src/` ist ein Modul mit `index.ts` und Default-Export `GameModu
 | `src/weichen` | Entscheidungen, Zurückspulen, die erste Aufnahme im zweiten Durchgang | `weichen.md` |
 | `src/i18n` | Englisch | `desktop.md` |
 | `src/achievements`, `src/extras`, `src/eggs`, `src/stats` | Erfolge, Andenken-Album, Easter Eggs, Statistik | gleichnamig |
-| `desktop/`, `src/platform` | Electron-Hülle, Steam-Schicht | `desktop.md` |
+| `desktop/`, `src/platform` | Electron-Hülle, Steam-Schicht, Schalter der Demo | `desktop.md`, `demo.md` |
 
 Vor Arbeit an einem Bereich dessen Doku lesen, danach dort nachführen, was sich geändert hat. Bei Widerspruch gilt der Code.
 

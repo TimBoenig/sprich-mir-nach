@@ -37,16 +37,20 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
   const enter = (id: string): void => {
     const e = svc.engine, w = world();
     if (!e || !w) return;
-    const sources: RoomSource[] = [], order = Object.keys(PROP_SOUNDS);
-    const loud = [...(w.room(id)?.props.values() ?? [])].filter((p) => PROP_SOUNDS[p.def.type]).sort((a, b) => order.indexOf(a.def.type) - order.indexOf(b.def.type));
+    const sources: RoomSource[] = [], order = Object.keys(PROP_SOUNDS), props = [...(w.room(id)?.props.values() ?? [])];
+    const at = (p: (typeof props)[number]): Vec3 => { p.group.updateWorldMatrix(true, false); const m = p.group.matrixWorld.elements; return { x: m[12], y: m[13] + 0.6, z: m[14] }; };
+    const own = ROOM_SOUNDS[id]?.own, def = w.room(id)?.def;
+    if (own && def) {
+      const p = own.prop ? props.find((q) => q.def.type === own.prop) : undefined;
+      sources.push({ ...own, own: true, at: p ? at(p) : { x: def.x + def.w / 2, y: (def.y ?? 0) + 1.8, z: def.z + def.d / 2 } });
+    }
+    const loud = props.filter((p) => PROP_SOUNDS[p.def.type]).sort((a, b) => order.indexOf(a.def.type) - order.indexOf(b.def.type));
     for (const p of loud) {
       const s = PROP_SOUNDS[p.def.type];
       if (sources.length >= MAX_SOURCES || sources.some((x) => x.loop === s.loop)) continue;
       // Eine stehengebliebene Uhr tickt nicht.
       if (s.needsRunning && (p.def.params as { running?: boolean } | undefined)?.running === false) continue;
-      p.group.updateWorldMatrix(true, false);
-      const m = p.group.matrixWorld.elements;
-      sources.push({ ...s, at: { x: m[12], y: m[13] + 0.6, z: m[14] } });
+      sources.push({ ...s, at: at(p) });
     }
     e.ambience.setSpace(ROOM_SOUNDS[id] ?? DEFAULT_ROOM, sources);
   };
@@ -160,7 +164,7 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
       poll -= dt;
       e.radio.update(dt, {
         chance: e.music.radioChance,
-        allowed: !e.listening && !e.speaking && !e.covered && !e.music.driving && !e.music.safe && !(ROOM_SOUNDS[room ?? ''] ?? DEFAULT_ROOM).dead,
+        allowed: !e.listening && !e.isStill && !e.speaking && !e.covered && !e.music.driving && !e.music.safe && !(ROOM_SOUNDS[room ?? ''] ?? DEFAULT_ROOM).dead,
         here: room, find: findSpeaker,
       });
       const now = w.currentRoom;

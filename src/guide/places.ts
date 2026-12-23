@@ -73,6 +73,8 @@ export const WHERE: Record<string, string> = {
   'hall.curtain3': tr('der rote Griff am Filzvorhang'),
   'archive.seat': tr('der freie Sessel im Archiv'),
   'juna.record': tr('der Plattenspieler'),
+  'juna.poster': tr('das Poster an der Wand'),
+  'juna.mic': tr('das Mikrofon neben dem Schreibtisch'),
 };
 
 /** Aufgaben, die ohne Kamera eine Taste löst. */
@@ -85,7 +87,7 @@ export const DRY_KEY: Record<GoalSense, string> = {
   whisper: tr('B halten'),
   shout: tr('X halten'),
   hum: tr('L halten'),
-  silent: tr('keine Taste drücken'),
+  silent: tr('keine Stimmtaste drücken'),
   smile: tr('N halten'),
   stopSmile: tr('N loslassen'),
   eyes: tr('C halten'),
@@ -110,6 +112,14 @@ export function dryKey(sense: GoalSense, device: InputDevice): string {
     case 'grimace': return tr('{a}, {b}, {c} oder {d} halten', { a: k(MOCK_KEYS.grimace1), b: k(MOCK_KEYS.grimace2), c: k(MOCK_KEYS.grimace3), d: k(MOCK_KEYS.grimace4) });
     default: return DRY_KEY[sense];
   }
+}
+
+/** Die vier Kopfbewegungen im Abgleichraum: eine Taste reicht hier nicht. */
+export function headKeys(device: InputDevice): string {
+  // „, / .“ kann als Taste niemand lesen
+  const named: Record<string, string> = { ',': tr('Komma'), '.': tr('Punkt') };
+  const k = (code: string): string => { const l = faceLabel(code, device); return named[l] ?? l; };
+  return tr('{l} / {r} neigen · {n} nicken · {w} wegdrehen', { l: k(MOCK_KEYS.tiltLeft), r: k(MOCK_KEYS.tiltRight), n: k(MOCK_KEYS.nod), w: k(MOCK_KEYS.lookAway) }).replace(/(?<!·) (?!·)/g, '\u00a0'); // Umbruch nur zwischen den Bewegungen
 }
 
 export function goText(target: string): string {

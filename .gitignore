@@ -1,8 +1,10 @@
 node_modules
 dist
+dist-demo
 *.log
 desktop/node_modules
 desktop/app
 desktop/release
+desktop/demo-builder.json
 playtest-out
 __pycache__/

@@ -4,7 +4,7 @@ Stand: alle 34 Phasen aus `story.md` §18 sind gebaut (Akt 1–4, Lied, vier End
 
 ## Wie es läuft
 - Jede Phase ist ein Skript (`src/story/phases/act*.ts`). Verlässt man die Phase (Tod, Respawn, Debug-Sprung), bricht das Skript ab und `horror.abortAll()` beendet laufende Situationen.
-- Juna summt vor jeder `hum`-Zeile (zwei Töne, „ganze Lied" laut Regieanweisung voll). Ohne Ton-Modul synthetisiert `src/story/hum.ts` das Morgenlied. Ton-Modul kann es ersetzen mit Sounds `hum.full`, `hum.two`, `hum.wrong`, `hum.broken`.
+- Juna summt vor einer `hum`-Zeile (zwei Töne, „ganze Lied" laut Regieanweisung voll), sobald sie anfängt zu reden: im neuen Abschnitt, nach 14 s Schweigen, oder wenn dazwischen jemand anderes gesprochen hat. Redet sie weiter, summt sie nicht noch einmal. In den Abschnitten aus `SUMMT_IMMER` (`src/story/hum.ts`), in denen man sie von einer falschen Stimme unterscheiden muss, summt sie vor jedem Satz und mit Untertitel. „Ganze Lied“ und ein ausdrückliches `hum` in der Szene gelten immer. Ohne Ton-Modul synthetisiert `src/story/hum.ts` das Morgenlied. Ton-Modul kann es ersetzen mit Sounds `hum.full`, `hum.two`, `hum.wrong`, `hum.broken`.
 - Jede gesprochene Zeile: Bus-Ereignis `story:line {id, speaker, text, seconds}` + Untertitel. Ton-Modul spielt `voice.<id>`, falls vorhanden.
 - Schild-Zeilen (`SCHILD`): `story:sign {id, text}`. Die Welt zeigt sie am passenden Objekt.
 - Spieler-Aufnahmen: Service `clips` (`record`, `play`, `snap`, `getAudio`, `getImage`), nur Arbeitsspeicher, wird an `horror.registerClip` weitergereicht.
@@ -32,8 +32,11 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 
 | Datei | Inhalt |
 |---|---|
-| `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
-| `extras/blick.ts` | `gazeWalk`: Weg mit offenen Augen, dazwischen Licht aus, Augen zu bis zum Gong, falsche Stimmen. Nichts hängt an Richtung oder Tonhöhe, weil das mit Lautsprechern nicht zu hören ist (Tim, 22.12.2026) |
+| `extras/scenes.ts` | `welcomeFilm`, `interimCheck` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blackout` |
+| `extras/gaeste.ts` | Die anderen Gäste in Akt 1: fünf einmalige Stellen, an denen sich normale Leute falsch benehmen (`story.md` Abschnitt 31) |
+| `extras/vertonung.ts` | `vertonung`: zweite Hälfte von `act2.foley`. Der Film auf der Rollleinwand ist das Livebild des Raums (`cctv`, Filmbild). `laufX` und `ziffer` sind reine Rechnung. Solange ein Schrei bestellt ist, steht das Flag `scream_free`: Er kostet nichts und wird nicht archiviert. Die Aufnahmen `FILM_1` bis `FILM_3` bleiben für die beiden anderen Momente |
+| `extras/zahlen.ts` | `act3.blindwalk`: laut zählen, verstecken, gesucht werden. `zahlenAus` verteilt die Aufnahmen auf die Zahlen, wer in einem Stück zählt, wird trotzdem verstanden |
+| `extras/laecheln.ts` | `eigenesBild` für `act3.smilegate`. `szene(t)` sagt, was nach t gelächelten Sekunden im Bild ist, `pendel` spielt die ernsten Bilder vor und zurück. Alles hängt am `meter smile`, deshalb stimmt es auch nach einem Rückfall |
 | `extras/mappe.ts`, `buch.ts`, `buchStil.ts` | Mappe 0417 (Taste M) als Buch: Inhalt und Dienst `mappe`, Umbruch und Umblättern, Aussehen |
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
 | `extras/order.ts` | Reihenfolge aller Abschnitte, für die Sichtbarkeit der Fundstücke |
@@ -113,10 +116,11 @@ Prüfen: `tests/story.v3.test.ts`.
 ## Fassung 6
 
 - `extras/uhr.ts`: `installClock` hängt an `phase:change` und `completeness:change`. `uhr:start` (Bus, aus `act3.tv`) setzt das Flag `uhr`, erst danach erscheint die Zeit. `uhr_verloren` zählt die Minuten. **Neuer Abschnitt ab Akt 3:** Uhrzeit in `TIMES` eintragen, der Test prüft die Reihenfolge.
-- `extras/flucht.ts`: `flee(s, …)` stellt die Verfolger als `flucht_<id>_<n>` auf und setzt sie neunmal je Sekunde neu. `Verfolger` ist reine Logik mit Test. `doors` öffnet die Türen des Wegs; wer einen Abkürzungsweg hat, muss ihn vorher schließen (`door.lock`).
+- `extras/flucht.ts`: `flee(s, …)` stellt die Verfolger als `flucht_<id>_<n>` auf und setzt sie neunmal je Sekunde neu. `Publikum` und `Aufnahme` sind reine Logik mit Test. `shut` und `jam` sind Türen, die zu sind oder klemmen. `doors` öffnet die Türen des Wegs; wer einen Abkürzungsweg hat, muss ihn vorher schließen (`door.lock`).
 - `extras/versteck.ts`: `hide(s)` gibt `false` zurück, wenn der Spieler gefunden wurde. Dann ist der Abschnitt schon neu gestartet, der Aufrufer hört auf.
+- `extras/anlauf.ts`: Wer gefangen wird, hört keine Erklärung noch einmal. `merke(s, stand)` hält fest, wie weit die Szene war, `erinnert(s)` gibt es nach dem Neustart desselben Abschnitts zurück (sonst `undefined`). Nur im Arbeitsspeicher: Laden und Hauptmenü zeigen den ganzen Abschnitt. **Neue Szene, in der man gefangen werden kann:** beides nutzen.
 - `Script.clip`: Fehlt der siebte Satz (`no_seventh`), läuft überall `S3`.
-- Testspieler: rennt auf der Flucht. `--mode slow`: geht.
+- Testspieler: rennt auf der Flucht. `--mode slow`: geht. Absichtlich falsch oder klug spielt `node tools/playtest/gefahr.mjs` an jeder Verfolgung und prüft, was es kostet.
 
 ## Fassung 7
 
@@ -153,6 +157,16 @@ Konzept: `story.md`, Abschnitt 29. Keine neuen Abschnitte und keine neuen Flags.
 - „Worum es geht“ oben im Überblick der Mappe: `ZWECK` in `extras/recap.ts`, gezeigt wird nur der letzte erreichte Eintrag.
 - Tafel `EA_19` in Ende A nur, wenn Juna weder das Wort bekommen hat noch der Nachhall abgeschaltet ist.
 - Sprechernamen: `SPEAKER_LABEL` (`lines.ts`) und `SPEAKERS` (`src/ui/ui.ts`) gehören zusammen, auch die englischen Namen. Zeilen des Sprechers ANDENKEN, die nicht die eigene Kopie sind, brauchen ein eigenes `label` (Schlafsaal, Anrufe).
+
+## Fassung 10
+
+Inhalt: `story.md`, Abschnitt 30. Keine neuen Abschnitte, Flags oder Aufnahmen. `dorm_q1` und `dorm_q3` werden nicht mehr gesetzt (niemand las sie).
+
+- Zahlen stehen als Konstanten oben in den Dateien: `CALLS`, `MASKS`, `JOKES`, `BEFORE`/`AFTER` (Sendung), `QUESTIONS`, `SHOWN`/`LED`, `ROUNDS` (Zeugenprobe), `NEED`/`TOTAL`/`JOIN` (Ein Wort). Wer eine ändert, prüft die Regelkarte in `src/guide/rules.ts` und den Zieltext.
+- `eraseTape()` gibt `{ started, done }` zurück. `act2.booth1` wartet darauf, `act3.booth2` nicht.
+- `horror.listen` mit `until`: `act2.listen1` endet, wenn der Spieler in der Kabine ist, frühestens nach 22 s, spätestens nach 45 s.
+- `act4.room`: `juna.poster`, `juna.mic`, `juna.record`. Die Platte ist danach noch einmal benutzbar und spielt dann Diktatband 5. `params.griff` an `st_platz` legt eine unsichtbare Fläche zum Anvisieren um ein dünnes Mikrofon.
+- Weggelassene Zeilen bleiben im Skript und in `public/voice`: A2_ROH_04, A2_HIN_04, A2_KAB_R1, A2_KAB_05, A2_SON_05, A2_KUE_10, A2_TEL_05, HOR_KAM_03, HOR_INV_04, A3_ANR_05, A3_ANR_06, A3_MAS_M1, A3_MAS_M3, A3_MAS_W1, A3_MAS_11, A3_DIA_04, A3_DIA_11, A3_KEL_01, A3_SCL_Q1, A3_SCL_Q3, A3_UMK_03, A4_HAL_08, A4_RUE_04.
 
 ## Rückblick und Einstiegshilfen
 - Mappe (M) ist ein Buch mit Registerblättern: Überblick, Was bisher geschah, Wer ist wer, Was ich weiß, Fundstücke, Zuletzt gesagt. Überall steht das Neueste oben, Neues ist mit Textmarker angestrichen. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. M öffnet immer den Überblick. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).

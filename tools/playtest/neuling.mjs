@@ -94,6 +94,7 @@ async function play(browser, url, { from, to }) {
     // Zeit fast anhalten, zeichnen, Bild, weiter (wie shot.mjs)
     await page.evaluate(() => {
       const B = window.__bot, g = window.__game; let n = 0;
+      g.bus.emit('decay:set', { value: g.flags.get('decay') ?? 0, instant: true }); // wächst sonst nur, wenn gezeichnet wird
       B.neu.want = null; B.drawn = false; B.scale = g.time.scale; g.time.scale = 0.01;
       g.render.setPipeline(() => { B.pipe(0.25); if (++n >= 16) { B.hold = true; B.drawn = true; } });
       B.hold = false;

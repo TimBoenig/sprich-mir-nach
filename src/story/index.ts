@@ -27,6 +27,7 @@ import { boiler } from './extras/boiler';
 import { plan } from './extras/plan';
 import { regler } from './extras/regler';
 import { wort } from './extras/wort';
+import { zahlen } from './extras/zahlen';
 import { home } from './extras/home';
 import { dorm } from './extras/dorm';
 import { morning } from './extras/morning';
@@ -36,8 +37,11 @@ import { CAMERA_FREE } from './extras/blindcam';
 import { erase } from './extras/erase';
 import { floorFor } from './extras/floor';
 import { fearFor } from './extras/angst';
+import { installAnlauf } from './extras/anlauf';
 import { installClock } from './extras/uhr';
 import { installClues } from './extras/clues';
+import { demoPhases } from './extras/demo';
+import { DEMO, DEMO_END } from '../platform/demo';
 
 export { line, fill } from './lines';
 import { hasLine } from './lines';
@@ -70,7 +74,9 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, wort, plan, regler, home, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    const phases = [...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, wort, plan, regler, home, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, zahlen, ...endings];
+    ctx.director.registerMany(DEMO ? demoPhases(phases) : phases);
+    installAnlauf(ctx);
     installClues(ctx);
     installShadows(ctx);
 
@@ -111,7 +117,7 @@ export default defineModule({
       ctx.flags.set('ending_b_act', ctx.director.act);
       horror(ctx).abortAll();
       bumpGeneration();
-      ctx.director.goto('ending.b');
+      ctx.director.goto(DEMO ? DEMO_END : 'ending.b');
     });
 
     ctx.bus.on('completeness:threshold', ({ threshold }) => {
@@ -128,7 +134,7 @@ export default defineModule({
 
     // Screams: always given, always archived, played back later.
     ctx.bus.on('sensor:scream', () => {
-      if (actNum(ctx.director.act) < 1 || ctx.director.act === 'ending' || ctx.completeness.frozen) return;
+      if (actNum(ctx.director.act) < 1 || ctx.director.act === 'ending' || ctx.completeness.frozen || ctx.flags.get('scream_free')) return;
       const n = ctx.flags.inc('screams');
       void clips.record(`SCHREI_${n}`, 1.6);
       if (!inStory() || realHorror()) return;

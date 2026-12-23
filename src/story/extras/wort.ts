@@ -7,44 +7,57 @@
  */
 import * as THREE from 'three';
 import { tr } from '../../i18n/lang';
-import { scene } from '../script';
+import { scene, type Script } from '../script';
 import { focus } from './fokus';
 import { forgeNotes } from './folder';
 import { T } from './text';
 import { around, sfx, shock, situation } from './util';
 
 /** So oft sagt es der Spieler, dann macht das Haus bis TOTAL allein weiter. */
-export const NEED = 16, TOTAL = 30;
+export const NEED = 10, TOTAL = 20;
 /** Ab diesem Wort spielt das Haus mit. */
-const JOIN = 6;
+const JOIN = 4;
 /** So lange wartet es auf das erste Wort und, wenn einmal angefangen, auf das nächste. */
 const WAIT_FIRST = 14, WAIT_NEXT = 7;
+/** Spätestens so lange nach dem ersten Wort übernimmt das Haus, auch wenn das Mikrofon nur jedes dritte Wort mitbekommt. */
+const WAIT_ALL = 20;
 const SCREENS = 6;
 
 /** Was der Zähler je Tonstück braucht (Auszug aus MicSignals). */
-export interface Heard { dt: number; pauseFor: number; voicing: number; f0: number | null; vocal: boolean }
+export interface Heard { dt: number; pauseFor: number; voicing: number; f0: number | null; vocal: boolean; buried?: boolean }
 
 /**
  * Zählt einzelne kurze Wörter. `mic.speaking` reicht hier nicht: Es will eine bewegte Tonhöhe über mehrere Laute, ein einzelnes „ich“ hat das
- * nicht (gemessen: 0 bis 5 von 16). Hier zählt jeder kurze Laut mit Grundton und Pause davor. Klicks, Atem, Rauschen und das Spiel
- * selbst aus den Lautsprechern zählen nicht. Ein Brummen mit Pausen (Handy auf dem Tisch) kann mitzählen, das ist nur hier hinnehmbar.
+ * nicht (gemessen: 0 bis 5 von 16 Malen). Hier zählt jeder kurze Laut mit Grundton und Pause davor. Klicks, Atem, Rauschen und das Spiel
+ * selbst aus den Lautsprechern zählen nicht. Leise Wörter unter einem lauten Lüfter meldet das Mikrofon als `buried`. Ein Brummen mit Pausen (Handy auf dem Tisch) kann mitzählen, das ist nur hier hinnehmbar.
  */
 export class WordCounter {
   n = 0;
   /** Sekunden seit dem letzten Wort. */
   since = 0;
+  /** Sekunden seit dem ersten Wort. */
+  total = 0;
   private voiced = 0;
   private counted = false;
   update(m: Heard): boolean {
     this.since += m.dt;
+    if (this.n > 0) this.total += m.dt;
     if (m.pauseFor > 0.045) { this.voiced = 0; this.counted = false; return false; }
-    if (m.vocal || (m.voicing >= 0.5 && m.f0 !== null && m.f0 > 70 && m.f0 < 450)) this.voiced += m.dt;
+    if (m.vocal || m.buried || (m.voicing >= 0.5 && m.f0 !== null && m.f0 > 70 && m.f0 < 450)) this.voiced += m.dt;
     // Wer ohne Pause durchredet, kommt trotzdem weiter.
     if (this.counted && !(m.vocal && this.since >= 0.7)) return false;
     if (this.voiced < 0.055 || (this.n > 0 && this.since < 0.2)) return false;
     this.counted = true; this.since = 0; this.n++;
     return true;
   }
+}
+
+/** Futter für den Zähler: mit Mikro jedes Tonstück einzeln, ohne (Tastatur, Testspieler) zählt gehaltenes Sprechen. Gibt das Ende zurück. */
+export function hoere(s: Script, fn: (m: Heard) => void): () => void {
+  const { ctx } = s, mic = ctx.sensors.mic;
+  const hear = (m: Heard): void => { if (s.alive && !ctx.time.paused) fn(m); };
+  const sys = ctx.sensors.mode === 'live' ? ctx.services.tryGet('mic')?.live.sys : undefined;
+  return sys?.onSignals(hear) ?? s.every((dt) => hear({ dt, pauseFor: mic.speaking || mic.voiceClass !== 'silent' ? 0 : 1, voicing: 1, f0: 120, vocal: true }));
 }
 
 /** Lautstärke je 10 ms. */
@@ -141,7 +154,7 @@ export const wort = scene('act3.cutting', 'act3', { spawn: 'cutting', next: 'act
       await s.say('A3_SCH_04');
       await s.say('A3_SCH_05');
       all(() => word);
-      const counter = new WordCounter(), mic = ctx.sensors.mic, live = (): boolean => ctx.sensors.mode === 'live';
+      const counter = new WordCounter();
       const show = (n: number): void => {
         const k = n / NEED;
         for (let i = 0; i < SCREENS; i++) screen(i, decayWord(word, Math.min(1, k), i + (k > 0.5 ? n : 0)), i === (n - 1) % SCREENS);
@@ -158,13 +171,10 @@ export const wort = scene('act3.cutting', 'act3', { spawn: 'cutting', next: 'act
         if (n > JOIN) ctx.timers.after(Math.max(0.05, 0.42 - (n - JOIN) * 0.035), () => { if (s.alive) echo(150 + (n % 3) * 30, 1.6, 0.25 + (n - JOIN) * 0.05); }, s.phaseId);
       };
       let ended = false;
-      const hear = (m: Heard): void => { if (s.alive && !ended && !ctx.time.paused && counter.n < NEED && counter.update(m)) onWord(); };
-      const sys = live() ? ctx.services.tryGet('mic')?.live.sys : undefined;
-      // Mit Mikro jedes Tonstück einzeln, ohne (Tastatur, Testspieler) zählt gehaltenes Sprechen.
-      const off = sys?.onSignals(hear) ?? s.every((dt) => hear({ dt, pauseFor: mic.speaking || mic.voiceClass !== 'silent' ? 0 : 1, voicing: 1, f0: 120, vocal: true }));
+      const off = hoere(s, (m) => { if (!ended && counter.n < NEED && counter.update(m)) onWord(); });
       const spoken = (): void => { ended = true; off(); };
       try {
-        await s.task(T('ZIEL_ICH_1'), () => s.until(() => counter.n >= NEED || counter.since > (counter.n ? WAIT_NEXT : WAIT_FIRST)), { kind: 'do', sense: 'speak', rule: 'word', hint: T('ZIEL_ICH_1H') });
+        await s.task(T('ZIEL_ICH_1'), () => s.until(() => counter.n >= NEED || counter.since > (counter.n ? WAIT_NEXT : WAIT_FIRST) || counter.total > WAIT_ALL), { kind: 'do', sense: 'speak', rule: 'word', hint: T('ZIEL_ICH_1H') });
       } finally { spoken(); }
       const said = counter.n > 1; // ein einzelner Laut kann auch ein Räuspern sein
       ctx.flags.set('wort', said ? 'said' : 'none');

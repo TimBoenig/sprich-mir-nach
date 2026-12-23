@@ -22,8 +22,8 @@ const WHISPER_S = 0.3;
 /** So stark muss die Klangfarbe schwanken (dB, Mittel über die Bänder). Geräusche im Prüfstand bleiben unter 1, Flüstern liegt bei 1,8 bis 3,5. */
 const COLOR_MOVE = 1.7;
 /** Reicht als Hinweis, wenn das Spiel gerade um Flüstern oder Sprechen gebeten hat und nichts Klareres kommt. */
-const COLOR_HINT = 1.35;
-const BANDS = [700, 1200, 2000, 3200, 5000, 8000];
+const COLOR_HINT = 1.35, COLOR_BURIED = 1.55;
+export const VOICE_BANDS = [700, 1200, 2000, 3200, 5000, 8000];
 
 export interface EvidenceFrame { dt: number; rel: number; voicing: number; semitone: number | null; f0: number | null; }
 
@@ -37,6 +37,8 @@ export class VoiceEvidence {
   whispered = false;
   /** Klingt nach Flüstern, ist aber nicht sicher. */
   get whisperish(): boolean { return this.color >= COLOR_HINT; }
+  /** Dasselbe für Stimmen im Raumgeräusch: Atmen und Rascheln kommen dort bis 1,5. */
+  get maybeWhisper(): boolean { return this.color >= COLOR_BURIED; }
   private color = 0;
   /**
    * Ein kurzer klingender Laut, dem nur die Bewegung der Tonhöhe fehlt: ein einzelnes Wort („Ja“, „Hallo“) oder ein Piepsen.
@@ -52,10 +54,11 @@ export class VoiceEvidence {
     return i < 0 ? 0 : this.hist.slice(i).reduce((a, h) => a + h.dt, 0);
   }
 
-  push(x: Float32Array, sr: number, f: EvidenceFrame) {
+  /** `color`: schon gemessene Klangfarbe, sonst wird sie aus dem Tonstück berechnet. */
+  push(x: Float32Array, sr: number, f: EvidenceFrame, color?: { bands: number[]; above300: number }) {
     const tonal = f.rel > 6 && f.voicing >= 0.6 && f.semitone !== null && f.f0 !== null && f.f0 >= 70;
     const airy = f.rel > 6 && f.voicing < 0.6;
-    const spec = tonal || airy ? bandLevels(x, sr) : null;
+    const spec = tonal || airy ? color ?? bandLevels(x, sr) : null;
     // Ein Schlag auf den Tisch oder das Anfassen des Mikrofons hat fast nur Tiefen.
     this.hist.push({ dt: f.dt, rel: f.rel, st: tonal && spec!.above300 > -12 ? f.semitone : null, bands: airy && spec!.above300 > -6 ? spec!.bands : null });
     this.span += f.dt;
@@ -119,12 +122,12 @@ export function bandLevels(x: Float32Array, sr: number): { bands: number[]; abov
   };
   const db = (p: number) => 10 * Math.log10(p);
   const bands: number[] = [];
-  for (let k = 0; k + 1 < BANDS.length && BANDS[k + 1] <= sr / 2; k++) bands.push(db(power(BANDS[k], BANDS[k + 1])));
+  for (let k = 0; k + 1 < VOICE_BANDS.length && VOICE_BANDS[k + 1] <= sr / 2; k++) bands.push(db(power(VOICE_BANDS[k], VOICE_BANDS[k + 1])));
   const mean = bands.reduce((a, b) => a + b, 0) / Math.max(1, bands.length);
   return { bands: bands.map((b) => b - mean), above300: db(power(300, 8000) / power(60, 8000)) };
 }
 
-function fft(re: Float64Array, im: Float64Array) {
+export function fft(re: Float64Array, im: Float64Array) {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {
     let bit = n >> 1;

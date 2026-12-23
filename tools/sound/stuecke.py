@@ -20,13 +20,13 @@ def grand(L, at, root, notes, seconds, g=1.0, bright=2200):
 def einleitung():
     """
     Kamerafahrt, darüber spricht fast durchgehend ein Mann: Bass und Glöckchen, die Mitten bleiben frei.
-    0 Straße, 10 Empfang, 15,5 Musterfigur, 21,5 Mikrofon, 26,3 Kamera, 31,1 Gang, 39,1 leerer Rahmen (leicht falsch),
-    44,1 Lager, 47,3 alle Köpfe drehen sich (kippt), 49,1 Schwarz und Titel, 53,6 Ende.
+    0 Straße, 7,5 Empfang, 12 Musterfigur, 18 leerer Rahmen (leicht falsch), 22,5 Lager, 25,7 alle Köpfe drehen sich
+    (kippt), 27,5 Schwarz und Titel, 31,5 Ende.
     """
-    L = Loop(64)
+    L = Loop(42)
     # (Beginn, Dauer, Bass, zwei hohe Töne): ein Akkord je Einstellung oder zwei
-    for i, (at, d, root, high) in enumerate(((0, 5, 36, (79, 84)), (5, 5, 41, (81, 84)), (10, 5.5, 33, (76, 84)), (15.5, 6, 41, (77, 84)), (21.5, 4.8, 38, (77, 81)), (26.3, 4.8, 43, (74, 83)),
-                                             (31.1, 4, 36, (76, 79)), (35.1, 4, 33, (76, 81)), (39.1, 5, 32, (77, 80)), (44.1, 3.2, 31, (77, 78)))):
+    for i, (at, d, root, high) in enumerate(((0, 3.75, 36, (79, 84)), (3.75, 3.75, 41, (81, 84)), (7.5, 4.5, 33, (76, 84)), (12, 3, 41, (77, 84)), (15, 3, 43, (74, 83)),
+                                             (18, 4.5, 32, (77, 80)), (22.5, 3.2, 31, (77, 78)))):
         for m, g in ((root, 0.3), (root + 7, 0.14), (root + 12, 0.12)):
             L.add(strings(m, d + 1.2, 420, 0.9, 1.2, 5), at, g, rng.uniform(-0.3, 0.3))
         for m in high:
@@ -34,33 +34,33 @@ def einleitung():
         L.add(felt(root + 12, 5), at, 0.5, -0.2)
         L.add(bell(high[0] + 12, 3), at + 0.02, 0.1, 0.4)
     beat = 0.6  # leichter Gang bis zum leeren Rahmen
-    for k in range(int(39.1 / beat)):
+    for k in range(int(18 / beat)):
         L.add(brush(0.07, 5000), k * beat, 0.03 if k % 2 else 0.016, 0.4)
     # Mor – gen – rot, hoch über der Stimme; am leeren Rahmen kommt der letzte Ton nicht mehr
-    for start, notes in ((1.2, (79, 76, 72)), (11, (79, 76, 72)), (22.4, (81, 77, 74)), (32, (79, 76, 72)), (40.2, (79, 76, 70))):
+    for start, notes in ((1.2, (79, 76, 72)), (8.4, (79, 76, 72)), (12.9, (81, 77, 72)), (19, (79, 76, 70))):
         for i, m in enumerate(notes):
             L.add(bell(m + 12, 3.6), start + i * 0.9, 0.17, 0.25)
     # Lager: Boden sinkt, Herzschlag, Anlauf
-    for at, g in ((44.1, .5), (44.45, .3), (45.3, .6), (45.65, .35), (46.4, .7), (46.75, .4)):
+    for at, g in ((22.5, .5), (22.85, .3), (23.7, .6), (24.05, .35), (24.8, .7), (25.15, .4)):
         L.add(drum(42, 1.2), at, g)
-    # 47,3: alle Köpfe
+    # 25,7: alle Köpfe
     for m in (30, 31, 42):
-        L.add(strings(m, 2.2, 700, 0.01, 0.4, 6), 47.3, 0.32)
-    rise(L, 47.3, 49.1, (82, 83, 88, 89), 0.08)
+        L.add(strings(m, 2.2, 700, 0.01, 0.4, 6), 25.7, 0.32)
+    rise(L, 25.7, 27.5, (82, 83, 88, 89), 0.08)
     s = metal(1.8, 240)[::-1]
-    L.add(s * env(len(s), 0.3, 0.01), 47.3, 0.12)
+    L.add(s * env(len(s), 0.3, 0.01), 25.7, 0.12)
     for k in range(9):
-        L.add(drum(50, 0.5), 47.3 + 1.8 * (k / 9) ** 0.8, 0.4 + 0.06 * k)
+        L.add(drum(50, 0.5), 25.7 + 1.8 * (k / 9) ** 0.8, 0.4 + 0.06 * k)
     L.room(2.6, 0.32, 3000)
-    cut(L, 49.1)
-    T = Loop(64)
-    grand(T, 49.1, 33, (45, 52, 57, 58), 3.6, 1.2, 1500)
-    T.add(bell(79, 3), 50.9, 0.16, 0.2)
-    T.add(bell(76, 3), 51.6, 0.16, 0.2)
-    T.add(bell(70, 4), 52.3, 0.2, 0.2)
+    cut(L, 27.5)
+    T = Loop(42)
+    grand(T, 27.5, 33, (45, 52, 57, 58), 3.6, 1.2, 1500)
+    T.add(bell(79, 3), 29.1, 0.16, 0.2)
+    T.add(bell(76, 3), 29.7, 0.16, 0.2)
+    T.add(bell(70, 4), 30.3, 0.2, 0.2)
     T.room(3.0, 0.4, 2700)
     L.x += T.x
-    return take(lifted(L), 53.6, 1.0)
+    return take(lifted(L), 31.5, 1.0)
 
 
 # ---------------------------------------------------------------- Bausteine: Synthesizer um 1980

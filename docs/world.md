@@ -268,7 +268,7 @@ Das ganze Archiv ist eine einzige Bandmaschine und Morgenroth ihr Tonkopf (`prop
 | `bodenskala` | 417 Striche um den Sessel, der rote Zeiger steht auf dem freien Platz |
 
 - **Steuern:** `archiv_bandwerk` und `archiv_maschine` haben `lauf(Umdrehungen je Sekunde, Sekunden)` (negativ rückwärts, 0 steht) und `glut(0..1, Sekunden)`. Die Vater-Szene schaltet beide über `werk()` in `story/extras/vater.ts`. Spricht der Spieler, laufen sie schneller (`setLevel`).
-- **Maße** stehen in `SCHACHT` und `FACH`. Loch in der Decke: `RoomDef.deckenloch`. Enger Lichtkegel: `LampDef.angle`. Lampe 1 bleibt auf Stärke 3, sie leuchtet aus fast sieben Metern Höhe.
+- **Maße** stehen in `SCHACHT` und `FACH`. Loch in der Decke: `RoomDef.deckenloch`. Enger Lichtkegel: `LampDef.angle`. Lampe 1 bleibt auf Stärke 3, sie leuchtet aus fast sieben Metern Höhe. Lampe 3 ist der Schein der Spulen auf seinem Gesicht, nur in den Nahaufnahmen an (`schein()` in `vater.ts`).
 - **Aufwand:** Jedes Dreieck einer Spule zählt gut 600-mal. Flansche sind darum von Hand gebaut, Kartons in den Rollregalen haben keine Rückwand.
 - Große Spulen nie mit drei breiten Fenstern: Das sieht aus wie ein Warnzeichen.
 - Prüfen: `tests/world.archiv.test.ts`.
@@ -358,7 +358,7 @@ Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Bauteil
 
 ## Stil „Band 1979“
 
-Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `false` für Beton, Akustik und Studio). Formen eckig (`rbox` rundet nicht mehr). Deckenlicht als Leuchtstoffkasten. Schilder nehmen das Raumlicht an. Rohlinge in dunkler Kleidung mit bleichem Kopf, Maße wie `createRohling` des Stils, aber mit beweglichen Armen und Sitzhaltung.
+Wände: oben die Wand des Ortes (`levels/waende.ts`, `docs/art.md` „Wände“), unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `false` für Beton, Akustik und Studio). Formen eckig (`rbox` rundet nicht mehr). Deckenlicht als Leuchtstoffkasten. Schilder nehmen das Raumlicht an. Rohlinge in dunkler Kleidung mit bleichem Kopf, Maße wie `createRohling` des Stils, aber mit beweglichen Armen und Sitzhaltung.
 
 ## Abweichungen und offene Punkte
 
@@ -377,7 +377,7 @@ Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `fals
 Stand 23.12.: Die Stufen in `HOUSE` sind dunkler (0,35 / 0,5 / 0,6 / 0,8). Dazu spielt das Licht in gruseligen Momenten mit, siehe `docs/grusellicht.md`.
 
 - **Neuer finsterer Raum:** Eintrag in `FINSTER` und Tag `finster` im Level (`tests/world.finster.test.ts` vergleicht beides).
-- **Brennt das Raumlicht, ist es nicht finster.** Szenen, die Licht brauchen, schalten es über `room.lights:<raum>` ein. Der Blick (`story/extras/blick.ts`) lässt es an, deshalb löschen `act3.light` (Gang) und `act4.room` (Archiv) es wieder.
+- **Brennt das Raumlicht, ist es nicht finster.** Szenen, die Licht brauchen, schalten es über `room.lights:<raum>` ein. Das Versteckspiel (`story/extras/zahlen.ts`) lässt es an, deshalb löscht `act3.light` es im Gang wieder.
 - **Einzelne Lampe** im finsteren Raum: `world.setLamp(raum, nummer, an, { level, fade })`. Sie hält auch, wenn der Raum neu sichtbar wird, und gilt, bis das Raumlicht wechselt. `handle.setOn` direkt aufzurufen reicht nicht, die Welt schaltet dann wieder aus.
 - **Ohne Taschenlampe** gewöhnen sich die Augen in drei Sekunden ans Dunkel, dann ist das Restlicht wie früher da. Niemand steht vor einem schwarzen Bild.
 - **Wirkung:** `StyleLights.finster` und `adapted` in `style/lights.ts`: engerer Kegel, kürzere Reichweite, weniger Streulicht, kaum Grundhelligkeit. Die Zahl der Lichter bleibt gleich.

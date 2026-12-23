@@ -1,0 +1,183 @@
+import { Matrix4, Quaternion, Vector3 } from 'three';
+import { Feder } from './feder';
+import type { FigurForm } from './figur';
+import type { GestaltRig } from './gestalten';
+
+/**
+ * Hände, die ein Ziel haben: an die Wange, an die Brust, über die Augen, zum Spieler (docs/figuren.md, Schauspiel).
+ * Ein Griff sagt, wo die Hand liegt, wohin die Finger zeigen und wohin die Handfläche sieht. Ellbogen und Schulter folgen daraus.
+ * Gerechnet wird im Raum des Rumpfgelenks, die Hand bleibt also am Gesicht, auch wenn der Kopf sich bewegt.
+ */
+interface Griffmass {
+  /** Woran das Ziel hängt: `kopf` ab der Mitte zwischen den Augen, `brust` ab dem Rumpfgelenk, `spieler` in Richtung seiner Augen. */
+  an: 'kopf' | 'brust' | 'spieler';
+  /** Berührter Punkt in Metern, für die rechte Hand. Links ist gespiegelt. Bei `spieler`: rechts, hoch, Weite als Anteil der Armlänge. */
+  p: [number, number, number];
+  /** Richtung der Finger und Richtung, in die die Handfläche sieht. */
+  finger: [number, number, number];
+  flaeche: [number, number, number];
+  /** Welcher Teil der Hand den Punkt berührt: Abstand vom Handgelenk (0,07 Ballen, 0,16 Fingerspitzen). */
+  punkt: number;
+  /** Krümmung der Finger und ihrer Spitzen. */
+  krumm: [number, number];
+  /** Bei `brust`: liegt auf der Kleidung auf, die Tiefe wird am Netz gemessen und `p[2]` kommt dazu. */
+  auf?: boolean;
+  /** Wohin der Ellbogen zeigt. */
+  ellbogen?: [number, number, number];
+}
+const GRIFFMASSE = {
+  wange: { an: 'kopf', p: [0.062, -0.052, -0.04], finger: [-0.12, 0.92, -0.36], flaeche: [-0.88, 0, -0.45], punkt: 0.105, krumm: [0.1, 0.15] },
+  /** Unter dem Auge entlang wischen. */
+  auge: { an: 'kopf', p: [0.036, -0.026, -0.002], finger: [-0.62, 0.76, -0.12], flaeche: [-0.25, -0.1, -0.95], punkt: 0.158, krumm: [0.22, 0.3] },
+  mund: { an: 'kopf', p: [-0.004, -0.076, 0.012], finger: [-0.78, 0.62, 0], flaeche: [0, 0, -1], punkt: 0.135, krumm: [0.12, 0.2] },
+  /** Brille am Bügel zurechtrücken. */
+  brille: { an: 'kopf', p: [0.066, -0.004, 0], finger: [-0.42, 0.84, -0.3], flaeche: [-0.85, 0, -0.5], punkt: 0.155, krumm: [0.4, 0.5], ellbogen: [0.8, -1, 0.1] },
+  /** Gegen das Licht. */
+  stirn: { an: 'kopf', p: [0.0, 0.045, 0.04], finger: [-0.95, 0.12, 0.25], flaeche: [0, -0.85, -0.5], punkt: 0.12, krumm: [0.08, 0.1], ellbogen: [1, -0.35, 0.1] },
+  ohr: { an: 'kopf', p: [0.1, -0.008, -0.105], finger: [-0.05, 0.9, -0.4], flaeche: [-1, 0, 0], punkt: 0.09, krumm: [0.12, 0.25], ellbogen: [1, -0.8, 0] },
+  /** Über ein Gesicht tasten, das nicht da ist. */
+  gesicht: { an: 'kopf', p: [0.034, -0.03, 0.008], finger: [-0.16, 0.97, -0.14], flaeche: [-0.15, 0, -1], punkt: 0.145, krumm: [0.12, 0.3], ellbogen: [0.75, -1, 0] },
+  herz: { an: 'brust', p: [0.005, 0.24, 0.004], finger: [-0.86, 0.46, 0.06], flaeche: [0, -0.12, -1], punkt: 0.09, krumm: [0.12, 0.18], auf: true },
+  /** Darüber gelegt: die zweite Hand auf der ersten. */
+  herz2: { an: 'brust', p: [-0.03, 0.215, 0.034], finger: [-0.92, 0.3, 0.04], flaeche: [0, -0.12, -1], punkt: 0.1, krumm: [0.16, 0.24], auf: true },
+  /** Die Hand vor sich halten und ansehen. */
+  ansehen: { an: 'brust', p: [0.1, 0.23, 0.33], finger: [-0.3, 0.85, 0.42], flaeche: [-0.15, 0.35, -0.9], punkt: 0.09, krumm: [0.22, 0.35] },
+  falten: { an: 'brust', p: [0.0, 0.05, 0.03], finger: [-0.93, -0.2, 0.2], flaeche: [-0.1, 0.35, -0.95], punkt: 0.12, krumm: [0.55, 0.75], auf: true },
+  /** Bitte, nach Ihnen: offene Hand zur Seite. */
+  bitte: { an: 'brust', p: [0.34, 0.1, 0.3], finger: [0.7, 0.08, 0.7], flaeche: [-0.35, 0.9, 0.2], punkt: 0.09, krumm: [0.1, 0.12] },
+  /** Die Hand geht dem Spieler entgegen, noch unsicher, dann weit. */
+  halb: { an: 'spieler', p: [0.04, -0.07, 0.66], finger: [0, 0.35, 1], flaeche: [-0.5, -0.75, 0.3], punkt: 0.12, krumm: [0.24, 0.32] },
+  spieler: { an: 'spieler', p: [0.03, -0.05, 0.94], finger: [-0.05, 0.42, 1], flaeche: [-0.35, -0.6, 0.8], punkt: 0.12, krumm: [0.14, 0.2] },
+  /** Offen hingehalten, die Fläche nach oben. */
+  bittend: { an: 'spieler', p: [0.06, -0.02, 0.93], finger: [0, 0.3, 1], flaeche: [-0.3, 0.95, -0.2], punkt: 0.12, krumm: [0.2, 0.28] },
+} satisfies Record<string, Griffmass>;
+export type Griff = keyof typeof GRIFFMASSE;
+export const GRIFFE = Object.keys(GRIFFMASSE) as Griff[];
+
+export interface Hand {
+  /** `null` lässt die Hand los, sie sinkt in die Haltung zurück. `sek`: So lange braucht sie ungefähr. */
+  nimm(griff: Griff | null, sek?: number): void;
+  readonly griff: Griff | null;
+  /** Nach der Haltung, vor dem Zeichnen. `spieler`: seine Augen im Raum des Rumpfgelenks. */
+  update(dt: number, zeit: number, zittern: number, spieler: Vector3 | null, form: FigurForm | undefined): void;
+}
+
+const X = new Vector3(), Y = new Vector3(), Z = new Vector3(), m = new Matrix4();
+/** Drehung, die Y auf `y` und Z möglichst auf `z` legt. */
+const achsen = (y: Vector3, z: Vector3, out: Quaternion): Quaternion => {
+  Y.copy(y).normalize(); X.crossVectors(Y, z).normalize(); Z.crossVectors(X, Y);
+  return out.setFromRotationMatrix(m.makeBasis(X, Y, Z));
+};
+
+/** Wie weit die Kleidung (oder der Bart) hier vor dem Rumpfgelenk steht, je Form und Stelle einmal gemessen. */
+const tiefen = new WeakMap<FigurForm, Map<string, number>>();
+function brustTiefe(form: FigurForm, x: number, y: number): number {
+  const key = `${Math.round(x * 50)}:${Math.round(y * 50)}`, p = form.nah.getAttribute('position'), j = form.kopf.joints[1];
+  let m = tiefen.get(form);
+  if (!m) tiefen.set(form, (m = new Map()));
+  let z = m.get(key);
+  if (z === undefined) {
+    z = 0.1;
+    for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i) - j[0] - x) < 0.035 && Math.abs(p.getY(i) - j[1] - y) < 0.035) z = Math.max(z, p.getZ(i) - j[2]);
+    m.set(key, z);
+  }
+  return z;
+}
+
+export function createHand(rig: GestaltRig, links: boolean): Hand {
+  const s = links ? -1 : 1, seite = links ? 'L' : 'R';
+  const schulter = rig[`shoulder${seite}`], ellbogen = rig[`elbow${seite}`], hand = rig[`hand${seite}`], finger = rig[`finger${seite}`], spitze = rig[`tip${seite}`];
+  let griff: Griff | null = null, letzter: Griff | null = null, dauer = 0.8;
+  const w = new Feder(), ort = [0, 1, 2].map(() => new Feder()), fF = [0, 1, 2].map(() => new Feder()), nF = [0, 1, 2].map(() => new Feder()), kF = [new Feder(), new Feder()];
+  const p = new Vector3(), f = new Vector3(), n = new Vector3(), pol = new Vector3(), kopfOrt = new Vector3(), kopfDreh = new Quaternion();
+  const ziel = new Vector3(), richtung = new Vector3(), oben = new Vector3(), unten = new Vector3(), knick = new Vector3(), v = new Vector3(), vorn = new Vector3();
+  const q0 = new Quaternion(), qS = new Quaternion(), qE = new Quaternion(), qH = new Quaternion(), qa = new Quaternion(), dreh = new Quaternion(), EINS = new Quaternion();
+  const VORN = new Vector3(0, 0, 1);
+
+  /** Wo Hand, Finger und Handfläche hinwollen, im Raum des Rumpfgelenks. */
+  const zielen = (g: Griffmass, form: FigurForm, spieler: Vector3 | null): void => {
+    const { kopf } = form;
+    p.set(g.p[0] * s, g.p[1], g.p[2]); f.set(g.finger[0] * s, g.finger[1], g.finger[2]).normalize(); n.set(g.flaeche[0] * s, g.flaeche[1], g.flaeche[2]).normalize();
+    if (g.an === 'kopf') {
+      kopfDreh.copy(rig.neck.quaternion); kopfOrt.copy(rig.head.position).applyQuaternion(kopfDreh).add(rig.neck.position); kopfDreh.multiply(rig.head.quaternion);
+      p.y += kopf.eye - kopf.joints[3][1]; p.z += kopf.face[2] - kopf.joints[3][2];
+      p.applyQuaternion(kopfDreh).add(kopfOrt); f.applyQuaternion(kopfDreh); n.applyQuaternion(kopfDreh);
+    } else if (g.an === 'spieler') {
+      const arm = ellbogen.position.length() + hand.position.length() + g.punkt;
+      richtung.set(0, 0.25, 1); if (spieler) richtung.copy(spieler).sub(schulter.position);
+      const weit = Math.min(richtung.length() - 0.12, arm * g.p[2]);
+      richtung.normalize();
+      // Nicht nach hinten durch den eigenen Rücken greifen
+      if (richtung.z < 0.25) { richtung.z = 0.25; richtung.normalize(); }
+      achsen(v.set(0, 1, 0).addScaledVector(richtung, -richtung.y), richtung, qa);
+      p.set(g.p[0] * s, g.p[1], Math.max(0.2, weit)).applyQuaternion(qa).add(schulter.position); f.applyQuaternion(qa); n.applyQuaternion(qa);
+    }
+    if (g.auf) p.z += brustTiefe(form, p.x, p.y);
+    // Vom berührten Punkt zurück zum Handgelenk, die Hand hat dabei eine Dicke
+    n.addScaledVector(f, -n.dot(f)).normalize();
+    p.addScaledVector(f, -g.punkt).addScaledVector(n, -0.017);
+  };
+
+  return {
+    get griff() { return griff; },
+    nimm(g, sek = 0.8) { griff = g; dauer = Math.max(0.05, sek); },
+    update(dt, zeit, zittern, spieler, form) {
+      if (!form) return;
+      const frisch = w.x < 0.02;
+      w.zu(griff ? 1 : 0, dauer * (griff ? 1 : 1.15), dt);
+      if (griff) letzter = griff;
+      if (!letzter || (w.x < 0.002 && !griff)) return;
+      const g: Griffmass = GRIFFMASSE[letzter];
+      zielen(g, form, spieler);
+      // Hände halten nie ganz still, tastende wandern
+      const wander = letzter === 'gesicht' ? 0.016 : letzter === 'ansehen' ? 0.004 : letzter === 'falten' ? 0.005 : 0.0015, o = links ? 2.1 : 0;
+      p.x += wander * Math.sin(zeit * 0.83 + o); p.y += wander * 1.5 * Math.sin(zeit * 0.61 + o * 1.7) + zittern * 0.0035 * Math.sin(zeit * 47 + o); p.x += zittern * 0.003 * Math.sin(zeit * 39 + o);
+      const T = frisch ? 0 : dauer * 0.8;
+      [p.x, p.y, p.z].forEach((x, i) => (T ? ort[i].zu(x, letzter === griff && Math.abs(ort[i].v) < 0.02 ? 0.12 : T, dt) : ort[i].setze(x)));
+      [f.x, f.y, f.z].forEach((x, i) => (T ? fF[i].zu(x, T, dt) : fF[i].setze(x)));
+      [n.x, n.y, n.z].forEach((x, i) => (T ? nF[i].zu(x, T, dt) : nF[i].setze(x)));
+      const spiel = 0.1 * Math.sin(zeit * 0.9 + o) * (wander > 0.003 ? 1 : 0.3);
+      g.krumm.forEach((x, i) => (T ? kF[i].zu(x + spiel, T, dt) : kF[i].setze(x)));
+
+      // Schulter und Ellbogen
+      const a = ellbogen.position.length(), b = hand.position.length();
+      ziel.set(ort[0].x, ort[1].x, ort[2].x).sub(schulter.position);
+      const d = Math.min((a + b) * 0.995, Math.max(Math.abs(a - b) + 0.05, ziel.length()));
+      richtung.copy(ziel).normalize(); ziel.copy(richtung).multiplyScalar(d);
+      const e = g.ellbogen ?? [0.55, -1, -0.15];
+      pol.set(e[0] * s, e[1], e[2]); pol.addScaledVector(richtung, -pol.dot(richtung)).normalize();
+      const co = (a * a + d * d - b * b) / (2 * a * d), si = Math.sqrt(Math.max(0, 1 - co * co));
+      oben.copy(richtung).multiplyScalar(co).addScaledVector(pol, si);
+      unten.copy(ziel).addScaledVector(oben, -a).normalize();
+      // Das Gelenk knickt um seine X-Achse nach vorn: Die Z-Achse des Oberarms zeigt dahin, wohin der Unterarm geht
+      knick.copy(unten).addScaledVector(oben, -unten.dot(oben));
+      if (knick.lengthSq() < 1e-6) knick.copy(pol).negate();
+      achsen(v.copy(oben).negate(), knick, qS);
+      achsen(v.copy(ellbogen.position).negate(), VORN, q0);
+      qS.multiply(q0.invert());
+      const ruhe = Math.atan2(hand.position.z, -hand.position.y) - Math.atan2(ellbogen.position.z, -ellbogen.position.y);
+      qE.setFromAxisAngle(v.set(1, 0, 0), -(Math.acos(Math.max(-1, Math.min(1, oben.dot(unten)))) - ruhe));
+      // Die Gelenke liegen in Ruhe nicht genau untereinander: den Rest dreht die Schulter
+      v.copy(hand.position).applyQuaternion(qE).add(ellbogen.position).applyQuaternion(qS);
+      qS.premultiply(qa.setFromUnitVectors(v.normalize(), richtung));
+
+      // Hand: Finger und Fläche, die Drehung teilt sich mit dem Unterarm
+      f.set(fF[0].x, fF[1].x, fF[2].x).normalize(); n.set(nF[0].x, nF[1].x, nF[2].x);
+      achsen(f, n, qH); achsen(v.set(0, -1, 0.12), vorn.set(-s, 0, 0), q0);
+      qH.multiply(q0.invert());
+      qa.copy(qS).multiply(qE).invert(); qH.premultiply(qa);
+      v.copy(hand.position).normalize();
+      if (qH.w < 0) qH.set(-qH.x, -qH.y, -qH.z, -qH.w);
+      const t = qH.x * v.x + qH.y * v.y + qH.z * v.z;
+      dreh.set(v.x * t, v.y * t, v.z * t, qH.w).normalize();
+      qa.copy(EINS).slerp(dreh, 0.55);
+      qE.multiply(qa); qH.premultiply(qa.invert());
+      const winkel = 2 * Math.acos(Math.min(1, Math.abs(qH.w)));
+      if (winkel > 1.35) qH.slerp(EINS, 1 - 1.35 / winkel);
+
+      const k = Math.min(1, Math.max(0, w.x));
+      schulter.quaternion.slerp(qS, k); ellbogen.quaternion.slerp(qE, k); hand.quaternion.slerp(qH, k);
+      finger.rotation.z += (-s * kF[0].x - finger.rotation.z) * k; spitze.rotation.z += (-s * kF[1].x - spitze.rotation.z) * k;
+    },
+  };
+}

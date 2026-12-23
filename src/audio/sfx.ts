@@ -3,6 +3,13 @@ import { Vec3, VOWELS, chance, mtof, noiseBurst, noiseSource, pick, rand, tone }
 
 export type Surface = 'tile' | 'wood' | 'carpet' | 'concrete' | 'metal' | 'grass' | 'gravel';
 
+/** Gerechnet von tools/sound/figuren.py. Ohne Datei bleiben sie stumm, dann klingt die Figur wie früher. */
+export const FIGUR_KLAENGE = [
+  'fig_kopie_atem', 'fig_kopie_zaehne', 'fig_schluessel', 'fig_schloss', 'fig_stativ', 'fig_filmlauf', 'fig_papier', 'fig_riss', 'fig_summen', 'fig_tasten',
+  'fig_schluchzen', 'fig_nass', 'fig_messing', 'fig_horchen', 'fig_muender', 'fig_bandschritt', 'fig_haut', 'fig_kette', 'fig_pfeifatem', 'fig_nachziehen',
+] as const;
+export type FigurName = (typeof FIGUR_KLAENGE)[number];
+
 export type SfxName =
   // Menü
   | 'ui_hover' | 'ui_click' | 'ui_confirm' | 'ui_back' | 'ui_error' | 'system_error'
@@ -19,12 +26,14 @@ export type SfxName =
   // Fassung 3: Hörspiel-Geräusche, Kessel, Schlafsaal
   | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'thunder_near' | 'thunder_far' | 'boiler_roar' | 'boiler_hush' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
   // Horror-Texturen
-  | 'barefoot_step' | 'tape_stop' | 'gong' | 'kettle' | 'camera_flash' | 'printer' | 'breath_headphones' | 'barefoot_circle' | 'glass_crack' | 'dial_tone' | 'tape_play' | 'phone_ring'
+  | 'barefoot_step' | 'tape_stop' | 'gong' | 'kettle' | 'camera_flash' | 'printer' | 'breath_headphones' | 'barefoot_circle' | 'glass_crack' | 'dial_tone' | 'tape_play' | 'phone_ring' | 'doorbell'
   | 'flicker' | 'power_down' | 'power_up' | 'glitch' | 'static_burst' | 'sub_boom'
   // Das Haus arbeitet: ferne Geräusche ohne sichtbare Ursache
   | 'far_slam' | 'upstairs' | 'drag' | 'chair' | 'groan' | 'pipe_hit' | 'tape_garble' | 'riser'
   // Handgriffe
   | 'door_heavy' | 'door_lock' | 'item_pickup' | 'item_drop' | 'torch' | 'page_turn' | 'book_open'
+  // Figuren (figuren.ts): jede hat ihr eigenes Geräusch
+  | FigurName
   // Schocks (shocks.ts legt Bass und Nachklang darunter)
   | 'shock_hit' | 'shock_scream' | 'shock_screech' | 'shock_static';
 
@@ -40,10 +49,16 @@ const TAKES: Partial<Record<SfxName, Take>> = {
   valve: { s: 'valve', g: 0.6 }, pipes_scream: { s: 'pipes_scream', g: 1.1 }, bed_creak: { s: 'bed_creak', g: 0.34 },
   gasp: { s: 'gasp', g: 0.45 }, breath: { s: 'breath', g: 0.36 }, whisper: { s: 'whisper', g: 0.42 }, child_laugh: { s: 'child_laugh', g: 0.4 },
   tape_stop: { s: 'tape_stop', g: 0.6 }, tape_play: { s: 'tape_play', g: 0.5 }, gong: { s: 'gong', g: 0.9, vary: 0 }, kettle: { s: 'kettle', g: 0.5, vary: 0 },
-  camera_flash: { s: 'camera_flash', g: 0.7 }, printer: { s: 'printer', g: 0.3 }, glass_crack: { s: 'glass_crack', g: 0.9 }, phone_ring: { s: 'phone_ring', g: 0.35, vary: 0 },
+  camera_flash: { s: 'camera_flash', g: 0.7 }, printer: { s: 'printer', g: 0.3 }, glass_crack: { s: 'glass_crack', g: 0.9 }, phone_ring: { s: 'phone_ring', g: 0.35, vary: 0 }, doorbell: { s: 'doorbell', g: 0.7, vary: 0 },
   power_down: { s: 'power_down', g: 1 }, power_up: { s: 'power_up', g: 0.7 }, sub_boom: { s: 'sub_boom', g: 2.6 },
   far_slam: { s: 'far_slam', g: 0.9 }, upstairs: { s: 'upstairs', g: 0.6 }, drag: { s: 'drag', g: 0.6 }, chair: { s: 'chair', g: 0.5 }, groan: { s: 'groan', g: 0.5 },
   pipe_hit: { s: 'pipe_hit', g: 0.6 }, tape_garble: { s: 'tape_garble', g: 0.5 }, riser: { s: 'riser', g: 1.2 },
+  fig_kopie_atem: { s: 'fig_kopie_atem', g: 0.6, vary: 0.02 }, fig_kopie_zaehne: { s: 'fig_kopie_zaehne', g: 0.5, vary: 0.05 },
+  fig_schluessel: { s: 'fig_schluessel', g: 0.55, vary: 0.05 }, fig_schloss: { s: 'fig_schloss', g: 0.9 }, fig_stativ: { s: 'fig_stativ', g: 0.6, vary: 0.05 }, fig_filmlauf: { s: 'fig_filmlauf', g: 0.45 },
+  fig_papier: { s: 'fig_papier', g: 0.6, vary: 0.08 }, fig_riss: { s: 'fig_riss', g: 0.5, vary: 0.08 }, fig_summen: { s: 'fig_summen', g: 0.5, vary: 0.02 }, fig_tasten: { s: 'fig_tasten', g: 0.55, vary: 0.06 },
+  fig_schluchzen: { s: 'fig_schluchzen', g: 0.55 }, fig_nass: { s: 'fig_nass', g: 0.6, vary: 0.06 }, fig_messing: { s: 'fig_messing', g: 0.45, vary: 0.05 }, fig_horchen: { s: 'fig_horchen', g: 0.55 },
+  fig_muender: { s: 'fig_muender', g: 0.55, vary: 0.05 }, fig_bandschritt: { s: 'fig_bandschritt', g: 0.55, vary: 0.06 }, fig_haut: { s: 'fig_haut', g: 0.55 }, fig_kette: { s: 'fig_kette', g: 0.55, vary: 0.05 },
+  fig_pfeifatem: { s: 'fig_pfeifatem', g: 0.5 }, fig_nachziehen: { s: 'fig_nachziehen', g: 0.4, vary: 0.08 },
   shock_hit: { s: 'hit', g: 2.4 }, shock_scream: { s: 'scream', g: 2.4 }, shock_screech: { s: 'screech', g: 2.2 }, shock_static: { s: 'static_hit', g: 1.8 },
 };
 const STEP_TAKE: Record<Surface, string> = { tile: 'steps_tile', wood: 'steps_wood', carpet: 'steps_carpet', concrete: 'steps_concrete', metal: 'steps_concrete', grass: 'steps_gravel', gravel: 'steps_gravel' };
@@ -60,6 +75,10 @@ export interface SfxOpts {
   count?: number;
   /** Schrecken: läuft über `engine.hard`. */
   hard?: boolean;
+  /** So weit (Meter) trägt der Klang in voller Lautstärke, Standard 1. */
+  reach?: number;
+  /** Schon übersetzt: Kein Nachfragen mehr, welche Figur dort steht. */
+  raw?: boolean;
   /** 'in' | 'out' bei breath; 'real' | 'fake' bei morgenlied */
   variant?: string;
 }
@@ -85,11 +104,14 @@ export class Sfx {
   play(name: SfxName, opts: SfxOpts = {}): number {
     const fn = this.table[name];
     if (!fn) return 0;
+    // Steht dort eine Figur, klingt ihr Schritt oder Atem nach ihr (figuren.ts)
+    const own = opts.at && !opts.raw ? this.engine.figur?.(name, opts.at) : null;
+    if (own) return Math.max(...own.map(([n, g]) => this.play(n, { ...opts, raw: true, gain: (opts.gain ?? 1) * g })));
     const t = this.ctx.currentTime + (opts.delay ?? 0);
     let dest: AudioNode = opts.hard ? this.engine.hard : this.engine.buses.sfx.input;
     let emitter;
     if (opts.at) {
-      emitter = this.engine.createEmitter(opts.at, name === 'morgenlied' ? HUM_SPACE : { hard: opts.hard });
+      emitter = this.engine.createEmitter(opts.at, name === 'morgenlied' ? HUM_SPACE : { hard: opts.hard, refDistance: opts.reach });
       dest = emitter.input;
     } else if (name === 'morgenlied') dest = this.engine.buses.voice.input;
     const g = opts.gain ?? 1;
@@ -588,6 +610,7 @@ export class Sfx {
       dial_tone: (d, t) => { tone(ctx, d, { freq: 350, t, dur: 3, gain: 0.06, attack: 0.05 }); tone(ctx, d, { freq: 440, t, dur: 3, gain: 0.06, attack: 0.05 }); return 3; },
       tape_play: (d, t) => { click(d, t, 0.3, 800); thump(d, t, 90, 0.2, 0.1); noiseBurst(ctx, d, { kind: 'pink', t: t + 0.1, dur: 1.2, gain: 0.05, filter: 'bandpass', freq: 5000, q: 0.6 }); return 1.5; },
       phone_ring: (d, t) => { for (let i = 0; i < 2; i++) for (let k = 0; k < 16; k++) tone(ctx, d, { freq: k % 2 ? 480 : 440, t: t + i * 1.6 + k * 0.025, dur: 0.03, gain: 0.07 }); return 3.2; },
+      doorbell: (d, t) => { [659, 523].forEach((freq, i) => tone(ctx, d, { freq, t: t + i * 0.55, dur: 1.4, gain: 0.12, decay: true })); return 2.2; },
       // ---------- Ersatz, bis die Aufnahme geladen ist
       far_slam: (d, t) => { thump(d, t, 48, 0.5, 0.7); return 1; },
       upstairs: (d, t) => { for (let i = 0; i < 4; i++) thump(d, t + i * 0.65, 75, 0.25, 0.1); return 2.8; },
@@ -617,6 +640,7 @@ export class Sfx {
       },
       torch: (d, t) => { click(d, t, 0.2, 2600); return 0.1; },
       // Schocks bestehen ohne Aufnahme allein aus shocks.ts.
+      ...(Object.fromEntries(FIGUR_KLAENGE.map((n) => [n, () => 0])) as unknown as Record<FigurName, Fn>),
       shock_hit: () => 0, shock_scream: () => 0, shock_screech: () => 0, shock_static: () => 0,
       sub_boom: (d, t) => { thump(d, t, 55, 0.9, 0.9); return 1.5; },
     };

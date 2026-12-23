@@ -80,13 +80,13 @@ const CSS = `
 .kino .bar { position: absolute; left: 0; right: 0; height: max(0px, calc((100vh - 100vw / 2.353) / 2)); background: #000; }
 .kino .bar.t { top: 0; } .kino .bar.b { bottom: 0; }
 .kino .fade { position: absolute; inset: 0; opacity: 0; }
-.kino .card { position: absolute; left: 6vw; bottom: calc(max(0px, (100vh - 100vw / 2.353) / 2) + 5vh); color: #f3e6c4; opacity: 0; transition: opacity .5s linear;
+.kino .card { position: absolute; left: 6vw; max-width: 80vw; text-wrap: pretty; bottom: calc(max(0px, (100vh - 100vw / 2.353) / 2) + 5vh); color: #f3e6c4; opacity: 0; transition: opacity .5s linear;
   font-family: 'VT323', 'Courier New', ui-monospace, monospace; text-shadow: 2px 0 rgba(255,60,50,.5), -2px 0 rgba(70,190,255,.4), 0 0 4px #000, 0 0 14px #000, 0 0 28px rgba(0,0,0,.8); }
 .kino .card.on { opacity: 1; }
 .kino .card small { display: block; font-size: clamp(16px, 1.7vw, 30px); letter-spacing: .18em; text-transform: uppercase; }
 .kino .card b { display: block; font-weight: 400; font-size: clamp(28px, 4vw, 72px); line-height: 1; letter-spacing: .06em; }
 .kino .card span { display: block; font-size: clamp(18px, 2vw, 36px); letter-spacing: .04em; }
-.kino .card.title { left: 0; right: 0; bottom: 0; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transition-duration: .12s; }
+.kino .card.title { max-width: none; left: 0; right: 0; bottom: 0; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transition-duration: .12s; }
 .kino .card.title b { font-size: clamp(34px, 8vw, 132px); letter-spacing: .12em; text-shadow: 2px 0 rgba(255,60,50,.55), -2px 0 rgba(70,190,255,.45), 0 0 34px rgba(255,150,70,.35); }
 .kino .skip { position: absolute; right: 24px; top: 16px; color: #f3e6c4; opacity: 0; font: 20px 'VT323', 'Courier New', ui-monospace, monospace; letter-spacing: .05em; transition: opacity .6s; }
 .kino .skip.on { opacity: .55; }

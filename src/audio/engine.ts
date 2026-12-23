@@ -1,7 +1,7 @@
 import { Vec3, clamp, lerp, makeImpulse } from './synth';
 import { Music } from './music';
 import { Ambience } from './ambience';
-import { Sfx } from './sfx';
+import { Sfx, type SfxName } from './sfx';
 import { Samples } from './samples';
 import { Shocks } from './shocks';
 import { Stalker } from './stalker';
@@ -264,6 +264,8 @@ export class AudioEngine {
 
   /** Ein einmaliges Stück läuft: Musik des Spiels weg, Raumton auf `room`. */
   covered = false;
+  /** Wer dort steht, klingt nach sich selbst: übersetzt Schritt und Atem in den Klang der Figur (figuren.ts). */
+  figur: ((name: SfxName, at: Vec3) => [SfxName, number][] | null) | null = null;
   cover(on: boolean, room = 1): void {
     this.covered = on;
     this.music.setCover(on);
@@ -375,9 +377,11 @@ export class AudioEngine {
   get isStill(): boolean { return this.stillEnd !== null; }
   /**
    * Stille mit Absicht: Raumton und Musik gehen für `seconds` ganz weg, Geräusche und Stimmen bleiben. Jeder Schritt klingt
-   * dann nackt. Beginnt sie neu, während sie läuft, zählt das spätere Ende.
+   * dann nackt. Beginnt sie neu, während sie läuft, zählt das spätere Ende. `tief`: Auch das eigene Herz setzt aus
+   * (vor den großen Schlägen, score.ts `VOR_DEM_SCHLAG`).
    */
-  still(seconds: number, fade = 1.2): void {
+  still(seconds: number, fade = 1.2, tief = false): void {
+    this.tief ||= tief;
     const until = this.ctx.currentTime + seconds;
     if (this.stillEnd && until <= this.stillUntil) return;
     this.stillUntil = until;
@@ -386,11 +390,13 @@ export class AudioEngine {
     this.stillEnd = this.clock.after(seconds * 1000, () => this.endStill());
   }
   private stillUntil = 0;
+  tief = false;
   /** Bricht eine gesetzte Stille ab, etwa weil ein einmaliges Stück beginnt. */
   endStill(fade = 4): void {
     if (!this.stillEnd) return;
     this.stillEnd();
     this.stillEnd = null;
+    this.tief = false;
     this.setStill(1, fade / 3);
   }
   private setStill(v: number, k: number): void {

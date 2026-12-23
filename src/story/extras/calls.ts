@@ -19,8 +19,8 @@ export interface Caller {
   flag?: string;
 }
 
-const FIRST: Caller = { id: 'schluessel', first: 'A3_ANR_T1', again: 'A3_ANR_T1' };
 const CALLERS: Caller[] = [
+  { id: 'schluessel', first: 'A3_ANR_T1', again: 'A3_ANR_T1' },
   { id: 'helga', first: 'A3_ANR_H1A', again: 'A3_ANR_H1B', thanks: 'A3_ANR_H1Y', flag: 'helga' },
   { id: 'taxi', first: 'A3_ANR_H2A', again: 'A3_ANR_H2B', thanks: 'A3_ANR_H2Y', flag: 'taxi' },
   { id: 'margit', first: 'A3_ANR_T2', again: 'A3_ANR_T2' },
@@ -28,13 +28,13 @@ const CALLERS: Caller[] = [
 ];
 export const isTape = (c: Caller): boolean => c.first === c.again;
 
-/** Vier Anrufer und zum Schluss die eigene Stimme. */
-const CALLS = 5;
+/** Drei Anrufer und zum Schluss die eigene Stimme. */
+const CALLS = 4;
 
-/** Reihenfolge der Anrufe: zuerst ein Band zum Lernen, dann ein Mensch, danach gemischt der andere Mensch und eins der beiden übrigen Bänder. */
+/** Beide Menschen und eins der drei Bänder, ganz gemischt: Wer wann anruft, lässt sich nicht erraten. */
 export function callOrder(rnd: () => number = Math.random): Caller[] {
-  const all = shuffle(CALLERS, rnd), people = all.filter((c) => !isTape(c)), tape = all.find(isTape)!;
-  return [FIRST, people[0], ...shuffle([people[1], tape], rnd)];
+  const all = shuffle(CALLERS, rnd), tape = all.find(isTape)!;
+  return shuffle([...all.filter((c) => !isTape(c)), tape], rnd);
 }
 
 /** Gestalt am Fenster des Empfangs, die dem Taxi winkt. Nimmt den Arm in immer gleichem Takt hoch. */
@@ -76,10 +76,10 @@ export const calls: PhaseDef = scene('act3.calls', 'act3', { spawn: 'reception',
   await s.say('A3_ANR_02');
   await s.say('A3_ANR_03');
 
-  let tapes = 0, unwave: (() => void) | null = null;
+  let unwave: (() => void) | null = null;
   await situation(s, 'vermittlung', async () => {
     for (const c of callOrder()) {
-      await s.wait(1.2);
+      await s.wait(0.8);
       await ring();
       unwave?.(); unwave = null;
       if (c.flag === 'taxi') unwave = waver(s);
@@ -91,8 +91,7 @@ export const calls: PhaseDef = scene('act3.calls', 'act3', { spawn: 'reception',
       if (!held) hangUp();
       if (isTape(c)) {
         if (held) { ctx.completeness.give('give.fakeJuna', 5); shock(s, 'band_verbunden', 0.35); await call('A3_ANR_08'); hangUp(); }
-        else if (c === FIRST) await s.say('A3_ANR_04');
-        else await s.say(tapes++ === 0 ? 'A3_ANR_05' : 'A3_ANR_06');
+        else await s.say('A3_ANR_04');
       } else if (held) {
         ctx.flags.set(c.flag!, true);
         await call(c.thanks!);

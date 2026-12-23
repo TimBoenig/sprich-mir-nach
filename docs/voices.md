@@ -36,7 +36,7 @@ Neu, DE und EN: `A2_KUE_11`, `A3_ZIE_01`, `A3_PLN_05`, `A4_VAT_01`, `A4_ARC_12` 
 ## Gekürzte Aufnahmen (22.12.2026)
 
 Diese Zeilen hatten einen falschen Teil. Er ist aus der vorhandenen Aufnahme herausgeschnitten, nichts wurde neu erzeugt, die Schnitte sind nur an der Lautstärkekurve geprüft, nicht nach Gehör:
-DE und EN `A1_LIC_17`, `A1_STI_28`, `A3_STR_05`, `A3_FAL_10`, `BAND_3`, `A3_BLG_10`, `A3_LOC_06`, `EA_02B`; nur EN `A1_STI_16`, `A1_STI_18`, `A4_JUN_C8`.
+DE und EN `A1_LIC_17`, `A1_STI_28`, `A3_STR_05`, `A3_FAL_10`, `BAND_3`, `A3_BLG_10`, `A3_LOC_06`, `EA_02B`; nur EN `A1_STI_16`, `A1_STI_18`, `A4_JUN_C8`. Seit dem 23.12. auch DE und EN `A1_STI_14` (ohne „Und jetzt das Gegenteil.“).
 
 Wunschliste, sobald wieder Guthaben da ist (nicht nötig, nur schöner):
 

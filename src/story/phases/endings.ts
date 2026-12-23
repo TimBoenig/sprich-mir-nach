@@ -2,13 +2,13 @@
 import { rulesFor, type GameContext, type PhaseDef } from '@core';
 import { scene, type Script } from '../script';
 import { lowAtDoor } from '../extras/floor';
+import { aufbruch, folgen, heimkehr, klingeln, taxi } from '../extras/folgen';
 import { letterEpilogue, playFor } from '../extras/forWhom';
 import { film } from '../extras/film';
 import { afterCredits, finale, isSoft } from '../extras/finale';
 import { abspann } from '../extras/abspann';
-import { endingDrive, plates, prepareScores } from '../extras/enden';
+import { abschied, endingDrive, plates, prepareScores } from '../extras/enden';
 import { move } from '../extras/util';
-import { tr } from '../../i18n/lang';
 
 /** Zweite Hälften der langen Akte: Wiedereinstieg nach Ende B, mit dem Wert vom ersten Betreten (story/index.ts). */
 export const HALVES = [{ act: 'act3', phase: 'act3.show' }, { act: 'act4', phase: 'act4.morning' }];
@@ -50,29 +50,25 @@ export const endings: PhaseDef[] = [
     await s.say('EA_01');
     // Mit dem Morgen ist die Klasse fort. Margit steht schon an der offenen Tür und lässt dem Spieler den Vortritt.
     for (let i = 0; i < 7; i++) s.cue(`actor.hide:menge_${i}`);
+    if (ctx.flags.get('taxi')) taxi(s);
     if (ctx.flags.get('margit_free')) {
       s.cue('actor.place:margit_tuer', { room: 'empfang', x: 3.1, z: 4.9, rot: 60, params: { wer: 'margit' } });
       move(s, 'margit_tuer', 'setZustand', 'heil');
-      await s.say('EA_08');
-      if (ctx.flags.get('helga')) await s.say('EA_11', { label: tr('Helga') });
+      await s.wait(1.2);
     }
-    if (ctx.flags.get('taxi')) await s.say('EA_10', { label: 'Taxi Krüger' });
+    s.cue('actor.hide:margit_tuer');
+    // Wer mit hinauskommt und wer draußen wartet: EA_08, EA_11, EA_10
+    await aufbruch(s);
     const low = ctx.completeness.value < lowAtDoor(ctx.settings.difficulty);
     if (!ctx.flags.get('farewell_given')) await s.say(ctx.flags.get('echo_off') ? 'EA_02B' : 'EA_02');
     if (low) await s.say('EA_03', { hum: 'full' });
     const soft = isSoft('a', !!ctx.flags.get('letter_taken'));
-    s.cue('actor.hide:margit_tuer');
     await endingDrive(s, 'a', soft);
-    await plates(s, [
-      'EA_04', 'EA_05', 'EA_07',
-      ...(ctx.flags.get('margit_free') ? ['EA_09'] : []),
-      ...(ctx.flags.has('echo_off') ? [ctx.flags.get('echo_off') ? 'EA_14' : 'EA_15'] : []),
-      ...(ctx.flags.get('farewell_given') || ctx.flags.get('echo_off') ? [] : ['EA_19']),
-      ...(ctx.flags.get('fixed') === 'juna' ? ['EA_16'] : []),
-      ...(ctx.flags.has('zuhause_gewarnt') ? [ctx.flags.get('zuhause_gewarnt') ? 'EA_17' : 'EA_18'] : []),
-    ]);
-    await letterEpilogue(s);
-    if (low) { await plates(s, ['EA_06']); ctx.bus.emit('story:achievement', { id: 'ERF_17' }); }
+    taxi(s, null);
+    await folgen(s, { soft, low });
+    if (low) ctx.bus.emit('story:achievement', { id: 'ERF_17' });
+    // Mit der Einladung in der Tasche: erst die Fahrt, dann die eigene Tür. Ohne: Am nächsten Morgen klappert ein fremder Briefschlitz
+    if (ctx.flags.get('letter_taken')) { await letterEpilogue(s); await heimkehr(s); } else { await heimkehr(s); await letterEpilogue(s); }
     if (ctx.completeness.value <= ctx.completeness.floor) ctx.bus.emit('story:achievement', { id: 'ERF_22' });
     await s.wait(4);
     await finale(s, 'a');
@@ -87,10 +83,8 @@ export const endings: PhaseDef[] = [
     if (ctx.flags.get('ending_b_at_door')) await s.say('EB_02');
     await endingDrive(s, 'b');
     await plates(s, ['EB_05', 'EB_06', 'EB_07']);
-    await film(s, 'klingel');
-    await plates(s, [ctx.flags.get('zuhause_gewarnt') ? 'EB_09B' : 'EB_09']);
+    await klingeln(s);
     await playFor(s);
-    if (ctx.flags.has('zuhause_gewarnt')) await plates(s, [ctx.flags.get('zuhause_gewarnt') ? 'EB_10' : 'EB_11']);
     ctx.bus.emit('story:achievement', { id: 'ERF_18' });
     ctx.player.movementLocked = false;
     // Hard rule (§12): restart at the beginning of the current act, with the value from first entering it.
@@ -120,6 +114,7 @@ export const endings: PhaseDef[] = [
     s.sign('EC_03'); s.sign('EC_04');
     s.decay(0);
     await endingDrive(s, 'c');
+    if (ctx.flags.get('farewell_given')) await abschied(s);
     await film(s, 'ankunft');
     await plates(s, ['EC_05', 'EC_06', 'EC_07']);
     ctx.bus.emit('story:achievement', { id: 'ERF_19' });

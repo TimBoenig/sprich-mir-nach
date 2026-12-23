@@ -1,4 +1,5 @@
-import './i18n/boot'; // zuerst: Sprache setzen, bevor Module Texte bauen
+import './platform/demo-boot'; // zuerst: eigener Speicher für die Demo
+import './i18n/boot'; // dann die Sprache, bevor Module Texte bauen
 import { Game } from '@core/game';
 import { showStartFailure } from '@core/crash';
 import { collectModules } from './modules';

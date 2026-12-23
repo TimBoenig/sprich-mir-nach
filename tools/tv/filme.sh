@@ -37,11 +37,6 @@ film juna "$(shot 0 a 0.2 7.4 0.3 "fade=in:0:12");$(shot 1 b 0 6.1 0.6);$(shot 2
 [3:a]atrim=0:19.4,volume=1[m];[1:a]atrim=0:6.1,afade=in:d=0.3,afade=out:st=4:d=2.1,volume=0.8,adelay=7200:all=1[car];[m][car]amix=inputs=2:normalize=0:duration=longest,apad=whole_dur=19.4,atrim=0:19.4[a]" \
   juna.mp4 nebel.mp4 vater.mp4 musik_juna.wav
 
-# Ende B: Das Andenken klingelt. Schnitt auf Schwarz, bevor man durch die Scheibe ein Gesicht erkennt.
-film klingel "$(shot 0 a 0 4.7 0.4 "setpts=1.2*PTS,fade=in:0:15");$(black b 1.4);[a][b]concat=n=2[v];
-[1:a]atrim=0:7.04,volume=9,afade=in:d=0.6,afade=out:st=6.2:d=0.8[r];[2:a]volume=0.9,adelay=700:all=1,apad=whole_dur=7.04[k];[r][k]amix=inputs=2:normalize=0,atrim=0:7.04[a]" \
-  klingel.mp4 regen.mp3 klingelton.mp3
-
 # Ende A mit Brief im Drucker: Er fällt bei jemand anderem durch die Tür.
 film brief "$(shot 0 a 0 6 1 "fade=in:0:15,fade=out:st=5.2:d=0.8")$(echo ';[a]null[v]');[0:a]atrim=0:6,volume=1.2,afade=out:st=5.2:d=0.8[a]" schlitz.mp4
 

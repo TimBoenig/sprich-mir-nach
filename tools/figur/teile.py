@@ -283,6 +283,7 @@ class Teile(Haar):
             if name == 'walross': return schn(.034, .022)
             if name == 'koteletten': return kote
             mund = smooth(1.35, .95, np.hypot(x / .025, (y - my) / .0105)); wange = smooth(my + .020 + .055 * smooth(.45, 1.1, w), my + .004 + .055 * smooth(.45, 1.1, w), y)
+            if name == 'greis': kote = 0 * kote   # Bis zu den Schläfen reicht sein Haar
             return np.maximum(np.maximum(schn(.036, .024), kote), wange * (1 - mund) * smooth(my - .078, my - .062, y + .25 * np.maximum(0, .03 - z)) * smooth(1.50, 1.35, w) * vor)
         return f
 

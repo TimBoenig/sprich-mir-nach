@@ -139,6 +139,7 @@ describe('Extras-Modul', () => {
     new MetaStore(localStorage).leave(Date.now() - 3 * 3600_000, 'act3');
     const { bus, subs } = ctxWith('act3');
     bus.emit('game:start', { newGame: false });
+    bus.emit('story:goal', { id: 1, kind: 'go', target: 'zone.hall' });
     vi.advanceTimersByTime(7000);
     expect(subs[0]).toBe('Du bist einfach gegangen. Mitten im Satz. So lange war es hier dunkel. [3 Stunden]');
     expect(new MetaStore(localStorage).data.abandoned).toBeNull();
@@ -148,11 +149,27 @@ describe('Extras-Modul', () => {
     new MetaStore(localStorage).leave(Date.now() - 120_000, 'act2');
     const { bus, subs } = ctxWith('act2');
     bus.emit('game:start', { newGame: false });
+    bus.emit('story:goal', { id: 1, kind: 'go', target: 'zone.hall' });
     vi.advanceTimersByTime(5900);
     bus.emit('story:line', { id: 'X', speaker: 'JUNA', text: 'x', seconds: 5 });
     vi.advanceTimersByTime(3000);
     expect(subs).toEqual([]);
-    vi.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(7000);
+    expect(subs.length).toBe(1);
+  });
+
+  it('platzt nachts in keine Szene: weder in eine benannte Situation noch in eine Aufgabe', () => {
+    new MetaStore(localStorage).leave(Date.now() - 120_000, 'act2');
+    const { bus, subs } = ctxWith('act2');
+    bus.emit('game:start', { newGame: false });
+    bus.emit('story:goal', { id: 1, kind: 'go', target: 'zone.hall', rule: 'margit' });
+    vi.advanceTimersByTime(15_000);
+    bus.emit('story:goal', { id: 2, kind: 'go', target: 'zone.hall' });
+    bus.emit('story:cue', { id: 'situation.on:kessel' });
+    vi.advanceTimersByTime(15_000);
+    expect(subs).toEqual([]);
+    bus.emit('story:cue', { id: 'situation.off:kessel' });
+    vi.advanceTimersByTime(1500);
     expect(subs.length).toBe(1);
   });
 

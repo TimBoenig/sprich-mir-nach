@@ -23,7 +23,9 @@ const SCENES: Record<Scene, SceneCfg> = {
   void: { tone: 0.02, air: 0.0, hum: 0, wind: 0, room: 'void', rate: [2, 6] },
 };
 
-export type RoomSource = PropSound & { at: Vec3 };
+/** `own`: der eigene Klang des Raums. Er tritt zurück, sobald das Mikro zählt. */
+export type RoomSource = PropSound & { at: Vec3; own?: boolean };
+const OWN_LISTENING = 0.3;
 
 export type HouseEvent =
   | 'bird' | 'creak' | 'drip' | 'knock' | 'upstairs' | 'chair' | 'far_slam' | 'drag' | 'groan' | 'pipe' | 'pipes'
@@ -101,6 +103,7 @@ export class Ambience {
   private heartbeatOn = true;
   private birdsSilenced = false;
   private cover: GainNode;
+  private near: GainNode;
   /** Brennt im Raum Licht? Dann brummt das Neon. */
   private lit = true;
   private heartGain: GainNode;
@@ -111,7 +114,8 @@ export class Ambience {
     this.out.gain.value = 0;
     this.room = this.ctx.createGain();
     this.cover = this.ctx.createGain();
-    this.out.connect(this.room).connect(this.cover).connect(engine.buses.ambience.input);
+    this.near = this.ctx.createGain();
+    this.out.connect(this.room).connect(this.near).connect(this.cover).connect(engine.buses.ambience.input);
     this.heartGain = this.ctx.createGain();
     this.heartGain.gain.value = 0;
     this.heartGain.connect(engine.pulse);
@@ -199,11 +203,13 @@ export class Ambience {
     if (this.swell < 1) this.engine.music.setHush(false);
     this.swell = 1;
     this.sourceLevels = sources.map((s) => s.level);
+    this.ownSources = sources.map((s) => !!s.own);
+    this.ownBack = this.engine.listening;
     for (const l of this.sources.splice(0)) l.close(1);
     for (const s of sources) {
       const e = this.engine.createEmitter(s.at, { bus: 'ambience', refDistance: s.ref ?? 0.9, rolloff: s.ref ? 1.2 : 1.6 });
       const l = new LoopLayer(this.engine, s.loop, e.input, s.sag);
-      l.set(s.level, 1);
+      l.set(this.sourceLevel(this.sources.length), 1);
       this.sources.push(l);
     }
     if (!this.running) return;
@@ -217,7 +223,7 @@ export class Ambience {
     this.engine.music.setHush(k < 1);
     this.swell = k;
     this.applyBeds(1);
-    this.sources.forEach((l, i) => l.set(this.sourceLevels[i] * k, 1));
+    this.sources.forEach((l, i) => l.set(this.sourceLevel(i), 1));
   }
   /**
    * Die Story ändert ein klingendes Ding: Die Bandmaschine wird langsamer, die Schläfer halten den Atem an.
@@ -232,6 +238,15 @@ export class Ambience {
   }
   private swell = 1;
   private sourceLevels: number[] = [];
+  private ownSources: boolean[] = [];
+  private ownBack = false;
+  private sourceLevel(i: number): number { return this.sourceLevels[i] * this.swell * (this.ownBack && this.ownSources[i] ? OWN_LISTENING : 1); }
+
+  /**
+   * Die Kopie steht da: Der Raum hört um sie herum auf zu klingen, je näher, desto leerer (0 bis 1). So ist sie auch ohne
+   * Kopfhörer zu spüren, ganz ohne Richtung.
+   */
+  setNear(k: number): void { this.near.gain.setTargetAtTime(1 - 0.85 * clamp(k), this.ctx.currentTime, 0.5); }
 
   /** Solange ein einmaliges Stück läuft (engine.cover). */
   setCover(level: number): void { this.cover.gain.setTargetAtTime(level, this.ctx.currentTime, level < 1 ? 0.2 : 1); }
@@ -316,6 +331,10 @@ export class Ambience {
     if (this.bedTimer <= 0) { this.bedTimer = 1; this.applyBeds(4); this.applyScene(2); }
     for (const b of this.beds.values()) b.update(dt);
     for (const s of this.sources) s.update(dt);
+    if (this.ownBack !== this.engine.listening) {
+      this.ownBack = this.engine.listening;
+      this.sources.forEach((l, i) => { if (this.ownSources[i]) l.set(this.sourceLevel(i), 0.6); });
+    }
     this.hush(dt, t);
     const cfg = SCENES[this.scene];
     // Neon/Brummen wird mit Spannung instabil
@@ -386,7 +405,7 @@ export class Ambience {
   private heartbeat(t: number): void {
     const ctx = this.ctx;
     const now = ctx.currentTime;
-    const level = smoothstep(0.3, 1, t) * (this.attention ? 1.4 : 1);
+    const level = this.engine.tief ? 0 : smoothstep(0.3, 1, t) * (this.attention ? 1.4 : 1);
     this.heartGain.gain.setTargetAtTime(level * 0.9, now, 0.3);
     if (level < 0.02) {
       this.nextBeat = now + 0.5;

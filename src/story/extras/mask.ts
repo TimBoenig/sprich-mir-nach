@@ -1,6 +1,6 @@
 /**
- * act3.mask: Maskenraum (docs/story.md, Abschnitt 20). Fünf Masken behaupten, Margit zu sein; das Buch der Maskenbildnerin
- * und ihre Sprachnotizen verraten die echte. Danach bleibt der Spieler bei vier Witzen ernst.
+ * act3.mask: Maskenraum (docs/story.md, Abschnitt 20). Drei Masken behaupten, Margit zu sein; das Buch der Maskenbildnerin
+ * und ihre Sprachnotizen verraten die echte. Danach bleibt der Spieler bei drei Witzen ernst.
  */
 import type { PhaseDef } from '@core';
 import { tr } from '../../i18n/lang';
@@ -10,10 +10,9 @@ import { T } from './text';
 import { move, shock, sfx, situation } from './util';
 
 const MASKS: { obj: string; line: string; real?: boolean }[] = [
-  { obj: 'mask.0388', line: 'A3_MAS_M1' }, { obj: 'mask.0402', line: 'A3_MAS_M2' }, { obj: 'mask.0411', line: 'A3_MAS_M3' },
-  { obj: 'mask.0415', line: 'A3_MAS_M4', real: true }, { obj: 'mask.0416', line: 'A3_MAS_M5' },
+  { obj: 'mask.0402', line: 'A3_MAS_M2' }, { obj: 'mask.0415', line: 'A3_MAS_M4', real: true }, { obj: 'mask.0416', line: 'A3_MAS_M5' },
 ];
-const JOKES = ['A3_MAS_W1', 'A3_MAS_W2', 'A3_MAS_W3', 'A3_MAS_W4'];
+const JOKES = ['A3_MAS_W2', 'A3_MAS_W3', 'A3_MAS_W4'];
 
 /** Erst anhören, dann abnehmen. Fertig, wenn die echte Maske genommen ist. */
 async function findMargit(s: Script): Promise<void> {
@@ -101,7 +100,7 @@ export const mask: PhaseDef = scene('act3.mask', 'act3', { spawn: 'cutting', nex
   for (const i of [1, 2]) s.cue(`prop.text:maske_platz_${i}`, { text: tr('Lach doch') });
   await s.lead('zone.backhouse', tr('Geh zurück ins Hinterhaus'), async () => {
     await s.say('A3_MAS_10');
-    if (smiles <= 1) { ctx.completeness.erase(smiles ? 3 : 5); await s.say('A3_MAS_11'); }
+    if (smiles <= 1) ctx.completeness.erase(smiles ? 3 : 5);
   });
   s.next();
 });

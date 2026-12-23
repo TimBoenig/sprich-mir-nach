@@ -51,6 +51,21 @@ export const STILL_AFTER: Record<string, number> = {
   A4_HAL_11: 9, // Still ist es. Es fällt mir nicht mehr ein.
 };
 
+/**
+ * Totenstille VOR den großen Schlägen (`SCHLAEGE` in src/horror/bogen.ts): Raumton, Musik, Regen, Zufall und Herzschlag sind weg,
+ * sobald die Zeile oder der Cue `ab` kommt, und bleiben es bis zum Schlag. Danach kriecht der Raum erst langsam zurück.
+ * `max`: So lange (Sekunden) höchstens, falls der Schlag ausbleibt. Der falsche Morgen macht es selbst mit dem Cue `stille:<sekunden>`,
+ * den jede Szene benutzen darf.
+ */
+export const VOR_DEM_SCHLAG: Record<string, { phase: string; ab: string; max: number }> = {
+  kipp_moment: { phase: 'act1.mirror', ab: 'mirror.copy:fadeOut', max: 24 }, // Mit den Lichtern im Spiegel geht der Raum aus
+  kueche_margit: { phase: 'act2.kitchen', ab: 'A2_KUE_04', max: 20 }, // „Sie steht hinter dir.“
+  dia_nachbar: { phase: 'act3.slides', ab: 'A3_DIA_12', max: 26 }, // „Wer sitzt da neben dir?“
+  gruppe_linse: { phase: 'act3.light', ab: 'sfx:breath_headphones', max: 14 }, // Nach dem Atem neben dem Ohr
+  spiegel_glas: { phase: 'act3.reverse', ab: 'actor.place:spiegel_nah', max: 34 }, // Augen zu: nur noch die Schritte hinter dem Glas
+  platz_dreht: { phase: 'act4.place', ab: 'A4_PLA_09', max: 16 }, // „Dann drehe ich mich um.“
+};
+
 export const PHASE_CUES: Record<string, Cue> = {
   // Akt 1: gute Laune. Allein im Lichtstudio ist sie zum ersten Mal kurz weg, vor dem Spiegel ganz.
   'act1.booth': C('mus_morgen', 0.35, 0, HELL),

@@ -13,7 +13,7 @@ const ROOM = 'hallraum', GUEST = 'hall_gast', CHAMBER = 'hall_kammer';
 export const LIGHT = { whisper: 0.55, speech: 1.1, shout: 2.2 } as const;
 /** So viel näher kommt es nach einem lauten Ton (m) und nach zu langer Dunkelheit. */
 export const STEP = { speech: 1.2, shout: 2.4, dark: 0.8 } as const;
-const START = 7, DARK_AFTER = 11, REACH = 1.0;
+const START = 7, DARK_AFTER = 11, WARN_S = 3.5, REACH = 1.0;
 
 export class EchoRoom {
   /** Nachklang als Licht, 0 bis 2,2. */
@@ -40,6 +40,8 @@ export class EchoRoom {
     this.calm = 1.8; this.loud = 0; this.dark = 0;
     return what;
   }
+  /** Gleich kommt es aus dem Dunkeln: Zeit für ein Flüstern. */
+  get restless(): boolean { return this.dark > DARK_AFTER - WARN_S; }
   get touching(): boolean { return this.distance < REACH; }
   /** Nach einer Berührung oder einem Vorhang weicht es zurück. */
   retreat(to = START): void { this.distance = Math.max(this.distance, to); this.calm = 4; }
@@ -74,7 +76,7 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
   // Erst mitten in der Kammer fällt die Tür zu und das Licht aus: Das erste Flüstern soll den ganzen Raum zeigen, nicht den Vorraum
   await s.reach('hall.machine', { radius: 3.3, fallbackWait: 1, goal: T('ZIEL_HAL_1') });
   const room = new EchoRoom();
-  let active = false;
+  let active = false, breathing = false;
   /** Wo die Gestalt steht: Ihre Antwort kommt als rote Welle von dort. */
   let guest: { x: number; z: number } = KREIS;
   const antwort = (kraft: number): void => { move(s, GUEST, 'rufe', kraft); move(s, CHAMBER, 'welle', guest.x, guest.z, kraft * 1.3, 1); };
@@ -87,6 +89,8 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     // Dieselbe Stimme läuft als Lichtwelle durch die Kammer und kommt aus jeder offenen Muschel zurück
     move(s, CHAMBER, 'stimme', p.x, p.z, v === 'shout' ? LIGHT.shout : v === 'speech' ? LIGHT.speech : v === 'whisper' ? LIGHT.whisper : 0);
     if (!active) { room.distance = START; return; }
+    // Vor jedem Schritt im Dunkeln holt es Luft.
+    if (room.restless !== breathing && (breathing = room.restless)) sfx(s, 'breath', GUEST, 1.5);
     if (!did) return;
     if (room.touching) {
       guest = placeGuest(s, 1.0);
@@ -157,14 +161,12 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
     });
     // Tot. Kein Nachklang mehr, nur noch der Lautsprecher in der Mitte.
     s.cue('sfx:power_down');
-    await s.wait(3);
+    await s.wait(1.8);
     s.cue('ambient:0.5');
     s.cue('torch:on');
     await s.reach('hall.machine', { radius: 2.2, fallbackWait: 1, goal: T('ZIEL_HAL_4') });
     await band('A4_HAL_07', 3, { hum: false, label: T('A4_HAL_B') });
-    await s.wait(1.2);
-    await band('A4_HAL_07', 3, { hum: false, label: T('A4_HAL_B') });
-    await s.say('A4_HAL_08');
+    await s.wait(0.8);
     await s.say('A4_HAL_09');
     await s.say('A4_HAL_10');
     s.cue('door.unlock:tuer_hall');
@@ -175,7 +177,7 @@ export const echo = scene('act4.echo', 'act4', { spawn: 'archive', next: 'act4.r
       move(s, 'hall_anlage', 'run', false);
       sfx(s, 'tape_stop', 'hall_anlage', 1);
       ctx.completeness.erase(8);
-      await s.wait(2.5);
+      await s.wait(1.5);
     }
     await s.lead('zone.archive', T('ZIEL_HAL_6'), () => s.say(off ? 'A4_HAL_11' : 'A4_HAL_12'));
     ctx.flags.set('echo_off', off);
