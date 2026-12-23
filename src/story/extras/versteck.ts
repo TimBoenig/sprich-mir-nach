@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { rulesFor } from '@core';
 import type { Script } from '../script';
 import { horror } from '../horror';
+import { erinnert, merke } from './anlauf';
 import { T } from './text';
 import { aside, move, sfx, shock, situation } from './util';
 
@@ -42,7 +43,10 @@ export async function hide(s: Script): Promise<boolean> {
   const speaking = (): boolean => ctx.services.get('audio').voiceBusy?.() !== true && (mic.voiceClass === 'speech' || mic.voiceClass === 'shout');
   const open = (): boolean => !cam.eyesClosed && !(ctx.sensors.cameraLive && (cam.lookingAway || !cam.faceVisible));
   const rule = new Hiding(rulesFor(ctx.settings.difficulty).mercy);
-  const at: Vec = { ...SPOTS.stairs };
+  /** Wer den ersten Besuch schon überstanden hat, fängt nach einem Fund beim zweiten an. */
+  let visit = erinnert<{ visit: 1 | 2 }>(s)?.visit ?? 1;
+  merke(s, { visit });
+  const at: Vec = { ...(visit === 1 ? SPOTS.stairs : SPOTS.far) };
   let close = false, found = false, steps = 0;
 
   player.movementLocked = true;
@@ -95,34 +99,38 @@ export async function hide(s: Script): Promise<boolean> {
   try {
     await situation(s, 'versteck', async () => {
       goalFar();
-      await stand(2.2);
-      sfx(s, 'door_creak', 'boiler.gauge');
-      put('schief');
-      await stand(1.6);
-      await walk(SPOTS.furnace);
-      await stand(1.2);
-      if (!found) aside(s, 'A3_KEL_12');
-      await stand(3.6);
-      await walk({ x: 3.0, z: 1.5 }, { every: 0.42 });
-      await walk(SPOTS.front, { every: 0.7 });
-      await atDoor(4.5);
-      if (!found) {
-        goalFar();
-        sfx(s, 'knock', LOCKER, 0.7);
-        // Mit geschlossenen Augen liest niemand das neue Ziel: Juna sagt, wann sie wieder auf dürfen.
-        await s.hum('two');
-        await s.say('A4_RUE_02', { hum: false });
+      if (visit === 1) {
+        await stand(2.2);
+        sfx(s, 'door_creak', 'boiler.gauge');
+        put('schief');
+        await stand(1.6);
+        await walk(SPOTS.furnace);
+        await stand(1.2);
+        if (!found) aside(s, 'A3_KEL_12');
+        await stand(2.2);
+        await walk({ x: 3.0, z: 1.5 }, { every: 0.42 });
+        await walk(SPOTS.front, { every: 0.7 });
+        await atDoor(3.8);
+        if (!found) {
+          goalFar();
+          sfx(s, 'knock', LOCKER, 0.7);
+          // Mit geschlossenen Augen liest niemand das neue Ziel: Juna sagt, wann sie wieder auf dürfen.
+          await s.hum('two');
+          await s.say('A4_RUE_02', { hum: false });
+        }
+        await walk({ x: 3.0, z: 1.5 });
+        if (!found) { visit = 2; merke(s, { visit }); }
       }
-      await walk({ x: 3.0, z: 1.5 });
       await walk(SPOTS.far, { every: 0.42 });
+      if (visit === 2) put('schief');
       // Es ruft mit der Stimme des Spielers und lauscht, ob jemand antwortet.
       if (!found) { await s.say('A3_KEL_13'); }
-      await stand(2.5);
+      await stand(1.6);
       // Kurz ganz dunkel. Danach steht es wieder da, ohne einen Schritt.
       if (!found) {
         s.cue('ambient:0');
         s.cue(`actor.hide:${GUEST}`);
-        await stand(2.4);
+        await stand(2);
         at.x = SPOTS.front.x - 0.08; at.z = SPOTS.front.z;
         s.cue('ambient:1');
         shock(s, 'versteck_nah', 0.45);

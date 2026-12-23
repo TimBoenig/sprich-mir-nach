@@ -245,11 +245,14 @@ export class Director {
     }
   }
 
-  /** Ein Rohling hat erreicht: +12 %, zurück zum Speicherpunkt (der Kern macht den Respawn). */
+  /** Wie oft der Spieler im selben Abschnitt schon erreicht wurde. */
+  caught = 0;
+
+  /** Ein Rohling hat erreicht: +12 %, zurück zum Speicherpunkt (der Kern macht den Respawn). Jedes weitere Mal an derselben Stelle kostet halb so viel. */
   reached(): void {
     const c = this.o.completeness;
     this.counts.reached = (this.counts.reached ?? 0) + 1;
-    const gave = c.give(giveKey('reached'), GIVE_TABLE.reached.once!);
+    const gave = c.give(giveKey('reached'), GIVE_TABLE.reached.once! / 2 ** Math.min(2, this.caught++));
     this.o.emit({ type: 'completeness', value: c.value, delta: gave, kind: 'reached' });
     if (!this.checkFull()) this.die('reached');
   }

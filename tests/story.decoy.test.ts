@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { BAND, Listener, NEARER, PATROL, REACH, route, TRAP, WAYS, type Room } from '../src/story/extras/decoy';
+import { BAND, Listener, NEARER, PATROL, PROBE, REACH, route, TRAP, WAYS, type Room } from '../src/story/extras/decoy';
 import { personal, pick, ROUNDS, wrap } from '../src/story/extras/memory';
 import { phaseIndex } from '../src/story/extras/order';
 import { hasLine } from '../src/story/lines';
@@ -53,6 +53,26 @@ describe('Köder: der Lauscher', () => {
   it('ohne Geräusch geht er im hinteren Gang auf und ab', () => {
     const l = new Listener(all);
     for (let i = 0; i < 300; i++) { run(l, 1); expect(l.room).toBe('sonnengang'); expect(l.at.z).toBeLessThanOrEqual(PATROL[0].z + 0.01); }
+  });
+  it('horcht dicht vor dem Spieler: Wer stillhält, an dem geht er vorbei', () => {
+    const l = new Listener(all), feel = (loud: boolean, s: number, d = 1.2): string[] => { const r: string[] = []; for (let t = 0; t < s; t += 0.05) { const x = l.sense(0.05, d, loud); if (x) r.push(x); } return r; };
+    expect(feel(false, PROBE.seconds + 0.2)).toEqual(['start', 'past']);
+    expect(feel(false, PROBE.calm - 1)).toEqual([]);
+  });
+  it('wer dabei einen Laut macht, wird berührt, aber erst nach einer Schrecksekunde', () => {
+    const l = new Listener(all);
+    expect(l.sense(0.05, 1.2, true)).toBe('start');
+    const at = { ...l.at };
+    for (let t = 0.1; t < PROBE.grace; t += 0.05) expect(l.sense(0.05, 1.2, true)).toBeNull();
+    run(l, 2);
+    expect(l.at).toEqual(at);
+    expect([l.sense(0.05, 1.2, true), l.sense(0.05, 1.2, true)]).toContain('touch');
+  });
+  it('wer wegschleicht oder den Raum verlässt, den verliert er', () => {
+    const l = new Listener(all);
+    l.sense(0.05, 1.2, false);
+    expect(l.sense(0.05, Infinity, false)).toBeNull();
+    expect(l.listening).toBe(false);
   });
 });
 

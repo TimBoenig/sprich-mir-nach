@@ -48,6 +48,7 @@
   function targetPos(name) {
     const o = g.services.get('world').getObject(name); if (!o) return null;
     o.updateWorldMatrix(true, true); const m = o.matrixWorld.elements;
+    if (!m[12] && !m[14]) { const b = box(o); return { x: (b[0] + b[3]) / 2, y: b[1], z: (b[2] + b[5]) / 2, zone: false, sx: 0, sz: 0 }; } // Türen liegen im Ursprung, ihre Form steht woanders
     return { x: m[12], y: m[13], z: m[14], zone: name.startsWith('zone.'), sx: Math.hypot(m[0], m[1], m[2]), sz: Math.hypot(m[8], m[9], m[10]) };
   }
   // A* over 0.12 m grid, unlocked doors passable
@@ -118,7 +119,7 @@
     const now = g.time.now; let want = {}; B.own = false; const hands = window.__botExtra && window.__botExtra(g, goal, { walk, key, tap, aim, now, inPulse });
     if (!hands) act(want, now); if (B.lazy) want = {};
     if (!(hands && B.own)) for (const c of ['KeyC', 'KeyN', 'KeyK', 'KeyV', 'KeyB', 'KeyL', 'KeyX', 'Comma', 'Digit7', 'Digit8', 'Digit9', 'Digit0']) key(c, !!want[c]);
-    key('ShiftLeft', !!goal && goal.kind === 'go' && g.time.now - (B.chaseAt ?? -9) < 4 && !B.slow); // auf der Flucht rennen; __bot.slow: gehen
+    key('ShiftLeft', !!goal && goal.kind === 'go' && (goal.rule === 'racks' || g.time.now - (B.chaseAt ?? -9) < 4) && !B.slow); // auf der Flucht und zwischen den Rollregalen rennen; __bot.slow: gehen
     if (!goal || goal.kind === 'do') { if (!want.walk && !hands) key('KeyW', false); }
     // stuck handling
     if (goal && now - goalAt > (goal.sense === 'silent' || /listen|smile|eyes/.test(goal.sense || '') ? 260 : 150)) {

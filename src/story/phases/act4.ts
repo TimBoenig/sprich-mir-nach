@@ -188,9 +188,10 @@ export const act4: PhaseDef[] = [
   scene('act4.corridor', 'act4', { spawn: 'light', next: 'act4.morning', checkpoint: true, decay: 0.96 }, async (s) => {
     aside(s, 'A4_FLU_02');
     await flee(s, {
-      id: 'kopie', start: { room: 'lichtstudio', x: 3.0, z: 5.0 }, headStart: 4.6 - lateness(s.ctx) * 2, params: { color: 'paper' },
+      id: 'kopie', art: 'aufnahme', start: { room: 'lichtstudio', x: 3.0, z: 5.0 }, headStart: 4.8 - lateness(s.ctx) * 2, params: { color: 'paper' },
       rooms: ['lichtstudio', 'sonnengang', 'schneideraum', 'maske', 'sendesaal', 'foyer', 'empfang'],
-      doors: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'],
+      doors: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_buehne', 'tuer_foyer'],
+      shut: ['tuer_maske'], jam: 'tuer_saal', // Aufmachen kostet Zeit, hinter sich zumachen bringt welche
       goal: T('ZIEL_FLU_2'), target: 'zone.reception', hint: T('ZIEL_FLU_H', { taste: s.ctx.input.label('run') }), lookLine: 'A3_FLU_01', call: 'A4_FLU_03',
     });
     // Juna hat den Plan verlassen. Das Haus hält ihr Band an, und gleich darauf ist es ein schöner Morgen.

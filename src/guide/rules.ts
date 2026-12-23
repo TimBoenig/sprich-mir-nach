@@ -6,7 +6,7 @@
  */
 import { tr } from '../i18n/lang';
 
-export interface Rule { /** Das hilft. */ yes: string; /** Das kostet. */ no: string }
+export interface Rule { /** Das hilft. */ yes: string; /** Das kostet. */ no: string; /** Von selbst steht nur `yes` da, `no` erst auf Q und in der Pause: Wer verfolgt wird, liest nicht zwei Sätze. */ short?: boolean }
 
 const RULES = {
   blindFirst: () => ({
@@ -16,6 +16,7 @@ const RULES = {
   blanks: () => ({
     yes: tr('Sieh in den Raum und geh weiter. Solange du summst, schlafen sie.'),
     no: tr('Jedes Blinzeln ist ein Schritt auf dich zu. Drehst du den echten Kopf weg, laufen sie.'),
+    short: true,
   }),
   listen: () => ({
     yes: tr('Geh weiter, aber ohne einen Laut, bis die Lampe ausgeht. Atmen und Flüstern gehen.'),
@@ -28,6 +29,7 @@ const RULES = {
   margit: () => ({
     yes: tr('Geh rückwärts und behalt Margit im Blick. Summen hält sie an.'),
     no: tr('Blinzelst du oder siehst du weg, kommt sie einen Schritt näher.'),
+    short: true,
   }),
   offer: () => ({
     yes: tr('Du darfst ablehnen. Warte einfach, dann geht es weiter.'),
@@ -48,6 +50,12 @@ const RULES = {
   lures: () => ({
     yes: tr('Geh einfach weiter. Der Weg steht im Ziel, nicht in dem, was du hörst.'),
     no: tr('Hinter Türen, aus denen deine eigene Stimme kommt, steht jemand anderes.'),
+    short: true,
+  }),
+  shut: () => ({
+    yes: tr('Drück die Tür zu, bevor es da ist.'),
+    no: tr('Es kommt auf die Tür zu. Bleibst du stehen, hat es dich.'),
+    short: true,
   }),
   word: () => ({
     yes: tr('Sag das Wort auf den Monitoren, laut und immer wieder. Du darfst auch schweigen.'),
@@ -76,6 +84,7 @@ const RULES = {
   racks: () => ({
     yes: tr('Es ist immer nur ein Gang offen. Fahren die Regale zusammen, renn weiter bis ans Ende.'),
     no: tr('Bleibst du dazwischen stecken, drücken sie dich, und es kostet.'),
+    short: true,
   }),
   gaze: () => ({
     yes: tr('Bei Licht einfach weitergehen. Geht es aus: Augen zu, bis der Gong kommt.'),
@@ -90,8 +99,9 @@ const RULES = {
     no: tr('Das Band will, dass du stillhältst. Wer stillhält, schenkt seiner Kopie ein scharfes Gesicht.'),
   }),
   decoy: () => ({
-    yes: tr('Der Plan: Deine Stimme vom Band lockt ihn in Stimmkabine 1, du sperrst ihn dort ein.'),
-    no: tr('Er ist blind, aber er hört Rennen, Reden und Türen. Geduckt hört er dich kaum.'),
+    yes: tr('Er ist blind, aber er hört dich. Bleibt er dicht vor dir stehen, rühr dich nicht.'),
+    no: tr('Rennen, Reden und Türen locken ihn an. Der Plan: Deine Stimme vom Band lockt ihn in Stimmkabine 1.'),
+    short: true,
   }),
   dorm: () => ({
     yes: tr('Setzt sich jemand auf, flüstere „Schlaf gut“. Dann legt er sich wieder hin.'),
@@ -132,6 +142,7 @@ const RULES = {
   echo: () => ({
     yes: tr('Jedes Flüstern macht für ein paar Sekunden Licht. Zieh dabei die drei Vorhänge zu.'),
     no: tr('Bist du laut oder zu lange im Dunkeln, kommt es näher.'),
+    short: true,
   }),
   inventory: () => ({
     yes: tr('Eine halbe Minute: Augen zu, still, und auch vor deiner echten Kamera nicht bewegen.'),
@@ -144,10 +155,17 @@ const RULES = {
   erase: () => ({
     yes: tr('Halt deine echte Hand vor die Kamera: Dann bleibt deine Kopie stehen, und das Band wird gelöscht.'),
     no: tr('Sieht sie dich oder hört sie dich reden, kommt sie auf dich zu.'),
+    short: true,
+  }),
+  crowd: () => ({
+    yes: tr('Rennen. Kommen sie zu nah, ruf etwas: Sie bleiben stehen und müssen es nachsprechen.'),
+    no: tr('Jedes Mal hält es sie kürzer auf. Berühren sie dich zu oft, sitzt du wieder im Saal.'),
+    short: true,
   }),
   flee: () => ({
-    yes: tr('Rennen und nicht umsehen. Eine Tür, die du hinter dir zumachst, hält es kurz auf.'),
-    no: tr('Berührt es dich, kostet es, und es bleibt dir auf den Fersen.'),
+    yes: tr('Sie läuft genau deinen Weg ab, ein paar Sekunden später. Bleib in Bewegung und mach Türen hinter dir zu.'),
+    no: tr('Bleibst du stehen oder siehst du dich um, holt sie auf. Berührt sie dich zu oft, spult das Band zurück.'),
+    short: true,
   }),
   morning: () => ({
     yes: tr('Alles wie beim ersten Mal: weiter bis ans Ende. Etwas anders, auch ein Geräusch: umkehren.'),

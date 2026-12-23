@@ -4,6 +4,7 @@
  * Steht der Lauscher darin und sind beide Türen zu, ist er gefangen. Alles, was der Spieler selbst tut, hört er auch.
  */
 import * as THREE from 'three';
+import { rulesFor } from '@core';
 import type { WorldStage } from '../../dread';
 import { tr } from '../../i18n/lang';
 import { scene, type Script } from '../script';
@@ -33,7 +34,13 @@ const STEP = 0.55, EVERY = 0.65, WAIT_S = 9, TOUCH = 0.95;
 /** Runde ohne Geräusch: im hinteren Teil des Gangs auf und ab. */
 export const PATROL: Spot[] = [{ x: 4.3, z: -11.5 }, { x: 4.3, z: -15.5 }];
 
+/** Horchen: ab welchem Abstand (m), Zeit zum Erstarren, wie lange er lauscht, ab wann er einen verloren hat, und Ruhe danach. */
+export const PROBE = { near: 1.5, grace: 0.9, seconds: 3.4, lost: 2.6, calm: 6 } as const;
+
 const dist = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** Der Wendepunkt seiner Runde, der weiter weg liegt: Er dreht dem Spieler den Rücken zu. */
+const farther = (at: Spot, leg: number): number => { const [a, b] = PATROL.map((p) => dist(p, at)); return Math.abs(a - b) < 0.5 ? 1 - leg : a > b ? 0 : 1; };
 
 /** Der Weg durch offene Türen, als Liste der Türen. null: versperrt. */
 export function route(from: Room, to: Room, open: (door: string) => boolean): string[] | null {
@@ -61,6 +68,10 @@ export class Listener {
   private waiting = 0;
   private leg = 0;
   private acc = 0;
+  private tape = false;
+  /** Er steht vor jemandem, den er spürt, aber nicht hört: Sekunden seit Beginn, -1 sonst. */
+  private probing = -1;
+  private calm = 0;
   constructor(private open: (door: string) => boolean) {}
 
   get hunting(): boolean { return this.goal !== null; }
@@ -71,14 +82,38 @@ export class Listener {
     if (!path || dist(this.at, at) > reach * (tape ? 1 : this.deaf)) return false;
     this.goal = { room, at: { ...at } };
     this.waiting = WAIT_S;
+    this.tape = tape;
     return true;
   }
 
-  home(): void { this.at = { ...PATROL[1] }; this.room = 'sonnengang'; this.goal = null; this.waiting = 0; }
+  get listening(): boolean { return this.probing >= 0; }
+  /**
+   * Der Spieler ist im selben Raum, `d` Meter weit. Kommt der Lauscher ihm nah, fasst er nicht zu, sondern beugt sich vor und horcht.
+   * Wer dann ein paar Sekunden keinen Laut macht (`loud`: gehen, rennen, reden, Türen), an dem geht er vorbei. Schleichen ist kein Laut.
+   */
+  sense(dt: number, d: number, loud: boolean, mercy = 1): 'start' | 'touch' | 'past' | null {
+    this.calm = Math.max(0, this.calm - dt);
+    if (this.probing < 0) {
+      if (d < TOUCH && loud) return 'touch';
+      if (this.calm > 0 || d > (this.tape && this.goal ? TOUCH : PROBE.near)) return null;
+      this.probing = 0;
+      return 'start';
+    }
+    this.probing += dt;
+    if (d > PROBE.lost) { this.probing = -1; return null; }
+    if (loud && this.probing > PROBE.grace * mercy) { this.probing = -1; return 'touch'; }
+    if (this.probing < PROBE.seconds) return null;
+    this.probing = -1; this.calm = PROBE.calm;
+    if (!this.tape) { this.goal = null; this.leg = this.room === 'sonnengang' ? farther(this.at, this.leg) : this.leg; }
+    return 'past';
+  }
+
+  home(): void { this.probing = -1; this.calm = 0; this.at = { ...PATROL[1] }; this.room = 'sonnengang'; this.goal = null; this.waiting = 0; }
 
   /** Ein Bild weiter. true, wenn er einen Schritt gemacht hat. */
   update(dt: number): boolean {
-    if ((this.acc += dt) < (this.goal ? EVERY : EVERY * 1.8)) return false;
+    if (this.listening) return false;
+    if ((this.acc += dt) < (this.goal || this.calm > 0 ? EVERY : EVERY * 1.8)) return false;
     const passed = this.acc;
     this.acc = 0;
     if (this.goal && this.room === this.goal.room && dist(this.at, this.goal.at) < 0.75) {
@@ -122,7 +157,7 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.p
   const stage = ctx.services.tryGet('worldStage') as Stage | undefined;
   const mic = ctx.sensors.mic, clips = ctx.services.get('clips'), ui = ctx.services.get('ui');
   if (!stage || !s.obj('zone.control')) { await s.say('A3_KOE_01'); s.next(); return; }
-  const world = stage.world, run = ++runs;
+  const world = stage.world, run = ++runs, mercy = rulesFor(ctx.settings.difficulty).mercy;
   const isOpen = (id: string): boolean => (world.door(id)?.openness ?? 1) > 0.15;
   const enemy = new Listener(isOpen);
   const me = (): Room | null => { const r = world.currentRoom; return r === 'sonnengang' || r === 'regie' || r === 'stimmkabine_1' ? r : null; };
@@ -131,7 +166,8 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.p
   let device: { room: Room; at: Spot; next: number } | null = null, unheard = 0;
   let playing: { stop(): void; setVolume(v: number): void } | null = null, playUntil = 0;
   const last = { x: ctx.player.position.x, z: ctx.player.position.z, step: 0 };
-  const noise = (reach: number): void => { const room = me(), p = ctx.player.position; if (active && room && enemy.hear(room, p, reach)) { ears(p); warn(); } };
+  let loudAt = -9;
+  const noise = (reach: number): void => { if (reach !== REACH.crouch) loudAt = ctx.time.now; const room = me(), p = ctx.player.position; if (active && room && enemy.hear(room, p, reach)) { ears(p); warn(); } };
   /** Die Trichter klappen dorthin, wo es herkam. */
   const ears = (at: Spot): void => s.cue(`prop.call:${FIGURE}`, { fn: 'horche', args: [at.x, at.z, 1.2] });
   let warned = -99;
@@ -177,7 +213,17 @@ export const decoy = scene('act3.decoy', 'act3', { spawn: 'light', next: 'act3.p
     if (device && ctx.time.now >= device.next) { device.next = ctx.time.now + REPEAT_S; runTape(); }
 
     if (enemy.update(dt)) { show(); sfx(s, 'barefoot_step', FIGURE, 0.95); }
-    if (me() === enemy.room && dist(p, enemy.at) < TOUCH && !talking) {
+    if (talking) return;
+    const felt = enemy.sense(dt, me() === enemy.room ? dist(p, enemy.at) : Infinity, ctx.time.now - loudAt < 0.2, mercy);
+    if (felt === 'start') {
+      // Kein Schlag: Alles wird still, und er ist ganz nah.
+      ears(p);
+      s.cue(`prop.call:${FIGURE}`, { fn: 'lookAt', args: [p.x, p.z, 85, 0, 16] });
+      ctx.services.get('audio').duck?.(0.85, PROBE.seconds);
+      sfx(s, 'breath', FIGURE, 1.4);
+      s.sub('SUB_81');
+    } else if (felt === 'past') { s.cue(`prop.call:${FIGURE}`, { fn: 'setHead', args: [0, 0, 0] }); sfx(s, 'creak', FIGURE, 0.6); }
+    if (felt === 'touch') {
       caught++;
       ctx.completeness.give('give.reached', 5);
       shock(s, 'lauscher', 0.9);

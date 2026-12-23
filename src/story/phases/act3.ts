@@ -3,6 +3,8 @@ import type { PhaseDef } from '@core';
 import { scene } from '../script';
 import { horror } from '../horror';
 import { eraseTape, reelRuns, safeRoom } from './act2';
+import { erinnert } from '../extras/anlauf';
+import { drueckt, falscheTueren } from '../extras/tuerzu';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 import { auditFolder } from '../extras/folder';
@@ -12,24 +14,22 @@ export const act3: PhaseDef[] = [
   // A3.1 lures: your voice calls from the wrong doors while you walk past them
   scene('act3.lures', 'act3', { spawn: 'hall', next: 'act3.cutting', checkpoint: true, decay: 0.72 }, async (s) => {
     const { ctx } = s;
-    for (const d of ['lure.door1', 'lure.door2']) s.offer(d, tr('Öffnen'), () => {
-      s.cue(`door.open:${d}`); s.cue('blank.behindDoor');
-      ctx.bus.emit('horror:scare', { id: 'lure.wrong', intensity: 0.8 });
-      void s.say('A3_LOC_05').catch(() => {});
-      horror(ctx).blankReached?.('lure');
-    });
     // Unangekündigt und im Gehen: Aus jeder Tür, an der er vorbeikommt, ruft der Spieler sich selbst. Wohin es geht, steht die ganze Zeit da.
     const inside = (): boolean => s.near('zone.cutting');
     const voices = async (): Promise<void> => {
       const calls = [['lure:wrong1', 'A3_LOC_01', 'lure.door1'], ['lure:right', 'A3_LOC_04', ''], ['lure:wrong2', 'A3_LOC_02', 'lure.door2'], ['lure:behind', 'A3_LOC_03', '']] as const;
       for (const [cue, id, door] of calls) {
         if (door) await s.until(() => inside() || s.near(door, 3.2), 9);
-        if (inside()) break;
+        await s.until(() => !drueckt());
+        if (inside() || !s.alive) return;
         s.cue(cue); await s.say(id);
       }
-      await s.say('A3_LOC_06');
     };
-    await Promise.all([voices(), s.reach('zone.cutting', { fallbackWait: 2, goal: tr('Geh in den Schneideraum. Hör nicht auf deine eigene Stimme'), rule: 'lures', hint: tr('Die Türen, hinter denen du dich selbst hörst, sind falsch. Juna summt im Schneideraum.') })]);
+    // Gefangen: Beide Lügen kennt er schon, es bleibt nur das Summen.
+    if (erinnert(s)) { s.cue('lure:right'); await s.say('A3_LOC_04'); await falscheTueren(s); }
+    else await Promise.all([voices(), falscheTueren(s)]);
+    if (!s.alive) return;
+    await s.say('A3_LOC_06');
     s.next();
   }),
 

@@ -1461,7 +1461,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_BLICK_H | UI | Mach die Augen zu. Mit offenen Augen steigt die Zahl. | Hinweis |
 | ZIEL_BLG_2 | UI | Geh ins Lichtstudio, die Tür ist links |  |
 | ZIEL_KOE_1 | UI | Hol leise das Diktiergerät aus der Regie |  |
-| ZIEL_KOE_1H | UI | Der Lauscher hört Rennen, Reden, Türen und den Auslöser der Kamera. Geduckt hört er dich kaum. |  |
+| ZIEL_KOE_1H | UI | Der Lauscher hört Rennen, Reden, Türen und den Auslöser der Kamera. Geduckt hört er dich kaum. Bleibt er vor dir stehen, rühr dich nicht. |  |
 | ZIEL_KOE_2 | UI | Sprich einen Satz auf das Band |  |
 | ZIEL_KOE_3 | UI | Leg das Band in Stimmkabine 1 ab ({taste}) |  |
 | ZIEL_KOE_3H | UI | Nach dem Ablegen dauert es fünf Sekunden, bis es spricht. Du kannst es wieder aufheben. |  |
@@ -1825,8 +1825,9 @@ Technik und Aufbau: docs/story.md, Abschnitt 25.
 | ZIEL_VER_3 | UI | Es steht vor dir. Augen zu! |  |
 | ZIEL_VER_H | UI | Sprich nicht. Mach die Augen zu, sobald es vor der Tür steht, und erst wieder auf, wenn es geht. | Hinweis |
 | ZIEL_FLU_1 | UI | Lauf ans hintere Ende des Sonnengangs! |  |
+| ZIEL_FLU_1H | UI | {taste} halten zum Rennen. Kommen sie zu nah, ruf laut etwas: Sie müssen es nachsprechen und bleiben so lange stehen. | Hinweis |
 | ZIEL_FLU_2 | UI | Lauf zum Empfang, hinten herum durch den Schneideraum! |  |
-| ZIEL_FLU_H | UI | {taste} halten zum Rennen. Nicht umsehen. Türen hinter dir zumachen hält es auf. | Hinweis |
+| ZIEL_FLU_H | UI | {taste} halten zum Rennen. Nicht umsehen, nicht stehen bleiben. Türen hinter dir zumachen hält sie auf. | Hinweis |
 
 ### Fassung 7: Der Plan und der Anruf zu Hause
 

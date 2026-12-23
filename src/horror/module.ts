@@ -46,6 +46,8 @@ declare module '@core/types' {
     remember?(key: string, value: string | number | boolean): void;
     /** Story-Schock (z. B. Kipp-Moment). Ignoriert das Budget. */
     scriptedShock?(id: string, intensity?: number): void;
+    /** Schreien kostet gerade nichts (Flucht vor dem Publikum). Endet spätestens mit dem Abschnitt. */
+    screamFree?(on: boolean): void;
   }
 }
 
@@ -125,7 +127,7 @@ export default defineModule({
         // `until` beendet früher; ohne `until` läuft die Dauer ab.
         goal: o.until ? (() => { const t0 = ctx.time.now; return () => o.until!() || ctx.time.now - t0 >= o.duration; })() : undefined,
       }),
-      blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false, blinkAllowance: tune().blinkAllowance }), {
+      blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false, blinkAllowance: tune().blinkAllowance * (1 + 0.12 * Math.min(3, sys.director.caught)) }), {
         goal: o.goal, extra: o.listen ? [new Listen({ duration: 0, waves: [6, 4], provocations: ['bang'], marginDb: tune().marginDb })] : [],
       }),
       voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null, marginDb: tune().marginDb })),
@@ -149,10 +151,11 @@ export default defineModule({
       registerClip: (id, buffer) => { sys.hasClip(id); if (buffer) clipBuffers.set(id, buffer); else if (buffer === null) clipBuffers.delete(id); },
       remember: (k, v) => sys.remember(k, v),
       scriptedShock: (id, intensity) => sys.scriptedShock(id, intensity),
+      screamFree: (on) => { sys.senses.screamFree = on; },
     });
 
     ctx.bus.on('act:change', ({ to }) => sys.setAct(ACT_MAP[to] ?? 1));
-    ctx.bus.on('phase:change', ({ to }) => { sys.director.stufe = stufe(to); });
+    ctx.bus.on('phase:change', ({ from, to }) => { sys.director.stufe = stufe(to); sys.senses.screamFree = false; if (from !== to) sys.director.caught = 0; });
     sys.director.stufe = stufe(ctx.director.current);
     ctx.bus.on('player:respawn', () => sys.abortAll());
     ctx.bus.on('game:start', () => sys.abortAll());
