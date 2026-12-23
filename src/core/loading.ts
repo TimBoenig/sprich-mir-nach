@@ -6,7 +6,16 @@ const root = (): HTMLElement | null => (typeof document === 'undefined' ? null :
 /** Fortschritt 0 bis 1. */
 export function loadingProgress(k: number): void { root()?.style.setProperty('--k', String(k)); }
 
-export function loadingDone(): void { root()?.remove(); }
+let box: HTMLElement | null = null;
+export function loadingDone(): void { const el = root(); if (el) { box = el; el.remove(); } }
+
+/** Die Anzeige noch einmal zeigen: Jemand war schneller durchs Menü, als das Haus fertig wurde. */
+export function loadingAgain(): void {
+  if (!box || root()) return;
+  document.body.append(box);
+  const span = box.querySelector('span');
+  if (span) span.textContent = tr('Der erste Start dauert länger, danach geht es schneller.');
+}
 
 /** Dem Browser ein Bild gönnen, bevor er lange rechnet. Im Hintergrund-Tab gibt es keine Bilder, daher die Frist. */
 export function nextPaint(): Promise<void> {

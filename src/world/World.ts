@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WorldEvents } from './core/events';
 import { cullOutside, FULL_SCREEN, throughOpening, type ScreenRect } from './core/portals';
+import { Sammler } from './core/sammler';
 import { circleTouchesBox, pointInRect, resolveCircle, type Box } from './core/collision';
 import {
   applyPatch, connectionDims, DEFAULT_ROOM_H, floorHeightIn, sharedEdge, validateWorldDef, WALL_T,
@@ -88,6 +89,10 @@ export interface RoomRuntime {
   bounds: THREE.Box3;
   visible: boolean;
   fensterBoxen?: THREE.Box3[];
+  /** Fasst stehende Dinge zu wenigen Zeichenaufrufen zusammen. */
+  sammler?: Sammler;
+  /** Weltzeit, zu der der Raum gebaut wurde. */
+  gebaut?: number;
 }
 
 interface ConnRuntime { def: ConnectionDef; enabled: boolean; door?: Door }
@@ -145,6 +150,7 @@ export class World implements WorldContext {
 
   constructor(opts: WorldOptions) {
     this.scene = opts.scene; this.camera = opts.camera; this.def = opts.def; this.input = opts.input;
+    this.hookScene();
     this.style = opts.style ?? createFallbackStyle(opts.scene);
     this.materials = new MaterialCache(this.style);
     const errs = validateWorldDef(opts.def);
@@ -322,6 +328,8 @@ export class World implements WorldContext {
     }
     this.applyLights(rt);
     rt.group.visible = rt.visible;
+    rt.sammler = undefined; rt.gebaut = this.time;
+    if (this.bau?.rt === rt) this.bau = null;
     this.colliderCache = null;
   }
 
@@ -709,7 +717,24 @@ export class World implements WorldContext {
     if (this.ownPlayer && input.dropPressed && this.heldItem) this.dropItem();
     this.updateTriggers();
     this.runMutations(dt);
+    this.sammeln();
   }
+
+  /** Räume, die man sieht oder gleich sehen kann, in kleinen Schritten zusammenfassen (core/sammler.ts). */
+  private sammeln(): void {
+    if (!this.bau) {
+      const nah = (rt: RoomRuntime): boolean => rt.visible || [...this.conns.values()].some((c) => (c.def.a === rt.id && this.rooms.get(c.def.b)?.visible) || (c.def.b === rt.id && this.rooms.get(c.def.a)?.visible));
+      // Frisch umgebaut wird oft noch gerückt und gestellt: kurz warten
+      const offen = [...this.rooms.values()].filter((rt) => !rt.sammler && this.time - (rt.gebaut ?? 0) > 0.5);
+      const rt = !offen.length ? undefined : offen.find((r) => r === this.current) ?? offen.find((r) => r.visible) ?? offen.find(nah);
+      if (!rt) return;
+      rt.sammler = new Sammler(rt.group, rt.def.x - WALL_T, rt.def.z - WALL_T);
+      this.bau = { rt, schritte: rt.sammler.bauen() };
+    }
+    const end = performance.now() + 1.5;
+    do { if (this.bau.schritte.next().done) { this.bau = null; return; } } while (performance.now() < end);
+  }
+  private bau: { rt: RoomRuntime; schritte: Generator<void, void, void> } | null = null;
 
   /**
    * Kamerafahrt (src/kino): Raum, Licht und Sichtbarkeit richten sich nach diesem Punkt statt nach dem Spieler. Gilt sofort,
@@ -810,6 +835,18 @@ export class World implements WorldContext {
     return false;
   }
 
+  /** Alles, was im jetzigen Kamerabild gezeichnet würde, dazu Leuchtendes in diesen Räumen, das gerade noch aus ist. */
+  inView(): THREE.Object3D[] {
+    const show = this.cullRooms(), out = new Set<THREE.Object3D>(), frustum = new THREE.Frustum();
+    this.scene.updateMatrixWorld();
+    this.camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
+    this.scene.traverseVisible((o) => { const mesh = o as THREE.Mesh; if (!mesh.isMesh || !o.frustumCulled || mesh.geometry && frustum.intersectsObject(mesh)) out.add(o); });
+    for (const rt of this.rooms.values()) if (rt.group.visible) rt.group.traverse((o) => { if (((o as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.isShaderMaterial) out.add(o); });
+    show();
+    return [...out];
+  }
+
   /**
    * Blendet für ein einziges Bild alle Räume aus, die durch keine Türöffnung im Blickfeld liegen. `visible` der Räume (Licht,
    * Veränderungen hinter dem Rücken) bleibt unberührt. Der Aufrufer zeichnet und ruft danach die Rückgabe auf.
@@ -850,7 +887,7 @@ export class World implements WorldContext {
     }
     for (const [id, clips] of shown) if (this.rooms.get(id)!.def.open) frei.push(...clips);
     this.frei = frei;
-    const hidden: THREE.Object3D[] = [];
+    const hidden = this.kurzWeg;
     for (const rt of this.rooms.values()) if (rt.group.visible && !shown.has(rt.id) && !this.hasStrays(rt)) { rt.group.visible = false; hidden.push(rt.group); }
     // Türen zwischen zwei ausgeblendeten Räumen
     for (const c of this.conns.values()) if (c.door?.object.visible && [c.def.a, c.def.b].every((id) => !this.rooms.get(id)?.group.visible)) { c.door.object.visible = false; hidden.push(c.door.object); }
@@ -859,8 +896,7 @@ export class World implements WorldContext {
       if (p.group.visible && this.radius(p.group) < 0.014 * p.group.position.distanceTo(cam)) { p.group.visible = false; hidden.push(p.group); }
     }
     this.ausschnitte = shown;
-    this.hookScene();
-    return () => { this.ausschnitte = null; this.showCulled(); for (const g of hidden) g.visible = true; };
+    return () => { this.ausschnitte = null; this.showCulled(); for (const g of hidden) g.visible = true; hidden.length = 0; };
   }
 
   /** Alles vor dem Haus (surroundings.ts). Wird nur gezeichnet, wo eine Öffnung ins Freie im Bild ist. */
@@ -880,6 +916,9 @@ export class World implements WorldContext {
     if (this.hooked) return;
     this.hooked = true;
     this.scene.onBeforeRender = (renderer, _scene, camera) => {
+      // Räume, die niemand sieht, reihum: Von dort kann etwas woandershin gehängt worden sein
+      let i = 0;
+      for (const rt of this.rooms.values()) if (i++ === this.wach || rt.group.visible) rt.sammler?.pruefen(this.kurzWeg);
       const cuts = this.ausschnitte;
       if (!cuts || camera !== this.camera) return;
       const map = (renderer as THREE.WebGLRenderer).shadowMap as THREE.WebGLShadowMap & { render(...a: unknown[]): void; __welt?: boolean };
@@ -888,6 +927,7 @@ export class World implements WorldContext {
         const render = map.render;
         map.render = (...a) => { this.showCulled(); render.apply(map, a); };
       }
+      for (const rt of this.rooms.values()) if (rt.group.visible && rt.sammler) for (const k of rt.sammler.koerper) { k.layers.mask = 0; this.culled.push(k); }
       this.projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       for (const [id, clips] of cuts) {
         const rt = this.rooms.get(id)!;
@@ -898,6 +938,8 @@ export class World implements WorldContext {
     };
   }
   private hooked = false;
+  /** Nur für das laufende Bild unsichtbar. */
+  private readonly kurzWeg: THREE.Object3D[] = [];
   private readonly radien = new WeakMap<THREE.Object3D, number>();
   /** Halbe Raumdiagonale einer Requisite, einmal vermessen. */
   private radius(o: THREE.Object3D): number {

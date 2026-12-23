@@ -38,6 +38,17 @@ export function guessLevel(gpu: string): AutoLevel {
   return 'medium';
 }
 
+/**
+ * Was die Startstufe nach einer kurzen Messung am Titelbild sein soll. `ms`: schnellstes Bild (Prozessor und Grafikkarte zusammen) auf
+ * der geratenen Stufe. Volle Räume kosten rund das Doppelte. Namen täuschen: Firefox nennt nur eine ähnliche Karte, Laptops drosseln.
+ */
+export function measuredLevel(guess: AutoLevel, ms: number): AutoLevel {
+  if (!(ms > 0)) return guess;
+  if (guess === 'high') return ms > 24 ? 'low' : ms > 12 ? 'medium' : 'high';
+  if (guess === 'medium') return ms > 18 ? 'low' : ms < 4 ? 'high' : 'medium';
+  return ms < 4 ? 'medium' : 'low';
+}
+
 export interface AutoStep { level: AutoLevel; scale: number }
 
 /**
