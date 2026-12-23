@@ -79,7 +79,7 @@ Bis zum 23.12. trugen alle Erscheinungen aus `src/dread` den gewöhnlichen Gast.
 | `blindekuh` | sechs fremde Hände halten ihr Augen und Mund zu, die Arme kommen aus ihrem Rücken | Augen-zu-Phase und Inventur (`closeup.ts`) | `offen`, `schrei`: die Hände lassen nacheinander los |
 | `kauernde` | nasses Haar bis auf den Boden, dahinter nur Haut und ein halber Mund | `corner` | `offen`: der Mund grinst |
 
-- Der Nachahmer (`mimic`) bleibt mit Absicht ein gewöhnlicher Gast: Er wirkt nur, wenn man ihn zuerst für einen Menschen hält.
+- Den Nachahmer als gewöhnlichen Gast gibt es nicht mehr. Nachmachen ist die Sache der Kopie (`docs/dread.md`, „Die Kopie“).
 - Zubehör in `src/world/style/wesenteile.ts`. Es richtet sich nach den Gesichtsformen, deshalb müssen die Szenen nichts davon wissen: `setFace('schrei')` genügt. Bei der Kauernden teilt sich dabei das Haar vor dem Gesicht. Keins bringt ein Licht mit.
 - Das Haar der Kauernden sind 74 gerechnete Ketten, die auf Schultern, Knien und Boden liegen. Weiter als 14 m weg ruht die Rechnung.
 - Die Bilder lädt `warmup.ts` als Letztes vorab, weil die Figuren in keinem Raum stehen.

@@ -14,7 +14,7 @@ import { horror } from '../horror';
 import { gazeWalk } from './blick';
 import { T } from './text';
 import { lager } from './marsch';
-import { around, beside, freeSpot, move, sfx, shock } from './util';
+import { around, beside, freeSpot, move, sfx, shock, sofaPlatz } from './util';
 import type { ClipId } from '../../tv/programme';
 import { spiegelung } from './spiegelung';
 import { forWhomOnTv } from './forWhom';
@@ -215,8 +215,9 @@ export const extraPhases: PhaseDef[] = [
     await s.wait(0.8);
     await spiegelung(s);
     await s.wait(1.1);
-    const g = freeSpot(s, beside(s), 1.0);
-    s.cue('actor.place:tv_gast', { room: 'wartezimmer', wx: g.x, wz: g.z, face: true });
+    // Es ist die Kopie: dieselben geschlossenen Augen wie eben im Glas. Wer sie lange genug ansieht, dem macht sie sie auf.
+    const sofa = s.obj('warte_sofa')?.getWorldPosition(new THREE.Vector3()), f = ctx.player.forward(), g = sofa ? sofaPlatz(sofa, ctx.player.position, f) : freeSpot(s, beside(s), 1.0);
+    s.cue('actor.place:tv_gast', { room: 'wartezimmer', wx: g.x, wz: g.z, face: !sofa, rot: 'rot' in g ? g.rot : 0, params: { color: 'paper', ...(sofa && { pose: 'sitzen' }) } });
     s.cue('torch:on');
     shock(s, 'sendeschluss', 0.8);
     await s.say('A3_TV_09');

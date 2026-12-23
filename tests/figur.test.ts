@@ -136,9 +136,8 @@ describe('Einmalige Figuren', () => {
   });
 
   it('jede Erscheinung hat ihren eigenen Körper, ist nie heil und bekommt ihr Zubehör', () => {
-    const { follower, peek, mimic, corner, skitter } = KOERPER;
+    const { follower, peek, corner, skitter } = KOERPER;
     expect(new Set([follower, peek, corner, skitter, 'blindekuh'])).toEqual(new Set(WESEN));
-    expect(mimic).toBeUndefined(); // der Nachahmer soll wie ein gewöhnlicher Mensch dastehen
     for (const wer of WESEN) {
       expect([festerZustand(wer), ohneSchild(wer)], wer).toEqual(['leer', true]);
       const fig = createGestalt(materials, { seed: 0.4, wer }), netze = (): number => { let n = 0; fig.traverse((o: THREE.Object3D) => { if ((o as THREE.Mesh).isMesh) n++; if ((o as THREE.Light).isLight) throw new Error(`${wer} bringt ein Licht mit`); }); return n; };

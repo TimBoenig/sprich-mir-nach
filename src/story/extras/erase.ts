@@ -15,6 +15,8 @@ const HOME = { x: 3.0, z: 5.2 };
 /** Schritt der Kopie in Metern, Takt in Sekunden: langsamer als der Spieler, aber sie hält nie an. */
 const STEP = 0.45, EVERY = 0.62, TOUCH = 0.75;
 const ERASE_S = 6;
+/** Ab hier (Meter) sieht man von ihr im dunklen Studio zuerst zwei helle Augen, näher zeigt sie ihr Gesicht. */
+const AUGEN_AB = 2.6;
 /** Was auf den drei Bändern ist, in der Reihenfolge des Löschens. */
 const TAPES: { clip: string; done: string; plea: string }[] = [
   { clip: 'NAME', done: 'A4_ERA_04', plea: 'A4_ERA_K1' },
@@ -31,14 +33,20 @@ export function stepTowards(from: { x: number; z: number }, to: { x: number; z: 
 
 class Copy {
   private acc = 0;
+  private hell = false;
   private blind = false;
   private at = new THREE.Vector3();
   constructor(private s: Script) {}
-  home(): void { this.s.cue(`actor.place:${COPY}`, { room: 'lichtstudio', ...HOME, face: true, params: { color: 'paper', pose: 'gerade' } }); this.sync(); }
+  home(): void { this.hell = false; this.s.cue(`actor.place:${COPY}`, { room: 'lichtstudio', ...HOME, face: true, params: { color: 'paper', pose: 'gerade' } }); this.sync(); }
   put(p: { x: number; z: number }): void { this.s.cue(`actor.place:${COPY}`, { room: 'lichtstudio', wx: p.x, wz: p.z, face: true }); this.sync(); }
   hide(): void { this.s.cue(`actor.hide:${COPY}`); }
   /** Sie sieht durch die Kamera des Spielers: verdeckt fallen ihr die Augen zu. */
   setBlind(an: boolean): void { this.blind = an; this.s.cue(`prop.call:${COPY}`, { fn: 'setBlind', args: [an] }); }
+  /** Solange die Kamera frei ist, sieht sie: Dann verraten ihre Augen, wo sie steht und wie schnell sie kommt. */
+  augen(): void {
+    const an = !this.blind && this.distance() > AUGEN_AB;
+    if (an !== this.hell) { this.hell = an; this.s.cue(`prop.call:${COPY}`, { fn: 'setLeuchten', args: [an] }); }
+  }
   private sync(): void { this.s.obj(COPY)?.getWorldPosition(this.at); if (this.blind) this.setBlind(true); }
   distance(): number { const p = this.s.ctx.player.position; return Math.hypot(p.x - this.at.x, p.z - this.at.z); }
   /** Ein Bild weiter. true, wenn sie den Spieler berührt. */
@@ -73,6 +81,7 @@ export const erase: PhaseDef = scene('act4.erase', 'act4', { spawn: 'light', nex
   const stop = s.every((dt) => {
     const b = blind();
     if (b !== dark) { dark = b; copy.setBlind(b); s.cue(`torch:${b ? 'off' : 'on'}`); s.cue('room.lights:lichtstudio', { on: !b }); }
+    copy.augen();
     if (!chase) return;
     talk = b && (mic.voiceClass === 'speech' || mic.voiceClass === 'shout') ? talk + dt : 0;
     if (talk > 0.3) { if (heard === 0) s.sub('SUB_76'); heard = 1; } else heard = Math.max(0, heard - dt);

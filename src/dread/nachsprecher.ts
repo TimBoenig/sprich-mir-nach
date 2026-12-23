@@ -1,6 +1,7 @@
 /**
- * Der Nachsprecher: Er wiederholt mit der Stimme des Spielers, was dieser gerade gesagt hat, und kommt mit jedem Satz näher.
- * Reine Logik ohne Browser (tests/dread.besuch.test.ts). Darstellung und Ton: besuch.ts.
+ * Der Nachsprecher: wiederholt mit der Stimme des Spielers, was dieser gerade gesagt hat, und kommt mit jedem Satz näher.
+ * Seit 23.12. ist es die Kopie (`kopie_worte`): Sie hat jetzt auch die Stimme.
+ * Reine Logik ohne Browser (tests/dread.besuch.test.ts). Darstellung und Ton: kopie.ts.
  *
  * Regeln, die der Spieler ohne Erklärung herausfinden kann:
  *  - Wer schweigt, wird ihn los. Er fängt einmal von selbst an, um eine Antwort herauszulocken.

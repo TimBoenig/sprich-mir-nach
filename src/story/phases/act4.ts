@@ -157,6 +157,8 @@ export const act4: PhaseDef[] = [
     await s.say('A4_UHR_04');
     const songFailed = ctx.flags.get('song_result') === 'failed';
     if (songFailed) await s.say('A4_RUE_08');
+    // Auf dem Weg nach oben hält ihm jemand die Tür zum Lager auf.
+    ctx.bus.emit('dread:wunsch', { id: 'kopie_tuer' });
     await s.lead('zone.blanks', T('HOR_INV_Z0'), async () => {
       // Immer: Ohne diesen Satz käme die Durchsage A4_PLN_05 („weicht vom Plan ab“) aus dem Nichts.
       await s.say('A4_PLN_04');
