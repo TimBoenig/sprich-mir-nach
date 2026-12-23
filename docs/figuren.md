@@ -1,23 +1,66 @@
-# Figuren (Fassung 4, 22.12.)
+# Figuren (Fassung 5, 23.12.)
 
-Tims Urteil über Fassung 3 (Puppe im Kittel mit Gipsmaske): schlechtes Modell, und schon vor dem Kippen eine Horrorfigur. Seither gibt es echte menschliche Körper in zwei Zuständen. Bild: `docs/art/figuren-fassung4.jpg`.
+Tims Urteil über Fassung 3 (Puppe im Kittel mit Gipsmaske): schlechtes Modell, und schon vor dem Kippen eine Horrorfigur. Seither gibt es echte menschliche Körper in zwei Zuständen. Fassung 4 hatte davon zwei, Herr und Dame. Fassung 5 hat zehn Gäste. Bild: `docs/art/gaeste.jpg`.
 
 | Zustand | Wann | Aussehen |
 |---|---|---|
-| **heil** | Verfall unter 0.3, also Akt 1 | Gäste von 1979: Herr im braunen Anzug, Dame im petrolfarbenen Kleid. Freundliches Gesicht, ruhige Haltung, kein Nummernschild |
+| **heil** | Verfall unter 0.3, also Akt 1 | Zehn Gäste von 1979 in Sonntagskleidung. Freundliches Gesicht, ruhige Haltung, kein Nummernschild |
 | **leer** | ab Verfall 0.3, also ab dem Kippen | Dieselben Leute: grau, hager, nasses Haar vor dem Gesicht, weiße Augen, verdreckte Kleidung, lange Finger, 7 % größer, Schild „ANDENKEN“ |
 
 Gewechselt wird nur, wenn der Spieler wegsieht, blinzelt, weit weg ist oder den Raum gerade betritt. Starrt er neun Sekunden lang, geschieht es vor seinen Augen. Passt zur Geschichte: Die Rohlinge waren Gäste.
 
+## Die zehn Gäste
+
+| Name | Wer | Woran man ihn erkennt |
+|---|---|---|
+| `herr` | Mitte 30 | brauner Nadelstreifen, Streifenkrawatte, Einstecktuch |
+| `oma` | über 70, 1,60 m | graue Dauerwelle, Brille, Blümchenkleid, Spitzkragen, Perlenkette |
+| `student` | 20 | Afro, Schnauzer, Ringelpulli, Jeans mit Schlag |
+| `sekretaerin` | Ende 20 | Turmfrisur, Hornbrille, Bluse mit Kreisen, Tweedrock |
+| `opa` | über 70 | Glatze, Hornbrille, Pullunder mit Rauten |
+| `maedel` | 18 | glattes blondes Haar, Sommersprossen, Rollkragen, Cordhose mit Schlag |
+| `vertreter` | 45 | Halbglatze, Walrossbart, Koteletten, Karosakko, breite Krawatte |
+| `dame` | Mitte 30 | Pagenkopf, petrolfarbenes Kleid mit Punkten und Schluppe |
+| `lehrer` | 40 | Locken, Vollbart, Nickelbrille, grünes Cordsakko über Rollkragen |
+| `mutter` | 30 | dunkle Locken, langes rotes Blumenkleid |
+
+**Wer wo steht.** Ohne `wer` entscheidet `gastFuer(id)` in `figur.ts`: Der Name vor der Zahl gibt den Anfang, die Zahl zählt weiter. `gang_r_1` bis `gang_r_4` sind also vier verschiedene Leute, und dieselbe ID ist immer dieselbe Person. Neue Gruppen deshalb durchnummerieren und `wer` weglassen. `wer` nur setzen, wenn es genau dieser Mensch sein muss (Gruppenbild, der Gast in `dread/besuch.ts`).
+
+**Ansehen.** `/src/world/style/demo/gaeste.html?wer=oma,opa&leer=1&shot=ganz|kopf|hand|seite|hinten&pose=sitzen&fern=1`.
+
 ## Im Code
 
-- `src/world/style/figur.ts`: lädt `public/figur/*.bin` und `*.webp`, Klasse `Figur` (ein Netz mit 20 Gelenken, Füße inbegriffen, vier Gesichtsformen `zu`, `offen`, `laecheln`, `schrei`). Ab 5 m wird ein grobes Netz mit rund 6 000 statt 24 000 Dreiecken gezeichnet.
+- `src/world/style/figur.ts`: lädt `public/figur/*.bin` und `*.webp`, Klasse `Figur` (ein Netz mit 20 Gelenken, Füße inbegriffen, vier Gesichtsformen `zu`, `offen`, `laecheln`, `schrei`). Ab gut 4 m wird ein grobes Netz mit 4 700 bis 7 000 statt 22 000 bis 33 000 Dreiecken gezeichnet. Wer sein Netz schon hat, erscheint sofort und wartet nicht auf die übrigen. Die Bilder werden neben dem Spiel ausgepackt, auf Niedrig in halber Breite, und `warmup.ts` lädt die Leute der Nachbarräume vorab auf die Grafikkarte.
 - `src/world/style/gestalten.ts`: `createGestalt(materials, { wer, leer, variant, pose … })`, Haltungen `POSES`, `HEILE_POSES` für vorher, `STANDING_POSES` für nachher. `variant: 'verhuellt'` legt ein Laken darüber.
 - `src/world/style/gestaltMotion.ts`: Bewegung, Mimik und der Wechsel heil/leer (Abschnitt Bewegung). `setFace('zu' | 'offen' | 'schrei' | null)`: `offen` ist aufgerissene Augen und Grinsen, `schrei` der ausgerenkte Kiefer.
 - `src/world/style/gang.ts`: Beine aus Fußzielen und die Schrittbilder, reine Rechnung (`tests/gang.test.ts`).
-- Requisiten `rohling` (Parameter `wer: 'herr' | 'dame'`, sonst nach der ID) und `schlaefer`.
+- Requisiten `rohling` und `schlaefer`, beide nach der ID (siehe oben).
 - Links (`shoulderL` …) liegt bei -X, die Figur schaut nach +Z. Gelenke haben in Ruhe keine Drehung, die Arme hängen.
 - Testszene: `/src/world/style/demo/gestalten.html?wer=dame&decay=0.9&pose=haengend&shot=nah`, mit `decay=0.05` heil.
+
+## Morgenroth
+
+Tims Urteil vom 22.12.: Der Vater im Keller sah aus wie jeder andere Geist. Seither hat er einen eigenen Körper (`wer: 'morgenroth'`, `public/figur/morgenroth.*`): alter Mann, weißes Haar und Bart bis auf die Brust, Strickjacke mit Mottenlöchern, wie er auf dem Titelbild der Zeitschrift aussah, nur Jahrzehnte später. Er wird nie `leer` und trägt kein Schild.
+
+- `src/world/props/morgenroth.ts`: Requisite `morgenroth` (api: `kopf`, `kopfhoerer`, `mitsprechen`, `hand`, `finger`, `traene`, `wach`) und `gespinst`, das Tonband um Mann und Sessel mit dem Stamm in den Schacht (`world.md`, „Archiv“). Der ganze Raum läuft und steht mit der Szene (`werk()` in `vater.ts`).
+- Haltung `versunken`. Er kippt nie nach dem Spieler und schaut ihn nie an, bis er in Ende C die Augen öffnet.
+- In `vorlagen.py`: `bart`, `alt` (Falten, Flecken), `strick`, und bei der Frisur `frei` (hält Strähnen vom Gesicht weg).
+
+## Einmalige Figuren
+
+Tims Wunsch vom 22.12. nach der Vater-Szene: viel mehr davon, nichts, was sich wiederholt. Wichtige Figuren bekommen nie das Standardmodell. Neben Morgenroth haben vier einen eigenen Körper:
+
+| Figur | Aussehen | Was es erzählt | Im Code |
+|---|---|---|---|
+| **Margit** (0416) | leer: über Augen und Nase ist glatte Haut gewachsen, ein halber Mund ist übrig, am Rand Gips, die Brille hängt an der Kette. heil: Lehrerin um die 60 mit Dutt, Brille, Strickjacke, Karorock | Das Haus hat ihr Gesicht. Wer ihr Maske und Namen gibt, bekommt sie zurück | `wer: 'margit'`, api `maske(an)`, Geste `mahnen` |
+| **Die Kopie** (0417) | Kapuzenpullover wie jemand von heute, unter 30 % aus Vorspannband und Tonband gewickelt, unter 50 % halb fertig, darüber ganz. Ab 50 % trägt sie das Webcam-Bild des Spielers | Man sieht, wie viel man schon hergegeben hat | `wer: 'kopie'` oder `color: 'paper'`, `kopieStand.prozent` in `zubehoer.ts` |
+| **Der Lauscher** (`act3.decoy`) | glatte Haut statt Augen, vernähter Mund, vier Hörtrichter aus Messing | Er ist blind. Die Trichter klappen dorthin, wo es laut war, auf ihn selbst schaut er nie | `wer: 'lauscher'`, api `horche(x, z, sekunden)` |
+| **Der Nachhall** (`act4.echo`) | Stamm aus Tonband, 2,4 m, elf Gesichter und sechs Arme stecken darin. Er gleitet | Was von allen übrig ist. Auf jeden lauten Ton gehen die Münder nacheinander auf, wie ein Echo | Requisite `nachhall`, api `rufe(stärke)` |
+
+- Fester Zustand (`EIGEN` in `gestalten.ts`): Lauscher und Kopie sind immer `leer`, Morgenroth immer `heil`. Margit wechselt wie die Gäste, in ihren Szenen bestimmt `setZustand('heil' | 'leer' | null)`.
+- Juna sagt über die Kopie „blass wie Papier“, und im Spiel darf man genau sie nicht ansehen. Sie muss deshalb in jeder Stufe hell bleiben.
+- Das Webcam-Bild auf der Kopie läuft über `MirrorFace` wie im Spiegel: nur im Grafikspeicher, nie gespeichert, nicht im Streamer-Modus, ohne Kamera gemaltes Gesicht.
+- Bauen: `zugewachsen` (Haut über dem Gesicht), `dutt`, `kapuze`, `band` (Stufen, je ein Bild `_band`, `_halb`) in `vorlagen.py`. Zubehör wie Brille, lose Bänder und Trichter entsteht in `src/world/style/zubehoer.ts`.
 
 ## Bewegung
 
@@ -40,7 +83,9 @@ Neue Erscheinung: Ort in kleinen Schritten versetzen (`changeProp(…, 'now')`, 
 
 `tools/figur/` macht aus der MakeHuman-Grundform fertige Dateien. Körpermaße, Kleidung, Frisuren und Farben stehen in `vorlagen.py`, Schnitt und Gewichte in `bauen.py`, die gemalte Oberfläche in `malen.py`, das grobe Netz in `vereinfachen.py`. Aufruf steht oben in `bauen.py`, rund zehn Sekunden je Figur. Danach `npx vitest run tests/figur.test.ts`.
 
-Eine weitere Figur: Eintrag in `vorlagen.py`, Name in `FIGUREN` (`figur.ts`).
+**Kleidung der Gäste.** `tracht` im Eintrag schaltet den neuen Weg ein: `teile.py` legt Kragen, Revers, Krawatte, Schluppe, Knöpfe, Gürtel, Taschen, Brille, Kette, Bart und Frisur als eigene Formen auf den Körper, `stoffe.py` malt Nadelstreifen, Tweed, Karo, Cord, Strick, Rauten, Blumen, Kreise und Jeans dazu Falten und Nähte. `leeren()` macht aus jedem Gast die leere Fassung. Morgenroth, Margit, Kopie und Lauscher laufen weiter über den alten Weg.
+
+Ein weiterer Gast: Eintrag in `GAST` (`vorlagen.py`), beide Fassungen bauen, Name in `GAESTE` (`figur.ts`). Eine andere Figur: Name in `FIGUREN`.
 
 ## Herkunft und Lizenz
 
@@ -53,3 +98,6 @@ Körper, Gesichtsformen und Gelenkgewichte: MakeHuman-Grundform „hm08“ und F
 - Das Netz wird beim Anklicken als Quader geprüft. Ganz ohne Treffer ließe sich Margit an der Tür nicht ansprechen.
 - Bewegung nur als Film beurteilen. Einzelbilder der Haltungen sahen gut aus, das Springen dazwischen nicht.
 - Bei geneigtem Rumpf (Kriechen, Kauern, Zupacken, Decke) muss der Kopf im Raum gerechnet werden, sonst sieht man statt des Gesichts den Scheitel.
+- Leute unterscheidet man von weitem an Umriss, Haar und Stoffmuster, nicht am Gesicht. Deshalb hat jeder Gast eine eigene Frisurform und ein eigenes Muster.
+- Brillen, Kragen und Knöpfe als echte Formen kosten aus der Nähe Dreiecke, im groben Netz fallen sie weitgehend weg. Voll besetzte Räume (Rohlingslager) nach jeder Änderung zählen.
+- Kleider immer auch mit `pose=sitzen` und `pose=schritt` ansehen. Der Rock folgt vorn ganz dem Schenkel, das Oberteil nur dem Becken, sonst stoßen Beine durch den Stoff.

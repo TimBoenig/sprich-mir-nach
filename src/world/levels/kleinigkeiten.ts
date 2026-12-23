@@ -26,6 +26,10 @@ const HH = room(10, 2, 2.5), RL = room(9, 7.4, 3), S = room(5, 5.5), SL = room(4
 
 const PLAN: Record<string, Satz> = {
   vorplatz: { immer: [
+    // Fassade: Klinkersockel mit Farbstreifen, Markisen, Eingang (props/fassade.ts)
+    V.an('fassadenband', 'n', 2.12, 0, { w: 4.24 }), V.an('fassadenband', 'n', 9.98, 0, { w: 8.44 }),
+    V.an('markise', 'n', 2.5, 0, { w: 1.95 }), V.an('markise', 'n', 7.5, 0, { w: 1.95 }), V.an('markise', 'n', 11.8, 0, { w: 2.15 }),
+    V.an('kugelleuchte', 'n', 3.72, 0), V.an('kugelleuchte', 'n', 6.42, 0), V.an('sprechstelle', 'n', 4.08, 0), V.an('hausnummer', 'n', 6.0, 2.0), V.an('regenrohr', 'n', 0.32, 0), V.an('regenrohr', 'n', 13.0, 0),
     i('fahrrad', at(12.0, 0.08)), V.an('blumenkasten', 'n', 7.5, 0.72, { w: 1.7 }), V.an('blumenkasten', 'n', 2.5, 0.72, { w: 1.7 }),
     i('gartenzwerg', at(3.45, 0.45, 25)), i('milchflaschen', at(5.95, 0.3)), i('gartenbank', at(8.95, 4.55, 180), { w: 1.2 }),
     i('laub', at(2.2, 3.4), { w: 3.2, d: 2.4, n: 90 }), i('laub', at(8.2, 3.6), { w: 3.4, d: 2.4, n: 90 }), i('laub', at(12.6, 3.6), { w: 2.4, d: 2.2, n: 50 }), i('laub', at(5.0, 0.5), { w: 1.6, d: 0.5, n: 14 }),
@@ -34,27 +38,27 @@ const PLAN: Record<string, Satz> = {
   empfang: {
     tag: [i('sonnenlicht', wall({ w: 8, d: 6 }, 's', 1.5, 0, 0), { schraeg: -0.4 }), i('sonnenlicht', wall({ w: 8, d: 6 }, 's', 6.5, 0, 0), { schraeg: -0.4 }), i('sonnenlicht', wall({ w: 8, d: 6 }, 's', 4.0, 0, 0), { w: 1.2, sill: 0.1, h: 2, schraeg: -0.4 })],
     immer: [
-      E.an('postfaecher', 'w', 2.4, 1.22, { w: 1.5, h: 0.7 }), i('stempel', at(1.72, 3.02, 90, 1.06)), i('schirmstaender', at(5.8, 5.72)),
+      E.an('postfaecher', 'w', 3.56, 1.62, { w: 0.5, h: 0.98 }), i('stempel', at(1.5, 3.02, 70, 1.06)), i('schirmstaender', at(5.8, 5.72)),
       E.an('goldplatte', 'n', 6.4, 1.32), E.an('goldplatte', 'n', 7.0, 1.32, { color: 'coral', text: tr('Für 200 Stimmen') }), E.an('goldplatte', 'n', 7.6, 1.32, { text: tr('Für 400 Stimmen') }),
       E.an('foto', 's', 5.32, 1.75, { w: 0.42, bild: 'technik' }), E.an('pinnwand', 'n', 3.1, 1.45, { w: 0.6, h: 0.5 }), i('zeitungsstaender', at(6.6, 5.75, 180)),
     ],
     nacht: [
       i('papiere', at(3.3, 3.2), { n: 14, spread: 0.7 }), i('papiere', at(2.4, 1.0), { n: 6, spread: 0.4 }), i('spuren', at(4.4, 3.4, 172), { len: 4.2 }), i('deckenloch', at(5.4, 3.0, 20, 2.8)),
-      E.an('abdruecke', 'n', 5.25, 1.25, { w: 0.6, n: 4 }), E.an('gekritzel', 'e', 5.3, 1.35, { w: 1.1, h: 1.2, zeilen: 11 }), i('koffer', at(1.6, 5.66, 175), { n: 3, tags: ['0409', '0411', '0416'] }), E.webe('n'), E.webe('e'),
+      E.an('abdruecke', 'n', 5.25, 1.25, { w: 0.6, n: 4 }), i('koffer', at(1.6, 5.66, 175), { n: 3, tags: ['0409', '0411', '0416'] }), E.webe('n'), E.webe('e'),
     ],
   },
 
   wartezimmer: {
     tag: [i('sonnenlicht', wall({ w: 5, d: 6 }, 's', 2.6, 0, 0), { w: 2, schraeg: -0.4 }), ...[1.7, 4.0].map((z) => i('sonnenlicht', wall({ w: 5, d: 6 }, 'e', z, 0, 0), { w: 1.4, schraeg: 0.7, flach: 0.9 }))],
     immer: [
-      i('schaukelpferd', at(3.35, 0.55, 190)), i('teddy', at(3.2, 5.42, 180, 0.56)), i('spielzeug', at(1.45, 0.75)),
+      i('schaukelpferd', at(3.2, 0.6, 200)), i('teddy', at(2.12, 3.72, -45, 0.46)), i('spielzeug', at(1.45, 0.75)),
       // Aus dem Namen wird, was man hier soll
       i('bauklotz', at(2.35, 0.95, 5), { text: 'SONNI', texte: [tr('STILL'), tr('SPRICH'), tr('BLEIB')] }),
       W.an('gardine', 'e', 1.7, 0, { w: 1.6 }), W.an('gardine', 'e', 4.0, 0, { w: 1.6 }),
       // In Kinderhöhe auf dem Holz, deshalb etwas weiter vor der Wand
       ...[0, 1, 4].map((nr, k) => i('zeichnung', wall({ w: 5, d: 6 }, 'n', 1.75 + k * 0.38, 0.6 + (k % 2) * 0.04, 0.035), { nr, schief: k * 3 - 3 })),
     ],
-    nacht: [W.an('kinderbild', 'n', 3.4, 0.62, { w: 1.1, viele: true }), i('papiere', at(2.9, 2.6), { n: 8, spread: 0.6 }), i('deckenloch', at(1.4, 3.2, 90, 2.8)), W.an('abdruecke', 'w', 1.6, 1.4, { w: 0.6, n: 3 }), W.webe('n'), W.webe('w')],
+    nacht: [W.an('kinderbild', 'n', 3.4, 0.62, { w: 1.1, viele: true }), i('papiere', at(1.1, 2.4), { n: 8, spread: 0.6 }), i('deckenloch', at(0.8, 5.0, 90, 2.8)), W.an('abdruecke', 'w', 1.6, 1.4, { w: 0.6, n: 3 }), W.webe('n'), W.webe('w')],
   },
 
   sonnengang: {
@@ -64,7 +68,7 @@ const PLAN: Record<string, Satz> = {
     ],
     tag: [G.an('pinnwand', 'w', 13.15, 1.5, { w: 0.85, text: tr('Heute lächeln\nwir alle!') }), i('bandwagen', at(2.76, 8.85, 90)), i('schirmstaender', at(2.78, 17.05))],
     nacht: [
-      G.an('gekritzel', 'w', 5.25, 1.35, { w: 1.7, h: 1.4, zeilen: 12 }), G.an('gekritzel', 'w', 13.1, 1.35, { w: 1.3, h: 1.3 }), G.an('abdruecke', 'e', 9.6, 1.25, { w: 0.8, n: 5 }), G.an('abdruecke', 'e', 12.0, 1.1, { w: 1.2, n: 7 }), G.an('abdruecke', 'w', 9.9, 1.2, { w: 0.8 }),
+      G.an('gekritzel', 'w', 5.25, 1.35, { w: 1.7, h: 1.4, zeilen: 12 }), G.an('abdruecke', 'e', 9.6, 1.25, { w: 0.8, n: 5 }), G.an('abdruecke', 'e', 12.0, 1.1, { w: 1.2, n: 7 }), G.an('abdruecke', 'w', 9.9, 1.2, { w: 0.8 }),
       i('deckenloch', at(1.7, 12.4, 0, 2.8)), i('deckenloch', at(1.4, 4.2, 180, 2.8)), i('papiere', at(1.2, 11.2), { n: 10, spread: 0.7 }), i('spuren', at(0.75, 7.5), { len: 5 }), i('bandsalat', at(2.6, 13.2), { r: 0.3 }), G.webe('n'), G.webe('s'),
     ],
   },
@@ -76,7 +80,7 @@ const PLAN: Record<string, Satz> = {
   teekueche: {
     immer: [
       i('kuehlschrank', at(1.68, 3.69, 180)), i('kuechenkram', at(0.68, 0.24, 0, 0.9), { teile: ['kaffee'] }), T.an('gewuerzbord', 'n', 1.25, 1.42), i('haengelampe', at(2.6, 2.7, 0, 2.8), { len: 1.05 }), T.an('jalousie', 'e', 2.0, 2.24, { w: 1.78, h: 0.5 }),
-      T.an('foto', 'w', 3.1, 1.55, { art: 'landschaft', w: 0.5, nr: 11 }), T.an('zeichnung', 's', 2.55, 1.5, { nr: 3, w: 0.26, schief: 3 }), i('kuechenkram', at(2.95, 2.82, 0, 0.74), { teile: ['tassen'] }),
+      T.an('foto', 'w', 3.1, 1.55, { art: 'landschaft', w: 0.5, nr: 11 }), T.an('zeichnung', 's', 2.55, 1.5, { nr: 3, w: 0.26, schief: 3 }), i('kuechenkram', at(2.1, 2.44, 0, 0.74), { teile: ['tassen'] }),
     ],
     nacht: [i('scherben', at(3.4, 1.35)), T.an('abdruecke', 'w', 3.2, 1.0, { w: 0.7, h: 0.8 }), T.an('fleck', 's', 2.9, 2.1, { w: 1.1, h: 0.9 }), T.webe('n'), T.webe('s')],
   },
@@ -94,8 +98,8 @@ const PLAN: Record<string, Satz> = {
     i('koffer', at(9.68, 1.15, -88), { n: 3, tags: ['0388', '0402', '0408'] }), i('schleifspur', at(6.6, 1.0, 90), { len: 3.6 }), i('papiere', at(3.4, 0.9), { n: 7, spread: 0.5 }), HH.webe('n'), HH.webe('s'), HH.webe('e'),
   ] },
   rohlingslager: { immer: [
-    i('koffer', at(0.32, 0.45, 90), { n: 4, tags: ['0390', '0391', '0395', '0399'] }), i('koffer', at(0.32, 1.25, 84), { n: 3, tags: ['0404', '0405'] }), i('koffer', at(0.33, 2.05, 95), { n: 2, tags: ['0416', '0417'] }), RL.an('gekritzel', 'e', 3.0, 1.3, { w: 1.9, h: 1.4, zeilen: 12 }), RL.an('abdruecke', 'n', 6.2, 1.2, { w: 0.9 }),
-    i('deckenloch', at(4.9, 3.1, 0, 3)), i('deckenloch', at(2.3, 5.6, 90, 3)), i('hausschuhe', at(2.6, 6.9), { n: 5, color: 'petrol' }), i('papiere', at(7.2, 3.1), { n: 8, spread: 0.6 }), RL.an('fleck', 'w', 1.3, 2.3, { w: 1.6, h: 1.2 }), RL.webe('n', 0.8), RL.webe('e', 0.8), RL.webe('w', 0.8),
+    i('koffer', at(0.32, 0.45, 90), { n: 4, tags: ['0390', '0391', '0395', '0399'] }), i('koffer', at(0.32, 1.25, 84), { n: 3, tags: ['0404', '0405'] }), i('koffer', at(0.33, 2.05, 95), { n: 2, tags: ['0416', '0417'] }), RL.an('gekritzel', 'n', 2.4, 1.3, { w: 1.9, h: 1.4, zeilen: 12 }), RL.an('abdruecke', 'n', 6.2, 1.2, { w: 0.9 }),
+    i('deckenloch', at(4.9, 3.1, 0, 3)), i('deckenloch', at(2.3, 5.6, 90, 3)), i('papiere', at(7.2, 3.1), { n: 8, spread: 0.6 }), RL.webe('n', 0.8),
   ] },
   schneideraum: { immer: [
     i('steckfeld', at(4.15, 5.26, 180), { h: 1.75 }), i('filmgalgen', at(4.72, 1.35, -90)), i('bandsalat', at(1.7, 3.5), { r: 0.45, n: 9 }), i('bandsalat', at(3.1, 2.3), { r: 0.35 }), i('schreibtischlampe', at(3.22, 3.06, -120, 0.74)), i('papiere', at(2.35, 3.05, 10, 0.742), { n: 3, spread: 0.05 }),
@@ -108,9 +112,9 @@ const PLAN: Record<string, Satz> = {
   ] },
 
   archiv: { immer: [
-    i('karteischrank', wall({ w: 14, d: 12 }, 'n', 9.9, 0, 0.23), { w: 1.26, h: 1.45 }), i('leiter', at(10.6, 6.35), { h: 2.2 }), i('bandwagen', at(5.1, 10.9, 25)), i('bandsalat', at(6.6, 9.9), { r: 0.6, n: 12 }), i('bandsalat', at(4.7, 6.1), { r: 0.4 }), i('bandsalat', at(7.2, 4.2), { r: 0.35 }),
+    i('karteischrank', wall({ w: 14, d: 12 }, 'n', 9.9, 0, 0.23), { w: 1.26, h: 1.45 }), i('leiter', at(11.4, 6.44), { h: 2.2 }), i('bandwagen', at(5.1, 10.9, 25)), i('bandsalat', at(13.2, 2.7), { r: 0.35 }),
     i('gedenkecke', at(13.95, 4.0, -90), { n: 12 }), ...[0, 1, 2, 3, 4].map((k) => A.an('foto', 'e', 3.3 + k * 0.35, k % 2 ? 1.4 : 1.0, { art: 'bildnis', w: 0.26, ratio: 1.25, nr: 41 + k, mode: k === 2 ? 'heil' : 'zerkratzt' })),
-    i('papiere', at(12.2, 8.4), { n: 9, spread: 0.7 }), i('papiere', at(2.6, 4.4), { n: 8, spread: 0.6 }), i('koffer', at(13.62, 9.5, -92), { n: 4, tags: ['0101', '0117', '0143', '0166'] }), i('kabeltrasse', at(7, 9.9, 0, 3.1), { len: 13.6, haengt: 7 }), i('deckenloch', at(4.8, 9.9, 0, 3.1)), i('deckenloch', at(12.6, 5.2, 45, 3.1)),
+    i('papiere', at(12.2, 8.4), { n: 9, spread: 0.7 }), i('papiere', at(2.6, 4.4), { n: 8, spread: 0.6 }), i('koffer', at(13.62, 9.5, -92), { n: 4, tags: ['0101', '0117', '0143', '0166'] }), i('deckenloch', at(4.8, 9.9, 0, 3.1)), i('deckenloch', at(12.6, 5.2, 45, 3.1)),
     A.an('gekritzel', 'w', 8.4, 1.4, { w: 2.2, h: 1.7, zeilen: 13 }), A.an('fleck', 'n', 11.8, 2.2, { w: 2, h: 1.4 }), A.webe('n', 0.9), A.webe('e', 0.9), A.webe('s', 0.9), A.webe('w', 0.9),
   ] },
   junas_zimmer: { immer: [
@@ -130,7 +134,7 @@ const PLAN: Record<string, Satz> = {
   ] },
   kellertreppe: { immer: [KT.an('abdruecke', 'e', 3.0, 4.2, { w: 1, n: 6, zieh: 0.9 }), KT.an('gekritzel', 'w', 5.6, 2.4, { w: 1.3, h: 1.2 }), KT.webe('n', 0.8), KT.webe('e', 0.8)] },
   heizungskeller: { immer: [
-    HK.an('werkzeugwand', 'n', 7.95, 1.5), i('schaufel', wall({ w: 10, d: 7 }, 's', 7.0, 0, 0.02)), i('matratze', at(9.45, 2.95)), i('bauklotz', at(8.7, 2.2, -100), { text: tr('NICHT'), texte: [tr('HIER'), tr('BLEIB')] }), HK.an('kinderbild', 'e', 3.35, 0.85, { w: 1.0, viele: true }), HK.an('gekritzel', 'e', 5.75, 1.4, { w: 1.5, h: 1.3 }),
+    HK.an('werkzeugwand', 'n', 7.95, 1.5), i('matratze', at(9.45, 2.95)), i('bauklotz', at(8.7, 2.2, -100), { text: tr('NICHT'), texte: [tr('HIER'), tr('BLEIB')] }), HK.an('kinderbild', 'e', 3.35, 0.85, { w: 1.0, viele: true }), HK.an('gekritzel', 'e', 5.75, 1.4, { w: 1.5, h: 1.3 }),
     i('papiere', at(1.6, 3.2), { n: 7, spread: 0.6 }), HK.an('fleck', 'n', 4.3, 2.2, { w: 1.4 }), i('schleifspur', at(5.0, 3.6, 70), { len: 4 }), HK.webe('n', 0.9), HK.webe('e', 0.9), HK.webe('w', 0.9),
   ] },
   schlafsaal: { immer: [

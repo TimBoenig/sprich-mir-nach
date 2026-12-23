@@ -72,3 +72,33 @@ export function playSamples(ctx: AudioContext, x: Float32Array, sr: number, o: {
   src.start();
   return src;
 }
+
+/**
+ * Dieselbe Aufnahme, nur ängstlicher. `amount` 0 (unverändert) bis 1 (Panik). Bis etwa 0,3 fällt es ohne Vergleich kaum auf:
+ * etwas höher und schneller, ein Zittern von 8,5 Hz, ein Hochziehen am Satzanfang. Darüber kommen Beben und Atem dazu.
+ */
+export function fear(x: Float32Array, sr: number, amount: number, seed = 11): Float32Array {
+  const a = clamp(amount, 0, 1);
+  if (a <= 0 || !x.length) return Float32Array.from(x);
+  let s = seed >>> 0;
+  const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  const lift = 100 * a + 160 * a ** 3, shiver = 22 * a + 55 * a ** 3, start = 90 * a, sway = 25 * a;
+  const quake = 0.18 * a + 0.4 * a ** 3, air = Math.max(0, a - 0.45) * 0.5;
+  const out = new Float32Array(x.length); // schneller heißt nie länger
+  let peak = 0;
+  for (const v of x) peak = Math.max(peak, Math.abs(v));
+  const gate = peak * 0.06;
+  let pos = 0, n = 0, since = 0, quiet = 1, env = 0, last = 0;
+  while (pos < x.length - 1 && n < out.length) {
+    const k = Math.floor(pos), v = x[k] + (x[k + 1] - x[k]) * (pos - k), t = n / sr;
+    env += (Math.abs(v) - env) * (Math.abs(v) > env ? 0.02 : 0.0004);
+    if (env > gate) { if (quiet > 0.12) since = 0; quiet = 0; } else quiet += 1 / sr;
+    since += 1 / sr;
+    const cents = lift + shiver * Math.sin(2 * Math.PI * 8.5 * t) + sway * Math.sin(2 * Math.PI * 1.3 * t + 1) + start * Math.exp(-since / 0.18);
+    const noise = rnd() * 2 - 1, breath = (noise - last) * env * air;
+    last = noise;
+    out[n++] = v * (1 - quake * (0.5 + 0.5 * Math.sin(2 * Math.PI * 6.1 * t))) + breath;
+    pos += Math.pow(2, cents / 1200);
+  }
+  return out.slice(0, n);
+}

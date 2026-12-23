@@ -20,8 +20,8 @@ const score = (s: Script): Score => s.ctx.services.get('audio') as unknown as Sc
 /** Musik schon laden, solange noch gespielt wird. */
 export function prepareScores(s: Script, ...names: string[]): void { for (const n of names) void score(s).prepareScore?.(n); }
 
-/** Eine Folge mit ihrer Musik spielen. Kehrt immer zurück, auch übersprungen oder ohne Kamera-Dienst. */
-export async function drive(s: Script, music: string | null, shots: readonly Shot[], o: { hold?: 'black' | 'white' } = {}): Promise<void> {
+/** Eine Folge mit ihrer Musik spielen, danach Schwarz (`hold: null`: gleich zurück zum Spieler). Kehrt immer zurück, auch übersprungen oder ohne Kamera-Dienst. */
+export async function drive(s: Script, music: string | null, shots: readonly Shot[], o: { hold?: 'black' | 'white' | null } = {}): Promise<void> {
   const kino = s.ctx.services.tryGet('kino'), audio = score(s);
   if (!kino) return;
   const total = shots.reduce((n, x) => n + x.seconds, 0);
@@ -29,7 +29,7 @@ export async function drive(s: Script, music: string | null, shots: readonly Sho
   s.cue('situation.on:film');
   try {
     if (music) void audio.playScore?.(music, { fade: 0.05, room: 0.15 })?.catch?.(() => false);
-    void kino.play(shots, { hold: o.hold ?? 'black', follow: () => (music ? audio.scoreTime ?? 0 : 0) }).then((how) => {
+    void kino.play(shots, { hold: o.hold === null ? undefined : o.hold ?? 'black', follow: () => (music ? audio.scoreTime ?? 0 : 0) }).then((how) => {
       over = true;
       if (music && how !== 'end') audio.stopScore?.(0.5);
     });
@@ -61,16 +61,16 @@ const rush = (u: number): number => 0.12 * u + 0.88 * u ** 2.6;
 // ---------------------------------------------------------------- Ende A: Es sieht dir nach
 /** `soft`: mit der Einladung in der Tasche. Niemand winkt, das Haus geht einfach schlafen. */
 function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
-  const windows: [string, string, number, number, number, 'herr' | 'dame'][] = [
-    ['ende_f1', 'empfang', 1.5, 5.45, 17, 'dame'], ['ende_f2', 'empfang', 6.5, 5.45, 18.5, 'herr'],
-    ['ende_f3', 'wartezimmer', 10.4, 5.3, 20, 'dame'], ['ende_f4', 'wartezimmer', 11.3, 5.35, 21.5, 'herr'],
+  const windows: [string, string, number, number, number][] = [
+    ['ende_f1', 'empfang', 1.5, 5.45, 17], ['ende_f2', 'empfang', 6.5, 5.45, 18.5],
+    ['ende_f3', 'wartezimmer', 10.4, 5.3, 20], ['ende_f4', 'wartezimmer', 11.3, 5.35, 21.5],
   ];
   const lights = (on: boolean): void => { b.light('empfang', on); b.light('wartezimmer', on); };
   return [
     {
       // Mit eigenen Augen: hinaus in den Morgen
       seconds: 7, path: [[4, 1.62, 3.4], [4, 1.6, 6.4], [4, 1.62, 10.6]], look: [[4, 1.5, 24], [4.4, 1.9, 34], [5.4, 3.4, 44]], fov: [72, 60], shake: 1.1, ease: 'linear', fadeIn: { seconds: 1.4 },
-      onStart: () => { s.cue('dawn.outside'); decay(s, 0); lights(true); b.roof(); b.door('glastuer', true); b.door('tuer_empfang', false); },
+      onStart: () => { s.cue('dawn.outside'); decay(s, 0); lights(true); b.door('glastuer', true); b.door('tuer_empfang', false); },
       onFrame: cues([[4.6, () => { b.door('glastuer', false); b.sfx('door_close', 0.8, [4, 1.2, 6]); }]]),
     },
     {
@@ -80,7 +80,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
         b.doorLabel('glastuer', false);
         if (soft) return;
         decay(s, 0.45);
-        b.put('ende_glas', 'empfang', 4, 3.6, SOUTH, { wer: 'herr', color: 'paper' });
+        b.put('ende_glas', 'empfang', 4, 3.6, SOUTH, { color: 'paper' });
         b.call('ende_glas', 'setPose', 'gerade');
       },
       onFrame: (t) => {
@@ -97,7 +97,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
       onFrame: cues(soft ? [
         [6, () => b.light('wartezimmer', false)], [10, () => b.light('empfang', false)],
       ] : [
-        ...windows.map(([id, room, x, z, at, wer]): [number, () => void] => [at - 13, () => b.put(id, room, x, z, SOUTH, { wer })]),
+        ...windows.map(([id, room, x, z, at]): [number, () => void] => [at - 13, () => b.put(id, room, x, z, SOUTH)]),
         // Alle winken im selben Takt
         [10, () => { for (const id of ['ende_glas', ...windows.map((w) => w[0])]) { b.call(id, 'setArms', 0, 0); b.call(id, 'setGeste', 'winken'); } }],
         [12.4, () => { for (const id of ['ende_glas', ...windows.map((w) => w[0])]) b.call(id, 'setGeste', 'winken'); }],
@@ -113,7 +113,7 @@ function endingA(s: Script, b: Buehne, soft: boolean): Shot[] {
 /** Der ganze Weg vom Ausgang zurück in den Keller, rückwärts. */
 const BACK: P3[] = [[4, 1.6, 5.2], [4.2, 1.6, 1.5], [4.3, 1.55, -1.2], [4.3, 1.5, -8], [4.3, 1.5, -14.6], [3.4, 1.5, -15.9], [0.6, 1.5, -16], [-1.6, 1.5, -16], [-2.9, 1.4, -16.4], [-3.1, 0.7, -17.8], [-3.1, -1.4, -22], [-3.1, -1.5, -24.2], [-4.6, -1.55, -25.6]];
 function endingB(s: Script, b: Buehne): Shot[] {
-  const rows = Array.from({ length: 10 }, (_, i) => ({ id: `ende_g${i}`, x: i % 2 ? 5.35 : 3.25, z: -14.4 + i * 1.25, rot: i % 2 ? -90 : 90, wer: i % 3 ? 'herr' : 'dame' }));
+  const rows = Array.from({ length: 10 }, (_, i) => ({ id: `ende_g${i}`, x: i % 2 ? 5.35 : 3.25, z: -14.4 + i * 1.25, rot: i % 2 ? -90 : 90 }));
   const start = -15.4, speed = 1.12;
   const zAt = (t: number): number => start + t * speed;
   const lampZ = [-16.7, -13.7, -10.7, -7.7, -4.7, -1.7];
@@ -125,7 +125,7 @@ function endingB(s: Script, b: Buehne): Shot[] {
       onStart: () => {
         decay(s, 0.5); b.light('empfang', true);
         b.door('glastuer', false); b.door('tuer_empfang', false);
-        b.put('ende_ich', 'empfang', 4, 3, SOUTH, { wer: 'herr', color: 'paper' });
+        b.put('ende_ich', 'empfang', 4, 3, SOUTH, { color: 'paper' });
         b.call('ende_ich', 'setPose', 'gerade');
       },
       onFrame: (t) => {
@@ -140,9 +140,9 @@ function endingB(s: Script, b: Buehne): Shot[] {
         b.variant('sonnengang', null); b.light('sonnengang', true);
         for (let i = 0; i < 6; i++) b.lamp('sonnengang', i, false);
         b.hide('ende_ich');
-        b.put('ende_ich', 'sonnengang', 4.3, start, SOUTH, { wer: 'herr', color: 'paper' });
+        b.put('ende_ich', 'sonnengang', 4.3, start, SOUTH, { color: 'paper' });
         b.call('ende_ich', 'releaseHead'); b.call('ende_ich', 'setFace', null); b.call('ende_ich', 'setGang', 'gehen');
-        for (const r of rows) { b.put(r.id, 'sonnengang', r.x, r.z, r.rot, { wer: r.wer }); b.call(r.id, 'setPose', 'gerade'); }
+        for (const r of rows) { b.put(r.id, 'sonnengang', r.x, r.z, r.rot); b.call(r.id, 'setPose', 'gerade'); }
       },
       onFrame: (t) => {
         const z = zAt(t);
@@ -208,7 +208,7 @@ function endingB(s: Script, b: Buehne): Shot[] {
 
 // ---------------------------------------------------------------- Ende C: Alle gehen nach Hause
 function endingC(s: Script, b: Buehne): Shot[] {
-  const pairs = Array.from({ length: 9 }, (_, i) => ({ id: `ende_h${i}`, x: 3.75 + (i % 2) * 1.05 + (i % 3) * 0.08, z: -8.6 - i * 0.95, wer: i % 2 ? 'dame' : 'herr' }));
+  const pairs = Array.from({ length: 9 }, (_, i) => ({ id: `ende_h${i}`, x: 3.75 + (i % 2) * 1.05 + (i % 3) * 0.08, z: -8.6 - i * 0.95 }));
   const homes: (readonly (readonly [number, number])[])[] = [
     [[4, 3.6], [4, 12.4], [-9, 13]], [[4, 3.6], [4.2, 12.6], [17, 13]], [[4, 3.6], [3.7, 11.9], [2.4, 19], [-8, 21.8]], [[4, 3.6], [4.3, 12], [9, 21.8], [20, 21.9]],
   ];
@@ -219,7 +219,10 @@ function endingC(s: Script, b: Buehne): Shot[] {
       onStart: () => {
         decay(s, 0); b.light('archiv', true);
         b.cue('actor.hide:morgenroth'); b.cue('prop.show:morgenroth', { on: false });
-        b.put('ende_vater', 'archiv', -6.2, -26.58, 200, { pose: 'sitzen', wer: 'herr' });
+        // Das Band ist von ihm abgefallen, der Blick und das Wort sind da
+        b.cue('prop.show:archiv_gespinst', { on: false });
+        b.cue('prop.on:archiv_monitor', { on: true }); b.cue('prop.text:archiv_monitor', { text: '0001\n100 %' });
+        b.put('ende_vater', 'archiv', -6.2, -26.58, 200, { pose: 'sitzen', wer: 'morgenroth' });
         b.call('ende_vater', 'setHead', 0, 24, 0);
       },
       onFrame: (t) => {
@@ -234,7 +237,7 @@ function endingC(s: Script, b: Buehne): Shot[] {
         b.variant('sonnengang', null); b.light('sonnengang', true); b.light('empfang', true);
         for (let i = 0; i < 6; i++) b.lamp('sonnengang', i, true);
         b.door('tuer_empfang', true);
-        for (const p of pairs) { b.put(p.id, 'sonnengang', p.x, p.z, SOUTH, { wer: p.wer }); b.call(p.id, 'setGang', 'gehen'); }
+        for (const p of pairs) { b.put(p.id, 'sonnengang', p.x, p.z, SOUTH); b.call(p.id, 'setGang', 'gehen'); }
       },
       onFrame: (t) => { for (const [i, p] of pairs.entries()) b.move(p.id, p.x, p.z + Math.max(0, t - i * 0.12) * 0.52, SOUTH); },
       onEnd: () => { for (const p of pairs) b.hide(p.id); },
@@ -243,8 +246,8 @@ function endingC(s: Script, b: Buehne): Shot[] {
       // Hinaus, die Straße hinauf und hinunter
       seconds: 14, path: [[4.6, 1.3, 13.4], [4.5, 1.9, 17], [3.4, 3.8, 21], [2.2, 6.6, 25]], look: [[4, 1.45, 6], [4.2, 1.5, 7], [5.4, 1.6, 8]], fov: [48, 62], room: 'vorplatz',
       onStart: () => {
-        s.cue('day.outside'); b.door('glastuer', true); b.roof();
-        for (let i = 0; i < 8; i++) { b.put(`ende_w${i}`, 'empfang', 4, 2.2, SOUTH, { wer: i % 2 ? 'herr' : 'dame' }); b.call(`ende_w${i}`, 'setGang', 'gehen'); }
+        s.cue('day.outside'); b.door('glastuer', true);
+        for (let i = 0; i < 8; i++) { b.put(`ende_w${i}`, 'empfang', 4, 2.2, SOUTH); b.call(`ende_w${i}`, 'setGang', 'gehen'); }
       },
       onFrame: (t) => { for (let i = 0; i < 8; i++) b.walk(`ende_w${i}`, [[4 + (i % 2 ? 0.2 : -0.2), 2.2], ...homes[i % 4].slice(1)], t + 2.6 - i * 1.35, 1.2 + (i % 3) * 0.08); },
     },
@@ -264,12 +267,12 @@ function endingD(s: Script, b: Buehne): Shot[] {
   const seat: P3 = [-7.65, -1.95, -26.28];
   const around = (deg: number, r: number, y: number): P3 => [seat[0] + Math.sin((deg * Math.PI) / 180) * r, y, seat[2] + Math.cos((deg * Math.PI) / 180) * r];
   // Winkel um den Sessel: 180 ist vorn. Je Schlag kommen welche dazu, und alle rücken näher.
-  const crowd = [180, 150, 212, 128, 235, 166, 196, 112, 250, 141, 222, 158, 204].map((deg, i) => ({ id: `ende_k${i}`, deg, from: Math.floor(i / 2), wer: i % 3 ? 'herr' : 'dame' }));
+  const crowd = [180, 150, 212, 128, 235, 166, 196, 112, 250, 141, 222, 158, 204].map((deg, i) => ({ id: `ende_k${i}`, deg, from: Math.floor(i / 2) }));
   const gather = (step: number): void => {
     for (const [i, c] of crowd.entries()) {
       if (c.from > step) continue;
       const r = Math.max(0.95 + (i % 3) * 0.32, 2.6 - (step - c.from * 0.5) * 0.55 + (i % 4) * 0.2), p = around(c.deg, r, 0);
-      b.put(c.id, 'archiv', Math.max(-9.1, p[0]), Math.max(-28.8, p[2]), c.deg + 180, { wer: c.wer });
+      b.put(c.id, 'archiv', Math.max(-9.1, p[0]), Math.max(-28.8, p[2]), c.deg + 180);
     }
   };
   const hit = (seconds: number, step: number, path: P3 | P3[], look: P3, fov: [number, number], face = false): Shot => ({
@@ -297,7 +300,7 @@ function endingD(s: Script, b: Buehne): Shot[] {
         for (const c of crowd) b.hide(c.id);
         b.light('archiv', true); b.light('sendesaal', true); b.variant('sendesaal', null);
         // Die freien Plätze füllen sich (Belegung: PUBLIKUM in levels/neueRaeume.ts)
-        for (const [i, [row, place]] of FREE.entries()) b.put(`ende_p${i}`, 'sendesaal', SAAL.x + SAAL.rows[row] - 0.06, SAAL.z + SAAL.places[place], -90, { pose: 'sitzen', wer: i % 3 ? 'dame' : 'herr' });
+        for (const [i, [row, place]] of FREE.entries()) b.put(`ende_p${i}`, 'sendesaal', SAAL.x + SAAL.rows[row] - 0.06, SAAL.z + SAAL.places[place], -90, { pose: 'sitzen' });
       },
     },
     {

@@ -16,6 +16,8 @@ interface Frame { t: number; c: HTMLCanvasElement; smiling: boolean }
 
 export class MirrorFace {
   private mesh: THREE.Mesh | null = null;
+  /** Dasselbe Bild auf weiteren Gesichtern (die Reihe im Spiegel). */
+  private more = new Map<THREE.Object3D, THREE.Mesh>();
   private tex: THREE.CanvasTexture | null = null;
   private out: HTMLCanvasElement | null = null;
   private frames: Frame[] = [];
@@ -24,7 +26,8 @@ export class MirrorFace {
   private frozen: HTMLCanvasElement | null = null;
   delay = 0.5;
 
-  constructor(private ctx: GameContext) {}
+  /** `hell`: 1 im beleuchteten Spiegel, weniger, wo es dunkel ist und das Gesicht nicht leuchten soll. `weich`: ohne harten Rand. */
+  constructor(private ctx: GameContext, private hell = 1, private weich = false) {}
 
   private video(): HTMLVideoElement | null {
     if (this.ctx.settings.streamerMode) return null;
@@ -33,11 +36,13 @@ export class MirrorFace {
   }
 
   /** Call every frame while the mirror is on, with the copy's face anchor. */
-  update(dt: number, anchor: THREE.Object3D | undefined): void {
+  update(dt: number, anchor: THREE.Object3D | undefined, others: THREE.Object3D[] = []): void {
     const v = this.video();
     if (!anchor || !v) { this.detach(); return; }
     if (!this.mesh) this.attach(anchor);
     else if (this.mesh.parent !== anchor) anchor.add(this.mesh);
+    for (const [a, m] of this.more) if (!others.includes(a)) { m.removeFromParent(); this.more.delete(a); }
+    for (const a of others) if (!this.more.has(a)) { const m = this.mesh!.clone(); a.add(m); this.more.set(a, m); }
     this.acc += dt;
     if (this.acc >= 1 / FPS) { this.acc = 0; this.grab(v); }
     const now = this.ctx.time.now;
@@ -54,6 +59,13 @@ export class MirrorFace {
       g.beginPath(); g.ellipse(W / 2, H / 2, W / 2 - 2, H / 2 - 2, 0, 0, Math.PI * 2); g.clip();
       g.drawImage(show, 0, 0);
       g.restore();
+      if (this.weich) {
+        // Rand auslaufen lassen, sonst klebt das Gesicht wie ein Foto in der Kapuze
+        g.save(); g.globalCompositeOperation = 'destination-in'; g.scale(W / H, 1);
+        const m = g.createRadialGradient(H / 2, H / 2, H * 0.3, H / 2, H / 2, H * 0.49);
+        m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = m; g.fillRect(0, 0, H, H); g.restore();
+      }
       this.tex!.needsUpdate = true;
     }
   }
@@ -68,6 +80,8 @@ export class MirrorFace {
   }
 
   detach(): void {
+    for (const m of this.more.values()) m.removeFromParent();
+    this.more.clear();
     if (this.mesh) { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
     this.tex?.dispose();
     this.mesh = null; this.tex = null; this.out = null; this.frozen = null;
@@ -79,6 +93,7 @@ export class MirrorFace {
     this.tex = new THREE.CanvasTexture(this.out);
     this.tex.colorSpace = THREE.SRGBColorSpace;
     const mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, toneMapped: false });
+    mat.color.setScalar(this.hell);
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.212), mat);
     this.mesh.position.set(0, 0.004, 0.012);
     this.mesh.renderOrder = 2;

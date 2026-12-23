@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { ball, cyl, part, put, rbox, torus } from '../world/build/shapes';
 import { registerProp } from '../world/props/registry';
+import { PALETTE_KEYS } from '../world/style/palette';
 import { et } from './lines';
 
 const deg = THREE.MathUtils.degToRad;
@@ -100,11 +101,13 @@ registerProp('egg_kaugummi', (b) => {
   put(knob, cyl(0.035, 0.035, 0.02, b.m({ color: 'paper' }), 10), 0, 0, 0, Math.PI / 2);
   put(knob, rbox(0.06, 0.012, 0.01, b.m({ color: 'ink' }), 0.003), 0, 0, 0.012);
   const globe = put(b.group, part('glas'), 0, 1.18, 0);
-  const cols = ['coral', 'sun', 'mint', 'sky', 'lilac', 'paper', 'orange'];
-  const balls: THREE.Object3D[] = [];
+  const cols = ['coral', 'sun', 'mint', 'sky', 'lilac', 'paper', 'orange'] as const;
+  // Ein Zeichenaufruf für alle Kugeln
+  const balls = put(globe, new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshLambertMaterial(), 24)), platz = new THREE.Matrix4();
+  balls.userData.keep = true;
   for (let i = 0; i < 24; i++) {
     const a = i * 2.39, r = 0.04 + (i % 3) * 0.035, y = -0.08 + Math.floor(i / 6) * 0.04;
-    balls.push(put(globe, ball(0.022, b.m({ color: cols[i % cols.length] }), 8), Math.cos(a) * r, y, Math.sin(a) * r));
+    balls.setMatrixAt(i, platz.makeTranslation(Math.cos(a) * r, y, Math.sin(a) * r)); balls.setColorAt(i, new THREE.Color(PALETTE_KEYS[cols[i % cols.length]][0]));
   }
   put(globe, ball(0.15, b.m('glass'), 16));
   put(b.group, cyl(0.05, 0.06, 0.04, b.m({ color: 'coral' }), 10), 0, 1.34, 0);
@@ -113,5 +116,5 @@ registerProp('egg_kaugummi', (b) => {
   b.onUpdate((dt) => { if (turn > 0) { turn = Math.max(0, turn - dt); knob.rotation.z = (1 - turn) * Math.PI * 2; } });
   b.api('turn', (() => { turn = 1; }) as never);
   // Füllstand: n von 24 Kugeln sichtbar
-  b.api('setFill', ((n: number) => { balls.forEach((o, i) => { o.visible = i < n; }); }) as never);
+  b.api('setFill', ((n: number) => { balls.count = n; }) as never);
 });

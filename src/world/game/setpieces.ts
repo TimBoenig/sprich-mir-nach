@@ -43,10 +43,15 @@ export function createSetpieces(world: World, camera: THREE.Camera): Setpieces {
       camera.getWorldPosition(cam); camera.getWorldDirection(dir);
       const room = world.currentRoom;
 
-      // Der Kessel atmet: Die Glut an Boden und Decke schwillt an und ab.
+      // Das Feuerlicht im Heizungskeller folgt dem Atem des Kessels (props/kessel.ts)
       if (world.isRoomVisible('heizungskeller')) {
-        const breath = 0.5 + 0.5 * Math.sin(time * 1.15);
-        world.room('heizungskeller')?.lamps.find((l) => l.def.always)?.handle.setIntensity?.(0.5 + 0.35 * breath);
+        const licht = (world.prop('heizung_ofen')?.api.getLight as (() => number) | undefined)?.() ?? 0.6;
+        world.room('heizungskeller')?.lamps.find((l) => l.def.always)?.handle.setIntensity?.(licht);
+      }
+      // Der Schein aus der offenen Form im Rohlingslager (props/lager.ts)
+      if (world.isRoomVisible('rohlingslager')) {
+        const licht = (world.prop('lager_form_0417')?.api.getLight as (() => number) | undefined)?.() ?? 0;
+        world.room('rohlingslager')?.lamps.find((l) => l.def.always)?.handle.setIntensity?.(licht);
       }
       if (tick < 0.1) return;
       const step = tick; tick = 0;

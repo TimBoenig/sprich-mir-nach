@@ -14,6 +14,7 @@ export const OBJECTS: Record<string, string> = {
   'erase.2': 'prop:studio_band_2',
   'erase.3': 'prop:studio_band_3',
   'light.stool': 'prop:studio_hocker',
+  'light.camera': 'prop:studio_kamera',
   'light.stool2': 'prop:studio_hocker',
   'kitchen.cup': 'prop:tee_tasse',
   'kitchen.cup0416': 'prop:tee_tasse_0416',
@@ -25,6 +26,7 @@ export const OBJECTS: Record<string, string> = {
   'backhouse.shoes': 'prop:hinterhaus_schuhe',
   'control.reel': 'prop:regie_band_0417',
   'control.plan': 'prop:regie_plan',
+  'control.fader': 'prop:regie_stimmregler',
   'kitchen.phone': 'prop:tee_telefon',
   'fund.plan1': 'prop:fund_plan_1',
   'cutting.chair': 'prop:schnitt_stuhl',
@@ -38,7 +40,7 @@ export const OBJECTS: Record<string, string> = {
   'archive.tape4': 'prop:diktat_4',
   'juna.record': 'prop:juna_plattenspieler',
   // Fassung 2 (docs/story.md, Abschnitt 19): Fundstücke, Fernseher, Ziele der Blindgänge
-  'waiting.tv': 'point:wartezimmer,4.5,1.2,1.9',
+  'waiting.tv': 'point:wartezimmer,4.42,1.2,1.05',
   'fund.einladung': 'prop:fund_einladung',
   'fund.zeitschrift': 'prop:warte_heft',
   'fund.foto': 'prop:fund_foto_juna',
@@ -58,7 +60,11 @@ export const OBJECTS: Record<string, string> = {
   'kitchen.door': 'point:teekueche,0.3,1.2,2.0',
   'blanks.fuse': 'point:rohlingslager,4.5,1.4,7.0',
   'blind.hall.target': 'point:sonnengang,1.5,1.3,11.2',
-  'shelves.target': 'point:archiv,7.0,1.3,0.7',
+  'shelves.wheel': 'prop:archiv_rad_1',
+  'shelves.wheel2': 'prop:archiv_rad_2',
+  'shelves.racks': 'prop:archiv_rollregale',
+  'shelves.east': 'point:archiv,13.4,1.2,3.6',
+  'shelves.west': 'point:archiv,6.8,1.3,1.7',
   // Westflügel und Untergeschoss (src/world/levels/neueRaeume.ts)
   'foley.script': 'prop:geraeusch_skript',
   'foley.door': 'prop:geraeusch_tuer',
@@ -89,6 +95,8 @@ export const OBJECTS: Record<string, string> = {
   'boiler.valve3': 'prop:heizung_ventil3',
   'boiler.gauge': 'prop:heizung_druck',
   'boiler.furnace': 'prop:heizung_ofen',
+  'boiler.horns': 'prop:heizung_hoerrohre',
+  'boiler.rack': 'prop:heizung_schrank',
   'boiler.locker': 'prop:heizung_spind',
   'boiler.tape6': 'prop:diktat_6',
   'boiler.reel1': 'prop:heizung_spule1',
@@ -206,9 +214,9 @@ export const RECORD_LAMPS: Record<string, string[]> = {
 };
 
 /** Stühle, auf die sich der Spieler setzt, sobald die Story sie benutzen lässt. yaw in Grad, 0 = Norden, 90 = Westen. */
-export const SEATS: Record<string, { prop: string; yaw: number; eye: number; back?: number }> = {
+export const SEATS: Record<string, { prop: string; yaw: number; eye: number; back?: number; /** Im Sitzen zieht sich das Blickfeld langsam auf diesen Anteil zusammen. */ zoom?: number }> = {
   'light.stool': { prop: 'studio_hocker', yaw: 90, eye: 1.2 },
-  'mirror.chair': { prop: 'abgleich_stuhl', yaw: 0, eye: 1.2 },
+  'mirror.chair': { prop: 'abgleich_stuhl', yaw: 0, eye: 1.2, zoom: 0.8 },
   'cutting.chair': { prop: 'schnitt_stuhl', yaw: 90, eye: 1.18 },
   'archive.seat': { prop: 'archiv_sessel_frei', yaw: 15, eye: 1.05 },
   // Letzte Reihe im Sendesaal, Blick zur Leinwand
@@ -223,6 +231,8 @@ export const SEATS: Record<string, { prop: string; yaw: number; eye: number; bac
  */
 export interface PhaseStep {
   phase: string;
+  /** Die Reihe im Spiegel zeigt dem Spieler das Gesicht, statt abwechselnd den Rücken (game/spiegelreihe.ts). */
+  reihe?: 'gesicht';
   unlock?: string[];
   open?: string[];
   lock?: string[];
@@ -279,14 +289,15 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act3.light', lightsOff: ['sonnengang'] },
   { phase: 'act3.decoy', unlock: ['tuer_regie', 'tuer_kabine_1', 'tuer_kabine_regie'] },
   { phase: 'act3.plan' },
+  { phase: 'act3.regler' },
   { phase: 'act3.blackout', unlock: ['tuer_lager'] },
   { phase: 'act3.boiler', unlock: ['tuer_keller', 'tuer_heizung'] },
   { phase: 'act3.dorm', unlock: ['tuer_schlafsaal', 'tuer_hoftreppe', 'tuer_hof', 'tuer_hof_tee', 'tuer_tee'], connections: { tuer_hof_tee: true } },
   { phase: 'act3.home' },
   { phase: 'act3.dontlook', variants: { sonnengang: 'geteilt' }, eye: true },
   // Der Rohling sitzt noch einmal im Spiegel, danach ist der Stuhl endgültig leer.
-  { phase: 'act3.reverse', unlock: ['tuer_abgleich'], variants: { abgleich_spiegel: null } },
-  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'], variants: { abgleich_spiegel: 'leer' } },
+  { phase: 'act3.reverse', unlock: ['tuer_abgleich'], variants: { abgleich_spiegel: null }, reihe: 'gesicht' },
+  { phase: 'act3.smilegate', unlock: ['schleuse_ein'], open: ['schleuse_ein'], variants: { abgleich_spiegel: 'verlassen' } },
   { phase: 'act3.meet', unlock: ['schleuse_aus'] },
   { phase: 'act4.stairs' },
   { phase: 'act4.memory' },
@@ -308,7 +319,7 @@ export const PHASES: PhaseStep[] = [
   { phase: 'act4.corridor', unlock: ['tuer_lichtstudio', 'tuer_schnitt', 'tuer_maske', 'tuer_buehne', 'tuer_saal', 'tuer_foyer'], lock: ['tuer_kabine_1'], variants: { sonnengang: 'flucht' } },
   {
     // Falscher Morgen: alles hell wie in Akt 1, jede Tür des Gangs zu.
-    phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: null, sonnengang: null, wartezimmer: null },
+    phase: 'act4.morning', day: true, lightsOn: ['*'], variants: { empfang: 'falsch', sonnengang: null, wartezimmer: null },
     lock: ['tuer_empfang', 'tuer_regie', 'tuer_tee', 'tuer_kabine_1', 'tuer_lichtstudio', 'tuer_schnitt', 'tuer_lager', 'schleuse_ein', 'tuer_abgleich'],
     zones: { 'zone.hall.end': { room: 'sonnengang', rect: [0, 0, 3, 2.4] } },
   },

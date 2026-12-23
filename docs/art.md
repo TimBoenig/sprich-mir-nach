@@ -29,6 +29,7 @@ Warum dieser Stil: Er wirkt echt statt gezeichnet, ohne Fotorealismus zu brauche
 | `orange` | #C96F2A | Leitfarbe: Tapetenmuster, Teppich, Stühle |
 | `brown` | #8A4A22 | Leisten, dunkle Muster |
 | `petrol` | #2F6F74 | Türen, Linoleum, Akzente |
+| `tinte` | #163F47 | dunkler Teppich (Empfang) |
 | `mint`, `sky`, `sun`, `lilac` | #8FBF9A, #9CC7D8, #E2B04A, #A58FB0 | Tupfer, Pflanzen, Glas, Deko |
 | `gras`, `laub` | #7C8F45, #5C7A38 | Rasen, Hecken, Bäume und Zimmerpflanzen |
 | `wood` | #7A4A26 | Holz |
@@ -50,6 +51,63 @@ Flächen werden mit dem Verfall nur etwas grauer und schmutziger. Dunkel wird es
 | 1.00 | **Verstörend** | Schwarz bis auf den Lichtkegel, Monitore und rote Lampen. Schweres Rauschen, Bandrisse, die Dunkelheit greift vom Rand ins Bild. |
 
 Der Wert soll langsam wandern (über Minuten) und nur bei Schocks springen. Vorschlag: Der Kern leitet ihn aus Akt und Vollständigkeit ab (Akt 1 bei 0 bis 0.2, Kipp-Moment Sprung auf 0.7, danach 0.6 bis 1) und gibt denselben Wert an `HudState.decay`.
+
+## Geräte (22.12.)
+
+Maßstab ist das Gerät aus „Der Regler“. Alles Technische im Studio stammt vom selben Hersteller und besteht aus denselben Teilen (`src/world/props/geraet.ts`), die Geräte selbst stehen in `geraete.ts`.
+
+- **Gehäuse:** petrol lackiertes Blech (`lack`), sichtbare Schrauben, Holzwangen wo es wohnlich sein soll. Creme überstrahlt im Taschenlicht, Petrol nicht.
+- **Was man abliest,** sitzt in einer schwarzen Blende mit Stahlring (`rahmen`, `ring`). Skalen und Zeiger sind gemalt und leuchten schwach von selbst (`skala`, `rundeSkala`, `maleZeiger`), auch im Dunkeln.
+- **Was man anfasst,** ist geriffelt und hat eine Kappe in Orange, Koralle oder Creme (`knopf`). Höchstens ein roter Knopf je Gerät. Stahl (`stahl`) nur schmal: Vorstehende Stahlteile werden im Taschenlicht weiß.
+- **Beschriftung:** Prägeband (`band`), leicht schief.
+- Materialien kennen nur die Namen der Palette, Hex-Farben fallen auf Creme zurück. Hex geht nur in Schildern und gemalten Bildern.
+- Bewegliche Teile in eine `part()`-Gruppe, darin selbst `bake()` aufrufen.
+- **Dreiecke:** ein Gerät 2.000 bis 10.000, das Regiepult 27.000. Was kleiner als 2,5 cm ist, wirft bei Requisiten mit vielen Materialien keinen Schatten (`SHADOW_MIN` in `build/shapes.ts`).
+- Ansehen: `node tools/playtest/nah.mjs regie_pult=0.6,25,0.4 regie_vu` (Name in der Welt = Weite, Drehung, Höhe, Zielpunkt).
+
+## Gegenstände (22.12., nachts)
+
+Alles, was man in die Hand nimmt oder aus der Nähe ansieht, folgt dem Look der Geräte. Bedrucktes liegt in `src/world/props/druck.ts`, die Sachen selbst in `gegenstaende.ts` (Tasse, Bänder, Diktiergerät, Sofortbildkamera, Bücher, Schlüssel, Zahlenschloss), `papier.ts` (Blätter, Pinnwand, Goldplatten, Aushänge) und `tischkram.ts` (Koffer, Bandkartons, Radio, Küche, Schuhe, Spielzeug, Masken).
+
+- **Druck statt Farbfläche:** `druck(b, key, w, h, malen)` malt einmal je Schlüssel und teilt das Material. Zwanzig Blätter mit demselben Motiv sind ein Zeichenaufruf. Reihen von Schildchen auf einen Streifen malen, nicht einzeln (`schluesselbrett`).
+- **Papier** ist nie weiß (`PAPIER`), sonst brennt es im Taschenlicht aus. Die Palettenfarbe `paper` wird im Verfall schwarz und taugt nicht für Lesbares. Schilder zum Lesen: Grund `#a3956e`, Schrift fast schwarz.
+- **Pappe und Leder** über `einband(b, ton)`. `clay` und `cream` sind auf großen Flächen zu hell.
+- **Nicht spiegeln** mit negativem `scale`: `bake` dreht die Flächen nicht mit, das Teil wird schwarz. Rechts und links als eigene Form bauen (`schuhForm`).
+- **Taschenlampe in der Hand:** `src/world/game/handlampe.ts`. Reine Ansicht auf Kamera-Ebene 1, damit Fotos, Spiegel und Bildschirme sie nicht zeigen. Sie bekommt ihr Licht aus einer gemalten Matcap und verschwindet bei Filmsequenzen, am Bildschirm, im Sucher und solange man etwas trägt.
+- Ansehen, hell und dunkel, mit Dreieckszahl: `node tools/playtest/tisch.mjs spule 'gegenstand:{"form":"band"}' [--dunkel] [--wand]`.
+## Hülle der Räume (22.12., nachts)
+
+Türen, Leisten, Schilder und Rahmen stammen aus derselben Werkstatt. Tapete, Holz und Farben bleiben, dazu kommt Messing (`sun`, halb metallisch).
+
+- **Türen** (`src/world/build/tuerblatt.ts`): `bauartVon` wählt aus Türdaten und Räumen. `studio`: lackiert, unten das Tapetenmotiv als Relief, Trittblech. `schall` (`heavy`): Rautenpolster mit Ziernägeln, Hebelgriff. `blech` (Hinterhaus, Keller, Hof): Kantungen, Nieten, Warnstreifen, Lüftungsschlitze. `holz` (`color: 'wood'`): Kassetten und Schmiedebänder. `glas`: Griffstange. Farbe, Text und Maße kommen weiter aus dem Level.
+- Die **Klinke** geht beim Öffnen herunter und zittert beim Rütteln. Unten bleiben 2 cm Spalt.
+- **Leisten** haben Querschnitte (`PROFIL` in `build/profile.ts`), an der Wand höchstens 4 cm tief. Räume in `GLATT` (`build/roomShell.ts`) werden eigens gestaltet und behalten glatte Leisten. Fenster ins Freie haben Flügelrahmen, Griff und Bank (`Opening.aussen`), Türen eine Messingschwelle (Mesh `messing`).
+- **Schilder** (Requisite `schild`, Fabrik in `props/huelle.ts`): `art` ist `emaille`, `spruch` (groß im Holzrahmen), `etikett` (klein im Messinghalter) oder `zettel` (Papier mit Reißzwecken). Ohne Angabe entscheidet die Größe. Das ganze Schild hängt an der Beschriftung: Wer sie versteckt, versteckt alles.
+- **Bilderrahmen:** `gerahmt` und `schmalGerahmt` in `props/rahmen.ts`.
+- **Schalter** in Räumen aus Mauerwerk und Beton haben ein Rohr bis zur Decke (`params.leitung`), sonst eine Steckdose darunter.
+- **Sparen:** Runde Rahmen mit `rundrahmen` statt `rahmen` (ein Viertel der Dreiecke). `userData.flach = true` vor `bake()`: kein Schatten. Türen zeichnen nur die Seite, vor der die Kamera steht, Kleinteile und Klinken nur bis 8 m. Eine Tür kostet so 1.500 bis 5.000 Dreiecke.
+
+## Möbel und Lampen (22.12., nachts)
+
+Sessel, Betten, Theken, Regale, Leuchten, Pflanzen und Teppiche sind aus einem gemeinsamen Baukasten: `src/world/props/moebelbau.ts`. Die Stücke stehen in `sitzmoebel.ts`, `kastenmoebel.ts`, `lampen.ts` und `gruenzeug.ts`, die Rasterleuchte unter der Decke in `src/world/build/leuchten.ts`.
+
+- **Werkstoffe:** Nussbaum (`nuss` hochkant, `nussQuer` liegend), Messing, Stahl, Gummi, Lack (`glatt`), Cord, Webstoff, Leder, Rohrgeflecht. Die Maserung kommt aus den Mustern `furnier`, `furnierquer`, `cord`, `stoff`, `leder`, `geflecht` (`style/textures.ts`). Farben weiter nur mit Palettennamen.
+- **Formen:** `kissen` (weicher Körper mit Bauch, Mulde und Heftknöpfen), `keder` (Schnur um eine Kante), `sitzkissen`, `schale` (Sitzschale aus Querschnitten), `rohr` (gebogenes Rohr), `bein` (konisch, mit Messingschuh), `dreh` (Drehteil mit Achse nach oben, `falten` gibt Plissee), `griff`.
+- **Jedes Stück hat Holz, Metall und einen weichen oder farbigen Teil** und mindestens ein Detail, das man erst aus der Nähe sieht: Schrauben, Etiketten, eine Zugkette, ein Handtuch im Fach.
+- **Leuchtendes** mit `schein` bauen: zwei Fassungen desselben Teils, an und aus, folgen dem Raumlicht. Das Licht selbst bleibt eine Lampe in der Raumbeschreibung, die Zahl der Lichter ändert sich nicht.
+- **Zimmerpflanzen** wählen ihre Art nach der ID (Fensterblatt, Gummibaum, Bogenhanf) oder über `kind`.
+- **Sparen:** Jedes eigene Material ist ein Zeichenaufruf je Möbel, deshalb kennt `glatt` nur zwei Glanzstufen. Was oft steht (Saalstühle, Krankenbetten, Regale), nimmt `grob` bei `kissen` und bleibt unter etwa 3500 Dreiecken und sechs Aufrufen. Richtwert für Umbauten: je Raum höchstens 40 Aufrufe und 40 000 Dreiecke mehr.
+- Maße, Kollision, Anker und `api` der Stücke sind fest: Figuren sitzen und liegen darauf.
+- Ansehen und messen: `node tools/playtest/schau.mjs sofa sessel stehlampe` (ohne Namen: alle).
+
+## Draußen (22.12.)
+
+Die Straße ist dieselbe Kassette wie das Haus: warmes, leicht milchiges Tageslicht, nachts Natriumlicht gegen Blau, im Morgenrot dunkle Umrisse.
+
+- **Formen eckig, Oberflächen genau:** Häuser und Autos haben wenige Flächen. Reich werden sie durch Muster in echter Größe (Pfanne 23 cm, Klinker 25 cm) und Kleinteile, an denen man 1979 erkennt.
+- **Muster blenden mit der Entfernung aus** (`FERN` in `draussen/material.ts`), sonst flimmern sie auf dem Band.
+- **Alles steht auf einem Schatten.** Wer etwas dazustellt, trägt es in `draussen/schatten.ts` ein.
+- **Drei Farben des Studios** (Braun, Koralle, Sonnengelb) laufen als Streifen um die Fassade und kehren an Bus, Saalwand und Plakaten wieder.
 
 ## Figuren
 
@@ -92,6 +150,19 @@ Gäste von 1979, die nach dem Kippen leer zurückbleiben. Alles dazu in `docs/fi
 - Nachts scheint schwaches Mondlicht durch die Fenster (`weather.moon`). Ohne Schatten (Stufe Niedrig) ist es drinnen nur ein Hauch, weil es sonst durch Wände ginge.
 - Tagsüber etwas mehr Streulicht und weniger Lampe (`decay.ts`: `hemi`, `lamp`), damit Böden nicht ausbrennen. In den späten Akten ist das Dunkel neben dem Taschenlicht nicht mehr ganz schwarz.
 - Mond und Blitz stehen still, ihr Schatten wird nur jedes sechste Bild gerechnet.
+
+### Lichter im Zaum (22.12., abends)
+
+Anlass: Manches spiegelte grell, die Taschenlampe machte aus jeder nahen Wand einen weißen Fleck.
+- **Taschenlicht aus der Nähe:** Es wird unter vier Metern kaum noch heller (`LIGHTS_PARS` in `style/materials.ts`, erkannt am Abfall von genau 1). Schilder, Tapete und Kacheln bleiben im Kegel lesbar. Der Rand des Kegels ist weicher (`torchCookie`).
+- **Weiche Schulter:** Alles über `SHOULDER` wird im Kamerabild gestaucht statt abgeschnitten (`TAPE_FRAG` in `style/post.ts`), die Filmkurve wirkt in den Lichtern nur schwach.
+- **Glanz:** Glanzpunkte sind begrenzt, die kleinste Rauheit ist 0,2 (`SPECULAR_MAIN`). Metall spiegelt Decke und Boden, sonst wäre es schwarz mit weißen Strichen. Gespiegelte Lampen auf Böden sind gedämpft.
+- **Leuchtschilder** (`label` mit `glow`) sind nicht mehr reinweiß.
+- **Band:** Nachbarzeilen wandern gemeinsam. Kanten wellen sich leicht, statt zu zerfransen.
+- **Grundlicht** (`hemi`) ist vor allem in der Mitte des Spiels niedriger, Ecken werden dunkler.
+- **Muster `estrich`:** gegossener Kellerboden mit Fugen, Rissen und Wasserrändern.
+- **Bäume der Umgebung:** `world/game/baeume.ts`, je Art eine nahe und eine ferne Krone als InstancedMesh, im November zum Teil gelb und rostig.
+- **Prüfen:** `node tools/playtest/rundgang.mjs --torch --near --lights off` macht Bilder aus allen Räumen und nennt den Anteil ausgebrannter Bildpunkte. Über 1 Prozent im Taschenlicht ist zu hell.
 
 ## Menüs und Oberfläche (für `src/ui`)
 

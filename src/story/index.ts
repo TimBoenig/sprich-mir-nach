@@ -25,6 +25,8 @@ import { echo } from './extras/echo';
 import { show } from './extras/show';
 import { boiler } from './extras/boiler';
 import { plan } from './extras/plan';
+import { regler } from './extras/regler';
+import { wort } from './extras/wort';
 import { home } from './extras/home';
 import { dorm } from './extras/dorm';
 import { morning } from './extras/morning';
@@ -33,6 +35,7 @@ import { calls } from './extras/calls';
 import { CAMERA_FREE } from './extras/blindcam';
 import { erase } from './extras/erase';
 import { floorFor } from './extras/floor';
+import { fearFor } from './extras/angst';
 import { installClock } from './extras/uhr';
 import { installClues } from './extras/clues';
 
@@ -67,7 +70,7 @@ export default defineModule({
   init(ctx) {
     const clips = createClipStore(ctx);
     ctx.services.provide('clips', clips);
-    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, plan, home, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
+    ctx.director.registerMany([...act1, ...act2, ...act3, ...act4, ...extraPhases, foley, darkroom, decoy, wort, plan, regler, home, memory, mask, slides, show, reverse, echo, boiler, dorm, morning, margit, calls, erase, ...endings]);
     installClues(ctx);
     installShadows(ctx);
 
@@ -88,6 +91,8 @@ export default defineModule({
     ctx.bus.on('phase:change', () => clearView(ctx));
 
     installClock(ctx);
+    // Der Schieber am Mischpult steht immer dort, wo die Stimme des Spielers gerade steht. Wer aufpasst, sieht ihn wandern.
+    ctx.bus.on('phase:change', ({ to }) => { if (to !== 'act3.regler') ctx.bus.emit('story:cue', { id: 'prop.call:regie_stimmregler', data: { fn: 'setFader', args: [fearFor(to, ctx.flags.get('angst_du') as number | undefined)] } }); });
     ctx.bus.on('phase:change', ({ to }) => {
       // Wer das Spiel während Ende B schließt, käme mit 100 % zurück: kein Ende mehr, und jede Situation scheitert sofort.
       if (inStory() && ctx.completeness.value >= 100) ctx.completeness.set(backFromFull(ctx, ctx.director.act).value);

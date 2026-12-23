@@ -14,7 +14,7 @@ import { around, move, sfx, shock, situation } from './util';
 /** Die vier Orte von Margits Zettel, in der Reihenfolge der Zahlen. */
 export const PLACES: { id: string; obj: string; y: number }[] = [
   { id: 'dark.1', obj: 'foley.door', y: 1.3 },
-  { id: 'dark.2', obj: 'waiting.aquarium', y: 1.05 },
+  { id: 'dark.2', obj: 'waiting.aquarium', y: 1.5 },
   { id: 'dark.3', obj: 'kitchen.calendar', y: 0 },
   { id: 'dark.4', obj: 'reception.phone', y: 0.2 },
 ];

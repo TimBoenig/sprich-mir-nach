@@ -7,6 +7,7 @@ import { film } from '../extras/film';
 import { afterCredits, finale, isSoft } from '../extras/finale';
 import { abspann } from '../extras/abspann';
 import { endingDrive, plates, prepareScores } from '../extras/enden';
+import { move } from '../extras/util';
 import { tr } from '../../i18n/lang';
 
 /** Zweite Hälften der langen Akte: Wiedereinstieg nach Ende B, mit dem Wert vom ersten Betreten (story/index.ts). */
@@ -47,7 +48,11 @@ export const endings: PhaseDef[] = [
     prepareScores(s, 'mus_ende_a', 'mus_ende_a_hell');
     s.cue('door.open:exit'); s.decay(0);
     await s.say('EA_01');
+    // Mit dem Morgen ist die Klasse fort. Margit steht schon an der offenen Tür und lässt dem Spieler den Vortritt.
+    for (let i = 0; i < 7; i++) s.cue(`actor.hide:menge_${i}`);
     if (ctx.flags.get('margit_free')) {
+      s.cue('actor.place:margit_tuer', { room: 'empfang', x: 3.1, z: 4.9, rot: 60, params: { wer: 'margit' } });
+      move(s, 'margit_tuer', 'setZustand', 'heil');
       await s.say('EA_08');
       if (ctx.flags.get('helga')) await s.say('EA_11', { label: tr('Helga') });
     }
@@ -56,6 +61,7 @@ export const endings: PhaseDef[] = [
     if (!ctx.flags.get('farewell_given')) await s.say(ctx.flags.get('echo_off') ? 'EA_02B' : 'EA_02');
     if (low) await s.say('EA_03', { hum: 'full' });
     const soft = isSoft('a', !!ctx.flags.get('letter_taken'));
+    s.cue('actor.hide:margit_tuer');
     await endingDrive(s, 'a', soft);
     await plates(s, [
       'EA_04', 'EA_05', 'EA_07',
@@ -103,8 +109,13 @@ export const endings: PhaseDef[] = [
     const { ctx } = s;
     prepareScores(s, 'mus_ende_c');
     s.cue('morgenroth.eyesOpen');
-    await s.say('EC_01');
-    if (await s.reach('archive.chair', { radius: 2, timeout: 15, fallbackWait: 1 })) await s.say('EC_02');
+    // Sein erstes Wort seit 1987, diesmal mit Stimme
+    const erSagt = async (id: string): Promise<void> => {
+      s.cue('prop.call:morgenroth', { fn: 'mitsprechen', args: [true] });
+      try { await s.say(id); } finally { s.cue('prop.call:morgenroth', { fn: 'mitsprechen', args: [false] }); }
+    };
+    await erSagt('EC_01');
+    if (await s.reach('archive.chair', { radius: 2, timeout: 15, fallbackWait: 1 })) await erSagt('EC_02');
     s.sign('EC_03'); s.sign('EC_04');
     s.decay(0);
     await endingDrive(s, 'c');

@@ -78,7 +78,7 @@ declare module '@core/types' {
 }
 
 export function installClues(ctx: GameContext): Mappe {
-  const mappe = createMappe(ctx);
+  const mappe = createMappe(ctx, (id) => docBild(id, ctx.director.act !== 'act1'));
   ctx.services.provide('mappe', mappe);
   let offs: (() => void)[] = [];
   let busy = false;

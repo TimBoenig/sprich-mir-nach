@@ -680,14 +680,14 @@ Im Sonnengang stehen Rohlinge an beiden Wänden, der Weg ist zu sehen. Dreimal g
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| A3_ENT_01 | JUNA | Es kommt. Augen zu. Und denk dran, wer zuerst summt. | summt. Blind-Phase beginnt, 45 Sekunden |
-| A3_ENT_02 | FALSCHE_JUNA | So, das war's schon. Du kannst wieder gucken. | kein Summen. Sekunde 10 |
-| A3_ENT_03 | DU_CLIP | Du kannst die Augen jetzt aufmachen. | Clip `S4`. Sekunde 20. Von vorn, ruhig |
-| A3_ENT_04 | DU_CLIP | Schlaf gut. | Clip `FLUESTERN`. Sekunde 30. Ganz links am Ohr |
-| A3_ENT_05 | NACHHALL | Na / gut. | Sekunde 36. Schritte entfernen sich. Dann acht Sekunden absolute Stille |
-| A3_ENT_06 | JUNA | Jetzt. | summt das ganze Lied, dann das Wort. Sekunde 45 |
+| A3_ENT_01 | JUNA | Es kommt. Augen zu. Und denk dran, wer zuerst summt. | summt. Blind-Phase beginnt, 45 Sekunden (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_02 | FALSCHE_JUNA | So, das war's schon. Du kannst wieder gucken. | kein Summen. Sekunde 10 (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_03 | DU_CLIP | Du kannst die Augen jetzt aufmachen. | Clip `S4`. Sekunde 20. Von vorn, ruhig (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_04 | DU_CLIP | Schlaf gut. | Clip `FLUESTERN`. Sekunde 30. Ganz links am Ohr (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_05 | NACHHALL | Na / gut. | Sekunde 36. Schritte entfernen sich. Dann acht Sekunden absolute Stille (seit Fassung 8 nicht mehr im Spiel) |
+| A3_ENT_06 | JUNA | Jetzt. | summt das ganze Lied, dann das Wort. Sekunde 45 (seit Fassung 8 nicht mehr im Spiel) |
 | A3_ENT_07 | JUNA | Du hast auf niemanden gehört. Nicht mal auf dich. | summt. Bei Erfolg |
-| A3_ENT_08 | ANDENKEN | Du kannst die Augen jetzt aufmachen. | bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt |
+| A3_ENT_08 | ANDENKEN | Du kannst die Augen jetzt aufmachen. | bei Fehler: derselbe Satz noch einmal, während es direkt vor dem Spieler steht und die Lippen dazu bewegt (seit Fassung 8 nicht mehr im Spiel) |
 
 ### A3.4a2 Köder (Regie, Stimmkabine 1, Fassung 5)
 
@@ -950,9 +950,9 @@ Wie im Sonnengang, zwischen Morgenroths Sessel und Junas Zimmer: Licht aus, Auge
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
 | A4_REG_01 | JUNA | Mein Zimmer ist hinter den Regalen. Dazwischen stehen sie, in jedem Gang. | summt |
-| A4_REG_02 | JUNA | Du kennst das schon. | summt |
-| A4_REG_04 | FALSCHE_JUNA | Hier. Hier bin ich. | kein Summen. Lüge, während die Augen zu sind |
-| A4_REG_06 | NACHHALL | Fast / rich-tig. / Dan-ke. | wenn der Spieler der Lüge glaubt und aufmacht |
+| A4_REG_02 | JUNA | Du kennst das schon. | summt (seit Fassung 8 nicht mehr im Spiel) |
+| A4_REG_04 | FALSCHE_JUNA | Hier. Hier bin ich. | kein Summen. Lüge, während die Augen zu sind (seit Fassung 8 nicht mehr im Spiel) |
+| A4_REG_06 | NACHHALL | Fast / rich-tig. / Dan-ke. | wenn der Spieler der Lüge glaubt und aufmacht (seit Fassung 8 nicht mehr im Spiel) |
 | A4_REG_07 | JUNA | Jetzt. Komm rein. | summt das ganze Lied. Am Durchgang zur Kulisse |
 
 ### A4.3 Junas Zimmer (R17)
@@ -1371,7 +1371,7 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | MAPPE_05 | UI | Notiert: {text} | Einblendung bei neuer Notiz |
 | MAPPE_06 | UI | Fundstück {n} von {max}: {titel} | Einblendung bei neuem Fundstück |
 | MAPPE_07 | UI | M: Mappe öffnen | Hinweis nach der ersten Notiz |
-| MAPPE_08 | UI | A / D: blättern · W / S: rollen · M: schließen | Fußzeile der Mappe |
+| MAPPE_08 | UI | A / D oder Klick: blättern · W / S: Kapitel · M: schließen | Fußzeile der Mappe |
 | MAPPE_09 | UI | E: weiter | Fußzeile eines Fundstücks |
 | MAPPE_10 | UI | Ansehen | Bedienhinweis an Blättern und Fotos |
 | MAPPE_11 | UI | Anhören | Bedienhinweis an Diktiergeräten |
@@ -1383,6 +1383,9 @@ Neu in Fassung 2. Die Mappe (Taste M) sammelt in Klartext, was der Spieler erfah
 | MAPPE_17 | UI | R: Junas Melodie anhören | Fußzeile, sobald das Morgenlied gelernt ist |
 | MAPPE_18 | UI | Der Aufnahmetag hat gerade erst begonnen. | leerer Rückblick |
 | MAPPE_19 | UI | Noch hat niemand etwas gesagt. | leerer Reiter |
+| MAPPE_20 | UI | Überblick | erstes Kapitel |
+| MAPPE_21 | UI | Neu eingetragen | Überblick: die letzten Einträge |
+| MAPPE_22 | UI | Sieh dir Blätter, Fotos und Diktiergeräte im Haus an. Was du findest, klebt hier. | Fundstücke, solange keines da ist |
 | RUECK_1 | UI | Ich bin Gast Nummer 0417 im Studio Morgenrot. Hier baut man aus meiner Stimme und meinem Gesicht eine Kopie von mir, ein „Andenken“. Juna, die Stimme aus den Lautsprechern, führt mich durch den Tag. | ab `act1.booth` |
 | RUECK_2 | UI | Ich habe Sätze nachgesprochen, gesummt, gelächelt und mit geschlossenen Augen Modell gesessen. Alles davon ist jetzt auf Band. | ab `act1.tea` |
 | RUECK_3 | UI | Im Spiegel hat meine Kopie weitergelächelt, als ich schon aufgehört hatte. Dann ging das Licht aus, und Juna sagte: Augen zu. | ab `act2.backhouse` |
@@ -1478,9 +1481,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_STR_2 | UI | Schalte alle vier Sicherungen ein ({n} von 4) |  |
 | ZIEL_STR_2H | UI | Der Kasten hängt an der Wand rechts, wenn du aus dem Sonnengang kommst. Schalter ansehen und benutzen. Nicht blinzeln, Summen lässt sie schlafen. | Hinweis |
 | ZIEL_STR_3 | UI | Geh durch die Kellertür im Lager |  |
-| ZIEL_STR_3H | UI | Jetzt sind sie wach. Augen auf, nicht wegsehen und zur offenen Kellertür gehen. | Hinweis |
-| ZIEL_REG_1 | UI | Geh zwischen den Regalen zu Junas Zimmer. Wenn das Licht ausgeht: Augen zu, bis der Gong kommt |  |
-| ZIEL_REG_1H | UI | Der Wegweiser zeigt dir Junas Tür. Stimmen können lügen, der Gong nicht. | Hinweis |
+| ZIEL_STR_3H | UI | Folge den nassen Spuren zur offenen Kellertür. | Hinweis |
 
 ### Ziele Fassung 5
 
@@ -1579,7 +1580,6 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_ANR_3H | UI | Waren es andere Worte, war es ein Mensch. War es Wort für Wort gleich, war es ein Band. |  |
 | ZIEL_ANR_4 | UI | Schüttel den Kopf |  |
 | ZIEL_ANR_4H | UI | Was du hörst, ist deine eigene Aufnahme. Kopfschütteln legt auf. | Hinweis |
-| ZIEL_RUE_1 | UI | Geh durchs Lager zur Tür mit dem Schild „Studio“ | `act4.return` |
 | ZIEL_RUE_2 | UI | Geh ins Studio. Dort laufen deine letzten drei Bänder | `act4.return`, nach dem Lager |
 | ZIEL_ERA_1 | UI | Nimm deiner Kopie die Stimme: Lösch die drei Bänder im Raum ({n} von 3 gelöscht) |  |
 | ZIEL_ERA_1H | UI | Geh zu einem Tonbandgerät und drück {taste}. Sieht die Kamera dich, kommt deine Kopie näher. Mit der Hand davor bleibt sie stehen. |  |
@@ -1896,3 +1896,55 @@ Technik und Aufbau: docs/story.md, Abschnitt 26.
 | EB_11 | UI | Das Licht brennt schon. Die Tür ist nicht abgeschlossen. | Ende B, nicht gewarnt |
 | SUB_84 | UI | [In der Regie fällt etwas um] |  |
 | SUB_85 | UI | [Eine Stimme im Telefonhörer. Es ist deine] |  |
+
+### Fassung 8: Die eigene Stimme
+
+Nur Text und die Aufnahmen des Spielers, keine neuen Sprechzeilen. `A3_SCH_09` bis `A3_SCH_12` und `A3_SCH_15` laufen seitdem nicht mehr, ihre Aufnahmen bleiben liegen.
+
+| ID | Sprecher | Text | Hinweis |
+|---|---|---|---|
+| A3_ICH_W | SCHILD | ICH | das Wort auf allen Monitoren |
+| A3_ICH_L | SCHILD | 0417:\nICH ({n}) | Liste an der Wand, zählt mit |
+| A3_ICH_M1 | SCHILD | Du kannst\naufhören. | wenn das Haus allein weiterzählt |
+| A3_ICH_M2 | SCHILD | Wir haben\nes jetzt. | wenn das Haus allein weiterzählt |
+| A3_ICH_U1 | UI | Du hast es nicht gesagt. Dein Andenken verliert 4 %. | geschwiegen |
+| ZIEL_ICH_0 | UI | Setz dich an den Schneidetisch |  |
+| ZIEL_ICH_1 | UI | Sag laut „ich“. Immer wieder. Oder schweig |  |
+| ZIEL_ICH_1H | UI | Kurz und deutlich, etwa einmal pro Sekunde. Wer nichts sagt, wartet einfach. |  |
+| NOTIZ_ICH | UI | Im Schneideraum habe ich „ich“ gesagt, bis es nichts mehr hieß. Seitdem sagt es das Haus. | `act3.cutting`, gesagt |
+| NOTIZ_ICH_N | UI | Ich habe das Wort nicht gesagt. Das Haus hat es aus einem alten Satz von mir geschnitten. | `act3.cutting`, geschwiegen |
+| SUB_86 | UI | [eine Stimme wie deine] | statt `SUB_09`, sobald das Wort gesagt wurde |
+| SUB_87 | UI | [deine Stimme, von überall] Ich. Ich. Ich. | Antwort auf `A3_SCH_06` |
+| SUB_87B | UI | [deine Stimme, direkt hinter dir] Ich. | Antwort auf `A3_SCH_07` |
+| A3_ANG_S | UI | Guten Morgen, ich bin's. | Satz `S1`, falls er nach dem Laden fehlt |
+| A3_ANG_D0 | SCHILD | SPRECHPROBE\n0417 | nur nach dem Laden eines Spielstands |
+| A3_ANG_D1 | SCHILD | ANGST,\nHINZUGEFÜGT | Textschirm am Regler |
+| A3_ANG_D2 | SCHILD | {uhr}  {ort}\n+ {n} | Protokoll, ein Eintrag je Raum |
+| A3_ANG_D3 | SCHILD | HEUTE MORGEN: 0\nJETZT: {n} |  |
+| A3_ANG_D4 | SCHILD | WO\nBIST DU? |  |
+| A3_ANG_D5 | SCHILD | DU SAGST: {n}\nHEUTE MORGEN: 0 |  |
+| A3_ANG_D6 | SCHILD | NOCH\nBIST DU ES. | wiedererkannt |
+| A3_ANG_D7 | SCHILD | + {n}\nHAST DU GEGLAUBT. | nicht wiedererkannt |
+| A3_ANG_D8 | SCHILD | WIR SIND\nNOCH NICHT FERTIG. | der Schieber fährt allein nach oben |
+| A3_ANG_D9 | SCHILD | 0417 |  |
+| A3_ANG_O1 | SCHILD | EMPFANG | Ort im Protokoll |
+| A3_ANG_O2 | SCHILD | GANG | Ort im Protokoll |
+| A3_ANG_O3 | SCHILD | SCHNITT | Ort im Protokoll |
+| A3_ANG_O4 | SCHILD | MASKE | Ort im Protokoll |
+| A3_ANG_O5 | SCHILD | KABINE 2 | Ort im Protokoll |
+| A3_ANG_O6 | SCHILD | SAAL | Ort im Protokoll |
+| A3_ANG_O7 | SCHILD | STUDIO | Ort im Protokoll |
+| A3_ANG_U1 | UI | Du hast dich wiedererkannt. Dein Andenken verliert 4 %. | höchstens 12 daneben |
+| A3_ANG_U2 | UI | Das eben war deine Stimme von heute Morgen, ohne Angst. Ab jetzt spricht das Haus mit der anderen. | mehr als 12 daneben |
+| A3_ANG_TAST | UI | {auf} und {ab} | Tasten für den Regler |
+| A3_ANG_PAD | UI | Linker Stick auf und ab | Gamepad |
+| ZIEL_ANG_0 | UI | Das Gerät will eine Sprechprobe. Sag: „{satz}“ |  |
+| ZIEL_ANG_1 | UI | Auf dem Mischpult läuft deine Stimme. Sieh nach |  |
+| ZIEL_ANG_1P | UI | Zuhören |  |
+| ZIEL_ANG_2 | UI | Wie klingst du wirklich? Verschieb den Regler ({tasten}), dann {ok} |  |
+| ZIEL_ANG_2H | UI | Falsch gibt es nicht. Probier ganz unten und ganz oben und hör den Unterschied. |  |
+| NOTIZ_ANGST | UI | Jedes Mal, wenn das Haus meine Stimme abgespielt hat, war sie etwas ängstlicher. Gesagt hat es mir niemand. | `act3.regler` |
+| SUB_88 | UI | [deine Stimme, aus dem Mischpult] |  |
+| SUB_89 | UI | [deine Stimme, wie sie heute Morgen war] |  |
+| SUB_90 | UI | [deine Stimme, voller Angst. Das Gerät ist aus] |  |
+| RUECK_16 | UI | Am Mischpult habe ich gehört, dass das Haus meine Aufnahmen die ganze Nacht ängstlicher gemacht hat, Raum für Raum. | ab `act3.blackout` |

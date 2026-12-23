@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { bake, ball, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import { istGruen } from '../build/gruen';
-import { bildFlaeche } from '../build/bilder';
-import type { CarryItem } from '../interact/types';
 import { DialStation, HoldStation, SeatStation, SequenceStation, SlotStation, SwitchStation } from '../stations/kinds';
+import { band, blende, fassung, knopf, lack, rahmen, schrauben, skala, stahl } from './geraet';
 import { registerProp, type PropBuild } from './registry';
-import { leaf } from './furniture';
+import { leaf } from './gruenzeug';
+import { baueDrehsessel } from './schirmspiegel';
 import { buildCamera } from './studio';
 import { buildMic, MIC_LAMP } from './tontechnik';
 import { tr } from '../../i18n/lang';
@@ -29,7 +29,7 @@ registerProp('st_platz', (b) => {
    * dist: Abstand des Spielers vor dem Objekt, seated: Augenhöhe im Sitzen, lookLimit: Grad.
    */
   const visual = b.p<string>('visual', 'marke'), dist = b.p('dist', visual === 'kamera' ? 1.6 : 0.75);
-  if (visual === 'stuhl') b.collide(0.3, 0.3, 0.4);
+  if (visual === 'stuhl' || visual === 'drehsessel') b.collide(0.3, 0.3, 0.4);
   let lookY = 1.5, lamp: (s: string) => void = () => {};
   if (visual === 'mikro') { b.anchor('focus', buildMic(b, b.group)); lookY = 1.48; lamp = statusLamp(b, b.group, 0, MIC_LAMP.y, MIC_LAMP.z, MIC_LAMP.r); b.collide(0.3, 0.3, 1.5); }
   else if (visual === 'kamera') { b.anchor('focus', buildCamera(b, b.group)); lookY = 1.36; lamp = statusLamp(b, b.group, -0.1, 1.5, 0.06, 0.025); b.collide(0.5, 0.5, 1.5); }
@@ -44,6 +44,9 @@ registerProp('st_platz', (b) => {
     put(b.group, rbox(0.46, 0.06, 0.46, col, 0.025), 0, 0.46, 0);
     put(b.group, rbox(0.46, 0.45, 0.05, col, 0.025), 0, 0.8, -0.21, deg(-6));
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(b.group, cyl(0.02, 0.02, 0.44, b.m('metal'), 6), sx * 0.19, 0.22, sz * 0.19);
+    lookY = b.p('lookY', 1.2);
+  } else if (visual === 'drehsessel') {
+    baueDrehsessel(b, b.group);
     lookY = b.p('lookY', 1.2);
   } else if (visual === 'schloss') {
     // Stimmschloss an der Wand: Sprechgitter, Zeiger, Lampe. Öffnet nur auf die Stimme des Spielers (wertet der Kern aus).
@@ -65,7 +68,7 @@ registerProp('st_platz', (b) => {
   }
   // Standpunkt und Blickziel in Weltkoordinaten
   b.group.updateMatrixWorld(true);
-  const marke = visual === 'marke' || visual === 'stuhl';
+  const marke = visual === 'marke' || visual === 'stuhl' || visual === 'drehsessel';
   const stand = b.group.localToWorld(new THREE.Vector3(0, 0, marke ? 0 : dist));
   const look = b.group.localToWorld(new THREE.Vector3(0, lookY, marke ? b.p('lookDist', 2) : 0.3));
   const st = new SeatStation(b.id, b.ctx, { x: stand.x, z: stand.z, eyeHeight: b.p('seated', false) ? 1.2 : undefined, lookAt: { x: look.x, y: look.y, z: look.z }, lookLimit: b.p('lookLimit', 50) }, (status) => lamp(status), b.p('prompt', tr('Platz nehmen')));
@@ -77,19 +80,22 @@ registerProp('st_platz', (b) => {
 registerProp('st_schalter', (b) => {
   // Sicherungskasten an der Wand. params: n, initial[], target[] (ohne target: freie Schalter), labels[]
   const n = b.p('n', 4), initial = b.p<boolean[]>('initial', Array(n).fill(false)), target = b.p<boolean[] | null>('target', null);
-  const w = 0.14 * n + 0.12;
-  put(b.group, rbox(w, 0.46, 0.08, b.m('metal'), 0.02), 0, 0, 0.04);
-  put(b.group, rbox(w - 0.06, 0.4, 0.01, b.m({ color: 'cream' }), 0.01), 0, 0, 0.082);
+  const w = 0.14 * n + 0.12, dark = blende(b), steel = stahl(b);
+  put(b.group, rbox(w, 0.46, 0.08, lack(b), 0.014), 0, 0, 0.04); put(b.group, rbox(w + 0.03, 0.49, 0.02, dark, 0), 0, 0, 0.01);
+  put(b.group, rbox(w - 0.06, 0.37, 0.004, dark, 0), 0, -0.02, 0.081); put(b.group, rahmen(w - 0.05, 0.38, w - 0.07, 0.36, 0.008, steel, 0.01, 0.014), 0, -0.02, 0.08);
+  schrauben(b, b.group, w - 0.03, 0.43, 0.08, 0.007); for (const x of [-0.12, 0.12]) put(b.group, cyl(0.014, 0.014, 0.3, steel, 12), x, 0.37, 0.03);
+  band(b, b.group, tr('LICHTKREISE'), 0.16, 0, 0.196, 0.0812);
   const toggles: THREE.Group[] = [], lamps: ((s: string) => void)[] = [];
   const labels = b.p<string[]>('labels', []);
   for (let i = 0; i < n; i++) {
     const x = -w / 2 + 0.13 + i * 0.14;
-    put(b.group, rbox(0.06, 0.14, 0.012, b.m({ color: 'ink' }), 0.006), x, -0.02, 0.088);
+    put(b.group, rahmen(0.07, 0.15, 0.05, 0.12, 0.014, steel, 0.008, 0.01), x, -0.02, 0.083);
     const t = put(b.group, part(`schalter${i}`), x, -0.02, 0.094);
-    put(t, rbox(0.04, 0.1, 0.045, b.m({ color: 'orange' }), 0.012), 0, 0, 0.02);
+    put(t, rbox(0.042, 0.1, 0.03, b.m({ color: 'coral', roughness: 0.6 } as never), -0.004), 0, 0, 0.012); for (let k = -1; k <= 1; k++) put(t, rbox(0.034, 0.004, 0.004, dark, 0), 0, 0.03 + k * 0.009, 0.028);
+    bake(t);
     toggles.push(t);
-    lamps.push(statusLamp(b, b.group, x, 0.13, 0.09, 0.018));
-    if (labels[i]) put(b.group, b.sign(labels[i], { width: 0.12, aspect: 3 }), x, -0.15, 0.089);
+    fassung(b, b.group, 0.016, x, 0.105, 0.084); lamps.push(statusLamp(b, b.group, x, 0.105, 0.086, 0.015));
+    if (labels[i]) put(b.group, b.sign(labels[i], { width: 0.12, aspect: 3 }), x, -0.145, 0.0845);
   }
   const st = new SwitchStation(b.id, b.ctx, initial, target, (values, status) => {
     values.forEach((v, i) => { toggles[i].rotation.x = v ? deg(-22) : deg(22); lamps[i](status === 'off' ? 'off' : v ? 'done' : 'active'); });
@@ -102,14 +108,19 @@ registerProp('st_schalter', (b) => {
 registerProp('st_regler', (b) => {
   // Großer Drehregler an der Wand oder am Pult. params: min, max (Zielbereich 0..1), speed
   const min = b.p('min', 0.55), max = b.p('max', 0.7);
-  put(b.group, rbox(0.42, 0.42, 0.05, b.m('metal'), 0.02), 0, 0, 0.025);
-  put(b.group, disc(0.17, b.m({ color: 'paper' }), 24), 0, 0, 0.052);
-  const arc = (v: number) => deg(135 - v * 270);
-  for (let i = 0; i <= 8; i++) { const a = arc((min + ((max - min) * i) / 8)); put(b.group, rbox(0.03, 0.03, 0.004, b.m({ color: 'mint' }), 0), Math.cos(a + Math.PI / 2) * 0.145, Math.sin(a + Math.PI / 2) * 0.145, 0.054); }
-  const knob = put(b.group, part('knopf'), 0, 0, 0.055);
-  put(knob, cyl(0.09, 0.1, 0.06, b.m({ color: 'sun' }), 18), 0, 0, 0.03, Math.PI / 2);
-  put(knob, rbox(0.02, 0.09, 0.01, b.m({ color: 'ink' }), 0.004), 0, 0.05, 0.062);
-  const lamp = statusLamp(b, b.group, 0.16, 0.16, 0.05, 0.02);
+  const dark = blende(b), arc = (v: number) => deg(135 - v * 270);
+  put(b.group, rbox(0.44, 0.48, 0.05, lack(b), 0.012), 0, -0.02, 0.025); schrauben(b, b.group, 0.4, 0.44, 0.05, 0.007, 0, -0.02);
+  // Hinterleuchtete Skala: Teilstriche rundum, der Zielbereich ist grün
+  put(b.group, skala(0.35, 0.35, (g, w) => {
+    g.fillStyle = '#eab04e'; g.fillRect(0, 0, w, w); const f = g.createRadialGradient(w / 2, w / 2, w * 0.1, w / 2, w / 2, w * 0.6); f.addColorStop(0, '#ffe2a0'); f.addColorStop(1, '#b8742a'); g.fillStyle = f; g.fillRect(0, 0, w, w);
+    const at = (v: number): number => -arc(v) - Math.PI / 2; g.strokeStyle = '#3f8a5a'; g.lineWidth = w * 0.07; g.beginPath(); g.arc(w / 2, w / 2, w * 0.41, at(min), at(max)); g.stroke();
+    g.fillStyle = g.strokeStyle = '#2a1a10'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(w * 0.06)}px Helvetica, Arial, sans-serif`;
+    for (let i = 0; i <= 50; i++) { const a = at(i / 50), gross = i % 5 === 0; g.lineWidth = w * (gross ? 0.011 : 0.005); g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * w * (gross ? 0.375 : 0.4), w / 2 + Math.sin(a) * w * (gross ? 0.375 : 0.4)); g.lineTo(w / 2 + Math.cos(a) * w * 0.445, w / 2 + Math.sin(a) * w * 0.445); g.stroke(); }
+  }, 0.55, 320), 0, 0.02, 0.0525);
+  put(b.group, rahmen(0.38, 0.38, 0.335, 0.335, 0.012, dark, 0.05, 0.03), 0, 0.02, 0.05); band(b, b.group, tr('PEGEL'), 0.13, -0.1, -0.205, 0.0508);
+  const knob = put(b.group, part('knopf'), 0, 0.02, 0.055);
+  knopf(b, knob, 0.088, 0, 0, 0, { kappe: 'coral', rippen: 24 }); bake(knob);
+  fassung(b, b.group, 0.014, 0.16, -0.205, 0.05); const lamp = statusLamp(b, b.group, 0.16, -0.205, 0.052, 0.013);
   const st = new DialStation(b.id, b.ctx, min, max, b.p('speed', 0.35), (v, inTarget, status) => { knob.rotation.z = arc(v); lamp(status === 'done' ? 'done' : status === 'off' ? 'off' : inTarget ? 'idle' : 'active'); });
   b.inst.station = st;
   st.setValue(b.p('value', 0));
@@ -189,47 +200,3 @@ registerProp('st_tasten', (b) => {
   btns.forEach((g, i) => b.interact({ id: `${b.id}.${i}`, kind: 'station:tasten', object: g, enabled: true, range: 1.9, prompt: () => (st.usable ? tr('Drücken') : null), use: () => st.press(i) }));
 });
 
-registerProp('gegenstand', (b) => {
-  /** Tragbarer Gegenstand. form: 'tasse' | 'band' | 'schluessel' | 'karte' | 'giesskanne' | 'teebeutel'. params: tags[], name */
-  const form = b.p<string>('form', 'tasse');
-  const g = b.group;
-  if (form === 'tasse') {
-    put(g, cyl(0.045, 0.036, 0.085, b.m({ color: b.p('color', 'sun') }), 12), 0, 0.043, 0);
-    put(g, torus(0.028, 0.008, b.m({ color: b.p('color', 'sun') })), 0.052, 0.045, 0);
-    put(g, cyl(0.038, 0.038, 0.004, b.m({ color: 'wood' }), 12), 0, 0.08, 0);
-  } else if (form === 'band') {
-    put(g, cyl(0.09, 0.09, 0.022, b.m({ color: 'paper' }), 16), 0, 0.011, 0);
-    put(g, cyl(0.065, 0.065, 0.026, b.m({ color: 'wood' }), 14), 0, 0.013, 0);
-    put(g, cyl(0.02, 0.02, 0.03, b.m({ color: 'ink' }), 8), 0, 0.015, 0);
-  } else if (form === 'schluessel') {
-    put(g, torus(0.025, 0.007, b.m({ color: 'sun' })), 0, 0.01, 0, Math.PI / 2);
-    put(g, rbox(0.012, 0.01, 0.08, b.m({ color: 'sun' }), 0.003), 0, 0.01, 0.06);
-    put(g, rbox(0.03, 0.01, 0.012, b.m({ color: 'sun' }), 0.003), 0.012, 0.01, 0.09);
-  } else if (form === 'giesskanne') {
-    put(g, cyl(0.09, 0.1, 0.16, b.m({ color: 'sky' }), 12), 0, 0.08, 0);
-    put(g, cyl(0.015, 0.02, 0.2, b.m({ color: 'sky' }), 6), 0.15, 0.12, 0, 0, 0, deg(-55));
-    put(g, torus(0.06, 0.012, b.m({ color: 'sky' })), -0.1, 0.09, 0);
-  } else if (form === 'teebeutel') {
-    put(g, rbox(0.05, 0.012, 0.06, b.m({ color: 'cream' }), 0.004), 0, 0.006, 0);
-    put(g, rbox(0.025, 0.004, 0.025, b.m({ color: 'orange' }), 0), 0.05, 0.003, 0.04);
-  } else if (form === 'zeitschrift' || form === 'postkarte') {
-    // Liegt flach, Bild nach oben. params: bild, titel (nur Zeitschrift)
-    const heft = form === 'zeitschrift', w = heft ? 0.21 : 0.15, d = heft ? 0.28 : 0.1, titel = b.p('titel', '');
-    put(g, rbox(w, heft ? 0.008 : 0.003, d, b.m({ color: 'paper' }), 0), 0, heft ? 0.004 : 0.0015, 0);
-    put(g, bildFlaeche(w, d, b.p('bild', 'titel'), (c, W, H) => { c.fillStyle = '#7a2f14'; c.fillRect(0, 0, W, H); }, { px: 448, darueber: (c, W, H) => {
-      if (!titel) return;
-      c.fillStyle = '#f2e3bd'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${H * 0.085}px "Alfa Slab One", Georgia, serif`; c.fillText(titel, W / 2, H * 0.1, W * 0.88);
-    } }), 0, heft ? 0.009 : 0.004, 0, -Math.PI / 2);
-  } else {
-    put(g, rbox(0.09, 0.006, 0.055, b.m({ color: b.p('color', 'paper') }), 0.002), 0, 0.003, 0);
-    put(g, rbox(0.03, 0.002, 0.03, b.m({ color: 'sun' }), 0), -0.02, 0.007, 0);
-  }
-  const names: Record<string, string> = { tasse: tr('Tasse'), band: tr('Tonband'), schluessel: tr('Schlüssel'), karte: tr('Karte'), giesskanne: tr('Gießkanne'), teebeutel: tr('Teebeutel') };
-  const item: CarryItem = { id: b.id, tags: b.p<string[]>('tags', [form]), name: b.p('name', names[form] ?? tr('Gegenstand')), object: g };
-  b.inst.item = item;
-  b.interact({
-    id: b.id, kind: 'item', object: g, enabled: true, range: 2,
-    prompt: (c) => (c.held ? null : `${item.name} nehmen`),
-    use: (c) => { if (c.held) return; b.ctx.detach(b.id); b.ctx.takeItem(item); },
-  });
-});

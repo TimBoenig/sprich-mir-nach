@@ -106,7 +106,7 @@ export function glow(word: number, words: number, t: number, bright: boolean, ca
 
 function shots(b: Buehne, sign: Sign, titles: Titles, bright: boolean, calm: boolean): Shot[] {
   const list: (Shot & { inside?: boolean })[] = [
-    { seconds: 8, path: [[8.6, 1.1, 18.6], [6.9, 2.7, 15.6]], look: [[6.4, 4.0, 5.3], [6.4, 4.3, 5.3]], fov: [48, 42], ease: 'out', room: 'vorplatz', fadeIn: { seconds: 1.5 }, onStart: () => { b.cue('night.outside'); b.roof(); } },
+    { seconds: 8, path: [[8.6, 1.1, 18.6], [6.9, 2.7, 15.6]], look: [[6.4, 4.0, 5.3], [6.4, 4.3, 5.3]], fov: [48, 42], ease: 'out', room: 'vorplatz', fadeIn: { seconds: 1.5 }, onStart: () => { b.cue('night.outside'); } },
     { seconds: 6, path: [[6.4, 2.9, 15.4], [6.4, 3.1, 14.6]], look: [[6.4, 3.0, 5.3], [6.4, 3.2, 5.3]], fov: 46, ease: 'linear', room: 'vorplatz' },
     { seconds: 7, inside: true, path: [[4.3, 1.35, -1.4], [4.3, 1.35, -8.4]], look: [[4.3, 1.3, -14], [4.3, 1.3, -20]], fov: 60, ease: 'linear', room: 'sonnengang' },
     { seconds: 6, inside: true, path: [[-11.1, 1.45, -6], [-11.1, 1.45, -3.2]], look: [[-5, 0.9, -5], [-5, 0.9, -4.2]], fov: 60, ease: 'linear', room: 'sendesaal' },
@@ -139,7 +139,7 @@ export async function abspann(s: Script, id: EndingKey, bright: boolean): Promis
   if (!s.ctx.services.tryGet('kino')) return;
   const { ctx } = s, b = new Buehne(ctx), sign = createSign(tr('SPRICH MIR NACH')), titles = new Titles(sheets(s, id));
   const dress = (): void => {
-    b.cue('prop.show:dachschrift', { on: false }); // Der Spielname ersetzt den Schriftzug des Studios (Map, PR 64)
+    b.cue('prop.show:bau_dachschrift', { on: false }); // Der Spielname ersetzt den Schriftzug des Studios (Map, PR 64)
     ctx.bus.emit('decay:set', { value: bright ? 0 : 0.4, instant: true });
     for (const r of ['sonnengang', 'sendesaal', 'archiv', 'empfang', 'wartezimmer']) b.light(r, true);
     b.variant('sonnengang', null);
@@ -147,12 +147,12 @@ export async function abspann(s: Script, id: EndingKey, bright: boolean): Promis
     for (const d of ['tuer_empfang', 'glastuer']) b.door(d, false);
     b.cue('prop.show:morgenroth', { on: id !== 'c' }); // im guten Ende ist er nach Hause gegangen
     if (bright) return;
-    for (let i = 0; i < 8; i++) b.put(`abspann_${i}`, 'sonnengang', i % 2 ? 5.35 : 3.25, -3.5 - i * 1.6, i % 2 ? -90 : 90, { wer: i % 3 ? 'herr' : 'dame' });
+    for (let i = 0; i < 8; i++) b.put(`abspann_${i}`, 'sonnengang', i % 2 ? 5.35 : 3.25, -3.5 - i * 1.6, i % 2 ? -90 : 90);
     b.put('abspann_du', 'archiv', -7.65, -26.28, 165, { pose: 'sitzen', wer: 'herr' });
   };
   ctx.render.scene.add(sign.group);
   try {
     dress();
     await drive(s, bright ? 'mus_abspann_hell' : 'mus_abspann', shots(b, sign, titles, bright, ctx.settings.reduceFlashes));
-  } finally { titles.remove(); sign.dispose(); b.strike(); b.cue('prop.show:morgenroth', { on: true }); b.cue('prop.show:dachschrift', { on: true }); }
+  } finally { titles.remove(); sign.dispose(); b.strike(); b.cue('prop.show:morgenroth', { on: true }); b.cue('prop.show:bau_dachschrift', { on: true }); }
 }

@@ -2,17 +2,15 @@
  * Regie für Kamerafahrten (src/kino): Figuren stellen und laufen lassen, Türen, einzelne Lampen. Für Enden und Abspann.
  * Alles, was hier gestellt wurde, räumt `strike` wieder ab. Fehlt die Welt (Tests), passiert einfach nichts.
  */
-import { BoxGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { Vector3 } from 'three';
 import type { GameContext } from '@core';
 import type { World } from '../../world';
 
-type Lamp = { handle: { setOn?(on: boolean): void }; fixture?: { getObjectByName(n: string): { visible: boolean } | undefined } };
 type Params = Record<string, unknown>;
 
 export class Buehne {
   private readonly world: World | null;
   private readonly cast = new Set<string>();
-  private slab: Mesh | null = null;
   constructor(private readonly ctx: GameContext) {
     this.world = (ctx.services.tryGet('worldStage' as never) as { world?: World } | null)?.world ?? null;
   }
@@ -61,31 +59,13 @@ export class Buehne {
     this.world?.door(id)?.object.traverse((o) => { if (o.userData.setText) o.visible = on; });
   }
   light(room: string, on: boolean): void { this.world?.setRoomLights(room, on); }
-  /** Eine einzelne Deckenlampe. Vorher muss das Raumlicht an sein. */
-  lamp(room: string, index: number, on: boolean): void {
-    const l = (this.world?.room(room)?.lamps as Lamp[] | undefined)?.[index];
-    l?.handle.setOn?.(on);
-    const bulb = l?.fixture?.getObjectByName('bulb');
-    if (bulb) bulb.visible = on;
-  }
+  /** Eine einzelne Deckenlampe. Bei ausgeschaltetem Raumlicht brennt sie allein, bis das Raumlicht wechselt; der Raum bleibt finster. */
+  lamp(room: string, index: number, on: boolean, o: { level?: number; fade?: number } = {}): void { this.world?.setLamp(room, index, on, o); }
   variant(room: string, name: string | null): void { this.world?.setRoomVariant(room, name, 'now'); }
-
-  /** Dunkles Flachdach: Im Spiel sieht niemand das Haus von oben, dort liegt nur die helle Rückseite der Decken. */
-  roof(): void {
-    if (this.slab || !this.world) return;
-    this.slab = new Mesh(new BoxGeometry(14.4, 0.06, 24), new MeshBasicMaterial({ color: 0x0d0908 }));
-    this.slab.position.set(6.3, 3.16, -6.6);
-    this.ctx.render.scene.add(this.slab);
-  }
 
   strike(): void {
     for (const id of this.cast) this.hide(id);
     this.cast.clear();
-    if (!this.slab) return;
-    this.slab.removeFromParent();
-    this.slab.geometry.dispose();
-    (this.slab.material as MeshBasicMaterial).dispose();
-    this.slab = null;
   }
 }
 

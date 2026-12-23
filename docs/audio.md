@@ -92,6 +92,8 @@ Eigene Musik einzeln neu rechnen: `python3 tools/sound/build.py --nur mus_pause,
 ## Spielerstimme
 `audio.playBuffer(buffer, {effect})` nimmt Clips aus `MicSource.recordClip` bzw. `VoiceRecorder.pick`: Effekte `whisper, reverse, demon, stutter, child, ring, echo, crush, mimic, choir`. Standardposition: 0,5 bis 1,4 m hinter dem Spieler. Alternativ `engine.voice.feed(samples)` für fortlaufende Aufnahme mit eigener Sprach-Erkennung (`playBack()` spielt den letzten Satz), `engine.voice.isPlaying` sagt dem Mic-Modul, wann es Eigenwiedergabe ignorieren soll (Rückkopplung, Kopfhörer empfehlen).
 
+`fear(x, sr, menge)` in `src/sensor/mic/effects.ts` macht eine Aufnahme ängstlicher: etwas höher, zitternd, mit angehobenen Einsätzen und Luft in der Stimme. `clips.play` kennt dafür `fear` (0 bis 1), dazu `position` (Ort im Raum) und den Effekt `plain` (unbearbeitet).
+
 ## Prüfen
 - `npx vitest run tests/audio`
 - `node tools/sound/pegel.mjs klaenge`: jeder Klang einzeln, erzeugt gegen Aufnahme.

@@ -25,6 +25,7 @@ export interface MatSpec {
   patternStrength?: number;
   patternInObjectSpace?: boolean;
   grime?: number;
+  roughness?: number;
   emissive?: string;
   emissiveIntensity?: number;
   opacity?: number;
@@ -52,6 +53,8 @@ export interface LampDef {
   /** Bleibt an, auch wenn das Raumlicht aus ist, und stirbt nicht mit dem Verfall (Ofenglut, Notlicht). */
   always?: boolean;
   flicker?: number;
+  /** Halber Öffnungswinkel im Bogenmaß, nur 'ceiling'. Standard 1,25. */
+  angle?: number;
   /** Sichtbarer Lampenkörper. 'none' für reines Licht. */
   fixture?: 'ceiling' | 'none';
 }
@@ -111,6 +114,8 @@ export interface RoomDef extends RoomPatch {
   surface?: string;
   /** Kein Dach (Außenbereich). */
   open?: boolean;
+  /** Rundes Loch in der Decke (Raumkoordinaten), dahinter baut eine Requisite den Schacht. */
+  deckenloch?: { x: number; z: number; r: number };
   triggers?: TriggerDef[];
   variants?: Record<string, RoomPatch>;
   tags?: string[];
@@ -280,6 +285,8 @@ export function validateWorldDef(def: WorldDef): string[] {
     const seen = new Set<string>();
     for (const p of r.props ?? []) {
       if (p.id) { if (seen.has(p.id)) errs.push(`Requisite ${p.id} doppelt in ${r.id}`); seen.add(p.id); }
+      // Ohne sichtbare Nordwand darf dahinter noch etwas stehen (die Reihe im Spiegel)
+      if (p.z < 0 && r.walls?.n?.hidden) continue;
       if (p.x < 0 || p.z < 0 || p.x > r.w || p.z > r.d) errs.push(`Requisite ${p.id ?? p.type} liegt außerhalb von ${r.id}`);
     }
     for (const v of Object.keys(r.variants ?? {})) {

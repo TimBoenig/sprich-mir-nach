@@ -21,7 +21,7 @@ Stand: alle 34 Phasen aus `story.md` §18 sind gebaut (Akt 1–4, Lied, vier End
 **Spawns** (`getSpawn(id)`): `forecourt`, `reception`, `waiting`, `booth1`, `booth2`, `light`, `kitchen`, `mirror`, `backhouse`, `blanks`, `hall`, `control`, `cutting`, `gate`, `gate_out`, `stairs`, `archive`, `juna`.
 
 **Cues** (`story:cue {id, data}`), Welt/Ton setzen um, was zu ihnen passt:
-`door.open:<forecourt|staff|hall|gate|exit|fakejuna.lock>`, `hatch.open:fakejuna`, `lamp.on|off:<booth1|reception|all>`, `lamp.click:hall`, `lights.out:all`, `light.off`, `light.on`, `radio.on:waiting`, `headphones.on|off`, `stool.moved:light`, `mirror.copy:on|keepSmiling|delay|tiltAlone`, `mirror.broken`, `monitor.completeness:on`, `monitors.face:parts`, `monitor.blankOnYourSeat`, `frame0417:sleepPhoto`, `phone.ring {volume}`, `phone.pickup`, `lure:wrong1|wrong2|behind|right`, `blank.behindDoor`, `blank.lens`, `eye.open|close`, `memento.appear:stairs|walkBackDown|standBeside`, `morgenroth.eyesOpen`, `juna.mic:on|off`, `juna.song:start`, `fake.crash`, `dawn.outside`, `ending.b:outside`, `player.sitDown:archive.seat`, `safe.enter|leave`, `ambience:forecourt`, `completeness:50|75|90`, `sfx:<gong|kettle|camera_flash|printer|breath_headphones|barefoot_circle|glass_crack|dial_tone|tape_play>`.
+`door.open:<forecourt|staff|hall|gate|exit|fakejuna.lock>`, `hatch.open:fakejuna`, `lamp.on|off:<booth1|reception|all>`, `lamp.click:hall`, `lights.out:all`, `light.off`, `light.on`, `radio.on:waiting`, `headphones.on|off`, `stool.moved:light`, `mirror.copy:on|keepSmiling|delay|tiltAlone|turnRound|fadeOut`, `mirror.broken[:verlassen]`, `monitor.completeness:on`, `monitors.face:parts`, `monitor.blankOnYourSeat`, `frame0417:sleepPhoto`, `phone.ring {volume}`, `phone.pickup`, `lure:wrong1|wrong2|behind|right`, `blank.behindDoor`, `blank.lens`, `eye.open|close`, `memento.appear:stairs|walkBackDown|standBeside`, `morgenroth.eyesOpen`, `juna.mic:on|off`, `juna.song:start`, `fake.crash`, `dawn.outside`, `ending.b:outside`, `player.sitDown:archive.seat`, `safe.enter|leave`, `ambience:forecourt`, `completeness:50|75|90`, `sfx:<gong|kettle|camera_flash|printer|breath_headphones|barefoot_circle|glass_crack|dial_tone|tape_play>`.
 
 ## Menüs, die die Story öffnet (UI)
 `consentForm` (data `{lines: A0_FORM_*}`, Ergebnis egal), `nameEntry` (data `{line}`, Ergebnis = eingegebener Name oder ''), `credits` (data `{ending, lines: ABS_*, completeness, protocol}`).
@@ -32,9 +32,9 @@ Konzept in `story.md` Abschnitt 19. Der Code liegt in eigenen Dateien, die beste
 
 | Datei | Inhalt |
 |---|---|
-| `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `shelves`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
+| `extras/scenes.ts` | `welcomeFilm`, `interimCheck`, `hallFigures` und die Abschnitte `act2.kitchen`, `act3.tv`, `act3.blindwalk`, `act3.blackout` |
 | `extras/blick.ts` | `gazeWalk`: Weg mit offenen Augen, dazwischen Licht aus, Augen zu bis zum Gong, falsche Stimmen. Nichts hängt an Richtung oder Tonhöhe, weil das mit Lautsprechern nicht zu hören ist (Tim, 22.12.2026) |
-| `extras/mappe.ts` | Mappe 0417 (Taste M): Notizen und Fundstücke, Dienst `mappe` |
+| `extras/mappe.ts`, `buch.ts`, `buchStil.ts` | Mappe 0417 (Taste M) als Buch: Inhalt und Dienst `mappe`, Umbruch und Umblättern, Aussehen |
 | `extras/clues.ts` | Tabelle der Fundstücke (`CLUES`) und welche Zeile welche Notiz auslöst (`NOTE_AFTER`) |
 | `extras/order.ts` | Reihenfolge aller Abschnitte, für die Sichtbarkeit der Fundstücke |
 
@@ -56,7 +56,7 @@ Welt: Fundstücke und der Fernseher stehen in `src/world/levels/storyClues.ts`, 
 | `prop.text:<id>`, `prop.image:<id>` | `{ text }`, `{ canvas }` | Bildschirm oder Schild beschriften |
 | `fuses.set` | `{ values: boolean[] }` | Sicherungskasten im Lager |
 
-Speicherstand: Flags `mappe_notes`, `mappe_funde` (Listen), `funde` (Anzahl), `kue_seen`.
+Speicherstand: Flags `mappe_notes`, `mappe_funde` (Listen), `mappe_folge` (beides in der Reihenfolge, in der es dazukam), `funde` (Anzahl), `kue_seen`.
 
 Prüfen: `tests/story.v2.test.ts` (Skript und JSON gleich, alle IDs vorhanden, Kette der Abschnitte, Fundstücke vollständig).
 
@@ -85,7 +85,8 @@ Prüfen: `tests/story.v3.test.ts`.
 
 | Datei | Inhalt |
 | --- | --- |
-| `extras/forWhom.ts` | Clip `FUER` (Akt 1), Fernseher, Kopfhörer, Einladung 0418, Brief am Ausgang, Nachspiel der Enden |
+| `extras/vater.ts` | `act4.archive`: Kamerafahrt um Morgenroth, Kopfhörer, Junas Lied und die 99,9 % |
+| `extras/forWhom.ts` | Clip `FUER` (Akt 1), Fernseher, Einladung 0418, Brief am Ausgang, Nachspiel der Enden |
 | `extras/place.ts` | Abschnitt `act4.place` (Raum `kulisse_0417`, `src/world/levels/deinPlatz.ts`), läuft ohne Kamera mit der Maus |
 | `extras/folder.ts` | falsche Notizen `F1` bis `F3`, Prüfblatt über `mappe.audit()`, Regel zum blassen Andenken |
 | `extras/floor.ts` | Untergrenze der Vollständigkeit je Abschnitt (`completeness.setFloor`) |
@@ -99,7 +100,7 @@ Prüfen: `tests/story.v3.test.ts`.
 |---|---|---|
 | `act3.slides` | `extras/slides.ts` | Liste `SLIDES`: Bild (`public/dia/<name>.webp`, 840 × 560), Beschriftung, Zeile, Gestalt mit Haltezeit. Die Gestalt wird erst im Spiel hineingemalt. Dia wechselt bei `camera.blinkCount`, spätestens nach 12 s. Blinzeln bei Gestalt: +3 %. Gar nicht geblinzelt: 4 % weniger |
 | `act3.reverse` | `extras/reverse.ts` | `makePoses` mischt acht Haltungen, vorgemacht werden fünf (`SHOWN`), `PoseReader` erkennt Neigen, Nicken, Wegdrehen. Wer beim Stillhalten mitgeht: +3 % je Bewegung. Ohne Kamera: Komma, Punkt, H, K |
-| `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Flag `echo_off` (true, false) für Ende A |
+| `act4.echo` | `extras/echo.ts` | `EchoRoom` rechnet Licht und Abstand der Gestalt aus der Stimme, ohne Welt testbar. Vorhänge in freier Reihenfolge, das Licht geht erst mitten in der Kammer aus. Flag `echo_off` (true, false) für Ende A |
 
 `saal.webp` ist eine Aufnahme aus dem Spiel. Ändert sich der Sendesaal sichtbar, muss sie neu gemacht werden. Tests: `tests/story.v5.test.ts`. Handgriffe des Testspielers: `tools/playtest/hands.js`.
 
@@ -123,10 +124,31 @@ Prüfen: `tests/story.v3.test.ts`.
 - `extras/home.ts` (`act3.home`): `ROUNDS` sind die drei Runden, in jeder Pause (`GAP_S`) zählt Stimme ab `HEARD_S`. Während eine Stimme aus dem Spiel läuft, zählt nichts. Flag `zuhause_gewarnt` (ab `WARN_AT` Rufen) für Ende A und B. Das andere Ende der Leitung hat nur Untertitel, weil niemand weiß, wie dieser Mensch klingt.
 - `telefon` kennt `layHandset(true)`: Der Hörer liegt neben dem Apparat.
 - `Interaction.add` räumt nur den eigenen Eintrag auf. Vorher konnte ein Abschnitt, der zweimal kurz hintereinander startet, seine erste Aufgabe verlieren.
-- Testspieler: `--mode silent` ruft beim Anruf nicht dazwischen. Tests: `tests/story.v7.test.ts`.
+- Testspieler: `--mode silent` ruft beim Anruf nicht dazwischen und verweigert in `act3.cutting` das Wort. Tests: `tests/story.v7.test.ts`.
+
+## Fassung 8
+
+- `extras/angst.ts`: `fearFor(phase, own)` sagt, wie viel Angst auf Aufnahmen des Spielers liegt. `clips.play` holt sich den Wert selbst (`fearOn`) und schreibt ihn ins Flag `angst_log`. Szenen, die den echten Klang brauchen, geben `fear: 0` mit. Ausgenommen sind die Clips in `UNTOUCHED`.
+- `extras/regler.ts` (`act3.regler`): Flag `angst_du` ist der selbst eingestellte Wert, er gilt danach überall. Fehlt `S1` (Spielstand geladen), wird der Satz dort neu aufgenommen. Ohne Protokoll gelten drei feste Räume (`readout`).
+- `extras/wort.ts` (`act3.cutting`): `WordCounter` zählt je Mikro-Tonstück (`mic.live.sys.onSignals`), weil die normale Stimmerkennung ein einzelnes „ich“ nicht belegt. Nur für diese Szene. Der Mikro-Helfer (`sensor/coach`) bleibt dabei weg. Flag `wort` (`said`, `none`), Clip `ICH` bleibt im Arbeitsspeicher für `act4.echo`.
+- `extras/fokus.ts`: Kamera vor einen Gegenstand fahren und zurück. Requisite `stimmregler`: `setFader`, `setText`, `run`, `pulse`.
+- Testspieler: `__bot.fader` sagt, wie lange er den Schieber zieht. Tests: `tests/story.v8.test.ts`.
+
+## Fassung 8
+
+Konzept in `docs/story.md` Abschnitt 27. Tests: `tests/story.v8.test.ts`.
+
+- `extras/gruppenbild.ts` (`act3.light`): `Verwischt` zählt die Zeit, in der sich der Kopf bewegt (`OFFEN` Sekunden offen, ab `ANTEIL` davon ein Strich). Flag `gruppenbild`: `strich` oder `scharf`. Der Abzug kommt aus `photo.group()`.
+- `extras/rollregale.ts` (in `act4.archive`): `breite` und `fahrzeit` sind reine Rechnung, `FRIST` je Gang. `regaleZu` am Anfang des Abschnitts, `regaleAuf` im `finally`, sonst wäre der Rückweg versperrt. Nach dem zweiten Einklemmen blockiert das Rad, damit niemand hängen bleibt.
+- `extras/marsch.ts` (in `act4.return`): `aufWeg` legt die Reihe unter die Schiene `bau_lager_bahn`. Wird die Schiene verlegt, muss `WEG` mit, der Test meldet es. Während des Marsches sind die Türen in `SEITEN` zu, damit niemand der Reihe davonläuft. Ereignisse: `marsch:geh`, `marsch:halt`, `marsch:warten`. `lager(s, voll)` zeigt oder versteckt alle Rohlinge im Lager; wer das Lager danach wieder voll braucht, ruft es am Anfang seines Abschnitts auf.
+- Testspieler: `__bot.still` hält beim Gruppenbild still, `__bot.stur` läuft bei Halt weiter.
 
 ## Rückblick und Einstiegshilfen
-- Mappe (M) hat vier Reiter: Was bisher geschah (mit „Jetzt“ und „Wer ist wer“), Was ich weiß, Fundstücke, Zuletzt gesagt. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
+- Mappe (M) ist ein Buch mit Registerblättern: Überblick, Was bisher geschah, Wer ist wer, Was ich weiß, Fundstücke, Zuletzt gesagt. Überall steht das Neueste oben, Neues ist mit Textmarker angestrichen. `extras/recap.ts` legt fest, ab welchem Abschnitt welcher Absatz erscheint. M öffnet immer den Überblick. Beim Fortsetzen eines Spielstands öffnet sich der Rückblick von selbst (nicht bei `?phase=`).
+- Bedienung: Klick auf eine Seite, A / D oder Mausrad blättert, W / S oder ein Registerblatt springt zum Kapitel, Einträge im Überblick und im Verzeichnis führen auf ihre Seite. Gerollt wird nirgends: `umbrechen` verteilt die Blöcke auf Seiten, gemessen wird im unsichtbaren `.messe`. Neue Inhalte als weitere HTML-Blöcke in `kapitel()` (`mappe.ts`).
+- Umblättern: Ein Blatt besteht aus neun ineinander gehängten Streifen (`blattWinkel`), Kapitelsprünge drehen bis zu drei Blätter. Eine neue Eingabe beendet die laufende Bewegung sofort. Kein `overflow`, `filter` oder `opacity` auf `.buch`, `.blatt-bewegt` und `.streif`, sonst wird das Blatt flach. Bei „weniger Bewegung“ im System liegt die neue Seite sofort da.
+- Gefälschte Notizen landen zwischen echten (`unterschieben`) und stehen nicht im Überblick, sonst verriete sie die Reihenfolge.
+- Ansehen: `node tools/playtest/buch.mjs` macht Bilder vom Aufschlagen, vom Umblättern und von jeder Doppelseite (`--lang en`, `--size 1280x720`, `--leer`).
 - `s.smiles()` ist die nachsichtige Lächel-Prüfung für Akt 1 (nach 7 s reichen 70 % der Schwelle). Situationen mit Strafe nutzen weiter `cam.smiling`.
 - Situationen mit eigenen Regeln: `s.brief(rule)` vor der Erklärung, `rule` am Ziel, `s.count(n, max)` bei mehreren Runden (`docs/guide.md`, „Wozu, Regel, Grund“).
 - Ziele mit `skip: true` lassen sich mit Enter überspringen; `s.skipped()`, `hold` und `speech` beachten das. Die Sensor-Anzeige bietet es nach 6 s an.

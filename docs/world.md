@@ -89,18 +89,81 @@ Requisiten mit eigener Bewegung (über `api`, `prop.on:<name>`, `prop.text:<name
 | `anzeigetafel` | `setText`, `setOn`, `setChase` (Lauflicht) |
 | `fluegel` | `press(true)`: Tasten bewegen sich von selbst, stumm |
 | `lichtschacht` | `setOn`: sichtbarer Lichtkegel, keine echte Lampe |
-| `geraeuschtuer`, `donnerblech`, `schluesselbrett`, `ventil` | `play` führt die Bewegung vor, dazu `knock`, `swing`, `shake`, `jingle`, `turn` |
-| `ofen` | `openDoor`, `setGlow`, `setOn` (Klappe vier Sekunden auf) |
-| `druckanzeige` | `setText`, `setLevel(0..1)` |
+| `geraeuschtuer`, `donnerblech`, `schluesselbrett` | `play` führt die Bewegung vor, dazu `knock`, `swing`, `shake`, `jingle` |
 | `gipsmaske` | `setOpen(true/false/null)`. Von selbst: Augen kurz nach dem Wegsehen offen, dreht sich im Rücken zum Spieler (ab Verfall 0,3) |
 | `schminkplatz` | `setText` schreibt mit Lippenstift auf den Spiegel |
 | `schlaefer` | Schlafende im Bett: Decke hebt sich, Atem stockt in der Nähe. `params.pose: 'sitzen'` oder `setUp(1)` richtet sie auf |
 
-Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freistehende Tür geht auf, der Flügel spielt aus der Ferne, der Rollwagen steht woanders, der Kessel atmet.
+Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freistehende Tür geht auf, der Flügel spielt aus der Ferne, der Rollwagen steht woanders.
 
 **Wege:** `tests/world.wege.test.ts` rechnet nach, dass man bei offenen Türen vom Vorplatz jeden Startpunkt und jede benannte Requisite erreicht, auch mit den Figuren der Nacht. Wer Möbel oder Figuren stellt, lässt diesen Test laufen.
 
 **Aufwand je Bild** (Zeichenaufrufe / Dreiecke, alle Durchgänge, Abschnitt `act2.blanks`, 21.12.): Empfang 587/69k (vorher 728/69k), Gang 385/32k (583/41k), Regie 212/29k (300/24k), Lager 927/226k (1433/361k), Sendesaal 768/183k, Foyer 903/184k, Heizungskeller 260/61k, Schlafsaal 235/67k. Bildrate auf echter Grafikkarte nicht gemessen.
+
+## Heizungskeller (Neubau 22.12.)
+
+Alles in `props/kessel.ts`. Der Kessel ist ein Tier und zeigt die Regel der Ventil-Aufgabe selbst. `story/extras/boiler.ts` schaltet mit `mood()` den ganzen Raum um, jede beteiligte Requisite hat dafür `setState`:
+
+| Zustand | Kessel (`ofen`) | Hörrohre (`hoerrohre`) | Ventile (`ventil`, `setLoud`) |
+|---|---|---|---|
+| `idle` | Ledersäcke atmen ruhig | hängen herunter | leises Zischen |
+| `loud` (taub, drehen) | Säcke pumpen, Feuer hoch, Dampf | zappeln, Deckel klappern zu | gelbe Lampe an, Dampf aus jedem offenen Ventil |
+| `still` (lauscht, warten) | hält die Luft an, Pupillen folgen dem Spieler | drehen sich zum Spieler, Deckel auf | Lampe aus |
+| `scream` (Aufnahme brennt) | alles auf einmal | schreien mit Dampf | |
+
+- `ofen` dazu: `setGlow`, `openDoor`, `setOn`, `setLevel` (Manometer), `getLight` (Stärke der Feuerlampe, von `setpieces.ts` jedes Bild gelesen). `ventil`: `setClosed` (Schild ZU, kein Dampf mehr). `waermeschrank`: die Spulen drehen sich mit, der Platz 0417 ist leer. `druckanzeige`: `setText`, `setLevel`.
+- Feuer, Dampf und der Schein der Gitterstäbe auf dem Boden sind Shader ohne eigene Lampe, die Zahl der Lichter bleibt gleich. `dampf(b, gruppe, düsen)` ist auch für andere Requisiten brauchbar.
+- Der Testspieler (`tools/playtest/hands.js`) erkennt das Dröhnen an `setGlow` 0,75. Wer den Wert ändert, ändert ihn dort mit.
+- Zwischen Kellertür und Kessel bleibt frei: Der erste Blick muss auf den Kessel fallen (`tests/world.kessel.test.ts`).
+
+## Wartezimmer (Neubau 22.12.)
+
+Alles in `props/aquarium.ts`. In der Raummitte (`MITTE` im Level, Achse des Durchgangs vom Empfang) steht eine Aquariumsäule vom Boden bis zur Decke, darum konzentrisch Rundsofa (`rundsofa`), Teppichringe, Holzringe und Milchglaskranz (`lichtkranz`). Oben an den Wänden läuft eine Wasserlinie (`wellenband`, Breite in ganzen Metern, dann passt sie über die Ecken).
+
+| | Akt 1 | nach dem Kippen (Variante `nachhall`, `params.starr`) |
+|---|---|---|
+| Wasser | türkis, Lichtnetze auf Decke und Boden | trübgrün, leuchtet ohne Hauslicht weiter |
+| Schwarm (88 Fische) | zieht Kreise. Spricht jemand, malt er ein Lächeln | hängt reglos, alle Nasen zeigen auf den Spieler. Spricht jemand oder sieht er länger als etwa drei Sekunden hinein, wird daraus ein Auge. Es blinzelt eine halbe Sekunde nach dem Spieler |
+| Herr Schuppe | kommt an die Scheibe, wenn man davorsteht, und sieht einen an | schwimmt nicht mehr, hängt aber nach jedem Wegsehen auf der Seite des Spielers |
+
+- `aquarium` bekommt den Mikro-Pegel wie die Pegelanzeigen von `GameWorld.ts` (`setLevel`). Weitere api: `stare`, `setFishVisible`, `form()`, `offen()`.
+- Fische, Pflanzen, Sand und Wasser sind Shader ohne Lampe (`uLicht`, `uStarr`). Das Taschenlicht wirkt auf sie nicht.
+- Mund und Sonne gehören dem Empfang nebenan, hier bitte keine.
+- Um das Sofa muss man rundherum gehen können, der Durchgang bleibt zur Säule hin frei (`tests/world.wartezimmer.test.ts`).
+
+## Empfang (Neubau 22.12.)
+
+Alles in `props/empfang.ts`. Hinter dem runden Tresen geht eine Sonne auf, ihre Strahlen laufen als Balken über die Decke und als Bänder über den Teppich durch den ganzen Raum. Mittelpunkt ist `EMPFANG_MITTE` (`levels/studioMorgenrot.ts`).
+
+- **Tag:** Wer spricht, lässt die Sonne steigen, und seine Stimme läuft als Lichtwelle durch die Lichterketten in den Raum hinaus. Stimmen aus den Lautsprechern tun dasselbe. In der Einleitung steigt sie mit der Stimme vom Band.
+- **Nacht:** Im Dunkeln steht sie zuerst noch richtig. Hat man sie gesehen und dreht sich weg, hängt sie kopfüber unter dem Horizont und ist ein Mund. Die Birnen glimmen rot, das Licht läuft auf ihn zu, und wenn es da ist (rund eine Sekunde), spricht er stumm nach. Zwei Birnen fehlen.
+- **Falscher Morgen** (`act4.morning`, Variante `falsch`): alles hell und freundlich, nur die Sonne hängt verkehrt herum. **Finale:** von Anfang an kopfüber.
+- `morgensonne`: `setMund(true | false | null)` erzwingt die Lage, `isMund`, `getAuf`. `morgensonne` und `strahlendecke` bekommen von der Welt `setLevel` (Mikro) und `setTalk` (Lautsprecher spricht), Liste `PEGEL_REQUISITEN` in `game/GameWorld.ts`.
+- Dinge auf dem Tresen stellt `tresen(winkel, abstand)` auf den Bogen. Der Blick durch den Bogen ins Wartezimmer (z 1,9 bis 4,1) bleibt frei. Beides prüft `tests/world.empfang.test.ts`.
+- Leuchten, Birnen und Schein sind keine echten Lampen. Der Raum hat drei: zwei an der Decke, eine vor der Sonne.
+- Die Farbe `tinte` ist das dunkle Petrol des Teppichs. Unter den Lampen wirken Böden viel heller als Wände.
+
+## Rohlingslager (Neubau 22.12.)
+
+Alles in `props/lager.ts`. Das Lager bewahrt Menschen als Hohlform auf, die Rohlinge stehen dazwischen.
+
+- `koerperform`: mannshohe Gussformen an Süd- und Ostwand. Geschlossene (`zu`) zeigen den Körper, der sich durch den Gips drückt. In drei offenen steht noch jemand (`lager_r_margit`, `lager_r_form1`, `lager_r_form2`): Sie treten heraus, sobald die übrigen Rohlinge rücken. Die eine freie Form (`frei`, `lager_form_0417`) leuchtet. Der Schein steht so hoch wie die Vollständigkeit (`setLevel`, aus `GameWorld.fillForm`), ihr Licht ist die `always`-Lampe des Raums (Stärke `getLight`, gelesen in `setpieces.ts`). Im Stromausfall ist sie aus, bis die Sicherung „Studio“ sitzt.
+- `gesichterwand`: 56 Gesichtsabgüsse, nach innen gewölbt. Hohle Gesichter liest das Auge als volle, dadurch scheinen sie dem Spieler nachzusehen. `setOut(0..1)` lässt einen Anteil wirklich heraustreten, aber nie, während jemand hinsieht. Im Blinzel-Raum folgt er dem Fortschritt der Rohlinge, sind die Rohlinge fort (`lager(s, false)`), sind alle Gesichter draußen.
+- `foerderbahn` (`bau_lager_bahn`): Haken und Gipshände an der Schiene. `ruck()` bei jedem Schritt der Rohlinge, `setRun(m/s)` im Marsch. Der Verlauf der Schiene gehört zu `WEG` in `story/extras/marsch.ts`.
+- Zwischen Eingangstür und Form 0417 bleibt eine Gasse frei: Der erste Blick fällt auf sie (`tests/world.lager.test.ts`).
+- Gipsgrau statt Weiß: Reines Weiß brennt im Taschenlicht aus.
+
+## Abgleichraum (Neubau 22.12.)
+
+Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/schirmspiegel.ts`, Bewegung in `game/spiegelreihe.ts`. Der Spiegel hat die Form eines Bildschirms mit Leuchtröhren im Gehäuse, und der Raum sieht aus wie eine Kamera, die ihren eigenen Bildschirm filmt: Schirm im Schirm, jeder ein Stück weiter verdreht, auf Teppich, Decke und im Glas. Keine Sonne und keine Birnen, die gehören dem Empfang. Hinter dem eigenen Bild hängt ein zweiter Spiegel, darin sitzt man noch einmal, und noch einmal: fünf Figuren in einer Reihe, die nach links wegbiegt.
+
+- **Aufbau:** Das Glas ist ein Fenster ohne Scheibe in den Raum `abgleich_spiegel`, der kürzer ist als der echte (3,7 m), damit die Reihe nah genug sitzt. Seine Nordwand ist ausgeblendet, `spiegelreihe` baut dort den zweiten Rahmen und die sieben Räume dahinter (Lage in `REIHE`), nur von innen sichtbar. Jeder Rahmen hängt um `KIPPEN` schiefer als der davor.
+- **Nachahmen:** Was `spiegelbild` mit dem Kopf tut, läuft als Welle nach hinten (0,32 s je Figur), egal ob die Kamera oder die Story es bewegt. Jede zweite Figur zeigt anfangs den Rücken.
+- **Kippen in Akt 1:** `mirror.copy:turnRound` dreht die Abgewandten von hinten nach vorn um, dabei sieht man, dass sie aus Tonband sind. `mirror.copy:fadeOut` löscht die Rahmen von hinten nach vorn, danach geht auch der große Schirm Röhre für Röhre aus (`setRest`).
+- **Fassungen:** `leer` (nach dem Kippen, einer sitzt noch in der Reihe), `verlassen` (nach dem Nachabgleich, `mirror.broken:verlassen`). In `act3.reverse` schauen alle zum Spieler (`PHASES[].reihe`), am Schluss stehen fünf dicht hinter dem Glas.
+- **Handspiegel** in Schirmform an den Wänden, für jeden Gast einer mit Nummer. Ab Verfall 0,45 stehen Gesichter darin, gewechselt wird nur ungesehen.
+- Die Röhren eines Rahmens sind ein `InstancedMesh` ohne eigene Lampe. Das Licht der Reihe sind zwei Punktlampen (Nummer 2 und 3 des Spiegelraums).
+- Auf dem Stuhl zieht sich das Blickfeld langsam auf 80 % zusammen (`SEATS[].zoom`, `player.zoom`).
 
 ## Dunkelkammer (Fassung 5)
 
@@ -110,18 +173,63 @@ Stille Vorfälle (`game/setpieces.ts`): Frisierstühle drehen sich um, die freis
 
 `src/world/levels/deinPlatz.ts`: ein nachgebautes Zimmer neben Junas Zimmer, Tür `tuer_platz` vom Archiv, verschlossen bis `act4.place`. Zonen `zone.place`, `zone.place.desk`. Objekte `place.desk`, `place.screen`, `place.monitor`, dazu `reception.printer`.
 
-## Sendesaal und Hallraum (Fassung 5)
+## Sendesaal (Fassung 5)
 
-Requisiten in `props/vortrag.ts`: `leinwand`, `diaprojektor`, `platzkarte` (Sendesaal), `reflektor`, `filzvorhang`, `hallanlage`, `stimmlicht` (Hallraum, `levels/hallraum.ts`, Tür `tuer_hall` im Archiv, erst ab `act4.echo` offen). `stimmlicht` ist das einzige Licht im Hallraum, `set(x, z, stärke)`. Der Ursprung des `filzvorhang` ist sein Griff. Unterirdische Räume enden unter 0,3 m, sonst stehen draußen Bäume darin (`tests/surroundings.test.ts`).
+Requisiten in `props/vortrag.ts` (`diaprojektor` in `props/geraete.ts`): `leinwand`, `diaprojektor`, `platzkarte`.
+
+## Hallraum (Neubau 22.12.)
+
+`levels/hallraum.ts` und `props/schallkammer.ts`, Szene `story/extras/echo.ts`. Hinter `tuer_hall` (Archiv, erst ab `act4.echo` offen) liegt ein roher Vorraum mit den Resten der Mauer, dahinter eine runde Kammer aus dunkelrotem Wachs. **Idee:** In Wachs schnitt man die ersten Tonaufnahmen, hier haben sich die Stimmen selbst eingeschnitten. Rillen laufen durch die Wände, der Boden ist schwarz wie eine Schallplatte, drei Schallmuscheln sind voller Münder. Der Raum zeigt die Regel der Aufgabe selbst:
+
+- Jede Stimme des Spielers läuft als **Lichtwelle** über Boden, Wände und Decke. Trifft sie eine offene Muschel, gehen dort die Münder auf und werfen sie röter zurück. Hinter einem zugezogenen Vorhang kommt nichts mehr.
+- Weiß ist der Spieler, rot der Nachhall (die Welle beginnt dort, wo er steht), gold das Band mit Junas Stimme.
+- **Nachklang:** Ein einziger Mund auf Augenhöhe in der dritten Muschel spricht elf Sekunden weiter, wenn alle anderen schon schweigen (`NACHKLANG`, dieselbe Zahl steht auf der Tafel am Eingang).
+- Kein Gips, keine 416 und kein leerer Platz 0417: Das gehört dem Rohlingslager und dem Archiv.
+
+| Requisite | Was | api |
+|---|---|---|
+| `schallkammer` (`hall_kammer`) | Wand, Decke, Boden, Muscheln, Münder, Wellen, Kollision | `stimme(x, z, stärke)`, `welle(x, z, stärke, art)`, `zu(nr, an)`, `still()`, `wellen()` |
+| `schallvorhang` (`hall_vorhang_1` bis `3`) | Filz auf gebogener Schiene, Ursprung ist der rote Griff, Nummer in Leuchtfarbe | `close(zu)` |
+| `hallanlage` (`hall_anlage`) | drei Trichter, Pult mit Hebel, ein endloses Band an der Decke | `run(an)` (aus: Band sackt herunter), `spricht(sekunden)` |
+| `mauerrest` | Ziegelstümpfe und Haufen neben der Tür | |
+| `stimmlicht` (`hall_licht`, in `vortrag.ts`) | einzige Lampe im Raum, leuchtet von unten, damit die Lippen Schatten werfen | `set(x, z, stärke)` |
+
+- Maße in `KAMMER`, `MUSCHELN`, `SCHIENE`. `KREIS` in `echo.ts` ist dieselbe Mitte in Weltkoordinaten (`tests/world.hallraum.test.ts` vergleicht).
+- Die Wellen rechnet der Shader (`wachs()`), höchstens zehn gleichzeitig, ohne eigene Lampe. Die Zahl der Lichter bleibt gleich.
+- Die Vorhangschienen gehören zur Kammer: Hingen sie am Vorhang, läge dessen Mitte für Blick und Testspieler unter der Decke.
+- Die Vorhänge lassen sich in beliebiger Reihenfolge zuziehen, der Wegweiser zeigt auf den nächsten offenen.
+- Unterirdische Räume enden unter 0,3 m, sonst stehen draußen Bäume darin (`tests/surroundings.test.ts`).
+- Aufwand: höchstens rund 90.000 Dreiecke und 30 bis 40 Zeichenaufrufe mehr als vorher. Bildrate auf echter Grafikkarte nicht gemessen.
 
 ## Rückweg in Akt 4
 
 Treppe hoch, Schleuse, Gang. Vier Rohlinge versperren den Gang nach Süden (Variante `rueckweg` des Sonnengangs). Durch die Lagertür ins Rohlingslager (Blinzel-Raum), Ausgang ist jetzt die Tür `tuer_lager_studio` ins Lichtstudio, von dort zurück in den Gang und nach Süden zur Tür `tuer_empfang`. Die war vorher ein offener Bogen; jetzt ist sie eine Tür, die beim Rückweg zu ist und vom Stimmschloss geöffnet wird (`horror:event door` `reception`).
 Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.exit` vor der neuen Tür, `zone.hall.end` am Südende des Gangs. `getObject` liefert immer die aktuelle Lage.
 
+## Archiv: der Raum als Bandmaschine (22.12.)
+
+Das ganze Archiv ist eine einzige Bandmaschine und Morgenroth ihr Tonkopf (`props/bandwerk.ts`). 416 offene Spulen hängen in den Regalen und drehen sich gemeinsam, ein Platz ist leer und rot umrandet (0417). Über dem Sessel geht ein runder Schacht voller Spulen nach oben, darin wickelt eine große Spule das Band auf, in dem er steckt. Die Lampe hängt über ihr, darum wandern ihre Speichen als Schatten durch den Raum.
+
+| Requisite | Zweck |
+|---|---|
+| `spulenregal` | offenes Gestell, `stirn` (Blech am Ende), `frei` (leerer Platz mit Ring) |
+| `bandwerk` | zeichnet alle Spulen (zwei `InstancedMesh`), Schacht, große Spule, Lämpchen |
+| `grossmaschine` | Südwand, zwei mannshohe Spulen vor Glut, Zeiger, in der Mitte der Monitor |
+| `bodenskala` | 417 Striche um den Sessel, der rote Zeiger steht auf dem freien Platz |
+
+- **Steuern:** `archiv_bandwerk` und `archiv_maschine` haben `lauf(Umdrehungen je Sekunde, Sekunden)` (negativ rückwärts, 0 steht) und `glut(0..1, Sekunden)`. Die Vater-Szene schaltet beide über `werk()` in `story/extras/vater.ts`. Spricht der Spieler, laufen sie schneller (`setLevel`).
+- **Maße** stehen in `SCHACHT` und `FACH`. Loch in der Decke: `RoomDef.deckenloch`. Enger Lichtkegel: `LampDef.angle`. Lampe 1 bleibt auf Stärke 3, sie leuchtet aus fast sieben Metern Höhe.
+- **Aufwand:** Jedes Dreieck einer Spule zählt gut 600-mal. Flansche sind darum von Hand gebaut, Kartons in den Rollregalen haben keine Rückwand.
+- Große Spulen nie mit drei breiten Fenstern: Das sieht aus wie ein Warnzeichen.
+- Prüfen: `tests/world.archiv.test.ts`.
+
+## Rollregale und Haken (22.12.)
+
+`props/rollregale.ts`: `rollregale` (drei fahrbare Regale zwischen zwei festen, `roll(p)`: bei 1 ist der südliche Gang offen, bei 0 der nördliche, bewegliche Kollisionen, `gitter`) und `regalrad` (`drehen`). Maße in `ROLL`, Lage in `regalZ(k, p)`. `bahnhaken` (`props/architektur.ts`) ist der Haken mit Nummernschild an der Förderbahn. `rohling` kennt `zustand: 'heil' | 'leer'`, wenn ein Gast unabhängig vom Verfall aussehen soll.
+
 ## Kleinigkeiten (22.12.)
 - `levels/kleinigkeiten.ts` füllt jeden Raum: `immer`, `tag` (weg in Fassungen mit `lightsOn: false`), `nacht` (nur dort). Neue Dinge einfach in die Liste schreiben, Ids `klein_…`.
-- Fabriken in `props/kleinkram.ts`. Jede Liste wird eine `sammlung` und kostet nur einen Zeichenaufruf je Material. Nur für Dinge ohne Bedienung.
+- Fabriken in `props/kleinkram.ts`, `papier.ts` und `tischkram.ts`. Jede Liste wird eine `sammlung` und kostet nur einen Zeichenaufruf je Material. Nur für Dinge ohne Bedienung.
 - Es bewegt sich etwas, wenn man wegsieht: Teddy (ab Verfall 0,15) dreht den Kopf zum Spieler, Schaukelpferd (ab 0,25) schaukelt, Bauklötze legen ein neues Wort.
 - `sonnenlicht` malt Fensterlicht auf den Boden und verschwindet mit dem Verfall.
 - Prüfen: `tests/world.kleinigkeiten.test.ts` und `tests/world.wege.test.ts`.
@@ -145,16 +253,28 @@ Dafür liegen in `act4.*` zwei Zonen woanders (`PHASES[].zones`): `zone.blanks.e
 
 ## Draußen
 
-Der Vorplatz reicht über die ganze Front (Empfang und Wartezimmer), mit Hecken an den Seiten und einer Dachkante. Die Fassade ist verputzt (vorher Tapete). Die Südfenster von Empfang und Wartezimmer sind Verbindungen zum Vorplatz, man sieht also wirklich hinaus und hinein.
+Der Vorplatz reicht über die ganze Front (Empfang und Wartezimmer), mit Hecken an den Seiten und einer Dachkante. Die Fassade ist weiß überstrichener Ziegel mit Klinkersockel, umlaufenden Farbstreifen, Markisen, Sprechstelle und Kugelleuchten (`props/fassade.ts`, aufgestellt in `levels/kleinigkeiten.ts`, dort alles eine `sammlung`). Die Südfenster von Empfang und Wartezimmer sind Verbindungen zum Vorplatz, man sieht also wirklich hinaus und hinein. Die Markisen stehen höchstens 36 cm vor, damit die Enden von oben in die Fenster schauen können.
 
-Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Tests `tests/surroundings.test.ts`): Jägerzaun mit offenem Tor, Briefkasten, Gehweg, Fahrbahn, Nachbarhäuser auf beiden Seiten, Tannen und Birken, Peitschenlaternen, Bushaltestelle, Litfaßsäule, Telefonzelle, parkende Autos, der Studiobus auf dem Parkplatz links, Wäscheleine im Garten rechts, Sendemast auf dem Dach, in der Ferne Kirchturm, Wohnblock, Strommasten und Wald. Der Himmel ist eine Kuppel mit Wolken und zieht mit der Kamera mit.
+Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Bauteile in `draussen/`, Tests `tests/surroundings.test.ts`):
+
+| Datei in `src/world/draussen/` | Inhalt |
+|---|---|
+| `plan.ts` | Lageplan als Daten: `HOUSES`, `TREES`, `LAMPS`, `AUTOS`, `STREET`, Baukörper des Studios (`STUDIO`), `SONNE`, `WATCHER_STAGES`. Neues steht außerhalb von `HOUSE_KEEPOUT` |
+| `mesher.ts` | Sammelt alles in einem Mesh, Farbe und Oberfläche (`ART`) je Eckpunkt. `profil` zieht einen Seitenriss auf |
+| `material.ts` | Ein Material für alles: Pfannen, Klinker, Putz, Asphalt, Hecke, Holz, Kies und Autolack werden im Shader gerechnet. Dazu Nässe, Dunst, Laternenlicht auf Flächen und die Fensterscheiben mit Gardinen |
+| `haeuser.ts`, `autos.ts`, `strasse.ts` | Nachbarhäuser, vier Autotypen, Fahrbahn, Laternen, Haltestelle, Telefonzelle, Litfaßsäule, Gärten, Ferne |
+| `studio.ts` | Das eigene Haus von außen: Außenwände, Kiesdächer, Lichtkuppeln, Lüftung, Sirene, Foyer, Sendemast. Neue Räume über der Erde brauchen dort einen Baukörper in `STUDIO` |
+| `tafeln.ts` | Alles Bedruckte auf einem Bild. Jedes Plakat gibt es heil und verfallen |
+| `schatten.ts`, `himmel.ts` | Gemalte Schatten auf dem Boden; Wolken, Sonne, Mond, Sterne, Lichtkegel |
 
 - Reine Kulisse ohne Kollision: Der Spieler kommt nicht über den Vorplatz hinaus (die versteckte Südwand hält ihn).
-- Aufwand: 6 bis 7 Zeichenaufrufe, rund 15 000 Dreiecke. Fast alles ist ein Mesh mit Farben pro Eckpunkt (`MeshLambertMaterial`), nur Zaun, Gehweg und Wiese nutzen Stil-Materialien. Keine echten Lichtquellen: Laternenlicht ist eine additive Fläche, Fenster leuchten über Eckpunktfarben. Sichtbar nur in Räumen mit Tageslicht (nicht in `NO_SUN`).
-- Lageplan als Daten oben in der Datei (`HOUSES`, `TREES`, `LAMPS`, `STREET`, `WATCHER_STAGES`). Neues steht außerhalb von `HOUSE_KEEPOUT`.
+- Aufwand: 14 bis 15 Zeichenaufrufe, rund 160 000 Dreiecke, davon 65 000 in Baumkronen. Keine echten Lichtquellen: Laternenlicht ist gerechnet, Fenster leuchten über Eckpunktfarben. Sichtbar nur in Räumen mit Tageslicht (nicht in `NO_SUN`).
+- Das echte Schattenbild reicht nur 14 m um die Kamera. Weiter draußen liegen die Schatten als Bild auf dem Boden: Rot ist der Schlagschatten der Sonne, Grün der weiche Schatten unter allem, was steht.
+- Steht eine Filmkamera vor dem Haus, zeichnet `World.cullRooms` innen nur, was man durch Tür und Fenster sehen kann, und lässt dort weit entfernte Kleinigkeiten weg.
+- Ansehen: `node tools/playtest/draussen.mjs --view haus,strasse,luft --mode tag` (auch `nacht`, `morgen`, `--decay`, `--cam "x,y,z>x,y,z@fov"`, `--stat`).
 - Drei Zustände, gesetzt von `GameWorld.ts`: `day`, `night` (ab `act2.blind1`), `dawn` (Signal `dawn.outside` und `ending.b:outside`).
 - Tag: Mit dem Verfall wird der Himmel fahl.
-- Nacht: Fenster der Nachbarn leuchten und gehen mit steigendem Verfall aus, bis nur das Giebelfenster gegenüber bleibt (ab 0,7 steht dort ein Umriss) und ein Fernseher flimmert. Die Laternen fallen der Reihe nach aus, die letzte gegenüber der Tür stottert. Das Mastlicht blinkt rot, ab 0,9 leuchtet es dauernd.
+- Nacht: Fenster der Nachbarn leuchten und gehen mit steigendem Verfall aus, bis nur das Giebelfenster gegenüber bleibt (ab 0,7 steht dort ein Umriss) und ein Fernseher flimmert. Die Laternen fallen der Reihe nach aus, die letzte gegenüber der Tür stottert. Das Mastlicht blinkt rot, ab 0,9 leuchtet es dauernd. Ab 0,5 kippen die Plakate eines nach dem anderen, nie im Blick: Aus dem Tanztee wird „SIE TANZEN NOCH“.
 - Gestalten (schwarze Umrisse, nehmen auch das Taschenlicht nicht an): ab Verfall 0,65 eine unter der Laterne gegenüber, ab 0,8 eine am Gartentor, ab 0,92 mehrere am Zaun und je eine vor den Seitenfenstern. Sie ziehen nur um, wenn weder der alte noch der neue Platz im Bild ist oder die Augen zu sind.
 - Morgenrot: roter Himmel, die Straße als dunkler Umriss davor, niemand mehr da.
 
@@ -162,7 +282,7 @@ Um das Haus steht eine Vorstadtstraße von 1979 (`game/surroundings.ts`, Tests `
 
 - **Ablauf als Daten:** `WEATHER` sagt je Abschnitt, wie stark es regnet (`rain`), wie dicht die Wolken sind (`cloud`) und wie sehr es gewittert (`storm`). Es gilt bis zum nächsten Eintrag und zieht in rund 20 Sekunden nach. Der Tag beginnt sonnig, nach 35 Sekunden kommen die ersten Tropfen. Nachts am Telefon und auf dem Weg durch den Innenhof steht das Gewitter über dem Haus. Der falsche Morgen (`act4.morning`) ist knochentrocken, am echten Ende hat es aufgehört.
 - **Regen:** Streifen in einem Kasten um die Kamera, Aufschläge am Boden, Tropfen und Rinnsale an allen Scheiben nach draußen (`outerPanes`). Drei Zeichenaufrufe, alles im Shader. Unter Dächern regnet es nicht: `roofMask` rechnet das aus den Räumen, neue Räume sind von selbst dabei. Die Maske reicht von x −20 bis 28 und z −44 bis 12.
-- **Nässe:** `uSbRain` in den Materialien des Stils macht Vorplatz und Innenhof dunkel und glänzend, mit Pfützen. Auf der Straße spiegeln sich die Laternen (`farMat` in `surroundings.ts`), die Ferne verschwindet im Dunst.
+- **Nässe:** `uSbRain` in den Materialien des Stils macht Vorplatz und Innenhof dunkel und glänzend, mit Pfützen. Auf der Straße spiegeln sich die Laternen (`draussen/material.ts`), die Ferne verschwindet im Dunst.
 - **Blitz:** höchstens drei Schläge, danach mindestens rund 10 Sekunden Ruhe. Er leuchtet über das Sonnenlicht (`StyleLights.weather`), wirft also echte Schatten durch die Fenster; die Zahl der Lichter bleibt gleich. Nahe Schläge zeigen einen Ast am Himmel und lassen das Hauslicht absacken. Mit „weniger Lichtblitze“ bleibt ein einziges langsames, schwaches Aufhellen.
 - **Donner:** kommt nach `delay` als `weather:thunder`. In den Situationen aus `QUIET` (Augen zu, Lauschen, Stimmschloss, Inventur) blitzt und donnert es nicht, weil dort das Mikro misst.
 - Im Debug-Modus: `__stage.weather.fire(0.1)` löst einen nahen Blitz aus.
@@ -187,5 +307,6 @@ Wände: oben Tapete, unten Holz bis 0,90 m mit Leiste (`RoomDef.wainscot`, `fals
 
 - **Neuer finsterer Raum:** Eintrag in `FINSTER` und Tag `finster` im Level (`tests/world.finster.test.ts` vergleicht beides). Auf das Tag hört auch `src/dread`.
 - **Brennt das Raumlicht, ist es nicht finster.** Szenen, die Licht brauchen, schalten es über `room.lights:<raum>` ein. Der Blick (`story/extras/blick.ts`) lässt es an, deshalb löschen `act3.light` (Gang) und `act4.room` (Archiv) es wieder.
+- **Einzelne Lampe** im finsteren Raum: `world.setLamp(raum, nummer, an, { level, fade })`. Sie hält auch, wenn der Raum neu sichtbar wird, und gilt, bis das Raumlicht wechselt. `handle.setOn` direkt aufzurufen reicht nicht, die Welt schaltet dann wieder aus.
 - **Ohne Taschenlampe** gewöhnen sich die Augen in drei Sekunden ans Dunkel, dann ist das Restlicht wie früher da. Niemand steht vor einem schwarzen Bild.
 - **Wirkung:** `StyleLights.finster` und `adapted` in `style/lights.ts`: engerer Kegel, kürzere Reichweite, weniger Streulicht, kaum Grundhelligkeit. Die Zahl der Lichter bleibt gleich.

@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import type { GameContext } from '@core/context';
 import type { SpawnPoint, WorldApi } from '@core/types';
+import { createHandlampe } from './handlampe';
 import { World, type MutationWhen, type PropOverride } from '../World';
 import type { WorldStyle } from '../core/styleBridge';
 import type { Interactable, UseContext } from '../interact/types';
 import type { PropDef } from '../core/defs';
-import { SPIEGEL_Z, studioMorgenrot } from '../levels/studioMorgenrot';
+import { SPIEGEL_Z } from '../levels/abgleich';
+import { studioMorgenrot } from '../levels/studioMorgenrot';
+import { createSpiegelreihe } from './spiegelreihe';
 import '../props';
 import { setLabelMaterial } from '../build/shapes';
 import { nextWaypoint } from './route';
@@ -17,6 +20,7 @@ import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
 import { CLEAR, DAWN, QUIET, RainView, WeatherClock, weatherAt } from './weather';
 import { createSetpieces } from './setpieces';
+import { KOPIE_GANZ, kopieStand } from '../style/zubehoer';
 import { MirrorFace } from './mirrorFace';
 import { tr } from '../../i18n/lang';
 
@@ -60,6 +64,8 @@ export type FullStyle = WorldStyle & {
   };
 };
 
+/** Requisiten, die den Mikro-Pegel zeigen (setLevel) und mitgehen, wenn eine Stimme spricht (setTalk). */
+const PEGEL_REQUISITEN = new Set(['aquarium', 'vu', 'tiefenlichter', 'morgensonne', 'strahlendecke', 'bandwerk', 'grossmaschine']);
 const rad = THREE.MathUtils.degToRad;
 const deg = THREE.MathUtils.radToDeg;
 const clamp = THREE.MathUtils.clamp;
@@ -327,6 +333,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     core.teleport(new THREE.Vector3(pos.x, world.floorHeight(pos.x, pos.z), pos.z), rad(s.yaw));
     core.standEye = s.eye;
     core.crouchEye = s.eye;
+    core.zoom = s.zoom ?? 1;
   };
   /** step: einen Schritt vor den Stuhl treten. false, wenn der Spieler schon woanders hingesetzt wurde (Speicherpunkt). */
   const standUp = (step = true): void => {
@@ -334,6 +341,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const s = seated;
     seated = null;
     core.standEye = s.stand;
+    core.zoom = 1;
     core.crouchEye = s.crouch;
     if (!step) return;
     const p = core.position;
@@ -353,7 +361,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const before = actorRooms.get(id);
     if (before && before.room !== room) { params = { ...before.params, ...params }; world.removeProp(id); } // Requisiten hängen an ihrem Raum
     if (world.hasProp(id)) world.changeProp(id, { x, z, rot, hidden: false }, 'now');
-    else { world.spawnProp(room, { id, type: 'rohling', x, z, rot, params } as PropDef); actorRooms.set(id, { room, params }); }
+    else { world.spawnProp(room, { id, type: String(params.type ?? 'rohling'), x, z, rot, params } as PropDef); actorRooms.set(id, { room, params }); }
     actors.add(id);
   };
   const hideActor = (id: string, when: MutationWhen = 'now'): void => { if (actors.has(id)) world.changeProp(id, { hidden: true }, when); };
@@ -378,6 +386,9 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const ids = blankIds();
     if (!blankHome.size) for (const id of ids) { const d = world.prop(id)!.def; blankHome.set(id, { x: d.x, z: d.z, rot: d.rot ?? 0 }); }
     const pl = local('rohlingslager', core.position.x, core.position.z);
+    // Die Wand der Gesichter und die Schiene machen jeden Schritt mit (props/lager.ts)
+    if (action === 'spawn' || action === 'step') call('lager_gesichter', 'setOut', clamp(progress, 0, 1) * 0.7);
+    if (action === 'step') call('bau_lager_bahn', 'ruck', 0.05);
     if (action === 'despawn') { for (const [id, h] of blankHome) world.changeProp(id, { ...h }, 'offscreen'); return; }
     if (action === 'sleep' || action === 'wake') { for (const id of ids) call(id, 'setArms', action === 'sleep' ? 0 : 35, action === 'sleep' ? 0 : 35); return; }
     if (action === 'lunge') {
@@ -405,10 +416,15 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   // ---------------------------------------------------------------- Spiegel
   const mirror = { on: false, delay: 0.5, tiltAlone: 0, tilting: false, buf: [] as { t: number; yaw: number; pitch: number; roll: number }[] };
   const mirrorFace = new MirrorFace(ctx); // eigenes Webcam-Gesicht auf dem Spiegelbild (src/world/game/mirrorFace.ts)
+  const reihe = createSpiegelreihe(world); // die Reihe der Spiegelbilder hinter dem ersten
+  /** Sekunden, seit die Reihe ausgeht. Ist die Dunkelheit vorn, geht auch der große Schirm aus, Röhre für Röhre. */
+  let untergang = -1;
   const updateMirror = (dt: number): void => {
+    if (untergang >= 0) { untergang += dt; call('abgleich_schirm', 'setRest', clamp(1 - (untergang - 2.4) / 1.8, 0.12, 1)); }
+    reihe.update(dt, ctx.time.now);
     if (!mirror.on || !world.prop('spiegelbild')) { mirrorFace.detach(); return; }
     mirrorFace.delay = mirror.delay;
-    mirrorFace.update(dt, world.prop('spiegelbild')?.anchors.face);
+    mirrorFace.update(dt, world.prop('spiegelbild')?.anchors.face, reihe.gesichter());
     const cam = ctx.sensors.camera;
     const now = ctx.time.now;
     mirror.buf.push({ t: now, yaw: cam.head.yaw, pitch: cam.head.pitch, roll: cam.head.roll });
@@ -416,7 +432,15 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const s = mirror.buf[0];
     if (mirror.tilting) mirror.tiltAlone = Math.min(1, mirror.tiltAlone + dt * 0.35);
     // Spiegelbild: Der Rohling sitzt uns gegenüber, also dreht er sich zur selben Bildschirmseite wie wir.
-    call('spiegelbild', 'setHead', clamp(deg(s.yaw), -60, 60), clamp(-deg(s.pitch), -35, 35), clamp(-deg(s.roll), -40, 40) + mirror.tiltAlone * 38);
+    const kopf = [clamp(deg(s.yaw), -60, 60), clamp(-deg(s.pitch), -35, 35), clamp(-deg(s.roll), -40, 40) + mirror.tiltAlone * 38] as const;
+    call('spiegelbild', 'setHead', ...kopf); reihe.kopf(...kopf);
+  };
+  // Ab 50 % trägt die Kopie auch außerhalb des Spiegels das Gesicht des Spielers (Story, Abschnitt 12)
+  const kopieGesicht = new MirrorFace(ctx, 0.5, true);
+  const updateKopie = (dt: number): void => {
+    kopieStand.prozent = ctx.completeness.value;
+    const id = kopieStand.prozent >= KOPIE_GANZ && !mirror.on ? ['andenken_tuer', 'andenken', 'platz_du', 'ende_glas', 'ende_ich'].find((x) => world.prop(x)?.group.visible) : undefined;
+    if (id) kopieGesicht.update(dt, world.prop(id)?.anchors.face); else kopieGesicht.detach();
   };
   const mirrorGuest = (action: string, side = 1): void => {
     if (action === 'hide') { hideActor('spiegel_gast', 'offscreen'); return; }
@@ -475,6 +499,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     call('schleuse_monitor', 'setText', `0417\n${Math.round(ctx.completeness.value)} %`);
   };
   let monitorsOn = false;
+  /** Der offene Abdruck 0417 im Lager füllt sich mit der Vollständigkeit. */
+  const fillForm = (): void => { call('lager_form_0417', 'setLevel', ctx.completeness.value / 100); };
 
   const SIGNS: Record<string, (text: string) => void> = {
     A1_EMP_14: (t) => call('empfang_drucker', 'print', t),
@@ -525,9 +551,11 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
         if (arg === 'on') { mirror.on = true; mirror.delay = d.delay ?? 0.5; mirror.tiltAlone = 0; mirror.tilting = false; }
         else if (arg === 'delay') mirror.delay = d.delay ?? 1.4;
         else if (arg === 'tiltAlone') mirror.tilting = true;
+        else if (arg === 'turnRound') reihe.umdrehen();
+        else if (arg === 'fadeOut') { reihe.verloeschen(); untergang = 0; }
         else if (arg === 'keepSmiling') mirrorFace.freezeSmile();
         break;
-      case 'mirror.broken': mirror.on = false; world.setRoomVariant('abgleich_spiegel', 'leer', 'now'); style?.fx?.glitch(0.8, 0.35); break;
+      case 'mirror.broken': mirror.on = false; world.setRoomVariant('abgleich_spiegel', arg || 'leer', 'now'); style?.fx?.glitch(0.8, 0.35); break;
       case 'monitor.completeness': monitorsOn = true; showCompleteness(); break;
       case 'monitors.face': startFaceMonitors(); break;
       case 'monitor.blankOnYourSeat': stopFaceMonitors(); for (let i = 1; i <= 6; i++) call(`schnitt_monitor_${i}`, 'setText', i === 6 ? tr('DEIN PLATZ\nIST BESETZT') : '0417'); break;
@@ -549,7 +577,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'memento.appear': actor('andenken', 'treppenhaus', 1.3, 3.4, 180, { solid: false, color: 'paper' }); break;
       case 'memento.walkBackDown': world.changeProp('andenken', { x: 1.3, z: 0.7, rot: 0 }, 'offscreen'); break;
       case 'memento.standBeside': hideActor('andenken'); actor('andenken_tuer', 'empfang', 5.1, 5.2, 200, { solid: false, color: 'paper' }); break;
-      case 'morgenroth.eyesOpen': call('morgenroth', 'setHead', 0, -12, 0); call('morgenroth', 'setArms', 25, 25); break;
+      case 'morgenroth.eyesOpen': call('morgenroth', 'wach', true); break;
       case 'juna.song': call('juna_plattenspieler', 'run', true); break;
       case 'fake.crash': call('juna_plattenspieler', 'run', false); world.setRoomLights('junas_zimmer', false); style?.fx?.glitch(1, 0.6); break;
       case 'dawn.outside': case 'ending.b': night = false; dawn = true; weather.set(DAWN, { instant: true, wet: 1 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
@@ -585,7 +613,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'prop.change': if (propId(arg)) world.changeProp(propId(arg)!, (data ?? {}) as PropOverride, 'now'); break;
       case 'prop.reset': if (propId(arg)) world.resetProp(propId(arg)!); break;
       // Bewegung einer Requisite auslösen: data { fn, args }, fn = Name aus ihrer api (docs/world.md)
-      case 'prop.call': { const a = (data ?? {}) as { fn?: string; args?: unknown[] }; if (a.fn) call(propId(arg) ?? arg, a.fn, ...(a.args ?? [])); break; }
+      case 'prop.call': { const a = (data ?? {}) as { fn?: string; args?: unknown[] }; if (a.fn) call(propId(arg) ?? arg, a.fn, ...(a.args ?? [])); if (arg === 'spiegelbild' && a.fn === 'setHead') reihe.kopf(...(a.args as [number, number, number])); break; }
       case 'prop.text': call(propId(arg) ?? arg, 'setText', String((data as { text?: string } | undefined)?.text ?? '')); break;
       case 'prop.image': {
         // Bild (z. B. das Lächelfoto) auf einen Monitor legen. data: { canvas } oder nichts zum Entfernen
@@ -655,7 +683,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       for (const a of actors) hideActor(a);
       for (const [bid, h] of blankHome) world.changeProp(bid, { ...h }, 'now');
       stopFaceMonitors();
-      mirror.on = false; monitorsOn = false; copySteps = 0;
+      mirror.on = false; monitorsOn = false; copySteps = 0; reihe.zuruecksetzen(); untergang = -1; call('abgleich_schirm', 'setRest', 1);
       recordLamps('all', false);
       from = 0;
     }
@@ -668,6 +696,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       for (const d of s.lock ?? []) { world.door(d)?.close({ force: true }); world.door(d)?.lock(); }
       for (const d of s.unlock ?? []) world.door(d)?.unlock();
       for (const d of s.open ?? []) world.door(d)?.open('script');
+      if (s.reihe) { reihe.zuruecksetzen(); reihe.umdrehen(true); untergang = -1; call('abgleich_schirm', 'setRest', 1); }
       if (s.monitors) { monitorsOn = true; showCompleteness(); }
     }
     phaseIndex = idx;
@@ -678,6 +707,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     night = idx >= PHASES.findIndex((p) => p.phase === 'act2.blind1') && !PHASES[idx].day;
     dawn = false;
     setWeather(id, night !== wasNight || from === 0);
+    fillForm();
     if (night !== wasNight) setTorch(night); // wenn das Hauslicht ausgeht, ist das Taschenlicht an
     if (world.currentRoom) onRoom(world.currentRoom);
     else guideRefresh?.();
@@ -727,6 +757,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   /** Ab Akt 2 geht die Lampe überall, wo das Hauslicht aus ist, auch wenn gerade Tag ist (der falsche Morgen reißt). */
   const afterDark = (): boolean => phaseIndex >= phaseOrder.indexOf('act2.blind1') && !world.roomLightsOn(currentRoom);
   torch.setOn(false);
+  const handlampe = createHandlampe(camera, (torch as { light?: THREE.SpotLight }).light?.target ?? null);
+  const imSucher = (): boolean => !!document.getElementById('photo-finder')?.classList.contains('on');
   const setTorch = (on: boolean): void => { if (on === torchOn) return; torchOn = on; torch.setOn(on); ctx.bus.emit('world:flashlight', { on }); };
 
   // E am Bildschirm: Kamera fährt gerade davor (screenView.ts). Beginnt eine Situation, geht es zurück in den Raum.
@@ -745,7 +777,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     ctx.bus.on('decay:set', (e) => style?.setDecay?.(e.value, { instant: !!e.instant })),
     ctx.bus.on('phase:change', (e) => { closeScreenView(true); applyPhase(e.to); }),
     ctx.bus.on('story:goal', (e) => onGoal(e)),
-    ctx.bus.on('completeness:change', () => { if (monitorsOn) showCompleteness(); }),
+    ctx.bus.on('completeness:change', () => { if (monitorsOn) showCompleteness(); fillForm(); }),
     ctx.bus.on('player:respawn', () => { closeScreenView(true); standUp(false); }),
     ctx.bus.on('interact:use', (e) => {
       const name = e.id.slice(e.id.indexOf(':') + 1);
@@ -792,8 +824,11 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     // Taschenlampe nur im Horror-Modus (ab Akt 2, Hauslicht aus). Im fröhlichen Anfang bleibt sie aus.
     if (ctx.input.wasPressed('flashlight')) { if (torchOn) setTorch(false); else if (night || afterDark()) setTorch(true); }
     if (world.held() && ctx.input.wasPressed('drop')) world.dropItem();
+    handlampe.update(dt, torchOn, !!core.view || !!world.held() || (torchOn && imSucher()));
 
     updateMirror(dt);
+
+    updateKopie(dt);
 
     // Wohin die Taschenlampe trifft: Von dort kommt ihr Streulicht (lights.ts)
     if (torchOn && style?.lights?.setTorchHit && (torchTimer -= dt) <= 0) {
@@ -809,7 +844,11 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       vuTimer = 0.05;
       const level = noise >= 0 ? noise : Math.max(ctx.sensors.mic.level, ctx.sensors.mic.peak * 0.8);
       const rt = world.currentRoom ? world.room(world.currentRoom) : null;
-      if (rt) for (const p of rt.props.values()) if (p.def.type === 'vu' || p.def.type === 'tiefenlichter') (p.api as unknown as Api).setLevel?.(level);
+      if (rt) {
+        let redet = false; // spricht gerade jemand aus einem Lautsprecher im Raum?
+        for (const p of rt.props.values()) if ((p.api as unknown as Api).isTalking?.()) redet = true;
+        for (const p of rt.props.values()) if (PEGEL_REQUISITEN.has(p.def.type)) { const a = p.api as unknown as Api; a.setLevel?.(level); a.setTalk?.(redet); }
+      }
     }
 
     if (faceFeeds.length) {
@@ -830,6 +869,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     stopFaceMonitors();
     sleepPhoto?.dispose();
     torch.remove();
+    handlampe.dispose();
     void ownTorch;
     closeScreenView(true);
     scene.remove(markers);

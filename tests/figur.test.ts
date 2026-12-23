@@ -2,8 +2,9 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { FIGUREN, GELENKE, GESICHTER, leseFigur } from '../src/world/style/figur';
-import { applyPose, createGestalt, POSES } from '../src/world/style/gestalten';
+import { FIGUREN, GAESTE, GELENKE, GESICHTER, gastFuer, leseFigur } from '../src/world/style/figur';
+import { applyPose, createGestalt, festerZustand, formName, ohneSchild, POSES } from '../src/world/style/gestalten';
+import { kopieStufe } from '../src/world/style/zubehoer';
 import { createGestaltMotion } from '../src/world/style/gestaltMotion';
 
 const lade = (name: string): ReturnType<typeof leseFigur> => { const b = readFileSync(`public/figur/${name}.bin`); return leseFigur(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
@@ -13,8 +14,8 @@ describe('Figuren aus tools/figur', () => {
   for (const name of FIGUREN) it(`${name}: Form, Gewichte und Gesicht sind heil`, () => {
     const f = lade(name), n = f.kopf.vertices;
     expect(f.kopf.joints).toHaveLength(GELENKE.length);
-    expect(f.kopf.top).toBeGreaterThan(1.6);
-    expect(f.kopf.top).toBeLessThan(1.85);
+    expect(f.kopf.top).toBeGreaterThan(1.58);
+    expect(f.kopf.top).toBeLessThan(1.87);
     for (const g of [f.nah, f.fern]) for (const i of g.getIndex()!.array) if (i >= n) throw new Error('Punkt fehlt');
     // Aus der Ferne höchstens ein Drittel der Dreiecke
     expect(f.kopf.far).toBeLessThan(f.kopf.triangles / 3);
@@ -46,6 +47,54 @@ describe('Figuren aus tools/figur', () => {
       for (const s of f.fuehler) schnell = Math.min(schnell, v.copy(s.p).applyMatrix4(bones[s.gelenk].matrixWorld).y);
       expect(Math.abs(schnell - echt), p).toBeLessThan(p === 'kauern' || p === 'kriechen' ? 0.06 : 0.025);
     }
+  });
+});
+
+describe('Zehn Gäste', () => {
+  const leute = (ids: string[]): number => new Set(ids.map(gastFuer)).size;
+  it('dieselbe ID ist immer derselbe Gast, und jeden Gast gibt es', () => {
+    expect(gastFuer('gang_r_3')).toBe(gastFuer('gang_r_3'));
+    expect(leute(Array.from({ length: 10 }, (_, i) => `ende_k${i}`))).toBe(GAESTE.length);
+  });
+
+  it('wer nebeneinander steht, sieht verschieden aus', () => {
+    // Regalreihen im Lager: links, rechts, davor und dahinter
+    const lager = (r: number, i: number): string => gastFuer(`lager_r_${r}${i}`);
+    for (let r = 1; r <= 3; r++) for (let i = 1; i <= 6; i++) for (const [dr, di] of [[0, 1], [0, 2], [1, 0], [1, 1], [1, -1]]) if (r + dr <= 3 && i + di >= 1 && i + di <= 6) expect(lager(r, i), `${r}${i}`).not.toBe(lager(r + dr, i + di));
+    for (const vor of ['gang_r_', 'ende_f', 'ende_g', 'ende_h', 'ende_p', 'abspann_']) expect(leute([1, 2, 3, 4].map((i) => vor + i)), vor).toBe(4);
+  });
+
+  it('jeder Gast hat heil und leer eine eigene Lage für das Nummernschild auf der Brust', () => {
+    for (const g of GAESTE) for (const name of [g, `${g}_leer`]) {
+      const s = lade(name).kopf.schild!;
+      expect(s, name).toHaveLength(5);
+      expect(s[1], name).toBeGreaterThan(0.05);
+      expect(s[2], name).toBeGreaterThan(0.08);
+    }
+  });
+});
+
+describe('Einmalige Figuren', () => {
+  it('die Kopie wird mit jedem Prozent fertiger, und jede Stufe hat ihr Bild', () => {
+    expect([0, 29, 30, 49, 50, 100].map(kopieStufe)).toEqual(['_band', '_band', '_halb', '_halb', '', '']);
+    for (const stufe of ['', '_halb', '_band']) expect(readFileSync(`public/figur/kopie${stufe}.webp`).length).toBeGreaterThan(1000);
+  });
+
+  it('Kopie und Lauscher sind nie heil, Margit wechselt', () => {
+    expect([festerZustand('kopie'), festerZustand('lauscher'), festerZustand('margit'), festerZustand('morgenroth')]).toEqual(['leer', 'leer', undefined, 'heil']);
+    expect([formName('margit', true), formName('margit', false), formName('kopie', true)]).toEqual(['margit_leer', 'margit', 'kopie']);
+    expect([ohneSchild('kopie'), ohneSchild('lauscher'), ohneSchild('herr')]).toEqual([false, true, false]);
+  });
+
+  it('setZustand hält Margit fest, auch wenn es heller wird', () => {
+    const fig = createGestalt(materials, { seed: 0.4, wer: 'margit' }), m = createGestaltMotion(fig, { seed: 0.4 });
+    const sense = { camPos: new THREE.Vector3(0, 1.6, 4), camDir: new THREE.Vector3(0, 0, 1), eyesClosed: false, liveliness: 0 };
+    m.setZustand('leer');
+    for (let t = 0; t < 2; t += 0.05) m.update(0.05, t, sense);
+    expect(m.leer).toBe(true);
+    m.setZustand('heil');
+    m.update(0.05, 2.1, { ...sense, liveliness: 1 });
+    expect(m.leer).toBe(false);
   });
 });
 

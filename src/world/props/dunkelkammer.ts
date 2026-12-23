@@ -1,45 +1,14 @@
 import * as THREE from 'three';
-import { ball, cyl, disc, part, picture, put, rbox, torus } from '../build/shapes';
+import { ball, cyl, part, picture, put, rbox, torus } from '../build/shapes';
 import { bildnis } from '../build/gemalt';
 import { registerProp, type PropBuild } from './registry';
-import { rod, useEvent } from './rooms2';
+import { rod } from './rooms2';
 import { tr } from '../../i18n/lang';
 
 /** Requisiten der Dunkelkammer und die Sofortbildkamera (docs/story.md, Abschnitt 22). */
 
 const deg = THREE.MathUtils.degToRad;
 const black = (b: PropBuild): THREE.Material => b.m({ color: 'cloth', roughness: 0.45 } as never);
-
-registerProp('sofortbildkamera', (b) => {
-  const body = b.m({ color: 'cream', roughness: 0.5 } as never), dark = black(b);
-  put(b.group, rbox(0.17, 0.075, 0.13, body, 0.012), 0, 0.038, 0);
-  put(b.group, rbox(0.17, 0.05, 0.07, body, 0.012), 0, 0.098, -0.028);
-  put(b.group, rbox(0.13, 0.008, 0.004, dark, 0), 0, 0.022, 0.066);
-  put(b.group, cyl(0.032, 0.036, 0.03, dark, 18), 0, 0.075, 0.03, Math.PI / 2);
-  put(b.group, disc(0.02, b.m('glass')), 0, 0.075, 0.046);
-  put(b.group, rbox(0.045, 0.022, 0.01, b.m({ color: 'white', roughness: 0.2 } as never), 0.003), -0.052, 0.105, 0.01);
-  put(b.group, cyl(0.009, 0.009, 0.012, b.m({ color: 'coral' }), 10), 0.062, 0.128, -0.02);
-  ['coral', 'orange', 'sun', 'mint', 'petrol'].forEach((c, i) => put(b.group, rbox(0.006, 0.05, 0.001, b.m({ color: c }), 0), 0.048 + i * 0.006, 0.098, 0.0075));
-  useEvent(b, 'kamera', b.p('prompt', null as string | null));
-});
-
-registerProp('notizzettel', (b) => {
-  const w = b.p('w', 0.17);
-  put(b.group, rbox(w, w * 1.25, 0.002, b.m({ color: 'paper', grime: 0.5 }), 0), 0, 0, 0.002, 0, 0, deg(-3));
-  put(b.group, b.sign(b.p('text', ''), { width: w * 0.94, aspect: 0.85 }), 0, 0, 0.0045, 0, 0, deg(-3));
-  put(b.group, ball(0.008, b.m({ color: 'coral', roughness: 0.3 } as never), 8), 0, w * 0.55, 0.006);
-});
-
-registerProp('zahlenschloss', (b) => {
-  // Kasten mit vier Walzen. api.setOpen(true): Lämpchen grün.
-  put(b.group, rbox(0.2, 0.13, 0.05, b.m('metal'), 0.01), 0, 0, 0.025);
-  for (let i = 0; i < 4; i++) {
-    put(b.group, cyl(0.032, 0.032, 0.03, black(b), 16), -0.06 + i * 0.04, 0.01, 0.045, 0, 0, Math.PI / 2);
-    put(b.group, b.sign(String((i * 3 + 4) % 10), { width: 0.022, aspect: 0.8 }), -0.06 + i * 0.04, 0.01, 0.0785);
-  }
-  const red = b.glow('coral', 1.4), green = b.glow('mint', 1.6), lamp = put(b.group, part('lampe'), 0, -0.045, 0.05), bulb = put(lamp, ball(0.008, red, 8));
-  b.api('setOpen', ((on: boolean) => { bulb.material = on ? green : red; }) as never);
-});
 
 registerProp('entwicklerbank', (b) => {
   // Nasse Arbeitsplatte mit drei Schalen. api.rock(-1..1) kippt die rechte (Fixierbad), api.setPhoto(true) legt ein Bild hinein.

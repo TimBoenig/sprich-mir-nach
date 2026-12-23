@@ -201,7 +201,8 @@ export class Script {
     const secs = buf ? buf.duration : text ? speakSeconds({ text } as Line) : 1.5;
     this.ctx.bus.emit('story:line', { id: lineId ?? `clip:${name}`, speaker: 'DU_CLIP', text: text ?? '', seconds: secs });
     if (this.ctx.settings.subtitles || (!h && this.ctx.settings.dialogSubtitles !== false)) {
-      const sub = line('SUB_09').text;
+      // Wer im Schneideraum so oft „ich“ gesagt hat, bis es nichts mehr hieß, dem gehört die Stimme nicht mehr sicher.
+      const sub = line(this.ctx.flags.get('wort') === 'said' ? 'SUB_86' : 'SUB_09').text;
       this.ctx.services.get('ui').subtitle(text ? `${sub} ${text}` : sub, { duration: secs + 0.5 });
     }
     await this.wait(secs + 0.3);

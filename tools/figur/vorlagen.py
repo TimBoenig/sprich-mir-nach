@@ -38,13 +38,138 @@ NASS = dict(linie=[(0, .075), (25, .07), (45, .0), (60, -.13), (90, -.2), (135, 
             straehnen=38, gesicht=5, laenge=(0.2, 0.46))
 KAHL = dict(KURZ, dicke=[(0, .007), (40, .008), (80, .006), (180, .009)], zacken=0.01, straehne=0.003, straehnen=16, gesicht=7, laenge=(0.10, 0.2))
 
+# Morgenroth: seit 1987 hat ihm niemand die Haare geschnitten. Hohe Stirn, weißes Haar bis über die Schultern
+WEISS = dict(linie=[(0, .098), (25, .098), (45, .082), (60, .02), (74, -.12), (90, -.2), (135, -.27), (180, -.29)],
+             dicke=[(0, .004), (40, .010), (90, .017), (180, .020)], scheitel=0.006, kante=0.25, rand=0.8, halt=0.985, zacken=0.024, straehne=0.0032,
+             straehnen=34, frei=1.0, laenge=(0.26, 0.5))
+
 HERR = dict(gender=1, age=.38, muscle=-.15, weight=-.05, size=1.80, kleid='anzug', saum=.775, reihen=3, wurf=.003, wurfzahl=5, weit=.016, glatt=10, beinzug=.55,
             faces=GESICHT, haar=KURZ, extra={}, haut=(196, 152, 124), haarfarbe=(52, 34, 22), stoff=(112, 76, 48), hose=(70, 62, 56), hemd=(226, 214, 186), schlips=(148, 62, 30), schuh=(44, 28, 18))
 DAME = dict(gender=0, age=.32, muscle=-.25, weight=-.12, size=1.69, kleid='rock', kragen=.012, saum=.47, reihen=8, wurf=.012, wurfzahl=11, schwung=.045, weit=.007, glatt=7, aermel=.012, beinzug=.8,
             faces=GESICHT, haar=WELLE, extra={}, haut=(206, 160, 134), haarfarbe=(92, 54, 28), stoff=(52, 104, 108), hose=(176, 132, 104), hemd=(230, 218, 190), schlips=(200, 122, 40), schuh=(60, 34, 24), lippen=(170, 62, 54))
+ALT = {'head/head-age-incr': .8, **seiten('eyes/{}-eye-bag-in', .3)}
+KNOTEN = dict(linie=[(0, .076), (25, .076), (45, .052), (62, .012), (80, -.012), (100, -.03), (135, -.062), (180, -.075)], dicke=[(0, .008), (40, .012), (90, .012), (180, .014)], scheitel=.022, kante=.15, rand=.7, straehne=.0022, zacken=.002)
+KAPUZE = dict(linie=[(0, .092), (28, .088), (44, .066), (54, .010), (60, -.07), (66, -.15), (90, -.17), (135, -.17), (180, -.17)], dicke=[(0, .040), (40, .036), (70, .030), (120, .036), (180, .052)], kante=.75, rand=.5, halt=1.0, straehne=.0012, zacken=0.)
+GESICHT_KOPIE = dict(GESICHT, offen={**beide('eyeWide', 2.2), 'fu:browInnerUp': .6}, laecheln={**beide('mouthSmile', 1.5), **beide('mouthStretch', .4), **beide('mouthUpperUp', .4), **beide('eyeWide', .5)}, schrei=GESICHT_LEER['schrei'])
+MARGIT = dict(DAME, alt=True, age=.78, weight=.22, muscle=-.35, size=1.66, extra=ALT, haar=KNOTEN, dutt=dict(hoch=.030, radius=.044), haut=(178, 134, 110), haarfarbe=(172, 168, 160), stoff=(134, 96, 38), rock=(84, 74, 66), hose=(150, 116, 94), hemd=(148, 141, 126),
+              schuh=(58, 40, 30), lippen=(150, 72, 62), saum=.50, wurf=.008)
+# ------------------------------------------------------------------ Gäste
+# Zehn Leute von 1979, jeder mit eigenem Gesicht, Körper, Haar und Stoff. `tracht` sind gemalte Stoffe (Muster in stoffe.py), `teile` aufgelegte Formen (teile.py).
+# Maße in `teile` und `tracht` zählen vom Halsgelenk nach unten.
+def lr(name, k):
+    return seiten(name, k)
+
+
+BRAUN, SENF, ROST, CREME, PETROL, OLIV = (112, 76, 48), (176, 126, 44), (158, 74, 34), (226, 214, 186), (46, 100, 106), (92, 88, 52)
+HORN, GOLD, SILBER, PERLE = (46, 28, 18), (178, 140, 66), (150, 146, 138), (222, 212, 192)
+GLATT = dict(linie=[(0, .066), (30, .060), (48, .02), (62, -.08), (90, -.20), (135, -.24), (180, -.25)], dicke=[(0, .010), (40, .014), (90, .018), (180, .020)], scheitel=0., kante=.35, rand=.7, halt=.985, zacken=.008, bueschel=54, ueber=.03, breit=1.1)
+
+GAST = {
+    'herr': dict(HERR, herkunft=(.8, .05, .15), muscle=.0, weit=.011, saum=.80, schlag=.012, zufall=1, braue=(1.15, -.001, .8, 1.05), bartschatten=.30, iris=(74, 62, 44),
+                 extra={'chin/chin-width-incr': .4, 'chin/chin-jaw-drop-incr': .2, 'nose/nose-scale-vert-incr': .3, 'mouth/mouth-scale-horiz-incr': .2, 'torso/torso-vshape-incr': .3},
+                 haar=dict(linie=[(0, .064), (18, .074), (34, .074), (50, .052), (62, .016), (72, -.030), (84, -.030), (96, .004), (112, -.022), (140, -.066), (180, -.082)], dicke=[(0, .020), (30, .018), (60, .012), (100, .013), (180, .016)], scheitel=-.030, kante=.14, rand=.5, bueschel=70, ueber=.012, breit=.8, zug=.12),
+                 tracht=dict(oben=('nadel', BRAUN, (160, 116, 74)), v=(.255, .062), hemd=('uni', CREME), naht=-.006, manschette=CREME, hose=('nadel', (104, 70, 44), (146, 106, 68))),
+                 teile=[('kragen', dict(name='hemdkragen', anstrich=('uni', CREME), luecke=.14, breite=.036, spitze=.046, ab=.006)), ('krawatte', dict(anstrich=('diagonal', ROST, (196, 112, 44), (232, 200, 140)), ende=.262)),
+                        ('revers', dict(anstrich=('nadel', (120, 82, 52), (166, 120, 78)), tief=.262, breit=.062, auge=.066)), ('kragen', dict(name='jackenkragen', anstrich=('nadel', (120, 82, 52), (166, 120, 78)), luecke=.98, breite=.050, spitze=.018, hoch=.022, ab=.012, dick=.004)),
+                        ('tasche', dict(name='klappe', x=.105, y=.475, b=.115, h=.046, anstrich=('nadel', (118, 80, 50), (166, 120, 78)), schraeg=.08)), ('tasche', dict(name='tuch', x=-.092, y=.150, b=.056, h=-.022, spitz=-.012, anstrich=('uni', ROST), d=.002, paar=False)), ('tasche', dict(name='leiste', x=-.092, y=.152, b=.074, h=.014, anstrich=('nadel', (118, 80, 50), (166, 120, 78)), paar=False)),
+                        ('knoepfe', dict(anstrich=('knopf', (66, 40, 24)), xs=.008, ys=[.285, .385], r=.0105))]),
+    'dame': dict(DAME, herkunft=(.9, .0, .1), kragen=.008, wurf=.014, zufall=2, braue=(.62, .003, 1.9, .95), iris=(70, 92, 88), lidschatten=(74, 128, 128), rouge=(206, 104, 86), nagellack=(150, 44, 34), male=[(.024, -.058, .0013)],
+                 extra={'head/head-oval': .6, 'mouth/mouth-scale-vert-incr': .35, 'nose/nose-scale-horiz-decr': .4, 'nose/nose-point-up': .3, **lr('eyes/{}-eye-scale-incr', .35)},
+                 haar=dict(linie=[(0, .040), (16, .046), (34, .036), (47, .008), (60, -.070), (90, -.128), (135, -.142), (180, -.146)], dicke=[(0, .020), (30, .026), (60, .026), (90, .028), (180, .030)], scheitel=-.024, kante=.3, rand=.75, halt=.985, zacken=.006, welle=.003, innen=-.012, hoch=.012, bueschel=96, ueber=.012, breit=1.15, ab=.006), straehne=(1.5, 1.42, 1.25),
+                 tracht=dict(oben=('punkte', PETROL, (132, 160, 144)), naht=.012, taille=.30, rock=('punkte', PETROL, (132, 160, 144)), v=(.070, .052), hemd=('uni', CREME), falten=.24, manschette=CREME),
+                 teile=[('kragen', dict(name='kragen', anstrich=('uni', CREME), luecke=.20, breite=.052, spitze=.040, hoch=.012, ab=.007)), ('schluppe', dict(anstrich=('uni', (190, 108, 34)))), ('guertel', dict(anstrich=('leder', (92, 50, 28)), y=.325, breit=.040, schnalle=('metall', GOLD))), ('knoepfe', dict(anstrich=('knopf', CREME), xs=.012, ys=[.13, .19, .25, .40, .46], r=.0075))]),
+    # Rentner, der sich die Kur verdient hat
+    'opa': dict(HERR, herkunft=(1, 0, 0), alt=True, age=1., weight=.15, muscle=-.5, size=1.71, zufall=3, weit=.009, saum=.835, haut=(206, 160, 134), haarfarbe=(168, 164, 156), brauenfarbe=(150, 146, 138), braue=(1.7, .001, .6, 1.1), iris=(88, 110, 122), rot=.30,
+                extra={'head/head-age-incr': .9, 'nose/nose-scale-vert-incr': .5, 'nose/nose-volume-incr': .6, 'nose/nose-hump-incr': .4, **lr('ears/{}-ear-scale-incr', .7), **lr('ears/{}-ear-wing-incr', .4), 'neck/neck-double-incr': .4, 'mouth/mouth-scale-vert-decr': .5, 'stomach/stomach-pregnant-incr': .25},
+                haar=dict(linie=[(0, .030), (44, .034), (56, .012), (68, -.012), (84, -.004), (96, .002), (112, -.026), (140, -.066), (180, -.080)], dicke=[(0, .000), (44, .000), (60, .007), (90, .012), (180, .014)], glatze=.070, kante=.2, rand=.5, bueschel=46, ueber=.010, breit=.7),
+                tracht=dict(oben=('rauten', (136, 98, 44), (92, 56, 34), CREME), aermel=('uni', (206, 200, 182)), v=(.165, .062), hemd=('uni', (206, 200, 182)), hose=('tweed', (88, 82, 74), (62, 58, 54), (120, 112, 100)), manschette=(214, 208, 190)),
+                teile=[('kragen', dict(name='hemdkragen', anstrich=('uni', (212, 206, 188)), luecke=.14, breite=.034, spitze=.030, ab=.006)), ('krawatte', dict(anstrich=('uni', (84, 34, 32)), ende=.178, breit=.026)),
+                       ('blende', dict(name='vrand', xy=[(-.070, .012), (-.056, .055), (-.036, .105), (-.014, .150), (-.002, .172)], breit=.018, anstrich=('strick', (92, 56, 34)), paar=True)), ('brille', dict(anstrich=('horn', HORN), breit=.026, hoch=.019, r=.0026, eckig=2.4))]),
+    # Austauschstudent aus Accra, Ringelpullover und Schlaghose
+    'student': dict(HERR, herkunft=(.1, .9, .0), age=.10, weight=-.25, muscle=.1, size=1.79, zufall=4, weit=.007, saum=.855, schlag=.052, haut=(112, 74, 54), haarfarbe=(26, 18, 14), straehne=(1.7, 1.6, 1.5), braue=(1.2, .0, 1.1, 1.), iris=(48, 30, 20),
+                    extra={'head/head-oval': .5, 'mouth/mouth-scale-horiz-incr': .2, **lr('cheek/{}-cheek-bones-incr', .4)},
+                    haar=dict(linie=[(0, .070), (30, .070), (48, .046), (60, .004), (74, -.014), (90, -.010), (110, -.030), (140, -.056), (180, -.066)], dicke=[(0, .042), (40, .048), (90, .058), (180, .058)], kante=.45, rand=.30, hoch=.030, turm=.8, locken=(.014, .011)),
+                    fell=[('schnauzer', dict(maske='schnauzer', dick=.0030)), ('koteletten', dict(maske='koteletten', dick=.004))],
+                    tracht=dict(oben=('baender', (92, 46, 28), (186, 100, 36), CREME), bund=(92, 46, 28), hose=('jeans', (52, 72, 96)), buegelfalte=False), teile=[('rollkragen', dict(anstrich=('strick', (92, 46, 28)), hoch=.050, dick=.009))]),
+    # Handelsreisender mit Musterkoffer
+    'vertreter': dict(HERR, herkunft=(1, 0, 0), age=.5, weight=.85, muscle=-.3, size=1.74, zufall=5, weit=.012, saum=.80, schlag=.014, haut=(206, 150, 124), haarfarbe=(58, 38, 24), braue=(1.35, -.002, .7, 1.1), iris=(82, 100, 104), rot=.42, bartschatten=.34,
+                      extra={'head/head-fat-incr': .6, 'head/head-square': .4, 'neck/neck-double-incr': .7, 'nose/nose-width3-incr': .6, 'nose/nose-volume-incr': .4, **lr('eyes/{}-eye-bag-incr', .5)},
+                      haar=dict(linie=[(0, .098), (14, .098), (30, .104), (44, .070), (58, .024), (70, -.026), (84, -.026), (96, .004), (112, -.026), (140, -.066), (180, -.080)], dicke=[(0, .0022), (30, .003), (50, .008), (80, .011), (180, .012)], kuppe=.001, scheitel=.050, kante=.3, rand=.5, bueschel=60, ueber=.010, breit=.6, zug=-.2),
+                      fell=[('schnauzer', dict(maske='walross', dick=.0075, rauh=.0016)), ('koteletten', dict(maske='koteletten', dick=.004))],
+                      tracht=dict(oben=('karo', (172, 142, 98), (132, 100, 64), (118, 44, 34), (74, 64, 48)), v=(.27, .064), hemd=('uni', (206, 178, 120)), naht=-.006, manschette=(206, 178, 120), hose=('uni', (92, 60, 42))),
+                      teile=[('kragen', dict(name='hemdkragen', anstrich=('uni', (212, 184, 126)), luecke=.15, breite=.038, spitze=.050, ab=.006)), ('krawatte', dict(anstrich=('kreise', (112, 38, 32), (196, 120, 44), (60, 26, 24), CREME), ende=.285, breit=.050, knoten=.024)),
+                             ('revers', dict(anstrich=('karo', (176, 146, 102), (136, 104, 68), (118, 44, 34), (74, 64, 48)), tief=.278, breit=.066, auge=.068)), ('kragen', dict(name='jackenkragen', anstrich=('karo', (176, 146, 102), (136, 104, 68), (118, 44, 34), (74, 64, 48)), luecke=.98, breite=.050, spitze=.018, hoch=.022, ab=.012, dick=.004)),
+                             ('tasche', dict(name='klappe', x=.120, y=.470, b=.120, h=.048, anstrich=('karo', (176, 146, 102), (136, 104, 68), (118, 44, 34), (74, 64, 48)))), ('knoepfe', dict(anstrich=('knopf', (70, 44, 28)), xs=.008, ys=[.300, .400], r=.0105))]),
+    # Lehrer im Cordsakko, Vollbart und Rollkragen
+    'lehrer': dict(HERR, herkunft=(.9, 0, .1), age=.45, weight=-.35, muscle=-.3, size=1.85, zufall=6, weit=.012, saum=.79, schlag=.024, haut=(198, 150, 122), haarfarbe=(80, 46, 28), braue=(1.3, -.001, .8, 1.), iris=(96, 108, 80),
+                   extra={'head/head-rectangular': .6, 'nose/nose-hump-incr': .6, 'nose/nose-scale-vert-incr': .5, 'nose/nose-width3-decr': .4, **lr('cheek/{}-cheek-volume-decr', .5), 'forehead/forehead-scale-vert-incr': .4},
+                   haar=dict(linie=[(0, .086), (16, .090), (32, .094), (46, .064), (60, .020), (74, -.014), (90, -.012), (108, -.040), (140, -.080), (180, -.092)], dicke=[(0, .018), (40, .022), (70, .026), (110, .030), (180, .030)], kante=.4, rand=.4, hoch=.014, turm=.8, locken=(.019, .010)),
+                   fell=[('voll', dict(maske='vollbart', dick=.0095, rauh=.0013))], tracht=dict(oben=('cord', OLIV), naht=-.006, v=(.30, .070), hemd=('strick', (168, 114, 40)), flicken=(96, 58, 34), hose=('cord', (84, 62, 44))),
+                   teile=[('rollkragen', dict(anstrich=('strick', (176, 120, 44)), hoch=.036)), ('revers', dict(anstrich=('cord', (100, 96, 58)), tief=.305, breit=.060, auge=.074)), ('kragen', dict(name='jackenkragen', anstrich=('cord', (100, 96, 58)), luecke=.98, breite=.050, spitze=.018, hoch=.012, ab=.016, dick=.004)),
+                          ('tasche', dict(name='aufgesetzt', x=.108, y=.455, b=.125, h=.125, anstrich=('cord', (98, 94, 56)))), ('knoepfe', dict(anstrich=('knopf', (84, 50, 30)), xs=.008, ys=[.325, .420], r=.0105)), ('brille', dict(anstrich=('metall', GOLD), breit=.025, hoch=.023, r=.0015, eckig=1.05, vor=.018))]),
+    # Oma im Blumenkleid, frische Dauerwelle
+    'oma': dict(DAME, herkunft=(1, 0, 0), alt=True, age=1., weight=.55, muscle=-.5, size=1.60, zufall=7, kragen=.010, saum=.44, wurf=.010, schwung=.030, hose=(150, 116, 94), haut=(210, 166, 142), haarfarbe=(140, 137, 138), brauenfarbe=(150, 140, 130), straehne=(1.18, 1.18, 1.22), braue=(.55, .002, 1.4, .9), iris=(96, 116, 128), lippen=(172, 84, 76), rouge=(214, 124, 108), schuh=(50, 36, 30),
+                extra={'head/head-age-incr': .8, 'head/head-round': .5, **lr('cheek/{}-cheek-volume-incr', .4), 'neck/neck-double-incr': .6, 'nose/nose-point-down': .4, 'nose/nose-volume-incr': .3, 'mouth/mouth-scale-vert-decr': .3},
+                haar=dict(linie=[(0, .066), (30, .066), (50, .040), (64, -.004), (84, -.018), (100, -.022), (140, -.060), (180, -.074)], dicke=[(0, .024), (40, .028), (90, .028), (180, .030)], kante=.5, rand=.35, hoch=.014, turm=.8, locken=(.0175, .012)),
+                tracht=dict(oben=('blumen', (92, 74, 110), (208, 158, 176), (226, 196, 120), (238, 226, 200)), v=(.085, .040), hemd=('uni', (176, 134, 112)), falten=.26), nagellack=None,
+                teile=[('kragen', dict(name='kragen', anstrich=('uni', (222, 212, 192)), luecke=.30, breite=.044, spitze=.022, hoch=.008, ab=.007, schmal=.7)), ('kette', dict(anstrich=('perle', PERLE))), ('knoepfe', dict(anstrich=('knopf', (214, 204, 184)), xs=0., ys=[.12, .18, .24, .30], r=.0075)), ('guertel', dict(anstrich=('blumen', (80, 62, 98), (208, 158, 176), (226, 196, 120), (238, 226, 200)), y=.335, breit=.030)),
+                       ('brille', dict(anstrich=('horn', (120, 72, 50)), breit=.026, hoch=.019, r=.0021, eckig=1.3, katze=.005))]),
+    # Neunzehn, zum ersten Mal ohne Eltern verreist
+    'maedel': dict(DAME, herkunft=(.95, 0, .05), age=.0, weight=-.35, muscle=-.2, size=1.70, zufall=8, kleid='hose', kragen=.02, saum=.815, reihen=3, wurf=.002, wurfzahl=5, schwung=0., weit=.007, beinzug=.55, schlag=.050, haut=(214, 170, 144), haarfarbe=(168, 122, 66), brauenfarbe=(120, 84, 46), straehne=(1.3, 1.26, 1.15), braue=(.7, .001, 1.1, .95), iris=(92, 124, 140), lippen=(196, 108, 94), sommersprossen=.55, rouge=(222, 130, 106),
+                   extra={'head/head-round': .3, 'nose/nose-point-up': .6, 'nose/nose-scale-vert-decr': .3, **lr('eyes/{}-eye-scale-incr', .6), 'mouth/mouth-scale-horiz-decr': .2, 'chin/chin-width-decr': .3}, haar=GLATT,
+                   tracht=dict(oben=('strick', (196, 104, 34)), bund=(150, 74, 26), hose=('cord', (96, 62, 38)), buegelfalte=False), teile=[('rollkragen', dict(anstrich=('strick', (190, 98, 32)), hoch=.066, dick=.009)), ('guertel', dict(anstrich=('leder', (74, 42, 26)), y=.42, breit=.046, schnalle=('metall', GOLD)))]),
+    # Chefsekretärin mit Hochfrisur
+    'sekretaerin': dict(DAME, herkunft=(.75, 0, .25), age=.40, weight=-.30, size=1.67, zufall=9, saum=.50, wurf=.003, schwung=.004, weit=.006, haut=(208, 164, 140), haarfarbe=(38, 24, 20), straehne=(1.7, 1.5, 1.4), braue=(.75, .004, 2.4, 1.), iris=(56, 40, 28), lidschatten=(108, 120, 164), lippen=(168, 42, 48), nagellack=(158, 34, 40), rouge=(200, 100, 92), schuh=(40, 26, 24), hose=(120, 92, 78),
+                        extra={'head/head-invertedtriangular': .5, **lr('cheek/{}-cheek-bones-incr', .7), 'nose/nose-width3-decr': .5, 'nose/nose-scale-vert-incr': .25, 'mouth/mouth-scale-horiz-decr': .25, 'chin/chin-prominent-incr': .4},
+                        haar=dict(linie=[(0, .068), (24, .070), (44, .046), (58, .006), (76, -.022), (92, -.016), (112, -.036), (140, -.062), (180, -.074)], dicke=[(0, .026), (40, .030), (90, .026), (180, .034)], kante=.4, rand=.45, hoch=.062, turm=.85, welle=.0015, bueschel=60, ueber=.004, breit=1.2, zug=.5),
+                        tracht=dict(oben=('kreise', (222, 206, 170), (176, 92, 36), (84, 46, 30), (222, 206, 170)), taille=.315, rock=('tweed', (150, 98, 36), (112, 70, 28), (206, 160, 84)), v=(.12, .044), hemd=('uni', (186, 144, 122)), manschette=(222, 206, 170), naht=.0),
+                        teile=[('kragen', dict(name='kragen', anstrich=('kreise', (222, 206, 170), (176, 92, 36), (84, 46, 30), (222, 206, 170)), luecke=.34, breite=.050, spitze=.060, hoch=.016, ab=.007)), ('knoepfe', dict(anstrich=('knopf', (84, 46, 30)), xs=0., ys=[.14, .20, .26], r=.0065)), ('guertel', dict(anstrich=('leder', (62, 34, 24)), y=.325, breit=.030, schnalle=('metall', GOLD))), ('brille', dict(anstrich=('horn', (96, 40, 30)), breit=.030, hoch=.025, r=.0026, eckig=1.6, katze=.003, vor=.015))]),
+    # Mutter von dreien, deren Kinder nicht mitdurften
+    'mutter': dict(DAME, herkunft=(.45, .25, .30), age=.35, weight=.30, muscle=-.2, size=1.64, zufall=10, kragen=.004, saum=.16, reihen=12, wurf=.022, wurfzahl=13, schwung=.085, weit=.008, haut=(166, 116, 88), haarfarbe=(40, 26, 20), straehne=(1.7, 1.5, 1.35), braue=(1.25, .001, 1.5, 1.1), iris=(52, 34, 22), lippen=(142, 58, 52), hose=(132, 92, 72),
+                   extra={'nose/nose-hump-incr': .6, 'nose/nose-scale-vert-incr': .3, **lr('eyes/{}-eye-scale-incr', .25), 'mouth/mouth-scale-vert-incr': .5, 'head/head-oval': .4, **lr('cheek/{}-cheek-volume-incr', .3)},
+                   haar=dict(linie=[(0, .062), (22, .064), (40, .030), (52, -.040), (66, -.120), (90, -.150), (135, -.165), (180, -.170)], dicke=[(0, .022), (40, .034), (70, .040), (110, .042), (180, .044)], scheitel=0., kante=.4, rand=.5, halt=.985, hoch=.012, locken=(.021, .017)),
+                   tracht=dict(oben=('blumen', (112, 34, 38), (206, 130, 50), (58, 84, 74), (232, 206, 150)), v=(.105, .058), hemd=('uni', (166, 116, 88)), falten=.34),
+                   teile=[('blende', dict(name='borte', xy=[(-.066, .006), (-.050, .046), (-.026, .088), (-.002, .114)], breit=.020, anstrich=('diagonal', (198, 126, 48), (112, 34, 38), CREME), paar=True)), ('guertel', dict(anstrich=('diagonal', (198, 126, 48), (112, 34, 38), CREME), y=.300, breit=.048))]),
+}
+
+
+def leeren(g, **mehr):
+    """Derselbe Gast danach: hager, wachsbleich, das Haar nass und in Strähnen, die Kleidung zu groß. Was ihn erkennbar macht, bleibt."""
+    h = g['haar']; grau = tuple(int(.45 * a + .55 * b) for a, b in zip((156, 150, 136), g['haut'])); s = sum(g['haarfarbe']) / 3
+    haar = {**h, 'dicke': [(w, d * .62) for w, d in h['dicke']], 'straehne': .003, 'zacken': .014, 'ueber': h.get('ueber', .01) * 1.6 + .02, 'hoch': h.get('hoch', 0) * .55, 'straehnen': 22, 'frei': .9, 'laenge': (.12, .28), 'gesicht': 3}
+    d = {k: v for k, v in g.items() if k not in ('rouge', 'lidschatten', 'rot', 'sommersprossen', 'bartschatten')}
+    return {**d, 'leer': True, 'weight': g['weight'] - .6, 'muscle': max(-1, g['muscle'] - .5), 'extra': {**HAGER, **{k: v for k, v in g['extra'].items() if 'angles-up' not in k and 'corner2' not in k}}, 'faces': GESICHT_LEER, 'haar': {**haar, **mehr.pop('haar', {})}, 'haut': grau, 'haarfarbe': (24, 17, 13) if s < 120 else tuple(int(.8 * c) for c in g['haarfarbe']),
+            'weit': g['weit'] + .005, 'falten': .007, 'fetzen': .016 if g['kleid'] == 'rock' else .006, **mehr}
+
+
+for _g in GAST.values():
+    # Freundlich, nicht müde: Mundwinkel und äußere Lidwinkel etwas höher
+    _g['extra'] = {'mouth/mouth-angles-up': .55, **lr('eyes/{}-eye-corner2-up', .45), **_g['extra']}
+
+LEER = {
+    'herr': dict(haar=dict(gesicht=7, laenge=(.10, .22))), 'dame': dict(haar=dict(straehnen=36, gesicht=5, laenge=(.22, .46), innen=0., ab=0.)),
+    'opa': dict(haar=dict(straehnen=0, ueber=.05, bueschel=60)), 'student': dict(haar=dict(straehnen=0, locken=(.0145, .010))),
+    'vertreter': dict(haar=dict(straehnen=18, gesicht=6, laenge=(.10, .19))), 'lehrer': dict(haar=dict(straehnen=26, gesicht=4, laenge=(.16, .30))),
+    'oma': dict(haar=dict(straehnen=16, gesicht=2, laenge=(.10, .2), kraus=.05, locken=(.0165, .006))), 'maedel': dict(haar=dict(straehnen=40, gesicht=16, wo=(-1.1, .9), laenge=(.34, .55))),
+    'sekretaerin': dict(haar=dict(straehnen=30, gesicht=4, laenge=(.16, .42), kraus=.02)), 'mutter': dict(haar=dict(straehnen=30, gesicht=6, laenge=(.24, .42), kraus=.05)),
+}
+GAESTE = {**GAST, **{f'{n}_leer': leeren(g, **LEER[n]) for n, g in GAST.items()}}
+
 FIGUREN = {
-    'herr': HERR,
-    'dame': DAME,
-    'herr_leer': dict(HERR, leer=True, weight=-.75, muscle=-.7, age=.7, extra=HAGER, faces=GESICHT_LEER, haar=KAHL, haut=(150, 144, 130), haarfarbe=(24, 17, 13), weit=.02, fetzen=.006, falten=.006),
-    'dame_leer': dict(DAME, leer=True, weight=-.8, muscle=-.7, age=.45, extra=HAGER, faces=GESICHT_LEER, haar=NASS, haut=(156, 150, 138), haarfarbe=(18, 13, 11), weit=.011, saum=.4, fetzen=.016, falten=.006, schwung=.02),
+    **GAESTE,
+    # Dr. Morgenroth im Archiv: dieselbe Strickjacke wie auf dem Titelbild (public/bilder/titel.webp), nur Jahrzehnte später. Ihn gibt es in einem Zustand
+    'morgenroth': dict(HERR, alt=True, strick=True, age=1., weight=-.6, muscle=-.75, size=1.74, haar=WEISS, bart=dict(laenge=.33, breite=.085),
+                       extra={'head/head-age-incr': 1.0, 'head/head-fat-decr': .6, **seiten('cheek/{}-cheek-volume-decr', .8), **seiten('cheek/{}-cheek-inner-decr', .5), **seiten('cheek/{}-cheek-bones-incr', .5),
+                              **seiten('eyes/{}-eye-push1-in', .4), **seiten('hands/{}-hand-fingers-length-incr', .5), **seiten('hands/{}-hand-fingers-diameter-decr', .6)},
+                       haut=(134, 110, 92), haarfarbe=(124, 119, 108), stoff=(36, 30, 27), hose=(58, 52, 48), hemd=(168, 156, 128), schlips=(74, 38, 24), schuh=(34, 24, 18), saum=.80, weit=.022, falten=.007, fetzen=.004),
+    # Margit Sander, 0416, einunddreißig Jahre Lehrerin. Leer heißt bei ihr: Das Gesicht hängt als Gipsmaske in der Maske
+    'margit': MARGIT,
+    'margit_leer': dict(MARGIT, leer=True, weight=.05, muscle=-.6, extra={**ALT, **seiten('hands/{}-hand-fingers-length-incr', .8), **seiten('hands/{}-hand-fingers-diameter-decr', .5)}, faces=GESICHT_LEER,
+                        haar=dict(KNOTEN, straehnen=26, frei=1.1, laenge=(.10, .26), zacken=.012, straehne=.003), haut=(160, 152, 138), haarfarbe=(150, 146, 138), fetzen=.008, falten=.007, zugewachsen=dict(oben=.062, unten=-.098, breite=1.02, mund=True)),
+    # Die Kopie des Spielers: niemand von 1979, sondern jemand von heute. Dieselbe Form in drei Fertigkeitsstufen
+    'kopie': dict(HERR, gender=.62, age=.12, weight=-.35, muscle=-.35, size=1.75, kleid='kapuze', kapuze=KAPUZE, haut=(168, 138, 120), haarfarbe=(40, 30, 26), stoff=(130, 127, 119), hose=(92, 94, 98), hemd=(130, 127, 119), schuh=(120, 116, 108),
+                  saum=.845, reihen=2, wurf=.002, weit=.024, falten=.008, faces=GESICHT_KOPIE, band=(('', -3, -3, -3), ('_halb', .05, .25, -.35), ('_band', 3, 3, .12))),
+    # Der Lauscher: „Er hat keine Augen mehr gebraucht, also hat das Haus sie weggelassen.“ Die Hörtrichter baut src/world/props/lauscher.ts an
+    'lauscher': dict(HERR, leer=True, age=.6, weight=-.95, muscle=-.8, size=1.80, saum=.50, reihen=7, wurf=.006, weit=.020, fetzen=.006, falten=.006, faces=GESICHT_LEER, haut=(166, 156, 142), haarfarbe=(30, 26, 22), stoff=(150, 152, 140), hose=(52, 50, 48), schlips=(40, 40, 40),
+                     extra={**HAGER, 'neck/neck-scale-vert-incr': 1.0, 'head/head-scale-vert-incr': .5}, haar=dict(KAHL, gesicht=0, frei=1.2, straehnen=9, dicke=[(0, .001), (180, .003)], kante=.1), zugewachsen=dict(oben=.058, unten=-.028, breite=1.12)),
 }
