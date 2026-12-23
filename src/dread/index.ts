@@ -110,6 +110,8 @@ export default defineModule({
 
     const room = () => { const s = stage(); return s?.world.currentRoom ? s.world.room(s.world.currentRoom) ?? null : null; };
     const isDark = (): boolean => { const s = stage(), r = room(); return !!s && !!r && !s.world.roomLightsOn(r.id); };
+    /** Im Schlafsaal brennt das Nachtlicht: Fällt nur die Taschenlampe aus, wird es dort nicht schwarz. */
+    const hatNachtlicht = (): boolean => room()?.id === 'schlafsaal';
     const isSafe = (): boolean => !!room()?.def.tags?.includes('sicher');
     const isBusy = (): boolean => mechanics > 0 || grace > 0 || player.movementLocked || !!player.view || !!ctx.services.tryGet('ui')?.isMenuOpen() || sequence !== null || pale !== null || wesen.active !== null || besuch.active !== null || cctv.active;
     /** Die Webcam sieht das Gesicht, aber es schaut nicht hin. */
@@ -443,7 +445,7 @@ export default defineModule({
     /** Der Ausfall: Licht stottert und ist weg. Schritte kommen von vorn. Wenn es wiederkommt, steht jemand im Kegel. */
     let sequence: ((dt: number) => void) | null = null;
     const torchFail = (): boolean => {
-      if (!isDark() || !torchOn || figure || sequence) return false;
+      if (!isDark() || hatNachtlicht() || !torchOn || figure || sequence) return false;
       const a = act(), calm = ctx.settings.reduceFlashes;
       const darkFor = rnd(2.8, 4.2), near = soft() ? 4.8 : a >= 3 ? 1.9 : 4.2;
       let t = 0, shown = false, stage2 = 0;
@@ -513,7 +515,7 @@ export default defineModule({
      * nur die Stühle stehen danach anders. Wer einen Laut macht, bei dem bleiben sie stehen, und er bekommt Besuch.
      */
     const circle = (): boolean => {
-      if (!isDark() || !torchOn || figure || sequence) return false;
+      if (!isDark() || hatNachtlicht() || !torchOn || figure || sequence) return false;
       const start = rnd(120, 240), dir = Math.random() < 0.5 ? -1 : 1, steps = 11, every = 0.62;
       const at = (deg: number, d: number, h: number): THREE.Vector3 => {
         const a = player.yaw - THREE.MathUtils.degToRad(deg);

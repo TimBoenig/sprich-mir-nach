@@ -153,6 +153,24 @@ Alles in `props/lager.ts`. Das Lager bewahrt Menschen als Hohlform auf, die Rohl
 - Zwischen Eingangstür und Form 0417 bleibt eine Gasse frei: Der erste Blick fällt auf sie (`tests/world.lager.test.ts`).
 - Gipsgrau statt Weiß: Reines Weiß brennt im Taschenlicht aus.
 
+## Schlafsaal (Neubau 23.12.)
+
+Alles in `props/nachtsaal.ts`, Szene `story/extras/dorm.ts`. Ein Kinderzimmer für Erwachsene: Alle Zurückgebrachten liegen unter **einer einzigen Decke**, zusammengenäht aus den Decken ihrer Familien. Im Gang steht ein **Nachtlicht**, dessen Schatten über Wände und Tonnengewölbe wandern. Sie erzählen, wie ein Andenken abgeholt wird, zu Hause am Tisch sitzt, nachts am Kinderbett steht und zu zweit zurückgetragen wird. Der Raum zeigt die Regel der Aufgabe selbst:
+
+| `setState` | Nachtlicht | Schlafende |
+|---|---|---|
+| `schlaf` | dreht sich, warm | atmen, die Decke hebt sich |
+| `wach` | bleibt stehen, wird fahl, alle Schatten haben Augen | alle halten den Atem an, einer sitzt (`auf(nr, an)`, dazu `setUp` am `schlaefer`) |
+| `aus` | dunkel | |
+| `leer` | dreht sich, aber alle Bilder sind weg | |
+
+- **Etwas kriecht mit** (`beule(true)`, nach dem ersten Traum): eine Beule unter der Ostdecke folgt dem Spieler. Sieht er genau hin, liegt sie still und wird flach. Nach dem Namensschild läuft sie zu Bett 0417 und füllt es (`insBett`).
+- **Schatten ohne Besitzer** (`geist`): Nach dem Stromausfall ist Bett 0417 leer, sein Schatten sitzt noch an der Südwand (`sitzt`), steht dann auf und geht zur Hoftür (`geht`). Die Südwand bleibt dafür frei.
+- **Licht:** `nacht()` rechnet Trommel, Sterne und den Schatten des Spielers im Shader, ohne Schattenkarte. Nur Material aus `saalMaterial` bekommt es ab. Figuren und Möbel beleuchtet die mittlere Lampe des Raums (`always`, Stärke `getLight`, gelesen in `setpieces.ts`); heller gestellt, wäscht sie die Schattenbilder aus.
+- Maße in `SAAL`, Plätze in `SCHLAEFER`. In `VERSTECKT` liegen Hügel ohne Kopf. Das Schild 0416 liegt im `schlafnest`, dort ist der ganze Platz zum Anfassen da.
+- Neben dem Nachtlicht bleibt der Gang auf beiden Seiten frei (`tests/world.schlafsaal.test.ts`).
+- Die Taschenlampen-Ausfälle aus `src/dread` ruhen hier, weil das Nachtlicht weiterbrennt.
+
 ## Abgleichraum (Neubau 22.12.)
 
 Räume und Maße in `levels/abgleich.ts`, Requisiten in `props/schirmspiegel.ts`, Bewegung in `game/spiegelreihe.ts`. Der Spiegel hat die Form eines Bildschirms mit Leuchtröhren im Gehäuse, und der Raum sieht aus wie eine Kamera, die ihren eigenen Bildschirm filmt: Schirm im Schirm, jeder ein Stück weiter verdreht, auf Teppich, Decke und im Glas. Keine Sonne und keine Birnen, die gehören dem Empfang. Hinter dem eigenen Bild hängt ein zweiter Spiegel, darin sitzt man noch einmal, und noch einmal: fünf Figuren in einer Reihe, die nach links wegbiegt.

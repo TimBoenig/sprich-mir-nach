@@ -105,6 +105,7 @@ export const OBJECTS: Record<string, string> = {
   'dorm.bed0416': 'prop:schlaf_bett_0416',
   'dorm.bed0417': 'prop:schlaf_bett_0417',
   'dorm.file': 'prop:schlaf_akte',
+  'dorm.saal': 'prop:schlaf_saal',
   'dorm.chair': 'prop:schlaf_stuhl',
   // Fassung 4: Kulisse 0417 (src/world/levels/deinPlatz.ts), Einladung am Empfang
   'place.desk': 'prop:platz_tisch',
@@ -222,8 +223,8 @@ export const SEATS: Record<string, { prop: string; yaw: number; eye: number; bac
   'archive.seat': { prop: 'archiv_sessel_frei', yaw: 15, eye: 1.05 },
   // Letzte Reihe im Sendesaal, Blick zur Leinwand
   'slides.seat': { prop: 'saal_platz', yaw: 90, eye: 1.2 },
-  // Blick nach Osten auf Bett 0417
-  'dorm.chair': { prop: 'schlaf_stuhl', yaw: -90, eye: 1.18 },
+  // Blick nach Westen auf Bett 0417
+  'dorm.chair': { prop: 'schlaf_stuhl', yaw: 90, eye: 1.18 },
 };
 
 /**
