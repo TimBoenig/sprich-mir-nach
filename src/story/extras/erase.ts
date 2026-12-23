@@ -45,19 +45,20 @@ class Copy {
   private rest = 0;
   /** Wie viele Bänder schon leer sind. */
   hurry = 0;
+  private hell = false;
   private blind = false;
   private at = new THREE.Vector3();
   constructor(private s: Script) {}
-  home(): void { this.s.cue(`actor.place:${COPY}`, { room: 'lichtstudio', ...HOME, face: true, params: { color: 'paper', pose: 'gerade' } }); this.sync(); }
+  home(): void { this.hell = false; this.s.cue(`actor.place:${COPY}`, { room: 'lichtstudio', ...HOME, face: true, params: { color: 'paper', pose: 'gerade' } }); this.sync(); }
   /** Weicht in die fernste Ecke zurück und bleibt dort `seconds` stehen. */
   retreat(seconds: number): void {
     const r = (this.s.ctx.services.tryGet('worldStage') as WorldStage | undefined)?.world.room('lichtstudio')?.def, p = this.s.ctx.player.position;
     const at = r ? farthest({ x: p.x - r.x, z: p.z - r.z }) : HOME;
+    this.hell = false;
     this.s.cue(`actor.place:${COPY}`, { room: 'lichtstudio', ...at, face: true, params: { color: 'paper', pose: 'gerade' } });
     this.sync();
     this.rest = seconds;
   }
-    copy.augen();
   put(p: { x: number; z: number }): void { this.s.cue(`actor.place:${COPY}`, { room: 'lichtstudio', wx: p.x, wz: p.z, face: true }); this.sync(); }
   hide(): void { this.s.cue(`actor.hide:${COPY}`); }
   /** Sie sieht durch die Kamera des Spielers: verdeckt fallen ihr die Augen zu. */

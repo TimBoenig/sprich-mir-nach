@@ -134,10 +134,9 @@ export const extraPhases: PhaseDef[] = [
     s.sub('SUB_41');
     await s.wait(1.8);
     s.cue('sfx:flicker'); s.cue('torch:on');
-    if (DEMO) { await demoSchnitt(s); return; }
     if (!stand) {
       void s.say('M416_1B', { wait: false }).catch(() => {});
-      await s.wait(4.2);
+      await s.wait(3);
       await s.say('A2_KUE_04');
     }
     const sees = (): boolean => {
@@ -147,6 +146,7 @@ export const extraPhases: PhaseDef[] = [
       return d < 0.3 || new THREE.Vector3(f.x, 0, f.z).normalize().angleTo(to.normalize()) < THREE.MathUtils.degToRad(42);
     };
     if (await s.task(T('ZIEL_KUE_3'), () => s.until(sees, 8), { kind: 'do' })) shock(s, 'kueche_margit', 0.9);
+    if (DEMO) { await demoSchnitt(s); return; }
     if (!stand) void s.say('A2_KUE_05', { wait: false }).catch(() => {});
     s.ui('A2_KUE_06');
     // Sie kommt näher, wenn der Spieler blinzelt oder wegsieht. Summen lässt sie schlafen.
