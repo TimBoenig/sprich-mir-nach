@@ -79,9 +79,36 @@ const liste = {
     auf: (T) => { T.put('st_ich', 'sonnengang', 4.3, -9, 0, { color: 'paper' }); T.call('st_ich', 'setPose', 'gerade'); T.licht('sonnengang', true); },
     bild: (T, t) => { T.fahrt({ path: [4.3, 1.62, T.mix(-6.6, -7.9, T.soft(T.clamp(t / 3)))], look: [4.3, 1.6, -9], fov: T.mix(44, 34, t / 3), room: 'sonnengang' }); T.call('st_ich', 'setHead', 0, 0, 24 * T.clamp((t - 0.9) / 1.2)); if (t > 1.9) T.call('st_ich', 'setFace', 'offen'); },
   },
+  // Morgenroth in seinem Sessel: Sein Mund spricht die Bänder mit
   vater: {
-    phase: 'act4.archive', nach: 10, sekunden: 4,
-    bild: (T, t) => T.fahrt({ path: [T.mix(-5.5, -5.7, t / 4), T.mix(-1.2, -1.35, t / 4), T.mix(-24.0, -24.4, t / 4)], look: [-6.2, -1.2, -26.6], fov: 56, room: 'archiv' }),
+    hell: 1.3, phase: 'act4.archive', nach: 10, sekunden: 4,
+    auf: (T) => { T.lampe1('archiv', 1, true, { level: 0.8 }); T.lampe1('archiv', 3, true, { level: 2 }); T.call('morgenroth', 'wach', true); T.call('morgenroth', 'kopf', -4, -10, 9, 0.1); T.call('morgenroth', 'mitsprechen', true); },
+    bild: (T, t) => T.fahrt({ path: [T.mix(-6.75, -6.6, t / 4), T.mix(-1.72, -1.76, t / 4), T.mix(-27.75, -27.45, t / 4)], look: [-6.25, -1.84, -26.68], fov: 40, room: 'archiv' }),
+  },
+  // Wartezimmer am hellen Morgen: Bei der Nummer drehen sich alle im selben Augenblick um und lächeln
+  aufruf: {
+    phase: 'act1.waiting', nach: 3, sekunden: 11,
+    auf: (T) => {
+      for (const n of [3, 4, 5]) T.cue(`actor.hide:gast_wartet_${n}`);
+      T.auge = [8.7, 1.5, 0.7];
+      T.hoch = innerHeight > innerWidth;
+      // Erst sieht jeder irgendwohin, nur nicht her. Hochkant stehen sie enger hintereinander.
+      T.leute = (T.hoch
+        ? [['vertreter', 10.65, 1.12, 150], ['student', 10.35, 1.96, 30], ['dame', 11.9, 0.8, 70], ['mutter', 11.4, 1.85, 100], ['lehrer', 12.55, 1.65, 60], ['opa', 12.4, 2.3, 20]]
+        : [['vertreter', 10.15, 1.85, 150], ['dame', 11.35, 1.15, 70], ['student', 9.2, 3.35, -20], ['mutter', 12.3, 2.0, 40], ['lehrer', 9.75, 4.6, 60], ['opa', 8.75, 4.9, 10]]
+      ).map(([wer, x, z, rot], i) => {
+        T.put(`st_a${i}`, 'wartezimmer', x, z, rot, { wer, zustand: 'heil', pose: i % 2 ? 'hoeflich' : 'locker' }); return [`st_a${i}`, x, z];
+      });
+    },
+    bild: (T, t) => {
+      const [x, y, z] = T.auge, u = t / 11;
+      if (t >= (T.hoch ? 5.1 : 0.6) && !T.her) {
+        T.her = true;
+        for (const [id, px, pz] of T.leute) { const p = T.w.prop(id); p.group.rotation.y = Math.atan2(x - px, z - pz); T.call(id, 'lookAt', x, z, 88); T.call(id, 'setFace', 'laecheln'); }
+        for (const n of [1, 2]) { T.call(`gast_wartet_${n}`, 'lookAt', x, z, 88); T.call(`gast_wartet_${n}`, 'setFace', 'laecheln'); }
+      }
+      T.fahrt({ path: T.hoch ? [x + 0.45 * u, y, z + 0.16 * u] : [x + 0.2 * u, y, z + 0.2 * u], look: T.hoch ? [11.5, 1.3, 1.72] : [11.2, 1.3, 3.6], fov: T.hoch ? 66 : 60, room: 'wartezimmer' });
+    },
   },
   telefon: { phase: 'act2.phone', zeile: 'A2_TEL_06', nach: 1, sekunden: 3, spielt: true, hud: true },
   foto: { phase: 'act2.darkroom', nach: 33, sekunden: 3, spielt: true, hud: true },

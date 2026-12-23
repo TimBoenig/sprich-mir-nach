@@ -72,6 +72,17 @@ export const CLIPS = {
       { von: 10.8, ton: 'riser', bis: 14.55, laut: 0.5, ein: 1, aus: 0.05 }, { von: 14.6, ton: 'sub_boom', laut: 0.9 },
     ],
   }),
+  // Heller Morgen, lauter Fremde. Dann fällt die Nummer, und alle drehen sich im selben Augenblick um.
+  aufruf: clip({
+    LAENGE: 13.8,
+    BILD: [{ von: 0, szene: 'aufruf', dauer: 9.8 }, { von: 9.8, szene: 'hier', ab: 0.6, dauer: 2.2, gamma: 1.15 }],
+    KARTEN: [k(0, 2.4, 'NIEMAND HIER KENNT DICH', 'NOBODY HERE KNOWS YOU'), k(2.6, 4.9, 'DANN FÄLLT DEINE NUMMER', 'THEN THEY CALL YOUR NUMBER'), k(7.2, 9.8, 'SIE HABEN DEINE STIMME GEHÖRT', 'THEY HAVE HEARD YOUR VOICE', 'unten')],
+    STIMMEN: [{ von: 0.9, id: 'A1_WAR_14' }, { von: 9.95, id: 'A3_HIN_02', laut: 3, ohne: true }],
+    TOENE: [
+      { von: 0, ton: 'mus_morgen', bis: 5.15, laut: 0.45, aus: 0.05 }, { von: 5.1, ton: 'tape_stop', laut: 0.9 }, { von: 5.6, ton: 'riser', bis: 9.8, laut: 0.45, ein: 1.5, aus: 0.05 },
+      { von: 9.8, ton: 'static_hit', bis: 10.4, laut: 0.9, aus: 0.3 }, { von: 9.9, ton: 'screech', bis: 11.95, laut: 0.4, aus: 0.05 }, { von: 12, ton: 'sub_boom', laut: 0.9 },
+    ],
+  }),
   // Kleine Geschichte ohne Erklärung: Jemand zählt, und du bist die nächste Nummer
   inventur: clip({
     LAENGE: 18.6,

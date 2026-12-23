@@ -35,7 +35,7 @@ node tools/steam/trailer.mjs --out <ordner> --no-build --lang en      # Trailer 
 ```bash
 node tools/steam/trailer.mjs --clip stimme --lang de --size 1080x1920 --out <ordner> --no-build   # zum Ansehen reicht 540x960
 ```
-- Clips stehen in `clips.mjs` (Felder wie `schnitt.mjs`, dazu `KARTEN` und `BALKEN`): `stimme`, `hinterdir`, `augenzu`, `blinzeln`, `laecheln`, `inventur`. Ideen, Texte zum Posten und Zeitplan: https://claude.ai/artifact/TzxytXHc8JzhwTEh95RCef
+- Clips stehen in `clips.mjs` (Felder wie `schnitt.mjs`, dazu `KARTEN` und `BALKEN`): `stimme`, `hinterdir`, `augenzu`, `blinzeln`, `laecheln`, `inventur`, `aufruf`. Ideen, Texte zum Posten und Zeitplan: https://claude.ai/artifact/TzxytXHc8JzhwTEh95RCef
 - Das stärkste Bild und der erste Satz stehen ab dem ersten Bild da, der Titel kommt erst am Schluss. Schrift bleibt zwischen 17 und 77 % der Höhe, darunter und darüber liegen die Knöpfe der Apps. Gesichter nicht verdecken: `lage: 'unten'`.
 - Hochkant sieht man seitlich nur etwa ein Drittel: Figuren mittig stellen, bei verteilten Lichtern schwenken (`abzaehlen` statt `inventur`).
 - Beim ersten Anblick einer Figur gibt die Taschenlampe nach (`grusellicht.md`). `anlauf` lässt das vor dem ersten Bild vorbeigehen.
