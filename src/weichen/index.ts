@@ -172,11 +172,10 @@ export default defineModule({
     const komm = (a: Auftritt): boolean => {
       const s = stage(), raum = s?.world.currentRoom, r = raum ? s!.world.room(raum)?.def : null;
       if (!raum || !r || r.stairs || r.open || r.w * r.d < 10) return false;
-      const t0 = performance.now(), l = lage(raum); if (!l) return false;
+      const l = lage(raum); if (!l) return false;
       let weg: P[] | null = null;
       for (const p of a.phasen) if ((weg = altesStueck(erste[p], l))) break;
       weg ??= neuesStueck(r, l);
-      if (ctx.debug) console.debug(`[weichen] suche ${raum} ${(performance.now() - t0).toFixed(1)} ms`);
       if (!weg || !machGestalt()?.auf(raum, weg)) return false;
       ctx.bus.emit('dread:rest', { seconds: Gestalt.dauer(weg) + 4 });
       if (ctx.debug) console.info(`[weichen] ich_${a.id}`);
