@@ -148,7 +148,8 @@ export async function abspann(s: Script, id: EndingKey, bright: boolean): Promis
     b.cue('prop.show:morgenroth', { on: id !== 'c' }); // im guten Ende ist er nach Hause gegangen
     if (bright) return;
     for (let i = 0; i < 8; i++) b.put(`abspann_${i}`, 'sonnengang', i % 2 ? 5.35 : 3.25, -3.5 - i * 1.6, i % 2 ? -90 : 90);
-    b.put('abspann_du', 'archiv', -7.65, -26.28, 165, { pose: 'sitzen', wer: 'herr' });
+    b.put('abspann_du', 'archiv', -7.65, -26.28, 165, { pose: 'sitzen', color: 'paper' });
+    b.call('abspann_du', 'setGanz', true);
   };
   ctx.render.scene.add(sign.group);
   try {

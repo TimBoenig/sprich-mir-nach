@@ -59,6 +59,7 @@ Tims Wunsch vom 22.12. nach der Vater-Szene: viel mehr davon, nichts, was sich w
 
 - Fester Zustand (`EIGEN` in `gestalten.ts`): Lauscher und Kopie sind immer `leer`, Morgenroth immer `heil`. Margit wechselt wie die Gäste, in ihren Szenen bestimmt `setZustand('heil' | 'leer' | null)`.
 - Juna sagt über die Kopie „blass wie Papier“, und im Spiel darf man genau sie nicht ansehen. Sie muss deshalb in jeder Stufe hell bleiben.
+- Wo der Spieler selbst zu sehen ist (Ende B, Ende D, Abspann), ist es dieselbe Figur, ganz entwickelt (`color: 'paper'` und `setGanz`). Kein Gast, sonst kommt draußen ein Fremder an.
 - Das Webcam-Bild auf der Kopie läuft über `MirrorFace` wie im Spiegel: nur im Grafikspeicher, nie gespeichert, nicht im Streamer-Modus, ohne Kamera gemaltes Gesicht.
 - Bauen: `zugewachsen` (Haut über dem Gesicht), `dutt`, `barfuss` (Füße mit eigenem Platz im Bild), `stufen` (je ein Bild, `_blass` und `_halb` malt `entwickeln` in `malen.py` aus dem fertigen) in `vorlagen.py`. Zubehör wie Brille und Trichter entsteht in `src/world/style/zubehoer.ts`.
 - **Bewegung der Kopie** (`gestaltMotion.ts`, `kopie`): Sie ist `leer`, bewegt sich aber wie ein verängstigter Mensch: aufrechte Haltung, normaler Gang, schneller flacher Atem, Sorge im Gesicht, kein Zucken, so groß wie der Spieler. `nachmachen` spiegelt mit 0,6 s Verspätung, wohin der Spieler schaut. Das geht ohne Kamera.

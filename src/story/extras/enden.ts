@@ -160,7 +160,8 @@ function endingB(s: Script, b: Buehne): Shot[] {
       onStart: () => {
         s.cue('ending.b:outside'); decay(s, 0.1);
         b.door('glastuer', true);
-        b.put('ende_ich', 'empfang', 4, 3.4, SOUTH, { wer: 'herr' });
+        b.put('ende_ich', 'empfang', 4, 3.4, SOUTH, { color: 'paper' });
+        b.call('ende_ich', 'setGanz', true); // fertig entwickelt: Niemand hält sie mehr für die Kopie
         b.call('ende_ich', 'setGang', 'gehen');
       },
       onFrame: ((once) => (t: number) => { b.walk('ende_ich', [[4, 3.4], [4, 8.9]], t, 1.35); once(t); })(cues([
@@ -192,7 +193,8 @@ function endingB(s: Script, b: Buehne): Shot[] {
       onStart: () => {
         s.sign('EB_04'); decay(s, 0.29); // Du bist noch der alte. Das Haus nicht.
         b.hide('ende_ich');
-        b.put('ende_du', 'archiv', -7.65, -26.28, 165, { pose: 'sitzen', wer: 'herr' });
+        b.put('ende_du', 'archiv', -7.65, -26.28, 165, { pose: 'sitzen', color: 'paper' });
+        b.call('ende_du', 'setGanz', true);
         b.call('ende_du', 'setFace', 'zu'); b.call('ende_du', 'setHead', 0, 26, 0);
       },
       onFrame: (t) => {
@@ -287,7 +289,7 @@ function endingD(s: Script, b: Buehne): Shot[] {
       seconds: 6, path: [-8, -1.9, seat[2]], look: [[-4.6, -1.85, -27.6], [-6.1, -1.7, -29.5]], fov: [56, 62], shake: 0.6, room: 'archiv', fadeIn: { seconds: 1.5 },
       onStart: () => { decay(s, 0.42); b.light('archiv', true); },
     },
-    { ...hit(4, 0, [around(20, 1.5, -1.2), around(26, 1.4, -1.25)], around(180, 2, -1.6), [66, 60]), onStart: () => { b.put('ende_du', 'archiv', seat[0], seat[2], 165, { pose: 'sitzen', wer: 'herr' }); gather(0); b.sfx('hit', 0.5); } },
+    { ...hit(4, 0, [around(20, 1.5, -1.2), around(26, 1.4, -1.25)], around(180, 2, -1.6), [66, 60]), onStart: () => { b.put('ende_du', 'archiv', seat[0], seat[2], 165, { pose: 'sitzen', color: 'paper' }); b.call('ende_du', 'setGanz', true); gather(0); b.sfx('hit', 0.5); } },
     hit(3.5, 1, [around(105, 3.1, -0.5), around(115, 3, -0.55)], [seat[0], -1.9, seat[2]], [60, 56]),
     hit(3, 2, [around(-30, 1.7, -0.7), around(-24, 1.6, -0.8)], around(180, 1.2, -1.8), [70, 64]),
     hit(2.5, 3, [around(66, 2.6, -1.0), around(72, 2.4, -1.05)], around(165, 0.7, -1.7), [66, 60]),
