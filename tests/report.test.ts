@@ -89,6 +89,7 @@ describe('Gegenstände der Story bleiben greifbar', () => {
     const t = setup();
     await t.step();
     t.w.object.position.x = 1; t.w.object.updateMatrixWorld(true); // steht schräg davor, der Blick geht daneben
+    for (let i = 0; i < 3; i++) await t.step(); // Nachgriff (LATE in interaction.ts) ist vorbei
     for (let i = 0; i < 3; i++) await t.step(true);
     expect(t.isDone()).toBe(false);
     await t.step(true);
@@ -101,6 +102,7 @@ describe('Gegenstände der Story bleiben greifbar', () => {
       await t.step();
       t.w.object.position.x = 1; t.w.object.updateMatrixWorld(true);
       change(t);
+      for (let i = 0; i < 3; i++) await t.step();
       for (let i = 0; i < 8; i++) await t.step(true);
       expect(t.isDone()).toBe(false);
     }
