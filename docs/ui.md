@@ -61,3 +61,14 @@ Clip-Marker: Taste `Insert` (nicht F9, das ist Debug-Umschalter).
 - Der Kasten „Andenken 0417“ kommt erst, wenn die Zahl steigt oder Akt 2 beginnt. Beim ersten Zuwachs erklärt eine Einblendung sie einmal (Flag `ui_percent_told`).
 - Tasten im Text als `<kbd>`.
 - Einstellungen, Reiter „Bild“: „Helligkeit“ (`settings.brightness`, 0,5 bis 1,5) hebt oder senkt die Schatten in der Tonwertkurve, noch vor dem Bandrauschen (`uBrightness` in `src/world/style/post.ts`). Schwarz bleibt schwarz, Ausfälle und Lider wirken weiter.
+
+## Fassung 5 (23.12.2026): Feinschliff
+- Menütöne (`src/ui/menu-sound.ts`): Klicks wie an einem Videorekorder, im Code erzeugt, eigene kleine Tonausgabe an der Geräusche-Lautstärke. Vier Arten: `move`, `ok`, `back`, `change`.
+- Auswahlfelder sind Schritte mit ◀ ▶ statt der Aufklappliste des Browsers. Darunter liegt weiter ein `<select>`, Tastatur, Gamepad und Tests bedienen es wie vorher.
+- Jede Seite der Einstellungen hat „Diese Seite zurücksetzen“ (zwei Klicks). Eigene Reiter melden dafür `reset`.
+- Neu: Einfache Schrift (`plainFont`), Punkt in der Bildmitte (`crosshair`), Rennen und Ducken einmal drücken statt halten, tote Zone, Sticks vertauschen, Zielhilfe, Kamerabewegung, sanfte Schocks. Die Werte für den Kern stehen in `src/core/types.ts`, die Zuordnung in `src/ui/index.ts`.
+- Helligkeit zeigt drei Prüffelder, die durch dieselbe Kurve laufen wie das Spielbild (`shade()` in `device-tabs.ts`). Wer die Kurve in `post.ts` ändert, ändert sie dort mit.
+- Pause: „Zum letzten Speicherpunkt“ (zwei Klicks, nur mit Speicherpunkt und nicht in Filmen). Der Kern macht daraus `respawn()`.
+- „Mitwirkende“ (`src/ui/about.ts`): Namen, Werkzeuge, Lizenzen, Fassung aus `package.json`. Neue Bibliothek oder Schrift: dort eintragen.
+- Abgleichsprotokoll und die Karte zum Teilen im Look der Kassette, zweispaltig.
+- Zahlen mit Prozent über `percent()`: deutsch „50 %“, englisch „50%“.

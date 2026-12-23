@@ -493,6 +493,7 @@ export class Game {
   }
 
   private lastScale = 1;
+  private lastToggles = '';
   /** Tasten, Vibration und Auflösung aus den Einstellungen übernehmen. */
   private applySettings(): void {
     const { input, settings: s, render } = this.ctx;
@@ -501,6 +502,10 @@ export class Game {
     const taken = new Set<string>(sensors.mode === 'mock' ? Object.values(MOCK_KEYS) : sensors.cameraLive && s.useCamera ? [] : CAMERA_KEYS);
     input.applyBindings(Object.fromEntries(Object.entries(s.keyBindings ?? {}).filter(([, c]) => !taken.has(c))), Object.fromEntries(Object.entries(s.padBindings ?? {}).filter(([, c]) => !taken.size || !FACE_BUTTONS.includes(c))));
     this.pad.vibration = s.padVibration;
+    this.pad.dead = Math.min(0.4, Math.max(0.05, Number(s.padDeadzone) || 0.18));
+    this.pad.swapSticks = !!s.padSwapSticks;
+    const toggles = `${!!s.toggleRun},${!!s.toggleCrouch}`;
+    if (toggles !== this.lastToggles) { this.lastToggles = toggles; input.setToggles(!!s.toggleRun, !!s.toggleCrouch); }
     const scale = Math.min(1, Math.max(0.5, Number(s.renderScale) || 1));
     if (scale !== this.lastScale) { this.lastScale = scale; render.setRenderScale(scale); }
   }
@@ -517,7 +522,7 @@ export class Game {
     const was = ctx.input.enabled;
     ctx.input.enabled = false;
     const res = await ctx.services.get('ui').openMenu('pause');
-    ctx.input.enabled = was || res === 'quit';
+    ctx.input.enabled = was || res === 'quit' || res === 'retry';
     if (res === 'quit') {
       ctx.save.write();
       ctx.resume();
@@ -525,6 +530,8 @@ export class Game {
       return;
     }
     ctx.resume();
+    // Vom letzten Speicherpunkt: derselbe Weg wie nach einem Scheitern, nur ohne Strafe.
+    if (res === 'retry') { this.respawn(); return; }
     ctx.lockPointer();
   }
 

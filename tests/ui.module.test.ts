@@ -143,7 +143,7 @@ describe('Story-Menüs', () => {
     expect(document.body.textContent).toContain('It leaves.');
     expect(document.body.textContent).toContain('Deine Stimme und dein Bild haben dieses Gerät nie verlassen');
     expect(document.body.textContent).toContain('+8 %');
-    click('To title');
+    click('Back to title');
     expect(await p).toBe('ok');
   });
 });

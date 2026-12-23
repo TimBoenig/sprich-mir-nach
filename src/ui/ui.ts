@@ -6,8 +6,9 @@ import { codeLabel } from '@core/input';
 import { DIFFICULTIES, RECOMMENDED } from '@core/difficulty';
 import type { Consent, DamageKind, FailReport, HudState, Settings, SlotView, Ui, UiCallbacks, Widgets } from './types';
 import { btn, el } from './dom';
-import { setLang, t, formatTime } from './i18n';
-import { applyStreamRules, loadSettings, saveSettings } from './settings';
+import { buildAbout } from './about';
+import { percent, setLang, t, formatTime } from './i18n';
+import { applyStreamRules, defaultSettings, loadSettings, saveSettings } from './settings';
 import { cardToBlob, drawFailCard } from './failcard';
 import { noticeSeconds, pageSeconds, paginate, readSeconds, pageChars } from './captions';
 
@@ -77,6 +78,10 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     (target.closest<HTMLElement>('.row, .check') ?? target).classList.add('sel');
     if (focus && document.activeElement !== target) target.focus({ preventScroll: still });
   }
+  // ---------- Geräusche: Klick auf Knöpfe, Tick beim Wandern und Verstellen ----------
+  root.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest?.<HTMLElement>('.screen.on button:not(:disabled)'); if (b) cb.sound?.(b.dataset.back ? 'back' : 'ok'); }, true);
+  root.addEventListener('input', () => cb.sound?.('change'));
+  root.addEventListener('change', (e) => { if ((e.target as HTMLElement).matches?.('input[type=checkbox], select')) cb.sound?.('ok'); });
   root.addEventListener('focusin', (e) => { const n = e.target as HTMLElement; if (n.matches?.(FOCUSABLE)) select(n, false); });
   // Nur echte Mausbewegung wählt aus: Wechselt die Seite unter einem ruhenden Zeiger, bleibt die Auswahl von Tastatur und Gamepad stehen.
   let mouseAt = '';
@@ -84,13 +89,14 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const at = `${e.clientX},${e.clientY}`, moved = mouseAt !== '' && at !== mouseAt;
     mouseAt = at;
     const n = moved ? (e.target as HTMLElement).closest?.<HTMLElement>('button:not(:disabled)') : null;
-    if (n && !n.classList.contains('sel') && activeScreen()?.contains(n)) select(n, true, true);
+    if (n && !n.classList.contains('sel') && activeScreen()?.contains(n)) { select(n, true, true); cb.sound?.('move'); }
   });
   function moveSelection(dir: 1 | -1): void {
     const scr = activeScreen();
     if (!scr) return;
     const list = focusables(scr);
     if (!list.length) return;
+    cb.sound?.('move');
     const at = document.activeElement as HTMLElement;
     // Reiter und Seite sind zwei Spalten: hoch/runter bleibt in der Spalte, der Reiter wechselt dabei gleich mit.
     const tabs = list.filter((n) => n.classList.contains('tab'));
@@ -121,6 +127,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     root.classList.toggle('stream', settings.streamSafe);
     root.classList.toggle('reduce-flashes', settings.reduceFlashes);
     root.classList.toggle('subtitles', settings.subtitles);
+    root.classList.toggle('no-crosshair', !settings.crosshair);
+    document.body.classList.toggle('plain-font', settings.plainFont);
     root.style.setProperty('--sub-scale', String(settings.subtitleScale));
     root.style.setProperty('--sub-bg', String(settings.streamSafe ? 1 : settings.subtitleBackdrop));
     overlay.classList.toggle('on', settings.showStreamOverlay && hudOn);
@@ -142,6 +150,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     if (cb.slots) { const all = cb.slots.list(); if (all.some((x) => x.used)) list.append(withInfo(btn(t('menu.slots'), '', () => { renderSlots(); show('slots'); }), `${all.filter((x) => x.used).length}/${all.length}`)); }
     if (cb.buildAchievements) list.append(withInfo(btn(t('menu.achievements'), '', () => openAchievements('main')), info.achievements));
     list.append(btn(t('menu.settings'), '', () => { settingsReturn = 'main'; ui.showSettings(); }));
+    list.append(btn(t('menu.about'), '', () => ui.showCustom(buildAbout(back(() => ui.showMainMenu())))));
     if (cb.onExit) list.append(btn(t('menu.exit'), '', () => cb.onExit!()));
     p.append(list);
     if (cb.playable?.() === false) p.append(el('p', 'hint warn', t('menu.noKeyboard')));
@@ -170,7 +179,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   }
 
   // ---------- Spielstände: drei Kassetten ----------
-  function slotLine(x: SlotView): string { return x.used ? `${x.where} · ${x.percent} % · ${t(`grade.${x.difficulty}`)} · SP ${x.time} · ${x.date}` : t('slot.empty'); }
+  function slotLine(x: SlotView): string { return x.used ? `${x.where} · ${percent(x.percent / 100)} · ${t(`grade.${x.difficulty}`)} · SP ${x.time} · ${x.date}` : t('slot.empty'); }
   /** Knopf, der erst beim zweiten Druck wirkt (Überspielen, Löschen). */
   function sure(label: string, ask: string, cls: string, run: () => void): HTMLButtonElement {
     let armed = false;
@@ -223,13 +232,14 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   }
 
   // ---------- Einstellungen ----------
-  function slider(label: string, value: number, min: number, max: number, step: number, on: (v: number) => void, hint?: string, factor = false): Node[] {
+  function slider(label: string, value: number, min: number, max: number, step: number, on: (v: number) => void, hint?: string, show = (v: number) => percent((v - min) / (max - min))): Node[] {
     const input = el('input');
     input.type = 'range'; input.min = String(min); input.max = String(max); input.step = String(step); input.value = String(value);
     input.setAttribute('aria-label', label);
-    const pct = (v: number) => `${Math.round((factor ? v : (v - min) / (max - min)) * 100)}`.padStart(3, ' ');
-    const val = el('span', 'val', pct(value));
-    input.addEventListener('input', () => { val.textContent = pct(Number(input.value)); on(Number(input.value)); });
+    const val = el('span', 'val', show(value));
+    const fill = () => input.style.setProperty('--fill', `${((Number(input.value) - min) / (max - min)) * 100}%`);
+    fill();
+    input.addEventListener('input', () => { val.textContent = show(Number(input.value)); fill(); on(Number(input.value)); });
     const out: Node[] = [el('div', 'row', el('label', '', label), input, val)];
     if (hint) out.push(el('p', 'hint', hint));
     return out;
@@ -248,7 +258,20 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     s.setAttribute('aria-label', label);
     for (const [v, text] of opts) { const o = el('option', '', text); o.value = v; o.selected = v === value; s.append(o); }
     s.addEventListener('change', () => on(s.value));
-    return el('div', 'row', el('label', '', label), s);
+    // Kein Aufklappfenster des Betriebssystems über dem Spiel: Klick, Enter und Pfeile blättern durch die Werte.
+    const turn = (by: number) => {
+      if (s.options.length < 2) return;
+      s.selectedIndex = (s.selectedIndex + by + s.options.length) % s.options.length;
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const box = el('span', 'step', el('i', '', '◀'), s, el('i', '', '▶'));
+    s.addEventListener('mousedown', (e) => e.preventDefault());
+    s.addEventListener('keydown', (e) => {
+      const by = e.code === 'ArrowLeft' ? -1 : ['ArrowRight', 'Enter', 'Space', 'NumpadEnter'].includes(e.code) ? 1 : 0;
+      if (by) { e.preventDefault(); e.stopPropagation(); turn(by); }
+    });
+    box.addEventListener('click', (e) => { select(s); const r = box.getBoundingClientRect(); turn(e.clientX && e.clientX < r.left + r.width / 3 ? -1 : 1); });
+    return el('div', 'row', el('label', '', label), box);
   }
   /** Probezeile direkt unter der Schriftgröße: zeigt Größe und Hintergrund sofort. */
   function captionPreview(): HTMLElement {
@@ -257,6 +280,13 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   }
   const extra = cb.extraTabs ?? [];
   const TABS: string[] = ['general', ...extra.map((x) => x.id), 'sound', 'subs', 'sensors', 'comfort', 'stream'];
+  /** Was „Zurücksetzen“ auf den eigenen Reitern betrifft. Sprache und Schwierigkeit bleiben. */
+  const RESET: Record<string, (keyof Settings)[]> = {
+    general: ['uiScale', 'plainFont', 'crosshair'],
+    sound: ['masterVolume', 'voiceVolume', 'musicVolume', 'sfxVolume', 'voiceover'],
+    subs: ['dialogSubtitles', 'subtitles', 'subtitleScale', 'subtitlePace', 'subtitleBackdrop'],
+    comfort: ['dreadScale', 'reduceFlashes'],
+  };
   let tab = 'general';
   const widgets: Widgets = { slider, check, select: select$, redraw: (keep, note) => { renderSettings(keep); if (note) flash(note, 'dmg'); } };
   function renderSettings(keep?: string): void {
@@ -281,12 +311,14 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const own = extra.find((x) => x.id === tab);
     const hint = el('p', 'hint', t(`set.graphics.${settings.graphics}.hint`));
     const graphicsRow = () => [select$(t('set.graphics'), settings.graphics, (['auto', 'ultra', 'high', 'medium', 'low'] as const).map((q) => [q, t(`set.graphics.${q}`)]), (v) => { commit({ graphics: v as Settings['graphics'] }); hint.textContent = t(`set.graphics.${v}.hint`); }), hint];
-    if (own) body.append(...(own.id === 'display' ? graphicsRow() : []), ...own.build(widgets));
+    if (own) body.append(...own.build(widgets), ...(own.id === 'display' ? graphicsRow() : []));
     else if (tab === 'general') {
       const grade = el('p', 'hint', t(`grade.${settings.difficulty}.hint`));
       body.append(select$(t('set.difficulty'), settings.difficulty, DIFFICULTIES.map((d) => [d, `${t(`grade.${d}`)}${d === RECOMMENDED ? ` (${t('grade.recommended')})` : ''}`]), (v) => { commit({ difficulty: v as Settings['difficulty'] }); grade.textContent = t(`grade.${v}.hint`); }), grade);
       body.append(select$(t('set.language'), settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { commit({ lang: v as Settings['lang'] }); renderAll(); show('settings'); }));
-      body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v })));
+      body.append(...slider(t('set.uiScale'), settings.uiScale, 0.8, 1.4, 0.05, (v) => commit({ uiScale: v }), undefined, percent));
+      body.append(...check(t('set.plainFont'), settings.plainFont, (v) => commit({ plainFont: v }), t('set.plainFont.hint')));
+      body.append(...check(t('set.crosshair'), settings.crosshair, (v) => commit({ crosshair: v })));
       if (!extra.some((x) => x.id === 'display')) body.append(...graphicsRow());
     } else if (tab === 'sound') {
       body.append(...slider(t('set.volume'), settings.masterVolume, 0, 1, 0.05, (v) => commit({ masterVolume: v })));
@@ -301,10 +333,10 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
         body.append(...check(t('set.dialogSubs'), settings.dialogSubtitles, (v) => { commit({ dialogSubtitles: v }); again(t('set.dialogSubs')); }));
         body.append(...check(t('set.subtitles'), settings.subtitles, (v) => { commit({ subtitles: v }); again(t('set.subtitles')); }));
       }
-      body.append(...slider(t('set.subSize'), settings.subtitleScale, 0.5, 2, 0.1, (v) => commit({ subtitleScale: v }), undefined, true));
+      body.append(...slider(t('set.subSize'), settings.subtitleScale, 0.5, 2, 0.1, (v) => commit({ subtitleScale: v }), undefined, percent));
       body.append(captionPreview());
       body.append(select$(t('set.subPace'), String(settings.subtitlePace), [['1', t('set.subPace.1')], ['1.35', t('set.subPace.2')], ['1.8', t('set.subPace.3')]], (v) => commit({ subtitlePace: Number(v) })), el('p', 'hint', t('set.subPace.hint')));
-      body.append(...slider(t('set.subBg'), settings.subtitleBackdrop, 0.4, 1, 0.05, (v) => commit({ subtitleBackdrop: v })));
+      body.append(...slider(t('set.subBg'), settings.subtitleBackdrop, 0.4, 1, 0.05, (v) => commit({ subtitleBackdrop: v }), undefined, percent));
     } else if (tab === 'sensors') {
       body.append(...check(t('set.useCamera'), settings.useCamera, (v) => { commit({ useCamera: v }); again(t('set.useCamera')); }, t(settings.useCamera ? 'set.useCamera.hint' : 'set.useCamera.off', { key: cb.input?.label('help') ?? 'F1' })));
       if (cb.sensorRows) body.append(...cb.sensorRows(widgets));
@@ -319,11 +351,19 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     } else if (tab === 'comfort') {
       body.append(...slider(t('set.dread'), settings.dreadScale, 0, 1, 0.05, (v) => commit({ dreadScale: v }), t('set.dread.hint')));
       body.append(...check(t('set.flashes'), settings.reduceFlashes, (v) => commit({ reduceFlashes: v })));
+      if (cb.comfortRows) body.append(...cb.comfortRows(widgets));
     } else {
       body.append(...check(t('set.stream'), settings.streamSafe, (v) => { commit({ streamSafe: v, dmcaSafeAudio: v ? true : settings.dmcaSafeAudio }); again(t('set.stream')); }, t('set.stream.hint')));
       body.append(...check(t('set.dmca'), settings.dmcaSafeAudio, (v) => commit({ dmcaSafeAudio: v })));
       body.append(...check(t('set.overlay'), settings.showStreamOverlay, (v) => commit({ showStreamOverlay: v })));
     }
+    if (own?.reset || RESET[tab]) body.append(sure(t('set.reset'), t('set.reset.sure'), 'ghost reset', () => {
+      own?.reset?.();
+      const d = cb.defaults?.() ?? defaultSettings();
+      if (RESET[tab]) commit(Object.fromEntries(RESET[tab].map((k) => [k, d[k]])));
+      if (tab === 'comfort') cb.resetComfort?.();
+      renderSettings(`tab:${tab}`);
+    }));
     p.append(tabs, body);
     p.append(back(() => (settingsExternal && cb.onSettingsBack ? cb.onSettingsBack() : settingsReturn === 'pause' ? ui.showPause() : ui.showMainMenu())));
     screens.settings.replaceChildren(frame('panel', '■ MENU', p));
@@ -349,11 +389,11 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     list.append(btn(t('menu.resume'), '', () => cb.onResume()));
     if (cb.buildAchievements) list.append(withInfo(btn(t('menu.achievements'), '', () => openAchievements('pause')), info.achievements));
     list.append(btn(t('menu.settings'), '', () => { settingsReturn = 'pause'; ui.showSettings(); }));
-    if (cb.onPauseRestart) list.append(btn(t('menu.restart'), '', () => cb.onPauseRestart!()));
+    if (cb.onPauseRestart && cb.canRestart?.() !== false) list.append(sure(t('menu.restart'), t('menu.restart.sure'), '', () => cb.onPauseRestart!()));
     list.append(btn(t('menu.quit'), '', () => cb.onQuitToMenu()));
-    p.append(list);
+    p.append(list, el('p', 'hint saved', t('pause.saved')));
     // Was die Prozentzahl bedeutet, stand im Spiel nur einmal kurz da.
-    if ((lastHud?.act ?? 0) >= 2) p.append(el('p', 'tag percent', `${t('hud.complete')}: ${Math.round(lastHud!.completeness)} ${t('hud.completeSuffix')}. ${t('hud.completeTold')}`));
+    if ((lastHud?.act ?? 0) >= 2) p.append(el('p', 'tag percent', `${t('hud.complete')}: ${percent(lastHud!.completeness / 100)} ${t('hud.completeSuffix')}. ${t('hud.completeTold')}`));
     const f = frame('list', '❚❚ PAUSE', p, info.pause);
     const side = pauseSide();
     if (side) p.after(side);
@@ -389,6 +429,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   caption.append(capHead, capText);
   const overlay = el('div', 'overlay');
   const ipt = el('div', 'ipt');
+  const aim = el('div', 'crosshair');
+  let promptNow = '';
   const fader = el('div', 'fader');
   let capTimer: ReturnType<typeof setTimeout> | undefined;
   // Der Untertitel hält mit an, wenn das Spiel anhält (Pause, Mappe): Die Zeile steht danach noch da.
@@ -411,7 +453,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   /** Wer zuletzt sprach: Rolle und Quelle stehen nur beim Wechsel da, sonst liest man bei jedem Satz dasselbe. */
   let lastWho = '', lastWhoAt = -Infinity;
   hud.append(tasksBox, sensBox, cellsBox, promptBox, timerBox, lockBox);
-  root.append(caption, toast, ipt, overlay, fader);
+  root.append(caption, toast, aim, ipt, overlay, fader);
 
   function meter(v: number, hot: boolean): HTMLElement {
     const i = el('i', hot ? 'hot' : '');
@@ -467,8 +509,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     cellsBox.classList.toggle('off', pct === 0 && s.act === 1);
     cellsBox.classList.toggle('high', pct >= 70);
     const ch = s.change;
-    const reason = ch ? [el('div', `change ${ch.n > 0 ? 'up' : 'down'}`, ch.n ? el('b', '', `${ch.n > 0 ? '+' : '−'}${Math.abs(ch.n)} %`) : '', el('span', '', ch.text))] : [];
-    cellsBox.replaceChildren(...reason, el('div', '', `${t('hud.complete')}: ${pct} ${t('hud.completeSuffix')}`), el('div', 'meter', bar));
+    const reason = ch ? [el('div', `change ${ch.n > 0 ? 'up' : 'down'}`, ch.n ? el('b', '', `${ch.n > 0 ? '+' : '−'}${percent(Math.abs(ch.n) / 100)}`) : '', el('span', '', ch.text))] : [];
+    cellsBox.replaceChildren(...reason, el('div', '', `${t('hud.complete')}: ${percent(pct / 100)} ${t('hud.completeSuffix')}`), el('div', 'meter', bar));
     promptBox.textContent = s.promptKey ? t(s.promptKey) : '';
     if (s.timer) {
       const i = el('i'); i.style.width = `${Math.round((s.timer.remainingMs / Math.max(1, s.timer.totalMs)) * 100)}%`;
@@ -477,8 +519,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     lockBox.classList.toggle('on', !!s.warningKey);
     lockBox.textContent = s.warningKey ? t(s.warningKey) : '';
     if (settings.showStreamOverlay) {
-      overlay.replaceChildren(el('div', '', `${t('hud.mic')}: ${Math.round(s.sensors.micLevel * 100)}%`), meter(s.sensors.micLevel, s.sensors.micLevel > 0.7),
-        el('div', '', `${t('hud.eyes')}: ${s.sensors.eyesClosed ? t('hud.eyesClosed') : t('hud.eyesOpen')}`), el('div', '', `${t('hud.complete')}: ${pct} %`));
+      overlay.replaceChildren(el('div', '', `${t('hud.mic')}: ${percent(s.sensors.micLevel)}`), meter(s.sensors.micLevel, s.sensors.micLevel > 0.7),
+        el('div', '', `${t('hud.eyes')}: ${s.sensors.eyesClosed ? t('hud.eyesClosed') : t('hud.eyesOpen')}`), el('div', '', `${t('hud.complete')}: ${percent(pct / 100)}`));
     }
   }
   function flash(text: string, cls = '', minor = false): void {
@@ -501,22 +543,28 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   // ---------- Scheitern ----------
   function renderFail(r: FailReport): void {
     const p = el('div', 'panel wide');
-    p.append(el('h2', '', t('fail.title')), el('div', 'cause', t(r.causeKey)));
-    if (r.detail) p.append(el('p', 'hint', r.detail));
-    if (r.completeness !== undefined) p.append(el('p', 'hint', t('fail.percent', { n: Math.round(r.completeness) })));
-    if (r.protocol.length) {
-      p.append(el('p', 'hint', t('fail.gave')));
-      p.append(el('ol', '', ...r.protocol.map((e) => el('li', '', `${formatTime(e.tMs)}  ${t(e.kindKey)}${e.gave !== 0 ? `  ${e.gave > 0 ? '+' : '−'}${Math.abs(Math.round(e.gave))} %` : ''}`))));
+    const left = el('div', 'fail-why', el('h2', '', t('fail.title')), el('div', 'cause', t(r.causeKey)));
+    if (r.detail) left.append(el('p', 'fail-tip', r.detail));
+    // Nur die letzten Einträge: Was eben passiert ist, zählt. Der Rest steht im Abspann.
+    const gave = r.protocol.slice(-4);
+    if (gave.length) left.append(el('p', 'hint', t('fail.gave')), el('ol', '', ...gave.map((e) => el('li', '', el('span', '', formatTime(e.tMs)), el('span', '', t(e.kindKey)), el('b', e.gave > 0 ? 'up' : 'down', e.gave ? `${e.gave > 0 ? '+' : '−'}${percent(Math.abs(e.gave) / 100)}` : '')))));
+    if (r.completeness !== undefined) {
+      const bar = el('i'); bar.style.width = `${Math.min(100, Math.max(0, r.completeness))}%`;
+      left.append(el('div', 'fail-sum', el('span', '', t('fail.percent', { n: Math.round(r.completeness) })), el('div', 'meter', bar)));
     }
+    left.append(el('div', 'btnrow main', btn(t('fail.again'), '', () => cb.onRestart()), btn(t('fail.menu'), 'ghost', () => cb.onQuitToMenu())));
     const canvas = el('canvas');
-    drawFailCard(canvas, r, failAttempt);
-    p.append(canvas);
-    const row = el('div', 'btnrow');
-    row.append(btn(t('fail.again'), '', () => cb.onRestart()));
-    row.append(btn(t('fail.share'), 'ghost', async () => {
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', t(r.causeKey));
+    const draw = (): void => drawFailCard(canvas, r, failAttempt);
+    draw();
+    // Beim ersten Mal sind die Schriften vielleicht noch unterwegs.
+    void document.fonts?.load?.('20px VT323').then(() => document.fonts.load('20px "Alfa Slab One"')).then(draw, () => { /* Ersatzschrift */ });
+    const share = el('div', 'btnrow');
+    share.append(btn(t('fail.share'), 'ghost', async () => {
       const blob = await cardToBlob(canvas);
       if (!blob) return;
-      const file = new File([blob], 'schicht-karte.png', { type: 'image/png' });
+      const file = new File([blob], cardName(), { type: 'image/png' });
       try {
         if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
         if (navigator.clipboard && 'write' in navigator.clipboard && typeof ClipboardItem !== 'undefined') {
@@ -526,15 +574,15 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       } catch { /* Abgebrochen oder nicht erlaubt: auf Download zurückfallen */ }
       download(blob);
     }));
-    row.append(btn(t('fail.download'), 'ghost', async () => { const b = await cardToBlob(canvas); if (b) download(b); }));
-    row.append(btn(t('fail.menu'), 'ghost', () => cb.onQuitToMenu()));
-    p.append(row);
-    screens.fail.replaceChildren(frame('panel', '■ STOP', p));
+    share.append(btn(t('fail.download'), 'ghost', async () => { const b = await cardToBlob(canvas); if (b) download(b); }));
+    p.append(left, el('div', 'fail-card', canvas, share));
+    screens.fail.replaceChildren(frame('panel', '■ STOP', p, t('fail.attempt', { n: failAttempt })));
   }
+  const cardName = (): string => `${t('title').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
   function download(blob: Blob): void {
     const a = el('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'schicht-karte.png';
+    a.download = cardName();
     a.click();
     later(() => URL.revokeObjectURL(a.href), 2000);
   }
@@ -560,7 +608,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   document.addEventListener('keydown', onKey);
 
   const ui: Ui = {
-    showMainMenu() { hudOn = false; pausedOn = false; failOn = false; hud.classList.remove('on'); renderMain(); show('main'); applyGlobal(); },
+    showMainMenu() { hudOn = false; pausedOn = false; failOn = false; hud.classList.remove('on'); aim.classList.remove('on'); renderMain(); show('main'); applyGlobal(); },
     showPause() { pausedOn = true; renderPause(); show('pause'); },
     hidePause() { pausedOn = false; show(null); },
     showSettings(external = false) { settingsExternal = external; renderSettings(); show('settings'); },
@@ -577,7 +625,16 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     showCustom(node) { screens.pause.replaceChildren(frame('panel', '', node)); show('pause'); },
     setHasSave(v) { hasSave = v; },
     isMenuOpen() { return menuOpen; },
-    showPrompt(text) { ipt.replaceChildren(...(text ? [el('kbd', '', cb.input?.label('interact') ?? 'E'), ` ${text}`] : [])); },
+    showPrompt(text) {
+      // Kommt jedes Bild: nur anfassen, wenn sich etwas geändert hat.
+      const key = cb.input?.label('interact') ?? 'E', now = text ? `${key}|${text}` : '';
+      if (now === promptNow) return;
+      promptNow = now;
+      ipt.replaceChildren(...(text ? [el('kbd', '', key), ` ${text}`] : []));
+      ipt.classList.toggle('on', !!text);
+      aim.classList.toggle('hot', !!text);
+    },
+    setAiming(on) { aim.classList.toggle('on', on && hudOn); },
     setPaused(v) { gamePaused = v; holdCaption(); },
     subtitle(text, opts = {}) {
       // Namensschild (wer), Rolle, Quelle und Richtung (woher), darunter der Text.

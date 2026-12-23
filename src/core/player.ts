@@ -16,6 +16,11 @@ export interface CameraView {
   close(): void;
 }
 
+/** Metres per step. The head bobs with it and the footsteps are played on it (src/audio). */
+const STRIDE = { walk: 1.25, run: 1.75, crouch: 0.95 };
+/** Half of the way to the target after ln 2 / rate seconds, at any frame rate. */
+const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
+
 export class PlayerController {
   readonly position = new THREE.Vector3();
   readonly velocity = new THREE.Vector3();
@@ -28,7 +33,7 @@ export class PlayerController {
   zoom = 1;
   private zoomNow = 1;
   crouchEye = 1.0;
-  walkSpeed = 1.9;
+  walkSpeed = 2.1;
   runSpeed = 3.4;
   crouchSpeed = 0.9;
   /** 0..1 how much running is allowed (stamina / story can lower it). */
@@ -37,14 +42,19 @@ export class PlayerController {
   movementLocked = false;
   /** Disable mouse look. */
   lookLocked = false;
-  bobAmount = 0.035;
+  bobAmount = 0.03;
   /** Extra roll applied to the camera (e.g. mirrors the player's real head tilt). */
   extraRoll = 0;
   noclip = false;
   view: CameraView | null = null;
 
   private eye = this.standEye;
-  private bobPhase = 0;
+  /** One whole number per step: the foot touches the ground there, the head is lowest. */
+  private stepPhase = 0.5;
+  /** 0..1.3: how much the head moves, follows the real pace. */
+  private bobNow = 0;
+  private lean = 0;
+  private runZoom = 0;
   private shakeTime = 0;
   private shakeDur = 0;
   private shakeAmp = 0;
@@ -52,6 +62,10 @@ export class PlayerController {
   private tmpBox = new THREE.Box3();
   /** Distance walked (for footstep audio). */
   stepDistance = 0;
+  /** Counts footfalls, in time with the head. */
+  steps = 0;
+  /** Set by the interaction system: below 1 the gamepad view gets heavier over something usable. */
+  aimFriction = 1;
   isRunning = false;
   isCrouching = false;
   isMoving = false;
@@ -117,7 +131,7 @@ export class PlayerController {
       // right stick: fine near the centre, quick at the rim
       const lx = input.padLook.x, ly = input.padLook.y;
       if (lx || ly) {
-        const rate = 2.7 * settings.padSensitivity * Math.hypot(lx, ly) * dt;
+        const rate = 2.7 * settings.padSensitivity * Math.hypot(lx, ly) * this.aimFriction * dt;
         this.yaw -= lx * rate;
         this.pitch -= ly * rate * 0.75 * (settings.invertY ? -1 : 1);
       }
@@ -146,7 +160,8 @@ export class PlayerController {
       tx = (fx * cos + fz * sin) * speed;
       tz = (-fx * sin + fz * cos) * speed;
     }
-    const accel = Math.min(1, dt * 10);
+    // Loslaufen mit etwas Gewicht, Stehenbleiben sofort.
+    const accel = ease(len > 0 ? 11 : 15, dt);
     this.velocity.x += (tx - this.velocity.x) * accel;
     this.velocity.z += (tz - this.velocity.z) * accel;
 
@@ -159,31 +174,44 @@ export class PlayerController {
     this.stepDistance += moved;
     if (floorAt) {
       const fy = floorAt(this.position.x, this.position.z);
-      this.position.y += (fy - this.position.y) * Math.min(1, dt * 12);
+      this.position.y += (fy - this.position.y) * ease(12, dt);
     }
 
     // eye height, bob
     const targetEye = this.isCrouching ? this.crouchEye : this.standEye;
-    this.eye += (targetEye - this.eye) * Math.min(1, dt * 8);
-    const hs = Math.hypot(this.velocity.x, this.velocity.z);
-    this.bobPhase += hs * dt * 2.1;
-    const bob = Math.sin(this.bobPhase * Math.PI) * this.bobAmount * Math.min(1, hs / this.walkSpeed);
-    const sway = Math.cos(this.bobPhase * Math.PI * 0.5) * this.bobAmount * 0.5 * Math.min(1, hs / this.walkSpeed);
+    this.eye += (targetEye - this.eye) * ease(8, dt);
+    const motion = THREE.MathUtils.clamp(settings.cameraMotion ?? 1, 0, 1);
+    // Aus dem wirklich zurückgelegten Weg: Wer gegen eine Wand läuft, wippt nicht und macht keine Schritte.
+    const pacing = dt > 0 && moved < 1 ? moved / dt : 0;
+    this.bobNow += (Math.min(1.3, pacing / this.walkSpeed) * (this.isCrouching ? 0.8 : 1) - this.bobNow) * ease(9, dt);
+    if (pacing < 0.05) this.stepPhase = Math.floor(this.stepPhase) + 0.5;
+    else if (moved < 1) {
+      const before = Math.floor(this.stepPhase);
+      this.stepPhase += moved / (this.isCrouching ? STRIDE.crouch : this.isRunning ? STRIDE.run : STRIDE.walk);
+      if (this.isMoving && Math.floor(this.stepPhase) !== before) this.steps++;
+    }
+    const amp = this.bobAmount * this.bobNow * motion;
+    const bob = -Math.cos(this.stepPhase * Math.PI * 2) * amp;
+    const sway = Math.cos(this.stepPhase * Math.PI) * amp * 0.6;
+    // Seitwärts neigt sich der Kopf kaum merklich, beim Rennen weitet sich der Blick.
+    const side = this.isMoving ? fx * pace : 0;
+    this.lean += (side * -0.012 * motion - this.lean) * ease(7, dt);
+    this.runZoom += ((this.isRunning && pacing > this.walkSpeed ? 0.045 * motion : 0) - this.runZoom) * ease(5, dt);
 
     // shake
     let sx = 0, sy = 0;
     if (this.shakeTime < this.shakeDur) {
       this.shakeTime += dt;
-      const a = this.shakeAmp * (1 - this.shakeTime / this.shakeDur);
+      const a = this.shakeAmp * (1 - this.shakeTime / this.shakeDur) * motion;
       sx = (Math.random() * 2 - 1) * a;
       sy = (Math.random() * 2 - 1) * a;
     }
 
     this.camera.position.set(this.position.x + sway * cos, this.position.y + this.eye + bob, this.position.z - sway * sin);
-    this.camera.rotation.set(this.pitch + sy, this.yaw + sx, this.extraRoll);
+    this.camera.rotation.set(this.pitch + sy, this.yaw + sx, this.extraRoll + this.lean + sway * 0.12);
     const step = dt * 0.03;
     this.zoomNow += THREE.MathUtils.clamp(this.zoom - this.zoomNow, -step * 8, step);
-    const fov = settings.fov * this.zoomNow;
+    const fov = settings.fov * this.zoomNow * (this.runZoom < 0.001 ? 1 : 1 + this.runZoom);
     if (this.camera.fov !== fov) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     this.view?.apply(this.camera, dt);
   }

@@ -4,11 +4,12 @@
  * Die eigentliche Oberfläche steckt in ./ui.ts und kennt den Kern nicht.
  */
 import { buildMicGate } from './mic-gate';
-import { defineModule, type GameContext, type RecorderSample, type Settings as CoreSettings, type UiApi, type MenuId } from '@core';
+import { DEFAULT_SETTINGS, defineModule, type GameContext, type RecorderSample, type Settings as CoreSettings, type UiApi, type MenuId } from '@core';
 import { createUi, type DamageKind, type HudState, type HudTask, type FailReport, type Settings, type Ui } from './ui';
 import type { HudObjective } from './types';
 import { defaultSettings, hasStoredSettings, loadSettings, sanitize } from './settings';
-import { controlsTab, deviceRows, displayTab } from './device-tabs';
+import { comfortRows, controlsTab, deviceRows, displayTab } from './device-tabs';
+import { createMenuSound } from './menu-sound';
 import { getDesktop } from '../platform/desktop';
 import { setLang, t } from './i18n';
 import { buildConsentForm, buildCredits, buildNameEntry } from './story-menus';
@@ -60,6 +61,8 @@ export function fromCore(c: CoreSettings, extras: Partial<Extras> = {}): Setting
     subtitleScale: c.subtitleScale,
     subtitleBackdrop: c.subtitleBackdrop,
     subtitlePace: c.subtitlePace,
+    crosshair: c.crosshair,
+    plainFont: c.plainFont,
     consent: { given: c.sensorConsent, camera: c.sensorConsent && c.useCamera, mic: c.sensorConsent, at: null },
   });
 }
@@ -81,6 +84,8 @@ export function toCore(s: Settings): Partial<CoreSettings> {
     subtitleScale: s.subtitleScale,
     subtitleBackdrop: s.subtitleBackdrop,
     subtitlePace: s.subtitlePace,
+    crosshair: s.crosshair,
+    plainFont: s.plainFont,
     sensorConsent: s.consent.given,
   };
 }
@@ -137,6 +142,8 @@ export default defineModule({
       ...(ctx.input && ctx.gamepad ? {
         extraTabs: [controlsTab(ctx), displayTab(ctx)],
         sensorRows: (w) => deviceRows(ctx, w),
+        comfortRows: (w) => comfortRows(ctx, w),
+        resetComfort: () => ctx.save.updateSettings({ softShocks: DEFAULT_SETTINGS.softShocks, cameraMotion: DEFAULT_SETTINGS.cameraMotion }),
         input: { device: () => ctx.input.device, label: (a) => ctx.input.label(a) },
       } : {}),
       ...(ctx.input ? { controls: () => {
@@ -158,12 +165,17 @@ export default defineModule({
         remove: (slot) => ctx.save.deleteSlot(slot),
       },
       skipConsentGate: true,
+      defaults: () => ({ ...fromCore({ ...DEFAULT_SETTINGS, language: settings.lang, difficulty: settings.difficulty, useCamera: settings.useCamera }), consent: settings.consent }),
+      sound: createMenuSound(() => ctx.settings.masterVolume * ctx.settings.sfxVolume),
       playable: () => typeof matchMedia !== 'function' || matchMedia('(any-pointer: fine)').matches || !matchMedia('(any-pointer: coarse)').matches || ctx.input?.device === 'pad',
       handleEscape: false, // Esc/P gehören dem Kern
       onStart: (difficulty) => { ctx.save.nextDifficulty = difficulty ?? null; settle('new', 'title'); },
       onContinue: () => settle('continue', 'title'),
       onResume: () => { ui.hidePause(); settle('resume', 'pause'); },
       onRestart: () => settle('retry', 'death'),
+      onPauseRestart: () => { ui.hidePause(); settle('retry', 'pause'); },
+      // Filme und Kamerafahrten räumen sich selbst auf; mittendrin herausspringen ließe sie weiterlaufen.
+      canRestart: () => !!ctx.save.data.checkpoint && !['boot', 'ending'].includes(ctx.director.act) && !ctx.services.tryGet?.('film')?.playing && !ctx.services.tryGet?.('kino')?.playing,
       onQuitToMenu: () => { ui.hidePause(); settle('quit'); },
       onSettingsBack: () => settle('back', 'settings'),
       menuInfo: () => {
@@ -309,6 +321,7 @@ export default defineModule({
       acc += dt;
       if (acc < 0.1) return;
       acc = 0;
+      ui.setAiming(!!ctx.input?.enabled && ctx.director.act !== 'boot' && !ctx.player?.view && !ctx.player?.lookLocked && !ctx.sensors.camera.eyesClosed);
       const cam = ctx.sensors.camera, mic = ctx.sensors.mic;
       const st = (kind: 'camera' | 'mic') => ((kind === 'camera' ? !ctx.sensors.cameraLive : ctx.sensors.mode === 'mock') ? 'sim' : ctx.sensors.isLost(kind) ? 'lost' : 'ok') as 'ok' | 'lost' | 'sim';
       const act = ACT_NUM[ctx.director.act];

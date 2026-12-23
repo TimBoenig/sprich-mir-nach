@@ -164,6 +164,21 @@ export interface Settings {
   /** Gamepad look speed, 1 = normal. */
   padSensitivity: number;
   padVibration: boolean;
+  /** Dead zone of both sticks (0.05..0.4). Higher helps worn sticks that drift. */
+  padDeadzone: number;
+  /** Walk with the right stick, look with the left. */
+  padSwapSticks: boolean;
+  /** The view slows down a little over things that can be used (gamepad only). */
+  padAssist: boolean;
+  /** Press once instead of holding the key. On a gamepad running and crouching always stay on. */
+  toggleRun: boolean;
+  toggleCrouch: boolean;
+  /** Head bob, lean and camera shake: 1 = full, 0 = perfectly still (0..1). */
+  cameraMotion: number;
+  /** Small dot in the middle of the view. */
+  crosshair: boolean;
+  /** Plain, easy to read typeface instead of the video recorder one. */
+  plainFont: boolean;
   /** Player's own keys / buttons: action -> code. Missing = default (core/input.ts). */
   keyBindings: Record<string, string>;
   padBindings: Record<string, string>;
@@ -222,6 +237,14 @@ export const DEFAULT_SETTINGS: Settings = {
   invertY: false,
   padSensitivity: 1,
   padVibration: true,
+  padDeadzone: 0.18,
+  padSwapSticks: false,
+  padAssist: true,
+  toggleRun: false,
+  toggleCrouch: false,
+  cameraMotion: 1,
+  crosshair: true,
+  plainFont: false,
   keyBindings: {},
   padBindings: {},
   fov: 72,

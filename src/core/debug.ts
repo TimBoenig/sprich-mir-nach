@@ -61,8 +61,8 @@ export class MockKeyHelp {
     this.el.className = 'mock-keys';
     Object.assign(this.el.style, {
       position: 'fixed', right: '12px', bottom: 'max(27vh, 210px)', padding: '10px 14px', background: 'rgba(10,8,6,0.82)',
-      color: '#f3e6cf', font: '13px/1.6 system-ui, sans-serif', whiteSpace: 'pre', pointerEvents: 'none',
-      zIndex: '9998', display: 'none', borderRadius: '6px', border: '1px solid rgba(255,220,170,0.25)',
+      color: '#f2ead8', font: "max(16px, 2vh)/1.3 'VT323', 'Courier New', ui-monospace, monospace", letterSpacing: '.04em', whiteSpace: 'pre', pointerEvents: 'none',
+      zIndex: '9998', display: 'none', borderRight: '4px solid #ffb24a',
     } as CSSStyleDeclaration);
     this.all = [
       tr('Trockenlauf: Tasten statt Kamera und Mikro   (F1 ein/aus)'),
