@@ -67,13 +67,14 @@ const SFX: Record<string, string> = {
  * Sätze der Blind-Phasen, die gesprochen werden müssen: Mit geschlossenen Augen liest niemand Untertitel.
  * Links die ID der Mechanik, rechts die vertonte Zeile aus dem Skript.
  */
-type Spoken = { id: string; speaker: 'JUNA' | 'FALSCHE_JUNA' | 'HAUS' };
+type Spoken = { id: string; speaker: 'JUNA' | 'FALSCHE_JUNA' | 'HAUS' | 'ANDENKEN' };
 const SPOKEN: Record<string, Spoken> = {
   'blind.close2': { id: 'A1_ABG_10', speaker: 'JUNA' },
   'blind.now': { id: 'A4_RUE_02', speaker: 'JUNA' },
   'blind.keepClosed': { id: 'A2_BLI_01', speaker: 'JUNA' },
   'smile.eyes': { id: 'A3_LAE_08', speaker: 'HAUS' },
   'smile.restart': { id: 'A3_LAE_09', speaker: 'HAUS' },
+  'door.copied': { id: 'A4_TUE_16', speaker: 'ANDENKEN' },
   'blind.fakeNow': { id: 'A3_ENT_02', speaker: 'FALSCHE_JUNA' },
 };
 const WRONG_NOW: Spoken = { id: 'A4_RUE_01', speaker: 'FALSCHE_JUNA' };
@@ -131,7 +132,7 @@ export default defineModule({
       voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null, marginDb: tune().marginDb })),
       dontLook: o => situation(new DontLook({ graceS: tune().lookGraceS }), { goal: o.goal }),
       smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5, graceS: tune().smileGraceS })),
-      exitDoor: () => situation(new ExitDoor({ timeoutS: tune().exitS })).then(r => (r.ok ? 'passed' : 'failed')),
+      exitDoor: o => situation(new ExitDoor({ timeoutS: tune().exitS, ...(o.need ? { need: o.need } : {}) })).then(r => (r.ok ? 'passed' : 'failed')),
       blankReached: () => sys.director.reached(),
       abortAll: () => sys.abortAll(),
       eraseTape: () => {

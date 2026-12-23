@@ -75,17 +75,19 @@ function margit(rig: GestaltRig, figur: Figur, materials: GestaltMaterials, mat:
 
 /** Die Kopie trägt nichts Fremdes an sich, sie entwickelt sich nur: Hier wechselt ihre Oberfläche, und hier steht, ob sie gerade sehen kann. */
 function kopie(figur: Figur): Zubehoer {
-  let ganz = false;
+  let ganz = false, stand: number | null = null;
   const z: Zubehoer = {
     lider: 'zu',
     api: {
       // Im Spiegel sieht sie schon aus wie der Spieler, egal wie viel ihr noch fehlt
       setGanz: ((an: boolean) => { ganz = z.ganz = an; }) as never,
+      // Ende C: Diese eine Kopie verblasst wieder, egal wie weit der Spieler gekommen ist. null: wieder der echte Stand
+      setStand: ((prozent: number | null) => { stand = prozent; }) as never,
       // Sie sieht durch die Kamera des Spielers. Hand davor: Ihre Augen fallen zu
       setBlind: ((an: boolean) => { blind = an; }) as never,
     },
     update(_dt, _time, leer) {
-      const stufe = leer && !ganz ? kopieStufe(kopieStand.prozent) : '';
+      const stufe = stand !== null ? kopieStufe(stand) : leer && !ganz ? kopieStufe(kopieStand.prozent) : '';
       figur.setzeStufe(stufe);
       z.lider = blind ? 'blind' : stufe === '_blass' ? 'zu' : 'auf';
     },

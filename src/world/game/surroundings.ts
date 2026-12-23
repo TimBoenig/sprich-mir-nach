@@ -6,6 +6,7 @@ import { himmel, laternenlicht, SKY, type SkyKey } from '../draussen/himmel';
 import { kulissenMaterial, scheibenMaterial } from '../draussen/material';
 import { ART, Mesher, UNIT, type Range } from '../draussen/mesher';
 import { AUTOS, FENCE_Z, GATE, HOUSES, isFarTree, LAMPS, mulberry, STREET, TREES, WATCHER_STAGES, watcherStage } from '../draussen/plan';
+import { buildTaxi } from '../draussen/taxi';
 import { schattenMalerei } from '../draussen/schatten';
 import { buildFerne, buildGaerten, buildLaternen, buildMoebel, buildStrasse } from '../draussen/strasse';
 import { buildStudio } from '../draussen/studio';
@@ -38,6 +39,8 @@ export interface Surroundings {
   update(dt: number, decay: number, camera: THREE.Camera, eyesClosed?: boolean): void;
   /** Wetter pro Bild (weather.ts), alles 0 bis 1. angle: Himmelsrichtung des Blitzes, far: 0 nah, 1 fern. */
   setWeather(w: { rain: number; cloud: number; wet: number; flash: number; angle: number; far: number }): void;
+  /** Das Taxi vor dem Tor (Akt 4, Ende A): Stelle auf der Straße, null: nicht da. */
+  setTaxi(x: number | null): void;
   /** Farbe des Himmelslichts: So hell leuchten Regentropfen. */
   readonly light: THREE.Color;
   /** Für Tests und die Bildraten-Prüfung. */
@@ -146,6 +149,10 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
     owned.push({ geo: c.geo, mat: krone, ownMat: true });
     group.add(o);
   }
+  // Das bestellte Taxi teilt das Material der Kulisse, Schild und Scheinwerfer leuchten selbst
+  const taxi = buildTaxi();
+  const taxiTeile = [mesh('taxi', taxi.geo, farMat), mesh('taxi:licht', taxi.lichtGeo, taxi.lichtMat)];
+  for (const o of taxiTeile) o.visible = false;
   const druck = tafeln.build();
   const druckMat = new THREE.MeshLambertMaterial({ map: druck.map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   mesh('druck', druck.geo, druckMat);
@@ -338,6 +345,9 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
       clouds.uBolt.value = w.far < 0.6 ? w.flash : 0;
       clouds.uFlashAngle.value = w.angle;
     },
+    setTaxi(x) {
+      for (const o of taxiTeile) { o.visible = x !== null; if (x !== null) { o.position.set(x, 0, STREET.road0 + 1.05); o.updateMatrix(); } }
+    },
     setVisible(on) { group.visible = on; },
     setMode(next) {
       if (next === mode) return;
@@ -377,7 +387,7 @@ export function createSurroundings(scene: THREE.Scene, opts: SurroundingsOptions
     },
     dispose() {
       scene.remove(group);
-      for (const o of owned) { o.geo.dispose(); if (o.ownMat && !opts.make) o.mat.dispose(); else if (o.mat instanceof THREE.MeshBasicMaterial || o.mat === farMat || o.mat === krone) o.mat.dispose(); }
+      for (const o of owned) { o.geo.dispose(); if (o.ownMat && !opts.make) o.mat.dispose(); else if (o.mat === taxi.lichtMat) { taxi.lichtMat.map?.dispose(); o.mat.dispose(); } else if (o.mat instanceof THREE.MeshBasicMaterial || o.mat === farMat || o.mat === krone) o.mat.dispose(); }
     },
   };
   paintSky(); paintGlow();

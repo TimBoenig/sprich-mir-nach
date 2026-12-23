@@ -12,7 +12,8 @@ const CROWD: [number, number][] = [[2.7, 3.9], [3.2, 4.8], [5.2, 3.9], [5.9, 4.7
 
 export async function copyLines(s: Script): Promise<void> {
   const burned = ({ NAME: 'A4_MAR_B1', LACHEN: 'A4_MAR_B2', FOTO_SCHLAF: 'A4_MAR_B3' } as Record<string, string>)[String(s.ctx.flags.get('burned', ''))];
-  if (burned) await s.say(burned);
+  // Fehlt ihr Name oder Lachen, merkt sie es erst bei der Probe (duell.ts)
+  if (burned && (burned === 'A4_MAR_B3' || s.ctx.flags.get('door_proben'))) await s.say(burned);
   const q5 = s.ctx.flags.get('dorm_q5');
   if (q5 === 'nod') await s.say('A4_MAR_Q1');
   else if (q5 === 'shake') await s.say('A4_MAR_Q2');

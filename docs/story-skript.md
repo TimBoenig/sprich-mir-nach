@@ -1981,4 +1981,12 @@ Wer bin ich, was passiert, worum geht es, warum endet es so. Konzept: `docs/stor
 | ZWECK_4 | UI | Ich muss vor sechs zur Tür und ihr etwas zeigen, das meine Kopie nicht kann. | ab `act4.room` |
 | A4_ZEU_W9 | SCHILD | Auf deiner Einladung stand M. S. | wahr |
 | EA_19 | UI | Juna ist noch im Haus. Zum Gehen fehlt ihr ein Wort. | Ende A, ohne „Auf Wiedersehen“ |
+| EA_20 | UI | Auf Margit wartet niemand. Sie steht am Tor und weiß noch nicht, in welche Richtung. | Ende A, vor dem Tor. Nur wenn Helga nicht verbunden wurde |
+| EA_21 | UI | In deiner Jackentasche steckt ein Foto. Margit lacht darauf. Jetzt weiß sie wieder, wie das geht. | nur, wenn Margits Bild fixiert wurde |
+| EA_22 | UI | In deiner Jackentasche steckt ein Foto. Du bist darauf. Das Haus hat keines von dir. | nur, wenn das eigene Bild fixiert wurde |
+| EA_23 | UI | Es kann alles, was du ihm gegeben hast. Nur deinen Namen weiß es nicht mehr. | statt `EA_07`, wenn der Name verbrannt wurde |
+| EA_24 | UI | Es kann alles, was du ihm gegeben hast. Nur lachen kann es nicht mehr. | statt `EA_07`, wenn das Lachen verbrannt wurde |
+| EA_25 | UI | Es kann alles, was du ihm gegeben hast. Nur schlafen kann es nicht mehr. | statt `EA_07`, wenn das Schlaffoto verbrannt wurde |
+| EC_09 | UI | Deine Kopie konnte nur, was du ihr gegeben hast. Zuletzt war das ein Abschied. | Ende C, die Kopie verblasst nach dem Clip `LEBWOHL` |
+| ED_07 | UI | Deine Kopie steht auf der Bühne. Sie sagt, was du gesagt hast. | Ende D, im Saal |
 | WER_VATER | UI | Junas Vater: Das ist Dr. Morgenroth. Er hat die Ausgangstür gebaut und sitzt unten im Archiv. | ab `act3.lures` |

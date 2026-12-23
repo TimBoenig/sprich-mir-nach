@@ -20,7 +20,6 @@ export interface Film {
 export const FILM = {
   vorspann: { seconds: 13.4, cut: true, volume: 1.2, preload: ['boot.optin', 'act1.start'] },
   juna: { seconds: 19.4, volume: 0.7, preload: ['act4.archive', 'act4.room'] },
-  klingel: { seconds: 7, volume: 1.2, preload: ['ending.b'] },
   brief: { seconds: 6, volume: 1.3, preload: ['ending.a'] },
   heimweg: { seconds: 6, volume: 1.2, preload: ['ending.a'] },
   ankunft: { seconds: 7, volume: 1.2, preload: ['ending.c'] },
