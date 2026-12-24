@@ -16,7 +16,7 @@ node tools/steam/trailer.mjs --out <ordner> --no-build --lang en      # Trailer 
 | `tools/steam/titel.json` | **der Spieltitel**, einzige Stelle. Schriftzug, Bilder, Trailer und Texte ziehen ihn von hier. Der Titel im Spiel selbst (Menü, Schild im Sendesaal) steht in `src/i18n/en.ts` und `docs/story-lines.en.json` |
 | `szenen.mjs` | Szenen: Abschnitt, Zeitpunkt, Kameraweg |
 | `schnitt.mjs` | Schnittliste, Einblendungen, Stimmen, Musik. 80 s: Vorspiel, fröhliche Werbung von 1979, Kipp-Moment, ab 31 s Montage auf Schlag, ab 54 s die Inventur, ab 70 s Titel |
-| `musik.py` | Musik des Trailers, selbst gerechnet (keine ElevenLabs-Musik, Lizenz), auf die Zeiten in `schnitt.mjs` komponiert. Braucht `numpy` und `scipy`. Wer Schnittzeiten ändert, ändert sie dort mit |
+| `musik.py` | Musik des Trailers, selbst gerechnet (keine ElevenLabs-Musik, Lizenz), auf die Zeiten in `schnitt.mjs` komponiert. Das Motiv kommt aus `tools/sound/nachsprechen.py`, wie die Schlussmusik des Spiels. Braucht `numpy` und `scipy`. Wer Schnittzeiten ändert, ändert sie dort mit |
 | `aufnahme.mjs` | dreht Bild für Bild, unabhängig vom Tempo des Rechners |
 | `schrift.mjs` | Schriftzug und Stil |
 

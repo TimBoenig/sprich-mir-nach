@@ -130,23 +130,11 @@ def beat80(L, a, b, step=0.5, g=1.0):
         L.add(brush(0.04, 7000), at, 0.04 * g, 0.4)
 
 
-def lead(L, tune, start, unit, g=0.12, up=0, bright=2600):
-    """Melodie im Synthesizer, dazu die Spieluhr. tune: (Schlag, Ton, Länge)."""
-    for q, m, d in tune:
-        L.add(saw(m + up, d * unit * 0.96, bright, 1100, 0.02, 0.12, 11), start + q * unit, g, 0.15)
-        L.add(bell(m + up, 2.6), start + q * unit, g * 0.9, 0.35)
-
-
 def cut(L, at):
     """Alles, was bis hier klingt, reißt ab. Danach Hinzugefügtes bleibt."""
     i, n = int(at * SR), int(0.02 * SR)
     L.x[i:i + n] *= np.linspace(1, 0, n)[:, None]
     L.x[i + n:] = 0
-
-
-AM_F_C_G = [(33, (57, 60, 64)), (29, (57, 60, 65)), (36, (55, 60, 64)), (31, (55, 59, 62))]
-# Altes Hauptthema (Sol Mi Do), nur noch für tools/steam/musik.py. Mit Glocken klang es nach Weihnachtslied: nicht neu verwenden
-THEMA = [(0, 79, 1), (1, 76, 1), (2, 72, 2), (4, 81, 1), (5, 77, 1), (6, 72, 2), (8, 79, 1), (9, 76, 1), (10, 84, 2), (12, 83, 1.5), (13.5, 81, .5), (14, 79, 2)]
 
 
 # ---------------------------------------------------------------- Endszenen
