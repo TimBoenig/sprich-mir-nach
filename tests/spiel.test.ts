@@ -7,6 +7,7 @@ import en from '../docs/story-lines.en.json';
 import { GELENKE, leseFigur } from '../src/world/style/figur';
 import { createHand, GRIFFE } from '../src/world/style/haende';
 import type { GestaltRig } from '../src/world/style/gestalten';
+import { createSitz, sitzbein } from '../src/world/style/sitzen';
 import { createSchauspiel, satzanfaenge, SPIEL, type Regung, type Rolle } from '../src/world/style/spiel';
 
 const texte = { de: Object.fromEntries((de.lines as { id: string; text: string }[]).map((l) => [l.id, l.text])), en: en.lines as Record<string, string> };
@@ -77,5 +78,38 @@ describe('Hände mit Ziel', () => {
       hand.nimm(null, 0.4); lauf(3);
       expect(v.y).toBeLessThan(j[GELENKE.indexOf('elbowL')][1]);
     }
+  });
+});
+
+describe('Sitzen', () => {
+  const zufall = (saat: number) => (): number => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; };
+
+  it('der Fuß bleibt am Boden, egal wie weit er vorn steht', () => {
+    const hoehe = (vor: number): number => { const b = sitzbein(vor); return Math.cos(b.huefte) + Math.cos(b.huefte + b.knie); };
+    for (const vor of [-0.1, 0.1, 0.2, 0.3]) expect(hoehe(vor)).toBeCloseTo(hoehe(0), 2);
+  });
+
+  it('Gäste rühren sich alle paar Sekunden, Leere seltener, das Spiegelbild nie von selbst', () => {
+    const regt = (wer: string, leer: boolean): { lagen: number; taten: number } => {
+      const s = createSitz(wer, leer, zufall(4711)); let lagen = 0, taten = 0, pose = s.pose, spielt = false;
+      for (let t = 0; t < 180; t += 1 / 30) {
+        if (s.update(1 / 30, leer, false)) taten++;
+        if (s.pose !== pose) { lagen++; pose = s.pose; }
+        const jetzt = s.tippen + Math.abs(s.reiben) + s.wippen > 0.02;
+        if (jetzt && !spielt) taten++;
+        spielt = jetzt;
+      }
+      return { lagen, taten };
+    };
+    const heil = regt('oma', false), leer = regt('oma', true), kopie = regt('kopie', true);
+    expect(heil.lagen).toBeGreaterThan(10); expect(heil.taten).toBeGreaterThan(18);
+    expect(leer.lagen).toBeGreaterThan(3); expect(leer.lagen).toBeLessThan(heil.lagen);
+    expect(kopie).toEqual({ lagen: 0, taten: 0 });
+  });
+
+  it('wer redet oder geführt wird, hat keine eigenen Einfälle', () => {
+    const s = createSitz('herr', false, zufall(99)), pose = s.pose;
+    for (let t = 0; t < 60; t += 1 / 30) expect(s.update(1 / 30, false, true)).toBeNull();
+    expect(s.pose).toBe(pose);
   });
 });
