@@ -104,7 +104,7 @@ describe('createUi', () => {
     click('Aufnahmetag beginnen');
     expect(log).toEqual([]);
     expect(document.body.textContent).toContain('nichts wird hochgeladen');
-    expect(document.body.textContent).toContain('nur im Arbeitsspeicher');
+    expect(document.body.textContent).toContain('bleibt mit dem Spielstand auf diesem Gerät');
     click('Mit Kamera und Mikrofon spielen (empfohlen)');
     expect(log).toEqual(['consent:true', 'start']);
   });

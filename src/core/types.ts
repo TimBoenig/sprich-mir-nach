@@ -141,7 +141,7 @@ export interface MicSource {
   update(realDt: number): void;
   /** Analyser on the mic stream for visualisers. */
   getAnalyser?(): AnalyserNode | null;
-  /** Record the next `seconds` of the player's voice (kept in memory only). */
+  /** Record the next `seconds` of the player's voice (never leaves this device). */
   recordClip?(seconds: number): Promise<AudioBuffer | null>;
   calibrate?(seconds: number): Promise<Partial<CalibrationData>>;
 }
@@ -156,6 +156,8 @@ export interface Settings {
   micChecked: boolean;
   /** Player accepted the local-only sensor opt-in. */
   sensorConsent: boolean;
+  /** Which wording was accepted (CONSENT_TEXT). Older consents did not cover keeping the voice with the savegame and are asked again. */
+  consentText: number;
   masterVolume: number;
   musicVolume: number;
   sfxVolume: number;
@@ -235,6 +237,7 @@ export const DEFAULT_SETTINGS: Settings = {
   useCamera: true,
   micChecked: false,
   sensorConsent: false,
+  consentText: 0,
   masterVolume: 0.9,
   musicVolume: 0.7,
   sfxVolume: 1,

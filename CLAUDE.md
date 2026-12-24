@@ -92,7 +92,7 @@ Große Dateien nie ganz lesen, sondern mit `grep` nach ID oder Text suchen: `doc
 
 ## Feste Regeln
 
-- Kamerabild, Ton und Aufnahmen verlassen nie das Gerät und werden nie gespeichert, nur Zahlen (Kalibrierung). Keine Netzaufrufe im Spiel.
+- Kamerabild, Ton und Aufnahmen verlassen nie das Gerät. Gespeichert werden nur Zahlen (Kalibrierung) und die Sprachaufnahmen der Clips, lokal beim Spielstand und löschbar (`src/story/clipDisk.ts`, Tims Wunsch vom 24.12.2026). Bilder nie. Keine Netzaufrufe im Spiel.
 - Alles gibt es auf Deutsch und Englisch.
 - Look ist die Videokassette von 1979 (`docs/art.md`), stilisiert, nicht fotorealistisch. Stimmen klingen nach Tonband, nicht glatt.
 - Zahl der sichtbaren Lichter nie ändern: Lampen über `intensity = 0` ausschalten, nicht über `visible`. Sonst steht das Bild.

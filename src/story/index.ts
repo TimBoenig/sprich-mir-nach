@@ -90,7 +90,10 @@ export default defineModule({
       if (e.type === 'decay' && typeof e.target === 'number') ctx.bus.emit('decay:set', { value: e.target });
     }) as never);
 
-    ctx.bus.on('game:start', ({ newGame }) => { if (newGame) clips.wipe(); });
+    ctx.bus.on('game:start', ({ newGame }) => { if (newGame) clips.wipe(); else void clips.restore(); });
+    // Schon vor dem Mikrofontest laden, damit die Stimme da ist, bevor die erste Szene nach ihr fragt.
+    ctx.bus.on('phase:change', ({ to }) => { if (to === 'boot.optin') void clips.restore(); });
+    void clips.restore();
     ctx.bus.on('player:respawn', () => { bumpGeneration(); horror(ctx).abortAll(); ctx.player.movementLocked = false; ctx.completeness.frozen = false; });
     // Situations belong to their phase: leaving it (normally, by death or debug jump) ends them.
     ctx.bus.on('phase:change', () => { ctx.player.movementLocked = false; horror(ctx).abortAll(); ctx.flags.set(CAMERA_FREE, false); });

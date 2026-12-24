@@ -5,6 +5,8 @@ import { huelle, huelleBei, type Huelle, type Lippen } from '../world/style/lipp
 
 /** Lautheit der eigenen Stimme des Spielers beim Abspielen (LUFS), kaum lauter als die Figuren. */
 const OWN_LOUD = -18;
+/** Trägt so weit wie die Stimmen der Figuren (speech.ts), sonst ist sie schon am Wandlautsprecher unter der Musik verschwunden. */
+const OWN_SPACE = { bus: 'voice', refDistance: 2.5, rolloff: 0.35 } as const;
 
 export type VoiceMode =
   | 'plain' // so, wie aufgenommen (Mischpult: der Vergleich darf nichts anderes verändern)
@@ -42,8 +44,7 @@ registerProcessor('voice-rec', Rec);
 `;
 
 /**
- * Nimmt die Spielerstimme lokal auf (nur im Arbeitsspeicher, nichts wird gespeichert
- * oder gesendet) und spielt Schnipsel verfremdet zurück.
+ * Nimmt die Spielerstimme lokal auf (nur im Arbeitsspeicher, nichts wird gesendet) und spielt Schnipsel verfremdet zurück.
  * Hinweis: Wiedergabe ist für Kopfhörer gedacht. `isPlaying` lässt sich im Mic-Modul
  * nutzen, um die Eingangsschwelle während der Wiedergabe anzuheben (Rückkopplung).
  */
@@ -184,6 +185,7 @@ export class VoiceEcho {
     if (mode === 'reverse') data.reverse();
 
     this.laeuft = null;
+    let end = 0;
     const start = ctx.currentTime + (opts.delay ?? 0);
     const g = opts.gain ?? 1;
     const spawn = (rate: number, at: Vec3 | undefined, gain: number, delay: number, extraNodes?: (src: AudioBufferSourceNode, out: AudioNode) => AudioNode) => {
@@ -196,7 +198,7 @@ export class VoiceEcho {
       if (extraNodes) node = extraNodes(src, gn);
       node.connect(gn);
       if (at) {
-        const e = this.engine.createEmitter(at, { bus: 'voice' });
+        const e = this.engine.createEmitter(at, OWN_SPACE);
         gn.connect(e.input);
         e.disposeAfter(buf.duration / rate + delay + 4);
       } else {
@@ -204,7 +206,8 @@ export class VoiceEcho {
       }
       src.start(start + delay);
       this.laeuft ??= { h: huelle(data, buf.sampleRate), ab: start + delay, tempo: rate };
-      this.playingUntil = Math.max(this.playingUntil, start + delay + buf.duration / rate);
+      end = Math.max(end, start - ctx.currentTime + delay + buf.duration / rate);
+      this.playingUntil = Math.max(this.playingUntil, ctx.currentTime + end);
     };
     const behind = opts.at ?? this.engine.behind(rand(0.5, 1.4), rand(-0.5, 0.5), 0.2);
 
@@ -236,10 +239,11 @@ export class VoiceEcho {
       case 'choir':
         for (let i = 0; i < 6; i++) {
           const at = this.engine.around(i * 60 + rand(-15, 15), rand(2.5, 6), rand(-0.3, 0.8));
-          spawn(rand(0.8, 1.05), at, 0.5 * g, i * rand(0.05, 0.4), (s) => this.filterChain(s, rand(1800, 3500)));
+          spawn(rand(0.8, 1.05), at, 0.3 * g, i * rand(0.05, 0.4), (s) => this.filterChain(s, rand(1800, 3500)));
         }
         break;
     }
+    this.engine.yieldToEcho(end);
     return true;
   }
 

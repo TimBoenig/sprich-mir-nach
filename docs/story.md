@@ -51,7 +51,7 @@ Statt Leben oder Reset-Zellen gibt es eine Zahl: **„Andenken 0417: 37 % vollst
 
 ## 6. Kamera und Mikro aus Story-Sicht
 
-Alle Auswertung lokal, Aufnahmen nur im Arbeitsspeicher. Jede Mechanik wird in Akt 1 freundlich eingeführt und nach dem Kippen umgedreht.
+Alle Auswertung lokal, Bilder nur im Arbeitsspeicher, Stimme beim Spielstand auf dem Gerät. Jede Mechanik wird in Akt 1 freundlich eingeführt und nach dem Kippen umgedreht.
 
 | Signal | Akt 1 (freundlich) | Danach (Horror) |
 |---|---|---|
@@ -244,7 +244,7 @@ Akt 4 überlagert sie: Lauschen im Blinzel-Raum (Summen verboten), Blind-Phase v
 
 Nur die Stimmkabinen (R05, R12) und Junas Zimmer (R17). Dort ist es still, das Bild erholt sich um eine Verfall-Stufe, Juna spricht frei, und man kann ein Band löschen.
 
-### Was das Spiel von dir aufnimmt (alles nur im Arbeitsspeicher)
+### Was das Spiel von dir aufnimmt (alles nur auf deinem Gerät)
 
 | Clip | Wann | Wofür später |
 |---|---|---|
@@ -394,7 +394,7 @@ Kleine, teilbare Auszeichnungen wie „Kein Wimpernschlag" (Rohlingslager ohne B
 ## 16. Zustimmung und Schutz der Spieler
 
 - Kamera und Mikro werden nur nach klarer Zustimmung in A0.1 verwendet. Diese Seite ist nicht Teil der Fiktion und lügt nicht.
-- Bild und Ton verlassen das Gerät nie. Aufnahmen liegen nur im Arbeitsspeicher und sind nach dem Schließen weg. Spielstände enthalten nur Zahlen (Akt, Prozent, gefundene Bänder), nie Aufnahmen.
+- Bild und Ton verlassen das Gerät nie. Bilder liegen nur im Arbeitsspeicher und sind nach dem Schließen weg. Aufnahmen der Stimme bleiben beim Spielstand auf dem Gerät und lassen sich jederzeit löschen.
 - Keine Spracherkennung über das Netz.
 - Der Trockenlauf mit Tastatur ist vollwertig spielbar, wird aber ehrlich als Ersatz benannt.
 - Inhaltshinweis vor dem Start. Einstellung „Sanfte Schocks" (keine plötzlichen Lautstärkespitzen, kein Abspielen eigener Schreie).
@@ -542,7 +542,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 ## 21. Fassung 4: für wen, dein Platz, kein leichter Ausgang
 
-**Für wen (roter Faden).** In Akt 1 fragt Juna, für wen das Andenken ist. Der Spieler nennt einen Menschen, der ihm wichtig ist (Clip `FUER`, nur im Arbeitsspeicher). In Akt 3 kommt der Name aus dem Fernseher und aus dem Schneideraum zurück. In Akt 4 liegt die Karteikarte 0418 im Archiv: Genau dieser Mensch ist der nächste Gast, eingeladen mit der Stimme des Spielers. Wer nichts sagt, bekommt eigene Sätze („Freie Felder füllen sich hier meistens von allein“).
+**Für wen (roter Faden).** In Akt 1 fragt Juna, für wen das Andenken ist. Der Spieler nennt einen Menschen, der ihm wichtig ist (Clip `FUER`). In Akt 3 kommt der Name aus dem Fernseher und aus dem Schneideraum zurück. In Akt 4 liegt die Karteikarte 0418 im Archiv: Genau dieser Mensch ist der nächste Gast, eingeladen mit der Stimme des Spielers. Wer nichts sagt, bekommt eigene Sätze („Freie Felder füllen sich hier meistens von allein“).
 
 **Morgenroths Kopfhörer.** Er hört keine alten Sendungen, sondern Junas Bänder von 0414 bis 0417. Jedem Gast hat sie Wort für Wort dieselben Sätze gesagt, auch „Das hat sich vor dir keiner getraut“. Nur das Summen war jedes Mal neu. Juna bleibt auf der Seite des Spielers, aber er weiß jetzt, was sie ist.
 

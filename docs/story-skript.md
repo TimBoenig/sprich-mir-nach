@@ -48,7 +48,7 @@ Das Band liegt im Vorspannfilm auf dem Beifahrersitz. Der Werbesprecher erklärt
 | A0_REAL_01 | UI | Bevor wir aufnehmen | Überschrift, `consent.title` |
 | A0_REAL_02 | UI | Dieses Spiel benutzt deine Kamera und dein Mikrofon. Sie sind kein Extra, sie sind das Spiel: Es reagiert darauf, ob du die Augen schließt, lächelst, wegsiehst, still bist oder schreist. | |
 | A0_REAL_03 | UI | Alles wird nur auf deinem Gerät ausgewertet. Kein Bild und kein Ton verlässt es, nichts wird hochgeladen. | |
-| A0_REAL_04 | UI | Das Spiel nimmt kurze Stücke deiner Stimme und einzelne Bilder deines Gesichts auf und spielt sie dir später wieder vor. Diese Aufnahmen liegen nur im Arbeitsspeicher und sind weg, sobald du das Spiel schließt. | wichtig: ehrlich sagen, dass aufgenommen wird |
+| A0_REAL_04 | UI | Das Spiel nimmt kurze Stücke deiner Stimme und einzelne Bilder deines Gesichts auf und spielt sie dir später wieder vor. Deine Stimme bleibt mit dem Spielstand auf diesem Gerät, damit sie beim Weiterspielen noch da ist. Bilder sind weg, sobald du das Spiel schließt. | wichtig: ehrlich sagen, dass aufgenommen wird |
 | A0_REAL_05 | UI | Es gibt keine Spracherkennung. Das Spiel hört, wie laut du bist und welchen Ton du summst, aber nicht, was du sagst. | |
 | A0_REAL_06 | UI | Inhaltshinweis: psychologischer Horror, plötzliche laute Töne, Dunkelheit, und das Spiel verwendet dein eigenes Bild und deine eigene Stimme, um dir Angst zu machen. | |
 | A0_REAL_07 | UI | Am besten mit Kopfhörern, allein, in einem ruhigen Raum. | |
@@ -683,7 +683,7 @@ Seit Fassung 10 ein Versteckspiel mit der eigenen Stimme (`docs/story.md`, Absch
 
 ### A3.4a2 Köder (Regie, Stimmkabine 1, Fassung 5)
 
-Nach dem Lichtstudio. Der Lauscher ist blind und geht jedem Geräusch nach. Der Spieler lockt ihn mit seiner eigenen Stimme auf Band in die schalltote Kabine. Der aufgenommene Satz heißt Clip `KOEDER`, nur im Arbeitsspeicher.
+Nach dem Lichtstudio. Der Lauscher ist blind und geht jedem Geräusch nach. Der Spieler lockt ihn mit seiner eigenen Stimme auf Band in die schalltote Kabine. Der aufgenommene Satz heißt Clip `KOEDER`.
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|

@@ -48,6 +48,7 @@ export interface GameEvents {
   'player:respawn': { checkpoint: string | null };
   'horror:scare': { id: string; intensity: number };
   'save:written': { slot: string };
+  'save:deleted': { slot: number };
   /** Visual decay 0..1 (docs/art.md). Story sets it per act/scene; world/ui/art follow. */
   'decay:set': { value: number; instant?: boolean };
   /** Vollständigkeit changed. kind = give.* key, null for direct set. */

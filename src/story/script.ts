@@ -195,7 +195,7 @@ export class Script {
     await this.clip(name, l.text, l.id);
   }
 
-  /** Play a recorded player clip; falls back to subtitle "[deine Stimme] …" when not recorded. */
+  /** Play a recorded player clip, or another one if it is missing. Without any recording only a line with `text` is shown: never "[deine Stimme]" with nothing to hear. */
   async clip(name: string, text?: string, lineId?: string, effect = 'tape', position?: THREE.Vector3): Promise<void> {
     this.check();
     const clips = this.ctx.services.get('clips');
@@ -203,14 +203,18 @@ export class Script {
     // Wer den siebten Satz verweigert hat, dem fehlt er überall: Das Haus nimmt den dritten.
     if (name === 'S7' && this.ctx.flags.get('no_seventh')) { fallbackName = 'S3'; if (text) text = line('A2_TEL_10').text; }
     if (!clips.hasAudio(name) && name.startsWith('SCHREI_')) fallbackName = 'LAUT';
+    // Fehlt genau diese Aufnahme, spricht ein anderer Satz des Spielers. Dann passt der Text nicht mehr dazu. Verbranntes bleibt weg.
+    const other = clips.hasAudio(fallbackName) || this.ctx.flags.get('burned') === name ? null : clips.spare();
+    if (other) { fallbackName = other; text = undefined; }
     const buf = clips.getAudio(fallbackName);
+    if (!buf && !text) return;
     const h = clips.play(fallbackName, { effect, position });
-    const secs = buf ? buf.duration : text ? speakSeconds({ text } as Line) : 1.5;
+    const secs = buf ? buf.duration : speakSeconds({ text } as Line);
     this.ctx.bus.emit('story:line', { id: lineId ?? `clip:${name}`, speaker: 'DU_CLIP', text: text ?? '', seconds: secs });
     if (this.ctx.settings.subtitles || (!h && this.ctx.settings.dialogSubtitles !== false)) {
       // Wer im Schneideraum so oft „ich“ gesagt hat, bis es nichts mehr hieß, dem gehört die Stimme nicht mehr sicher.
-      const sub = line(this.ctx.flags.get('wort') === 'said' ? 'SUB_86' : 'SUB_09').text;
-      this.ctx.services.get('ui').subtitle(text ? `${sub} ${text}` : sub, { duration: secs + 0.5 });
+      const sub = h ? line(this.ctx.flags.get('wort') === 'said' ? 'SUB_86' : 'SUB_09').text : '';
+      this.ctx.services.get('ui').subtitle(sub && text ? `${sub} ${text}` : sub || text!, { duration: secs + 0.5 });
     }
     await this.wait(secs + 0.3);
   }

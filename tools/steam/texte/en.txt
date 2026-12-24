@@ -38,7 +38,7 @@ What you say in the morning comes back at night, in your own voice, from a telep
 [h2]Before you buy[/h2]
 [b]A microphone is required.[/b] A webcam is optional but strongly recommended. Without one, keys or controller buttons replace your face, and some of the strongest moments lose their effect.
 
-[b]Nothing leaves your PC.[/b] Picture and sound are analysed on your device only. Recordings exist in memory while you play and are gone when you close the game.
+[b]Nothing leaves your PC.[/b] Picture and sound are analysed on your device only. Recordings of your voice stay on your PC with your save, and you can delete them at any time. Pictures are gone when you close the game.
 
 == MATURE CONTENT DESCRIPTION
 Psychological horror with sudden loud scares, darkness, flashing images, pursuit, and themes of death, grief and losing one's identity. The game plays recordings of the player's own voice and pictures of the player's own face back in a threatening context. No blood, no gore, no sexual content.
@@ -54,9 +54,9 @@ None. The game does not generate content with AI while it runs. It does use a lo
 
 [b]Everything stays on your device.[/b] Picture and sound are analysed on your computer only. They are not sent to us or to anyone else. The game does not recognise what you say, only how loud you are and which note you hum.
 
-[b]What is not stored.[/b] Voice recordings and pictures of you exist in memory only and are gone when you close the game. A picture becomes a file only if you save it yourself.
+[b]What is not stored.[/b] Pictures of you exist in memory only and are gone when you close the game. A picture becomes a file only if you save it yourself.
 
-[b]What is stored.[/b] Save games, settings, achievements and calibration numbers for camera and microphone, for example how loud your room is, are kept on your computer. If you enter a name, it is part of the save game. After a crash, an error report with technical details such as your graphics card is kept there too.
+[b]What is stored.[/b] Short recordings of your voice stay on your computer with your save, so they are still there when you continue. You delete them in the settings, together with the save, or by withdrawing your consent. Save games, settings, achievements and calibration numbers for camera and microphone, for example how loud your room is, are kept on your computer. If you enter a name, it is part of the save game. After a crash, an error report with technical details such as your graphics card is kept there too.
 
 [b]Withdrawing consent.[/b] You can withdraw your consent at any time in the settings.
 
