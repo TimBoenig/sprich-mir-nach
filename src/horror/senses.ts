@@ -131,7 +131,7 @@ export class Senses {
 
     // --- Schrei ---
     // Hat eine Szene um den Schrei gebeten, gehört er ihr: Er kostet nichts und wird nicht archiviert.
-    if (s.scream && !this.screamTaken && this.director.act >= 2 && s.t - this.lastScreamT > 2) {
+    if (s.scream && !this.screamTaken && !mech?.wantsVoice && this.director.act >= 2 && s.t - this.lastScreamT > 2) {
       this.lastScreamT = s.t;
       this.screams++;
       const clip = 'SCHREI_' + this.screams;

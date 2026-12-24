@@ -29,6 +29,12 @@ export interface MicSignals {
   buried: boolean;
   /** Wie `buried`, noch unsicherer: erst nach ein paar Sekunden Bitten gelten lassen. */
   buriedHint: boolean;
+  /** So viel leiser als die eigene Sprechstimme war die letzte Sekunde (dB). 0, solange die Stimme nicht bekannt ist. */
+  below: number;
+  /** Im Hintergrund klingt seit einer Weile etwas wie eine Stimme (Fernseher, Musik): sein Abstand zur eigenen Stimme (dB), sonst null. */
+  murmur: number | null;
+  /** Der Raum ist so laut, dass Leises darin untergeht (oder die eigene Stimme ist noch nicht bekannt). */
+  noisyRoom: boolean;
   /** Sekunden ohne Pegel über quietRel (Atmen erlaubt, Geräusche/Sprechen setzen zurück). */
   quietFor: number;
   /** Sekunden praktisch lautlos (relDb < silentRel, auch Atmen bricht es meist). */

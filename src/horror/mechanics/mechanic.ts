@@ -19,6 +19,8 @@ export interface Mechanic {
   /** Wie stark die Mechanik die Spannung hebt (0..0.5). */
   readonly load: number;
   /** Braucht Kamera und/oder Mikro: bestimmt, wann der Sensor-Lockdown greift. */
+  /** Die Situation bittet gerade um die Stimme: Laut werden kostet dann nichts. */
+  readonly wantsVoice?: boolean;
   readonly needs: { camera: boolean; mic: boolean };
   start(ctx: MechanicContext, t: number): void;
   update(s: Signals, ctx: MechanicContext): MechanicStatus;
