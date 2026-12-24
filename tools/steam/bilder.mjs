@@ -31,7 +31,7 @@ export const WERBEBILDER = {
 /** Screenshots: Szene, Sekunde und ob die Anzeige des Spiels mit aufs Bild kommt. Steam verlangt mindestens fünf, nur echtes Spiel, vier davon „für alle Altersstufen“. */
 export const SCREENSHOTS = [
   ['01_nacht', 'nacht', 1.6, false], ['02_kabine', 'kabine', 3], ['03_schleuse', 'schleuse', 1.4], ['04_naeher', 'naeher', 2.2, false], ['05_empfang', 'ankunft', 3.1, false], ['06_hier', 'hier', 2.5, false], ['07_spiegel', 'spiegel', 2],
-  ['08_verfolger', 'verfolger', 2.65, false], ['09_sendesaal', 'saal', 2], ['10_decke', 'decke', 1.9, false], ['11_blick', 'blick', 1.4], ['12_inventur', 'inventur', 8.9, false], ['13_wachskammer', 'muender', 1.6, false], ['14_wartezimmer', 'aufruf', 3], ['15_vater', 'vater', 3, false],
+  ['08_verfolger', 'verfolger', 2.65, false], ['09_sendesaal', 'saal', 2], ['10_decke', 'decke', 1.9, false], ['11_blick', 'blick', 1.4, false], ['12_inventur', 'inventur', 8.9, false], ['13_wachskammer', 'muender', 1.6, false], ['14_wartezimmer', 'aufruf', 3], ['15_vater', 'vater', 3, false],
 ];
 
 const will = (gruppe, name) => !nur || nur.includes(gruppe) || nur.includes(name);
