@@ -30,13 +30,13 @@ export interface Stand {
   /** Liest gerade: Die Augen gehören ins Heft. */
   readonly liest: boolean;
   /** `ruhig`: Er redet oder jemand führt ihn. `gestoert`: Er sieht gerade den Spieler an. Zurück kommt eine Handlung, die jetzt beginnt. */
-  update(dt: number, ruhig: boolean, gestoert: boolean): { griff: Griff; dauer: number; links?: boolean } | { geste: string } | null;
+  update(dt: number, ruhig: boolean, gestoert: boolean): { griff: Griff; dauer: number; links?: boolean } | null;
 }
 
 export function createStand(wer: string, rnd: () => number, hat?: Mitbringsel): Stand {
   const arten = ART[wer] ?? ['haengen', 'bauch'];
   let art: Lage = rnd() < 0.6 ? arten[0] : arten[Math.floor(rnd() * arten.length)], tauschen = rnd() < 0.5, lage = 0, traege = 0.3;
-  let wechselIn = 5 + rnd() * 8, handlungIn = 1.5 + rnd() * 4, sinkt = 0;
+  let wechselIn = 8 + rnd() * 12, handlungIn = 3 + rnd() * 9, sinkt = 0;
   const waehle = <T>(l: readonly T[]): T => l[Math.floor(rnd() * l.length)];
   return {
     get lage() { return lage; },
@@ -53,17 +53,17 @@ export function createStand(wer: string, rnd: () => number, hat?: Mitbringsel): 
       sinkt = gestoert ? 1.2 : Math.max(0, sinkt - dt);
       if (ruhig) return null;
       if ((wechselIn -= dt) <= 0) {
-        wechselIn = 7 + rnd() * 10; lage++; traege = 0.6 + rnd() * 0.35;
+        wechselIn = 13 + rnd() * 16; lage++; traege = 1.2 + rnd() * 0.5;
         if (rnd() < 0.6) { art = waehle(arten.filter((a) => a !== art)); tauschen = rnd() < 0.5; }
-        handlungIn = Math.max(handlungIn, 1.5);
+        handlungIn = Math.max(handlungIn, 4);
       }
       if ((handlungIn -= dt) > 0) return null;
-      handlungIn = 4 + rnd() * 7;
+      handlungIn = 9 + rnd() * 12;
       const was = rnd();
-      if (hat === 'becher' && was < 0.6) return { griff: 'trinken', dauer: 1.6 + rnd() * 1.2, links: true };
-      if (hat === 'heft' && sinkt <= 0 && was < 0.5) return { griff: 'blaettern', dauer: 0.5 };
-      if (was < 0.78 || hat) return { griff: waehle(EIGENHEIT[wer] ?? ['mund', 'wange']), dauer: 1.2 + rnd() * 1.5, links: false };
-      return { geste: waehle(['uhr', 'kragen']) };
+      if (hat === 'becher' && was < 0.6) return { griff: 'trinken', dauer: 2.2 + rnd() * 1.4, links: true };
+      if (hat === 'heft' && sinkt <= 0 && was < 0.5) return { griff: 'blaettern', dauer: 0.9 };
+      if (was < 0.78 || hat) return { griff: waehle(EIGENHEIT[wer] ?? ['mund', 'wange']), dauer: 1.8 + rnd() * 1.8, links: false };
+      return rnd() < 0.5 ? { griff: 'uhr', dauer: 2.2, links: true } : { griff: 'kragen', dauer: 1.6, links: false };
     },
   };
 }

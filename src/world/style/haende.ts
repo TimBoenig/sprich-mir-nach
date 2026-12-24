@@ -1,5 +1,4 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { Feder } from './feder';
 import { GELENKE, type FigurForm } from './figur';
 import type { GestaltRig } from './gestalten';
 
@@ -59,6 +58,10 @@ const GRIFFMASSE = {
   bauch: { an: 'brust', p: [0.0, -0.05, 0.012], finger: [-0.9, -0.35, 0.12], flaeche: [0, 0.1, -1], punkt: 0.11, krumm: [0.3, 0.4], auf: 'vorn', ellbogen: [0.9, -0.8, -0.4] },
   bauch2: { an: 'brust', p: [-0.02, -0.045, 0.042], finger: [-0.94, -0.25, 0.05], flaeche: [0, 0.1, -1], punkt: 0.1, krumm: [0.4, 0.55], auf: 'vorn', ellbogen: [0.9, -0.8, -0.4] },
   arm: { an: 'brust', p: [-0.12, 0.03, 0.045], finger: [-0.95, 0.12, -0.25], flaeche: [0, 0.05, -1], punkt: 0.12, krumm: [0.3, 0.45], auf: 'vorn', ellbogen: [1, -0.8, 0.25] },
+  /** Auf die Uhr sehen (am linken Handgelenk), an den Kragen fassen, freundlich winken. */
+  uhr: { an: 'brust', p: [0.07, 0.16, 0.2], finger: [-0.95, 0.12, 0.2], flaeche: [0, -0.8, -0.6], punkt: 0.02, krumm: [0.35, 0.45], ellbogen: [1, -0.6, 0.1] },
+  kragen: { an: 'brust', p: [0.03, 0.34, 0.012], finger: [-0.62, 0.78, 0], flaeche: [0, -0.1, -1], punkt: 0.15, krumm: [0.5, 0.6], auf: 'vorn', ellbogen: [0.75, -1, 0] },
+  winken: { an: 'brust', p: [0.27, 0.38, 0.2], finger: [0.05, 1, 0.05], flaeche: [-0.15, 0, 1], punkt: 0.08, krumm: [0.12, 0.16], ellbogen: [0.6, -1, -0.2] },
   // Mit etwas in der Hand (mitbringsel.ts)
   becher: { an: 'brust', p: [0.1, 0.07, 0.16], finger: [-0.42, 0.12, 1], flaeche: [-1, 0, -0.42], punkt: 0.09, krumm: [0.75, 0.6], auf: 'vorn', ellbogen: [0.5, -1, -0.4] },
   trinken: { an: 'kopf', p: [0.035, -0.1, 0.075], finger: [-0.72, 0.5, 0.25], flaeche: [-0.4, -0.1, -0.92], punkt: 0.09, krumm: [0.75, 0.6], ellbogen: [0.75, -1, 0.2] },
@@ -145,13 +148,22 @@ function schenkelDicke(form: FigurForm, links: boolean, u: number): number {
   return d;
 }
 
+/** Zwischen zwei Drehungen, ohne selbst die Seite zu wechseln (anders als `slerp`). */
+function drehen(a: Quaternion, b: Quaternion, u: number, out: Quaternion): void {
+  const c = Math.min(1, Math.max(-1, a.dot(b))), w = Math.acos(c), si = Math.sin(w), x = si < 1e-3 ? 1 - u : Math.sin((1 - u) * w) / si, y = si < 1e-3 ? u : Math.sin(u * w) / si;
+  out.set(a.x * x + b.x * y, a.y * x + b.y * y, a.z * x + b.z * y, a.w * x + b.w * y).normalize();
+}
+
 export function createHand(rig: GestaltRig, links: boolean): Hand {
   const s = links ? -1 : 1, seite = links ? 'L' : 'R';
   const schulter = rig[`shoulder${seite}`], ellbogen = rig[`elbow${seite}`], hand = rig[`hand${seite}`], finger = rig[`finger${seite}`], spitze = rig[`tip${seite}`];
   let griff: Griff | null = null, letzter: Griff | null = null, dauer = 0.8, sofort = false;
-  const w = new Feder(), ort = [0, 1, 2].map(() => new Feder()), fF = [0, 1, 2].map(() => new Feder()), nF = [0, 1, 2].map(() => new Feder()), kF = [new Feder(), new Feder()];
+  // Eine Bewegung geht vom Ort, an dem die Hand gerade ist, zum Ziel dieses Bildes: `t` läuft von 0 bis `dauer`, langsam an und langsam aus.
+  // Losgelassen ist das Ziel die Hand der Haltung. `k`: wie weit der gerechnete Arm schon gilt
+  let unterwegs = false, t = 0, k = 0, neu = false, weit = 0;
+  const jetzt = { p: new Vector3(), q: new Quaternion(), pol: new Vector3(), krumm: [0, 0] }, von = { p: new Vector3(), q: new Quaternion(), pol: new Vector3(), krumm: [0, 0] }, schwung = new Vector3(), zielQ = new Quaternion(), vorQ = new Quaternion(), handOrt = new Vector3(), handQ = new Quaternion(), beuge = new Vector3();
   const p = new Vector3(), f = new Vector3(), n = new Vector3(), pol = new Vector3(), kopfOrt = new Vector3(), kopfDreh = new Quaternion();
-  const ziel = new Vector3(), richtung = new Vector3(), oben = new Vector3(), unten = new Vector3(), knick = new Vector3(), v = new Vector3(), vorn = new Vector3();
+  const ziel = new Vector3(), tempo = new Vector3(), richtung = new Vector3(), oben = new Vector3(), unten = new Vector3(), knick = new Vector3(), v = new Vector3(), vorn = new Vector3();
   const q0 = new Quaternion(), qS = new Quaternion(), qE = new Quaternion(), qH = new Quaternion(), qa = new Quaternion(), dreh = new Quaternion(), EINS = new Quaternion();
   const VORN = new Vector3(0, 0, 1);
 
@@ -203,34 +215,59 @@ export function createHand(rig: GestaltRig, links: boolean): Hand {
     get tippen() { return tippen; }, set tippen(x) { tippen = x; },
     get reiben() { return reiben; }, set reiben(x) { reiben = x; },
     get lang() { return lang; }, set lang(x) { lang = x; },
-    nimm(g, sek = 0.8) { griff = g; dauer = Math.max(0.05, sek); sofort = sek === 0; },
+    nimm(g, sek = 0.8) { griff = g; dauer = Math.max(0.05, sek * 1.35); sofort = sek === 0; neu = true; schwung.copy(tempo); },
     update(dt, zeit, zittern, spieler, form) {
       if (!form) return;
-      const frisch = w.x < 0.02 || sofort;
-      if (sofort) { sofort = false; w.setze(griff ? 1 : 0); }
-      w.zu(griff ? 1 : 0, dauer * (griff ? 1 : 1.15), dt);
+      if (!griff && !unterwegs) { neu = false; return; }
       if (griff) letzter = griff;
-      if (!letzter || (w.x < 0.002 && !griff)) return;
-      const g: Griffmass = GRIFFMASSE[letzter];
-      zielen(g, form, spieler);
-      // Hände halten nie ganz still, tastende wandern
-      const wander = letzter === 'gesicht' ? 0.016 : letzter === 'ansehen' ? 0.004 : letzter === 'falten' ? 0.005 : 0.0015, o = links ? 2.1 : 0;
-      p.x += wander * Math.sin(zeit * 0.83 + o); p.y += wander * 1.5 * Math.sin(zeit * 0.61 + o * 1.7) + zittern * 0.0035 * Math.sin(zeit * 47 + o); p.x += zittern * 0.003 * Math.sin(zeit * 39 + o);
-      const T = frisch ? 0 : dauer * 0.8;
-      [p.x, p.y, p.z].forEach((x, i) => (T ? ort[i].zu(x, letzter === griff && Math.abs(ort[i].v) < 0.02 ? 0.12 : T, dt) : ort[i].setze(x)));
-      [f.x, f.y, f.z].forEach((x, i) => (T ? fF[i].zu(x, T, dt) : fF[i].setze(x)));
-      [n.x, n.y, n.z].forEach((x, i) => (T ? nF[i].zu(x, T, dt) : nF[i].setze(x)));
-      const spiel = 0.1 * Math.sin(zeit * 0.9 + o) * (wander > 0.003 ? 1 : 0.3);
-      const flach = lang && (g.an === 'schenkel' || g.an === 'mitte') ? 0.35 : 1;
-      g.krumm.forEach((k0, i) => { const x = k0 * flach; return T ? kF[i].zu(x + spiel, T, dt) : kF[i].setze(x); });
-
+      if (!letzter) return;
+      const g: Griffmass = GRIFFMASSE[letzter], o = links ? 2.1 : 0;
+      // Wo die Hand in der Haltung dieses Bildes wäre
+      handOrt.copy(ellbogen.position).applyQuaternion(schulter.quaternion); beuge.copy(handOrt);
+      qa.copy(schulter.quaternion).multiply(ellbogen.quaternion);
+      handOrt.add(v.copy(hand.position).applyQuaternion(qa)); handQ.copy(qa).multiply(hand.quaternion);
+      richtung.copy(handOrt).normalize(); beuge.addScaledVector(richtung, -beuge.dot(richtung));
+      if (beuge.lengthSq() < 1e-6) beuge.set(0.3 * s, 0, -1);
+      beuge.normalize(); handOrt.add(schulter.position);
+      const ruhe0 = finger.rotation.z * -s, ruhe1 = spitze.rotation.z * -s;
+      if (!unterwegs) { unterwegs = true; k = 0; jetzt.p.copy(handOrt); jetzt.q.copy(handQ); jetzt.pol.copy(beuge); jetzt.krumm = [ruhe0, ruhe1]; schwung.set(0, 0, 0); neu = true; }
+      if (neu) { von.p.copy(jetzt.p); von.q.copy(jetzt.q); von.pol.copy(jetzt.pol); von.krumm = [...jetzt.krumm]; t = 0; }
+      t = sofort ? dauer : Math.min(dauer, t + dt);
+      const x = t / dauer, u = x * x * x * (10 + x * (6 * x - 15));
+      let ziel0 = ruhe0, ziel1 = ruhe1;
+      if (griff) {
+        zielen(g, form, spieler);
+        // Hände halten nie ganz still, tastende wandern
+        const wander = letzter === 'gesicht' ? 0.016 : letzter === 'ansehen' ? 0.004 : letzter === 'falten' ? 0.005 : 0.0015;
+        p.x += wander * Math.sin(zeit * 0.83 + o); p.y += wander * 1.5 * Math.sin(zeit * 0.61 + o * 1.7) + zittern * 0.0035 * Math.sin(zeit * 47 + o); p.x += zittern * 0.003 * Math.sin(zeit * 39 + o);
+        if (letzter === 'winken') { const welle = Math.sin(zeit * 6.4); f.x += s * 0.34 * welle; p.x += s * 0.03 * welle; f.normalize(); }
+        achsen(f, n, zielQ); achsen(v.set(0, -1, 0.12), vorn.set(-s, 0, 0), q0); zielQ.multiply(q0.invert());
+        const e = g.ellbogen ?? [0.55, -1, -0.15], spiel = 0.1 * Math.sin(zeit * 0.9 + o) * (wander > 0.003 ? 1 : 0.3), flach = lang && (g.an === 'schenkel' || g.an === 'mitte') ? 0.35 : 1;
+        pol.set(e[0] * s, e[1], e[2]).normalize(); ziel0 = g.krumm[0] * flach + spiel; ziel1 = g.krumm[1] * flach + spiel;
+      } else { p.copy(handOrt); zielQ.copy(handQ); pol.copy(beuge); }
+      // Den kürzeren Weg nur zu Beginn wählen und dabei bleiben, sonst springt die Hand mitten in einer halben Drehung auf die andere Seite
+      if ((neu ? von.q : vorQ).dot(zielQ) < 0) zielQ.set(-zielQ.x, -zielQ.y, -zielQ.z, -zielQ.w);
+      vorQ.copy(zielQ);
+      if (neu) weit = von.p.distanceTo(p);
+      neu = false; sofort = false;
+      // Wer mitten in der Bewegung umentscheidet, läuft erst aus
+      von.p.addScaledVector(schwung, dt); schwung.multiplyScalar(Math.exp(-dt / 0.16));
+      v.copy(jetzt.p);
+      jetzt.p.copy(von.p).lerp(p, u); jetzt.pol.copy(von.pol).lerp(pol, u);
+      // Von der Tasche zum Ohr geht es außen am Körper vorbei, nicht hindurch
+      const bogen = Math.sin(Math.PI * u) * Math.min(0.08, weit * 0.16);
+      jetzt.p.x += s * bogen * 0.7; jetzt.p.z += bogen;
+      drehen(von.q, zielQ, u, jetzt.q);
+      jetzt.krumm = [von.krumm[0] + (ziel0 - von.krumm[0]) * u, von.krumm[1] + (ziel1 - von.krumm[1]) * u];
+      if (dt > 0 && x < 1 && x > 0.02) tempo.copy(jetzt.p).sub(v).divideScalar(dt); else tempo.set(0, 0, 0);
+      k = griff ? (dauer < 0.1 ? 1 : Math.min(1, k + dt / 0.3)) : Math.min(k, (dauer - t) / Math.min(0.3, dauer));
+      if (!griff && t >= dauer) { unterwegs = false; return; }
       // Schulter und Ellbogen
       const a = ellbogen.position.length(), b = hand.position.length();
-      ziel.set(ort[0].x, ort[1].x, ort[2].x).sub(schulter.position);
+      ziel.copy(jetzt.p).sub(schulter.position);
       const d = Math.min((a + b) * 0.995, Math.max(Math.abs(a - b) + 0.05, ziel.length()));
       richtung.copy(ziel).normalize(); ziel.copy(richtung).multiplyScalar(d);
-      const e = g.ellbogen ?? [0.55, -1, -0.15];
-      pol.set(e[0] * s, e[1], e[2]); pol.addScaledVector(richtung, -pol.dot(richtung)).normalize();
+      pol.copy(jetzt.pol); pol.addScaledVector(richtung, -pol.dot(richtung)).normalize();
       const co = (a * a + d * d - b * b) / (2 * a * d), si = Math.sqrt(Math.max(0, 1 - co * co));
       oben.copy(richtung).multiplyScalar(co).addScaledVector(pol, si);
       unten.copy(ziel).addScaledVector(oben, -a).normalize();
@@ -247,23 +284,21 @@ export function createHand(rig: GestaltRig, links: boolean): Hand {
       qS.premultiply(qa.setFromUnitVectors(v.normalize(), richtung));
 
       // Hand: Finger und Fläche, die Drehung teilt sich mit dem Unterarm
-      f.set(fF[0].x, fF[1].x, fF[2].x).normalize(); n.set(nF[0].x, nF[1].x, nF[2].x);
-      achsen(f, n, qH); achsen(v.set(0, -1, 0.12), vorn.set(-s, 0, 0), q0);
-      qH.multiply(q0.invert());
+      qH.copy(jetzt.q);
       qa.copy(qS).multiply(qE).invert(); qH.premultiply(qa);
       v.copy(hand.position).normalize();
       if (qH.w < 0) qH.set(-qH.x, -qH.y, -qH.z, -qH.w);
-      const t = qH.x * v.x + qH.y * v.y + qH.z * v.z;
-      dreh.set(v.x * t, v.y * t, v.z * t, qH.w).normalize();
+      const um = qH.x * v.x + qH.y * v.y + qH.z * v.z;
+      dreh.set(v.x * um, v.y * um, v.z * um, qH.w).normalize();
       qa.copy(EINS).slerp(dreh, 0.55);
       qE.multiply(qa); qH.premultiply(qa.invert());
       const winkel = 2 * Math.acos(Math.min(1, Math.abs(qH.w)));
       if (winkel > 1.35) qH.slerp(EINS, 1 - 1.35 / winkel);
 
-      const k = Math.min(1, Math.max(0, w.x));
+      k = Math.max(0, k);
       schulter.quaternion.slerp(qS, k); ellbogen.quaternion.slerp(qE, k); hand.quaternion.slerp(qH, k);
-      finger.rotation.z += (-s * kF[0].x - finger.rotation.z) * k; spitze.rotation.z += (-s * kF[1].x - spitze.rotation.z) * k;
-      if (tippen > 0) { const t = tippen * Math.pow(Math.max(0, Math.sin(zeit * 13)), 2) * (Math.sin(zeit * 2.3) > -0.5 ? 1 : 0); finger.rotation.z += s * 0.2 * t * k; spitze.rotation.z += s * 0.1 * t * k; }
+      finger.rotation.z += (-s * jetzt.krumm[0] - finger.rotation.z) * k; spitze.rotation.z += (-s * jetzt.krumm[1] - spitze.rotation.z) * k;
+      if (tippen > 0) { const tipp = tippen * Math.pow(Math.max(0, Math.sin(zeit * 13)), 2) * (Math.sin(zeit * 2.3) > -0.5 ? 1 : 0); finger.rotation.z += s * 0.2 * tipp * k; spitze.rotation.z += s * 0.1 * tipp * k; }
     },
   };
 }
