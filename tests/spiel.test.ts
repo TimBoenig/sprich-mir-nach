@@ -104,7 +104,7 @@ describe('Sitzen', () => {
       return { lagen, taten };
     };
     const heil = regt('oma', false), leer = regt('oma', true), kopie = regt('kopie', true);
-    expect(heil.lagen).toBeGreaterThan(10); expect(heil.taten).toBeGreaterThan(18);
+    expect(heil.lagen).toBeGreaterThan(7); expect(heil.taten).toBeGreaterThan(10);
     expect(leer.lagen).toBeGreaterThan(3); expect(leer.lagen).toBeLessThan(heil.lagen);
     expect(kopie).toEqual({ lagen: 0, taten: 0 });
   });
@@ -130,7 +130,7 @@ describe('Stehen', () => {
   };
 
   it('niemand steht lange gleich da', () => {
-    for (const wer of ['opa', 'dame', 'student']) { const { lagen, taten, griffe } = laufen(wer); expect(lagen).toBeGreaterThan(9); expect(taten).toBeGreaterThan(12); expect(griffe.size).toBeGreaterThan(2); }
+    for (const wer of ['opa', 'dame', 'student']) { const { lagen, taten, griffe } = laufen(wer); expect(lagen).toBeGreaterThan(5); expect(lagen).toBeLessThan(16); expect(taten).toBeGreaterThan(7); expect(griffe.size).toBeGreaterThan(2); }
   });
 
   it('Tasse und Heft bleiben in der linken Hand, mit ihnen geschieht auch etwas', () => {

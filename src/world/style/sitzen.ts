@@ -13,8 +13,6 @@ const AUFLAGEN: Record<Auflage, [Griff, Griff]> = {
   schoss: ['schoss', 'schoss2'], gefaltet: ['gefaltet', 'gefaltet2'], schenkel: ['schenkel', 'schenkel'], knie: ['knie', 'knie'], gemischt: ['knie', 'schenkel2'],
 };
 export const ROCK = new Set(['oma', 'sekretaerin', 'dame', 'mutter', 'margit']);
-/** Handlungen aus `GESTEN` (gestaltMotion.ts), die im Sitzen gehen. */
-const GESTEN_IM_SITZEN = ['uhr', 'kragen'];
 
 /** Ein Bein mit dem Fuß am Boden. `vor`: Winkel des Unterschenkels, nach vorn positiv. Je weiter er schräg steht, desto tiefer sinkt das Knie. */
 export function sitzbein(vor: number): { huefte: number; knie: number } {
@@ -35,7 +33,7 @@ export interface Sitz {
   /** Zugabe zum rechten Oberschenkel, wenn der Fuß wippt. */
   wippen: number;
   /** `ruhig`: Er redet oder jemand führt ihn, dann keine eigenen Einfälle. Zurück kommt eine Handlung, die jetzt beginnt. */
-  update(dt: number, leer: boolean, ruhig: boolean): { griff: Griff; dauer: number } | { geste: string } | null;
+  update(dt: number, leer: boolean, ruhig: boolean): { griff: Griff; dauer: number; links?: boolean } | null;
 }
 
 export function createSitz(wer: string, leerAmAnfang: boolean, rnd: () => number): Sitz {
@@ -62,8 +60,8 @@ export function createSitz(wer: string, leerAmAnfang: boolean, rnd: () => number
       shoulderL: [-0.32, 0.25, -0.06], shoulderR: [-0.32, -0.25, 0.06], elbowL: 0.95, elbowR: 0.95,
       hipL: [l.huefte, 0.04 + dreh, -weit], hipR: [r.huefte, -0.04 + dreh, weit], kneeL: l.knie, kneeR: r.knie,
     };
-    traege = erste ? 0.3 : leer ? 1.8 : 0.75 + rnd() * 0.4;
-    wechselIn = leer ? 11 + rnd() * 16 : 6 + rnd() * 9;
+    traege = erste ? 0.3 : leer ? 1.9 : 1.15 + rnd() * 0.5;
+    wechselIn = leer ? 13 + rnd() * 18 : 10 + rnd() * 13;
   };
   setzen(leerAmAnfang, true);
 
@@ -84,7 +82,7 @@ export function createSitz(wer: string, leerAmAnfang: boolean, rnd: () => number
       if (ruhig) return null;
       if ((wechselIn -= dt) <= 0) { setzen(leer, false); handlungIn = Math.max(handlungIn, 1.8); }
       if ((handlungIn -= dt) > 0) return null;
-      handlungIn = leer ? 7 + rnd() * 12 : 4 + rnd() * 6;
+      handlungIn = leer ? 9 + rnd() * 14 : 7 + rnd() * 10;
       const liegt = auflage === 'schenkel' || auflage === 'knie' || auflage === 'gemischt';
       const was = rnd();
       if (leer || was < 0.45) {
@@ -93,8 +91,8 @@ export function createSitz(wer: string, leerAmAnfang: boolean, rnd: () => number
         spiel = spielArt === 1 ? 1.8 + rnd() : 1.6 + rnd() * 2.4; spielT = 0; hand = waehle(['L', 'R'] as const);
         return null;
       }
-      if (was < 0.8) return { griff: waehle(EIGENHEIT[wer] ?? ['mund', 'wange']), dauer: 1.5 + rnd() * 1.6 };
-      return { geste: waehle(GESTEN_IM_SITZEN) };
+      if (was < 0.8) return { griff: waehle(EIGENHEIT[wer] ?? ['mund', 'wange']), dauer: 2 + rnd() * 1.8 };
+      return rnd() < 0.5 ? { griff: 'uhr', dauer: 2.2, links: true } : { griff: 'kragen', dauer: 1.6 };
     },
   };
 }

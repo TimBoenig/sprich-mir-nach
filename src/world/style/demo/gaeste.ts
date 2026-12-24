@@ -50,7 +50,7 @@ namen.forEach((wer, i) => {
     if (hat) (fig.userData.rig as GestaltRig).handL.add(createMitbringsel(hat, (f) => new MeshStandardMaterial({ color: ({ orange: 0xc96f2a, brown: 0x3a2214, cream: 0xead9b0, petrol: 0x2f6f74 } as Record<string, number>)[f] ?? 0xe2b04a })));
     const m = createGestaltMotion(fig, { seed: ((i * 37 + Number(q.get('saat') ?? 5)) % 100) / 100, hat }); m.setPose('locker');
     const griff = q.get('griff')?.split(',')[i] as Griff | undefined, zweit: Partial<Record<Griff, Griff>> = { ruecken: 'ruecken2', bauch: 'bauch2', tasche: 'tasche' };
-    if (griff) m.setSpiel(hat ? (griff === 'blaettern' ? { links: 'heft', rechts: griff } : { links: griff }) : { rechts: griff, links: zweit[griff] }, 0.2);
+    if (griff) m.setSpiel(hat ? (griff === 'blaettern' ? { links: 'heft', rechts: griff } : { links: griff }) : griff === 'uhr' ? { links: griff } : { rechts: griff, links: zweit[griff] }, 0.2);
     h.rotation.y += Number(q.get('drehen') ?? 0);
     if (hat === 'heft') m.setInteresse([0, 0.45]);
     motionen.push(m);
@@ -72,4 +72,26 @@ let zeit = 0;
 const schritt = (dt: number): void => { zeit += dt; motionen.forEach((m) => m.update(dt, zeit, sense)); renderer.render(scene, cam); };
 for (const ende = Number(q.get('sitzt') ?? q.get('steht') ?? 0); zeit < ende;) { zeit += 1 / 30; motionen.forEach((m) => m.update(1 / 30, zeit, sense)); }
 renderer.render(scene, cam); renderer.render(scene, cam);
-Object.assign(window, { __ready: true, __g: { scene, renderer, cam }, __schritt: schritt });
+/** Höchsttempo je Figur, wenn der Spieler nach 5 s hinter sie tritt: Drehung (Grad/s), Kopf (Grad/s), Hände (m/s), größter Ruck eines tragenden Fußes (cm je Bild), jeweils mit der Sekunde. */
+const mess = (sek: number): unknown => motionen.map((m, i) => {
+  const rig = figuren[i].userData.rig as GestaltRig, body = figuren[i].userData.body as Group, v = new Vector3(), alt: Record<string, Vector3> = {}, boden: Record<string, number> = {}, max: Record<string, number> = {}, q = body.quaternion.clone(), kopf = body.quaternion.clone(), k2 = kopf.clone();
+  const ort = figuren[i].getWorldPosition(new Vector3()), dir = figuren[i].getWorldDirection(new Vector3());
+  const wann: Record<string, number> = {};
+  let t = 0;
+  const merk = (n: string, x: number): void => { if (x > (max[n] ?? -1)) { max[n] = x; wann[n] = t; } };
+  for (; t < sek; t += 1 / 60) {
+    zeit += 1 / 60;
+    const hinten = t > 5 ? -1.4 : 6;
+    sense.camPos.copy(ort).addScaledVector(dir, hinten); sense.camPos.y = 1.6; sense.camDir.copy(ort).sub(sense.camPos).setY(0).normalize();
+    q.copy(body.quaternion); m.update(1 / 60, zeit, sense); figuren[i].updateWorldMatrix(true, true);
+    merk('dreh', body.quaternion.angleTo(q) * 60 * 57.3);
+    rig.head.getWorldQuaternion(k2); if (t > 0) merk('kopf', k2.angleTo(kopf) * 60 * 57.3); kopf.copy(k2);
+    for (const n of ['handL', 'handR', 'footL', 'footR'] as const) {
+      rig[n].getWorldPosition(v);
+      if (alt[n]) { const d = v.distanceTo(alt[n]); if (n.startsWith('hand')) merk(n, d * 60); else if (v.y < (boden[n] ??= v.y) + 0.004 && alt[n].y < boden[n] + 0.004) merk(n, d * 100); }
+      (alt[n] ??= new Vector3()).copy(v);
+    }
+  }
+  return Object.fromEntries(Object.entries(max).map(([k, x]) => [k, [+x.toFixed(2), +wann[k].toFixed(2)]]));
+});
+Object.assign(window, { __mess: mess, __ready: true, __g: { scene, renderer, cam }, __schritt: schritt });
