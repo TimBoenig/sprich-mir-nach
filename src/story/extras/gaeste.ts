@@ -26,8 +26,8 @@ const WARTENDE: readonly Platz[] = [
   { id: 'gast_wartet_1', room: 'wartezimmer', x: 3.3, z: 3.73, rot: 39, params: { wie: 'warte_r_sofa', pose: 'sitzen' } },
   { id: 'gast_wartet_2', room: 'wartezimmer', x: 2.95, z: 5.4, rot: 180, params: { wer: 'oma', pose: 'sitzen' } },
   { id: 'gast_wartet_3', room: 'wartezimmer', x: 1.55, z: 0.55, rot: 180, params: { wer: 'dame', pose: 'locker' } },
-  { id: 'gast_wartet_4', room: 'wartezimmer', x: 4.4, z: 2.35, rot: 90, params: { wer: 'vertreter', pose: 'locker' } },
-  { id: 'gast_wartet_5', room: 'wartezimmer', x: 0.95, z: 4.65, rot: -120, params: { wer: 'student', pose: 'locker' } },
+  { id: 'gast_wartet_4', room: 'wartezimmer', x: 4.4, z: 2.35, rot: 90, params: { wer: 'vertreter', pose: 'locker', hat: 'becher' } },
+  { id: 'gast_wartet_5', room: 'wartezimmer', x: 0.95, z: 4.65, rot: -120, params: { wer: 'student', pose: 'locker', hat: 'heft' } },
 ];
 const MARGIT: Platz = { id: 'scheibe_margit', room: 'regie', x: 3.2, z: 0.4, rot: 190, params: { wer: 'margit', pose: 'gerade' } };
 const HERR: Platz = { id: 'gast_winkt', room: 'sonnengang', x: 1.5, z: 3.6, rot: 180, params: { wer: 'herr', pose: 'gerade', solid: true } };
@@ -69,7 +69,7 @@ export function laechelnBleibt(s: Script): void {
 // ------------------------------------------------------------------ 2. Alle zugleich
 /** Jeder sieht irgendwohin, nur nicht zum Spieler: aufs Heft, auf die Bilder, aus dem Fenster. */
 const BLICK: readonly (readonly [number, number])[] = [[-8, 16], [14, 20], [10, -12], [-6, 4], [12, 14]];
-const warten = (s: Script): void => WARTENDE.forEach((p, i) => { const a = api(s, p); a?.setHead?.(BLICK[i][0], BLICK[i][1], 0); a?.setFace?.(null); });
+const warten = (s: Script): void => WARTENDE.forEach((p, i) => { const a = api(s, p); a?.setInteresse?.(BLICK[i][0], BLICK[i][1]); a?.setFace?.(null); });
 export const wartende = (s: Script): void => { stell(s, ...WARTENDE); warten(s); };
 
 /** Während `durchsage` läuft: In der Sekunde, in der die Nummer fällt, drehen sich alle um. */

@@ -146,6 +146,18 @@ Tim am 24.12.: Die Handhaltung im Sitzen sei unnatürlich, und die Leute säßen
 - Der Kopf wandert bei allen Gästen leise, auch im Stehen und wenn die Regie ihn führt.
 - **Ansehen:** `node tools/figur/sitzen.mjs film.mp4 --wer oma,student --leer`, Standbild mit `demo/gaeste.html?sitzt=8`.
 
+## Stehen
+
+Tim am 24.12.: Die Menschen am Anfang fühlten sich wie Puppen an. Sie sahen stur auf einen Punkt, ließen die Arme hängen und bemerkten niemanden.
+
+- **Hände** (`stehen.ts`, nur heile Gäste aus `GAESTE`): Hand in der Hüfte, in der Tasche, Hände im Rücken, vor dem Bauch, an den Arm gefasst. Was zu wem passt, steht in `ART`. Alle 7 bis 17 Sekunden stellt man sich anders hin (`eigenart` mit neuer `lage`), dazwischen Brille, Haar, Uhr, Kragen.
+- **Etwas in der Hand** (`mitbringsel.ts`): Parameter `hat: 'becher' | 'heft'`. Aus der Tasse wird getrunken, im Heft gelesen und geblättert. Wer beim Lesen gestört wird, lässt es sinken.
+- **Beschäftigt** (`setInteresse(gier, nicken)`): Dorthin sieht jemand meistens. Anders als mit `setHead` lebt der Kopf weiter und bemerkt den Spieler. Für alles, was nur wartet, `setInteresse` nehmen, `setHead` nur für Regie.
+- **Der Spieler kommt näher:** Wer ihn sieht, grüßt. Steht er eine halbe Sekunde dichter als 2,3 m hinter oder neben einem, dreht der sich mit Schritten um und nach ein paar Sekunden zurück. Unter 1,2 m lehnt man sich zurück.
+- Mit gesetztem Gesicht (`setFace`) oder geführtem Kopf hören die eigenen Einfälle auf. Das braucht der Grusel: Die Frau am Empfang erstarrt beim Lächelfoto.
+- Der Saum von Sakkos und Pullovern steht vorn etwas ab und das freie Bein nur wenig vor, sonst sticht der Schenkel durch.
+- **Ansehen:** `demo/gaeste.html?steht=8&wer=vertreter,student&hat=becher,heft`, einzelne Griffe mit `&griff=huefte,ruecken`.
+
 ## Gesicht, Blick und Lippen
 
 - **Lippen** (`style/lippen.ts`): Aus dem Text der Zeile wird eine Folge von Mundbildern, die Aufnahme sagt über ihre Lautstärke, wie weit sie ist und wie weit der Mund aufgeht. In Pausen ist er zu. `voiceSource.ts` ruft je Bild `api.lippen(text, stelle, pegel)` der sprechenden Figur auf. Ohne Aufnahme läuft ein gleichmäßiger Ersatz. Lautlos bleibt, wer nicht als Requisite im Raum steht, und die Schlafenden im Schlafsaal (Kopf unter der Decke).

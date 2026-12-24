@@ -94,7 +94,14 @@ function langerSchoss(kopf: FigurKopf, pos: Float32Array, si: Uint8Array, sw: Ui
   const g = (n: Gelenk): number => GELENKE.indexOf(n), hueft = kopf.joints[g('hipL')][1], knie = kopf.joints[g('kneeL')][1], glatt = (x: number, a: number, b: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   let unten = Infinity;
   for (let i = saum[0]; i < saum[0] + saum[1]; i++) unten = Math.min(unten, pos[i * 3 + 1]);
-  if (unten > hueft - 0.25) return;
+  if (unten > hueft - 0.25) {
+    // Sakko oder Pullover: Der Saum steht vorn etwas ab, sonst sieht er ausgefranst aus, sobald ein Bein vorsteht
+    for (let i = saum[0]; i < saum[0] + saum[1]; i++) {
+      const x = pos[i * 3], z = pos[i * 3 + 2], ab = 0.014 * glatt(pos[i * 3 + 1], unten + 0.16, unten + 0.03) * glatt(z, -0.06, 0.03), l = Math.hypot(x, z) || 1;
+      pos[i * 3] += (x / l) * ab * 0.6; pos[i * 3 + 2] += (z / l) * ab;
+    }
+    return;
+  }
   // Endet der Rock am Knie, fällt der Saum im Sitzen vorn darüber, statt in der Mitte offen zu stehen
   const kurz = unten > knie - 0.1 ? 0.8 : 0;
   for (let i = saum[0]; i < saum[0] + saum[1]; i++) {

@@ -1,5 +1,6 @@
 import type { Griff } from './haende';
 import type { GestaltPose } from './gestalten';
+import { EIGENHEIT } from './stehen';
 
 /**
  * Wie jemand sitzt und was er dabei tut (docs/figuren.md, Sitzen).
@@ -11,11 +12,7 @@ type Auflage = 'schoss' | 'gefaltet' | 'schenkel' | 'knie' | 'gemischt';
 const AUFLAGEN: Record<Auflage, [Griff, Griff]> = {
   schoss: ['schoss', 'schoss2'], gefaltet: ['gefaltet', 'gefaltet2'], schenkel: ['schenkel', 'schenkel'], knie: ['knie', 'knie'], gemischt: ['knie', 'schenkel2'],
 };
-const ROCK = new Set(['oma', 'sekretaerin', 'dame', 'mutter', 'margit']);
-/** Was diese Person mit den Händen im Gesicht zu tun hat. */
-const EIGENHEIT: Record<string, Griff[]> = {
-  oma: ['brille', 'mund'], opa: ['brille', 'wange'], sekretaerin: ['brille', 'ohr'], lehrer: ['brille', 'mund'], maedel: ['ohr', 'wange'], dame: ['ohr', 'wange'], mutter: ['ohr', 'herz'], vertreter: ['mund', 'auge'], herr: ['mund', 'wange'], student: ['ohr', 'mund'], margit: ['brille', 'falten'],
-};
+export const ROCK = new Set(['oma', 'sekretaerin', 'dame', 'mutter', 'margit']);
 /** Handlungen aus `GESTEN` (gestaltMotion.ts), die im Sitzen gehen. */
 const GESTEN_IM_SITZEN = ['uhr', 'kragen'];
 
