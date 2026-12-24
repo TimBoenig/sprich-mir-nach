@@ -55,7 +55,7 @@ describe('Mappe als Buch', () => {
       bus: { on: () => () => {}, emit: () => {} },
       director: { current: 'act4.room', act: 'act4' },
       input: { enabled: true, device: 'keyboard', label: () => 'M', getBinding: () => ['KeyM'] },
-      time, timers: { wait: () => Promise.resolve() }, settings: {},
+      time, timers: { wait: () => Promise.resolve(), after: () => 0 }, settings: {},
       pause: () => { time.paused = true; }, resume: () => { time.paused = false; }, lockPointer: () => {},
     } as unknown as GameContext;
     mappe = createMappe(ctx);

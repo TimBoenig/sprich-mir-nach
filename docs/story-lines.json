@@ -354,7 +354,7 @@
    "speaker": "JUNA",
    "text": "Steck es dir an. Das bist jetzt du, hier bei uns. Geh schon mal ins Wartezimmer, ich wärme die Bänder vor. Bis gleich!",
    "section": "A1.2 Empfang (R02)",
-   "direction": "summt. „Bis gleich\" ist ihr Abschied, immer",
+   "direction": "summt. „Bis gleich“ ist ihr Abschied, immer",
    "hum": true
   },
   {
@@ -396,14 +396,14 @@
   {
    "id": "A1_WAR_06",
    "speaker": "SCHILD",
-   "text": "Zeitschrift „Hör zu, bleib da\", Ausgabe November. Titelgeschichte: Nie wieder Abschied. Ein Besuch bei Dr. Morgenroth.",
+   "text": "Zeitschrift „Hör zu, bleib da“, Ausgabe November. Titelgeschichte: Nie wieder Abschied. Ein Besuch bei Dr. Morgenroth.",
    "section": "A1.3 Wartezimmer (R03)",
    "direction": "Zeitschrift auf dem Tisch, lesbar"
   },
   {
    "id": "A1_WAR_07",
    "speaker": "SCHILD",
-   "text": "„Ein Mensch ist, was er sagt und wie er dabei schaut. Beides kann man aufheben.\" Dr. A. Morgenroth",
+   "text": "„Ein Mensch ist, was er sagt und wie er dabei schaut. Beides kann man aufheben.“ Dr. A. Morgenroth",
    "section": "A1.3 Wartezimmer (R03)",
    "direction": "Zitat in der Zeitschrift"
   },
@@ -591,7 +591,7 @@
   {
    "id": "A1_STI_S1",
    "speaker": "JUNA",
-   "text": "Sprich mir nach: „Guten Morgen, ich bin's.\"",
+   "text": "Sprich mir nach: „Guten Morgen, ich bin's.“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Aufnahme `S1`",
    "hum": true
@@ -599,7 +599,7 @@
   {
    "id": "A1_STI_S2",
    "speaker": "JUNA",
-   "text": "Sprich mir nach: „Mach dir keine Sorgen.\"",
+   "text": "Sprich mir nach: „Mach dir keine Sorgen.“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Aufnahme `S2`",
    "hum": true
@@ -607,7 +607,7 @@
   {
    "id": "A1_STI_S3",
    "speaker": "JUNA",
-   "text": "Sprich mir nach: „Ich bin gleich bei dir.\"",
+   "text": "Sprich mir nach: „Ich bin gleich bei dir.“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Aufnahme `S3`",
    "hum": true
@@ -615,7 +615,7 @@
   {
    "id": "A1_STI_S4",
    "speaker": "JUNA",
-   "text": "Sprich mir nach: „Du kannst die Augen jetzt aufmachen.\"",
+   "text": "Sprich mir nach: „Du kannst die Augen jetzt aufmachen.“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Aufnahme `S4`",
    "hum": true
@@ -623,7 +623,7 @@
   {
    "id": "A1_STI_S5",
    "speaker": "JUNA",
-   "text": "Sprich mir nach: „Hier ist niemand.\"",
+   "text": "Sprich mir nach: „Hier ist niemand.“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Aufnahme `S5`",
    "hum": true
@@ -631,7 +631,7 @@
   {
    "id": "A1_STI_S6",
    "speaker": "JUNA",
-   "text": "Sprich mir nach: „Komm her.\"",
+   "text": "Sprich mir nach: „Komm her.“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Aufnahme `S6`",
    "hum": true
@@ -639,7 +639,7 @@
   {
    "id": "A1_STI_S7",
    "speaker": "JUNA",
-   "text": "Und der letzte. Sprich mir nach: „Ich bin es wirklich.\"",
+   "text": "Und der letzte. Sprich mir nach: „Ich bin es wirklich.“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Aufnahme `S7`",
    "hum": true
@@ -678,7 +678,7 @@
   {
    "id": "A1_STI_11",
    "speaker": "JUNA",
-   "text": "Warum gerade diese Sätze? Weil es die sind, die man am meisten vermisst. Niemand vermisst Reden. Man vermisst „Ich bin gleich bei dir\".",
+   "text": "Warum gerade diese Sätze? Weil es die sind, die man am meisten vermisst. Niemand vermisst Reden. Man vermisst „Ich bin gleich bei dir“.",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Nach S7",
    "hum": true
@@ -724,7 +724,7 @@
   {
    "id": "A1_STI_12",
    "speaker": "JUNA",
-   "text": "Jetzt ganz leise. Flüstern. So, dass nur das Mikrofon es hört: „Schlaf gut.\"",
+   "text": "Jetzt ganz leise. Flüstern. So, dass nur das Mikrofon es hört: „Schlaf gut.“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt, flüstert selbst. Aufnahme `FLUESTERN`",
    "hum": true
@@ -732,7 +732,7 @@
   {
    "id": "A1_STI_14",
    "speaker": "JUNA",
-   "text": "Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?\"",
+   "text": "Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Im Sonnengang, gleich nach der Kabine. Aufnahme `LAUT`. Ganz hinten steht wirklich jemand: Er dreht sich um und winkt",
    "hum": true
@@ -787,7 +787,7 @@
   {
    "id": "A1_STI_21",
    "speaker": "JUNA",
-   "text": "Kleine Pause für die Ohren. Was sagt ein Tonband, wenn es müde ist? … „Ich spul mich mal kurz zurück.\"",
+   "text": "Kleine Pause für die Ohren. Was sagt ein Tonband, wenn es müde ist? … „Ich spul mich mal kurz zurück.“",
    "section": "A1.4 Stimmkabine (R05, R06)",
    "direction": "summt. Wartet zwei Sekunden auf Lachen, Aufnahme `LACHEN`",
    "hum": true
@@ -914,7 +914,7 @@
    "speaker": "JUNA",
    "text": "Augen zu. … Eins. … Zwei.",
    "section": "A1.5 Lichtstudio (R07)",
-   "direction": "summt. Bild wird schwarz. Bei „Zwei\" beginnen nackte Schritte im Raum",
+   "direction": "summt. Bild wird schwarz. Bei „Zwei“ beginnen nackte Schritte im Raum",
    "hum": true
   },
   {
@@ -2692,7 +2692,7 @@
    "speaker": "FALSCHE_JUNA",
    "text": "Bitte. Ich mach mir Sorgen um dich.",
    "section": "A3.3 Die falsche Juna",
-   "direction": "kein Summen. Nach sechzehn Sekunden. Zusammengeschnitten, man hört den Schnitt vor „Sorgen\""
+   "direction": "kein Summen. Nach sechzehn Sekunden. Zusammengeschnitten, man hört den Schnitt vor „Sorgen“"
   },
   {
    "id": "A3_FAL_06",
@@ -4692,7 +4692,7 @@
   {
    "id": "A4_JUN_C5",
    "speaker": "UI",
-   "text": "Sprich ins Mikrofon: „Auf Wiedersehen.\" (kostet 10 %)",
+   "text": "Sprich ins Mikrofon: „Auf Wiedersehen.“ (kostet 10 %)",
    "section": "A4.3 Junas Zimmer (R17)",
    "direction": "Wahl. Man kann auch gehen"
   },
@@ -4709,7 +4709,7 @@
    "speaker": "JUNA",
    "text": "…",
    "section": "A4.3 Junas Zimmer (R17)",
-   "direction": "Sie summt nicht. Lange Stille. Dann spielt sie den eben aufgenommenen Clip ab, in der Stimme des Spielers: „Auf Wiedersehen.\" Dann noch einmal, und beim zweiten Mal liegt ihre eigene Stimme darunter",
+   "direction": "Sie summt nicht. Lange Stille. Dann spielt sie den eben aufgenommenen Clip ab, in der Stimme des Spielers: „Auf Wiedersehen.“ Dann noch einmal, und beim zweiten Mal liegt ihre eigene Stimme darunter",
    "hum": true
   },
   {
@@ -4808,7 +4808,7 @@
    "speaker": "UI",
    "text": "(Stille. Nichts sagt dir, dass es vorbei ist.)",
    "section": "A4.3 Junas Zimmer (R17)",
-   "direction": "Sekunde 60 bis 70. Kein Summen, kein „Jetzt\". Wer wartet, bis es zehn Sekunden still war, hat bestanden"
+   "direction": "Sekunde 60 bis 70. Kein Summen, kein „Jetzt“. Wer wartet, bis es zehn Sekunden still war, hat bestanden"
   },
   {
    "id": "A4_LIED_F",
@@ -6460,7 +6460,7 @@
    "speaker": "UI",
    "text": "Ich habe Margits Namensschild. Gesicht und Name, mehr braucht sie nicht.",
    "section": "Fundstücke, Fassung 3",
-   "direction": "nach `A3_SCL_08`"
+   "direction": "sobald man es genommen hat"
   },
   {
    "id": "NOTIZ_DAVOR",
@@ -7230,7 +7230,7 @@
   {
    "id": "ZIEL_DIA_1",
    "speaker": "UI",
-   "text": "Geh durch die Maske in den Sendesaal",
+   "text": "Geh durch den Maskenraum in den Sendesaal",
    "section": "Ziele Fassung 5"
   },
   {
@@ -7538,7 +7538,7 @@
   {
    "id": "ZIEL_DUN_7",
    "speaker": "UI",
-   "text": "Nimm ein Bild von der Leine. Nur dieses eine bleibt.",
+   "text": "Nimm ein Bild von der Leine. Nur dieses eine bleibt",
    "section": "Ziele Fassung 3"
   },
   {
@@ -7737,7 +7737,7 @@
   {
    "id": "ZIEL_ANR_4",
    "speaker": "UI",
-   "text": "Schüttel den Kopf",
+   "text": "Schüttle den Kopf",
    "section": "Ziele Fassung 3"
   },
   {
@@ -8230,7 +8230,7 @@
    "speaker": "UI",
    "text": "Das hast du ihm gegeben",
    "section": "Oberfläche: Menü, Pause, Protokoll, Einstellungen",
-   "direction": "`fail.gave`, mit „du\", weil es persönlich ist"
+   "direction": "`fail.gave`, mit „du“, weil es persönlich ist"
   },
   {
    "id": "UI_PROT_03",
@@ -8996,7 +8996,7 @@
   {
    "id": "ZIEL_VER_2",
    "speaker": "UI",
-   "text": "Still sein. Sieh durch die Schlitze, wo es ist.",
+   "text": "Still sein. Sieh durch die Schlitze, wo es ist",
    "section": "Fassung 6: Uhr, Versteck, Flucht und der siebte Satz"
   },
   {

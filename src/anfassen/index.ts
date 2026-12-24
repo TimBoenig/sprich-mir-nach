@@ -7,6 +7,7 @@ import { defineModule, type GameContext } from '@core';
 import type { World } from '../world/World';
 import { alleDinge, type Ding, type Umwelt } from './dinge';
 import { eigeneAufnahme } from './logik';
+import { strom, type Strom } from './strom';
 
 type Ton = { play(id: string, o?: { position?: THREE.Vector3; volume?: number }): unknown };
 const AKTE = ['act1', 'act2', 'act3', 'act4'];
@@ -22,7 +23,7 @@ export default defineModule({
     const welt = (): World | null => (ctx.services.tryGet('worldStage') as { world?: World } | null)?.world ?? null;
     const ziele = new Set<number>(), laufend = new Set<string>();
     const auge = new THREE.Vector3(), blick = new THREE.Vector3(), hin = new THREE.Vector3();
-    let nr = 0, dinge: Ding[] | null = null, gebaut: World | null = null;
+    let nr = 0, dinge: Ding[] | null = null, haus: Strom | null = null, gebaut: World | null = null;
     const offs: (() => void)[] = [], angebote: (() => void)[] = [];
 
     const imSpiel = (): boolean => AKTE.includes(ctx.director.act);
@@ -59,6 +60,8 @@ export default defineModule({
       while (angebote.length) angebote.pop()!();
       gebaut = w;
       dinge = alleDinge(umwelt(w));
+      haus?.aus();
+      haus = strom(umwelt(w));
       for (const d of dinge) anbieten(w, d);
     };
     const LEER = new THREE.Group();
@@ -69,6 +72,7 @@ export default defineModule({
         ziele.clear(); laufend.clear();
         aufbauen();
         for (const d of dinge ?? []) d.abschnitt?.(to);
+        haus?.abschnitt();
       }),
       // Ein Ziel mit Mikro oder Kamera läuft: Hände weg, sonst stört es die Aufnahme.
       ctx.bus.on('story:goal', (g) => { if (!g.clear && g.sense) ziele.add(g.id); else ziele.delete(g.id); }),
@@ -80,6 +84,7 @@ export default defineModule({
     );
     bild = (dt) => {
       if (!dinge || !gebaut || !imSpiel()) return;
+      haus?.update(dt);
       for (const d of dinge) {
         const p = gebaut.prop(d.prop);
         if (!p || p.roomId !== gebaut.currentRoom) continue;
@@ -87,7 +92,7 @@ export default defineModule({
         try { d.update?.(dt); } catch (e) { console.error(`[anfassen] ${d.prop}`, e); dinge = dinge.filter((x) => x !== d); }
       }
     };
-    ende = () => { for (const off of [...offs, ...angebote]) off(); };
+    ende = () => { for (const off of [...offs, ...angebote]) off(); haus?.aus(); };
   },
   update(dt) { bild?.(dt); },
   dispose() { ende?.(); bild = ende = null; },

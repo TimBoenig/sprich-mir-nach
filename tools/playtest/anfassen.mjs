@@ -14,6 +14,7 @@ const FAELLE = [
   ['act1.waiting', 'empfang_anmeldung', 0.9, 0.05, [0.3]], ['act1.waiting', 'empfang_telefon', 0.9, 0.1, [1]], ['act1.waiting', 'aquarium', 1.3, 1.45, [0.1, 0.5]], ['act1.waiting', 'empfang_bild', 1.2, 0, [0, 1]],
   ['act2.darkroom', 'foyer_automat', 1.4, 0.9, [0.5, 8], true], ['act2.darkroom', 'empfang_anmeldung', 0.9, 0.05, [6]], ['act2.darkroom', 'aquarium', 1.3, 1.45, [5]], ['act2.darkroom', 'empfang_telefon', 0.9, 0.1, [6]],
   ['act3.fakejuna', 'maske_stuhl_1', 1.3, 0.8, [0.5, 10]], ['act3.fakejuna', 'schnitt_band_b', 1.1, 1, [2]], ['act3.fakejuna', 'gang_bild1', 1.3, 0, [0, 1]], ['act3.fakejuna', 'geraeusch_wind', 1.4, 0.7, [1]],
+  ['act2.darkroom', 'maske_schalter', 0.9, 0, [1, 9]], ['act3.light', 'studio_schalter', 0.9, 0, [0.3]], ['act3.fakejuna', 'sicherungen.0', 1, 0, [0.4, 2.5]],
 ].filter((f) => !positionals.length || positionals.includes(f[1]));
 const out = join(root, 'playtest-out/anfassen'); mkdirSync(out, { recursive: true });
 const server = await serve({ noBuild: o['no-build'] }), browser = await launch();
@@ -34,7 +35,7 @@ const abschnitt = async (phase) => {
   });
   for (const [, id, weit, hoch, bilder, spricht] of FAELLE.filter((f) => f[0] === phase)) {
     const info = await page.evaluate(({ id, weit, hoch }) => {
-      const g = window.__game, w = window.__world, p = w.prop(id), at = p.group.getWorldPosition(g.player.position.clone()), it = g.interaction.get(`anfassen:${id}`);
+      const g = window.__game, w = window.__world, p = w.prop(id.split('.')[0]), at = p.group.getWorldPosition(g.player.position.clone()), it = g.interaction.get(`anfassen:${id}`) ?? g.interaction.get(`world:${id}`);
       const versuch = [];
       const vorn = p.group.rotation.y;
       // Von vorn, sonst rundherum, bis der Punkt frei ist

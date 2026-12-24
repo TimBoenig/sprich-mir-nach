@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { Drehstuhl, Echo, eigeneAufnahme, winkel } from '../src/anfassen/logik';
+import { Drehstuhl, Echo, Leihlicht, eigeneAufnahme, winkel } from '../src/anfassen/logik';
 import { alleDinge, automat, bild, telefon, tonband, type Umwelt } from '../src/anfassen/dinge';
 import { InteractionSystem } from '../src/core/interaction';
 import { World } from '../src/world/World';
@@ -23,6 +23,36 @@ describe('Anfassen: Rechnen', () => {
       expect(t, `${a} nach ${ziel}`).toBeLessThan(14);
       expect(Math.abs(winkel(s.a, ziel))).toBeLessThan(0.02);
     }
+  });
+  it('geliehenes Licht brennt jedes Mal kürzer, dann klickt nur noch der Schalter', () => {
+    const l = new Leihlicht(), dauer: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      expect(l.spieler('regie', true, false)).toBe(true);
+      let t = 0; while (!l.step(DT).length && t < 20) t += DT;
+      dauer.push(t);
+    }
+    expect(dauer[0]).toBeGreaterThan(5); expect(dauer[1]).toBeLessThan(dauer[0]); expect(dauer[2]).toBeLessThan(1);
+    expect(l.spieler('regie', true, false)).toBe(false);
+    expect(l.spieler('maske', true, false)).toBe(true); // Jeder Raum zählt für sich.
+  });
+  it('was die Geschichte brennen lässt, darf der Spieler aus- und wieder anmachen', () => {
+    const l = new Leihlicht();
+    expect(l.spieler('abgleich', false, false)).toBe(true);
+    expect(l.spieler('abgleich', true, true)).toBe(true);
+    expect(l.step(60)).toEqual([]);
+  });
+  it('wer geliehenes Licht selbst ausmacht, bekommt es nicht für immer', () => {
+    const l = new Leihlicht();
+    l.spieler('regie', true, false); l.spieler('regie', false, false); l.spieler('regie', true, false);
+    expect(l.step(3.1)).toEqual(['regie']);
+  });
+  it('ohne Strom geht kein Licht an, und die Geschichte hat Vorrang', () => {
+    const l = new Leihlicht();
+    expect(l.spieler('regie', true, true)).toBe(false);
+    l.spieler('regie', true, false); l.geschichte('regie');
+    expect(l.step(60)).toEqual([]);
+    l.spieler('maske', true, false);
+    expect(l.abschnitt()).toEqual(['maske']);
   });
   it('das Echo wiederholt den Takt, beim letzten Mal einmal zu viel, dann schweigt es', () => {
     const e = new Echo(2, 2);

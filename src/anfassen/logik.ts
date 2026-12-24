@@ -68,3 +68,38 @@ export function eigeneAufnahme(hat: (name: string) => boolean, n: number, nameEr
   const da = ['S1', 'S4', 'FLUESTERN', 'S2', 'LACHEN', 'S5', 'S3', 'S6', 'S7', ...(nameErlaubt ? ['NAME'] : [])].filter(hat);
   return da.length ? da[n % da.length] : null;
 }
+
+/**
+ * Licht, das sich der Spieler nachts selbst anmacht, ist nur geliehen: Es brennt eine Weile, dann macht das Haus es wieder aus.
+ * Jedes Mal kürzer, beim vierten Mal klickt nur noch der Schalter.
+ */
+export class Leihlicht {
+  private mal = new Map<string, number>();
+  private rest = new Map<string, number>();
+  /** Brennt laut Geschichte und wurde nur vom Spieler gelöscht: Das darf er auch wieder anmachen. */
+  private eigenes = new Set<string>();
+  static readonly DAUER = [7, 3, 0.7];
+  /** Der Spieler drückt den Schalter. Zurück kommt, ob das Licht angehen darf. `dunkel`: Hier muss es gerade finster bleiben. */
+  spieler(raum: string, an: boolean, dunkel: boolean): boolean {
+    if (!an) { if (!this.rest.delete(raum)) this.eigenes.add(raum); return true; }
+    if (this.eigenes.delete(raum)) return true;
+    if (dunkel) return false;
+    const n = this.mal.get(raum) ?? 0;
+    this.mal.set(raum, n + 1);
+    if (n >= Leihlicht.DAUER.length) return false;
+    this.rest.set(raum, Leihlicht.DAUER[n]);
+    return true;
+  }
+  /** Die Geschichte schaltet das Licht: Ab hier gilt, was sie will. */
+  geschichte(raum: string): void { this.rest.delete(raum); this.eigenes.delete(raum); }
+  /** Räume, in denen die Zeit gerade um ist. */
+  step(dt: number): string[] {
+    const aus: string[] = [];
+    for (const [raum, t] of this.rest) { if (t > dt) this.rest.set(raum, t - dt); else { this.rest.delete(raum); aus.push(raum); } }
+    return aus;
+  }
+  /** Neuer Abschnitt: gibt zurück, wo noch geliehenes Licht brennt. */
+  abschnitt(): string[] { const an = [...this.rest.keys()]; this.rest.clear(); this.eigenes.clear(); return an; }
+  /** Es ist Tag: Die Schalter tun wieder, was sie sollen. */
+  neu(): void { this.mal.clear(); this.rest.clear(); this.eigenes.clear(); }
+}

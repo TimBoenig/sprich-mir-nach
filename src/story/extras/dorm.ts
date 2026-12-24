@@ -84,6 +84,7 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
   await s.interact('dorm.bed0416', tr('Namensschild nehmen'), { fallbackWait: 1, goal: T('ZIEL_SCL_3') });
   sfx(s, 'pickup');
   ctx.flags.set('has_badge', true);
+  ctx.services.tryGet('mappe')?.note('SCHILDCHEN');
   s.cue('prop.on:dorm.bed0416', { on: false });
   saal(s, 'insBett');
 
