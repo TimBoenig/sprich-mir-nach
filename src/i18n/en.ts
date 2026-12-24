@@ -372,6 +372,8 @@ export const EN: Record<string, string> = {
   "Kopiert": "Copied",
   "Kopieren ging nicht": "Couldn't copy it",
   "Die Grafik konnte nicht starten. Bitte schließe den Browser ganz, öffne ihn neu und prüfe, ob die Hardwarebeschleunigung an ist. Dein Stand bleibt erhalten.": "The graphics couldn't start. Please close your browser completely, open it again and make sure hardware acceleration is turned on. Your progress is safe.",
+  "Gleich geht es los …": "Almost there …",
+  "Du hast es aber eilig. Wir bereiten nur noch dein Zimmer vor.": "You're in a hurry. We're just getting your room ready.",
   "Der erste Start dauert länger, danach geht es schneller.": "The first start takes longer. After that it's faster.",
   "Du bist dran": "Your turn",
   "„{q}“": "“{q}”",
