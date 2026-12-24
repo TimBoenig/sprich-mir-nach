@@ -134,6 +134,30 @@ Neue Erscheinung: Ort in kleinen Schritten versetzen (`changeProp(…, 'now')`, 
 
 **Ansehen.** `npm run dev`, dann `node tools/figur/film.mjs <ordner> [szene …]`: macht aus der Testszene kleine Filme und Bildfolgen (Gehen, Schleppen, Kriechen, Gesten, Haltungen, Decke, `blick`, `reden`, `redenLeer`, `nachsprechen`, `umdrehen`, `gesichter` …). `pfoertner:schleppenVorn` spielt dieselbe Szene mit einer anderen Figur. Zum Prüfen genügt `--fps 8 --stufe low`.
 
+## Sitzen
+
+Tim am 24.12.: Die Handhaltung im Sitzen sei unnatürlich, und die Leute säßen starr da. Die Hände schwebten vor dem Bauch.
+
+- **Hände** liegen auf (`haende.ts`, Griffe an `schenkel` und `mitte`): im Schoß, gefaltet, auf den Schenkeln, auf den Knien. Wie dick Schenkel und Stoff dort sind, wird je Figur am Netz gemessen. In Hosen liegen nie beide Hände flach in der Mitte, dort ist zwischen den Beinen nichts. Im Rock liegen sie immer übereinander, sonst greifen die Finger durch den Stoff oder über den Saum.
+- **Lage** (`sitzen.ts`): Jeder sitzt anders, vorgebeugt, angelehnt, ein Fuß vorn. `sitzbein` hält die Füße dabei am Boden. Alle 6 bis 15 Sekunden setzt man sich etwas anders hin.
+- **Kleine Handlungen** dazwischen: Brille, Haar, Bart, Uhr, Kragen, Fingertippen, Fußwippen, Schenkel reiben. Was zu wem passt, steht in `EIGENHEIT`. Dazu Blicke auf die eigenen Hände und an die Decke.
+- **Leere** sitzen genauso, rühren sich aber seltener und langsamer. Das Spiegelbild (`kopie`) rührt sich nie von selbst, es macht den Spieler nach.
+- Vorrang haben Schauspiel (`setSpiel`), Gesten und `setArms`, danach kehren die Hände auf ihre Auflage zurück.
+- Der Kopf wandert bei allen Gästen leise, auch im Stehen und wenn die Regie ihn führt.
+- **Ansehen:** `node tools/figur/sitzen.mjs film.mp4 --wer oma,student --leer`, Standbild mit `demo/gaeste.html?sitzt=8`.
+
+## Stehen
+
+Tim am 24.12.: Die Menschen am Anfang fühlten sich wie Puppen an. Sie sahen stur auf einen Punkt, ließen die Arme hängen und bemerkten niemanden.
+
+- **Hände** (`stehen.ts`, nur heile Gäste aus `GAESTE`): Hand in der Hüfte, in der Tasche, Hände im Rücken, vor dem Bauch, an den Arm gefasst. Was zu wem passt, steht in `ART`. Alle 7 bis 17 Sekunden stellt man sich anders hin (`eigenart` mit neuer `lage`), dazwischen Brille, Haar, Uhr, Kragen.
+- **Etwas in der Hand** (`mitbringsel.ts`): Parameter `hat: 'becher' | 'heft'`. Aus der Tasse wird getrunken, im Heft gelesen und geblättert. Wer beim Lesen gestört wird, lässt es sinken.
+- **Beschäftigt** (`setInteresse(gier, nicken)`): Dorthin sieht jemand meistens. Anders als mit `setHead` lebt der Kopf weiter und bemerkt den Spieler. Für alles, was nur wartet, `setInteresse` nehmen, `setHead` nur für Regie.
+- **Der Spieler kommt näher:** Wer ihn sieht, grüßt. Steht er eine halbe Sekunde dichter als 2,3 m hinter oder neben einem, dreht der sich mit Schritten um und nach ein paar Sekunden zurück. Unter 1,2 m lehnt man sich zurück.
+- Mit gesetztem Gesicht (`setFace`) oder geführtem Kopf hören die eigenen Einfälle auf. Das braucht der Grusel: Die Frau am Empfang erstarrt beim Lächelfoto.
+- Der Saum von Sakkos und Pullovern steht vorn etwas ab und das freie Bein nur wenig vor, sonst sticht der Schenkel durch.
+- **Ansehen:** `demo/gaeste.html?steht=8&wer=vertreter,student&hat=becher,heft`, einzelne Griffe mit `&griff=huefte,ruecken`.
+
 ## Gesicht, Blick und Lippen
 
 - **Lippen** (`style/lippen.ts`): Aus dem Text der Zeile wird eine Folge von Mundbildern, die Aufnahme sagt über ihre Lautstärke, wie weit sie ist und wie weit der Mund aufgeht. In Pausen ist er zu. `voiceSource.ts` ruft je Bild `api.lippen(text, stelle, pegel)` der sprechenden Figur auf. Ohne Aufnahme läuft ein gleichmäßiger Ersatz. Lautlos bleibt, wer nicht als Requisite im Raum steht, und die Schlafenden im Schlafsaal (Kopf unter der Decke).
@@ -176,4 +200,4 @@ Körper, Gesichtsformen und Gelenkgewichte: MakeHuman-Grundform „hm08“ und F
 - Bei geneigtem Rumpf (Kriechen, Kauern, Zupacken, Decke) muss der Kopf im Raum gerechnet werden, sonst sieht man statt des Gesichts den Scheitel.
 - Leute unterscheidet man von weitem an Umriss, Haar und Stoffmuster, nicht am Gesicht. Deshalb hat jeder Gast eine eigene Frisurform und ein eigenes Muster.
 - Brillen, Kragen und Knöpfe als echte Formen kosten aus der Nähe Dreiecke, im groben Netz fallen sie weitgehend weg. Voll besetzte Räume (Rohlingslager) nach jeder Änderung zählen.
-- Kleider immer auch mit `pose=sitzen` und `pose=schritt` ansehen. Der Rock folgt vorn ganz dem Schenkel, das Oberteil nur dem Becken, sonst stoßen Beine durch den Stoff.
+- Kleider immer auch mit `pose=sitzen` und `pose=schritt` ansehen. Der Rock folgt vorn ganz dem Schenkel, das Oberteil nur dem Becken, sonst stoßen Beine durch den Stoff. Endet der Rock am Knie, fällt der Saum im Sitzen vorn über die Knie (`kurz` in `figur.ts`).

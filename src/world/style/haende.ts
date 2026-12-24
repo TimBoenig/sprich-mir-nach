@@ -1,6 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { Feder } from './feder';
-import type { FigurForm } from './figur';
+import { GELENKE, type FigurForm } from './figur';
 import type { GestaltRig } from './gestalten';
 
 /**
@@ -9,8 +9,9 @@ import type { GestaltRig } from './gestalten';
  * Gerechnet wird im Raum des Rumpfgelenks, die Hand bleibt also am Gesicht, auch wenn der Kopf sich bewegt.
  */
 interface Griffmass {
-  /** Woran das Ziel hängt: `kopf` ab der Mitte zwischen den Augen, `brust` ab dem Rumpfgelenk, `spieler` in Richtung seiner Augen. */
-  an: 'kopf' | 'brust' | 'spieler';
+  /** Woran das Ziel hängt: `kopf` ab der Mitte zwischen den Augen, `brust` ab dem Rumpfgelenk, `spieler` in Richtung seiner Augen,
+   * `schenkel` auf dem eigenen Oberschenkel, `mitte` zwischen beiden (im Sitzen: nach außen, Anteil des Wegs zum Knie, Höhe über dem Stoff). */
+  an: 'kopf' | 'brust' | 'spieler' | 'schenkel' | 'mitte';
   /** Berührter Punkt in Metern, für die rechte Hand. Links ist gespiegelt. Bei `spieler`: rechts, hoch, Weite als Anteil der Armlänge. */
   p: [number, number, number];
   /** Richtung der Finger und Richtung, in die die Handfläche sieht. */
@@ -20,8 +21,8 @@ interface Griffmass {
   punkt: number;
   /** Krümmung der Finger und ihrer Spitzen. */
   krumm: [number, number];
-  /** Bei `brust`: liegt auf der Kleidung auf, die Tiefe wird am Netz gemessen und `p[2]` kommt dazu. */
-  auf?: boolean;
+  /** Bei `brust`: liegt auf der Kleidung auf, der Abstand wird am Netz gemessen und kommt dazu: vorn und hinten zu `p[2]`, an der Seite zu `p[0]`. */
+  auf?: 'vorn' | 'seite' | 'hinten';
   /** Wohin der Ellbogen zeigt. */
   ellbogen?: [number, number, number];
 }
@@ -37,12 +38,12 @@ const GRIFFMASSE = {
   ohr: { an: 'kopf', p: [0.1, -0.008, -0.105], finger: [-0.05, 0.9, -0.4], flaeche: [-1, 0, 0], punkt: 0.09, krumm: [0.12, 0.25], ellbogen: [1, -0.8, 0] },
   /** Über ein Gesicht tasten, das nicht da ist. */
   gesicht: { an: 'kopf', p: [0.034, -0.03, 0.008], finger: [-0.16, 0.97, -0.14], flaeche: [-0.15, 0, -1], punkt: 0.145, krumm: [0.12, 0.3], ellbogen: [0.75, -1, 0] },
-  herz: { an: 'brust', p: [0.005, 0.24, 0.004], finger: [-0.86, 0.46, 0.06], flaeche: [0, -0.12, -1], punkt: 0.09, krumm: [0.12, 0.18], auf: true },
+  herz: { an: 'brust', p: [0.005, 0.24, 0.004], finger: [-0.86, 0.46, 0.06], flaeche: [0, -0.12, -1], punkt: 0.09, krumm: [0.12, 0.18], auf: 'vorn' },
   /** Darüber gelegt: die zweite Hand auf der ersten. */
-  herz2: { an: 'brust', p: [-0.03, 0.215, 0.034], finger: [-0.92, 0.3, 0.04], flaeche: [0, -0.12, -1], punkt: 0.1, krumm: [0.16, 0.24], auf: true },
+  herz2: { an: 'brust', p: [-0.03, 0.215, 0.034], finger: [-0.92, 0.3, 0.04], flaeche: [0, -0.12, -1], punkt: 0.1, krumm: [0.16, 0.24], auf: 'vorn' },
   /** Die Hand vor sich halten und ansehen. */
   ansehen: { an: 'brust', p: [0.1, 0.23, 0.33], finger: [-0.3, 0.85, 0.42], flaeche: [-0.15, 0.35, -0.9], punkt: 0.09, krumm: [0.22, 0.35] },
-  falten: { an: 'brust', p: [0.0, 0.05, 0.03], finger: [-0.93, -0.2, 0.2], flaeche: [-0.1, 0.35, -0.95], punkt: 0.12, krumm: [0.55, 0.75], auf: true },
+  falten: { an: 'brust', p: [0.0, 0.05, 0.03], finger: [-0.93, -0.2, 0.2], flaeche: [-0.1, 0.35, -0.95], punkt: 0.12, krumm: [0.55, 0.75], auf: 'vorn' },
   /** Bitte, nach Ihnen: offene Hand zur Seite. */
   bitte: { an: 'brust', p: [0.34, 0.1, 0.3], finger: [0.7, 0.08, 0.7], flaeche: [-0.35, 0.9, 0.2], punkt: 0.09, krumm: [0.1, 0.12] },
   /** Die Hand geht dem Spieler entgegen, noch unsicher, dann weit. */
@@ -50,14 +51,43 @@ const GRIFFMASSE = {
   spieler: { an: 'spieler', p: [0.03, -0.05, 0.94], finger: [-0.05, 0.42, 1], flaeche: [-0.35, -0.6, 0.8], punkt: 0.12, krumm: [0.14, 0.2] },
   /** Offen hingehalten, die Fläche nach oben. */
   bittend: { an: 'spieler', p: [0.06, -0.02, 0.93], finger: [0, 0.3, 1], flaeche: [-0.3, 0.95, -0.2], punkt: 0.12, krumm: [0.2, 0.28] },
+  // Im Stehen: in der Hüfte, in der Tasche (die Hand steckt im Stoff), im Rücken, vor dem Bauch, an den anderen Arm gefasst
+  huefte: { an: 'brust', p: [-0.004, -0.09, 0.035], finger: [-0.5, -0.5, 0.75], flaeche: [-0.92, -0.05, -0.4], punkt: 0.07, krumm: [0.35, 0.5], auf: 'seite', ellbogen: [1, 0.1, -0.55] },
+  tasche: { an: 'brust', p: [-0.045, -0.17, 0.035], finger: [-0.12, -1, 0.22], flaeche: [-1, 0, 0], punkt: 0.09, krumm: [0.3, 0.4], auf: 'seite', ellbogen: [0.55, 0.1, -1] },
+  ruecken: { an: 'brust', p: [0.0, -0.07, -0.012], finger: [-0.9, -0.42, 0], flaeche: [0, 0.1, -1], punkt: 0.1, krumm: [0.3, 0.4], auf: 'hinten', ellbogen: [0.9, 0.1, -0.7] },
+  ruecken2: { an: 'brust', p: [0.02, -0.075, -0.045], finger: [-0.95, -0.25, 0], flaeche: [0, 0.1, -1], punkt: 0.08, krumm: [0.45, 0.6], auf: 'hinten', ellbogen: [0.9, 0.1, -0.7] },
+  bauch: { an: 'brust', p: [0.0, -0.05, 0.012], finger: [-0.9, -0.35, 0.12], flaeche: [0, 0.1, -1], punkt: 0.11, krumm: [0.3, 0.4], auf: 'vorn', ellbogen: [0.9, -0.8, -0.4] },
+  bauch2: { an: 'brust', p: [-0.02, -0.045, 0.042], finger: [-0.94, -0.25, 0.05], flaeche: [0, 0.1, -1], punkt: 0.1, krumm: [0.4, 0.55], auf: 'vorn', ellbogen: [0.9, -0.8, -0.4] },
+  arm: { an: 'brust', p: [-0.12, 0.03, 0.045], finger: [-0.95, 0.12, -0.25], flaeche: [0, 0.05, -1], punkt: 0.12, krumm: [0.3, 0.45], auf: 'vorn', ellbogen: [1, -0.8, 0.25] },
+  // Mit etwas in der Hand (mitbringsel.ts)
+  becher: { an: 'brust', p: [0.1, 0.07, 0.16], finger: [-0.42, 0.12, 1], flaeche: [-1, 0, -0.42], punkt: 0.09, krumm: [0.75, 0.6], auf: 'vorn', ellbogen: [0.5, -1, -0.4] },
+  trinken: { an: 'kopf', p: [0.035, -0.1, 0.075], finger: [-0.72, 0.5, 0.25], flaeche: [-0.4, -0.1, -0.92], punkt: 0.09, krumm: [0.75, 0.6], ellbogen: [0.75, -1, 0.2] },
+  heft: { an: 'brust', p: [0.1, 0.09, 0.2], finger: [-0.75, 0.3, 0.5], flaeche: [0, 0.85, -0.53], punkt: 0.09, krumm: [0.16, 0.22], auf: 'vorn', ellbogen: [0.55, -1, -0.3] },
+  heftTief: { an: 'brust', p: [0.09, -0.02, 0.14], finger: [-0.75, 0.05, 0.6], flaeche: [0, 1, -0.1], punkt: 0.09, krumm: [0.16, 0.22], auf: 'vorn', ellbogen: [0.55, -1, -0.3] },
+  blaettern: { an: 'brust', p: [-0.01, 0.13, 0.2], finger: [-0.8, 0.45, 0.4], flaeche: [0.1, -0.7, 0.6], punkt: 0.15, krumm: [0.35, 0.4], auf: 'vorn', ellbogen: [0.6, -1, -0.3] },
+  // Im Sitzen. Richtungen am Schenkel: nach außen, zum Knie, nach oben
+  schenkel: { an: 'schenkel', p: [-0.005, 0.66, 0], finger: [-0.3, 1, -0.04], flaeche: [0, 0, -1], punkt: 0.09, krumm: [0.14, 0.22], ellbogen: [0.9, -0.7, -0.5] },
+  /** Weiter oben auf dem Schenkel, der Ellbogen steht ab. */
+  schenkel2: { an: 'schenkel', p: [0.012, 0.52, 0], finger: [-0.55, 1, -0.04], flaeche: [0, 0, -1], punkt: 0.09, krumm: [0.2, 0.3], ellbogen: [1, -0.5, -0.4] },
+  knie: { an: 'schenkel', p: [0, 0.93, 0], finger: [-0.12, 1, -0.5], flaeche: [0, -0.4, -1], punkt: 0.09, krumm: [0.32, 0.45], ellbogen: [0.9, -0.8, -0.3] },
+  schoss: { an: 'mitte', p: [0.0, 0.5, 0.014], finger: [-0.93, 0.35, 0.04], flaeche: [0, 0, -1], punkt: 0.1, krumm: [0.2, 0.3], ellbogen: [0.9, -0.7, -0.5] },
+  /** Die zweite Hand liegt auf der ersten. */
+  schoss2: { an: 'mitte', p: [-0.012, 0.51, 0.044], finger: [-0.96, 0.26, -0.03], flaeche: [0, 0, -1], punkt: 0.1, krumm: [0.3, 0.42], ellbogen: [0.9, -0.7, -0.5] },
+  gefaltet: { an: 'mitte', p: [0.004, 0.62, 0.035], finger: [-0.72, 0.7, 0.05], flaeche: [-0.7, -0.35, -0.6], punkt: 0.1, krumm: [0.6, 0.8], ellbogen: [0.9, -0.7, -0.4] },
+  gefaltet2: { an: 'mitte', p: [0.004, 0.64, 0.05], finger: [-0.78, 0.6, 0], flaeche: [-0.55, -0.35, -0.75], punkt: 0.1, krumm: [0.6, 0.8], ellbogen: [0.9, -0.7, -0.4] },
 } satisfies Record<string, Griffmass>;
 export type Griff = keyof typeof GRIFFMASSE;
 export const GRIFFE = Object.keys(GRIFFMASSE) as Griff[];
 
 export interface Hand {
-  /** `null` lässt die Hand los, sie sinkt in die Haltung zurück. `sek`: So lange braucht sie ungefähr. */
+  /** `null` lässt die Hand los, sie sinkt in die Haltung zurück. `sek`: So lange braucht sie ungefähr, 0 liegt sofort dort. */
   nimm(griff: Griff | null, sek?: number): void;
   readonly griff: Griff | null;
+  /** Im Sitzen: mit den Fingern tippen (0 bis 1), auf dem Schenkel vor und zurück reiben (-1 bis 1). */
+  tippen: number;
+  reiben: number;
+  /** Lange, gespreizte Finger (Leere und Kopie): flacher und etwas höher auflegen, sonst stechen sie durch den Stoff. */
+  lang: boolean;
   /** Nach der Haltung, vor dem Zeichnen. `spieler`: seine Augen im Raum des Rumpfgelenks. */
   update(dt: number, zeit: number, zittern: number, spieler: Vector3 | null, form: FigurForm | undefined): void;
 }
@@ -84,15 +114,61 @@ function brustTiefe(form: FigurForm, x: number, y: number): number {
   return z;
 }
 
+/** Wie breit der Rumpf mit Kleidung in dieser Höhe ist (halbe Breite) oder wie weit er hinter dem Rumpfgelenk steht. Die Arme zählen nicht mit. */
+const weiten = new WeakMap<FigurForm, Map<string, number>>();
+function rumpfWeite(form: FigurForm, wo: 'seite' | 'hinten', y: number): number {
+  const key = `${wo}:${Math.round(y * 50)}`, p = form.nah.getAttribute('position'), { parts, joints } = form.kopf, j = joints[1];
+  let m = weiten.get(form);
+  if (!m) weiten.set(form, (m = new Map()));
+  let d = m.get(key);
+  if (d === undefined) {
+    d = 0.08;
+    for (const teil of [parts.rumpf, parts.saum, parts.beinL, parts.beinR]) for (let i = teil?.[0] ?? 0, n = i + (teil?.[1] ?? 0); i < n; i++) if (Math.abs(p.getY(i) - j[1] - y) < 0.04 && Math.abs(p.getX(i)) < (wo === 'seite' ? 0.3 : 0.06)) d = Math.max(d, wo === 'seite' ? Math.abs(p.getX(i)) : j[2] - p.getZ(i));
+    m.set(key, d);
+  }
+  return d;
+}
+
+/** Wie dick der Oberschenkel samt Stoff nach vorn ist, je Form und Stelle einmal gemessen. `u`: Anteil des Wegs zum Knie. */
+const dicken = new WeakMap<FigurForm, Map<string, number>>();
+function schenkelDicke(form: FigurForm, links: boolean, u: number): number {
+  const key = `${links}:${Math.round(u * 20)}`, p = form.nah.getAttribute('position'), { joints } = form.kopf, h = joints[GELENKE.indexOf(links ? 'hipL' : 'hipR')], k = joints[GELENKE.indexOf(links ? 'kneeL' : 'kneeR')];
+  let m = dicken.get(form);
+  if (!m) dicken.set(form, (m = new Map()));
+  let d = m.get(key);
+  if (d === undefined) {
+    const x = h[0] + (k[0] - h[0]) * u, y = h[1] + (k[1] - h[1]) * u, z = h[2] + (k[2] - h[2]) * u;
+    d = 0.05;
+    for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i) - x) < 0.04 && Math.abs(p.getY(i) - y) < 0.03) d = Math.max(d, p.getZ(i) - z);
+    m.set(key, (d = Math.min(d, 0.16)));
+  }
+  return d;
+}
+
 export function createHand(rig: GestaltRig, links: boolean): Hand {
   const s = links ? -1 : 1, seite = links ? 'L' : 'R';
   const schulter = rig[`shoulder${seite}`], ellbogen = rig[`elbow${seite}`], hand = rig[`hand${seite}`], finger = rig[`finger${seite}`], spitze = rig[`tip${seite}`];
-  let griff: Griff | null = null, letzter: Griff | null = null, dauer = 0.8;
+  let griff: Griff | null = null, letzter: Griff | null = null, dauer = 0.8, sofort = false;
   const w = new Feder(), ort = [0, 1, 2].map(() => new Feder()), fF = [0, 1, 2].map(() => new Feder()), nF = [0, 1, 2].map(() => new Feder()), kF = [new Feder(), new Feder()];
   const p = new Vector3(), f = new Vector3(), n = new Vector3(), pol = new Vector3(), kopfOrt = new Vector3(), kopfDreh = new Quaternion();
   const ziel = new Vector3(), richtung = new Vector3(), oben = new Vector3(), unten = new Vector3(), knick = new Vector3(), v = new Vector3(), vorn = new Vector3();
   const q0 = new Quaternion(), qS = new Quaternion(), qE = new Quaternion(), qH = new Quaternion(), qa = new Quaternion(), dreh = new Quaternion(), EINS = new Quaternion();
   const VORN = new Vector3(0, 0, 1);
+
+  /** Punkt und Richtungen auf einem Oberschenkel in den Raum des Rumpfgelenks. */
+  const amSchenkel = (l: boolean, g: Griffmass, form: FigurForm, anteil: number, erster: boolean): void => {
+    const hip = l ? rig.hipL : rig.hipR, knie = l ? rig.kneeL : rig.kneeR, u = g.p[1] + reiben * 0.13;
+    qa.copy(rig.spine.quaternion).invert();
+    v.copy(knie.position).multiplyScalar(u); v.z += schenkelDicke(form, l, u) + g.p[2] + (lang ? 0.012 : 0);
+    if (g.an === 'schenkel') v.x += g.p[0] * s;
+    v.applyQuaternion(hip.quaternion).add(hip.position).sub(rig.spine.position).applyQuaternion(qa);
+    if (erster) p.copy(v).multiplyScalar(anteil); else p.addScaledVector(v, anteil);
+    // Schenkelraum: zum Knie ist -Y, vom Stoff weg +Z
+    qS.copy(qa).multiply(hip.quaternion);
+    richtung.set(g.finger[0] * s, -g.finger[1], g.finger[2]).applyQuaternion(qS); oben.set(g.flaeche[0] * s, -g.flaeche[1], g.flaeche[2]).applyQuaternion(qS);
+    if (erster) { f.copy(richtung).multiplyScalar(anteil); n.copy(oben).multiplyScalar(anteil); } else { f.addScaledVector(richtung, anteil); n.addScaledVector(oben, anteil); }
+  };
+  let tippen = 0, reiben = 0, lang = false;
 
   /** Wo Hand, Finger und Handfläche hinwollen, im Raum des Rumpfgelenks. */
   const zielen = (g: Griffmass, form: FigurForm, spieler: Vector3 | null): void => {
@@ -112,7 +188,11 @@ export function createHand(rig: GestaltRig, links: boolean): Hand {
       achsen(v.set(0, 1, 0).addScaledVector(richtung, -richtung.y), richtung, qa);
       p.set(g.p[0] * s, g.p[1], Math.max(0.2, weit)).applyQuaternion(qa).add(schulter.position); f.applyQuaternion(qa); n.applyQuaternion(qa);
     }
-    if (g.auf) p.z += brustTiefe(form, p.x, p.y);
+    if (g.an === 'schenkel') { amSchenkel(links, g, form, 1, true); f.normalize(); n.normalize(); }
+    else if (g.an === 'mitte') { amSchenkel(true, g, form, 0.5, true); amSchenkel(false, g, form, 0.5, false); p.x += g.p[0] * s; f.normalize(); n.normalize(); }
+    if (g.auf === 'vorn') p.z += brustTiefe(form, p.x, p.y);
+    else if (g.auf === 'hinten') p.z -= rumpfWeite(form, 'hinten', p.y);
+    else if (g.auf) p.x += s * rumpfWeite(form, 'seite', p.y);
     // Vom berührten Punkt zurück zum Handgelenk, die Hand hat dabei eine Dicke
     n.addScaledVector(f, -n.dot(f)).normalize();
     p.addScaledVector(f, -g.punkt).addScaledVector(n, -0.017);
@@ -120,10 +200,14 @@ export function createHand(rig: GestaltRig, links: boolean): Hand {
 
   return {
     get griff() { return griff; },
-    nimm(g, sek = 0.8) { griff = g; dauer = Math.max(0.05, sek); },
+    get tippen() { return tippen; }, set tippen(x) { tippen = x; },
+    get reiben() { return reiben; }, set reiben(x) { reiben = x; },
+    get lang() { return lang; }, set lang(x) { lang = x; },
+    nimm(g, sek = 0.8) { griff = g; dauer = Math.max(0.05, sek); sofort = sek === 0; },
     update(dt, zeit, zittern, spieler, form) {
       if (!form) return;
-      const frisch = w.x < 0.02;
+      const frisch = w.x < 0.02 || sofort;
+      if (sofort) { sofort = false; w.setze(griff ? 1 : 0); }
       w.zu(griff ? 1 : 0, dauer * (griff ? 1 : 1.15), dt);
       if (griff) letzter = griff;
       if (!letzter || (w.x < 0.002 && !griff)) return;
@@ -137,7 +221,8 @@ export function createHand(rig: GestaltRig, links: boolean): Hand {
       [f.x, f.y, f.z].forEach((x, i) => (T ? fF[i].zu(x, T, dt) : fF[i].setze(x)));
       [n.x, n.y, n.z].forEach((x, i) => (T ? nF[i].zu(x, T, dt) : nF[i].setze(x)));
       const spiel = 0.1 * Math.sin(zeit * 0.9 + o) * (wander > 0.003 ? 1 : 0.3);
-      g.krumm.forEach((x, i) => (T ? kF[i].zu(x + spiel, T, dt) : kF[i].setze(x)));
+      const flach = lang && (g.an === 'schenkel' || g.an === 'mitte') ? 0.35 : 1;
+      g.krumm.forEach((k0, i) => { const x = k0 * flach; return T ? kF[i].zu(x + spiel, T, dt) : kF[i].setze(x); });
 
       // Schulter und Ellbogen
       const a = ellbogen.position.length(), b = hand.position.length();
@@ -178,6 +263,7 @@ export function createHand(rig: GestaltRig, links: boolean): Hand {
       const k = Math.min(1, Math.max(0, w.x));
       schulter.quaternion.slerp(qS, k); ellbogen.quaternion.slerp(qE, k); hand.quaternion.slerp(qH, k);
       finger.rotation.z += (-s * kF[0].x - finger.rotation.z) * k; spitze.rotation.z += (-s * kF[1].x - spitze.rotation.z) * k;
+      if (tippen > 0) { const t = tippen * Math.pow(Math.max(0, Math.sin(zeit * 13)), 2) * (Math.sin(zeit * 2.3) > -0.5 ? 1 : 0); finger.rotation.z += s * 0.2 * t * k; spitze.rotation.z += s * 0.1 * t * k; }
     },
   };
 }

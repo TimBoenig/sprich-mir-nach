@@ -7,6 +7,8 @@ import en from '../docs/story-lines.en.json';
 import { GELENKE, leseFigur } from '../src/world/style/figur';
 import { createHand, GRIFFE } from '../src/world/style/haende';
 import type { GestaltRig } from '../src/world/style/gestalten';
+import { ausweichen, createStand } from '../src/world/style/stehen';
+import { createSitz, sitzbein } from '../src/world/style/sitzen';
 import { createSchauspiel, satzanfaenge, SPIEL, type Regung, type Rolle } from '../src/world/style/spiel';
 
 const texte = { de: Object.fromEntries((de.lines as { id: string; text: string }[]).map((l) => [l.id, l.text])), en: en.lines as Record<string, string> };
@@ -70,7 +72,8 @@ describe('Hände mit Ziel', () => {
         hand.nimm(g, 0.5); lauf(2.5);
         const auge = new THREE.Vector3(0, form.kopf.eye, form.kopf.face[2]);
         if (['wange', 'auge', 'mund', 'brille', 'stirn', 'ohr', 'gesicht'].includes(g)) expect(v.distanceTo(auge), g).toBeLessThan(0.26);
-        else expect(v.z, g).toBeGreaterThan(0.05);
+        else if (/^ruecken/.test(g)) expect(v.z, g).toBeLessThan(-0.05);
+        else if (g !== 'huefte' && g !== 'tasche') expect(v.z, g).toBeGreaterThan(0.05);
         // Jede Hand bleibt auf ihrer Seite oder vor der Mitte
         expect(v.x * (links ? -1 : 1), g).toBeGreaterThan(-0.04);
       }
@@ -78,4 +81,70 @@ describe('Hände mit Ziel', () => {
       expect(v.y).toBeLessThan(j[GELENKE.indexOf('elbowL')][1]);
     }
   });
+});
+
+describe('Sitzen', () => {
+  const zufall = (saat: number) => (): number => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; };
+
+  it('der Fuß bleibt am Boden, egal wie weit er vorn steht', () => {
+    const hoehe = (vor: number): number => { const b = sitzbein(vor); return Math.cos(b.huefte) + Math.cos(b.huefte + b.knie); };
+    for (const vor of [-0.1, 0.1, 0.2, 0.3]) expect(hoehe(vor)).toBeCloseTo(hoehe(0), 2);
+  });
+
+  it('Gäste rühren sich alle paar Sekunden, Leere seltener, das Spiegelbild nie von selbst', () => {
+    const regt = (wer: string, leer: boolean): { lagen: number; taten: number } => {
+      const s = createSitz(wer, leer, zufall(4711)); let lagen = 0, taten = 0, pose = s.pose, spielt = false;
+      for (let t = 0; t < 180; t += 1 / 30) {
+        if (s.update(1 / 30, leer, false)) taten++;
+        if (s.pose !== pose) { lagen++; pose = s.pose; }
+        const jetzt = s.tippen + Math.abs(s.reiben) + s.wippen > 0.02;
+        if (jetzt && !spielt) taten++;
+        spielt = jetzt;
+      }
+      return { lagen, taten };
+    };
+    const heil = regt('oma', false), leer = regt('oma', true), kopie = regt('kopie', true);
+    expect(heil.lagen).toBeGreaterThan(10); expect(heil.taten).toBeGreaterThan(18);
+    expect(leer.lagen).toBeGreaterThan(3); expect(leer.lagen).toBeLessThan(heil.lagen);
+    expect(kopie).toEqual({ lagen: 0, taten: 0 });
+  });
+
+  it('wer redet oder geführt wird, hat keine eigenen Einfälle', () => {
+    const s = createSitz('herr', false, zufall(99)), pose = s.pose;
+    for (let t = 0; t < 60; t += 1 / 30) expect(s.update(1 / 30, false, true)).toBeNull();
+    expect(s.pose).toBe(pose);
+  });
+});
+
+describe('Stehen', () => {
+  const zufall = (saat: number) => (): number => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; };
+  const laufen = (wer: string, hat?: 'becher' | 'heft', gestoert = false) => {
+    const s = createStand(wer, zufall(815), hat), griffe = new Set<string>();
+    let taten = 0;
+    for (let t = 0; t < 180; t += 1 / 30) {
+      const tat = s.update(1 / 30, false, gestoert);
+      if (tat) { taten++; if ('griff' in tat) griffe.add(tat.griff); }
+      for (const g of [s.links, s.rechts]) if (g) griffe.add(g);
+    }
+    return { lagen: s.lage, taten, griffe, s };
+  };
+
+  it('niemand steht lange gleich da', () => {
+    for (const wer of ['opa', 'dame', 'student']) { const { lagen, taten, griffe } = laufen(wer); expect(lagen).toBeGreaterThan(9); expect(taten).toBeGreaterThan(12); expect(griffe.size).toBeGreaterThan(2); }
+  });
+
+  it('Tasse und Heft bleiben in der linken Hand, mit ihnen geschieht auch etwas', () => {
+    const tasse = laufen('vertreter', 'becher'), heft = laufen('student', 'heft'), gestoert = laufen('student', 'heft', true);
+    expect(tasse.s.links).toBe('becher'); expect(tasse.griffe).toContain('trinken');
+    expect(heft.s.liest).toBe(true); expect(heft.griffe).toContain('blaettern');
+    expect(gestoert.s.liest).toBe(false); expect(gestoert.griffe).toContain('heftTief');
+  });
+
+  it('wer redet oder geführt wird, bleibt bei seiner Haltung', () => {
+    const s = createStand('herr', zufall(5));
+    for (let t = 0; t < 60; t += 1 / 30) expect(s.update(1 / 30, true, false)).toBeNull();
+    expect(s.lage).toBe(0);
+  });
+
+  it('weicht nur aus, wenn man ihm zu nahe kommt', () => { expect(ausweichen(2)).toBe(0); expect(ausweichen(0.6)).toBe(1); });
 });

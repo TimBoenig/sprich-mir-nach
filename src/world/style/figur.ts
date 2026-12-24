@@ -94,10 +94,19 @@ function langerSchoss(kopf: FigurKopf, pos: Float32Array, si: Uint8Array, sw: Ui
   const g = (n: Gelenk): number => GELENKE.indexOf(n), hueft = kopf.joints[g('hipL')][1], knie = kopf.joints[g('kneeL')][1], glatt = (x: number, a: number, b: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   let unten = Infinity;
   for (let i = saum[0]; i < saum[0] + saum[1]; i++) unten = Math.min(unten, pos[i * 3 + 1]);
-  if (unten > hueft - 0.25) return;
+  if (unten > hueft - 0.25) {
+    // Sakko oder Pullover: Der Saum steht vorn etwas ab, sonst sieht er ausgefranst aus, sobald ein Bein vorsteht
+    for (let i = saum[0]; i < saum[0] + saum[1]; i++) {
+      const x = pos[i * 3], z = pos[i * 3 + 2], ab = 0.014 * glatt(pos[i * 3 + 1], unten + 0.16, unten + 0.03) * glatt(z, -0.06, 0.03), l = Math.hypot(x, z) || 1;
+      pos[i * 3] += (x / l) * ab * 0.6; pos[i * 3 + 2] += (z / l) * ab;
+    }
+    return;
+  }
+  // Endet der Rock am Knie, fällt der Saum im Sitzen vorn darüber, statt in der Mitte offen zu stehen
+  const kurz = unten > knie - 0.1 ? 0.8 : 0;
   for (let i = saum[0]; i < saum[0] + saum[1]; i++) {
     const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], vorn = glatt(z, -0.05, 0.05), alt = [0, 1, 2, 3].reduce((w, c) => w + (si[i * 4 + c] === g('pelvis') ? 0 : sw[i * 4 + c] / 255), 0);
-    const bein = Math.max(alt, glatt(y - hueft, 0.045, -0.05) * vorn), rechts = glatt(x, -0.05, 0.05), k = glatt(y, knie + 0.05, knie - 0.12) * 0.95;
+    const bein = Math.max(alt, glatt(y - hueft, 0.045, -0.05) * vorn), rechts = glatt(x, -0.05, 0.05), k = Math.max(glatt(y, knie + 0.05, knie - 0.12) * 0.95, kurz * vorn * glatt(y, unten + 0.14, unten + 0.02));
     // Vier Plätze, fünf Gelenke: Der kleinste Anteil fällt weg
     const teile: [number, number][] = ([[g('pelvis'), 1 - bein], [g('hipR'), bein * rechts * (1 - k)], [g('hipL'), bein * (1 - rechts) * (1 - k)], [g('kneeR'), bein * rechts * k], [g('kneeL'), bein * (1 - rechts) * k]] as [number, number][]).sort((a, b) => b[1] - a[1]).slice(0, 4);
     const summe = teile.reduce((w, t) => w + t[1], 0);
