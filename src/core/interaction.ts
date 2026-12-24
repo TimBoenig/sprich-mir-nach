@@ -16,6 +16,8 @@ export interface Interactable {
   /** Max distance in metres (default 2.2). */
   range?: number;
   enabled?: boolean | (() => boolean);
+  /** Beiwerk (src/anfassen): tritt zurück, sobald am selben Ding etwas anderes zu tun ist. */
+  beiwerk?: boolean;
   onInteract(ctx: GameContext): void;
   /** Called when focus enters/leaves (highlight). */
   onFocus?(focused: boolean): void;
@@ -61,7 +63,9 @@ export class InteractionSystem {
       for (const it of this.items.values()) {
         const en = typeof it.enabled === 'function' ? it.enabled() : it.enabled ?? true;
         if (!en || !it.object.visible) continue;
-        objs.push(it.object);
+        const other = owner.get(it.object);
+        if (other && it.beiwerk) continue;
+        if (!other) objs.push(it.object);
         owner.set(it.object, it);
       }
       this.ray.setFromCamera(this.centre, ctx.render.camera);

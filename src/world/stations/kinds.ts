@@ -110,9 +110,9 @@ export class SlotStation extends Station {
 
   prompt(held: CarryItem | null): string | null {
     if (this.status === 'off') return null;
-    if (this.item) return !held && this.takeBack && this.status !== 'done' ? `${this.item.name} nehmen` : null;
+    if (this.item) return !held && this.takeBack && this.status !== 'done' ? tr('{name} nehmen', { name: this.item.name }) : null;
     if (!held) return null;
-    return this.fits(held) ? `${held.name} ${this.label}` : null;
+    return this.fits(held) ? (this.label === 'hinstellen' ? tr('{name} hinstellen', { name: held.name }) : tr('{name} abstellen', { name: held.name })) : null;
   }
   fits(item: CarryItem): boolean { return this.accepts.some((t) => item.tags.includes(t)); }
   use(held: CarryItem | null): void {
@@ -154,7 +154,7 @@ export class HoldStation extends Station {
   prompt(held: CarryItem | null): string | null {
     if (!this.usable) return null;
     if (this.needs && !held?.tags.includes(this.needs)) return null;
-    return `${this.promptText} (halten)`;
+    return tr('{was} (halten)', { was: this.promptText });
   }
   holdFor(dt: number, held: CarryItem | null): void {
     if (!this.usable || (this.needs && !held?.tags.includes(this.needs))) return;

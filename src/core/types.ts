@@ -347,6 +347,8 @@ export type MenuId = 'title' | 'optin' | 'micgate' | 'calibration' | 'pause' | '
 /** Implemented by src/ui. */
 export interface UiApi {
   showPrompt(text: string | null): void;
+  /** Ring um den Punkt in der Bildmitte, 0..1, solange man etwas gedrückt hält. null: weg. */
+  holdRing?(progress: number | null): void;
   subtitle(text: string, opts?: { duration?: number; speaker?: string }): void;
   notice(text: string, kind?: 'info' | 'warn' | 'system'): void;
   /** Opens a menu; resolves with the menu's result (e.g. 'start', 'continue'). */

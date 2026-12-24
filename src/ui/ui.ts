@@ -441,6 +441,8 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   const overlay = el('div', 'overlay');
   const ipt = el('div', 'ipt');
   const aim = el('div', 'crosshair');
+  const ringEl = el('div', 'hold-ring');
+  const saved = el('div', 'saved', el('i'), el('i'));
   let promptNow = '';
   const fader = el('div', 'fader');
   let capTimer: ReturnType<typeof setTimeout> | undefined;
@@ -465,7 +467,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
   let lastWho = '', lastWhoAt = -Infinity;
   nowBox.append(planBox, tasksBox, coachSlot);
   hud.append(nowBox, loudBox, cellsBox, promptBox, timerBox, lockBox);
-  root.append(caption, toast, aim, ipt, overlay, fader);
+  root.append(caption, toast, aim, ringEl, saved, ipt, overlay, fader);
 
   function meter(v: number, hot: boolean): HTMLElement {
     const i = el('i', hot ? 'hot' : '');
@@ -643,6 +645,15 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       ipt.replaceChildren(...(text ? [el('kbd', '', key), ` ${text}`] : []));
       ipt.classList.toggle('on', !!text);
       aim.classList.toggle('hot', !!text);
+    },
+    holdRing(p) {
+      ringEl.classList.toggle('on', p !== null && hudOn);
+      if (p !== null) ringEl.style.setProperty('--p', String(Math.max(0, Math.min(1, p))));
+    },
+    savedHint() {
+      if (!hudOn) return;
+      // Neu anstoßen, falls die Spulen vom letzten Mal noch laufen
+      saved.classList.remove('on'); void saved.offsetWidth; saved.classList.add('on');
     },
     setAiming(on) { aim.classList.toggle('on', on && hudOn); },
     setPaused(v) { gamePaused = v; holdCaption(); },

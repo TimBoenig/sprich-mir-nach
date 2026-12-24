@@ -153,3 +153,6 @@ Eigene Musik einzeln neu rechnen: `python3 tools/sound/build.py --nur mus_pause,
 - Das Modul hört auf `story:cue` (Ids wie `sfx:gong`, `phone.ring`, `radio.on:waiting`, `headphones.on/off`, `safe.enter/leave` = toter Raumklang, Herzschlag aus). `play('hum.full')` usw. liefert ein Handle, die Story nutzt dann dieses Summen.
 - Neue Effekte: gong, kettle, camera_flash, printer, breath_headphones, barefoot_circle, glass_crack, dial_tone, tape_play, phone_ring, doorbell (Haustür in den Enden, aus dem früheren Film `klingel`). `playBuffer` kennt zusätzlich `tape` und `whisper-left`.
 - Gesprochene Zeilen (`story:line`) vertont Audio nicht; dafür fehlt noch eine Platzhalterstimme.
+
+## Stationen und Dinge zum Anfassen (24.12.2026)
+Kessel, Gießkanne, Pegelregler und Sicherungen klingen über `world:station` (`house.ts`), in kurzen Körnchen, damit es mit dem Loslassen aufhört. Die neuen Klänge (`tischklingel`, `glas_klopfen`, `automat`, `hoerer` …) sind im Code gerechnet (`sfx.ts`), nicht nach Gehör geprüft.
