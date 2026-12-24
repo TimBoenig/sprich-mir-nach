@@ -27,14 +27,15 @@ export async function demoSchnitt(s: Script): Promise<void> {
   const { ctx } = s, p = ctx.player;
   await s.wait(1.3);
   s.cue('sfx:flicker'); s.cue('torch:off');
-  await s.wait(0.9);
+  move(s, 'margit', 'moment', null); // Eben hat sie noch ihr Gesicht gesucht. Im Dunkeln lässt sie los und greift nach dir.
+  await s.wait(1.1);
   const soft = ctx.settings.softShocks;
   const at = freeSpot(s, p.forward().setY(0).normalize(), soft ? 1.6 : 0.95);
   s.cue('actor.place:margit', { room: 'teekueche', wx: at.x, wz: at.z, face: true, params: { wer: 'margit' } });
   move(s, 'margit', 'setPose', soft ? 'gerade' : 'packen', 0);
   move(s, 'margit', 'lookAt', p.position.x, p.position.z, 85);
-  p.yaw = Math.atan2(p.position.x - at.x, p.position.z - at.z);
-  p.pitch = 0;
+  p.yaw = Math.atan2(p.position.x - at.x, p.position.z - at.z) + 0.11; // Sie steht schief: ihr Gesicht soll in den Lichtkegel
+  p.pitch = -0.05;
   s.cue('torch:on');
   // Erst sehen, dann der Schlag: Er nimmt der Lampe das Licht (docs/grusellicht.md) und ist damit schon der Schnitt.
   await s.wait(0.5);
