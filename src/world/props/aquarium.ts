@@ -271,7 +271,8 @@ registerProp('aquarium', (b) => {
   let pegel = 0, redet = 0, halten = 0, bild = 0, offen = 1, blick = PI, zu = false, nachmachen = -1;
   const auge = new THREE.Vector3(), ziel = new THREE.Vector3(), soll = new THREE.Vector3(), n = new THREE.Vector3(), rechts = new THREE.Vector3(), vorn = new THREE.Vector3();
   const mat = new THREE.Matrix4(), ex = new THREE.Vector3(), ey = new THREE.Vector3(), ez = new THREE.Vector3(), OBEN = new THREE.Vector3(0, 1, 0);
-  let zuletzt = -1;
+  let zuletzt = -1, schreck = 0;
+  const klopf = new THREE.Vector3();
   b.onUpdate((dt, t) => {
     dt = Math.min(dt, 0.1);
     b.group.getWorldPosition(mitte);
@@ -298,6 +299,7 @@ registerProp('aquarium', (b) => {
     n.set(Math.cos(blick), 0, Math.sin(blick)); rechts.set(n.z, 0, -n.x);
     const mitteY = Math.max(Y0 + 0.5, Math.min(Y1 - 0.5, auge.y)), form = starr ? 'auge' : 'laecheln', sprung = zuletzt < 0;
     zuletzt = t;
+    schreck = Math.max(0, schreck - dt * 0.75);
     for (let i = 0; i < SCHWARM; i++) {
       const f = fische[i];
       if (starr) { const w = f.ph + f.a; soll.set(Math.cos(w) * f.r, Y0 + 0.24 + f.y * 1.12 + Math.sin(t * 0.35 + f.ph) * 0.006, Math.sin(w) * f.r); vorn.copy(auge).sub(soll); }
@@ -313,7 +315,11 @@ registerProp('aquarium', (b) => {
         ez.copy(rechts).multiplyScalar(q.dx); ez.y = q.dy; vorn.normalize().lerp(ez.normalize(), s);
       }
       vorn.normalize();
-      f.p.lerp(soll, sprung ? 1 : Math.min(1, dt * (starr && bild > 0.8 ? 16 : 6))); f.d.lerp(vorn, sprung ? 1 : Math.min(1, dt * (starr && bild < 0.1 ? 1.2 : 5)));
+      if (schreck > 0.01) { // weg von der Stelle, an der es klopft
+        ex.copy(f.p).sub(klopf); const weite = ex.length() || 1; soll.addScaledVector(ex, (schreck * 0.34) / weite / (0.35 + weite)); soll.y = Math.max(Y0 + 0.2, Math.min(Y1 - 0.2, soll.y));
+        const rand = Math.hypot(soll.x, soll.z), max = R - 0.09; if (rand > max) { soll.x *= max / rand; soll.z *= max / rand; }
+      }
+      f.p.lerp(soll, sprung ? 1 : Math.min(1, dt * (starr && bild > 0.8 ? 16 : 6 + schreck * 9))); f.d.lerp(vorn, sprung ? 1 : Math.min(1, dt * (starr && bild < 0.1 ? 1.2 : 5)));
       ex.copy(f.d).normalize(); ez.crossVectors(ex, Math.abs(ex.y) > 0.94 ? n : OBEN).normalize(); ey.crossVectors(ez, ex);
       schwarm.setMatrixAt(i, mat.makeBasis(ex, ey, ez).setPosition(f.p));
     }
@@ -337,6 +343,8 @@ registerProp('aquarium', (b) => {
     const dreh = schaut ? -hin + 0.5 + Math.sin(t * 0.6) * 0.06 : -(a + PI / 2);
     let e = dreh - fisch.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); fisch.rotation.y += e * (sprung ? 1 : Math.min(1, dt * 3));
   });
+  // Jemand klopft ans Glas (Weltpunkt). Tags fährt der Schwarm auseinander, nachts rührt sich keiner (false).
+  b.api('klopfen', ((welt: THREE.Vector3) => { if (starr) return false; b.group.worldToLocal(klopf.copy(welt)); schreck = 1; halten = 0; return true; }) as never);
   b.api('stare', ((on: boolean) => { zwang = on; }) as never);
   b.api('setFishVisible', ((on: boolean) => { fisch.visible = on; }) as never);
   b.api('setLevel', ((v: number) => { pegel = v; }) as never);

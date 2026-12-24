@@ -18,6 +18,7 @@ import { adaptEyes, finsterAt } from './finster';
 import { attachVoiceSources } from './voiceSource';
 import { closeScreenView, configureScreenView } from '../props/screenView';
 import { createSurroundings } from './surroundings';
+import { HoldStation } from '../stations/kinds';
 import { CLEAR, DAWN, QUIET, RainView, WeatherClock, weatherAt } from './weather';
 import { createSetpieces } from './setpieces';
 import { KOPIE_GANZ, kopieStand } from '../style/zubehoer';
@@ -39,7 +40,7 @@ declare module '@core/events' {
     'world:footstep': { surface: string; run: boolean };
     'world:trigger': { id: string; room: string; inside: boolean };
     'world:light': { room: string; on: boolean; by: string };
-    'world:station': { id: string; state: string; value?: unknown };
+    'world:station': { id: string; state: string; value?: unknown; /** 0..1, nur bei state 'progress'. */ progress?: number };
     'world:item': { id: string; action: 'pickup' | 'drop' | 'place'; target?: string };
     'world:changed': { id: string };
     'world:flashlight': { on: boolean };
@@ -226,7 +227,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       case 'trigger:enter': case 'trigger:exit': ctx.bus.emit('world:trigger', { id: e.trigger, room: e.room, inside: type === 'trigger:enter' }); break;
       case 'light:switch': ctx.bus.emit('world:light', { room: e.room, on: e.on, by: e.by }); break;
       case 'station:change': case 'station:progress': case 'station:complete': case 'station:fail':
-        ctx.bus.emit('world:station', { id: e.station ?? e.id, state: type.slice(8), value: e.value }); break;
+        ctx.bus.emit('world:station', { id: e.station ?? e.id, state: type.slice(8), value: e.value, progress: e.progress }); break;
       case 'item:pickup': case 'item:drop': case 'item:place': ctx.bus.emit('world:item', { id: e.item ?? e.id, action: type.slice(5) as 'pickup', target: e.target }); break;
       case 'mutation:applied': ctx.bus.emit('world:changed', { id: e.id }); break;
     }
@@ -800,7 +801,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const voices = attachVoiceSources(ctx, world, studioMorgenrot.connections, camera);
 
   // ---------------------------------------------------------------- Bild für Bild
-  let holding: Interactable | null = null;
+  let holding: Interactable | null = null, ring: number | null = null;
   let vuTimer = 0, torchTimer = 0;
   const update = (dt: number): void => {
     voices.update(dt);
@@ -820,6 +821,12 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
     const target = f?.startsWith('world:') && ctx.input.isDown('interact') ? hosted.get(f.slice(6)) ?? null : null;
     if (holding && holding !== target) { holding.release?.(useCtx()); holding = null; }
     if (target?.hold) { holding = target; target.hold(useCtx(), dt); }
+    { // Der Ring zeigt, wie lange noch. Ein Regler hat kein Ende, dort bleibt er weg.
+      const st = holding ? world.prop(holding.id.split('.')[0])?.station : undefined;
+      const p = st instanceof HoldStation && st.usable ? st.elapsed / st.seconds : null;
+      if (p !== null || ring !== null) ctx.services.tryGet('ui')?.holdRing?.(p);
+      ring = p;
+    }
 
     // Sitzen endet, wenn die Story die Bewegung wieder freigibt
     if (seated) {

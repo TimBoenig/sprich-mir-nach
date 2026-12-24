@@ -245,6 +245,10 @@ export interface Ui {
   showPrompt(text: string | null): void;
   /** Punkt in der Bildmitte zeigen (der Spieler sieht sich frei um). */
   setAiming(on: boolean): void;
+  /** Ring um den Punkt, 0..1, solange man etwas gedrückt hält. null: weg. */
+  holdRing(progress: number | null): void;
+  /** Kurz zeigen, dass gespeichert wurde. */
+  savedHint(): void;
   subtitle(text: string, opts?: { duration?: number; speaker?: string }): void;
   /** Woher die laufende Zeile kommt (Bus 'voice:source'); erscheint im Namensschild des Untertitels. */
   voiceSource(v: { line: string; kind: string; dir: string | null; update?: boolean }): void;

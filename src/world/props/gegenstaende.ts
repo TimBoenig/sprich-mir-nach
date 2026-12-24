@@ -184,7 +184,7 @@ registerProp('gegenstand', (b) => {
   b.inst.item = item;
   b.interact({
     id: b.id, kind: 'item', object: g, enabled: true, range: 2,
-    prompt: (c) => (c.held ? null : `${item.name} nehmen`),
+    prompt: (c) => (c.held ? null : tr('{name} nehmen', { name: item.name })),
     use: (c) => { if (c.held) return; b.ctx.detach(b.id); b.ctx.takeItem(item); },
   });
 });

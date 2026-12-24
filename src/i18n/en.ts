@@ -878,4 +878,21 @@ export const EN: Record<string, string> = {
   "NEGATIVE 0400 BIS 0417": "NEGATIVES 0400 TO 0417",
   "NACHLEUCHTFARBE\nBitte nicht anlehnen": "GLOW PAINT\nPlease do not lean here",
   "HOCHSPANNUNG": "HIGH VOLTAGE",
+
+  // Dinge zum Anfassen (src/anfassen) und Stationen
+  "{name} nehmen": "Take the {name}",
+  "{name} abstellen": "Put down the {name}",
+  "{name} hinstellen": "Put down the {name}",
+  "{was} (halten)": "{was} (hold)",
+  "{name} aus": "{name} off",
+  "{name} an": "{name} on",
+  "Drehen": "Turn",
+  "Band anhalten": "Stop the tape",
+  "Flasche nehmen": "Take the bottle",
+  "Spule nehmen": "Take the reel",
+  "Knopf drücken": "Press the button",
+  "Ans Glas klopfen": "Tap on the glass",
+  "Auflegen": "Hang up",
+  "Gerade rücken": "Straighten",
+  "Kurbeln": "Turn the crank",
 };
