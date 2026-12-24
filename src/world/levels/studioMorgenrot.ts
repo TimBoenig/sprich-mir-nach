@@ -289,8 +289,9 @@ const regie: RoomDef = {
     { id: 'regie_regal', type: 'regal', x: 1.5, z: 4.3, rot: 180, params: { w: 1.6, fill: 'baender' } },
     { id: 'regie_schrank_1', type: 'geraeteschrank', x: 2.92, z: 4.27, rot: 180 }, { id: 'regie_schrank_2', type: 'geraeteschrank', x: 3.54, z: 4.27, rot: 180 },
     { id: 'regie_pegel', type: 'st_regler', ...wall(regieSize, 'w', 3.7, 1.35), params: { prompt: tr('Pegel einstellen') } },
+    // Die Lampe hängt über dem Schloss: Wer davor steht und spricht, muss sie sehen (Tim, 24.12.)
     { id: 'regie_stimmschloss', type: 'st_platz', ...wall(regieSize, 'e', 3.2, 1.35), params: { visual: 'schloss', prompt: tr('Stimmschloss'), dist: 0.7, lookLimit: 60 } },
-    aufnahme('regie_aufnahme', regieSize, 's', 2.5), vu('regie_vu', regieSize, 'e', 0.8), speaker('regie_lautsprecher', regieSize, 'w', 0.5),
+    aufnahme('regie_aufnahme', regieSize, 'e', 3.27, 1.76), vu('regie_vu', regieSize, 'e', 0.8), speaker('regie_lautsprecher', regieSize, 'w', 0.5),
     { id: 'regie_monitor', type: 'monitor', x: 4.5, z: 4.0, rot: 215, params: { stand: 0.9, text: tr('PEGEL OK') } },
     lightSwitch('regie_schalter', regieSize, 'e', 1.45),
   ],

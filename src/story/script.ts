@@ -395,7 +395,7 @@ export class Script {
    */
   async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'whisper' || c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak'): Promise<boolean> {
     let skipped = false;
-    const meter = new SpeechMeter();
+    const meter = new SpeechMeter(sense === 'whisper');
     let quiet = 0;
     const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense, skip: this.phaseId.startsWith('act1.') });
     const stop = this.every((dt) => {

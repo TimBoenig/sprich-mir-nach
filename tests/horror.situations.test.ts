@@ -193,8 +193,21 @@ describe('Situation 4: Stimmschloss', () => {
     a.run(2, { whisper: true, rel: 4 });
     expect(a.pct).toBe(0);
     const b = act(2); void b.sys.run(new VoiceLock({ needS: 5, waves: [10, 3] }));
-    b.run(2, { voice: true, rel: 18 });
+    b.run(1.5, {}); b.run(2, { voice: true, rel: 18 });
     expect(b.pct).toBeGreaterThan(2);
+  });
+
+  it('wer bei dunkler Lampe anfängt, zahlt nie: nicht beim Weiterreden, nicht für Lautstärke, nicht im Augenblick des Angehens', () => {
+    const wave = () => { const s = act(2), m = new VoiceLock({ needS: 60, waves: [4, 5] }); void s.sys.run(m); s.run(4.2, {}); expect(m.lampOn).toBe(false); return { s, m }; };
+    const talk = wave(); talk.s.run(4, {}); talk.s.run(3, { voice: true, rel: 25 });
+    expect(talk.m.lampOn).toBe(false);
+    talk.s.run(1, {}); expect(talk.m.lampOn).toBe(true);
+    const shout = wave(); shout.s.run(1.5, { voice: true, shout: true, rel: 35 });
+    const late = wave(); late.s.run(5, {}); late.s.run(0.2, {}); expect(late.m.lampOn).toBe(true);
+    late.s.run(2, { voice: true, rel: 25 }); late.s.run(1, {});
+    for (const x of [talk, shout, late]) expect(x.s.pct).toBe(0);
+    late.s.run(0.5, { voice: true, rel: 25 });
+    expect(late.s.pct).toBeGreaterThan(0);
   });
 
   it('Mikrofon macht aus der Stimme ein Rauschen: Nach einer Weile zählt jeder Laut, und am Ende geht die Tür auch so auf', async () => {

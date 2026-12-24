@@ -142,3 +142,18 @@ Prüfstand: `node tools/sound/mischung.mjs --wav /tmp/mischung`, dann `node tool
 Geräusche allein bleiben bei 0 s Stimme. **Grenzen:** Flüstern neben einem Lüfter mit 9 dB Abstand oder weniger, mit Rauschunterdrückung und aus 1 m Abstand kommt weiter fast nie an (der Helfer rät dann, es leise zu sagen). Ein Mitbewohner, der nur 8 dB leiser ist, zählt noch als Stimme. Summen und Rufen gehen neben einem lauten Lüfter nicht, dort greifen Überspringen und Zeitlimit.
 
 **Auswege in Szenen:** Kommen in der Stimmkabine zwei Sätze gar nicht an, gibt es je Satz nur noch einen kurzen Versuch. Bei „Ein Wort“ übernimmt das Haus spätestens 28 s nach dem ersten Wort.
+
+## Hintergrund bei Aufnahmen (24.12.2026, nach Tims Test am echten Mikrofon)
+Tim sah Geräusche im Hintergrund als Sprechen gewertet. Der Prüfstand kannte nur Rauschen, Tippen und Atmen. Mit klingenden Alltagsgeräuschen (Stühle, Geschirr, knarrende Türen, Musik, Kinder, Töne aus `public/sound`) löste vorher fast jedes 8-s-Fenster eine Sprech-Aufgabe aus.
+- **Nähe zählt** (`SpeechMeter.near`): Die eigene Sprechlautstärke ist nach der Tonprobe bekannt. Bei Aufnahmen gilt nur, was höchstens 10 dB darunter liegt (Stimmloses 14, bei Flüster-Aufgaben 19). Nach 5 s wird es je Sekunde 1,5 dB lockerer, damit niemand hängen bleibt.
+- **Hintergrund von vorher** (`murmur`): Spielte oder redete schon vor der Bitte etwas, muss der Spieler darüber liegen.
+- Die gelernte Sprechlautstärke sinkt durch deutlich Leiseres nur noch sehr langsam, sonst lernt das Spiel den Fernseher als Spieler.
+- `buried` hilft sofort nur in lauten Räumen, sonst erst nach 3 s.
+
+| Abstand zur eigenen Stimme | Fenster mit Fehlauslösung, vorher | jetzt |
+|---|---|---|
+| 16 dB leiser | 109 von 170 | 18 |
+| 8 dB leiser | 111 | 35 |
+| gleich laut | 126 | 121 |
+
+Sprechen bleibt bei 96 bis 100 % (`ton.mjs --bekannt`). Flüstern beim ersten Satz sinkt an sehr leisen Mikrofonen von 96 auf 65 bis 69 %, beim zweiten 88 bis 96 %. **Grenze:** Was so laut ankommt wie der Spieler selbst, zählt weiter.

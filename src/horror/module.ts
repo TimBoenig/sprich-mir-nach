@@ -131,7 +131,7 @@ export default defineModule({
       blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false, blinkAllowance: tune().blinkAllowance * (1 + 0.12 * Math.min(3, sys.director.caught)) }), {
         goal: o.goal, extra: o.listen ? [new Listen({ duration: 0, waves: [6, 4], provocations: ['bang'], marginDb: tune().marginDb })] : [],
       }),
-      voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null, marginDb: tune().marginDb })),
+      voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 5] : null, marginDb: tune().marginDb })),
       dontLook: o => situation(new DontLook({ graceS: tune().lookGraceS }), { goal: o.goal }),
       smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5, distractions: o.distractions ?? true, graceS: tune().smileGraceS })),
       exitDoor: o => situation(new ExitDoor({ timeoutS: tune().exitS, camera: () => ctx.sensors.cameraLive, ...(o.need ? { need: o.need } : {}) })).then(r => (r.ok ? 'passed' : 'failed')),

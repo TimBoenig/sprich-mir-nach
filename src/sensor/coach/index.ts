@@ -347,7 +347,7 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
   // Unter lautem Lüfter hört kein Mikrofon ein Flüstern. Leise gesprochen zählt genauso.
   const noisy = !!an && an.voiceLevel !== null && an.voiceLevel - an.floor < 20;
   switch (sense) {
-    case 'speak': { const ok = vc === 'speech' || vc === 'shout' || vc === 'whisper' || mic.speaking; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('hear') : T('louder') }; }
+    case 'speak': { const ok = (vc === 'speech' || vc === 'shout' || vc === 'whisper' || mic.speaking) && (sig?.below ?? 0) <= 14; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('hear') : T('louder') }; }
     case 'whisper': { const ok = vc === 'whisper' || vc === 'speech' || mic.speaking; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('whisperOk') : T(noisy ? 'whisperLoud' : 'whisperTip') }; }
     case 'shout': { const ok = vc === 'shout' || mic.level > 0.7; return { ok, bar: barV, mark: an ? at(an.shoutRel) : null, text: ok ? T('shoutOk') : T('shoutTip') }; }
     case 'hum': return { ok: mic.humming, bar: barV, mark: null, text: mic.humming ? T('humOk') : T('humTip') };

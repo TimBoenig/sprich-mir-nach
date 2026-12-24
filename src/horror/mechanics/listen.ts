@@ -34,6 +34,9 @@ export interface ListenOptions {
 
 const DEFAULTS: ListenOptions = { lamps: ['record'], duration: 40, waves: null, marginDb: 8, provocations: ['question', 'bang'] };
 
+/** Schrecksekunde, nachdem die Lampe angegangen ist: Wer gerade noch sprach, darf aufhören. */
+const REACT_S = 1;
+
 export class Listen implements Mechanic {
   readonly id = 'listen';
   readonly load = 0.3;
@@ -71,7 +74,7 @@ export class Listen implements Mechanic {
 
     const noise = s.micOk ? Math.max(0, s.relDb) / this.o.marginDb : 0;
     ctx.emit({ type: 'meter', id: 'noise', value: Math.min(1, noise), visible: true });
-    if (!this.lampOn) { this.loudSince = -1; this.given = false; return 'running'; }
+    if (!this.lampOn || s.t - this.lampT < REACT_S) { this.loudSince = -1; this.given = false; return 'running'; }
 
     if (this.queue.length && s.t >= this.nextProvoke) {
       this.provoke(this.queue.shift()!, ctx);
