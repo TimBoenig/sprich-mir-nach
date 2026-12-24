@@ -85,6 +85,7 @@ export class HorrorSystem {
   remember(key: string, value: string | number | boolean) { this.recorder.fact(key, value); this.profile.facts[key] = value; }
   /** Eine Stimmaufnahme ist vorhanden (Mikro-Modul hält den Puffer). */
   hasClip(id: VoiceClipId) { if (!this.profile.voiceClips.includes(id)) this.profile.voiceClips.push(id); }
+  dropClip(id: VoiceClipId) { this.profile.voiceClips = this.profile.voiceClips.filter((c) => c !== id); }
 
   setAct(act: Act) { this.director.setAct(act); }
 

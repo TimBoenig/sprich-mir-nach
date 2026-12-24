@@ -149,7 +149,11 @@ export default defineModule({
       },
       calibrate: (mode, clip, seconds) => sys.calibrate(mode, clip, seconds),
       finishCalibration: () => { sys.finishCalibration(); },
-      registerClip: (id, buffer) => { sys.hasClip(id); if (buffer) clipBuffers.set(id, buffer); else if (buffer === null) clipBuffers.delete(id); },
+      registerClip: (id, buffer) => {
+        if (buffer === null) { clipBuffers.delete(id); sys.dropClip(id); return; }
+        sys.hasClip(id);
+        if (buffer) clipBuffers.set(id, buffer);
+      },
       remember: (k, v) => sys.remember(k, v),
       scriptedShock: (id, intensity) => sys.scriptedShock(id, intensity),
       screamFree: (on) => { sys.senses.screamFree = on; },

@@ -1,6 +1,6 @@
 /**
  * Save data (localStorage). Three slots (each autosaves at checkpoints) + settings stored separately.
- * Sensor data is NEVER saved except the numeric calibration baselines.
+ * No sensor data in here except the numeric calibration baselines. Voice clips are kept next to it (src/story/clipDisk.ts).
  */
 import type { EventBus } from './events';
 import { isDifficulty, type Difficulty } from './difficulty';
@@ -114,6 +114,7 @@ export class SaveManager {
     this.storage.removeItem(this.keyOf(slot));
     // a later write() (e.g. after calibrating) must not bring the deleted run back
     if (slot === this._slot) { const calibration = this.data.calibration; this.data = { ...newSave(), calibration }; }
+    this.bus.emit('save:deleted', { slot });
   }
 
   hasSave(): boolean { return this.storage.getItem(this.keyOf(this._slot)) !== null; }

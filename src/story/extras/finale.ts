@@ -1,6 +1,6 @@
 /**
  * Was nach jedem Ende kommt (docs/story.md, Abschnitt 14 „Finale“): „Die Wand“ vor dem Abspann, das Nachspiel danach.
- * Bilder und Stimme des Spielers liegen nur im Arbeitsspeicher. Ohne Kamera zeigt sein Monitor einen Umriss.
+ * Bilder des Spielers liegen nur im Arbeitsspeicher. Ohne Kamera zeigt sein Monitor einen Umriss.
  */
 import type { SoundHandle } from '@core';
 import type { Script } from '../script';

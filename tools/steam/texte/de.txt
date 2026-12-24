@@ -38,7 +38,7 @@ Was du am Morgen sagst, kommt in der Nacht zurück: mit deiner eigenen Stimme, a
 [h2]Vor dem Kauf[/h2]
 [b]Ein Mikrofon ist nötig.[/b] Eine Webcam ist freiwillig, aber sehr zu empfehlen. Ohne sie ersetzen Tasten oder Controller-Knöpfe dein Gesicht, und einige der stärksten Momente verlieren ihre Wirkung.
 
-[b]Nichts verlässt deinen PC.[/b] Bild und Ton werden nur auf deinem Gerät ausgewertet. Aufnahmen liegen während des Spielens im Arbeitsspeicher und sind weg, sobald du das Spiel schließt.
+[b]Nichts verlässt deinen PC.[/b] Bild und Ton werden nur auf deinem Gerät ausgewertet. Aufnahmen deiner Stimme bleiben mit dem Spielstand auf deinem PC, und du kannst sie jederzeit löschen. Bilder sind weg, sobald du das Spiel schließt.
 
 == BESCHREIBUNG NICHT JUGENDFREIER INHALTE
 Psychologischer Horror mit plötzlichen lauten Schreckmomenten, Dunkelheit, Bildblitzen und Verfolgung. Es geht um Tod, Trauer und den Verlust der eigenen Identität. Das Spiel spielt Aufnahmen der eigenen Stimme und Bilder des eigenen Gesichts in bedrohlichem Zusammenhang wieder ab. Kein Blut, keine sexuellen Inhalte.
@@ -54,9 +54,9 @@ Keine. Das Spiel erzeugt im Betrieb keine Inhalte mit KI. Es benutzt ein lokales
 
 [b]Alles bleibt auf deinem Gerät.[/b] Bild und Ton werden nur auf deinem Computer ausgewertet. Sie werden weder an uns noch an andere gesendet. Das Spiel erkennt nicht, was du sagst, sondern nur, wie laut du bist und welchen Ton du summst.
 
-[b]Was nicht gespeichert wird.[/b] Stimmaufnahmen und Bilder von dir liegen nur im Arbeitsspeicher und sind weg, sobald du das Spiel schließt. Ein Bild wird nur dann zur Datei, wenn du es selbst speicherst.
+[b]Was nicht gespeichert wird.[/b] Bilder von dir liegen nur im Arbeitsspeicher und sind weg, sobald du das Spiel schließt. Ein Bild wird nur dann zur Datei, wenn du es selbst speicherst.
 
-[b]Was gespeichert wird.[/b] Auf deinem Computer liegen Spielstände, Einstellungen, Erfolge und Messwerte zu Kamera und Mikrofon, zum Beispiel wie laut dein Raum ist. Gibst du einen Namen ein, steht er im Spielstand. Nach einem Absturz liegt dort außerdem ein Fehlerbericht mit technischen Angaben wie der Grafikkarte.
+[b]Was gespeichert wird.[/b] Kurze Aufnahmen deiner Stimme bleiben mit dem Spielstand auf deinem Computer, damit sie beim Weiterspielen noch da sind. Du löschst sie in den Einstellungen, mit dem Spielstand oder indem du deine Zustimmung zurücknimmst. Auf deinem Computer liegen Spielstände, Einstellungen, Erfolge und Messwerte zu Kamera und Mikrofon, zum Beispiel wie laut dein Raum ist. Gibst du einen Namen ein, steht er im Spielstand. Nach einem Absturz liegt dort außerdem ein Fehlerbericht mit technischen Angaben wie der Grafikkarte.
 
 [b]Widerruf.[/b] Du kannst deine Zustimmung jederzeit in den Einstellungen zurückziehen.
 

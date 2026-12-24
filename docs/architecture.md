@@ -141,7 +141,7 @@ declare module '@core/events' {
 
 - `localStorage`: `horrorgame.save.v1` (Fortschritt), `horrorgame.settings.v1` (Einstellungen).
 - `save.data.modules['<modul-id>']` für eigene, JSON-fähige Modul-Daten.
-- **Keine Bild-/Tondaten speichern oder senden.** Nur Zahlen-Baselines (`CalibrationData`). Aufnahmen (Stimme, Kamerabild) nur im Speicher der laufenden Sitzung.
+- **Keine Bild-/Tondaten senden, keine Bilder speichern.** Nur Zahlen-Baselines (`CalibrationData`). Kamerabilder nur im Speicher der laufenden Sitzung. Einzige Ausnahme: die Clips der Stimme liegen beim Spielstand in der IndexedDB dieses Geräts (`docs/story-impl.md`).
 
 ## Dateien fürs Spiel
 

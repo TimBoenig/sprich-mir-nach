@@ -88,7 +88,7 @@
   {
    "id": "A0_REAL_04",
    "speaker": "UI",
-   "text": "Das Spiel nimmt kurze Stücke deiner Stimme und einzelne Bilder deines Gesichts auf und spielt sie dir später wieder vor. Diese Aufnahmen liegen nur im Arbeitsspeicher und sind weg, sobald du das Spiel schließt.",
+   "text": "Das Spiel nimmt kurze Stücke deiner Stimme und einzelne Bilder deines Gesichts auf und spielt sie dir später wieder vor. Deine Stimme bleibt mit dem Spielstand auf diesem Gerät, damit sie beim Weiterspielen noch da ist. Bilder sind weg, sobald du das Spiel schließt.",
    "section": "A0.1 Echte Zustimmung (nicht Teil der Fiktion)",
    "direction": "wichtig: ehrlich sagen, dass aufgenommen wird"
   },
