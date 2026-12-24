@@ -29,7 +29,7 @@ export const BILD = [
   { von: BEAT + 19, szene: 'kessel', dauer: 1 },
   { von: BEAT + 20, szene: 'verfolger', dauer: 3, gamma: 1.35 },
   { von: INV, szene: 'inventur', dauer: 12.2, gamma: 1.35 },
-  { von: INV + 12.2, szene: 'hier', dauer: 2.75, gamma: 1.15 },
+  { von: INV + 12.2, szene: 'hier', dauer: 2.75, gamma: 1.35 },
   { von: 78.7, aus: 'hier', ab: 2, dauer: 0.7, gamma: 1.2 },
 ];
 /** Sprechzeilen aus dem Spiel. Der Untertitel kommt aus docs/story-lines*.json. */

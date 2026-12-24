@@ -14,7 +14,7 @@ export const CLIPS = {
   stimme: clip({
     LAENGE: 16.2,
     BILD: [
-      { von: 0, szene: 'hier', ab: 1.2, dauer: 1.8, gamma: 1.15 },
+      { von: 0, szene: 'hier', ab: 1.2, dauer: 1.8, gamma: 1.4 },
       { von: 1.8, szene: 'kabine', dauer: 5.4 },
       { von: 7.2, szene: 'nacht', dauer: 2 },
       { von: 9.2, szene: 'antwort', ab: 0.04, dauer: 5.2, gamma: 1.2 },
@@ -43,7 +43,7 @@ export const CLIPS = {
   // Mitmachen: Augen wirklich zu. Wer der falschen Stimme glaubt, sieht ihn.
   augenzu: clip({
     LAENGE: 17.6,
-    BILD: [{ von: 0, szene: 'augenzu', dauer: 15.8, gamma: 1.25 }],
+    BILD: [{ von: 0, szene: 'augenzu', dauer: 15.8, gamma: 1.45 }],
     KARTEN: [k(0, 2.6, 'MACH DIE AUGEN ZU. DEINE ECHTEN.', 'CLOSE YOUR EYES. YOUR REAL ONES.'), k(2.8, 6, 'ERST AUFMACHEN, WENN SIE SUMMT', 'OPEN THEM ONLY WHEN SHE HUMS'), k(13.7, 15.8, 'SIE HAT NICHT GESUMMT', 'SHE DID NOT HUM', 'unten')],
     STIMMEN: [{ von: 0.2, id: 'A2_BLI_03' }, { von: 9.8, id: 'A4_LIED_08', laut: 1.2 }],
     TOENE: [
@@ -75,7 +75,7 @@ export const CLIPS = {
   // Heller Morgen, lauter Fremde. Dann fällt die Nummer, und alle drehen sich im selben Augenblick um.
   aufruf: clip({
     LAENGE: 13.8,
-    BILD: [{ von: 0, szene: 'aufruf', dauer: 9.8 }, { von: 9.8, szene: 'hier', ab: 0.6, dauer: 2.2, gamma: 1.15 }],
+    BILD: [{ von: 0, szene: 'aufruf', dauer: 9.8 }, { von: 9.8, szene: 'hier', ab: 0.6, dauer: 2.2, gamma: 1.4 }],
     KARTEN: [k(0, 2.4, 'NIEMAND HIER KENNT DICH', 'NOBODY HERE KNOWS YOU'), k(2.6, 4.9, 'DANN FÄLLT DEINE NUMMER', 'THEN THEY CALL YOUR NUMBER'), k(7.2, 9.8, 'SIE HABEN DEINE STIMME GEHÖRT', 'THEY HAVE HEARD YOUR VOICE', 'unten')],
     STIMMEN: [{ von: 0.9, id: 'A1_WAR_14' }, { von: 9.95, id: 'A3_HIN_02', laut: 3, ohne: true }],
     TOENE: [
@@ -86,7 +86,7 @@ export const CLIPS = {
   // Kleine Geschichte ohne Erklärung: Jemand zählt, und du bist die nächste Nummer
   inventur: clip({
     LAENGE: 18.6,
-    BILD: [{ von: 0, szene: 'abzaehlen', ab: 0.2, dauer: 13.8, gamma: 1.35 }, { von: 13.8, szene: 'hier', dauer: 3, gamma: 1.15 }],
+    BILD: [{ von: 0, szene: 'abzaehlen', ab: 0.2, dauer: 13.8, gamma: 1.55 }, { von: 13.8, szene: 'hier', dauer: 3, gamma: 1.4 }],
     KARTEN: [k(0, 2.6, 'DU BIST NUMMER 417', 'YOU ARE NUMBER 417'), k(9.5, 11.6, 'ANTWORTE NICHT', 'DO NOT ANSWER')],
     STIMMEN: [{ von: 0.2, id: 'HOR_INV_01' }, { von: 3.6, id: 'HOR_INV_05' }, { von: 5.8, id: 'HOR_INV_06' }, { von: 8, id: 'HOR_INV_08' }, { von: 11.2, id: 'HOR_INV_09' }, { von: 13.8, id: 'HOR_INV_10', laut: 2.2 }],
     TOENE: [
