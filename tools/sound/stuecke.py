@@ -1,4 +1,4 @@
-"""Einmalige Musikstücke für Einleitung, Enden und Abspann, komplett gerechnet und auf den Bildschnitt komponiert.
+"""Einmalige Musikstücke für Einleitung und Enden (Abspann und Schluss der Demo: nachsprechen.py), komplett gerechnet und auf den Bildschnitt komponiert.
 
 Die Zeiten in den Beschreibungen sind Schnittzeiten der Bilder: Wer sie ändert, ändert beides. Abspielen: AudioService.playScore.
 """
@@ -17,9 +17,14 @@ def grand(L, at, root, notes, seconds, g=1.0, bright=2200):
         L.add(choir(m, seconds, (600, 1050), 0.15, 1.2, 5), at, 0.2 * g, rng.uniform(-0.6, 0.6))
 
 
+def lied_ton(L, midi, at, seconds, g, pan):
+    """Ein Ton von Junas Lied: gedämpftes Klavier, eine Oktave tiefer. Glöckchen klangen hier nach Weihnachtslied."""
+    L.add(felt(midi - 12, seconds + 1, 1100), at, g * 1.3, pan)
+
+
 def einleitung():
     """
-    Kamerafahrt, darüber spricht fast durchgehend ein Mann: Bass und Glöckchen, die Mitten bleiben frei.
+    Kamerafahrt, darüber spricht fast durchgehend ein Mann: Bass und ein paar leise Klaviertöne, die Mitten bleiben frei.
     0 Straße, 7,5 Empfang, 12 Musterfigur, 18 leerer Rahmen (leicht falsch), 22,5 Lager, 25,7 alle Köpfe drehen sich
     (kippt), 27,5 Schwarz und Titel, 31,5 Ende.
     """
@@ -32,14 +37,13 @@ def einleitung():
         for m in high:
             L.add(strings(m, d + 1, 5200, 1.6, 1.4, 4), at, 0.022, rng.uniform(-0.7, 0.7))
         L.add(felt(root + 12, 5), at, 0.5, -0.2)
-        L.add(bell(high[0] + 12, 3), at + 0.02, 0.1, 0.4)
     beat = 0.6  # leichter Gang bis zum leeren Rahmen
     for k in range(int(18 / beat)):
         L.add(brush(0.07, 5000), k * beat, 0.03 if k % 2 else 0.016, 0.4)
-    # Mor – gen – rot, hoch über der Stimme; am leeren Rahmen kommt der letzte Ton nicht mehr
+    # Mor – gen – rot, leise hinter der Stimme; am leeren Rahmen kommt der letzte Ton nicht mehr
     for start, notes in ((1.2, (79, 76, 72)), (8.4, (79, 76, 72)), (12.9, (81, 77, 72)), (19, (79, 76, 70))):
         for i, m in enumerate(notes):
-            L.add(bell(m + 12, 3.6), start + i * 0.9, 0.17, 0.25)
+            lied_ton(L, m, start + i * 0.9, 3.6, 0.17, 0.25)
     # Lager: Boden sinkt, Herzschlag, Anlauf
     for at, g in ((22.5, .5), (22.85, .3), (23.7, .6), (24.05, .35), (24.8, .7), (25.15, .4)):
         L.add(drum(42, 1.2), at, g)
@@ -55,9 +59,9 @@ def einleitung():
     cut(L, 27.5)
     T = Loop(42)
     grand(T, 27.5, 33, (45, 52, 57, 58), 3.6, 1.2, 1500)
-    T.add(bell(79, 3), 29.1, 0.16, 0.2)
-    T.add(bell(76, 3), 29.7, 0.16, 0.2)
-    T.add(bell(70, 4), 30.3, 0.2, 0.2)
+    lied_ton(T, 79, 29.1, 3, 0.24, 0.2)
+    lied_ton(T, 76, 29.7, 3, 0.24, 0.2)
+    lied_ton(T, 70, 30.3, 4, 0.3, 0.2)
     T.room(3.0, 0.4, 2700)
     L.x += T.x
     return take(lifted(L), 31.5, 1.0)
@@ -141,88 +145,8 @@ def cut(L, at):
 
 
 AM_F_C_G = [(33, (57, 60, 64)), (29, (57, 60, 65)), (36, (55, 60, 64)), (31, (55, 59, 62))]
-C_F_AM_G = [(36, (60, 64, 67)), (29, (57, 60, 65)), (33, (57, 60, 64)), (31, (55, 59, 62))]
-# Sol Mi Do, dann die Antwort, je Takt vier Schläge
+# Altes Hauptthema (Sol Mi Do), nur noch für tools/steam/musik.py. Mit Glocken klang es nach Weihnachtslied: nicht neu verwenden
 THEMA = [(0, 79, 1), (1, 76, 1), (2, 72, 2), (4, 81, 1), (5, 77, 1), (6, 72, 2), (8, 79, 1), (9, 76, 1), (10, 84, 2), (12, 83, 1.5), (13.5, 81, .5), (14, 79, 2)]
-
-
-def abspann_satz(hell):
-    L = Loop(84)
-    u = 0.5  # ein Schlag bei 120 bpm
-    prog = C_F_AM_G if hell else AM_F_C_G
-    shape = (0, 12, 7, 12, 16 if hell else 15, 12, 7, 12) if hell else (0, 12, 7, 12, 0, 12, 10, 7)
-    # 0 bis 8: Puls, drei Schläge für die drei Wörter
-    base = prog[0][0]
-    arp(L, 0, 8, 0.25, base, (0, 0, 12, 0), 0.13, 700)
-    for k in range(16):
-        L.add(kick(), k * u, 0.35 + 0.02 * k)
-    for i, at in enumerate((4, 5, 6)):
-        if hell:
-            for m in (prog[0][1][0] - 12, *prog[0][1]):
-                L.add(saw(m, 0.9, 2600, 500, 0.005, 0.4), at, 0.07 + 0.02 * i, rng.uniform(-0.5, 0.5))
-            L.add(drum(46, 1.4), at, 0.7)
-        else:
-            slam(L, at, 0.6 + 0.12 * i)
-        L.add(bell((79, 76, 72)[i], 3), at, 0.3, 0.2)
-    rise(L, 5.5, 8, (76, 79) if hell else (76, 77), 0.04)
-    for k in range(8):
-        L.add(snare(), 7 + k / 8, 0.08 + 0.03 * k)
-    # 8 bis 40 Thema, 48 bis 64 größtes Thema
-    for a, b, big in ((8, 40, 0), (48, 64, 1)):
-        beat80(L, a, b, u, 1 + 0.15 * big)
-        for bar in range(int((b - a) / 2)):
-            at = a + bar * 2
-            root, ch = prog[bar % 4]
-            arp(L, at, at + 2, 0.125 if big else 0.25, root + 12, shape, 0.085 if big else 0.1, 1500 + 600 * big + 40 * bar)
-            for e in range(4):
-                L.add(saw(root, 0.45, 800, 200, 0.005, 0.06), at + e * u, 0.26)
-            for m in ch:
-                L.add(strings(m + 12, 2.4, 1500 + 500 * big, 0.12, 0.5, 5), at, 0.045 + 0.02 * big, rng.uniform(-0.6, 0.6))
-                if big or bar >= 8:
-                    L.add(choir(m + (12 if big else 0), 2.3, (560, 1000), 0.12, 0.4, 6), at, 0.3 if big else 0.14, rng.uniform(-0.6, 0.6))
-        for rep in range(int((b - a) / 8)):
-            if not big and rep == 2:  # dritter Durchgang: Antwort höher, damit es nicht steht
-                lead(L, [(q, m + (0 if q < 8 else 3 if not hell and m == 84 else 0), d) for q, m, d in THEMA], a + rep * 8, u, 0.1, 0, 3200)
-                continue
-            lead(L, THEMA, a + rep * 8, u, 0.13 if big else 0.11, 0)
-            if big:
-                lead(L, THEMA, a + rep * 8, u, 0.07, 12, 4200)
-    (slam(L, 8, 1.1) if not hell else L.add(drum(42, 2.6), 8, 1.2))
-    L.add(metal(3.5, 480), 8, 0.05, 0.4)
-    L.add(metal(3.5, 480), 48, 0.06, 0.4)
-    # 40 bis 48 ruhig: Klavier, Puls weit weg
-    for i, (root, ch) in enumerate(prog):
-        for k, m in enumerate((root + 12, *ch, ch[1])):
-            L.add(felt(m, 4), 40 + i * 2 + k * 0.4, 0.26, -0.3 + 0.15 * k)
-        for m in ch:
-            L.add(strings(m, 2.6, 800, 0.8, 0.8, 5), 40 + i * 2, 0.07)
-    for at, m in ((40, 79), (41, 76), (42, 72), (44, 79), (45, 76), (46, 72)):
-        L.add(whistle(m, 0.9, -0.03), at, 0.09, 0.2)
-    rise(L, 45, 48, (79, 84) if hell else (77, 83), 0.045)
-    for k in range(12):
-        L.add(snare(), 46.5 + k / 8, 0.05 + 0.03 * k)
-    # 64 letzter Schlag, dann nur die Spieluhr
-    if hell:
-        for m in (36, 43, 48, 55, 60, 64, 67, 72):
-            L.add(strings(m, 4.5, 1900, 0.02, 3.5, 6), 64, 0.09, rng.uniform(-0.6, 0.6))
-        L.add(drum(42, 3), 64, 1.1)
-    else:
-        slam(L, 64, 1.25)
-    for at, m in ((67, 79), (68.5, 76)) if hell else ((67, 79), (68.5, 76), (70, 70)):
-        L.add(bell(m, 4), at, 0.34, 0.15)
-    L.wow(0.0006, 9)
-    L.room(2.2, 0.26, 3600)
-    return take(L, 72, 0.8)
-
-
-def abspann():
-    """Abspann, 120 bpm: Schläge 4 / 5 / 6 s, Einsatz 8 s, ruhig 40 bis 48 s, größtes Thema bis 64 s, letzter Ton bei 70 s falsch."""
-    return abspann_satz(False)
-
-
-def abspann_hell():
-    """Dieselben Zeiten in Dur. Der letzte Ton des Lieds fehlt: Den summt der Spieler."""
-    return abspann_satz(True)
 
 
 # ---------------------------------------------------------------- Endszenen
@@ -239,7 +163,7 @@ def ende_a():
     L = Loop(42)
     morgen_akkorde(L, ((0, 3.4, (48, 55, 64, 67)), (3.5, 3.4, (41, 53, 60, 69))))
     for at, m in ((0.8, 79), (1.8, 76), (2.8, 72), (4.4, 79), (5.3, 76), (6.2, 72)):
-        L.add(bell(m), at, 0.26, 0.2)
+        lied_ton(L, m, at, 3.2, 0.26, 0.2)
     # Hinter dem Glas
     for m in (88, 89, 94):
         L.add(strings(m, 4.5, 6000, 0.01, 4, 4), 7, 0.06, rng.uniform(-0.7, 0.7))
@@ -265,7 +189,7 @@ def ende_a():
     cut(L, 28)
     T = Loop(42)
     slam(T, 28, 1.7, 29)
-    T.add(bell(76, 3), 30, 0.12, 0.2)
+    lied_ton(T, 76, 30, 3, 0.16, 0.2)
     T.room(2.6, 0.3, 2600)
     L.x += T.x
     return take(lifted(L), 32, 1.0)
@@ -277,7 +201,7 @@ def ende_a_hell():
     morgen_akkorde(L, ((0, 3.4, (48, 55, 64, 67)), (3.5, 3.4, (41, 53, 60, 69)), (7, 3, (45, 52, 60, 64)), (10, 3, (43, 55, 59, 65)),
                        (13, 3.7, (48, 55, 64, 72)), (16.75, 3.7, (41, 57, 65, 72)), (20.5, 3.7, (43, 59, 67, 74)), (24.25, 3.7, (45, 60, 64, 76)), (28, 5, (48, 55, 64, 79))), 0.12, 1300)
     for at, m in ((0.8, 79), (1.8, 76), (2.8, 72), (4.4, 79), (5.3, 76), (6.2, 72)):
-        L.add(bell(m), at, 0.26, 0.2)
+        lied_ton(L, m, at, 3.2, 0.26, 0.2)
     for at, m, d in ((13, 79, 1.8), (14.9, 76, 1.7), (16.75, 72, 1.8), (18.6, 77, 1.8), (20.5, 79, 1.8), (22.4, 83, 1.7), (24.25, 84, 3.4), (28, 79, 3)):
         L.add(cello(m - 12, d + 0.4), at, 0.13, -0.3)
         L.add(strings(m, d + 0.6, 2600, 0.4, 0.7, 6), at, 0.08, 0.3)
@@ -351,7 +275,7 @@ def ende_c():
     L = Loop(52)
     morgen_akkorde(L, ((0, 4.4, (45, 52, 60)), (4.5, 4.4, (41, 53, 60)), (9, 2.7, (48, 55, 64)), (11.75, 2.7, (45, 52, 60)), (14.5, 2.7, (41, 53, 60)), (17.25, 2.7, (43, 55, 62))), 0.09, 800)
     for at, m, d in ((9, 79, 1.3), (10.4, 76, 1.3), (11.75, 72, 2.6), (14.5, 77, 1.3), (15.9, 76, 1.3), (17.25, 74, 2.6)):
-        L.add(bell(m, 4), at, 0.26, 0.2)
+        lied_ton(L, m, at, 4, 0.26, 0.2)
         L.add(cello(m - 12, d + 0.3), at, 0.11, -0.3)
     for m in (67, 71, 74, 79):
         L.add(strings(m, 2.6, 2400, 2.3, 0.15, 5), 17.5, 0.05, rng.uniform(-0.6, 0.6))
@@ -364,12 +288,12 @@ def ende_c():
     for b, m, d in ((0, 79, 1), (1, 76, 1), (2, 72, 2), (4, 81, 1), (5, 77, 1), (6, 72, 2), (8, 79, 1), (9, 76, 1), (10, 84, 2), (12, 83, 1.5), (13.5, 81, .5), (14, 79, 2)):
         for o in (0, 12):
             L.add(strings(m - o, d * q + 0.25, 3200, 0.06, 0.3, 6), 20 + b * q, 0.12, 0.1)
-        L.add(bell(m, 3), 20 + b * q, 0.16, 0.35)
+        lied_ton(L, m, 20 + b * q, 3, 0.16, 0.35)
     for m in (48, 55, 60, 64, 67, 72, 76):
         L.add(strings(m, 7, 2200, 0.1, 5.5, 6), 34, 0.08, rng.uniform(-0.6, 0.6))
         L.add(choir(m, 7, (600, 1050), 0.2, 5.5, 5), 34, 0.1)
     for at, m in ((35, 79), (36.4, 76), (37.8, 72)):
-        L.add(bell(m, 4), at, 0.26, 0.2)
+        lied_ton(L, m, at, 4, 0.26, 0.2)
     L.room(3.2, 0.42, 3600)
     return take(L, 40, 2.4)
 
@@ -471,6 +395,6 @@ def lied():
 
 SCORES = {
     'mus_lied': lied,
-    'mus_einleitung': einleitung, 'mus_abspann': abspann, 'mus_abspann_hell': abspann_hell,
+    'mus_einleitung': einleitung,
     'mus_ende_a': ende_a, 'mus_ende_a_hell': ende_a_hell, 'mus_ende_b': ende_b, 'mus_ende_c': ende_c, 'mus_ende_d': ende_d,
 }

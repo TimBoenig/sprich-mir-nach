@@ -13,7 +13,7 @@ Jedes Ende ist eine Kamerafahrt durch das echte Haus (`src/kino`), auf eigene Mu
 | `src/story/extras/leuchtschrift.ts` | Spielname in Glühbirnen auf dem Studiodach, je Wort schaltbar |
 | `src/story/extras/buehne.ts` | Regie: Figuren stellen, gehen lassen, Türen, einzelne Lampen; `strike` räumt alles ab |
 
-## Zeitplan (Sekunden, gemeinsam mit `tools/sound/stuecke.py`, nur zusammen ändern)
+## Zeitplan (Sekunden, gemeinsam mit `tools/sound/stuecke.py` und `nachsprechen.py`, nur zusammen ändern)
 
 | Stück | Bild |
 |---|---|
