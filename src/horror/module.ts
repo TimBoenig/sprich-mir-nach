@@ -46,6 +46,8 @@ declare module '@core/types' {
     remember?(key: string, value: string | number | boolean): void;
     /** Story-Schock (z. B. Kipp-Moment). Ignoriert das Budget. */
     scriptedShock?(id: string, intensity?: number): void;
+    /** Schreien kostet gerade nichts (Flucht vor dem Publikum). Endet spätestens mit dem Abschnitt. */
+    screamFree?(on: boolean): void;
   }
 }
 
@@ -67,13 +69,14 @@ const SFX: Record<string, string> = {
  * Sätze der Blind-Phasen, die gesprochen werden müssen: Mit geschlossenen Augen liest niemand Untertitel.
  * Links die ID der Mechanik, rechts die vertonte Zeile aus dem Skript.
  */
-type Spoken = { id: string; speaker: 'JUNA' | 'FALSCHE_JUNA' | 'HAUS' };
+type Spoken = { id: string; speaker: 'JUNA' | 'FALSCHE_JUNA' | 'HAUS' | 'ANDENKEN' };
 const SPOKEN: Record<string, Spoken> = {
   'blind.close2': { id: 'A1_ABG_10', speaker: 'JUNA' },
   'blind.now': { id: 'A4_RUE_02', speaker: 'JUNA' },
   'blind.keepClosed': { id: 'A2_BLI_01', speaker: 'JUNA' },
   'smile.eyes': { id: 'A3_LAE_08', speaker: 'HAUS' },
   'smile.restart': { id: 'A3_LAE_09', speaker: 'HAUS' },
+  'door.copied': { id: 'A4_TUE_16', speaker: 'ANDENKEN' },
   'blind.fakeNow': { id: 'A3_ENT_02', speaker: 'FALSCHE_JUNA' },
 };
 const WRONG_NOW: Spoken = { id: 'A4_RUE_01', speaker: 'FALSCHE_JUNA' };
@@ -125,13 +128,13 @@ export default defineModule({
         // `until` beendet früher; ohne `until` läuft die Dauer ab.
         goal: o.until ? (() => { const t0 = ctx.time.now; return () => o.until!() || ctx.time.now - t0 >= o.duration; })() : undefined,
       }),
-      blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false, blinkAllowance: tune().blinkAllowance }), {
+      blinkRoom: o => situation(new BlinkRoom({ blanks: o.blanks, humFreezes: o.humAllowed !== false, blinkAllowance: tune().blinkAllowance * (1 + 0.12 * Math.min(3, sys.director.caught)) }), {
         goal: o.goal, extra: o.listen ? [new Listen({ duration: 0, waves: [6, 4], provocations: ['bang'], marginDb: tune().marginDb })] : [],
       }),
       voiceLock: o => situation(new VoiceLock({ doorId: o.door, needS: o.seconds, waves: o.listen ? [4, 3] : null, marginDb: tune().marginDb })),
       dontLook: o => situation(new DontLook({ graceS: tune().lookGraceS }), { goal: o.goal }),
-      smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5, graceS: tune().smileGraceS })),
-      exitDoor: () => situation(new ExitDoor({ timeoutS: tune().exitS })).then(r => (r.ok ? 'passed' : 'failed')),
+      smileGate: o => situation(new SmileLock({ duration: o.duration, eyesClosedLastS: o.eyesClosedLast ?? 5, distractions: o.distractions ?? true, graceS: tune().smileGraceS })),
+      exitDoor: o => situation(new ExitDoor({ timeoutS: tune().exitS, camera: () => ctx.sensors.cameraLive, ...(o.need ? { need: o.need } : {}) })).then(r => (r.ok ? 'passed' : 'failed')),
       blankReached: () => sys.director.reached(),
       abortAll: () => sys.abortAll(),
       eraseTape: () => {
@@ -149,10 +152,11 @@ export default defineModule({
       registerClip: (id, buffer) => { sys.hasClip(id); if (buffer) clipBuffers.set(id, buffer); else if (buffer === null) clipBuffers.delete(id); },
       remember: (k, v) => sys.remember(k, v),
       scriptedShock: (id, intensity) => sys.scriptedShock(id, intensity),
+      screamFree: (on) => { sys.senses.screamFree = on; },
     });
 
     ctx.bus.on('act:change', ({ to }) => sys.setAct(ACT_MAP[to] ?? 1));
-    ctx.bus.on('phase:change', ({ to }) => { sys.director.stufe = stufe(to); });
+    ctx.bus.on('phase:change', ({ from, to }) => { sys.director.stufe = stufe(to); sys.senses.screamFree = false; if (from !== to) sys.director.caught = 0; });
     sys.director.stufe = stufe(ctx.director.current);
     ctx.bus.on('player:respawn', () => sys.abortAll());
     ctx.bus.on('game:start', () => sys.abortAll());
@@ -162,6 +166,7 @@ export default defineModule({
 
     tick = () => {
       sys.senses.cameraFree = ctx.flags.get('camera_free') === true;
+      sys.senses.screamTaken = ctx.flags.get('scream_free') === true;
       sys.update(snapshot(ctx));
       for (const p of polls) p();
     };

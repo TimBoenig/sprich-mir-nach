@@ -2,6 +2,7 @@
 /**
  * Bild einer Szene, ohne von Hand dorthin zu spielen:
  *   npm run shot -- act3.calls --line A3_ANR_H2B --look winker --after 1 --out bild.jpg
+ * --demo: in der Demo (docs/demo.md)
  * --line: hält an, sobald diese Zeile lief (ohne: 2 s nach Beginn), --after: Spielsekunden danach, --look: Blick auf dieses Welt-Objekt, --lang en, --graphics medium (sonst niedrig: ohne Schatten).
  */
 import { mkdirSync } from 'node:fs';
@@ -11,11 +12,11 @@ import { gameUrl, launch, openPage, phaseOrder, serve } from './common.mjs';
 
 const { values: opt, positionals: [phase] } = parseArgs({ allowPositionals: true, options: {
   line: { type: 'string' }, look: { type: 'string' }, after: { type: 'string', default: '2' }, lang: { type: 'string', default: 'de' }, graphics: { type: 'string' },
-  out: { type: 'string', default: 'playtest-out/shot.jpg' }, 'no-build': { type: 'boolean', default: false },
+  out: { type: 'string', default: 'playtest-out/shot.jpg' }, 'no-build': { type: 'boolean', default: false }, demo: { type: 'boolean', default: false },
 } });
-if (!phaseOrder().includes(phase)) { console.error(`Unbekannter Abschnitt: ${phase}`); process.exit(2); }
+if (!phaseOrder().includes(phase) && !(opt.demo && phase === 'ending.demo')) { console.error(`Unbekannter Abschnitt: ${phase}`); process.exit(2); }
 
-const server = await serve({ noBuild: opt['no-build'] });
+const server = await serve({ noBuild: opt['no-build'], demo: opt.demo });
 const browser = await launch();
 let code = 0;
 try {
@@ -42,7 +43,8 @@ try {
       g.player.yaw = Math.atan2(-d.x, -d.z); g.player.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
     }
     // Zeit fast anhalten, wieder richtig zeichnen, nach 24 Bildern stehen bleiben. Der Look bekommt dabei sechs Sekunden:
-    // Beim Vorspulen wurde nicht gezeichnet, Verfall und Blitzlichter wären sonst noch nicht angekommen.
+    // Beim Vorspulen wurde nicht gezeichnet, Blitzlichter wären sonst noch nicht angekommen. Der Verfall braucht länger und wird gesetzt.
+    g.bus.emit('decay:set', { value: g.flags.get('decay') ?? 0, instant: true });
     let n = 0;
     g.time.scale = 0.01;
     g.render.setPipeline(() => { B.pipe(0.25); if (++n >= 24) { B.hold = true; B.drawn = true; } });

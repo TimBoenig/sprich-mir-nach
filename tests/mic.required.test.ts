@@ -169,6 +169,7 @@ describe('Tonprobe auf fremden Rechnern', () => {
     const box = buildMicGate(w.ctx, opts, () => {});
     document.body.append(box);
     const seen: string[] = [];
+    ears.voiceAt = alive;
     for (let i = 0; i < 150; i++) {
       w.micState.db = alive !== null && w.ctx.settings.micId === alive ? -55 : -100;
       w.sensors.update(0.1); await vi.advanceTimersByTimeAsync(100);
@@ -182,27 +183,42 @@ describe('Tonprobe auf fremden Rechnern', () => {
     expect(r.micId).toBe('b');
     expect(r.text).toContain('Mikro b');
   });
-  it('keins liefert Ton: bleibt am Ende bei der eigenen Wahl', async () => {
+  it('keins hört eine Stimme: bleibt bei der eigenen Wahl', async () => {
     const r = await run({ lost: false }, null);
-    expect(r.seen).toEqual(['', 'a', 'b', 'c', '']);
-    expect(r.text).toContain('gar kein Ton');
-  });
-  it('wer sich stummgeschaltet hat, behält sein Gerät', async () => {
-    const r = await run({ lost: true, muted: true }, 'b');
     expect(r.seen).toEqual(['']);
-    expect(r.text).toContain('stumm');
+    expect(r.text).toContain('Jetzt hören alle anderen mit');
+  });
+  it('stumm am Headset: wechselt nur, wenn woanders wirklich gesprochen wird', async () => {
+    expect((await run({ lost: true, muted: true }, null)).seen).toEqual(['']);
+    expect((await run({ lost: true, muted: true }, 'b')).micId).toBe('b');
   });
   it('rät je nach Lage zu einer Sache', () => {
     const ok = { live: true, clippedFor: 0, voiceDb: -30, floorDb: -60, speakers: false };
     expect([ok, { ...ok, clippedFor: 1 }, { ...ok, floorDb: -40 }, { ...ok, voiceDb: -56, floorDb: -80 }, { ...ok, speakers: true }, { ...ok, voiceDb: null }].map(micTip)).toEqual([null, 'clip', 'noisy', 'faint', 'speakers', null]);
     const see = { live: true, covered: false, face: true, brightness: 0.4, size: 0.3 };
-    expect([see, { ...see, face: false }, { ...see, face: false, brightness: 0.05 }, { ...see, brightness: 0.06 }, { ...see, size: 0.05 }, { ...see, covered: true }].map(camState)).toEqual(['ok', 'none', 'dark', 'dim', 'far', 'covered']);
+    expect([see, { ...see, face: false }, { ...see, face: false, brightness: 0.05 }, { ...see, brightness: 0.06 }, { ...see, size: 0.05 }, { ...see, covered: true }, { ...see, unblinked: 13 }].map(camState)).toEqual(['ok', 'none', 'dark', 'dim', 'far', 'covered', 'noblink']);
   });
 });
+
+/** Die anderen Mikrofone im Test: Nach einer Sekunde ist in `voiceAt` eine Stimme zu hören. */
+const ears = vi.hoisted(() => ({ voiceAt: null as string | null }));
+vi.mock('../src/sensor/mic/finder', async (real) => ({ ...(await real<object>()), MicFinder: class {
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  constructor(private found: (id: string) => void) {}
+  async start(ids: string[]) { this.timer = setTimeout(() => { if (ears.voiceAt && ids.includes(ears.voiceAt)) this.found(ears.voiceAt); }, 1000); }
+  stop() { clearTimeout(this.timer); }
+} }));
 
 describe('Kamera erkennt den Spieler nicht (SensorHub)', () => {
   const ready = async () => { const w = world(); await w.sensors.startLive(); const log: string[] = []; w.bus.on('sensor:camera', (e) => log.push(`${e.reason}:${e.live}`)); return { ...w, log }; };
   const tick = (w: { sensors: SensorHub }, s: number) => { for (let i = 0; i < s * 10; i++) w.sensors.update(0.1); };
+  it('Brille spiegelt, 45 Sekunden kein Lidschlag: Die Tasten gelten schon vor der ersten Augen-zu-Szene dazu', async () => {
+    const w = await ready(); w.press('KeyW');
+    tick(w, 30); w.camState.blinkCount++; tick(w, 30);
+    expect(w.sensors.cameraAssist).toBe(false);
+    tick(w, 20);
+    expect(w.sensors.cameraAssist).toBe(true); expect(w.sensors.cameraLive).toBe(true);
+  });
   it('wer spielt, aber nicht gefunden wird, bekommt die Tasten und später die Kamera zurück', async () => {
     const w = await ready();
     w.camState.faceVisible = false;

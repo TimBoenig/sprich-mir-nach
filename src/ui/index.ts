@@ -11,6 +11,8 @@ import { defaultSettings, hasStoredSettings, loadSettings, sanitize } from './se
 import { comfortRows, controlsTab, deviceRows, displayTab } from './device-tabs';
 import { createMenuSound } from './menu-sound';
 import { getDesktop } from '../platform/desktop';
+import { DEMO } from '../platform/demo';
+import { buildDemoEnd } from './demo-end';
 import { setLang, t } from './i18n';
 import { buildConsentForm, buildCredits, buildNameEntry } from './story-menus';
 
@@ -196,7 +198,7 @@ export default defineModule({
       },
       ...(ctx.services.tryGet?.('browser') ? { onFullscreen: () => ctx.services.get('browser').toggle() } : {}),
       ...(desktop ? { onExit: () => desktop.quit() } : {}),
-      buildAchievements: (back) => ctx.services.tryGet('achievements')?.buildOverview(back) ?? document.createElement('div'),
+      ...(DEMO ? { demo: true } : { buildAchievements: (back: () => void) => ctx.services.tryGet('achievements')?.buildOverview(back) ?? document.createElement('div') }),
       buildChoices: (back, play) => ctx.services.get('weichen').build(back, play),
       onSettingsChange: (s) => {
         settings = s;
@@ -260,6 +262,9 @@ export default defineModule({
               break;
             case 'nameEntry':
               ui.showCustom(buildNameEntry(d.line as string | undefined, (n) => { ui.hideAll(); settle(n, 'nameEntry'); }));
+              break;
+            case 'demoende':
+              ui.showCustom(buildDemoEnd({ completeness: Number(d.completeness) || 0, pick: (v) => { ui.hideAll(); settle(v, 'demoende'); }, ...(desktop ? { exit: () => desktop.quit() } : {}) }));
               break;
             case 'credits':
               ui.showCustom(buildCredits(d as any, () => { ui.hideAll(); settle('ok', 'credits'); }));

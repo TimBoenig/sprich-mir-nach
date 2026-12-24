@@ -1,41 +1,42 @@
 /** Akt 3: Abgleich (story.md §13, A3.1–A3.7). decay 0.7 → 0.9. It uses your recordings against you. */
+import { DAUER, eigenesBild, PLAN } from '../extras/laecheln';
 import type { PhaseDef } from '@core';
 import { scene } from '../script';
 import { horror } from '../horror';
 import { eraseTape, reelRuns, safeRoom } from './act2';
+import { erinnert } from '../extras/anlauf';
+import { drueckt, falscheTueren } from '../extras/tuerzu';
 import { T } from '../extras/text';
 import { tr } from '../../i18n/lang';
 import { auditFolder } from '../extras/folder';
 import { gruppenbild } from '../extras/gruppenbild';
 
 export const act3: PhaseDef[] = [
-  // A3.1 lures: your voice calls from the wrong doors, the right way is where the hum comes from
+  // A3.1 lures: your voice calls from the wrong doors while you walk past them
   scene('act3.lures', 'act3', { spawn: 'hall', next: 'act3.cutting', checkpoint: true, decay: 0.72 }, async (s) => {
     const { ctx } = s;
+    // Unangekündigt und im Gehen: Aus jeder Tür, an der er vorbeikommt, ruft der Spieler sich selbst. Wohin es geht, steht die ganze Zeit da.
+    const inside = (): boolean => s.near('zone.cutting');
+    const voices = async (): Promise<void> => {
+      const calls = [['lure:wrong1', 'A3_LOC_01', 'lure.door1'], ['lure:right', 'A3_LOC_04', ''], ['lure:wrong2', 'A3_LOC_02', 'lure.door2'], ['lure:behind', 'A3_LOC_03', '']] as const;
+      for (const [cue, id, door] of calls) {
+        if (door) await s.until(() => inside() || s.near(door, 3.2), 9);
+        await s.until(() => !drueckt());
+        if (inside() || !s.alive) return;
+        s.cue(cue); await s.say(id);
+      }
+    };
+    // Gefangen: Beide Lügen kennt er schon, es bleibt nur das Summen.
+    if (erinnert(s)) { s.cue('lure:right'); await s.say('A3_LOC_04'); await falscheTueren(s); }
+    else await Promise.all([voices(), falscheTueren(s)]);
+    if (!s.alive) return;
     await s.say('A3_LOC_06');
-    s.cue('lure:wrong1'); await s.say('A3_LOC_01');
-    s.cue('lure:wrong2'); await s.say('A3_LOC_02');
-    s.cue('lure:behind'); await s.say('A3_LOC_03');
-    s.cue('lure:right'); await s.say('A3_LOC_04');
-    let wrong = 0;
-    const offers = ['lure.door1', 'lure.door2'].map((d) => s.offer(d, tr('Öffnen'), () => {
-      wrong++;
-      s.cue(`door.open:${d}`); s.cue('blank.behindDoor');
-      ctx.bus.emit('horror:scare', { id: 'lure.wrong', intensity: 0.8 });
-      void s.say('A3_LOC_05').catch(() => {});
-      horror(ctx).blankReached?.('lure');
-    }));
-    void offers; void wrong;
-    let humAgain = 0;
-    const follow = { goal: tr('Folge dem Summen, nicht deiner Stimme'), hiddenWay: true, rule: 'lures' as const, hint: tr('Junas Summen kommt aus dem Schneideraum. Die Türen, hinter denen du dich selbst hörst, sind falsch.') };
-    const ok = await s.reach('zone.cutting', { fallbackWait: 2, timeout: 120, ...follow });
-    while (!ok && humAgain++ < 3) { s.cue('lure:right'); await s.say('A3_LOC_04'); if (await s.reach('zone.cutting', { timeout: 60, ...follow })) break; }
     s.next();
   }),
 
   // A3.2 cutting room: extras/wort.ts
 
-  // A3.3 the false Juna: doesn't hum. Obey = +15 %. Stay silent 20 s = real Juna hums behind the wall.
+  // A3.3 the false Juna: doesn't hum. Obey = +15 %. Stay silent 16 s = real Juna hums behind the wall.
   scene('act3.fakejuna', 'act3', { spawn: 'backhouse', next: 'act3.booth2', decay: 0.78 }, async (s) => {
     const { ctx } = s;
     await s.lead('fakejuna.lock', tr('Geh zur Tür von Stimmkabine 2'), () => s.sayAll('A3_FAL_01', 'A3_FAL_02'), { radius: 2 });
@@ -46,10 +47,10 @@ export const act3: PhaseDef[] = [
     const gFake = s.goal(tr('Die Stimme will deinen Namen. Sag ihn, oder schweig'), { kind: 'do', rule: 'fakeJuna', hint: tr('Die echte Juna summt immer, bevor sie spricht.') });
     const obeyed = await s.until(() => {
       const t = ctx.time.now - t0;
-      if (t > 8 && !said8) { said8 = true; void s.say('A3_FAL_04', { wait: false }).catch(() => {}); }
-      if (t > 16 && !said16) { said16 = true; void s.say('A3_FAL_05', { wait: false }).catch(() => {}); }
+      if (t > 5.5 && !said8) { said8 = true; void s.say('A3_FAL_04', { wait: false }).catch(() => {}); }
+      if (t > 11 && !said16) { said16 = true; void s.say('A3_FAL_05', { wait: false }).catch(() => {}); }
       return spoke();
-    }, 20);
+    }, 16);
     s.clearGoal(gFake);
     if (obeyed) {
       ctx.flags.set('obeyed_fake_juna', true);
@@ -75,8 +76,8 @@ export const act3: PhaseDef[] = [
     await s.say('A3_FAL_10');
     const checked = await auditFolder(s);
     reelRuns(s, true);
-    await eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
-    await s.lead('zone.backhouse', tr('Geh zurück ins Hinterhaus'), async () => { if (checked) await s.sayAll('A3_BLK_01', 'A3_BLK_02'); }, { hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 15 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
+    eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
+    await s.lead('zone.backhouse', tr('Geh zurück ins Hinterhaus'), async () => { if (checked) await s.sayAll('A3_BLK_01', 'A3_BLK_02'); }, { hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 8 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
     s.next();
   }),
 
@@ -116,14 +117,16 @@ export const act3: PhaseDef[] = [
     s.sign('A3_LAE_01'); s.sign('A3_LAE_02');
     await s.reach('zone.gate', { fallbackWait: 1, goal: tr('Geh in die Schleuse zum Archiv') });
     ctx.player.movementLocked = true;
-    s.brief('smile');
-    await s.say('A3_LAE_03');
-    await s.say('A3_LAE_04');
+    // Schon während der Durchsage sieht man sich selbst: Da lächelt noch niemand, und genau diese Bilder braucht es gleich.
+    const bild = eigenesBild(s);
     const before = ctx.completeness.value;
-    try {
-      await s.task(tr('Lächle 30 Sekunden, egal was passiert. Die letzten 5 Sekunden mit Augen zu.'), () => horror(ctx).smileGate({ id: 'gate', duration: 30, eyesClosedLast: 5 }),
-        { kind: 'do', sense: 'smile', rule: 'smile', hint: tr('Der Monitor lügt. Die Anzeige rechts zeigt die Wahrheit: weiterlächeln.') });
-    } finally { ctx.player.movementLocked = false; }
+    try { // auch wer mitten in der Durchsage ins Hauptmenü geht, muss danach wieder laufen können
+      await s.say('A3_LAE_03');
+      await s.say('A3_LAE_04');
+      await s.task(tr('Lächle 30 Sekunden, egal was passiert. Die letzten 5 Sekunden mit Augen zu.'), () => horror(ctx).smileGate({ id: 'gate', duration: DAUER, eyesClosedLast: DAUER - PLAN.zu, distractions: !bild }),
+        { kind: 'do', sense: 'smile', hint: T('ZIEL_SPM_H') });
+      await bild?.weg();
+    } finally { bild?.stop(); ctx.player.movementLocked = false; }
     if (ctx.completeness.value === before) ctx.bus.emit('story:achievement', { id: 'ERF_12' });
     s.cue('door.open:gate');
     await s.say('A3_LAE_12');

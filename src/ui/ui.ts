@@ -141,7 +141,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     const info = cb.menuInfo?.() ?? {};
     const logo = el('h1', 'logo', t('title'));
     logo.dataset.text = t('title');
-    p.append(el('div', 'brand', t('brand.presents')), logo, el('p', 'tag', t('tagline')));
+    p.append(el('div', 'brand', t('brand.presents')), logo, ...(cb.demo ? [el('div', 'demo-badge', t('demo.badge'))] : []), el('p', 'tag', t('tagline')));
     const list = el('div', 'menu-list');
     const start = () => (settings.consent.given || cb.skipConsentGate ? (renderGrade((d) => cb.onStart(d), () => ui.showMainMenu()), show('grade')) : (renderConsent(), show('consent')));
     // Liegt schon ein Spielstand im Rekorder, erst fragen, welche Kassette bespielt wird.
@@ -472,7 +472,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
     i.style.width = `${Math.round(Math.min(1, Math.max(0, v)) * 100)}%`;
     return el('div', 'meter', i);
   }
-  const ruleCard = (r: { yes: string; no: string }): HTMLElement => el('div', 'obj-rule', el('div', 'yes', r.yes), el('div', 'no', r.no));
+  const ruleCard = (r: { yes: string; no: string; short?: boolean }, all = true): HTMLElement => el('div', 'obj-rule', el('div', 'yes', r.yes), ...(all || !r.short ? [el('div', 'no', r.no)] : []));
   function renderHud(s: HudState): void {
     const decay = Math.min(1, Math.max(0, s.decay));
     root.style.setProperty('--decay', String(decay));
@@ -498,7 +498,7 @@ export function createUi(host: HTMLElement, cb: UiCallbacks, initial?: Settings)
       if (o.key) box.append(el('div', 'obj-key', el('kbd', '', o.key)));
       if (o.sign && has('sign', true)) box.append(el('div', 'obj-sign', o.sign));
       if (o.why && has('why', !!o.whyOn)) box.append(el('div', 'obj-why', o.why));
-      if (o.rule && has('rule', !!o.ruleOn)) box.append(ruleCard(o.rule));
+      if (o.rule && has('rule', !!o.ruleOn)) box.append(ruleCard(o.rule, !!o.asked));
       if (o.detail && has('detail', true)) box.append(el('div', 'obj-detail', o.detail));
       if (o.hint && has('hint', true)) box.append(el('div', 'obj-hint', o.hint));
       tasksBox.replaceChildren(box);

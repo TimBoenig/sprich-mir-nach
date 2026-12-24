@@ -752,21 +752,14 @@ export class StylePost {
   /** Brauchen die Flächen einen Glanzwert im Alphakanal? */
   get reflects(): boolean { return !!this.rtReflectA; }
 
-  /** Shader der Szene für den jetzigen Stand der Lampen übersetzen. */
-  compileScene(scene: Scene, camera: Camera): Promise<unknown> {
-    const r = this.renderer, before = r.getRenderTarget();
-    r.setRenderTarget(this.rtScene); // das Ziel bestimmt Farbraum und Tonwerte und damit den Shader
-    const ready = r.compileAsync(scene, camera);
-    r.setRenderTarget(before);
-    return ready;
-  }
+  /** Hierhin zeichnet die Szene. Das Ziel bestimmt Farbraum und Tonwerte und damit den Shader. */
+  get sceneTarget(): WebGLRenderTarget { return this.rtScene; }
 
-  /** Shader der Szene und aller benutzten Bildstufen vorab übersetzen. Wartet, bis die Grafikkarte fertig ist. */
-  async prepare(scene: Scene, camera: Camera): Promise<void> {
-    const r = this.renderer, jobs: Promise<unknown>[] = [];
-    jobs.push(this.compileScene(scene, camera));
+  /** Shader aller benutzten Bildschritte (Lichthof, Nebel, Band …) übersetzen. */
+  prepare(): void {
+    const r = this.renderer;
     r.setRenderTarget(this.rtScene);
-    const quad = (m: ShaderMaterial): void => { this.quad.material = m; jobs.push(r.compileAsync(this.quadScene, this.quadCamera)); };
+    const quad = (m: ShaderMaterial): void => { this.quad.material = m; r.compile(this.quadScene, this.quadCamera); };
     if (this.rtAoA) quad(this.ao);
     if (this.rtHazeA) quad(this.haze);
     if (this.rtReflectA) quad(this.reflect);
@@ -777,7 +770,6 @@ export class StylePost {
     if (this.rtBloomA || this.rtAoA) quad(this.blur);
     r.setRenderTarget(null);
     quad(this.tape);
-    await Promise.all(jobs);
   }
 
   render(scene: Scene, camera: Camera, target: WebGLRenderTarget | null = null, haze: HazeInput | null = null): void {

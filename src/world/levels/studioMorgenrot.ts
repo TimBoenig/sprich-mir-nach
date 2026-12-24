@@ -11,6 +11,7 @@ import { mitArchitektur, tiefenarchiv, tiefenVerbindungen } from './architektur'
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
 import { neueRaeume, neueSpawns, neueVerbindungen } from './neueRaeume';
 import { tr } from '../../i18n/lang';
+import { WAENDE } from './waende';
 
 /**
  * STUDIO MORGENROT, der Schauplatz aus docs/story.md (Raumliste in Abschnitt 11, R01 bis R17).
@@ -77,12 +78,13 @@ export const EMPFANG_MITTE = 2.45;
 const tresen = (winkel: number, r = 1.4): { x: number; z: number; y: number; rot: number } => ({ x: 0.15 + Math.cos(winkel * Math.PI / 180) * r, z: EMPFANG_MITTE + Math.sin(winkel * Math.PI / 180) * r, y: 1.06, rot: 90 - winkel });
 /** Zwei Deckenlampen und der Schein der Sonne hinter dem Tresen. Nachts ist nur sie noch da: rot und schwach, sie geht nie aus. */
 const empfangLicht = (nacht: boolean): LampDef[] => [
-  { x: 2.6, z: EMPFANG_MITTE, fixture: 'none' }, { x: 5.9, z: EMPFANG_MITTE, fixture: 'none' },
+  // Nachts brennt diese nur für Margit (story/extras/margit.ts): ruhig, damit man ihr Gesicht sieht
+  { x: 2.6, z: EMPFANG_MITTE, fixture: 'none', ...(nacht && { flicker: 0.1 }) }, { x: 5.9, z: EMPFANG_MITTE, fixture: 'none' },
   { x: 0.75, z: EMPFANG_MITTE, y: 1.9, kind: 'point', range: 5, fixture: 'none', ...(nacht ? { color: 'coral', intensity: 0.2, always: true } : { color: 'sun', intensity: 0.45 }) },
 ];
 const empfang: RoomDef = {
   id: 'empfang', name: tr('Empfang'), x: 0, z: 0, ...empfangSize, surface: 'teppich',
-  floor: { color: 'tinte', pattern: 'carpet', grime: 1.4, roughness: 1 }, wall: 'wall',
+  floor: { color: 'tinte', pattern: 'carpet', grime: 1.4, roughness: 1 }, wall: WAENDE.empfang, wainscotMaterial: WAENDE.lamellen,
   windows: [{ side: 'w', at: 4.7, width: 1.6 }],
   // Leuchten in den Balken (strahlendecke), dazu der Schein der Sonne
   lamps: empfangLicht(false),
@@ -155,7 +157,7 @@ const warteLicht = (wasser: number): LampDef[] => [
 const wartezimmer: RoomDef = {
   id: 'wartezimmer', name: 'Wartezimmer', x: 8.2, z: 0, ...warteSize, surface: 'teppich',
   // Blauer Teppich, orangefarbene Insel: Der Raum liegt „unter Wasser“, in der Mitte steht die Aquariumsäule (props/aquarium.ts)
-  floor: { color: 'petrol', pattern: 'carpet', patternColor: 'black', grime: 1 }, wall: { color: 'cream' }, walls: { n: { material: 'wallAccent' } },
+  floor: { color: 'petrol', pattern: 'carpet', patternColor: 'black', grime: 1 }, wall: WAENDE.wartezimmer, walls: { n: { material: 'wallAccent' } },
   windows: [{ side: 'e', at: 1.7, width: 1.6 }, { side: 'e', at: 4.0, width: 1.6 }],
   // Das Licht des Kranzes kommt aus zwei Lampen neben der Säule, das Wasser leuchtet selbst und geht nie aus
   lamps: warteLicht(0.45),
@@ -272,7 +274,7 @@ const sonnengang: RoomDef = {
 const regieSize = { w: 5, d: 4.5 };
 const regie: RoomDef = {
   id: 'regie', name: tr('Regie'), x: -2.4, z: -4.7, ...regieSize, surface: 'teppich',
-  floor: { color: 'tinte', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.14 }, wall: 'wall',
+  floor: { color: 'tinte', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.14 }, wall: WAENDE.regie,
   // Lampe 1: Zeiger und Lämpchen des Pults leuchten weiter, wenn das Raumlicht aus ist
   lamps: [{ x: 2.5, z: 2.6 }, { x: 2.6, z: 1.15, y: 1.25, kind: 'point', color: 'cream', range: 3.2, intensity: 0.14, always: true, fixture: 'none' }],
   props: [
@@ -344,7 +346,7 @@ const teeSize = { w: 4.5, d: 4 };
 const teekueche: RoomDef = {
   wainscot: false,
   id: 'teekueche', name: tr('Teeküche'), x: 6.0, z: -4.2, ...teeSize, surface: 'fliese',
-  floor: 'tiles', wall: { color: 'sun', pattern: 'wallpaper', patternColor: 'orange', patternScale: 0.6 },
+  floor: 'tiles', wall: WAENDE.teekueche,
   // Die Pendelleuchte über dem Tisch macht das Licht, die Decke hilft nur
   lamps: [{ x: 2.6, z: 2.7, y: 1.66, angle: 1.2, intensity: 0.2, fixture: 'none' }, { x: 1.9, z: 1.7, intensity: 0.36 }],
   props: [
@@ -510,7 +512,7 @@ const schnittMonitore: PropDef[] = Array.from({ length: 6 }, (_, i) => ({
 }));
 const schneideraum: RoomDef = {
   id: 'schneideraum', name: 'Schneideraum', x: -2.4, z: -14.6, ...schnittSize, surface: 'linoleum', tags: ['finster'], lightsOn: false,
-  floor: { color: 'fog', pattern: 'tiles', patternScale: 0.4 }, wall: { color: 'cream', grime: 1.5 },
+  floor: { color: 'fog', pattern: 'tiles', patternScale: 0.4 }, wall: WAENDE.schneideraum, wainscotMaterial: WAENDE.schnittsockel, walls: { n: { material: WAENDE.filmwand } },
   lamps: [{ x: 2.5, z: 2.8, range: 6 }],
   triggers: [{ id: 'schnitt_betreten', once: true }],
   props: [
@@ -581,7 +583,9 @@ const archiv: RoomDef = {
   floor: { color: 'fog', pattern: 'estrich', roughness: 0.6, grime: 1.8 }, wall: { color: 'cream', grime: 2 },
   lamps: [{ x: 12.7, z: 10.6, range: 5 },
     // Hoch im Schacht über dem Sessel: Die Speichen der großen Spule werfen von dort ihren Schatten
-    { x: 9.45, z: 8.1, y: 6.9, range: 15, color: 'cream', flicker: 0.12, intensity: 3, angle: 0.4, fixture: 'none' }, { x: 3.5, z: 4.5, range: 4.5 }],
+    { x: 9.45, z: 8.1, y: 6.9, range: 15, color: 'cream', flicker: 0.12, intensity: 3, angle: 0.4, fixture: 'none' }, { x: 3.5, z: 4.5, range: 4.5 },
+    // Schein der Spulen auf seinem Gesicht, nur in den Nahaufnahmen (story/extras/vater.ts). Das Licht im Schacht fällt so steil, dass es sonst schwarz bliebe
+    { x: 9.0, z: 7.5, y: 1.8, kind: 'point', range: 3.4, color: 'sun', flicker: 0.15, fixture: 'none' }],
   deckenloch: { x: SCHACHT.x, z: SCHACHT.z, r: SCHACHT.r },
   triggers: [{ id: 'archiv_betreten', once: true }, { id: 'archiv_morgenroth', x: 8.2, z: 7.4, w: 3, d: 2.6 }, { id: 'archiv_vor_juna', x: 5, z: 0, w: 4, d: 1.6 }],
   props: [
@@ -628,7 +632,7 @@ const junasZimmer: RoomDef = {
     { id: 'juna_poster2', type: 'bild', ...wall(junaSize, 'e', 1.2, 1.6), params: { motif: 'abstrakt', w: 0.5, h: 0.7 } },
     { id: 'juna_tisch', type: 'tisch', x: 3.6, z: 0.5, params: { w: 1.2, d: 0.6, h: 0.6 } },
     { id: 'juna_plattenspieler', type: 'plattenspieler', x: 3.6, z: 0.5, y: 0.6, params: { prompt: tr('Platte auflegen') } },
-    { id: 'juna_mikro', type: 'st_platz', x: 2.3, z: 1.0, params: { visual: 'mikro', prompt: tr('Ans Mikrofon treten'), dist: 0.8 } },
+    { id: 'juna_mikro', type: 'st_platz', x: 2.3, z: 1.0, params: { visual: 'mikro', griff: true, prompt: tr('Ans Mikrofon treten'), dist: 0.8 } },
     { id: 'juna_teppich', type: 'teppich', x: 2.4, z: 2.0, params: { w: 2.0, round: true, color: 'orange' } },
     { id: 'juna_lampe', type: 'stehlampe', x: 4.0, z: 3.1, params: { color: 'sun' } },
     { id: 'juna_pflanze', type: 'pflanze', x: 0.45, z: 3.15, params: { size: 0.8, pot: 'sun' } },
@@ -694,7 +698,7 @@ export const studioMorgenrot: WorldDef = {
     stairs: { room: 'treppenhaus', x: 1.3, z: 7.0, yaw: 0 },
     archive: { room: 'archiv', x: 12.7, z: 11.0, yaw: 0 },
     juna: { room: 'junas_zimmer', x: 2.2, z: 2.6, yaw: 0 },
-    // Fassung 2: Der Blick beginnt am Nordende des Sonnengangs
+    // act3.blindwalk beginnt am Nordende des Sonnengangs
     hall_north: { room: 'sonnengang', x: 1.5, z: 1.6, yaw: 180 },
     ...neueSpawns, ...platzSpawns,
   },

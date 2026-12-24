@@ -459,3 +459,9 @@ body.plain-font .screen, body.plain-font .hud .now, body.plain-font .hud .comple
 .toast.ach { border: 0; }
 .lesson { background: rgba(8,7,10,.55); border-bottom: 0; }
 .lesson span { text-transform: none; }
+
+/* Demo: Hinweis im Hauptmenü und letzte Tafel (src/ui/demo-end.ts) */
+.demo-badge { display: inline-block; margin: 0 0 .7em; padding: .05em .6em; border: 2px solid var(--osd-hot); color: var(--osd-hot); letter-spacing: .14em; text-transform: uppercase; }
+.screen:has(.demo-ende) { background: linear-gradient(90deg, rgba(6,5,10,.75), rgba(6,5,10,.1) 50%, transparent); }
+.osd-frame:has(.demo-ende) { justify-content: flex-start; }
+.demo-wunsch { color: var(--osd-hot); font-size: 1.25em; line-height: 1.2; }

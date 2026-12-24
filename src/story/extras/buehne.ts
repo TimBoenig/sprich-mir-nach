@@ -25,6 +25,8 @@ export class Buehne {
     this.cast.add(id);
     this.cue(`actor.place:${id}`, { room, wx: x, wz: z, rot, params });
   }
+  /** Wo das Gesicht einer Figur gerade ist (Weltkoordinaten). */
+  gesicht(id: string): Vector3 | null { return this.world?.prop(id)?.anchors.face?.getWorldPosition(new Vector3()) ?? null; }
   hide(id: string): void { this.cue(`actor.hide:${id}`); }
   /** Jedes Bild ein kleines Stück versetzen: Der Körper läuft dem Weg nach (docs/figuren.md, Gang). */
   move(id: string, x: number, z: number, rot?: number): void {

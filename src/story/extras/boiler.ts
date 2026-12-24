@@ -5,11 +5,12 @@
 import type { PhaseDef } from '@core';
 import { tr } from '../../i18n/lang';
 import { scene, type Script } from '../script';
+import { erinnert } from './anlauf';
 import { T } from './text';
 import { hide } from './versteck';
 import { aside, move, sfx, shock, situation } from './util';
 
-const QUIET_S = 8, LOUD_S = 7, TURNS = 2;
+const QUIET_S = 5, LOUD_S = 8, TURNS = 2;
 
 /**
  * Der Kessel kocht auf. Die Aufnahme allein ist tief und leiser als der Raumton, aus dem Ofen ist sie zwei Schritte weiter weg.
@@ -129,10 +130,11 @@ export const boiler: PhaseDef = scene('act3.boiler', 'act3', { spawn: 'heizungsk
   const { ctx } = s;
   await s.reach('zone.heizungskeller', { fallbackWait: 1, goal: T('ZIEL_KEL_1') });
   for (const r of REELS) s.cue(`prop.change:${r.obj}`, { params: { text: T(r.tag), size: 1.35 }, hidden: ctx.flags.get('burned') === r.clip });
+  // Im Spind gefunden: Es sucht noch, also gleich wieder hinein.
+  const gesucht = erinnert(s) !== null;
   mood(s, 'idle');
   for (const v of VALVES) move(s, v, 'setClosed', !!ctx.flags.get('burned'));
   s.offer('boiler.tape6', tr('Diktatband 6 anhören'), () => { s.cue('sfx:tape_play'); void s.say('BAND_6').catch(() => {}); }, false);
-  await s.say('A3_KEL_01');
   if (!ctx.flags.get('burned')) {
     s.brief('valves');
     await s.say('A3_KEL_02');
@@ -145,14 +147,16 @@ export const boiler: PhaseDef = scene('act3.boiler', 'act3', { spawn: 'heizungsk
   // Alle Rohre schreien mit. Dann kommt es nachsehen.
   sfx(s, 'pipes_scream');
   s.sub('SUB_68');
-  shock(s, 'kessel_schrei', 0.9);
-  await s.wait(2);
-  await s.say('A3_KEL_11');
+  if (!gesucht) {
+    shock(s, 'kessel_schrei', 0.9);
+    await s.wait(2);
+    await s.say('A3_KEL_11');
+  }
   // Danach lauschen alle Rohre: Auch im Spind zeigen sie auf den Spieler.
   move(s, 'boiler.furnace', 'openDoor', false);
   move(s, 'boiler.furnace', 'setGlow', 0.45);
   mood(s, 'still');
-  await s.say('A3_KEL_10');
+  if (!gesucht) await s.say('A3_KEL_10');
   aside(s, 'A3_KEL_15');
   if (!await hide(s)) return;
   mood(s, 'idle');

@@ -13,7 +13,8 @@ import { shock, sfx, situation } from './util';
 
 const SLEEPERS = 8;
 const DREAMS = ['A3_SCL_03', 'A3_SCL_04'];
-const QUESTIONS = 5;
+/** Drei der fünf aufgenommenen Fragen: wer wartet, wie kamst du her, lässt du mich gehen. Die letzte entscheidet bei Margit mit (Flag dorm_q5). */
+const QUESTIONS = [2, 4, 5];
 
 const call = (s: Script, id: string, fn: string, ...args: unknown[]): void => s.cue(`prop.call:${id}`, { fn, args });
 /** Große Decke und Nachtlicht (src/world/props/nachtsaal.ts). */
@@ -103,17 +104,17 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
   try {
     let silent = 0;
     await situation(s, 'fragen', async () => {
-      for (let q = 1; q <= QUESTIONS; q++) {
+      for (const q of QUESTIONS) {
         await s.say(`A3_SCL_Q${q}`);
-        const a = await s.task(T('ZIEL_SCL_5'), () => nodOrShake(s, q === 4 ? 11 : 8), { kind: 'do', sense: 'head', rule: 'questions' });
+        const a = await s.task(T('ZIEL_SCL_5'), () => nodOrShake(s, q === 4 ? 9 : 8), { kind: 'do', sense: 'head', rule: 'questions' });
         ctx.flags.set(`dorm_q${q}`, a ?? 'none');
         if (a) {
           ctx.completeness.give('give.looked', 1);
           await s.say(`A3_SCL_Q${q}${a === 'nod' ? 'Y' : 'N'}`);
         } else if (++silent === 1) await s.say('A3_SCL_QS');
-        await s.wait(q === 4 ? 3 : 1);
+        await s.wait(q === 4 ? 2 : 0.6);
       }
-      if (silent === QUESTIONS) ctx.completeness.erase(4);
+      if (silent === QUESTIONS.length) ctx.completeness.erase(4);
     });
     await s.say('A3_SCL_11');
     s.cue('torch:off'); s.cue('room.lights:schlafsaal', { on: false }); saal(s, 'setState', 'aus'); s.cue('sfx:power_down');

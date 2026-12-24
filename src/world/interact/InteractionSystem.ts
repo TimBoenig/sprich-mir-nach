@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { greifStrahl } from '@core/layers';
 import { raycastBoxes, type Box } from '../core/collision';
 import type { WorldEvents } from '../core/events';
 import type { Interactable, UseContext } from './types';
@@ -8,7 +9,7 @@ const DEFAULT_RANGE = 2.2;
 /** Findet, worauf der Spieler schaut, und leitet Benutzen, Halten und Loslassen weiter. */
 export class InteractionSystem {
   private items = new Map<string, Interactable>();
-  private raycaster = new THREE.Raycaster();
+  private raycaster = greifStrahl();
   private origin = new THREE.Vector3();
   private dir = new THREE.Vector3();
   private center = new THREE.Vector2(0, 0);

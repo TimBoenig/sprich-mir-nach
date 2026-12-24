@@ -54,3 +54,17 @@ export function shuffle<T>(list: readonly T[], rnd: () => number = Math.random):
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+
+/** Platz auf dem runden Sofa im Wartezimmer: am Rand des Blickfelds, am liebsten links, sonst der nächste. `rot`: Rücken zur Säule. */
+export function sofaPlatz(mitte: { x: number; z: number }, p: { x: number; z: number }, f: { x: number; z: number }, r = 0.9): { x: number; z: number; rot: number } {
+  let best = { x: mitte.x, z: mitte.z, rot: 0 }, note = Infinity;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2, x = mitte.x + Math.sin(a) * r, z = mitte.z + Math.cos(a) * r, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1;
+    // Winkel zur Blickrichtung, links positiv
+    const w = THREE.MathUtils.radToDeg(Math.atan2(f.x * -dz + f.z * dx, f.x * dx + f.z * dz));
+    // Auf der abgewandten Seite verdeckt die Säule sie
+    const n = Math.abs(w - 34) / 20 + d * 0.6 + (Math.sin(a) * -dx + Math.cos(a) * -dz < 0 ? 9 : 0);
+    if (n < note) { note = n; best = { x, z, rot: THREE.MathUtils.radToDeg(a) }; }
+  }
+  return best;
+}

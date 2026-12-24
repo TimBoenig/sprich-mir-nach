@@ -29,7 +29,8 @@ export class SpeechMeter {
   private lenient(s: MicSignals): boolean {
     // Ein einzelnes kurzes Wort („Ja“, ein Name) ist zu kurz für einen sicheren Beleg.
     if (s.toneish && s.relDb > WORD_DB) return true;
+    if (s.buried) return true;
     if (this.t > SOFT_AFTER_S && s.voiceSeen && s.relDb > 5 && s.voicing >= 0.6) return true;
-    return this.t > HINT_AFTER_S && s.whisperish && s.relDb > 6;
+    return this.t > HINT_AFTER_S && ((s.whisperish && s.relDb > 6) || s.buriedHint);
   }
 }

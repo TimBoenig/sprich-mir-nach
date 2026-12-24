@@ -35,6 +35,7 @@ const BY_PHASE: Record<string, Texts> = {
   'act3.mask': { 'give.looked': () => tr('Falsche Maske'), 'give.smile': () => tr('Du hast gelächelt'), 'give.erased': () => tr('Keine Miene für den Abdruck') },
   'act3.slides': { 'give.erased': () => tr('Keiner ist aus den Bildern entkommen') },
   'act3.show': { 'give.fakeJuna': () => tr('Falsch reagiert'), 'give.noise': () => tr('Du hast ohne Summen gesprochen'), 'give.erased': () => tr('Kein einziger Fehler') },
+  'act3.blindwalk': { 'give.reached': () => tr('Bei fünf standest du noch im Gang'), 'give.noise': () => tr('Es hat dich hinter der Tür gehört'), 'give.erased': () => tr('Deine Stimme durfte nicht zählen') },
   'act3.light': { 'give.looked': () => tr('Dein Gesicht ist scharf geworden'), 'give.erased': () => tr('Auf dem Bild bist du nur ein Strich') },
   'act3.decoy': { 'give.reached': () => tr('Der Lauscher hat dich erwischt'), 'give.erased': () => tr('Der Lauscher hat dich nie gefunden') },
   'act3.boiler': { 'give.noise': () => tr('Das Ventil hat in der Stille gequietscht'), 'give.erased': () => tr('Eine deiner Aufnahmen ist verbrannt') },

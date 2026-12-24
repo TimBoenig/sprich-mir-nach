@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import type { GameContext } from './context';
+import { greifStrahl } from './layers';
 
 export interface Interactable {
   id: string;
@@ -28,7 +29,7 @@ const EARLY = 0.14, LATE = 0.12;
 export class InteractionSystem {
   private sizes = new WeakMap<THREE.Object3D, { centre: THREE.Vector3; small: boolean }>();
   private items = new Map<string, Interactable>();
-  private ray = new THREE.Raycaster();
+  private ray = greifStrahl();
   private centre = new THREE.Vector2(0, 0);
   private focused: Interactable | null = null;
   enabled = true;

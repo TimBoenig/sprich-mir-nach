@@ -17,6 +17,9 @@ function werkzeug({ fps, hud, zeilen }) {
     licht: (room, on) => w.setRoomLights(room, on),
     tuer: (id, open) => { const d = w.door(id); if (!d) return; if (open) { d.unlock(); d.open('script'); } else d.close({ force: true }); },
     lampe: (on) => { if (window.__dread.state().torchOn !== on) { g.input.pressed.add('KeyF'); B.step(); } },
+    lampe1: (room, i, on, o) => w.setLamp(room, i, on, o),
+    /** Figur jedes Bild ein kleines Stück versetzen (Weltkoordinaten): Der Körper läuft dem Weg nach. */
+    gehe(id, x, z) { const p = w.prop(id)?.group; if (p) { const a = p.parent.position; p.position.x = x - a.x; p.position.z = z - a.z; } },
     /** Aus den Augen des Spielers gehen: Weg [x, z] und Blickpunkt [x, y, z], u von 0 bis 1. */
     ich(weg, blick, u, { wippen = 1 } = {}) {
       const [x, z] = along(weg, u), [lx, ly, lz] = along(blick, u), V = g.player.position.clone();
@@ -34,7 +37,7 @@ function werkzeug({ fps, hud, zeilen }) {
   T.stehen = () => { for (const c of [...g.input.down]) g.input.down.delete(c); };
   const style = document.createElement('style');
   // Nur Hinweise für Testmodus und Einsteiger ausblenden, die eigentliche Anzeige ist Teil des Spiels. Im Trailer (zeilen: false) bleibt davon nur die Anzeige für Kamera und Mikro.
-  style.textContent = `.mock-keys, .obj-key, .lesson, .coach, .guide-mark, .kino { display: none !important } ${hud ? '' : '#ui-root, #ui-root * { visibility: hidden !important }'} ${zeilen ? '' : '#ui-root .caption, #ui-root .tasks, #ui-root .complete { display: none !important }'}`;
+  style.textContent = `.mock-keys, .obj-key, .lesson, .coach, .guide-mark, .kino { display: none !important } ${hud ? '' : '#ui-root, #ui-root * { visibility: hidden !important }'} ${zeilen ? '' : '#ui-root .caption, #ui-root .tasks, #ui-root .complete, #ui-root .toast { display: none !important }'}`;
   document.head.append(style);
   const SIM = { Tasten: 'an', keys: 'on' };
   B.dt = 1000 / fps;
@@ -66,9 +69,9 @@ export async function szene(browser, url, s, { size = [1920, 1080], lang = 'en',
   }, { zeile: s.zeile, nach: s.nach ?? 2 });
   await page.goto(gameUrl(url, s.phase, 0), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__bot.hold, null, { timeout: 120000, polling: 100 });
-  await page.evaluate((q) => window.__game.save.updateSettings({ graphics: q, fov: 72 }), graphics);
+  await page.evaluate((o) => window.__game.save.updateSettings(o), { graphics, fov: 72, brightness: s.hell ?? 1 });
   await page.evaluate(werkzeug, { fps, hud, zeilen });
-  await page.evaluate(({ auf, bild, spielt, vorlauf, fps }) => {
+  await page.evaluate(({ auf, bild, spielt, anlauf, vorlauf, fps }) => {
     const T = window.__T, fn = (c) => (c ? new Function('T', 't', `return (${c})(T, t)`) : () => {});
     if (!spielt) T.stehen();
     T.ruhig = spielt;
@@ -77,9 +80,10 @@ export async function szene(browser, url, s, { size = [1920, 1080], lang = 'en',
     /** Ein Bild rechnen, `t` in Sekunden seit Drehbeginn. */
     T.weiter = (t, draw = true) => { if (spielt) T.B.play(); frame(T, t); T.B.step(); if (draw) T.zeichnen(1 / fps); };
     for (let i = 0; i < 6; i++) { frame(T, 0); T.B.step(); }
+    for (let i = 0; i < anlauf * fps; i++) T.weiter(0, false); // Sieht der Spieler eine Figur zum ersten Mal, gibt seine Lampe kurz nach
     // Der Look (Verfall, Belichtung) wandert nur beim Zeichnen: vorlaufen lassen
     for (let i = 0; i < vorlauf; i++) T.zeichnen(0.4);
-  }, { auf: s.auf?.toString(), bild: s.bild?.toString(), spielt: !!s.spielt, vorlauf: 14, fps });
+  }, { auf: s.auf?.toString(), bild: s.bild?.toString(), spielt: !!s.spielt, anlauf: s.anlauf ?? 0, vorlauf: 14, fps });
   return {
     page,
     /** Werte für die Szene setzen (T.format), etwa der Ausschnitt eines Werbebilds. */

@@ -2,11 +2,13 @@
  * Situation 6: Lächel-Schleuse. "Bitte lächeln." 30 Sekunden.
  *
  * Lächeln halten, egal was passiert: Licht aus, ein Rohling direkt vor der Linse,
- * der eigene Schrei, ein Monitor meldet "LÄCHELN NICHT ERKANNT", obwohl man lächelt
- * (nur um zu verunsichern; die Anzeige `meter smile` zeigt die Wahrheit).
+ * der eigene Schrei, ein Monitor meldet "LÄCHELN NICHT ECHT", obwohl man lächelt
+ * (nur um zu verunsichern. Der Satz darf nie nach einem Fehler der Kamera klingen, dafür gibt es die Anzeige
+ * `meter smile`, und nach einem Rückfall bleibt er weg).
  * Die letzten 5 Sekunden: "Augen zu. Weiterlächeln."
  * Lächeln bricht ab: +5 %, die Schleuse fällt um `setbackS` Sekunden zurück (nicht mehr ganz auf null:
  * Tim fand den harten Neustart unverständlich, 21.12.).
+ * Ab dem dritten Rückfall gibt die Schleuse nach: nichts geht mehr verloren und es kostet nichts, dann liegt es an der Erkennung.
  * Fair: kurze Aussetzer überbrückt das Kamerasignal (0,45 s), dazu 1 s Gnadenzeit hier.
  * Verliert die Kamera das Gesicht (die Lampe geht aus, im echten Zimmer wird es dunkel), hält die Zeit nur an.
  * Erst nach `hiddenS` gilt das als weggegangen.
@@ -18,6 +20,9 @@ import { tr } from '../../i18n/lang';
 
 export interface SmileLockOptions { duration: number; eyesClosedLastS: number; graceS: number; setbackS: number; hiddenS: number; distractions: boolean }
 const DEFAULTS: SmileLockOptions = { duration: 30, eyesClosedLastS: 5, graceS: 1.0, setbackS: 10, hiddenS: 5, distractions: true };
+
+/** So viele Rückfälle zählen voll. */
+const EASE_AFTER = 2;
 
 type Beat = { at: number; fired: boolean; run: (ctx: MechanicContext) => void };
 
@@ -78,12 +83,14 @@ export class SmileLock implements Mechanic {
 
   private restart(s: Signals, ctx: MechanicContext, kind: 'smile' | 'eyesOpen'): MechanicStatus {
     this.restarts++;
-    this.held = Math.max(0, this.held - this.o.setbackS);
+    const eased = this.restarts > EASE_AFTER;
+    if (!eased) this.held = Math.max(0, this.held - this.o.setbackS);
     this.started = false; this.eyesPhase = false; this.openSince = -1; this.hiddenFor = 0;
     // Beats that lie behind the new position stay fired; the ones ahead come again.
     for (const b of this.beats) if (b.at > this.held) b.fired = false;
-    ctx.emit({ type: 'line', id: 'smile.restart', text: kind === 'eyesOpen' ? tr('AUGEN AUF. ZURÜCK.') : tr('LÄCHELN VERLOREN. ZURÜCK.'), speaker: 'system' });
+    ctx.emit({ type: 'line', id: 'smile.restart', text: kind === 'eyesOpen' ? eased ? tr('AUGEN ZU.') : tr('AUGEN AUF. ZURÜCK.') : eased ? tr('Bitte lächeln.') : tr('LÄCHELN VERLOREN. ZURÜCK.'), speaker: 'system' });
     void s;
+    if (eased) return 'running';
     return ctx.director.give(kind) ? 'failed' : 'running';
   }
 
@@ -97,7 +104,7 @@ export class SmileLock implements Mechanic {
         if (scream) c.emit({ type: 'voice_echo', clip: scream, pan: 0, distance: 0.5, transform: 'none' });
         else c.emit({ type: 'sound', cue: 'nachhall_laugh_close', distance: 0.5 });
       } },
-      { at: d * 0.7, fired: false, run: c => c.emit({ type: 'line', id: 'smile.notDetected', text: tr('LÄCHELN NICHT ERKANNT'), speaker: 'system' }) },
+      { at: d * 0.7, fired: false, run: c => { if (!this.restarts) c.emit({ type: 'line', id: 'smile.notReal', text: tr('LÄCHELN NICHT ECHT'), speaker: 'system' }); } },
     ];
   }
 }

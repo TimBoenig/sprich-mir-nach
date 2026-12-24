@@ -4,7 +4,6 @@
  *
  *  - follower: der Nachgänger geht einem auf der eigenen Spur nach, solange man ihn nicht ansieht (nachgaenger.ts)
  *  - peek:     jemand sieht um den Türrahmen und zieht sich zurück, sobald man ihn bemerkt
- *  - mimic:    der Nachahmer spiegelt jede Bewegung, bis er etwas tut, das man nicht getan hat
  *  - corner:   jemand kauert in der Ecke, mit dem Rücken zum Raum
  *  - skitter:  etwas läuft auf allen vieren durchs Licht, manchmal auf den Spieler zu
  *  - ceiling:  das Knarren kommt von oben
@@ -18,7 +17,7 @@ import type { WorldStage } from './index';
 import { clearLine } from './sicht';
 import { eased, Nachgaenger, NACHGAENGER, Spur } from './nachgaenger';
 
-export type WesenId = 'follower' | 'peek' | 'mimic' | 'corner' | 'skitter' | 'ceiling';
+export type WesenId = 'follower' | 'peek' | 'corner' | 'skitter' | 'ceiling';
 export const WESEN = 'dread_wesen';
 
 type Vec = { x: number; z: number };
@@ -46,8 +45,8 @@ export interface WesenEnv {
   doorways(): { door: Door; room: string }[];
 }
 
-/** Jede Erscheinung hat einen eigenen Körper (docs/figuren.md). Nur der Nachahmer ist ein gewöhnlicher Gast: Er soll wie ein Mensch dastehen, bis er sich bewegt. */
-export const KOERPER: Record<WesenId, string | undefined> = { follower: 'pfoertner', peek: 'tapetenmann', mimic: undefined, corner: 'kauernde', skitter: 'kameramann', ceiling: 'kameramann' };
+/** Jede Erscheinung hat einen eigenen Körper (docs/figuren.md). */
+export const KOERPER: Record<WesenId, string> = { follower: 'pfoertner', peek: 'tapetenmann', corner: 'kauernde', skitter: 'kameramann', ceiling: 'kameramann' };
 
 interface Run { id: WesenId; update(dt: number): void; stop?(): void }
 
@@ -294,64 +293,6 @@ export function createWesen(env: WesenEnv) {
     return true;
   };
 
-  // ---------------------------------------------------------------- Der Nachahmer
-  const mimic = (): boolean => {
-    const spot = env.findSpot(4.5), r = here();
-    if (!spot || !r || !put(r.id, spot.x, spot.z, facing(spot.x, spot.z), 'gerade', 'gehen')) return false;
-    const pos = { ...spot };
-    const past: { t: number; vx: number; vz: number; crouch: boolean; roll: number }[] = [];
-    let t = 0, seen = 0, away = 0, still = 0, walked = 0, broken = 0;
-    const takt = new Takt(1 / 15);
-    let tritt = 0;
-    // Der wirkliche Weg, nicht die Geschwindigkeit: Wer gegen die Wand läuft, bewegt sich nicht.
-    let was: Vec = { x: player.position.x, z: player.position.z };
-    let dx = 0, dz = 0;
-    run = {
-      id: 'mimic',
-      update(dt) {
-        t += dt;
-        const visible = sees(pos.x, pos.z, [1.65, 1.1]);
-        if (broken) {
-          if ((broken += dt) > (env.soft() ? 0.9 : 0.55)) { env.dark(0.18); glitch(0.5, 0.15); end(); breathBehind(1.1); }
-          return;
-        }
-        if (!seen && !visible) { if (t > 40) end('offscreen'); return; }
-        if (!seen) { env.duck(0.6, 2.5); env.sound('sub_boom', undefined, 0.25); was = { x: player.position.x, z: player.position.z }; }
-        seen += dt;
-        away = visible ? 0 : away + dt;
-        if (away > 1.4) { end('offscreen'); return; }
-        const cam = ctx.sensors.camera;
-        past.push({ t, vx: (player.position.x - was.x) / Math.max(dt, 1e-3), vz: (player.position.z - was.z) / Math.max(dt, 1e-3), crouch: player.isCrouching, roll: cam.faceVisible ? deg(cam.head.roll) : 0 });
-        was = { x: player.position.x, z: player.position.z };
-        while (past.length > 1 && past[1].t < t - 0.32) past.shift();
-        const m = past[0], d = dist(pos.x, pos.z) || 1;
-        // Wie im Spiegel: Wer auf ihn zugeht, dem kommt er entgegen.
-        const nx = (pos.x - player.position.x) / d, nz = (pos.z - player.position.z) / d, k = 2 * (m.vx * nx + m.vz * nz);
-        dx += (m.vx - k * nx) * dt; dz += (m.vz - k * nz) * dt;
-        still = player.isMoving || m.crouch ? 0 : still + dt;
-        if ((seen > 9 && walked > 1) || (still > 2.6 && walked > 0.8) || seen > 14 || d < 1.9) {
-          // Das hast du nicht getan.
-          broken = 0.001;
-          api()?.setPose?.('packen'); look(85, 0, 24);
-          api()?.setFace?.(d < 2.4 && !env.soft() ? 'schrei' : 'offen');
-          env.sound('barefoot_step', vec(pos.x, pos.z, 0.1), 1.3);
-          if (d < 2.4) env.shock(0.6);
-          return;
-        }
-        if (!takt.tick(dt)) return;
-        // An Möbeln und Wänden rutscht er entlang, statt stehen zu bleiben.
-        const way = [[dx, dz], [dx, 0], [0, dz]].find(([a, b]) => Math.hypot(a, b) > 0.012 && env.spotFree(pos.x + a, pos.z + b, r.id, 0.4));
-        [dx, dz] = way ?? [0, 0];
-        const move = Math.hypot(dx, dz), go = move > 0;
-        if (go) { pos.x += dx; pos.z += dz; walked += move; if ((tritt += move) > 0.6) { tritt = 0; env.sound('barefoot_step', vec(pos.x, pos.z, 0.1), 0.9); } }
-        dx = dz = 0;
-        put(r.id, pos.x, pos.z, facing(pos.x, pos.z), m.crouch ? 'kauern' : 'gerade', 'gehen');
-        look(85, 0, -m.roll);
-      },
-    };
-    return true;
-  };
-
   // ---------------------------------------------------------------- Die Kauernde
   const corners = (): (Vec & { rot: number })[] => {
     const r = here(); if (!r || r.def.stairs || r.def.open) return [];
@@ -481,11 +422,11 @@ export function createWesen(env: WesenEnv) {
     return true;
   };
 
-  const START: Record<WesenId, () => boolean> = { follower, peek, mimic, corner, skitter, ceiling };
+  const START: Record<WesenId, () => boolean> = { follower, peek, corner, skitter, ceiling };
   const big = (): boolean => { const r = here(); return !!r && !r.def.stairs && r.def.w * r.def.d > 20; };
   /** Geht das hier gerade, ohne etwas auszulösen? */
   const CAN: Record<WesenId, () => boolean> = {
-    follower: () => !!followerPath(), peek: () => peekSpots().length > 0, mimic: big, corner: () => corners().length > 0,
+    follower: () => !!followerPath(), peek: () => peekSpots().length > 0, corner: () => corners().length > 0,
     skitter: () => env.isDark() && env.torchOn() && big(), ceiling: () => !!ceilingSpot(),
   };
 

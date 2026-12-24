@@ -75,5 +75,6 @@
     },
     "publish": null
   },
-  "steamAppId": null
+  "steamAppId": null,
+  "steamDemoAppId": null
 }

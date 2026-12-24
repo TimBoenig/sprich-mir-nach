@@ -17,6 +17,10 @@ export const PALETTE_KEYS = {
   /** Rasen und Laub im Freien. Im Haus bleibt `mint` die Tupferfarbe. */
   gras: ['#7C8F45', '#7A7F4E', '#6E6C54'],
   laub: ['#5C7A38', '#666B40', '#5E5A48'],
+  /** Wandfarben einzelner Orte: Regie, Foyer, Maske. */
+  oliv: ['#83803F', '#777443', '#68654A'],
+  samt: ['#85354A', '#783C48', '#684449'],
+  altrosa: ['#A85F63', '#946062', '#7E6260'],
   sky: ['#9CC7D8', '#96AEB8', '#8E9A9E'],
   sun: ['#E2B04A', '#C9A656', '#A89A70'],
   coral: ['#E2543A', '#D84A32', '#D03020'],

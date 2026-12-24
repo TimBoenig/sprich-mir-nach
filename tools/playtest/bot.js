@@ -31,6 +31,7 @@
     wired = true;
     Object.defineProperty(g.input, 'locked', { get: () => true, set() {} });
     B.pipe = g.render.pipeline; g.render.setPipeline(() => { g.render.scene.updateMatrixWorld(); });
+    if (B.ohneBild) g.render.renderer.render = () => {}; // auch die Kamera im Haus (src/dread/cctv.ts) malt dann nichts, das spart ohne Grafikkarte Minuten
     { const cw = console.warn; console.warn = (...a) => { if (/unknown line/.test(a[0])) B.log.push(a[0] + ' ' + B.phase + ' ' + new Error().stack.split('\n').slice(2, 7).join('<')); cw(...a); }; }
     g.lockPointer = () => {}; g.unlockPointer = () => {};
     const a = g.services.tryGet('audio'); if (a) a.voiceBusy = () => false;
@@ -48,6 +49,7 @@
   function targetPos(name) {
     const o = g.services.get('world').getObject(name); if (!o) return null;
     o.updateWorldMatrix(true, true); const m = o.matrixWorld.elements;
+    if (!m[12] && !m[14]) { const b = box(o); return { x: (b[0] + b[3]) / 2, y: b[1], z: (b[2] + b[5]) / 2, zone: false, sx: 0, sz: 0 }; } // Türen liegen im Ursprung, ihre Form steht woanders
     return { x: m[12], y: m[13], z: m[14], zone: name.startsWith('zone.'), sx: Math.hypot(m[0], m[1], m[2]), sz: Math.hypot(m[8], m[9], m[10]) };
   }
   // A* over 0.12 m grid, unlocked doors passable
@@ -102,8 +104,9 @@
     B.now = g.time.now; B.phase = g.director.current; B.goal = goal && { text: goal.text, kind: goal.kind, target: goal.target, sense: goal.sense, age: g.time.now - goalAt }; B.pos = [V().x, V().z].map((v) => +v.toFixed(2)); B.room = window.__world.roomAt(V().x, V().z); B.c = g.completeness.value;
     if (B.cap && g.completeness.value > B.cap && !g.completeness.frozen) { B.capped = (B.capped || 0) + g.completeness.value - B.cap; g.completeness.set(B.cap); }
     if (window.__human?.(g, goal, { goalAt, phaseAt, key, tap, aim, walk, held, release: () => { for (const c of [...held]) key(c, false); } })) return; // human.js: Verhalten, das der Testspieler sonst nie zeigt
-    if (g.player.view?.close && goal && now0() - goalAt > 15 && !g.time.paused) { if (B.frames % 20 === 0) tap('KeyE'); return; } // steht noch vor einem Bildschirm (wander): zurück in den Raum
+    if (g.player.view?.close && goal && goal.sense !== 'smile' && now0() - goalAt > 15 && !g.time.paused) { if (B.frames % 20 === 0) tap('KeyE'); return; } // steht noch vor einem Bildschirm (wander): zurück in den Raum
     if (B.phase === 'boot.title' && B.phases.at(-2)?.id.startsWith('ending')) { B.done = true; B.stop = true; return; }
+    if (document.querySelector('.screen.on .demo-ende')) { B.done = true; B.stop = true; return; } // letzte Tafel der Demo
     if (B.until && B.phase === B.until) { B.done = true; B.stop = true; return; }
     if (now0() > 4 * 3600) { B.stop = true; }
     // menus
@@ -117,7 +120,7 @@
     const now = g.time.now; let want = {}; B.own = false; const hands = window.__botExtra && window.__botExtra(g, goal, { walk, key, tap, aim, now, inPulse });
     if (!hands) act(want, now); if (B.lazy) want = {};
     if (!(hands && B.own)) for (const c of ['KeyC', 'KeyN', 'KeyK', 'KeyV', 'KeyB', 'KeyL', 'KeyX', 'Comma', 'Digit7', 'Digit8', 'Digit9', 'Digit0']) key(c, !!want[c]);
-    key('ShiftLeft', !!goal && goal.kind === 'go' && g.time.now - (B.chaseAt ?? -9) < 4 && !B.slow); // auf der Flucht rennen; __bot.slow: gehen
+    key('ShiftLeft', !!goal && goal.kind === 'go' && (goal.rule === 'racks' || g.time.now - (B.chaseAt ?? -9) < 4) && !B.slow); // auf der Flucht und zwischen den Rollregalen rennen; __bot.slow: gehen
     if (!goal || goal.kind === 'do') { if (!want.walk && !hands) key('KeyW', false); }
     // stuck handling
     if (goal && now - goalAt > (goal.sense === 'silent' || /listen|smile|eyes/.test(goal.sense || '') ? 260 : 150)) {

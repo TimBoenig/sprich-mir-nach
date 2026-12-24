@@ -24,6 +24,7 @@ export function createWarmup(world: World, renderer: THREE.WebGLRenderer): { upd
 
   const plan = (): void => {
     rooms.length = queue.length = 0;
+    rooms.push(at!); // nach einem Sprung ist auch der eigene Raum noch leer
     const seen = new Set([at!]);
     let edge = [at!];
     for (let d = 0; d < DEPTH; d++) {
@@ -47,7 +48,6 @@ export function createWarmup(world: World, renderer: THREE.WebGLRenderer): { upd
       at = world.currentRoom;
       if (!at) return;
       plan();
-      collect(at);
       for (const id of rooms.splice(0, rooms.length)) collect(id);
       const jobs = queue.filter((q) => q.userData.vormalen);
       queue.splice(0, queue.length, ...queue.filter((q) => !q.userData.vormalen));

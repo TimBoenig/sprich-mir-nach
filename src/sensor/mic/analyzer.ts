@@ -1,4 +1,5 @@
 import { clamp, decimate, foldOctave, HighPass, levelStats, percentile, toDb, voicing } from './dsp';
+import { ClearHearing } from './clear';
 import { SpeakerLeak, VoiceEvidence } from './evidence';
 import { DEFAULT_PROFILE, MicEvent, MicProfile, MicSignals, SensorState, SourceState, VoiceClass } from './types';
 
@@ -57,6 +58,10 @@ const FAR_VOICE = 14, OTHER_VOICE = 20;
 /** Tiefer, starrer Ton: Netzbrummen, Kühlschrank, Lüfter. So starr und tief summt kein Mensch. */
 const MACHINE_HZ = 130, MACHINE_SPREAD = 0.2, MACHINE_S = 1.5;
 
+/** Klicken der eigenen Tasten: Tastatur und Mikrofon melden sich nicht gleich schnell, deshalb wartet ein Knall einen Augenblick. */
+const TAP_S = 0.3, SPIKE_WAIT_S = 0.08;
+const CLATTER_S = 30, CLATTER_N = 4, CLATTER_OVER = 8;
+
 export class MicAnalyzer {
   profile: MicProfile;
   th: Thresholds;
@@ -99,6 +104,8 @@ export class MicAnalyzer {
 
   private evidence = new VoiceEvidence();
   private leak = new SpeakerLeak();
+  /** Dasselbe Urteil noch einmal, aber am Klang des Raums vorbeigehört: für Stimmen, die im Lüfter untergehen. */
+  private clear = new ClearHearing(); private clearEvidence = new VoiceEvidence();
   /** Pegel (dBFS), den das Spiel gerade selbst ausgibt. Was davon aus den Lautsprechern zurückkommt, zählt nicht als Spieler. */
   setPlayback(db: number) { this.leak.playing(db); }
 
@@ -108,6 +115,25 @@ export class MicAnalyzer {
   private unrestHist: number[] = []; private unrestAcc = 0; private unrestDb = 0;
   /** So stark schwankt der Raum von selbst (dB, 0 = gleichmäßig). Mechaniken, die Stille verlangen, ziehen das ab. */
   get unrest(): number { return this.unrestDb; }
+  /** So lange (s) kann noch das Klicken einer Taste ankommen, die der Spieler gerade gedrückt hat. */
+  private tapLeft = 0;
+  /** Eigene Taste oder Maustaste: Ihr Klicken ist kein Geräusch des Spielers. Sonst zahlt, wer ein Mikrofon neben der Tastatur hat, fürs Laufen. */
+  tap() {
+    this.tapLeft = TAP_S; this.pendingSpike = null;
+    // Kam der Klang vor der Tastenmeldung an, ist der Pegel schon oben und fiele nur langsam.
+    if (!this.evidence.voiced && this.before.length) { this.levelDb = Math.min(this.levelDb, this.before[0]); this.fastDb = Math.min(this.fastDb, this.before[0]); }
+  }
+  /** Pegel der letzten Zehntelsekunde. */
+  private before: number[] = [];
+  private pendingSpike: { at: number; relDb: number } | null = null;
+  private spikes: { t: number; rel: number }[] = [];
+  /** Klappert es ohnehin dauernd (jemand tippt nebenan, Regen am Fenster), zählt nur noch, was deutlich lauter ist. */
+  private usualSpike(t: number, rel: number): boolean {
+    this.spikes = this.spikes.filter((s) => t - s.t < CLATTER_S);
+    const usual = this.spikes.length >= CLATTER_N && rel < percentile(this.spikes.map((s) => s.rel), 0.8) + CLATTER_OVER;
+    this.spikes.push({ t, rel });
+    return usual;
+  }
   private recentPeak: { t: number; db: number }[] = [];
 
   /** Lücken aus digitaler Stille, nach denen wieder etwas zu hören war. */
@@ -136,7 +162,7 @@ export class MicAnalyzer {
   /** Anderes Gerät: Raum, Stimme und Lautsprecher neu lernen, so schnell wie am Anfang. */
   newDevice() {
     this.floorHist = []; this.heardS = 0; this.voiceDb = NaN; this.voiceS = 0; this.unrestHist = []; this.unrestDb = 0;
-    this.gaps = 0; this.mutedFor = 0; this.lowFor = 0; this.recentPeak = []; this.level = new HighPass(); this.leak = new SpeakerLeak(); this.evidence.reset();
+    this.gaps = 0; this.mutedFor = 0; this.lowFor = 0; this.recentPeak = []; this.level = new HighPass(); this.leak = new SpeakerLeak(); this.evidence.reset(); this.clear.reset(); this.clearEvidence.reset();
     this.refFloor = this.floorDb;
   }
 
@@ -231,24 +257,29 @@ export class MicAnalyzer {
 
     // Das Spiel selbst aus den Lautsprechern: für alles Weitere so still wie der Raum. Eine Stimme in üblicher Lautstärke kommt immer durch.
     const echo = heardDb < this.leak.push(heardDb, floor, dt, (this.voiceLevel ?? floor + 32) - 9);
-    const rawDb = echo ? Math.min(heardDb, floor) : heardDb;
 
-    // Pegelglättung
-    const tau = rawDb > this.levelDb ? 0.04 : 0.35;
-    this.levelDb += (1 - Math.exp(-dt / tau)) * (rawDb - this.levelDb);
-    const relDb = this.levelDb - floor;
-    const rawRel = rawDb - floor;
-
-    // Stimmhaftigkeit (nur wenn überhaupt Energie da ist)
-    const ftau = rawDb > this.fastDb ? 0.025 : 0.1;
-    this.fastDb += (1 - Math.exp(-dt / ftau)) * (Math.max(rawDb, -100) - this.fastDb);
-    const fastRel = this.fastDb - floor;
     const factor = Math.max(1, Math.round(sr / 12000));
     const dec = decimate(clean, factor); this.vSr = sr / factor;
     if (dec.length >= this.voiceBuf.length) this.voiceBuf.set(dec.subarray(dec.length - this.voiceBuf.length));
     else { this.voiceBuf.copyWithin(0, dec.length); this.voiceBuf.set(dec, this.voiceBuf.length - dec.length); }
+    // Stimmhaftigkeit (nur wenn überhaupt Energie da ist)
     let v = { strength: 0, f0: null as number | null };
-    if (rawRel > 6 && sensor === 'ok') v = voicing(this.voiceBuf, this.vSr);
+    if (!echo && heardDb - floor > 6 && sensor === 'ok') v = voicing(this.voiceBuf, this.vSr);
+
+    this.tapLeft = Math.max(0, this.tapLeft - dt);
+    const click = this.tapLeft > 0 && v.strength < 0.6 && !this.evidence.voiced && !this.evidence.whispered;
+    const rawDb = echo || click ? Math.min(heardDb, floor) : heardDb;
+
+    // Pegelglättung
+    const tau = rawDb > this.levelDb ? 0.04 : 0.35;
+    this.levelDb += (1 - Math.exp(-dt / tau)) * (rawDb - this.levelDb);
+    this.before.push(this.levelDb); if (this.before.length > SPIKE_WAIT_S / dt + 1) this.before.shift();
+    const relDb = this.levelDb - floor;
+    const rawRel = rawDb - floor;
+
+    const ftau = rawDb > this.fastDb ? 0.025 : 0.1;
+    this.fastDb += (1 - Math.exp(-dt / ftau)) * (Math.max(rawDb, -100) - this.fastDb);
+    const fastRel = this.fastDb - floor;
 
     const voicedNow = v.strength >= 0.6 && rawRel > 6;
     if (voicedNow) { this.voicedRun += dt; this.unvoicedRun = 0; } else if ((this.unvoicedRun += dt) > 0.3) this.voicedRun = 0;
@@ -273,6 +304,8 @@ export class MicAnalyzer {
 
     this.evidence.push(clean, sr, { dt, rel: sensor === 'ok' ? rawRel : 0, voicing: v.strength, semitone, f0: v.f0 });
     const { voiced, whispered } = this.evidence;
+    const c = this.clear.push(clean, sr, this.voiceBuf, this.vSr, dt, this.voicedRun > 0 && !this.machine());
+    this.clearEvidence.push(clean, sr, { dt, rel: sensor === 'ok' && !echo ? c.rel : 0, voicing: c.voicing, semitone: c.f0 && c.voicing >= 0.6 ? 12 * Math.log2(c.f0 / 440) : null, f0: c.f0 }, c);
 
     // Klassifikation pro Frame
     let cand: VoiceClass;
@@ -297,8 +330,13 @@ export class MicAnalyzer {
     // Spike: plötzlich, laut, unstimmhaft
     let spike = false;
     if (sensor === 'ok' && rawDb - this.slowDb > 14 && rawRel > 12 && v.strength < 0.5 && t - this.lastSpikeT > 0.35) {
-      spike = true; this.lastSpikeT = t;
-      this.emit({ type: 'spike', t, relDb: rawRel });
+      this.lastSpikeT = t;
+      if (!this.usualSpike(t, rawRel)) this.pendingSpike = { at: t, relDb: rawRel };
+    }
+    if (this.pendingSpike && t - this.pendingSpike.at >= SPIKE_WAIT_S) {
+      spike = true;
+      this.emit({ type: 'spike', t, relDb: this.pendingSpike.relDb });
+      this.pendingSpike = null;
     }
     this.slowDb += (1 - Math.exp(-dt / 0.6)) * (rawDb - this.slowDb);
 
@@ -360,7 +398,7 @@ export class MicAnalyzer {
       t, dt, rawDb, levelDb: this.levelDb, peakDb, relDb, overRoom: relDb - this.unrestDb,
       loudness: clamp(relDb / range, 0, 1),
       voicing: v.strength, f0: v.f0, zcr: st.zcr,
-      cls: this.cls, vocal, voiceSeen: voiced, whisperish: this.evidence.whisperish, toneish: this.evidence.toneish, quietFor: this.quietFor, silentFor: this.silentFor, vocalFor: this.vocalFor, pauseFor: this.pauseFor,
+      cls: this.cls, vocal, voiceSeen: voiced, whisperish: this.evidence.whisperish, toneish: this.evidence.toneish, buried: this.clearEvidence.voiced || this.clearEvidence.whispered, buriedHint: this.clearEvidence.maybeWhisper, quietFor: this.quietFor, silentFor: this.silentFor, vocalFor: this.vocalFor, pauseFor: this.pauseFor,
       humming, semitone, spike, sinceBreath: t - this.lastBreathT, breathsPerMin: bpm && isFinite(bpm) ? bpm : null,
       sensor, mutedFor: this.mutedFor, coveredSuspect: this.covered, clipping: st.peak >= 0.99,
       calibrated: this.profile.confidence > 0, simulated: this.simulated,

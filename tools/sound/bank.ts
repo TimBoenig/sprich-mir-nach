@@ -70,7 +70,9 @@ export async function render(o: Take): Promise<{ pcm: string; out: number[] }> {
   await e.samples.start();
   await settle();
   const space = ROOM_SOUNDS[o.room];
-  const sources = (o.props ?? []).filter((p) => PROP_SOUNDS[p]).map((p, i) => ({ ...PROP_SOUNDS[p], at: e.around(40 + i * 90, 3) }));
+  // Der eigene Klang des Raums steht einem schräg gegenüber, 2,5 m weg
+  const own = (r: string) => (ROOM_SOUNDS[r].own ? [{ ...ROOM_SOUNDS[r].own!, own: true, at: e.around(-35, 2.5) }] : []);
+  const sources = own(o.room).concat((o.props ?? []).filter((p) => PROP_SOUNDS[p]).map((p, i) => ({ ...PROP_SOUNDS[p], at: e.around(40 + i * 90, 3), own: false })));
   e.setTension(o.tension, 0);
   e.ambience.setSpace(space, sources);
   e.start();
@@ -79,7 +81,8 @@ export async function render(o: Take): Promise<{ pcm: string; out: number[] }> {
   const run = (s: Step): void => {
     const at = s.dist ? e.around(Number(s.angle ?? 20), Number(s.dist), Number(s.up ?? 0.6)) : null;
     if (s.line) speech.speak({ id: String(s.line), speaker: String(s.speaker), text: 'Wort', seconds: 3, lang: (s.lang ?? 'de') as 'de', at, volume: 1, carry: s.carry as number | undefined });
-    if (s.sfx) e.sfx.play(s.sfx as never, { at: at ?? undefined, gain: Number(s.gain ?? 1), variant: s.variant as string });
+    if (s.sfx) e.sfx.play(s.sfx as never, { at: at ?? undefined, gain: Number(s.gain ?? 1), variant: s.variant as string, reach: s.reach as number | undefined, surface: s.surface as never });
+    if (s.near !== undefined) e.ambience.setNear(Number(s.near));
     if (s.shock) void e.shocks.trigger(s.shock as never, { intensity: Number(s.intensity ?? 1), gap: 0.09 });
     if (s.tension !== undefined) e.setTension(Number(s.tension), 2);
     if (s.listening !== undefined) e.listening = !!s.listening;
@@ -87,7 +90,7 @@ export async function render(o: Take): Promise<{ pcm: string; out: number[] }> {
     if (s.phase) e.music.setPhase(String(s.phase));
     if (s.score) void e.score.play(String(s.score), { room: Number(s.bed ?? 0.25), fade: 0.8 });
     if (s.jam) e.score.jam(Number(s.jam), 0.15);
-    if (s.room) e.ambience.setSpace(ROOM_SOUNDS[String(s.room)], []);
+    if (s.room) e.ambience.setSpace(ROOM_SOUNDS[String(s.room)], own(String(s.room)));
     if (s.call) (e as unknown as Record<string, (...a: unknown[]) => void>)[String(s.call)](...((s.args as unknown[]) ?? []));
   };
   const out: number[] = [];

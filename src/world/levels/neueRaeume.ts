@@ -4,6 +4,7 @@ import { tr } from '../../i18n/lang';
 import { foyerDunkel } from './dunkelkammer';
 import { sendesaal } from './sendesaal';
 import { aufnahme, lightSwitch, raumschild, rohling, speaker, vu, wall } from './bausteine';
+import { WAENDE } from './waende';
 
 /**
  * Westflügel und Untergeschoss. Beide Teile bilden Rundwege mit dem alten Haus:
@@ -21,7 +22,7 @@ const foyerSize = { w: 6, d: 3.4 };
 const plakat = (id: string, room: { w: number; d: number }, side: 'n' | 'e' | 's' | 'w', at: number, art: string, w = 0.6, y = 1.6): PropDef => ({ id, type: 'plakat', ...wall(room, side, at, y, 0.005), params: { art, w } });
 const foyer: RoomDef = {
   id: 'foyer', name: 'Foyer', x: -6.2, z: 0, ...foyerSize, h: 3.2, surface: 'teppich',
-  floor: { color: 'tinte', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.16 }, wall: 'wall',
+  floor: { color: 'tinte', pattern: 'carpet', patternScale: 0.03, patternStrength: 0.16 }, wall: WAENDE.foyer,
   // Lampe 2 ist der Schein des Getränkeautomaten: Er geht nie aus
   lamps: [{ x: 1.8, z: 1.8, fixture: 'none', y: 2.5, range: 7 }, { x: 4.6, z: 1.9, fixture: 'none', y: 2.5, range: 7 }, { x: 4.1, z: 1.9, y: 1.3, kind: 'point', color: 'sun', range: 4, intensity: 0.12, always: true, fixture: 'none' }],
   props: [
@@ -56,7 +57,7 @@ const foyer: RoomDef = {
 const geraeuschSize = { w: 6, d: 5 };
 const geraeuschkammer: RoomDef = {
   id: 'geraeuschkammer', name: tr('Geräuschkammer'), x: -12.4, z: 0, ...geraeuschSize, h: 2.9, surface: 'holz', tags: ['finster'], wainscot: 0.8,
-  floor: 'floor', wall: { color: 'mint', grime: 1.4 },
+  floor: 'floor', wall: WAENDE.geraeuschkammer,
   lamps: [{ x: 3.0, z: 2.5, range: 7.5 }],
   triggers: [{ id: 'geraeusch_betreten', once: true }],
   props: [
@@ -71,6 +72,8 @@ const geraeuschkammer: RoomDef = {
     { id: 'geraeusch_wind', type: 'windmaschine', x: 0.62, z: 2.75, rot: 90 },
     { id: 'geraeusch_akustik_w', type: 'akustik', ...wall(geraeuschSize, 'w', 2.7, 1.6), params: { w: 3.6, h: 1.5, color: 'orange', color2: 'brown' } },
     { id: 'geraeusch_akustik_s', type: 'akustik', ...wall(geraeuschSize, 's', 3.0, 1.75), params: { w: 5.2, h: 1.4, color: 'orange', color2: 'brown' } },
+    // Rollleinwand vor der Akustikwand, erst in „Vertonung“ unten (story/extras/vertonung.ts)
+    { id: 'geraeusch_leinwand', type: 'leinwand', x: 2.6, z: 4.84, y: 2.8, rot: 180, params: { w: 2.8, h: 1.96, licht: 0.13 } },
     { id: 'geraeusch_kabel', type: 'kabel', x: 3.6, z: 2.0, rot: 20, params: { len: 2.6, n: 3 } },
     { id: 'geraeusch_stapel', type: 'stapel', x: 5.6, z: 3.1, params: { n: 5 } },
     { id: 'geraeusch_tafel', type: 'schild', ...wall(geraeuschSize, 'n', 4.4, 1.75), params: { text: tr('Nichts hier ist,\nwonach es klingt.'), w: 1.1, aspect: 2.8 } },
@@ -84,7 +87,7 @@ const maskeSize = { w: 5.4, d: 4 };
 const MASKEN = [388, 402, 411, 415, 416, 417];
 const maske: RoomDef = {
   id: 'maske', name: 'Maske', x: -8.0, z: -13.4, ...maskeSize, h: 2.7, surface: 'linoleum', tags: ['finster'], wainscot: false,
-  floor: 'lino', wall: { color: 'lilac', grime: 1 },
+  floor: 'lino', wall: WAENDE.maske, walls: { w: { material: WAENDE.maskenwand } },
   lamps: [{ x: 2.6, z: 0.8, y: 2.0, range: 6, fixture: 'none' }, { x: 1.4, z: 2.3, range: 5 }],
   triggers: [{ id: 'maske_betreten', once: true }],
   props: [

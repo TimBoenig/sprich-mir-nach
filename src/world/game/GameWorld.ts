@@ -442,7 +442,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
   const kopieGesicht = new MirrorFace(ctx, mats?.make && ((map) => mats.make!({ color: 'white', map, figur: true, opacity: 0.98, grime: 0, roughness: 0.82 })));
   const updateKopie = (dt: number): void => {
     kopieStand.prozent = ctx.completeness.value;
-    const id = kopieStand.prozent >= KOPIE_GANZ && !mirror.on ? ['andenken_tuer', 'andenken', 'platz_du', 'ende_glas', 'ende_ich'].find((x) => world.prop(x)?.group.visible) : undefined;
+    const id = kopieStand.prozent >= KOPIE_GANZ && !mirror.on ? ['andenken_tuer', 'andenken', 'platz_du', 'ende_glas', 'ende_ich', 'dread_kopie'].find((x) => world.prop(x)?.group.visible) : undefined;
     if (id) kopieGesicht.update(dt, world.prop(id)?.anchors.face); else kopieGesicht.detach();
   };
   const mirrorGuest = (action: string, side = 1): void => {
@@ -587,6 +587,8 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
       // Abspann in der Nacht, Ende C am hellen Tag.
       case 'night.outside': night = true; dawn = false; weather.set(CLEAR, { instant: true, wet: 1 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
       case 'day.outside': night = dawn = false; weather.set(CLEAR, { instant: true, wet: 0 }); setTorch(false); if (world.currentRoom) onRoom(world.currentRoom); break;
+      // Taxi Krüger vor dem Tor. data: { x } Stelle auf der Straße, ohne: weg
+      case 'outside.taxi': outside.setTaxi((data as { x?: number } | undefined)?.x ?? null); break;
       case 'player.sitDown': seat(arg); break;
       case 'player.standUp': standUp(); break;
       // Fassung 2: allgemeine Signale, damit neue Szenen ohne weitere Welt-Änderung auskommen (docs/story-impl.md)
@@ -601,7 +603,7 @@ export function createGameWorld(ctx: GameContext, style: FullStyle | undefined):
         actor(arg, a.room, x, z, a.face ? facing(x, z, pl.x, pl.z) : a.rot ?? 0, { solid: false, ...a.params });
         break;
       }
-      case 'actor.hide': hideActor(arg); break;
+      case 'actor.hide': hideActor(arg, (data as { when?: MutationWhen } | undefined)?.when); break;
       case 'actor.arms': { const a = (data ?? {}) as { l?: number; r?: number }; call(arg, 'setArms', a.l ?? 0, a.r ?? a.l ?? 0); break; }
       case 'room.lights': world.setRoomLights(arg, (data as { on?: boolean } | undefined)?.on !== false); break;
       case 'torch': setTorch(arg !== 'off'); break;

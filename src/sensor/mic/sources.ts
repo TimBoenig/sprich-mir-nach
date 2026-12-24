@@ -25,6 +25,8 @@ export class WebMicSource implements MicSource {
   get trackAlive(): boolean { return this.stream?.getAudioTracks()[0]?.readyState === 'live'; }
   /** Name des Geräts, sobald der Browser ihn verrät. */
   get label(): string { return this.stream?.getAudioTracks()[0]?.label ?? ''; }
+  /** Kennung des Geräts, das wirklich läuft. */
+  get runningId(): string { return this.stream?.getAudioTracks()[0]?.getSettings().deviceId ?? ''; }
   /** Vom Browser angehaltenen Ton wieder starten (Ruhezustand, Kopfhörerwechsel). */
   wake(): void { if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') void this.ctx.resume().catch(() => {}); }
 

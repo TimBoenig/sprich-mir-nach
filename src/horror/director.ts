@@ -64,6 +64,8 @@ export interface AmbientCue {
   when?(profile: PlayerProfile): boolean;
 }
 
+const NOISE_MAX = 12, NOISE_WINDOW_S = 90;
+
 export interface DirectorOptions {
   emit(e: HorrorEvent): void;
   rng: Rng;
@@ -145,6 +147,7 @@ export class Director {
     const dt = s.dt;
     this.now = s.t;
     this.actT += dt;
+    this.noiseSpent = Math.max(0, this.noiseSpent - (NOISE_MAX / NOISE_WINDOW_S) * dt);
     this.phaseT += dt;
     const k = this.tuning;
 
@@ -168,6 +171,16 @@ export class Director {
     this.ambientTick(dt);
   }
 
+  /** Was Geräusche in letzter Zeit gekostet haben (Punkte), läuft in NOISE_WINDOW_S wieder leer. */
+  private noiseSpent = 0;
+  /** Ein Mitbewohner oder Bauarbeiten vor dem Fenster dürfen niemanden bis zum Ende treiben: Mehr als das kostet Lärm am Stück nicht. */
+  private noiseBudget(kind: GiveKind, want: number): number {
+    if (kind !== 'noise' && kind !== 'voice') return want;
+    const got = Math.min(want, Math.max(0, NOISE_MAX - this.noiseSpent));
+    this.noiseSpent += got;
+    return got;
+  }
+
   /** Wie oft der Spieler was gegeben hat (für "Du hast 4-mal geschrien"). */
   counts: Partial<Record<GiveKind, number>> = {};
 
@@ -179,7 +192,7 @@ export class Director {
   give(kind: GiveKind, pct?: number, thanks = true): boolean {
     const c = this.o.completeness;
     this.counts[kind] = (this.counts[kind] ?? 0) + 1;
-    const gave = c.give(giveKey(kind), pct ?? GIVE_TABLE[kind].once ?? 0);
+    const gave = c.give(giveKey(kind), this.noiseBudget(kind, pct ?? GIVE_TABLE[kind].once ?? 0));
     this.o.replay.mark(kind);
     this.o.emit({ type: 'completeness', value: c.value, delta: gave, kind });
     if (gave > 0) this.o.emit({ type: 'damage', kind: 'completenessUp', intensity: Math.min(1, gave / 10) });
@@ -191,7 +204,8 @@ export class Director {
 
   /** Andauernde Gabe (pro Bild): z. B. Augen offen in der Blind-Phase, +3 % je Sekunde. */
   drain(kind: GiveKind, dt: number, perS?: number): boolean {
-    this.o.completeness.giveRate(giveKey(kind), perS ?? GIVE_TABLE[kind].perS ?? 0, dt);
+    const rate = perS ?? GIVE_TABLE[kind].perS ?? 0;
+    this.o.completeness.giveRate(giveKey(kind), dt > 0 ? this.noiseBudget(kind, rate * dt) / dt : 0, dt);
     return this.checkFull();
   }
 
@@ -231,11 +245,14 @@ export class Director {
     }
   }
 
-  /** Ein Rohling hat erreicht: +12 %, zurück zum Speicherpunkt (der Kern macht den Respawn). */
+  /** Wie oft der Spieler im selben Abschnitt schon erreicht wurde. */
+  caught = 0;
+
+  /** Ein Rohling hat erreicht: +12 %, zurück zum Speicherpunkt (der Kern macht den Respawn). Jedes weitere Mal an derselben Stelle kostet halb so viel. */
   reached(): void {
     const c = this.o.completeness;
     this.counts.reached = (this.counts.reached ?? 0) + 1;
-    const gave = c.give(giveKey('reached'), GIVE_TABLE.reached.once!);
+    const gave = c.give(giveKey('reached'), GIVE_TABLE.reached.once! / 2 ** Math.min(2, this.caught++));
     this.o.emit({ type: 'completeness', value: c.value, delta: gave, kind: 'reached' });
     if (!this.checkFull()) this.die('reached');
   }

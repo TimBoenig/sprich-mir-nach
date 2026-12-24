@@ -31,6 +31,10 @@ const SZENEN = {
   haltungen: { q: 'decay=0.82&d=3', s: 9, bild: (d, t) => { const n = ['schief', 'greifen', 'haengend', 'verbergen', 'packen', 'zurueck', 'kauern', 'schief', 'spaehen'][Math.floor(t)]; if (n && n !== d.n) { d.n = n; d.motion.setPose(n); } } },
   kauern: { q: 'decay=0.82&d=2.6', s: 5, start: (d) => { d.motion.setPose('kauern'); d.halter.rotation.y = 2.6; d.motion.setHead(0, 0.35, 0); }, bild: (d, t) => { if (t > 2.4) { const k = Math.min(4, 1 + Math.floor((t - 2.4) / 0.24)); d.motion.setHead(-2.5 * k / 4, 0.35 - k * 0.14, k * 0.09); if (k === 4) d.motion.setFace('offen'); } } },
   decke: { q: 'decay=0.82&d=3', s: 3, start: (d) => { d.motion.setPose('kriechen'); d.motion.setGang('kriechen'); d.motion.setHang(2.78); d.camera.lookAt(0, 2.2, -3); d.halter.rotation.y = 0.4; }, bild: (d, t) => { if (t > 1) { d.halter.position.z = -3 - (t - 1) * 2.4; } } },
+  /** Beifall, der auf einen Schlag aufhört. */
+  klatschen: { q: 'decay=0.05&d=1.5&pose=locker', s: 5, bild: (d, t) => { if (t > 0.5 && !d.n) { d.n = 1; d.motion.setFace('laecheln'); d.motion.setGeste('klatschen', 99); } if (t > 3.8 && d.n === 1) { d.n = 2; d.motion.setGeste(''); } } },
+  /** Das Lächeln, das stehen bleibt: erst gewöhnlich, ab 2 s fest. */
+  laecheln: { q: 'decay=0.05&d=0.95&shot=portrait&pose=locker&frei=1', s: 5, bild: (d, t) => { if (t > 2 && !d.n) { d.n = 1; d.motion.setFace('laecheln'); } } },
   mahnen: { q: 'decay=0.05&d=2.4', s: 5, start: (d) => { d.motion.setPose('locker'); }, bild: (d, t) => { if (t > 1 && !d.n) { d.n = 1; d.motion.setGeste('mahnen'); } } },
   /** Gesicht aus der Nähe: Augen, Lider, Brauen. Nach 7 s spricht der Spieler. */
   blick: { q: 'decay=0.05&d=0.95&shot=portrait&pose=locker&frei=1', s: 12, bild: (d, t) => { d.sense.stimme = t > 7 && t < 9 ? 0.6 + 0.4 * Math.sin(t * 20) : 0; } },

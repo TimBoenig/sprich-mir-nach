@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import type { GameContext, PhaseDef, ActId } from '@core';
 import { tr } from '../i18n/lang';
 import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
-import { hum, type HumKind } from './hum';
+import { SUMMT_IMMER, Vorsummen, hum, type HumKind } from './hum';
 import type { RuleId } from '../guide/rules';
 import { SpeechMeter } from '../sensor/mic/speechMeter';
 
@@ -81,6 +81,8 @@ let goalAt = 0;
 
 export interface SceneOpts { spawn?: string; next?: string; checkpoint?: boolean; decay?: number }
 
+const vorsummen = new Vorsummen();
+
 let generation = 0;
 export function bumpGeneration(): void { generation++; }
 
@@ -120,7 +122,7 @@ export class Script {
   }
 
   // ------------------------------------------------------------------ speech
-  /** Speak a line: hum first if the line says so, subtitle, wait for its length. */
+  /** Speak a line: hum first if the line says so and Juna is just starting to talk, subtitle, wait for its length. */
   async say(id: string, o: { vars?: Record<string, string | number>; wait?: boolean; hum?: HumKind | false; extraWait?: number; /** Anderer Name im Untertitel (z. B. Stimme am Telefon). */ label?: string } = {}): Promise<void> {
     this.check();
     const l = line(id);
@@ -128,13 +130,16 @@ export class Script {
     if (l.speaker === 'SCHILD') { this.sign(id, o.vars); return; }
     if (l.speaker === 'UI') { this.ui(id, o.vars); if (o.wait !== false) await this.wait(Math.min(3, speakSeconds(l))); return; }
     if (l.clip) { await this.clipLine(l); return; }
-    const humKind = o.hum !== undefined ? o.hum : l.hum ? defaultHum(l) : false;
+    let humKind = o.hum !== undefined ? o.hum : l.hum ? defaultHum(l) : false;
+    // Zwei Töne sind ihr Erkennungszeichen beim Anfangen, nicht vor jedem Satz (hum.ts)
+    if (o.hum === undefined && humKind === 'two' && !vorsummen.noetig(this.phaseId, this.ctx.time.now)) humKind = false;
     if (humKind) await this.hum(humKind, l.speaker === 'FALSCHE_JUNA' || l.speaker === 'NACHHALL');
     else if (l.speaker === 'FALSCHE_JUNA' && /summt/.test(l.direction ?? '')) await this.hum('wrong', true);
     const text = fill(l.text, { prozent: Math.round(this.ctx.completeness.value), ...o.vars });
     const secs = speakSeconds(l);
     // „Lesezeit“ (settings): extra time to finish reading before the story moves on.
     const slow = Math.max(0, (this.ctx.settings.subtitlePace ?? 1) - 1) * secs;
+    vorsummen.gesprochen(l.speaker, this.phaseId, this.ctx.time.now + secs);
     this.ctx.bus.emit('story:line', { id, speaker: l.speaker, text, seconds: secs });
     // Spricht die Figur mit echter Stimme (Aufnahme), richtet sich alles nach ihrer Länge.
     const audio = this.ctx.services.get('audio');
@@ -160,7 +165,8 @@ export class Script {
     // Der Nachhall trifft den letzten Ton nie: So klingt es, und so steht es im Untertitel.
     if (fake && kind === 'full') kind = 'wrong';
     this.ctx.bus.emit('story:hum', { kind, fake });
-    if (this.ctx.settings.subtitles) {
+    // Zwei Töne stehen nur dort im Bild, wo es darauf ankommt, wer summt. Ihr Lautsprecher leuchtet immer mit.
+    if (this.ctx.settings.subtitles && (kind !== 'two' || SUMMT_IMMER.has(this.phaseId) || this.phaseId.startsWith('act1.'))) {
       const sub = kind === 'wrong' ? 'SUB_02' : kind === 'full' ? 'SUB_01' : 'SUB_03';
       this.ctx.services.get('ui').subtitle(line(sub).text, { duration: 2 });
     }
@@ -190,7 +196,7 @@ export class Script {
   }
 
   /** Play a recorded player clip; falls back to subtitle "[deine Stimme] …" when not recorded. */
-  async clip(name: string, text?: string, lineId?: string, effect = 'tape'): Promise<void> {
+  async clip(name: string, text?: string, lineId?: string, effect = 'tape', position?: THREE.Vector3): Promise<void> {
     this.check();
     const clips = this.ctx.services.get('clips');
     let fallbackName = name;
@@ -198,7 +204,7 @@ export class Script {
     if (name === 'S7' && this.ctx.flags.get('no_seventh')) { fallbackName = 'S3'; if (text) text = line('A2_TEL_10').text; }
     if (!clips.hasAudio(name) && name.startsWith('SCHREI_')) fallbackName = 'LAUT';
     const buf = clips.getAudio(fallbackName);
-    const h = clips.play(fallbackName, { effect });
+    const h = clips.play(fallbackName, { effect, position });
     const secs = buf ? buf.duration : text ? speakSeconds({ text } as Line) : 1.5;
     this.ctx.bus.emit('story:line', { id: lineId ?? `clip:${name}`, speaker: 'DU_CLIP', text: text ?? '', seconds: secs });
     if (this.ctx.settings.subtitles || (!h && this.ctx.settings.dialogSubtitles !== false)) {

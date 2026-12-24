@@ -3,11 +3,13 @@
  * Körper aus tools/figur (`morgenroth`), Haltung `versunken`. Er kippt nie und schaut nie zum Spieler: Er hat die Augen seit 1987 zu.
  */
 import * as THREE from 'three';
-import { ball, capsule, put } from '../build/shapes';
+import { put } from '../build/shapes';
 import { createGestalt } from '../style/gestalten';
 import type { Figur } from '../style/figur';
 import { mundBei, mundfolge, type Laut, type Mundbild } from '../style/lippen';
 import { createGestaltMotion } from '../style/gestaltMotion';
+import { createSchauspiel } from '../style/spiel';
+import { createTraenen } from '../style/traenen';
 import { Streifen } from '../build/streifen';
 import { SCHACHT } from './bandwerk';
 import { blatt, seite } from './druck';
@@ -22,6 +24,7 @@ registerProp('morgenroth', (b) => {
   /**
    * api: kopf(nicken, gier, roll in Grad, tempo) führt den Kopf langsam, 0 Nicken heißt gesenkt wie in der Haltung.
    * kopfhoerer(an), mitsprechen(an): der Kiefer spricht stumm mit, hand('ruhe' | 'tasten' | 'heben'), finger(an): klopft das Morgenlied, zettel(an): Papier in der rechten Hand,
+   * moment(Name | null): eine Regung aus `SPIEL` ohne Worte (style/spiel.ts), zeile/stelle: was er bei einem Satz tut, ruft voiceSource.ts.
    * traene(): eine Träne läuft in den Bart, wach(an): Augen auf (Ende C).
    */
   const fig = createGestalt(b.ctx.style.materials, { wer: 'morgenroth', sit: true, height: 1.8, seed: 0.31 });
@@ -41,39 +44,23 @@ registerProp('morgenroth', (b) => {
   blatt(zettel, 0.11, 0.15, seite(b, 3), 0, 0.004, 7);
   zettel.visible = false;
 
-  // Tränen: Spur auf jeder Wange und ein Tropfen, der sie zieht
-  const nass = b.m({ color: 'white', roughness: 0.05, grime: 0, opacity: 0.75 } as never);
-  const traenen = [-1, 1].map((s) => {
-    const tropfen = put(g.head, ball(0.0034, nass, 8)), spur = put(g.head, capsule(0.0013, 0.01, nass));
-    tropfen.visible = spur.visible = false;
-    return { s, tropfen, spur, t: -1, verz: 0, weg: null as THREE.Vector3[] | null };
-  });
-  /** Weg der Träne: vom Lid über die Wange bis in den Bart, auf der wirklichen Gesichtsfläche. */
-  const wegFinden = (s: number): THREE.Vector3[] | null => {
-    const form = figur.form;
-    if (!form) return null;
-    const p = form.nah.getAttribute('position'), k = form.kopf.joints[3], eye = form.kopf.eye, out: THREE.Vector3[] = [];
-    for (let i = 0; i <= 6; i++) {
-      const x = s * (0.030 + 0.0012 * i), y = eye - 0.013 - i * 0.0075;
-      let best = -Infinity;
-      for (let n = 0; n < p.count; n++) if (Math.abs(p.getX(n) - x) < 0.006 && Math.abs(p.getY(n) - y) < 0.006 && p.getZ(n) > best) best = p.getZ(n);
-      if (best > -Infinity) out.push(new THREE.Vector3(x - k[0], y - k[1], best - k[2] + 0.0005));
-    }
-    return out.length > 2 ? out : null;
-  };
+  const traenen = createTraenen(g.head, figur, b.m({ color: 'white', roughness: 0.05, grime: 0, opacity: 0.75 } as never));
+  // Was er bei jedem Satz tut, auch bei Junas Sätzen, steht in style/spiel.ts
+  const spiel = createSchauspiel('morgenroth', motion, () => traenen.start());
 
   /** Lippen zur Aufnahme (voiceSource.ts). Ohne Ton bewegt er den Kiefer nach Gefühl. */
   const mund: Mundbild = { auf: 0, rund: 0, breit: 0 };
   let zeile = '', folge: Laut[] = [], stille = 9, rund = 0;
   let wach = false, mit = false, hand: 'ruhe' | 'tasten' | 'heben' = 'ruhe', klopf = -1;
   const kopf = { n: 0, y: 0, r: 0, tempo: 1.2 }, ist = { n: 0, y: 0, r: 0, kiefer: 0, tast: 0, heb: 0 };
-  const dir = new THREE.Vector3(), pos = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
+  const dir = new THREE.Vector3(), pos = new THREE.Vector3();
   const sense = { camPos: pos, camDir: dir, eyesClosed: false, liveliness: 0 };
   b.onUpdate((dt, time) => {
     if (!b.group.visible) return;
     b.ctx.camera.getWorldPosition(pos); b.ctx.camera.getWorldDirection(dir);
     ist.n = zu(ist.n, kopf.n, kopf.tempo, dt); ist.y = zu(ist.y, kopf.y, kopf.tempo, dt); ist.r = zu(ist.r, kopf.r, kopf.tempo, dt);
     motion.setHead(deg(ist.y), deg(ist.n) + 0.012 * Math.sin(time * 0.5), deg(ist.r + 1.2 * Math.sin(time * 0.23)));
+    spiel.update(dt);
     motion.update(dt, time, sense);
     // Kiefer: Silben, dazwischen kurze Pausen. Man sieht es nur am Bart
     stille += dt;
@@ -81,9 +68,6 @@ registerProp('morgenroth', (b) => {
     ist.kiefer = zu(ist.kiefer, silbe * 0.34, 22, dt);
     figur.gesichtsform('schrei', ist.kiefer);
     rund = zu(rund, mit && stille < 0.15 ? mund.rund * 0.8 : 0, 22, dt); figur.gesichtsform('rund', rund);
-    figur.gesichtsform('laecheln', 0);
-    // Handflächen liegen auf den Lehnen
-    g.handL.rotation.x -= 0.42; g.handR.rotation.x -= 0.42;
     // Rechte Hand: sucht zitternd in der Luft nach dem, was fehlt, oder hebt sich, als säße jemand vor ihm
     ist.tast = zu(ist.tast, hand === 'tasten' ? 1 : 0, 2.6, dt); ist.heb = zu(ist.heb, hand === 'heben' ? 1 : 0, 0.9, dt);
     const h = Math.max(ist.tast, ist.heb), z = ist.tast * (0.05 * Math.sin(time * 17) + 0.09 * Math.sin(time * 1.9)) + ist.heb * 0.02 * Math.sin(time * 11);
@@ -98,35 +82,26 @@ registerProp('morgenroth', (b) => {
       g.fingerL.rotation.x -= 0.42 * schlag; g.handL.rotation.x -= 0.1 * schlag;
       if (klopf > 2.8) klopf = -1;
     }
-    for (const t of traenen) {
-      if (t.t < 0) continue;
-      t.weg ??= wegFinden(t.s);
-      if (!t.weg) continue;
-      t.t += dt;
-      // Erst sammelt sie sich, dann läuft sie, stockt und läuft weiter
-      const u = Math.max(0, t.t - 0.9 - t.verz) / 3.4, k = Math.min(1, u < 0.4 ? u * 0.75 : u < 0.6 ? 0.3 + (u - 0.4) * 0.15 : 0.33 + (u - 0.6) * 1.675), n = (t.weg.length - 1) * k, i = Math.min(t.weg.length - 2, Math.floor(n));
-      t.tropfen.visible = k < 1; t.spur.visible = k > 0.03;
-      t.tropfen.position.lerpVectors(t.weg[i], t.weg[i + 1], n - i);
-      t.tropfen.scale.setScalar(Math.min(1, Math.max(0.01, t.t - t.verz) / 0.8)).multiply(v.set(0.8, 1.25, 0.6));
-      const a = t.weg[0], len = a.distanceTo(t.tropfen.position);
-      t.spur.position.copy(a).lerp(t.tropfen.position, 0.5);
-      t.spur.quaternion.setFromUnitVectors(hoch, v.copy(t.tropfen.position).sub(a).normalize());
-      t.spur.scale.set(0.8, Math.max(0.1, len / 0.0126), 0.5);
-    }
+    traenen.update(dt);
   });
 
   b.anchor('head', g.head); b.anchor('face', figur.gesicht); b.anchor('body', fig.userData.body);
   b.api('kopf', ((nicken: number, gier = 0, roll = 0, tempo = 1.2) => { Object.assign(kopf, { n: nicken, y: gier, r: roll, tempo }); }) as never);
   b.api('kopfhoerer', ((an: boolean) => { hoerer.visible = an; }) as never);
   b.api('mitsprechen', ((an: boolean) => { mit = an; }) as never);
-  b.api('lippen', ((text: string, u: number, pegel: number) => {
+  const sprechen = (text: string, u: number, pegel: number): void => {
     if (text !== zeile) { zeile = text; folge = mundfolge(text); }
     mundBei(folge, u, mund); mund.auf *= 0.35 + 0.65 * pegel; stille = 0;
-  }) as never);
+  };
+  b.api('lippen', sprechen as never);
   b.api('hand', ((was: typeof hand) => { hand = was; }) as never);
   b.api('zettel', ((an: boolean) => { zettel.visible = an; }) as never);
   b.api('finger', (() => { klopf = 0; }) as never);
-  b.api('traene', (() => { for (const t of traenen) { t.t = 0; t.verz = t.s > 0 ? 1.4 : 0; } }) as never);
+  // Beim Mitsprechen läuft sein Mund genau zu Junas Aufnahme
+  b.api('zeile', ((id: string | null, text?: string) => spiel.zeile(id, text)) as never);
+  b.api('stelle', ((text: string, u: number, pegel: number) => { spiel.stelle(u); if (mit) sprechen(text, u, pegel); }) as never);
+  b.api('moment', ((name: string | null) => spiel.moment(name)) as never);
+  b.api('traene', (() => traenen.start()) as never);
   b.api('wach', ((an: boolean) => {
     wach = an;
     motion.setFace(wach ? null : 'zu'); hoerer.visible = !wach; mit = false; hand = 'ruhe';

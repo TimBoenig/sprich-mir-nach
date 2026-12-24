@@ -1,11 +1,12 @@
 """Ein Gesicht nach einem Bild: Falten, Schatten, Brauen und Zähne aus einer Vorlage (vorbild/*.jpg) auf die Haut der Figur legen.
 Die Vorlage wird an Paaren aus Bildpunkt und Stelle am Kopf verzogen (PAARE). Übernommen wird nicht ihre Farbe, sondern wie viel heller, dunkler oder
 röter eine Stelle ist als die Haut ringsum. Das Licht kommt weiter aus dem Spiel."""
-import os
+import json, os
 import numpy as np
 from PIL import Image
 from scipy.interpolate import RBFInterpolator
 from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.spatial import ConvexHull, Delaunay, cKDTree
 
 HIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vorbild')
 # Je Bild: (x, y) im Bild, (x, y) am Kopf in Metern, y ab Augenhöhe. Beim Grinsen gilt die Stelle bei voll ausgeschlagener Miene
@@ -45,3 +46,48 @@ def maske(p, n, ey):
     s = lambda a, b, t: np.clip((t - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((t - a) / (b - a), 0, 1)); x, y = np.abs(p[:, 0]), p[:, 1] - ey
     breit = np.interp(y, (-.116, -.098, -.0765, -.047, 0, .05), (.024, .035, .042, .050, .058, .054))   # Umriss der Vorlage, daneben ist nur noch Flur
     return s(1.02, .84, x / breit) * s(.052, .040, y) * s(-.119, -.108, y) * s(.05, .40, n[:, 2])
+
+
+# ------------------------------------------------------------------ Gäste
+# Zehn erfundene Leute (vorbild/<name>.jpg, mit Bild-KI erzeugt, niemand davon lebt). Anders als bei der Kopie gibt das Bild auch die Form des Gesichts vor.
+# punkte.json: 468 Gesichtspunkte je Bild (MediaPipe, zuletzt die Mitte der Iris) und unter `kopf` dieselben Punkte auf der Grundform: drei Ecken und zwei Anteile.
+_punkte = {}
+
+
+def punkte():
+    if not _punkte: _punkte.update({k: np.array(v, float) for k, v in json.load(open(os.path.join(HIER, 'punkte.json'))).items()})
+    return _punkte
+
+
+def weich(a, b, t):
+    t = np.clip((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def am_kopf(P):
+    """Die Gesichtspunkte auf der Figur, in Metern."""
+    k = punkte()['kopf']; i = k[:, :3].astype(int); g = np.stack([k[:, 3], k[:, 4], 1 - k[:, 3] - k[:, 4]], 1); return (P[i] * g[:, :, None]).sum(1)
+
+
+def formen(P, augen, name, ez, stark=.9):
+    """Zieht das Gesicht seitlich und in der Höhe auf die Maße des Bildes: Kiefer, Nase, Mund, Brauen. Augäpfel bleiben, wo sie sind, die Tiefe bleibt die der Grundform."""
+    b = punkte()[name]; r, l = b[468], b[473]; e = sorted(augen, key=lambda a: a[0]); a0, a1 = np.array(e[0][:2]), np.array(e[1][:2]); v = l - r; f = (a1[0] - a0[0]) / np.hypot(*v); c, s = v / np.hypot(*v)
+    d = b[:468] - (r + l) / 2; ziel = np.stack([(d[:, 0] * c + d[:, 1] * s) * f, -(-d[:, 0] * s + d[:, 1] * c) * f], 1) + (a0 + a1) / 2; ist = am_kopf(P); weg = (ziel - ist[:, :2]) * stark
+    ey = a0[1]; nah = np.where((P[:, 1] > ey - .20) & (P[:, 1] < ey + .16) & (np.abs(P[:, 0]) < .12) & (P[:, 2] > ez - .16))[0]; q = P[nah]
+    u, i = np.unique(np.round(ist[:, :2] * 2e4).astype(int), axis=0, return_index=True); g = RBFInterpolator(ist[i, :2] * 100, weg[i], kernel='linear', smoothing=.15)(q[:, :2] * 100)
+    ab = cKDTree(ist[:, :2]).query(q[:, :2])[0]; w = np.exp(-(ab / .026) ** 2) * weich(ez - .115, ez - .045, q[:, 2]); neu = q.copy(); neu[:, :2] += g * w[:, None]
+    # Lider gleiten auf dem Augapfel, statt ihn zu durchstoßen
+    for a in e:
+        a = np.array(a); r0 = np.linalg.norm(q - a, axis=1); m = (r0 < .021) & (q[:, 2] > a[2] - .002); xy = neu[m, :2] - a[:2]; k = weich(.021, .0165, r0[m]); neu[m, 2] = neu[m, 2] * (1 - k) + k * (a[2] + np.sqrt(np.maximum(r0[m] ** 2 - (xy ** 2).sum(1), 1e-6)))
+    Q = P.copy(); Q[nah] = neu; return Q
+
+
+def haut_nach(name, p, n, ist, ey):
+    """Farbe des Bildes an den Punkten p, geteilt durch seine freie Haut, und wie sehr es dort gilt. Das weiche Licht des Fotos ist herausgerechnet."""
+    b = punkte()[name][:468]; u, i = np.unique(np.round(ist[:, :2] * 2e4).astype(int), axis=0, return_index=True); f = RBFInterpolator(ist[i, :2] * 100, b[i], kernel='thin_plate_spline', smoothing=.002, neighbors=40)
+    im = np.asarray(Image.open(os.path.join(HIER, name + '.jpg')).convert('RGB'), float); xy = f(p[:, :2] * 100); h, w = im.shape[:2]
+    # Licht des Fotos: eine sanfte Fläche durch die Helligkeit der Haut, nur ihr Verlauf wird abgezogen
+    X, Y = np.meshgrid(np.arange(0, w, 3), np.arange(0, h, 3)); q = np.stack([X.ravel(), Y.ravel()], 1); innen = Delaunay(b).find_simplex(q) >= 0; q = q[innen]; L = gaussian_filter(im.mean(2), 4)[q[:, 1], q[:, 0]]; med = np.median(L); haut = np.abs(np.log(np.maximum(L, 1) / med)) < .38
+    s = lambda a: (a - [w / 2, h / 2]) / (w / 2); poly = lambda a: np.stack([np.ones(len(a)), a[:, 0], a[:, 1], a[:, 0] ** 2, a[:, 1] ** 2, a[:, 0] * a[:, 1]], 1); k = np.linalg.lstsq(poly(s(q[haut])), np.log(L[haut] / med), rcond=None)[0]; licht = np.exp(np.clip(poly(s(xy)) @ k, -.5, .4) * .8)
+    grund = np.median(im[q[haut][:, 1], q[haut][:, 0]], 0); farbe = np.stack([map_coordinates(im[..., c], [xy[:, 1], xy[:, 0]], order=1, mode='nearest') for c in range(3)], 1) / grund / licht[:, None]
+    # Gilt innerhalb des Gesichtsumrisses, oben bis kurz vor den Haaransatz
+    rand = ConvexHull(b); ab = (rand.equations[:, :2] @ xy.T + rand.equations[:, 2:3]).max(0); return farbe, weich(6, -16, ab) * weich(.12, .42, n[:, 2]), grund

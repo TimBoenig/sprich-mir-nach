@@ -13,6 +13,8 @@ const NOISY_DB = 14;
 const FAINT_DB = -52;
 /** So viele übersteuerte Sekunden, bis der Rat erscheint. */
 const CLIP_S = 0.25;
+/** So lange ohne einen erkannten Lidschlag, bis nach der Brille gefragt wird. */
+const NO_BLINK_S = 12;
 
 export interface MicFacts { live: boolean; clippedFor: number; voiceDb: number | null; floorDb: number; speakers: boolean }
 /** Der wichtigste Rat zum Mikrofon oder null, wenn nichts stört. */
@@ -24,15 +26,16 @@ export function micTip(m: MicFacts): 'clip' | 'noisy' | 'faint' | 'speakers' | n
   return m.speakers ? 'speakers' : null;
 }
 
-export interface CamFacts { live: boolean; stuck?: boolean; covered: boolean; face: boolean; brightness: number; size: number }
+export interface CamFacts { live: boolean; stuck?: boolean; covered: boolean; face: boolean; brightness: number; size: number; unblinked?: number }
 /** Was die Kamera gerade sieht. */
-export function camState(c: CamFacts): 'off' | 'stuck' | 'covered' | 'dark' | 'none' | 'dim' | 'far' | 'ok' {
+export function camState(c: CamFacts): 'off' | 'stuck' | 'covered' | 'dark' | 'none' | 'dim' | 'far' | 'noblink' | 'ok' {
   if (!c.live) return 'off';
   if (c.stuck) return 'stuck';
   if (c.covered) return 'covered';
   if (!c.face) return c.brightness < 0.12 ? 'dark' : 'none';
   if (c.brightness < 0.08) return 'dim';
-  return c.size > 0 && c.size < 0.1 ? 'far' : 'ok';
+  if (c.size > 0 && c.size < 0.1) return 'far';
+  return (c.unblinked ?? 0) > NO_BLINK_S ? 'noblink' : 'ok';
 }
 
 export function deviceCheck(ctx: GameContext): { node: HTMLElement; update(dt: number): void } {
@@ -47,7 +50,7 @@ export function deviceCheck(ctx: GameContext): { node: HTMLElement; update(dt: n
   const node = el('div', 'devcheck', tip, cam);
   tip.hidden = cam.hidden = true;
 
-  let clipped = 0, blinks = -1;
+  let clipped = 0, blinks = -1, unblinked = 0;
   return {
     node,
     update(dt) {
@@ -65,7 +68,8 @@ export function deviceCheck(ctx: GameContext): { node: HTMLElement; update(dt: n
       if (video.srcObject !== stream) { video.srcObject = stream; if (stream) void video.play().catch(() => {}); }
       video.hidden = !stream;
       if (cam.hidden || !state) return;
-      const now = camState({ live: true, stuck: api?.signals.health === 'frozen' || api?.signals.health === 'lost', covered: state.covered, face: state.faceVisible, brightness: state.brightness, size: api?.signals.face.size ?? 0 });
+      unblinked = state.faceVisible && blinks >= 0 && state.blinkCount === blinks ? unblinked + dt : 0;
+      const now = camState({ live: true, stuck: api?.signals.health === 'frozen' || api?.signals.health === 'lost', covered: state.covered, face: state.faceVisible, brightness: state.brightness, size: api?.signals.face.size ?? 0, unblinked });
       set(line, t(`chk.cam.${now}`));
       line.classList.toggle('good', now === 'ok');
       if (blinks < 0) blinks = state.blinkCount;

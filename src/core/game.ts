@@ -28,9 +28,9 @@ import { registerBootPhases, FIRST_STORY_PHASE } from './boot';
 import { DebugOverlay, KeyEyelids, MockKeyHelp } from './debug';
 import { runOptIn } from './boot';
 import { CrashGuard } from './crash';
-import { AutoQuality, guessLevel } from './quality';
+import { AutoQuality, guessLevel, measuredLevel } from './quality';
 import { buildName, copyText, TechReport } from './report';
-import { loadingDone, loadingPatience, loadingProgress, nextPaint, whileMoving } from './loading';
+import { loadingAgain, loadingDone, loadingPatience, loadingProgress, nextPaint, whileMoving } from './loading';
 
 /** So lange (und mindestens so viele Bilder) darf ein Kernteil am Stück scheitern, bevor der Neustart kommt. */
 const FATAL_SECONDS = 2;
@@ -174,18 +174,21 @@ export class Game {
     loadingProgress(0.7);
     await nextPaint();
     const built = performance.now(), patience = setTimeout(loadingPatience, PATIENCE_MS);
-    let ready = 0, all = 0, complete = false;
-    try {
-      complete = await whileMoving(ctx.render.prepare?.() ?? Promise.resolve(), () => {
-        const list = (ctx.render.renderer.info.programs ?? []) as unknown as { isReady(): boolean }[];
-        all = list.length;
-        ready = list.filter((p) => p.isReady()).length;
-        if (all) loadingProgress(0.7 + 0.28 * (ready / all));
-        return ready;
-      }, SHADER_STALL_MS, SHADER_MAX_MS);
-    } catch (e) { console.warn('[game] Shader vorab übersetzen', e); }
+    // Erst hier stellt sich die Kamera an den Startplatz. Sonst würden die Shader für den falschen Blick übersetzt.
+    this.guard('player', () => { const w = ctx.services.get('world'); ctx.player.update(0, ctx.input, ctx.settings, w.getColliders(), w.getFloorHeight?.bind(w)); }, true);
+    await this.waitShaders(ctx.render.prepare?.(), 0.7, 0.85);
+    await this.findLevel();
+    const title = performance.now();
+    this.startInfo = `Start: Haus nach ${(built / 1000).toFixed(1)} s, Titelbild nach ${(title / 1000).toFixed(1)} s`;
+    const jumping = !!this.startPhaseOverride && ctx.director.has(this.startPhaseOverride), behind = !jumping && ctx.render.parallel;
+    /** Der Rest läuft hinter dem Menü, wenn der Browser das kann, ohne stehen zu bleiben. */
+    const rest = (): Promise<boolean> => this.waitShaders(ctx.render.prepareRest?.(), behind ? 0 : 0.85, 1).then((all) => {
+      this.startInfo += `, ganzes Haus nach ${(performance.now() / 1000).toFixed(1)} s${all ? '' : ' (abgebrochen)'}`;
+      this.houseReady = null;
+      return all;
+    });
+    if (!behind) await rest();
     clearTimeout(patience);
-    this.startInfo = `Start: Haus nach ${(built / 1000).toFixed(1)} s, Shader noch einmal ${((performance.now() - built) / 1000).toFixed(1)} s${complete ? '' : ` (abgebrochen bei ${ready} von ${all})`}`;
     loadingProgress(1);
     ctx.bus.emit('game:ready', {});
     this.running = true;
@@ -208,6 +211,44 @@ export class Game {
     }
     // Erst wegnehmen, wenn das erste Bild steht, sonst blitzt es schwarz.
     void nextPaint().then(loadingDone);
+    if (behind) this.houseReady = nextPaint().then(rest);
+  }
+
+  /** Läuft, solange der Rest des Hauses hinter dem Menü vorbereitet wird. */
+  private houseReady: Promise<unknown> | null = null;
+
+  /** Wartet auf Shader, solange es vorangeht, und schiebt dabei die Ladeanzeige weiter. */
+  private async waitShaders(work: Promise<void> | undefined, from: number, to: number): Promise<boolean> {
+    try {
+      return await whileMoving(work ?? Promise.resolve(), () => {
+        const list = (this.ctx.render.renderer.info.programs ?? []) as unknown as { isReady(): boolean }[];
+        const ready = list.filter((p) => p.isReady()).length;
+        if (list.length) loadingProgress(from + (to - from) * (ready / list.length));
+        return ready;
+      }, SHADER_STALL_MS, SHADER_MAX_MS);
+    } catch (e) { console.warn('[game] Shader vorab übersetzen', e); return false; }
+  }
+
+  /** Nur beim allerersten Start: Das Titelbild ein paar Mal zeichnen und an der Zeit ablesen, ob die geratene Stufe passt. */
+  private async findLevel(): Promise<void> {
+    const { ctx } = this, gl = ctx.render.renderer.getContext(), pixel = new Uint8Array(4), guess = this.auto.level;
+    if (ctx.settings.graphics !== 'auto' || ctx.settings.graphicsFound || this.startPhaseOverride) return;
+    let best = Infinity;
+    try {
+      const start = performance.now();
+      for (let i = 0; i < 40 && performance.now() - start < 400; i++) {
+        const t = performance.now();
+        ctx.render.render(0);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); // wartet, bis die Grafikkarte wirklich fertig ist
+        if (i > 1) best = Math.min(best, performance.now() - t); // die ersten Bilder laden noch
+      }
+    } catch (e) { console.warn('[game] Grafikstufe messen', e); return; }
+    if (best === Infinity) best = 1000;
+    const level = measuredLevel(guess, best);
+    this.report.note(`Startstufe: ${guess} geraten, Titelbild ${best.toFixed(1)} ms, genommen ${level}`);
+    this.auto = new AutoQuality(level);
+    ctx.save.updateSettings({ graphicsFound: level, graphicsScale: 1 }); // löst applyQuality aus
+    if (level !== guess) await this.waitShaders(ctx.render.prepare?.(), 0.8, 0.85);
   }
 
   private frame = (t: number): void => {
@@ -608,8 +649,16 @@ export class Game {
     this.ctx.player.teleport(sp.position, sp.yaw);
   }
 
+  private starting = false;
   startGame(newGame: boolean): void {
     const ctx = this.ctx;
+    if (this.houseReady) { // schneller geklickt, als das Haus fertig wurde
+      if (this.starting) return;
+      this.starting = true;
+      loadingAgain();
+      void this.houseReady.finally(() => { this.starting = false; this.houseReady = null; this.startGame(newGame); void nextPaint().then(loadingDone); });
+      return;
+    }
     if (newGame) ctx.save.reset(false);
     ctx.save.data.stats.runs = Math.max(1, ctx.save.data.stats.runs);
     const target = (newGame ? null : this.resumePoint()) ?? FIRST_STORY_PHASE;

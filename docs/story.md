@@ -221,6 +221,7 @@ Alle Werte stehen in `src/core/difficulty.ts`, die Strenge der Mechaniken je Akt
 | Untergrenze der Vollständigkeit | × 0,5 | 10 bis 40 % | × 1,2 |
 | Schonfristen (Augen, Spind, blasses Andenken) | × 1,6 | | × 0,75 |
 | Tempo der Verfolger | × 0,85 | | × 1,1, Rennen reicht noch |
+| Berührungen auf der Flucht, bis das Band zurückspult | 4 | 3 | 2 |
 | Pausen zwischen Erscheinungen | × 1,3 | | × 0,75 |
 | Wegweiser und Tipps | nach 60 % der Zeit | | wie normal |
 | Nach Ende B | zweite Hälfte des Akts, höchstens 50 % | ebenso, höchstens 75 % | Anfang des Akts, höchstens 65 % |
@@ -302,12 +303,12 @@ Die Kennungen (zum Beispiel `A1.4`) sind zugleich die Abschnitte im Skript.
 
 ### Akt 3: Abgleich (`decay` 0.7 bis 0.9)
 
-- **A3.1 Lockrufe.** Deine Stimme ruft aus verschiedenen Räumen „Komm her." Der richtige Weg ist der, aus dem das Summen kommt. Hinter den falschen Türen stehen Rohlinge, sehr nah.
+- **A3.1 Lockrufe.** Deine Stimme ruft aus verschiedenen Räumen „Komm her." Der richtige Weg ist der, aus dem das Summen kommt. Hinter den falschen Türen kommt jemand aus dem Dunkel auf die Tür zu: Wer sie rechtzeitig zudrückt oder wegläuft, ist davongekommen, wer stehen bleibt oder hineingeht, ist gefangen (`tuerzu.ts`).
 - **A3.2 Schneideraum (R13).** Bandschleifen hängen wie Girlanden. Auf sechs Monitoren dein Gesicht in Teilen: linkes Auge, rechtes Auge, Mund, jeweils live. Lauschen, während der Nachhall dich verhört: „Bist / du / da?" „Bist du / allein?" „Wie / heißt / du?" Dann spielt er, wenn vorhanden, deinen Schrei. Dann dein Lachen. Diktatband 3.
 - **A3.3 Die falsche Juna.** Eine Stimme, die wie Juna klingt, führt dich freundlich zu einem Stimmschloss und bittet: „Sag einfach deinen Namen, dann geht sie auf." Sie hat nicht gesummt. Gehorchst du: „Danke, [dein NAME-Clip]." Plus 15 %. Bleibst du zwanzig Sekunden still, summt die echte Juna hinter der gegenüberliegenden Wand, und dort geht eine Klappe auf. Danach, in Stimmkabine 2 (R12): „Ich sage deinen Namen nie. Namen gehören denen, die sie tragen."
 - **A3.4 Lichtstudio (R07).** *Seit Fassung 8 ersetzt durch das Gruppenbild, Abschnitt 28.* Blind-Phase mit drei Entwarnungen. Erst Junas Stimme ohne Summen. Dann deine eigene: „Du kannst die Augen jetzt aufmachen." (Satz S4.) Dann dein Flüstern am Ohr: „Schlaf gut." Erst dann das echte Summen.
 - **A3.5 Sonnengang (R04): Sieh nicht hin.** Am Ende des Flurs steht dein Andenken und will angesehen werden. Solange das Auge-Symbol über der Tür offen ist, musst du den Kopf real wegdrehen und trotzdem vorwärtsgehen. Rechts Teppich, links Fliesen, dazwischen das Geländer. Es spricht dabei freundlich auf dich ein.
-- **A3.6 Lächel-Schleuse (R14).** Ein enger Durchgang, ein Schild, eine Kamera: „Bitte lächeln." Dreißig Sekunden. Licht aus. Ein Rohling direkt vor der Linse. Dein eigener Schrei. Ein Monitor zeigt dich und meldet „LÄCHELN NICHT ERKANNT", obwohl du lächelst, nur um dich zu verunsichern. Die letzten fünf Sekunden: „Augen zu. Weiterlächeln."
+- **A3.6 Lächel-Schleuse (R14).** Ein enger Durchgang, ein Schild, eine Kamera: „Bitte lächeln." Dreißig Sekunden. Licht aus. Ein Rohling direkt vor der Linse. Dein eigener Schrei. Ein Monitor zeigt dich und meldet „LÄCHELN NICHT ECHT", obwohl du lächelst, nur um dich zu verunsichern. Die letzten fünf Sekunden: „Augen zu. Weiterlächeln."
 - **A3.7 Hinter der Schleuse.** Dein Andenken wartet. Es spricht zum ersten Mal eigene Sätze: „Warum läufst du vor mir weg? Ich bin doch du." Es geht rückwärts die Treppe hinunter, ohne den Blick von dir zu nehmen.
 
 ### Akt 4: Archiv und Ausgang (`decay` 0.9 bis 1.0)
@@ -421,9 +422,9 @@ Passend zu `docs/architecture.md`. Die Namen sind ein Vorschlag, die Reihenfolge
 | `act1.start` | R01 `forecourt` | ja | Ankunft (A1.1) | Gesicht erkannt, Tür durchschritten |
 | `act1.reception` | R02 `reception` | | Name, Lächelfoto (A1.2) | Schild genommen |
 | `act1.waiting` | R03 `waiting` | | Fisch, Porträts (A1.3) | Durchsage nach zwei Runden oder 90 s |
-| `act1.booth` | R05 `booth1` | ja | Sätze, Flüstern, Rufen, Summen, Witz, Raumton (A1.4) | Raumton abgebrochen |
+| `act1.booth` | R05 `booth1` | ja | Sätze, Flüstern, Summen, Raumton, dann der Ruf im Gang (A1.4) | Lichtstudio betreten |
 | `act1.light` | R07 `light` | | Lächeln, Kopf, Schlafbild (A1.5) | Schlafbild fertig |
-| `act1.tea` | R08 `kitchen` | ja | Teepause, Band 1 (A1.6) | Tee getrunken oder 120 s |
+| `act1.tea` | R08 `kitchen` | ja | Teepause, Band 1, Witz, Beifall im Gang (A1.6) | Tee getrunken oder 120 s |
 | `act1.mirror` | R09 `mirror` | | Kipp-Moment (A1.7) | Zeile `A1_ABG_10` |
 | `act2.blind1` | R09 `mirror` | ja | erste Blind-Phase (A2.1) | Phase vorbei |
 | `act2.backhouse` | R10 `backhouse` | | Regeln (A2.2) | Tür zum Lager |
@@ -438,7 +439,7 @@ Passend zu `docs/architecture.md`. Die Namen sind ein Vorschlag, die Reihenfolge
 | `act3.booth2` | R12 `booth2` | ja, sicher | Aufklärung, Band löschen (A3.3) | Tür |
 | `act3.light` | R07 `light` | | Gruppenbild (Abschnitt 28, vorher drei Entwarnungen A3.4) | Phase vorbei |
 | `act3.dontlook` | R04 `hall` | ja | Sieh nicht hin (A3.5) | Gangende |
-| `act3.smilegate` | R14 `gate` | | Lächel-Schleuse (A3.6) | Tür offen |
+| `act3.smilegate` | R14 `gate` | | Lächel-Schleuse (Abschnitt 30, A3.6) | Tür offen |
 | `act3.meet` | R14 `gate_out` | | das Andenken spricht (A3.7) | Zeile `A3_HIN_05` |
 | `act4.stairs` | R15 `stairs` | ja | Treppe (A4.1) | unten |
 | `act4.archive` | R16 `archive` | | Morgenroth, Band 4, Kartei, Sessel (A4.2) | Junas Zimmer betreten |
@@ -458,7 +459,7 @@ Flags, die die Story braucht:
 | `completeness_at_act2`, `_act3`, `_act4` | Zahl | Wert beim ersten Betreten des Akts, für den Neustart nach Ende B |
 | `tapes_heard` | Zahl 0 bis 5 | Diktatbänder. 5 ist Bedingung für Ende C |
 | `screams` | Zahl | archivierte Schreie |
-| `laugh_recorded` | ja/nein | Lachen in A1.4 erkannt |
+| `laugh_recorded` | ja/nein | Lachen in A1.6 erkannt |
 | `obeyed_fake_juna` | ja/nein | A3.3 |
 | `phone_answered` | ja/nein | A2.7 |
 | `farewell_given` | ja/nein | Wort für Juna gesprochen |
@@ -474,7 +475,7 @@ Anlass: Tim hat die erste Fassung in etwa 30 Minuten durchgespielt, die Geschich
 
 Die Geschichte wird jetzt dreimal gesagt, jedes Mal einfacher:
 
-1. **Begrüßungsfilm** im Wartezimmer (Pflicht, eine Minute): was ein Andenken ist, was „geben“ heißt, was die Prozentzahl zeigt, was der Abgleich ist. Im dritten Akt läuft derselbe Film noch einmal, mit der Stimme und dem Foto des Spielers.
+1. **Begrüßungsfilm** im Wartezimmer (Pflicht, eine halbe Minute): was ein Andenken ist, was „geben“ heißt, was die Prozentzahl zeigt, was der Abgleich ist. Im dritten Akt läuft derselbe Film noch einmal, mit der Stimme und dem Foto des Spielers.
 2. **Mappe 0417** (Taste M): Das Spiel schreibt nach jedem wichtigen Moment einen einzigen klaren Satz hinein („Die Prozentzahl zeigt, wie fertig meine Kopie ist.“). Wer den Faden verliert, liest dort in einer Minute alles nach.
 3. **Margit Sander, Nummer 0416**: die Besucherin vom Vortag. Sie hat sechs Sprachnotizen auf ihrem eigenen Diktiergerät im Haus versteckt. Sie erklärt die Regeln aus Sicht eines Gastes, einen Schritt bevor der Spieler sie braucht. Ihre Tasse steht in der Teeküche, ihre Akte hängt in der Regie, sie selbst steht als Rohling im Haus. Ihre letzte Notiz ist nicht mehr von ihr.
 
@@ -488,7 +489,7 @@ Dazu kommen Fundstücke zum Ansehen (Einladung, Zeitschrift, Kinderfunk-Foto, Ze
 | `act2.kitchen` Teeküche bei Nacht | Teeküche | Margits erste Notiz, das Band bleibt stehen, das Licht fällt aus, der Stuhl ist leer, sie steht hinter dir. Rückwärts zur Tür, ohne zu blinzeln und ohne wegzusehen | erster Ausfall |
 | Zwischenabgleich (in `act2.phone`) | Empfang, Tür | Die Tür vergleicht Gast und Kopie. Wer mitmacht, gibt. Juna erklärt die Zahl | Klarheit |
 | `act3.tv` Sendeschluss | Wartezimmer | Der Film läuft wieder, das Andenken spricht die Sätze des Spielers. Licht aus, jemand sitzt neben dir | Wiedereinspielen der Stimme |
-| `act3.blindwalk` Der Blick | Sonnengang | Mit offenen Augen durch den Gang voller Rohlinge. Dreimal geht das Licht aus: stehen bleiben, Augen zu, bis der Gong kommt. Danach stehen sie näher, beim dritten Mal lügt eine Stimme | Augen zu |
+| `act3.blindwalk` Eins, zwei, drei | Sonnengang, Schneideraum | Seit Fassung 10 ein Versteckspiel mit der eigenen Stimme, siehe Abschnitt 30 | Wiedereinspielen der Stimme |
 | `act3.blackout` Stromausfall | Sonnengang, Lager | Juna bricht mitten im Satz ab. Stille. Das Andenken hilft: vier Sicherungen im Lager, im Dunkeln, zwischen den Rohlingen | erster Ausfall |
 | Die Regale (in `act4.archive`) | Archiv | Seit Fassung 8 ersetzt: fahrende Regale, siehe Abschnitt 28 | |
 
@@ -517,14 +518,14 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 | Abschnitt | Wo | Was passiert | Wendung |
 |---|---|---|---|
-| `act2.foley` | Geräuschkammer | Geräusche nachmachen, dann die Reihenfolge aus einem alten Hörspiel lesen und dem Nachhall vorspielen, man sei gegangen. Ausatmen, still bleiben | Auf dem Band sind sechs Geräusche statt fünf |
+| `act2.foley` | Geräuschkammer | Fünf Geräusche nachmachen, dann einem Film die Stimme geben (Abschnitt 30) | Auf dem Band sind sechs Geräusche statt fünf |
 | `act3.calls` | Empfang | Das Telefon klingelt. Nach jedem Anruf „Wie bitte?“ fragen: andere Worte heißt Mensch, Wort für Wort gleich heißt Band. Nicken hält die Leitung, Kopfschütteln legt auf | Der letzte Anrufer antwortet mit dem „Wie bitte?“ des Spielers. Wer Helga und das Taxi durchlässt, trifft sie in Ende A wieder |
 | `act3.mask` | Maske | Sechs Gipsmasken, fünf behaupten Margit zu sein. Buch und Sprachnotizen verraten die echte. Danach vier Witze lang ernst bleiben | Diesmal ist Lächeln der Fehler |
 | `act3.show` | Sendesaal | „Sprich mir nach“ live: gehorchen nur, wenn Juna vorher summt. 11 Runden, dazwischen eine Publikumsrunde | Bei Fehlern steht jemand im Publikum auf; wer spricht, hört sich im Chor |
 | `act3.boiler` | Heizungskeller | Drei Ventile, nur im Dröhnen des Kessels drehen. Dann auf dem Tisch neben dem Ofen eine von drei eigenen Aufnahmen aussuchen, sie wird verbrannt | Die verbrannte Aufnahme fehlt der Kopie später an der Tür |
 | `act3.dorm` | Schlafsaal | Aufwachende Andenken mit geflüstertem „Schlaf gut“ hinlegen, dann Fragen der eigenen Kopie mit Nicken oder Kopfschütteln beantworten | Ausgang durch eine Tür, die es am Morgen nicht gab |
-| `act4.erase` | Lichtstudio | Die Kopie geht nur, solange die Webcam den Spieler sieht. Hand vor die Kamera: Sie steht, aber es ist dunkel, und sie hört. Drei Bänder löschen, nur im Dunkeln | Was sonst Schummeln ist, ist hier die Lösung. Danach steht sie vor dem Spieler und findet kein Wort mehr |
-| `act4.morning` | Sonnengang, hell | Falsches Ende, dann derselbe Gang immer wieder. Stimmt alles, weitergehen; stimmt etwas nicht, umkehren. Sieben richtige Durchgänge | Das Spiel scheint gut ausgegangen zu sein |
+| `act4.erase` | Lichtstudio | Die Kopie geht nur, solange die Webcam den Spieler sieht. Hand vor die Kamera: Sie steht, aber es ist dunkel, und sie hört. Drei Bänder löschen, nur im Dunkeln. Nach jedem Griff und jedem Band weicht sie in die fernste Ecke zurück und wartet kurz, wird aber mit jedem Band eiliger | Was sonst Schummeln ist, ist hier die Lösung. Danach steht sie vor dem Spieler und findet kein Wort mehr |
+| `act4.morning` | Sonnengang, hell | Falsches Ende, dann derselbe Gang immer wieder. Stimmt alles, weitergehen; stimmt etwas nicht, umkehren. Juna kündigt sieben richtige Durchgänge an, der Morgen reißt überraschend schon nach dem vierten | Das Spiel scheint gut ausgegangen zu sein |
 | `act4.margit` | Empfang | Maske und Schild zurückgeben, Margits Namen sagen | Zum ersten Mal hilft jemand |
 
 ### Reihenfolge
@@ -546,6 +547,8 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 **Morgenroths Kopfhörer.** Er hört keine alten Sendungen, sondern Junas Bänder von 0414 bis 0417. Jedem Gast hat sie Wort für Wort dieselben Sätze gesagt, auch „Das hat sich vor dir keiner getraut“. Nur das Summen war jedes Mal neu. Juna bleibt auf der Seite des Spielers, aber er weiß jetzt, was sie ist.
 
 **Der Vater, neu inszeniert (22.12., Tim: „sehr unspektakulär“).** Er ist vom eigenen Tonband eingesponnen, eine einzige Lampe brennt über ihm. Ohne Kopfhörer tastet seine Hand danach, und er spricht Junas Sätze stumm mit, weiter noch, als das Band schon steht. Summt Juna, hebt er den Kopf und weint. Seine Anzeige steigt von 99 auf 99,9 %, dann presst er den Mund zu. In Ende C steht dort 100 %. Kein neuer Sprechtext.
+
+**Margit und der Vater spielen ihre Sätze (23.12.).** Jeder Satz hat Blick, Hände und Miene (`figuren.md`, „Schauspiel“). *Teeküche:* Margit tastet mit beiden Händen nach ihrem Gesicht, mit jedem Schritt greift sie mehr nach dem des Spielers. Entkommt er, bleibt sie in der Tür stehen, während Juna von ihr erzählt. *Ausgangstür:* Über ihr geht eine Lampe an, die Kamera geht nah heran. Sie fühlt erst ihr Gesicht, sieht ihre Hände an, weint, erkennt den Spieler, gesteht, und ist dann wieder Lehrerin. *Archiv:* Drei Bänder, dreimal derselbe Satz, jedes Mal näher am stummen Mund. Beim Summen fasst er sich ans Ohr, streckt die Hand aus, und bei 99,9 % öffnen sich die Lider einen Spalt.
 
 **Der Brief.** Am Ausgang liegt die Einladung 0418 im Drucker. Juna sagt es im Archiv und kann später nicht mehr erinnern. Das Ziel sagt nur „Geh hinaus“. Mitgenommen: Die Kette reißt (Erfolg `ERF_23`). Vergessen: Ende A endet mit dem Brief im Schlitz des anderen und den Clips `FUER` und `S6`. Auch Ende B klingelt bei diesem Menschen.
 
@@ -582,7 +585,7 @@ Reihenfolge: … → `act2.foley` → **`act2.darkroom`** → `act2.phone` → �
 
 ## 24. Fassung 5, dritter Teil: Köder und Zeugenprobe
 
-**`act3.decoy` (Sonnengang, Regie, Stimmkabine 1), zwischen `act3.light` und `act3.blackout`.** Im Gang geht der Lauscher auf und ab. Er sieht nichts, hört aber Schritte, Türen, den Blitz der Kamera und die Stimme des Spielers. In der Regie liegt ein Diktiergerät: Der Spieler spricht einen Satz darauf (je lauter, desto weiter trägt das Band), legt es in Stimmkabine 1 ab, wartet und schließt beide Türen von außen. Danach ist der Satz noch einmal zu hören, obwohl das Band steht. Wer nie berührt wird, verliert vier Prozent Vollständigkeit, jede Berührung gibt dem Haus fünf dazu.
+**`act3.decoy` (Sonnengang, Regie, Stimmkabine 1), zwischen `act3.light` und `act3.blackout`.** Im Gang geht der Lauscher auf und ab. Er sieht nichts, hört aber Schritte, Türen, den Blitz der Kamera und die Stimme des Spielers. In der Regie liegt ein Diktiergerät: Der Spieler spricht einen Satz darauf (je lauter, desto weiter trägt das Band), legt es in Stimmkabine 1 ab, wartet und schließt beide Türen von außen. Danach ist der Satz noch einmal zu hören, obwohl das Band steht. Wer nie berührt wird, verliert vier Prozent Vollständigkeit, jede Berührung gibt dem Haus fünf dazu. Kommt der Lauscher dem Spieler nah, beugt er sich vor und horcht gut drei Sekunden: Wer still steht oder schleicht, an dem geht er vorbei, jeder Laut ist eine Berührung.
 
 **`act4.memory` (Archiv), zwischen `act4.stairs` und `act4.archive`.** Der Monitor bei der Kartei liest sechs Sätze vor, drei wahr, drei falsch: über das Haus und über den eigenen Durchlauf (verbranntes Wort, fixiertes Bild, Zahl am Schloss). Stimmt der Satz, spricht der Spieler, sonst schweigt er. Jeder Fehler gibt dem Haus drei Prozent, ohne Fehler gehen fünf ab. Der siebte Satz hat keine richtige Antwort: Darauf antwortet das Haus mit der Stimme des Spielers.
 
@@ -596,9 +599,13 @@ Anlass: Tim, 22.12.: „dass es nicht so langweilig wird und dass es halt eben a
 
 **Die Uhr (`uhr.ts`).** Seit dem Sendeschluss steht fest: Das Andenken wird um sechs Uhr zugestellt. Jeder Abschnitt hat eine Uhrzeit, 00:48 bis 05:13. Jede Berührung kostet sechs Minuten, höchstens 42, dann stellt das Haus die Uhr vor. Zu spät kommt niemand, aber wer Zeit verloren hat, startet die letzte Flucht mit weniger Vorsprung. Die Wanduhren zeigen dieselbe Zeit, nur im falschen Morgen ist es sechs. Das Haus sagt den Wagen an vier Stellen an.
 
-**Das Versteck (`act3.boiler`, `versteck.ts`).** Statt der Blind-Phase nach dem Verbrennen: in den Spind, Tür zu, durch die Schlitze zusehen. Reden verrät immer. Steht es vor der Tür, müssen die Augen zu sein. Es kommt zweimal, beim zweiten Mal ohne Schritte. Gefunden: 12 % und von vorn.
+**Das Versteck (`act3.boiler`, `versteck.ts`).** Statt der Blind-Phase nach dem Verbrennen: in den Spind, Tür zu, durch die Schlitze zusehen. Reden verrät immer. Steht es vor der Tür, müssen die Augen zu sein. Es kommt zweimal, beim zweiten Mal ohne Schritte. Gefunden: 12 %, danach gleich wieder am Spind. Wer den ersten Besuch überstanden hat, beginnt beim zweiten.
 
-**Die Flucht (`flucht.ts`).** Etwas läuft dem Spieler auf seiner eigenen Spur nach. Wer rennt, entkommt; wer geht, wird eingeholt; wer sich umsieht, macht es schneller; eine geschlossene Tür hält es zwei Sekunden auf. Zweimal: am Ende von `act3.show` das Publikum (Foyer, Empfang, Sonnengang) und in `act4.corridor` die Kopie (Schneideraum, Maske, Sendesaal, Foyer, Empfang, denn vorn im Gang stehen sie). Die zweite Flucht endet im falschen Morgen.
+**Die Flucht (`flucht.ts`).** Zwei Verfolgungen mit zwei Regeln.
+- **Publikum** (Ende von `act3.show`: Foyer, Empfang, Sonnengang): Es läuft der Spur des Spielers nach und ist schneller als ein Gehender. Ruft der Spieler etwas, bleiben alle stehen und müssen es nachsprechen, mit seiner Stimme. Beim ersten Mal drei Sekunden, danach immer kürzer.
+- **Aufnahme** (`act4.corridor`: Schneideraum, Maske, Sendesaal, Foyer, Empfang): Die Kopie ist immer dort, wo der Spieler vor ein paar Sekunden war. Sie holt auf, wenn er geht, steht oder sich umsieht, geschlossene Türen halten sie auf. Die Tür vom Saal ins Foyer klemmt: dreimal stoßen, während sie kommt. Endet im falschen Morgen.
+
+Eine Berührung kostet 5 % (ab der fünften 1 %). Nach vier, drei oder zwei Berührungen (Leicht, Normal, Schwer) spult das Band an den Anfang der Flucht zurück, ohne Menü und mit etwas langsamerem Verfolger.
 
 **Gestrichen oder gekürzt:** VU-Meter am Empfang, Lob und zweite Vorführung in der Kabine, Kopfdrehen im Lichtstudio, Reden im Stehen im Hinterhaus (jetzt im Gehen), Übung in der Geräuschkammer, ein Band in der Vermittlung, ein Dia, drei Runden der Sendung, eine Umdrehung je Ventil, ein Traum im Schlafsaal, die Blind-Phase auf dem Rückweg, „Sieh nicht hin“ und Stimmschloss im letzten Gang.
 
@@ -671,3 +678,62 @@ Wer das Spiel zum ersten Mal spielt, soll vier Fragen beantworten können. Dafü
 **Reihenfolge der Enthüllungen.** Dass Dr. Morgenroth Junas Vater ist, sagt Juna jetzt schon nach dem Sendeschluss. Was aus ihm geworden ist, sieht man weiter erst im Archiv.
 
 **Namen.** Der Sprecher „???“ heißt im Untertitel „Nachhall“, „0417“ heißt „Deine Kopie“. Zwei namenlose Stimmen auseinanderzuhalten, war für neue Spieler nicht zu schaffen.
+
+## 30. Fassung 10: Selbst tun statt zuhören
+
+Der Mittelteil (Akt 2, Akt 3, Akt 4 bis zur Tür) war zu lang: Regeln zweimal erklärt, Runden nach demselben Muster, Pausen ohne Grund. Kein Abschnitt fällt weg und keiner kommt dazu, alte Spielstände laden weiter. Gesprochene Zeilen sind nur weggelassen, nie umformuliert.
+
+| Abschnitt | Vorher | Jetzt |
+|---|---|---|
+| `act2.listen1` | 40 Sekunden still stehen | ohne einen Laut an den Lampen vorbei bis in die Kabine schleichen |
+| `act2.booth1` | alle Regeln noch einmal, Löschen nur als Hinweis | Band löschen ist die Aufgabe, 8 statt 15 Sekunden, freiwillig |
+| `act3.calls` | fünf Anrufe, der erste immer ein Band | vier: beide Menschen und ein Band in zufälliger Folge, dann die eigene Stimme |
+| `act3.lures` | stehen, hören, dem Summen folgen | die eigene Stimme ruft im Vorbeigehen, das Ziel steht die ganze Zeit da |
+| `act3.cutting` | 16-mal „ich“ | 10-mal |
+| `act3.mask` | fünf Masken, vier Witze (einer aus Akt 1) | drei Masken (0402, 0415, 0416), drei neue Witze |
+| `act3.slides` | sieben Dias und eine Ansage | sechs Dias, keine Ansage |
+| `act3.show` | elf Runden | sieben: vier vor, drei nach der Publikumsrunde |
+| `act3.boiler` | 8 s still, 7 s laut | 5 s still, 8 s laut |
+| `act3.dorm` | fünf Fragen | drei: Wartet jemand? Wie kamst du her? Lässt du mich gehen? |
+| `act3.reverse` | 5 nachmachen, 3 stillhalten, 3 vormachen | 3, 2, 2 |
+| `act4.memory` | sechs Sätze | vier |
+| `act4.room` | Juna erzählt am Stück | der Spieler fasst Poster, Mikrofon und Platte an, dazu gehört je ein Teil der Geschichte |
+| `act4.return` | Inventur 43 s | 31 s |
+
+**Roter Faden.** Ab `act3.lures` nennt das „Wozu“ fast jedes Abschnitts dasselbe Ziel: zu Junas Vater ins Archiv.
+
+**Zwischenrufe.** Die Sätze aus `src/extras` („Heute ist ein ganz normaler Tag“) kommen nachts nur noch, wenn der Spieler einfach irgendwohin geht und drei Sekunden lang niemand geredet hat.
+
+## 31. Die ersten zehn Minuten (23.12.)
+
+**Weniger Erklärung.** Einleitung 41 statt 67 Sekunden. Der Name wird gleich nach dem Formular aufgeschrieben. Radio und Juna reden, während man schon zum Fernseher geht, der Begrüßungsfilm dauert eine halbe Minute. In der Kabine bleiben Sätze, Flüstern, Morgenlied und Raumton. Der Ruf kommt im Sonnengang, der Witz beim Tee.
+
+**Die anderen Gäste (`extras/gaeste.ts`).** Akt 1 bleibt hell und freundlich, und die Leute sehen normal aus. Nur ihr Verhalten stimmt nicht. Fünf Stellen, jede einmal, ohne Schreckton:
+
+| Wo | Was |
+|---|---|
+| Empfang | Neben der Kamera lächelt eine Frau beim Lächelfoto mit. Sie hört nicht mehr auf, auch nicht, wenn man später wieder vorbeikommt. |
+| Wartezimmer | Fünf Leute beachten einen nicht. Beim Aufruf „vier-eins-sieben“ drehen sich alle im selben Augenblick um und lächeln. Aus dem Lautsprecher sagt die eigene Stimme den eigenen Namen. Dann sehen alle im selben Augenblick wieder weg. |
+| Stimmkabine | Zum Flüstern vor dem siebten Satz geht die rote Lampe aus. Margit steht hinter der Scheibe, klopft und schüttelt den Kopf. Bei „altes Band“ ist sie fort. |
+| Sonnengang | Man ruft „Hallo?“. Am anderen Ende dreht sich ein Mann um, antwortet mit der eigenen Stimme des Spielers und winkt, ohne aufzuhören. Er ist der Gast, der ab Akt 2 leer wiederkommt. |
+| Sonnengang vor dem Abgleich | Alle stehen Spalier und klatschen im Takt. Ist man vorbei, hören sie im selben Augenblick auf und starren an die Wand gegenüber. |
+
+## 32. Drei Momente mit eigener Stimme und eigenem Gesicht
+
+Anlass: Tim, 23.12.: 8,5 von 10, und Szenen, über die man redet. Drei vorhandene Szenen sind ausgebaut oder ersetzt. Alle drei gehen nur mit dem, was der Spieler selbst gerade gegeben hat, und sind ohne Erklärung zu verstehen. Keine neuen Räume, keine neuen Aufnahmen, kein Regelkasten, niemand sagt sie an.
+
+| Abschnitt | Vorher | Jetzt |
+|---|---|---|
+| `act2.foley`, zweite Hälfte | Reihenfolge lesen, still bleiben | **Vertonung** |
+| `act3.blindwalk` | Augen zu bis zum Gong | **Eins, zwei, drei** |
+| `act3.smilegate` | lächeln, Ablenkungen von außen | **Es lächelt nicht mehr** |
+
+**Vertonung (Geräuschkammer).** Eine Leinwand rollt herunter. Der Film zeigt den Raum, in dem man steht, und einen selbst, von vorn. Unten läuft der Text auf einen Strich zu wie beim echten Synchronsprechen: „Hallo?“ Man spricht es. „Wer ist da?“ Im Film geht hinter einem die Tür auf, im Raum ist sie zu. „(SCHREI)“ Im Film steht jemand hinter einem. Man dreht sich um: niemand. Dann die Vorführung, derselbe Film mit Ton. Die eigene Stimme fragt, wer da ist, und diesmal knarrt die echte Tür. Schwarz, der eigene Schrei kommt von hinten, und mit der Lampe steht er wirklich da.
+
+**Eins, zwei, drei (Sonnengang).** Ein Zettel in Kinderschrift: Zähl laut bis fünf, dann bin ich dran. Mit jeder Zahl geht eine Lampe aus. Dann zählt es vom anderen Ende des Gangs, mit genau diesen Aufnahmen, und mit jeder Zahl geht eine Lampe an, unter der es steht, eine Lampe näher. Vor „Fünf“ muss man im Schneideraum sein. Draußen fragt es mit der eigenen Stimme aus der Geräuschkammer: „Hallo? Wer ist da?“ Es wird still. Dann sagt es hinter einem, im selben Raum: „Eins.“
+
+**Es lächelt nicht mehr (Schleuse).** Der Monitor zeigt den Spieler live, das Licht bleibt an. Er lächelt. Nach zehn Sekunden hört sein Bild damit auf und sieht ihn nur noch an. Es sind echte Bilder, aus den Sekunden davor, als er der Durchsage zugehört hat. Dann steht im Bild jemand hinter ihm. Das Bild schreit, der Spieler muss weiterlächeln. Augen zu. Wer sie wieder aufmacht, sieht den leeren Raum und eine Zeile: DANKE. WIR HABEN ES.
+
+**Abstand.** Der erste liegt in der Mitte von Akt 2, der zweite in der Mitte von Akt 3, der dritte an dessen Ende. Jeder braucht den davor: Der Film liefert die Rufe für das Versteck und den Schrei für das Bild.
+
+**Ohne Kamera, ohne Stimme.** Ohne Kamera und im Streamer-Modus zeigt der Monitor die Spielfigur, wie die Kamera im Haus sie sieht. Wer an einer Marke schweigt, bekommt einen stummen Film, und die Kopie wird leerer. Wer nicht zählt, für den wird geklopft statt gezählt.

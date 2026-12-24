@@ -5,11 +5,13 @@ export interface Pose {
   eyesClosed?: number; away?: boolean; face?: boolean; faces?: number; yaw?: number; pitch?: number;
   db?: number; rel?: number; voice?: boolean; whisper?: boolean; shout?: boolean; hum?: boolean; transient?: boolean;
   covered?: boolean; muted?: boolean; smile?: boolean; expr?: string | null; blinks?: number; motion?: number;
+  /** Echte Kamera statt Tastatur. */
+  live?: boolean;
 }
 
 export function snap(t: number, p: Pose = {}): SensorSnapshot {
   return {
-    t, simulated: true,
+    t, simulated: !p.live,
     camera: {
       available: true, covered: !!p.covered, faceVisible: p.face ?? true, faceCount: p.faces ?? 1,
       eyesClosed: p.eyesClosed ?? 0.1, blinkCount: p.blinks ?? 0, lookingAway: !!p.away, headYaw: p.yaw ?? 0, headPitch: p.pitch ?? 0,

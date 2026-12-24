@@ -96,6 +96,10 @@ def malen(fig, sp, C, p, n, pt, T, t, b, names, who, fbm, noise):
     else: c = mix(c, dunkel, .45 * (saum * ln(y - se - .022, .0022) + arm * ln(y - fig.wr - .014, .002)))
     if tr.get('manschette'): c = mix(c, tr['manschette'], 1. * arm * smooth(fig.wr + .013, fig.wr + .010, y)); c = mix(c, dunkel, .8 * arm * ln(y - fig.wr - .0125, .002))
     if tr.get('flicken'): e = arm * smooth(1., .93, ((np.angle(np.exp(1j * (wa + 1.9)))) / .85) ** 2 + ((y - el[1]) / .062) ** 2); c = mix(c, np.array(tr['flicken'], float) * (1 + .1 * r)[:, None], e); c = mix(c, np.array(tr['flicken'], float) * .4, .8 * arm * ln(np.sqrt(((np.angle(np.exp(1j * (wa + 1.9)))) / .85) ** 2 + ((y - el[1]) / .062) ** 2) - .9, .05))
+    if tr.get('loecher'):
+        # Motten: kleine Löcher mit ausgefranstem hellerem Rand, durch die das Hemd scheint
+        g = .058; i, j = np.floor(u / g), np.floor(y / g); r_ = .0022 + .0050 * wuerfel(i, j, 3) ** 2; d = np.hypot(u - (i + .2 + .6 * wuerfel(i, j, 1)) * g, y - (j + .2 + .6 * wuerfel(i, j, 2)) * g) + .0012 * noise(q, 420, 5); da = (wuerfel(i, j, 4) < tr['loecher'] * .6) & (y < ny - .06) & (arm | (np.abs(x) > .02))
+        c = mix(c, grund * 1.45, .6 * da * ln(d - r_ - .0012, .0016)); c = mix(c, grund * .22, .95 * da * smooth(r_, r_ - .0014, d))
     fa = falten(q, fbm, noise, tr.get('falten', .30)); fa = np.where(fig.dekollete[m], 1., fa) if tr.get('dekollete') else fa; C[m] = c * fa[:, None]
     # Beine
     m = who('bein'); q = p[m]; k = fig.J['kneeL']; wb = np.arctan2(np.abs(q[:, 0]) - abs(k[0]), q[:, 2] - k[2]); r = noise(q, 420, 3)

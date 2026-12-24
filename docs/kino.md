@@ -23,5 +23,5 @@ const how = await s.ctx.services.get('kino').play([
 
 ## Einleitung (`src/story/extras/einleitung.ts`)
 
-Neues Spiel: Film `vorspann` (13,4 s), dann `introShots` (neun Einstellungen, 53,6 s), Formular, dann `arrival` (Flug von der Straße in die Augen des Spielers). Drei Fragen, drei Karten: wo du bist, wer du bist, worum es geht; dazu, was du tust. Der Werbesprecher vom Band (Sprecher FILM, Zeilen A0_EIN_01 bis 09) sagt dasselbe freundlicher. Am Ende kippt es: leerer Rahmen 0417, dann die 416 im Lager.
+Neues Spiel: Film `vorspann` (10 s), dann `introShots` (sechs Einstellungen, 31,5 s), Formular und Name, dann `arrival` (Flug von der Straße in die Augen des Spielers). Drei Fragen, drei Karten: wo du bist, wer du bist, worum es geht. Der Werbesprecher vom Band (Sprecher FILM, Zeilen A0_EIN_01 bis 04, 08 und 09; 05 bis 07 sind seit dem 23.12. ungenutzt, damit man schneller spielt) sagt dasselbe freundlicher. Am Ende kippt es: leerer Rahmen 0417, dann die 416 im Lager.
 Die Musik `mus_einleitung` ist auf die Schnitte komponiert. Längen nur zusammen mit ihr ändern. Der erste Regen wartet, bis man selbst laufen kann.

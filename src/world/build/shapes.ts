@@ -191,11 +191,11 @@ export function part(name?: string): THREE.Group {
   return g;
 }
 
-/** Geometrien mit ihrer Lage zu einer zusammenfassen. Schreibt direkt in die fertigen Felder: Das läuft beim Start tausendfach. */
-function merge(parts: readonly { geo: THREE.BufferGeometry; matrix: THREE.Matrix4 }[]): THREE.BufferGeometry {
+/** Geometrien mit ihrer Lage zu einer zusammenfassen. Schreibt direkt in die fertigen Felder: Das läuft beim Start tausendfach. `nurForm`: Normalen und UV bleiben leer. */
+export function mergeGeometrien(parts: readonly { geo: THREE.BufferGeometry; matrix: THREE.Matrix4 }[], nurForm = false): THREE.BufferGeometry {
   let verts = 0, count = 0;
   for (const { geo } of parts) { const n = geo.attributes.position.count; verts += n; count += geo.index ? geo.index.count : n; }
-  const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), uv = new Float32Array(verts * 2);
+  const pos = new Float32Array(verts * 3), nor = new Float32Array(nurForm ? 0 : verts * 3), uv = new Float32Array(nurForm ? 0 : verts * 2);
   const index = verts > 65535 ? new Uint32Array(count) : new Uint16Array(count);
   const nm = new THREE.Matrix3();
   let v = 0, k = 0;
@@ -207,13 +207,13 @@ function merge(parts: readonly { geo: THREE.BufferGeometry; matrix: THREE.Matrix
       pos[o] = e[0] * x + e[4] * y + e[8] * z + e[12];
       pos[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
       pos[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
-      if (n) {
+      if (n && !nurForm) {
         const a = n.getX(i), b = n.getY(i), c = n.getZ(i);
         const nx = f[0] * a + f[3] * b + f[6] * c, ny = f[1] * a + f[4] * b + f[7] * c, nz = f[2] * a + f[5] * b + f[8] * c;
         const l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
         nor[o] = nx * l; nor[o + 1] = ny * l; nor[o + 2] = nz * l;
       }
-      if (t) { uv[(v + i) * 2] = t.getX(i); uv[(v + i) * 2 + 1] = t.getY(i); }
+      if (t && !nurForm) { uv[(v + i) * 2] = t.getX(i); uv[(v + i) * 2 + 1] = t.getY(i); }
     }
     if (idx) for (let i = 0; i < idx.count; i++) index[k++] = v + idx.getX(i);
     else for (let i = 0; i < p.count; i++) index[k++] = v + i;
@@ -265,7 +265,7 @@ export function bake(root: THREE.Object3D): void {
   const solid = [...byMat.keys()].filter((m) => m.side === THREE.FrontSide && !m.transparent);
   const together = !flach && solid.length >= SHADOW_BODY_FROM;
   for (const [mat, parts] of byMat) {
-    const mesh = new THREE.Mesh(merge(parts), mat);
+    const mesh = new THREE.Mesh(mergeGeometrien(parts), mat);
     mesh.userData.ownGeometry = true;
     mesh.userData.baked = true; // darf in einer Sammlung noch einmal zusammengefasst werden
     mesh.castShadow = !flach && !(together && solid.includes(mat)); mesh.receiveShadow = true;
@@ -274,7 +274,7 @@ export function bake(root: THREE.Object3D): void {
   if (together) {
     const all = solid.flatMap((m) => byMat.get(m)!);
     const big = all.filter((p) => { if (!p.geo.boundingSphere) p.geo.computeBoundingSphere(); return p.geo.boundingSphere!.radius * p.matrix.getMaxScaleOnAxis() >= SHADOW_MIN; });
-    const body = new THREE.Mesh(merge(big.length ? big : all), shadowOnly);
+    const body = new THREE.Mesh(mergeGeometrien(big.length ? big : all), shadowOnly);
     body.userData.ownGeometry = body.userData.baked = true;
     body.castShadow = true;
     root.add(body);

@@ -16,7 +16,7 @@ await h.blinkRoom({ id: 'A2_3', blanks: ['blank_1', 'blank_2'], goal: () => atEx
 await h.voiceLock({ id: 'A2_6', door: 'regie', seconds: 1.5, listen: true });
 await h.dontLook({ id: 'A3_5', goal: () => atDoor });
 await h.smileGate({ id: 'A3_6', duration: 30, eyesClosedLast: 5 });
-await h.exitDoor({ id: 'A4_5' });           // 'passed' | 'failed'
+await h.exitDoor({ id: 'A4_5', need: 2 });         // 'passed' | 'failed'
 // Extras (optional im Vertrag, per Declaration Merging):
 h.safeRoom?.(true); await h.eraseTape?.(); h.safeRoom?.(false);
 await h.mirror?.({ figure: 'copy' });
@@ -50,11 +50,11 @@ Kosten aus story.md §12, Schwierigkeit skaliert der Kern.
 
 1. **Blind-Phase** (`mechanics/blindPhase.ts`). "Augen zu. Jetzt. Bitte." Ende nur durch echtes Summen (`morgenlied` real) und "Jetzt." Täuschungen `nohum`, `playervoice` (Clip S4), `whisper` (FLUESTERN am Ohr), `wronghum` (Akt 4), `longsilence`. Öffnen (`openEyes.ts`, auch Inventur): Beim ersten Mal warnt Juna hörbar (`A2_BLI_01`), 2,5 s Zeit zum Schließen. Danach +5 (höchstens alle 5 s, damit flackernde Erkennung beim Blinzeln nicht jedes Mal zählt), dann +3/s, der Rohling steht eine Sekunde direkt vor dir. Nach einer Täuschung (4 s Fenster) zählt es als `give.fakeJuna`. Geräusch: +2, dann +4/s. Gnade: Öffnen während der letzten Töne des echten Summens ist erlaubt. **Clip-Moment:** Solange die Augen zu sind, zeigt die Welt den Rohling (`<id>_unseen`) direkt vor der Kamera. Der Spieler sieht ihn nie, der Stream schon. Kein Gesicht im Bild zählt nicht als "offen".
 2. **Lauschen** (`listen.ts`). AUFNAHME an: unter der Schwelle bleiben (8 dB über Raumruhe, 0,3 s Toleranz, Knall zählt sofort). Lampen dauerhaft oder in Wellen. Provokationen ab 5 s, mindestens 8 s Abstand: Frage aus Schnipseln, Knall, eigener Schrei, eigenes Lachen, Junas Witz, eigener Name, oder beliebige Story-Zeilen-IDs.
-3. **Blinzel-Raum** (`blinkRoom.ts`). Jeder Lidschlag: alle wachen Rohlinge einen Schritt. Augen länger zu oder Kopf real weggedreht: sie laufen frei. Summen: sie schlafen (0,4 s Atempause überbrückt). Schrittweite nach persönlicher Blinzelrate (Kalibrierung), so dass ein normaler Spieler ~60 % der Strecke braucht. Genau eine Provokation (Knall), nur ohne offenen Riss. Erreicht: +12 %, zurück zum Speicherpunkt.
+3. **Blinzel-Raum** (`blinkRoom.ts`). Jeder Lidschlag: alle wachen Rohlinge einen Schritt. Augen länger zu oder Kopf real weggedreht: sie laufen frei. Summen: sie schlafen (0,4 s Atempause überbrückt). Schrittweite nach persönlicher Blinzelrate (Kalibrierung), so dass ein normaler Spieler ~60 % der Strecke braucht. Genau eine Provokation (Knall), nur ohne offenen Riss. Erreicht: +12 % (im selben Abschnitt beim zweiten Mal 6, dann 3), zurück direkt vor die Gefahr (`story/extras/anlauf.ts`), und 12 % mehr erlaubte Lidschläge je Fang, höchstens dreimal.
 4. **Stimmschloss** (`voiceLock.ts`). 1,5 s Stimme öffnen. Mit `listen`: Lampe in Wellen, Sprechen bei Lampe an kostet, Flüstern unter der Schwelle geht. Variante `trap` (A3.3, falsche Juna): wer spricht, gibt +15 % und hört "Danke, [NAME]"; wer 20 s schweigt, hört echtes Summen und eine Klappe geht auf.
 5. **Sieh nicht hin** (`dontLook.ts`). Auge öffnet sich mit 0,8 s Knarz-Vorwarnung. Offen: Kopf real wegdrehen (Kamera > 28°), sonst +4/s. Das Andenken redet währenddessen freundlich.
-6. **Lächel-Schleuse** (`smileLock.ts`). 30 s lächeln, letzte 5 s mit Augen zu. Ablenkungen: Licht aus, Rohling vor der Linse, eigener Schrei, "LÄCHELN NICHT ERKANNT" (gelogen; `meter smile` zeigt die Wahrheit). Abbruch: +5, Neustart.
-7. **Band löschen** (`eraseTape.ts`). Sichere Kabine, 15 s Augen zu und Stille: −8 %. Einmal je Besuch, auf „Schwer“ nur halb so viel. Stille zählt nur mit funktionierendem Mikro.
+6. **Lächel-Schleuse** (`smileLock.ts`). 30 s lächeln, letzte 5 s mit Augen zu. In der Schleuse (`act3.smilegate`) lenkt das eigene Bild ab (`extras/laecheln.ts`), dort läuft die Situation mit `distractions: false`. Sonst: Ablenkungen: Licht aus, Rohling vor der Linse, eigener Schrei, "LÄCHELN NICHT ECHT" (gelogen; `meter smile` zeigt die Wahrheit). Abbruch: +5, Neustart.
+7. **Band löschen** (`eraseTape.ts`). Sichere Kabine, 8 s Augen zu und Stille: −8 %. Einmal je Besuch, auf „Schwer“ nur halb so viel. Stille zählt nur mit funktionierendem Mikro.
 8. **Ausgangstür** (`exitDoor.ts`). Zwei Grimassen, die das Haus noch nie bekam, je 0,6 s halten. Ab 55 % kennt es die erste, ab 88 % auch die zweite: zählt nicht, +4 % (`give.copied`). Backen aufblasen erkennt MediaPipe schwach, deshalb reichen beliebige zwei aus vier. 45 s Zeitlimit (60 s bei „Besuch“, 40 s bei „Vollabgleich“).
 9. **Spiegel** (`mirror.ts`, Zusatz). Live-Bild als Spiegel/Monitor. Wer 2,5 s hinsieht, hat jemanden hinter der Schulter, auf der Seite, auf die er sonst wegsieht. Kein Sting, nur der Raumton fällt weg. Dreht er sich real um: "Du hast nachgesehen."
 
@@ -67,7 +67,7 @@ Alle Sätze sind Skript-IDs aus `story-lines.json`, gesendet als `line` mit leer
 - **Kamera abgedeckt:** nach 3 s `SYS_CAM_01` (beim allerersten Mal auch `SYS_CAM_03`), nach 5 s `SYS_CAM_02` und +1/s. Laufende Situation wird härter (Rohlinge 1,5x, Blind-Phase 1,4x länger). Abgedeckt zählt als "weggesehen", also nie ein Vorteil.
 - **Mikro stumm:** nach 5 s `SYS_MIC_01`, nach 8 s `SYS_MIC_02` und +1/s, dann `SYS_MIC_03` (Clip S5) und alle 6 s S1, S7, S5 in Schleife, bis das Mikro wieder da ist. Stille zählt bei Ausfall nie als Erfolg.
 - **Aufgestanden:** nach 5 s `SYS_WEG_01` und +1/s (`give.left`), nach 10 s `SYS_WEG_02`; beim Zurückkommen ab 75 % `SYS_WEG_03`, sonst Clip S1.
-- **Schrei** (ab Akt 2, überall): +6 %, `SYS_SCHREI_02` beim ersten, `SYS_SCHREI_03` ab dem dritten. Er kommt ~10 Minuten später aus einem Lautsprecher zurück.
+- **Schrei** (ab Akt 2, überall): +6 %, `SYS_SCHREI_02` beim ersten, `SYS_SCHREI_03` ab dem dritten. Er kommt ~10 Minuten später aus einem Lautsprecher zurück. `horror.screamFree(true)` schaltet die Kosten ab, solange Schreien die Rettung ist (Flucht vor dem Publikum).
 - **Zwei Gesichter:** `SYS_ZWEI_01` einmal je Akt, `SYS_ZWEI_02` wenn das zweite Gesicht 20 s bleibt.
 - **Raumlicht:** sehr dunkles Kamerabild 3 s → `SYS_HELL_01`, danach heller → `SYS_HELL_02`, je einmal.
 - **"Dan-ke." (`A2_SON_07`)** ab Akt 2 nach jedem einmaligen Zuwachs, höchstens alle 3 s.
@@ -81,7 +81,7 @@ Alle Sätze sind Skript-IDs aus `story-lines.json`, gesendet als `line` mit leer
 - **Spannungsbogen** (`bogen.ts`): `BOGEN` gibt jedem Abschnitt eine Stufe (`ruhe`, `aufbau`, `spitze`, `erholung`). Sie verschiebt die Grundspannung und damit die Musik, schaltet Zufallsgeräusche in Ruhe und Spitze ab und sagt `src/dread`, wo Figuren auftreten dürfen. Ein Test achtet darauf, dass spätestens nach fünf Abschnitten Luft kommt.
 - **Kein Knall aus dem Nichts:** Es gibt nur Story-Schrecks und verdiente (zweiter Patzer kurz nach dem ersten). Die zufälligen Auflösungen (`payoff_*`) und die gebrochene Pause sind seit 23.12. gestrichen, sie hatten kein Bild.
 - **Wie ein Story-Schreck klingt, steht in `bogen.ts`, nicht in der Szene.** `schlag`: Stille, harter Schnitt, Blitz. Den bekommt jeder Spieler nur siebenmal (`SCHLAEGE`), dazu nach eigenen Fehlern (`VERDIENT`). `stich`: halb so laut, kein Blitz (Standard für neue ids). `loch`: gar kein Schlag, der Raumton sackt weg. Alles mit eigenem Bild, eigener Stimme und alles, was in Stille wirken soll, ist ein Loch. `horror:event` `shock` trägt die Art in `art`, `horror:scare` kommt nur bei Schlag und Stich.
-- **Die eigene Stimme ist kein Zufallsgeräusch.** Sie kommt nur in Szenen vor, dazu einmal im Spiel aus dem Nebenraum (`own_words`) und beim Nachsprecher.
+- **Die eigene Stimme ist kein Zufallsgeräusch.** Sie kommt nur in Szenen vor, dazu einmal im Spiel aus dem Nebenraum (`own_words`) und bei der Kopie (`kopie_worte`).
 - **Kaskade statt Zufall:** erster Patzer = Quittung (Flackern, "ABGLEICH +n %"), zweiter innerhalb von 20 s = verdienter Schock mit UI-Schaden (`tapeTear`, `distort`, `taskCorrupt`).
 - **Pause nach jedem Höhepunkt.** Sie wird nicht gebrochen.
 - **Verfall** wandert im Akt-Rahmen aus story.md (0→0,2 / 0,55→0,7 / 0,7→0,9 / 0,9→1), jeder Schock legt dauerhaft etwas drauf, sichere Kabinen ziehen 0,25 ab.
@@ -110,6 +110,7 @@ Aus `ctx.sensors.camera`: `eyeOpenness` (+`eyesClosed`), `blinkCount`, `head.yaw
 - Schwellen (8 dB Lauschen, 28° Wegsehen, Schrittweiten) mit echter Hardware nachziehen.
 
 ## Änderungen 21.12.2026 (nach Tims Test)
+- Schrei auf Bestellung: Steht das Flag `scream_free`, kostet ein Schrei nichts und wird nicht als `SCHREI_n` abgelegt (`extras/vertonung.ts`).
 - Lächel-Schleuse: Gnadenzeit 1 s; Abbruch kostet +5 % und wirft nur 10 s zurück (`setbackS`), statt neu zu starten. Meldung „LÄCHELN VERLOREN. ZURÜCK.“ Der echte Fortschritt steht in der Sensor-Anzeige (`meter smile`), der Monitor darf lügen.
 - Spiegel-Eindringling: „Umgedreht“ zählt erst ab 1 s weg (ein Blick auf die Tastatur ist kein Umdrehen). Akt 1 ruft ihn nicht mehr auf, damit das Andenken im Spiegel eindeutig ist.
 
@@ -119,3 +120,8 @@ Aus `ctx.sensors.camera`: `eyeOpenness` (+`eyesClosed`), `blinkCount`, `head.yaw
 - **Augen-zu-Phase**: Schritte kommen von hinten, umkreisen den Spieler hörbar im Raum und bleiben vor ihm stehen (`prowl`). Winkel und Abstand der `sound`-Ereignisse werden jetzt wirklich im Raum abgespielt, vorher gingen sie verloren.
 - „Jetzt.“, das falsche „Jetzt.“ und die Sätze nah am Ohr werden gesprochen. Vorher waren sie nur Untertitel, die man mit geschlossenen Augen nicht lesen kann.
 - Ungeprüft: `motion` mit echter Kamera (Grenzwert geschätzt), Klang nach Gehör.
+
+## Fremde Mikrofone und Kameras (23.12.2026, zweite Runde)
+- **Geräusch-Deckel** (`director.ts`, `noiseBudget`): Geräusch und Stimme kosten zusammen höchstens 12 Punkte in 90 s. Ein redender Mitbewohner soll keinen Durchgang entscheiden.
+- **Ausgangstür**: Das Zeitlimit beginnt mit jedem erkannten Ausdruck neu. Sieht die Kamera das Gesicht, erkennt aber nichts, geht die Tür am Ende trotzdem auf („Das kenne ich nicht.“). Verloren ist nur, wer nicht da ist oder ohne Kamera keine Taste drückt.
+- **Regel für neue Situationen**: Nach zwei bis drei Fehlversuchen muss es leichter werden, und ein gelogener Text darf nie wie eine echte Fehlermeldung klingen.
