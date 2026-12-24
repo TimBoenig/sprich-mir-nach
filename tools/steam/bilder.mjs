@@ -28,10 +28,10 @@ export const WERBEBILDER = {
   symbol: { size: [184, 184], cam: { fov: 15, hoch: 1.6 }, em: 0 },
   verknuepfung: { size: [256, 256], cam: { fov: 15, hoch: 1.6 }, em: 0 },
 };
-/** Screenshots: Szene und Sekunde. Steam verlangt mindestens fünf, nur echtes Spiel, vier davon „für alle Altersstufen“. */
+/** Screenshots: Szene, Sekunde und ob die Anzeige des Spiels mit aufs Bild kommt. Steam verlangt mindestens fünf, nur echtes Spiel, vier davon „für alle Altersstufen“. */
 export const SCREENSHOTS = [
-  ['01_empfang', 'ankunft', 3.4], ['02_kabine', 'kabine', 3], ['03_spiegel', 'spiegel', 2], ['04_aufnahme', 'aufnahme', 2.5], ['05_sendesaal', 'saal', 2],
-  ['06_schleuse', 'schleuse', 2], ['07_blick', 'blick', 2], ['08_schneideraum', 'schnitt', 2.9], ['09_schlafsaal', 'schlaf', 2.6], ['10_wartezimmer', 'aquarium', 2.9], ['11_tuer', 'tuer', 0.4], ['12_foto', 'foto', 0.3],
+  ['01_nacht', 'nacht', 1.6, false], ['02_kabine', 'kabine', 3], ['03_schleuse', 'schleuse', 1.4], ['04_naeher', 'naeher', 2.2], ['05_empfang', 'ankunft', 3.1, false], ['06_hier', 'hier', 2.5, false], ['07_spiegel', 'spiegel', 2],
+  ['08_verfolger', 'verfolger', 1.5, false], ['09_sendesaal', 'saal', 2], ['10_decke', 'decke', 1.9, false], ['11_blick', 'blick', 1.4], ['12_inventur', 'inventur', 8.9, false], ['13_wachskammer', 'muender', 1.6], ['14_wartezimmer', 'aufruf', 3], ['15_vater', 'vater', 3, false],
 ];
 
 const will = (gruppe, name) => !nur || nur.includes(gruppe) || nur.includes(name);
@@ -66,9 +66,9 @@ try {
   }
   const auftraege = langs.flatMap((lang) => SCREENSHOTS.filter(([n]) => will('screenshots', n)).map((s) => [lang, ...s]));
   const arbeiter = async () => { const eigen = await launch(); for (let a; (a = auftraege.shift());) {
-    const [lang, name, id, t] = a;
+    const [lang, name, id, t, hud = true] = a;
     try {
-      const z = await szene(eigen, server.url, SZENEN[id], { lang, graphics: o.graphics, hud: true });
+      const z = await szene(eigen, server.url, SZENEN[id], { lang, graphics: o.graphics, hud });
       await z.bis(0, t); schreibe(lang, `${name}.jpg`, await z.bild(t, { quality: 94 })); await z.close();
     } catch (e) { console.error(`${lang}/${name}: ${e.message}`); code = 1; }
   } await eigen.close(); };

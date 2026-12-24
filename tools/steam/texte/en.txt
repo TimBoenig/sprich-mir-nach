@@ -1,7 +1,10 @@
 == SHORT DESCRIPTION
-A friendly recording studio from the seventies would like to keep a copy of you. Repeat the sentences. Smile for the camera. Then the copy starts using your own voice. First-person psychological horror that listens through your microphone and watches through your webcam.
+Psychological horror that uses your own voice against you. In the morning you repeat a few friendly sentences. At night a telephone rings, and you hear yourself. The game listens through your real microphone and watches through your webcam. Close your eyes. Keep smiling.
 
 == ABOUT THIS GAME
+[h2]The phone rings. It is you.[/h2]
+It is your voice. You said these sentences yourself this morning, into a microphone, because someone asked you nicely. “Don't worry. I'll be right with you.”
+
 [h2]Please smile.[/h2]
 You are guest number 0417 at Studio Morgenrot. Someone who misses you recommended you. The carpets are orange, the fish is friendly, and Juna, the voice in the speakers, leads you through the day. You repeat a few sentences. You smile for a photo. You close your eyes for the sleep picture.
 

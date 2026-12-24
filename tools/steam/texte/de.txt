@@ -1,7 +1,10 @@
 == KURZBESCHREIBUNG
-Ein freundliches Aufnahmestudio aus den Siebzigern möchte eine Kopie von dir behalten. Sprich die Sätze nach. Lächle in die Kamera. Dann benutzt die Kopie deine eigene Stimme. Psychologischer Horror aus der Ego-Perspektive, der durch dein Mikrofon hört und durch deine Webcam sieht.
+Psychologischer Horror, der deine eigene Stimme gegen dich benutzt. Am Morgen sprichst du ein paar freundliche Sätze nach. In der Nacht klingelt ein Telefon, und du hörst dich selbst. Das Spiel hört dein echtes Mikrofon und sieht durch deine Webcam. Mach die Augen zu. Lächle weiter.
 
 == ÜBER DIESES SPIEL
+[h2]Das Telefon klingelt. Du bist dran.[/h2]
+Es ist deine Stimme. Du hast diese Sätze heute Morgen selbst gesagt, in ein Mikrofon, weil dich jemand nett darum gebeten hat. „Mach dir keine Sorgen. Ich bin gleich bei dir.“
+
 [h2]Bitte lächeln.[/h2]
 Du bist Gast Nummer 0417 im Studio Morgenrot. Jemand, der dich vermisst, hat dich empfohlen. Die Teppiche sind orange, der Fisch ist freundlich, und Juna, die Stimme aus den Lautsprechern, führt dich durch den Tag. Du sprichst ein paar Sätze nach. Du lächelst für ein Foto. Du machst die Augen zu, für das Schlafbild.
 
