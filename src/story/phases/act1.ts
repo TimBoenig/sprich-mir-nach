@@ -11,7 +11,7 @@ import { tr } from '../../i18n/lang';
 import { askForWhom } from '../extras/forWhom';
 import { arrival, introduction } from '../extras/einleitung';
 import { studioblitz } from '../extras/studioblitz';
-import { sfx } from '../extras/util';
+import { move, sfx, SEAT } from '../extras/util';
 
 const faceSeen = (s: Script) => s.ctx.sensors.camera.faceVisible;
 
@@ -63,7 +63,11 @@ export const act1: PhaseDef[] = [
     await s.say('A1_EMP_01');
     await s.say('A1_EMP_03');
     s.ui('A1_EMP_04');
+    // Die Lampe am Tischmikrofon brennt, solange es zuhört
+    const lampe = (an: string): void => move(s, 'reception.mic', 'lampe', an);
+    lampe('hoert');
     await s.takeVoice('NAME', (t) => s.speech(0.4, t ? 15 : 10, undefined, tr('Sag laut deinen Namen')), 'A1_EMP_06');
+    lampe('gehoert');
     await s.say('A1_EMP_05');
     await s.say('A1_EMP_09');
     s.sign('A1_EMP_10');
@@ -73,8 +77,8 @@ export const act1: PhaseDef[] = [
     await s.say('A1_EMP_12', { wait: false });
     laechelnBleibt(s);
     s.goal(tr('Lächeln halten, bis es blitzt'), { kind: 'do', sense: 'smile', skip: true });
-    await s.hold(() => s.smiles(), 1.8, 12, undefined, 0.8);
-    s.clearGoal(); void gSmile;
+    const held = await s.hold(() => s.smiles(), 1.8, 12, undefined, 0.8);
+    s.clearGoal(undefined, held ? 'ok' : undefined); void gSmile;
     ctx.services.get('clips').snap('FOTO_LAECHELN');
     ctx.flags.set('photo_taken', true);
     ctx.services.tryGet('horror')?.remember?.('expressionsGiven', 'smile');
@@ -189,7 +193,7 @@ export const act1: PhaseDef[] = [
     ctx.flags.set('hum_learned', true);
     await s.wait(0.6);
     ctx.bus.emit('coach:melody', { mode: 'off' });
-    s.clearGoal(gHum);
+    s.clearGoal(gHum, learned ? 'ok' : undefined);
     await s.say('A1_STI_19', { wait: false, hum: false });
     const takeH = clips.take('SUMMEN', 8);
     await s.hum('full');
@@ -254,7 +258,7 @@ export const act1: PhaseDef[] = [
       studioblitz(s, [s.obj('light.stool')], [{ x: p.x, z: p.z, rot: pose ? -Math.PI / 2 : ctx.player.yaw + Math.PI, pose }]);
     };
     const vorDerKamera = s.every(() => { if (ctx.player.position.x > hocker().x - 0.95 && s.near('zone.light')) probeblitz(); });
-    await s.interact('light.stool', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich auf den Hocker') });
+    await s.interact('light.stool', tr('Hinsetzen'), { near: SEAT, fallbackWait: 0.5, goal: tr('Setz dich auf den Hocker') });
     vorDerKamera();
     ctx.player.movementLocked = true;
     probeblitz('sitzen');
@@ -278,7 +282,7 @@ export const act1: PhaseDef[] = [
         s.cue('sfx:barefoot_circle'); s.sub('SUB_04');
         if (!peeked) { await s.say('A1_LIC_13'); }
         watch();
-        s.clearGoal();
+        s.clearGoal(undefined, peeked ? undefined : 'ok'); // Hier lernt man den Signalton: Er heißt „geschafft“, auch wenn man nichts sieht
         if (peeked && attempt < 3) {
           firstTry = false;
           await ctx.services.get('ui').fade?.(0, 0.2);
@@ -337,7 +341,7 @@ export const act1: PhaseDef[] = [
     const { ctx } = s;
     spalierGeht(s);
     s.sign('A1_ABG_01');
-    await s.interact('mirror.chair', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich vor den Spiegel') });
+    await s.interact('mirror.chair', tr('Hinsetzen'), { near: SEAT, fallbackWait: 0.5, goal: tr('Setz dich vor den Spiegel') });
     ctx.player.movementLocked = true;
     const mirror = s.obj('mirror.glass');
     if (mirror) void ctx.player.lookAt(mirror.getWorldPosition(mirror.position.clone()), 1.2);
@@ -371,12 +375,13 @@ export const act1: PhaseDef[] = [
     await s.hum('broken');
     s.sub('SUB_07');
     await s.say('A1_ABG_09', { hum: false });
-    await s.say('A1_ABG_10', { hum: false, wait: false });
     s.cue('lights.out:all');
     s.decay(0.6, true);
     const h = ctx.services.tryGet('horror');
     if (h?.scriptedShock) h.scriptedShock('kipp_moment', 1); else ctx.bus.emit('horror:scare', { id: 'tipping', intensity: 0.6 });
-    await s.wait(1.5);
+    // Erst der Schlag, dann die Bitte: Fielen beide zusammen, ginge die einzige Anweisung im Lärm unter.
+    await s.wait(1.6);
+    await s.say('A1_ABG_10', { hum: false, extraWait: 0 });
     s.next();
   }),
 ];
@@ -394,7 +399,7 @@ async function seventh(s: Script): Promise<void> {
   const quote = /[„“"](.+?)["“”]?$/.exec(line('A1_STI_S7').text)?.[1] ?? '';
   const said = await s.takeVoice('S7', async () => {
     const done = s.prompter(tr('„{q}“', { q: quote }), '7/7');
-    try { return await s.speech(0.4, 11, undefined, tr('Sprich den siebten Satz nach. Oder schweig.')); } finally { done(); }
+    try { return await s.speech(0.4, 11, undefined, tr('Sprich den siebten Satz nach. Oder schweig.'), 'speak', { noSign: true }); } finally { done(); }
   });
   ctx.flags.set('no_seventh', !said);
   if (!said) { ctx.services.get('clips').forget('S7'); await s.wait(0.6); await s.say('A1_STI_V3'); }

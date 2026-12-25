@@ -9,7 +9,7 @@ import { scene, type Script } from '../script';
 import { REIHE_FIGUREN } from '../../world/levels/abgleich';
 import { HeadGesture } from './gesture';
 import { T } from './text';
-import { move, sfx, shock, shuffle, situation } from './util';
+import { move, sfx, shock, shuffle, situation, SEAT } from './util';
 
 export type Pose = 'left' | 'right' | 'turn' | 'nod';
 /** So viele Haltungen macht es vor. Mehr zieht sich. */
@@ -72,7 +72,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
   s.cue('room.lights:abgleich_spiegel', { on: true });
   await s.say('A3_UMK_01');
   await s.lead('mirror.chair', T('ZIEL_UMK_1'), () => s.say('A3_UMK_02'), { kind: 'use', prompt: T('ZIEL_UMK_1P') });
-  await s.interact('mirror.chair', T('ZIEL_UMK_1P'), { fallbackWait: 0.5, goal: T('ZIEL_UMK_1') });
+  await s.interact('mirror.chair', T('ZIEL_UMK_1P'), { near: SEAT, fallbackWait: 0.5, goal: T('ZIEL_UMK_1') });
   ctx.player.movementLocked = true;
   s.cue('torch:off');
   const mirror = s.obj('mirror.glass');
@@ -135,7 +135,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
 
       // 4. Augen zu: Dann ist es auch blind
       await s.say('A3_UMK_09');
-      await s.task(T('ZIEL_UMK_5'), () => s.until(() => cam.eyesClosed, 25), { kind: 'do', sense: 'eyes' });
+      await s.task(T('ZIEL_UMK_5'), () => s.until(() => cam.eyesClosed, 25), { kind: 'do', sense: 'eyes', noSign: true });
       s.cue('mirror.copy:keepSmiling');
       sfx(s, 'creak', 'mirror.glass', 1);
       const p = ctx.player.position;
@@ -147,7 +147,7 @@ export const reverse = scene('act3.reverse', 'act3', { spawn: 'hall_north', next
       for (let i = 1; i <= REIHE_FIGUREN; i++) s.cue(`prop.show:${COPY}_${i}`, { on: false });
       for (const [id, dx, dz] of DICHT) s.cue(`actor.place:${id}`, { room: 'abgleich_spiegel', wx: p.x + dx, wz: -23.95 - dz, face: true, params: { color: 'paper', eigen: true } });
       for (const t of [0.6, 0.6, 0.6]) { sfx(s, 'barefoot_step', 'mirror.glass', 1); await s.wait(t); }
-      await s.task(T('ZIEL_UMK_6'), () => s.hold(() => cam.eyesClosed, 2.5, 8), { kind: 'do', sense: 'eyes' });
+      await s.task(T('ZIEL_UMK_6'), () => s.hold(() => cam.eyesClosed, 2.5, 8), { kind: 'do', sense: 'eyes', noSign: true }); // Juna sagt gleich, wie es weitergeht, und dann knallt es
       await s.say('A3_UMK_10');
       await s.until(() => !cam.eyesClosed, 6);
       shock(s, 'spiegel_glas', 0.9);

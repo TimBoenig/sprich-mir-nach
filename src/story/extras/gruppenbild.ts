@@ -14,7 +14,7 @@ import { tr } from '../../i18n/lang';
 import { rulesFor } from '../../core/difficulty';
 import { Buehne } from './buehne';
 import { schalen, schattenBleiben } from './studioblitz';
-import { sfx, shock, situation } from './util';
+import { sfx, shock, situation, SEAT } from './util';
 
 const RAUM = 'lichtstudio';
 /** Ursprung des Raums in der Welt. */
@@ -181,7 +181,7 @@ async function belichtung(s: Script, { b, text }: Pick<Mittel, 'b' | 'text'>): P
   const vomBand = { label: tr('Band vom Nachmittag'), hum: false as const };
   const satz = s.say('A1_LIC_02', vomBand);
   satz.catch(() => { /* Abschnitt verlassen */ });
-  await s.interact('light.stool', tr('Hinsetzen'), { fallbackWait: 0.5, goal: tr('Setz dich auf den Hocker, damit der Film voll wird') });
+  await s.interact('light.stool', tr('Hinsetzen'), { near: SEAT, fallbackWait: 0.5, goal: tr('Setz dich auf den Hocker, damit der Film voll wird') });
   s.cue('player.sitDown:light.stool');
   player.movementLocked = true;
   s.brief('exposure');

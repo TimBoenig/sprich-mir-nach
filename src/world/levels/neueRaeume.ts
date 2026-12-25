@@ -68,6 +68,12 @@ const geraeuschkammer: RoomDef = {
     { id: 'geraeusch_treppe', type: 'geraeuschtreppe', x: 3.15, z: 4.4, rot: 180 },
     { id: 'geraeusch_donner', type: 'donnerblech', x: 4.95, z: 4.2, rot: 205 },
     { id: 'geraeusch_schluessel', type: 'schluesselbrett', ...wall(geraeuschSize, 'n', 2.75, 1.4) },
+    // Leuchtschilder: Name des Geräuschs, darüber grün oder rot (story/extras/foley.ts)
+    { id: 'geraeusch_marke_tuer', type: 'geraeuschmarke', x: 2.02, z: 0.95, rot: 28, params: { text: tr('TÜR') } },
+    { id: 'geraeusch_marke_kies', type: 'geraeuschmarke', x: 0.3, z: 3.85, rot: 90, params: { text: tr('KIES') } },
+    { id: 'geraeusch_marke_treppe', type: 'geraeuschmarke', x: 3.82, z: 3.95, rot: 180, params: { text: tr('TREPPE'), h: 0.62 } },
+    { id: 'geraeusch_marke_donner', type: 'geraeuschmarke', x: 5.6, z: 3.65, rot: 235, params: { text: tr('DONNER') } },
+    { id: 'geraeusch_marke_schluessel', type: 'geraeuschmarke', ...wall(geraeuschSize, 'n', 2.75, 1.08), params: { text: tr('SCHLÜSSEL'), h: 0 } },
     { id: 'geraeusch_tisch', type: 'krimskrams', x: 4.25, z: 0.42 },
     { id: 'geraeusch_wind', type: 'windmaschine', x: 0.62, z: 2.75, rot: 90 },
     { id: 'geraeusch_akustik_w', type: 'akustik', ...wall(geraeuschSize, 'w', 2.7, 1.6), params: { w: 3.6, h: 1.5, color: 'orange', color2: 'brown' } },

@@ -376,7 +376,7 @@ export type BlindFake = 'nohum' | 'playervoice' | 'whisper' | 'wronghum' | 'long
  */
 export interface HorrorApi {
   /** Augen zu: screen black, audio only. Ends after real hum + "Jetzt". Early open = give.eyesOpen. */
-  blindPhase(o: { id: string; duration: number; fakes?: BlindFake[]; lines?: string[] }): Promise<SituationResult>;
+  blindPhase(o: { id: string; duration: number; fakes?: BlindFake[]; lines?: string[]; /** Zeit zum Schließen der Augen (s). */ closeWithin?: number }): Promise<SituationResult>;
   /** AUFNAHME lamp on: stay below threshold. `until` ends it early; provocations are line ids / clip names. */
   listen(o: { id: string; duration: number; until?: () => boolean; provocations?: string[]; lamps?: string[] }): Promise<SituationResult>;
   /** Blanks advance on blinks/eyes closed; humming freezes them (unless humAllowed false). Resolves when goal() true. */

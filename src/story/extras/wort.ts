@@ -11,7 +11,7 @@ import { scene, type Script } from '../script';
 import { focus } from './fokus';
 import { forgeNotes } from './folder';
 import { T } from './text';
-import { around, sfx, shock, situation } from './util';
+import { around, sfx, shock, situation, SEAT } from './util';
 
 /** So oft sagt es der Spieler, dann macht das Haus bis TOTAL allein weiter. */
 export const NEED = 10, TOTAL = 20;
@@ -115,7 +115,7 @@ export const wort = scene('act3.cutting', 'act3', { spawn: 'cutting', next: 'act
   tally(0);
   s.cue('monitors.face:parts');
   forgeNotes(s); // solange der Spieler hier sitzt, schreibt das Haus in seine Mappe
-  await s.interact('cutting.chair', tr('Hinsetzen'), { fallbackWait: 0.5, goal: T('ZIEL_ICH_0') });
+  await s.interact('cutting.chair', tr('Hinsetzen'), { near: SEAT, fallbackWait: 0.5, goal: T('ZIEL_ICH_0') });
 
   /** Einzelne Aufnahmen des Worts, aus denen das Haus seine Stimme baut. */
   let words: Float32Array[] = [], rate = 48000;
@@ -174,7 +174,7 @@ export const wort = scene('act3.cutting', 'act3', { spawn: 'cutting', next: 'act
       const off = hoere(s, (m) => { if (!ended && counter.n < NEED && counter.update(m)) onWord(); });
       const spoken = (): void => { ended = true; off(); };
       try {
-        await s.task(T('ZIEL_ICH_1'), () => s.until(() => counter.n >= NEED || counter.since > (counter.n ? WAIT_NEXT : WAIT_FIRST) || counter.total > WAIT_ALL), { kind: 'do', sense: 'speak', rule: 'word', hint: T('ZIEL_ICH_1H') });
+        await s.task(T('ZIEL_ICH_1'), () => s.until(() => counter.n >= NEED || counter.since > (counter.n ? WAIT_NEXT : WAIT_FIRST) || counter.total > WAIT_ALL), { kind: 'do', sense: 'speak', noSign: true, rule: 'word', hint: T('ZIEL_ICH_1H') });
       } finally { spoken(); }
       const said = counter.n > 1; // ein einzelner Laut kann auch ein Räuspern sein
       ctx.flags.set('wort', said ? 'said' : 'none');

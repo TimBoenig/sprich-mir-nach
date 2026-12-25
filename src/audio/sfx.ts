@@ -22,7 +22,7 @@ export type SfxName =
   | 'breath' | 'gasp' | 'whisper' | 'child_laugh' | 'lullaby' | 'hum' | 'morgenlied'
   // Sensorik/UI des Spiels
   | 'cam_on' | 'cam_blip' | 'scan' | 'rec_start' | 'sensor_fail' | 'lockdown'
-  | 'gesture_ok' | 'gesture_fail' | 'eyes_close' | 'eyes_open'
+  | 'gesture_ok' | 'gesture_fail' | 'signal_ok' | 'band_lauf' | 'eyes_close' | 'eyes_open'
   // Fassung 3: Hörspiel-Geräusche, Kessel, Schlafsaal
   | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'thunder_near' | 'thunder_far' | 'boiler_roar' | 'boiler_hush' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
   // Horror-Texturen
@@ -562,6 +562,15 @@ export class Sfx {
         for (let i = 0; i < 3; i++) tone(ctx, d, { type: 'sawtooth', freq: 380, freqEnd: 760, t: t + i * 0.7, dur: 0.65, gain: 0.12, attack: 0.1 });
         thump(d, t, 48, 0.8, 0.6);
         return 2.3;
+      },
+      // „Geschafft“ für alle, die gerade nichts sehen: zwei warme Töne aus der Gegensprechanlage, leise und ohne Glocke
+      signal_ok: (d, t) => { [69, 74].forEach((m, i) => { tone(ctx, d, { freq: mtof(m), t: t + i * 0.2, dur: 0.9 - i * 0.1, gain: 0.1, attack: 0.012, decay: true }); tone(ctx, d, { type: 'triangle', freq: mtof(m) / 2, t: t + i * 0.2, dur: 0.6, gain: 0.035, attack: 0.02, decay: true }); }); return 1.3; },
+      // Ein Schritt „Band löschen“: Rauschen des Laufwerks, darin ein Ton, der von Schritt zu Schritt steigt. Weich und leise, damit ihn das Mikrofon über Boxen nicht für den Spieler hält
+      band_lauf: (d, t, o) => {
+        const f = mtof(50 + Math.min(12, Number(o.variant ?? 0) * 1.7));
+        noiseBurst(ctx, d, { kind: 'pink', t, dur: 1.15, gain: 0.02, filter: 'bandpass', freq: 2600, q: 0.5, attack: 0.25, decay: false });
+        tone(ctx, d, { freq: f, freqEnd: f * 1.03, t, dur: 1.1, gain: 0.045, attack: 0.3 });
+        return 1.2;
       },
       gesture_ok: (d, t) => { [76, 80, 83].forEach((m, i) => chime(d, t + i * 0.07, m, 0.1, 0.9)); return 1.2; },
       gesture_fail: (d, t) => { tone(ctx, d, { type: 'sawtooth', freq: 110, t, dur: 0.25, gain: 0.14 }); thump(d, t, 70, 0.4, 0.2); return 0.5; },

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { ball, capsule, cyl, put, rbox } from '../build/shapes';
+import { ball, capsule, cyl, part, put, rbox } from '../build/shapes';
 import { registerProp, type PropBuild } from './registry';
 import { rod } from './rooms2';
+import { tr } from '../../i18n/lang';
 
 /** Mikrofon und Kopfhörer: Studiogeräte der siebziger Jahre. Der Spieler steht direkt davor, deshalb feiner gebaut als Möbel. */
 
@@ -119,4 +120,56 @@ registerProp('kopfhoerer', (b) => {
   for (let i = 0; i <= N; i++) { const t = i / N, c = axis.getPoint(t), d = axis.getTangent(t), u = new THREE.Vector3(0, 0, 1).cross(d).normalize(), v = d.clone().cross(u), a = t * turns * Math.PI * 2, r = 0.0075 * Math.min(1, t * 12, (1 - t) * 12); c.addScaledVector(u, Math.cos(a) * r).addScaledVector(v, Math.sin(a) * r); pts.push([c.x, c.y, c.z]); }
   put(b.group, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 480, 0.0024, 5), rubber));
   put(b.group, rbox(0.06, 0.06, 0.02, black, 0.003), 0.1, -0.27, 0.01); put(b.group, cyl(0.008, 0.008, 0.035, nickel, 12), 0.1, -0.275, 0.035, Math.PI / 2);
+});
+
+/** Lampe, die ihren Zustand über das Material zeigt: Die Zahl der Lichter im Raum bleibt gleich. `rot` blinkt und geht dann zurück. */
+function zeigerLampe(b: PropBuild, parent: THREE.Object3D, x: number, y: number, z: number, r: number, zeigt?: (an: string) => void): (an: string) => void {
+  const { black, nickel } = materials(b);
+  put(parent, cyl(r * 1.25, r * 1.4, r * 0.9, black, 16), x, y - r * 0.7, z); ring(parent, r * 1.12, r * 0.14, nickel, x, y - r * 0.2, z, Math.PI / 2);
+  // Eigene Farben statt der verblichenen Palette: Im Dunkeln wird aus deren Grün Weiß, und genau auf die Farbe kommt es hier an
+  const hell = (c: string): THREE.Material => new THREE.MeshBasicMaterial({ color: c, fog: false });
+  const mats: Record<string, THREE.Material> = { aus: b.m({ color: 'clay', roughness: 0.35, grime: 0.6 } as never), bereit: hell('#c98a2c'), hoert: hell('#ff3a20'), gruen: hell('#28d957'), rot: hell('#ff2a14') };
+  mats.gehoert = mats.gruen;
+  const birne = put(put(parent, part('lampe'), x, y, z), ball(r, mats.aus, 14));
+  let ruhe = 'aus', blinkt = 0;
+  b.onUpdate((dt) => { if (blinkt <= 0) return; blinkt -= dt; birne.material = blinkt <= 0 ? mats[ruhe] : Math.floor(blinkt * 5) % 2 ? mats.aus : mats.rot; if (blinkt <= 0) zeigt?.(ruhe); });
+  return (an) => { if (an === 'rot') { if (ruhe === 'aus') ruhe = 'bereit'; blinkt = 1.6; birne.material = mats.rot; zeigt?.('rot'); return; } blinkt = 0; ruhe = an in mats ? an : 'aus'; birne.material = mats[ruhe]; zeigt?.(ruhe); };
+}
+
+registerProp('tischmikro', (b) => {
+  // Tischmikrofon am Empfang: runder Fuß, Schwanenhals, Korb. Vorn die Lampe: rot, solange es zuhört, grün, wenn es etwas gehört hat.
+  const { chrome, nickel, steel, black, rubber } = materials(b), g = put(b.group, new THREE.Group());
+  g.scale.setScalar(1.45);
+  lathe(g, [[0, 0], [0.088, 0], [0.09, 0.006], [0.086, 0.022], [0.06, 0.036], [0.028, 0.044], [0.018, 0.058], [0, 0.058]], black, 36);
+  ring(g, 0.087, 0.0035, chrome, 0, 0.016, 0, Math.PI / 2);
+  cable(g, [[0, 0.05, 0], [0, 0.14, -0.012], [0, 0.235, 0.004], [0, 0.29, 0.055]], 0.0085, nickel, 30);
+  for (let i = 0; i < 12; i++) { const t = i / 11; ring(g, 0.0095, 0.0014, chrome, 0, 0.075 + t * 0.15, -0.012 * Math.sin(Math.PI * (0.35 + t * 0.55)), Math.PI / 2); }
+  // Kopf zeigt schräg nach oben zum Sprecher
+  const kopf = put(g, new THREE.Group(), 0, 0.31, 0.085, deg(62));
+  lathe(kopf, [[0, -0.05], [0.017, -0.05], [0.021, -0.04], [0.025, -0.01], [0.032, 0.004], [0.034, 0.012], [0, 0.012]], steel, 28);
+  ring(kopf, 0.034, 0.004, brass(b), 0, 0.012, 0, Math.PI / 2);
+  // Dicke schwarze Kugel vor Sonne und roter Tür: Daran erkennt man es auch vom Eingang aus als Mikrofon
+  put(kopf, ball(0.046, b.m({ color: 'black', roughness: 1, grime: 0.2 } as never), 22), 0, 0.044, 0).scale.y = 1.12;
+  ring(kopf, 0.043, 0.0045, chrome, 0, 0.03, 0, Math.PI / 2);
+  const lampe = zeigerLampe(b, g, 0, 0.056, 0.05, 0.016);
+  put(g, b.sign(tr('BITTE SPRECHEN'), { width: 0.13, aspect: 4.6, bg: '#d9c79a', fg: '#2a1a12' }), 0, 0.02, 0.096, deg(-14));
+  cable(g, [[0, 0.012, -0.085], [0.02, 0.006, -0.16], [-0.03, 0.005, -0.23], [0.01, 0.005, -0.3]], 0.0035, rubber, 24);
+  b.anchor('focus', put(g, new THREE.Object3D(), 0, 0.33, 0.13));
+  b.api('lampe', ((an: string) => lampe(an)) as never);
+});
+
+registerProp('geraeuschmarke', (b) => {
+  // Leuchtschild neben einem Geräuschgerät: sagt im Dunkeln, was es macht, und die Lampe darüber, ob es auf Band ist. h = Höhe des Ständers, 0 = an der Wand.
+  const { nickel, black } = materials(b), g = b.group, h = b.p('h', 0.95), w = b.p('w', 0.32), hoch = w / 3;
+  if (h > 0) {
+    lathe(g, [[0, 0], [0.11, 0], [0.112, 0.008], [0.09, 0.02], [0.03, 0.03], [0.014, 0.05], [0, 0.05]], black, 28);
+    put(g, cyl(0.009, 0.011, h - 0.04, nickel, 12), 0, h / 2, -0.012);
+  }
+  const kopf = put(g, new THREE.Group(), 0, h, 0, h > 0 ? deg(-12) : 0);
+  put(kopf, rbox(w + 0.03, hoch + 0.03, 0.03, black, 0.004), 0, 0, 0);
+  const schrift = put(kopf, b.sign(b.p('text', ''), { width: w, aspect: 3, bg: '#d9c79a', fg: '#2a1a12', glow: true }), 0, 0, 0.0165);
+  // Das ganze Schild färbt sich mit: So sieht man es auch, wenn man gerade auf das Gerät schaut
+  const farbe: Record<string, string> = { gruen: '#5fd07a', rot: '#e8563c' };
+  const lampe = zeigerLampe(b, kopf, 0, hoch / 2 + 0.055, 0, 0.032, (an) => schrift.userData.setColors(farbe[an] ?? '#d9c79a', '#2a1a12'));
+  b.api('lampe', ((an: string) => lampe(an)) as never);
 });

@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import type { Script } from '../script';
 
+/** Sitzplätze: Davorstehen und ungefähr hinsehen genügt. Zum Hocker auf Kniehöhe schaut niemand von selbst hinunter. */
+export const SEAT = { radius: 1.4, deg: 65 };
+
 /** Kurzer, abgestimmter Schreck über den Horror-Dienst (beachtet „Sanfte Schocks“). */
 export const shock = (s: Script, id: string, intensity: number): void => {
   const h = s.ctx.services.tryGet('horror') as { scriptedShock?: (id: string, i: number) => void } | undefined;

@@ -9,7 +9,7 @@ import { tr } from '../../i18n/lang';
 import { scene, type Script } from '../script';
 import { nodOrShake } from './gesture';
 import { T } from './text';
-import { shock, sfx, situation } from './util';
+import { shock, sfx, situation, SEAT } from './util';
 
 const SLEEPERS = 8;
 const DREAMS = ['A3_SCL_03', 'A3_SCL_04'];
@@ -30,8 +30,7 @@ async function lullaby(s: Script): Promise<boolean> {
     else if (c === 'speech' || c === 'shout') loud += dt;
   });
   try {
-    await s.task(T('ZIEL_SCL_2'), () => s.until(() => soft >= 0.45 || loud >= 0.35, 11), { kind: 'do', sense: 'whisper', rule: 'dorm' });
-    return soft >= 0.45 && loud < 0.35;
+    return await s.task(T('ZIEL_SCL_2'), async () => { await s.until(() => soft >= 0.45 || loud >= 0.35, 11); return soft >= 0.45 && loud < 0.35; }, { kind: 'do', sense: 'whisper', rule: 'dorm' });
   } finally { stop(); }
 }
 
@@ -91,7 +90,7 @@ export const dorm: PhaseDef = scene('act3.dorm', 'act3', { spawn: 'schlafsaal', 
   // Bett 0417
   await s.wait(2.4);
   await s.say('A3_SCL_09');
-  await s.interact('dorm.chair', tr('Hinsetzen'), { fallbackWait: 1, goal: T('ZIEL_SCL_4') });
+  await s.interact('dorm.chair', tr('Hinsetzen'), { near: SEAT, fallbackWait: 1, goal: T('ZIEL_SCL_4') });
   ctx.player.movementLocked = true;
   s.cue('player.sitDown:dorm.chair');
   const bed = s.obj('dorm.bed0417')?.getWorldPosition(new THREE.Vector3());

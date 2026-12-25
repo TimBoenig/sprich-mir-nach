@@ -137,6 +137,8 @@ export async function hide(s: Script): Promise<boolean> {
         await atDoor(5);
       }
       if (!found) { s.cue(`actor.hide:${GUEST}`); goalFar(); for (const v of [1.1, 0.8, 0.5, 0.3]) { sfx(s, 'barefoot_step', 'boiler.gauge', v); await stand(0.55); } sfx(s, 'door_close', 'boiler.gauge', 0.5); }
+      // Wer die Augen noch zu hat, liest das neue Ziel nicht.
+      if (!found && ctx.sensors.camera.eyesClosed) { await s.hum('two'); await s.say('A4_RUE_02', { hum: false }); }
       await stand(1.6);
     });
     s.clearGoal();

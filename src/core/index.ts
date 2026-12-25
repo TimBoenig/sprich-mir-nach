@@ -9,7 +9,7 @@ export { SensorHub, MockSensors, MOCK_KEYS, CAMERA_KEYS, defaultCameraState, def
 export { Input, codeLabel, rebind, buildBindings, REBINDABLE, PAD_REBINDABLE, type ActionName } from './input';
 export { GamepadDriver } from './gamepad';
 export { PlayerController } from './player';
-export { InteractionSystem, type Interactable } from './interaction';
+export { InteractionSystem, type Interactable, type Near } from './interaction';
 export { copyText } from './report';
 export { Recorder, type RecorderSample } from './recorder';
 export { RenderHost, type RenderPipeline } from './render';

@@ -76,8 +76,9 @@ export const act3: PhaseDef[] = [
     await s.say('A3_FAL_10');
     const checked = await auditFolder(s);
     reelRuns(s, true);
-    eraseTape(s, 'A2_KAB_08', 'A2_KAB_09');
-    await s.lead('zone.backhouse', tr('Geh zurück ins Hinterhaus'), async () => { if (checked) await s.sayAll('A3_BLK_01', 'A3_BLK_02'); }, { hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 8 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
+    const weiter = tr('Geh zurück ins Hinterhaus');
+    eraseTape(s, 'A2_KAB_08', 'A2_KAB_09', () => s.goal(weiter, { kind: 'go', target: 'zone.backhouse' }));
+    await s.lead('zone.backhouse', weiter, async () => { if (checked) await s.sayAll('A3_BLK_01', 'A3_BLK_02'); }, { hint: tr('Vorher möglich: an der Bandmaschine „Band löschen“ (E). 8 Sekunden Augen zu und still, dann sinkt die Vollständigkeit.') });
     s.next();
   }),
 

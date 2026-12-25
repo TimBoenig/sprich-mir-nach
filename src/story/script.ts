@@ -14,7 +14,7 @@
  * skipped after a short wait so the story stays playable before the world exists (see docs/story-impl.md).
  */
 import * as THREE from 'three';
-import type { GameContext, PhaseDef, ActId } from '@core';
+import type { GameContext, PhaseDef, ActId, Near } from '@core';
 import { tr } from '../i18n/lang';
 import { fill, line, speakSeconds, SPEAKER_LABEL, type Line } from './lines';
 import { SUMMT_IMMER, Vorsummen, hum, type HumKind } from './hum';
@@ -56,6 +56,10 @@ export interface StoryGoal {
   text?: string;
   /** Goal `id` is done (nothing else set). */
   clear?: boolean;
+  /** Mit `clear`: Es hat geklappt. Der Coach zeigt es kurz, statt einfach zu verschwinden. */
+  done?: DoneSign;
+  /** Kein Zeichen am Ende: Mitmachen kostet hier etwas, ein Schreck folgt sofort, oder die Szene bestätigt selbst. */
+  noSign?: boolean;
   /** 'go' = reach a zone/object, 'use' = press E on an object, 'do' = sensor action / anything else. */
   kind?: 'go' | 'use' | 'do';
   /** World object/zone name (world.getObject) the guide points at. */
@@ -71,6 +75,16 @@ export interface StoryGoal {
   prompt?: string;
   /** Rule card of the situation (src/guide/rules.ts). */
   rule?: RuleId;
+}
+
+/** Was am Ende einer Sensor-Aufgabe erkannt wurde. */
+export type DoneSign = 'ok' | 'nod' | 'shake';
+
+/** Ergebnis einer Aufgabe als Zeichen: true, { ok: true }, 'passed' oder die erkannte Kopfbewegung. Alles andere ist kein Erfolg. */
+export function doneSign(r: unknown): DoneSign | undefined {
+  if (r === true || r === 'passed') return 'ok';
+  if (r === 'nod' || r === 'shake') return r;
+  return typeof r === 'object' && r !== null && (r as { ok?: unknown }).ok === true ? 'ok' : undefined;
 }
 
 let goalSeq = 0;
@@ -233,12 +247,12 @@ export class Script {
   }
 
   /** Clear the current goal (or only goal `id`, if it is still the current one). */
-  clearGoal(id?: number): void {
+  clearGoal(id?: number, done?: DoneSign): void {
     if (!goalNow || (id !== undefined && id !== goalNow)) return;
     const cur = goalNow;
     goalNow = 0;
     goalSkip = false;
-    this.ctx.bus.emit('story:goal', { id: cur, clear: true });
+    this.ctx.bus.emit('story:goal', { id: cur, clear: true, ...(done ? { done } : {}) });
   }
 
   /** Show the rule card while someone still explains the situation, so it can be read before it counts. */
@@ -247,10 +261,16 @@ export class Script {
   /** Progress of the current goal ("2 von 3"), without restarting it. */
   count(n: number, max: number, text = tr('{n} von {max}', { n, max })): void { if (this.alive) this.ctx.bus.emit('guide:count', { text }); }
 
-  /** Run `fn` with goal `text` shown, clear it afterwards. */
+  /** Run `fn` with goal `text` shown, clear it afterwards. Sensor-Aufgaben zeigen den Erfolg (doneSign), außer mit `noSign` oder nach Enter. */
   async task<T>(text: string, fn: () => Promise<T>, o: Omit<StoryGoal, 'id' | 'text' | 'clear'> = {}): Promise<T> {
     const id = this.goal(text, o);
-    try { return await fn(); } finally { this.clearGoal(id); }
+    let done: DoneSign | undefined;
+    try {
+      const r = await fn();
+      // „Nicht blinzeln“ endet mit dem Blinzeln: true heißt dort verloren.
+      if (o.sense && o.sense !== 'noBlink' && !o.noSign && !this.skipped()) done = doneSign(r);
+      return r;
+    } finally { this.clearGoal(id, done); }
   }
 
   // ------------------------------------------------------------------ world
@@ -269,7 +289,7 @@ export class Script {
    * Wait until the player uses world object `name`. Missing object: continue after `fallbackWait` s
    * (story stays playable without the world). Returns false on timeout.
    */
-  async interact(name: string, prompt: string, o: { timeout?: number; fallbackWait?: number; range?: number; goal?: string | false; hint?: string; rule?: RuleId } = {}): Promise<boolean> {
+  async interact(name: string, prompt: string, o: { timeout?: number; fallbackWait?: number; range?: number; near?: Near; goal?: string | false; hint?: string; rule?: RuleId } = {}): Promise<boolean> {
     this.check();
     const obj = this.obj(name);
     if (!obj) { await this.wait(o.fallbackWait ?? 2); return true; }
@@ -277,7 +297,7 @@ export class Script {
     const id = `${this.phaseId}:${name}`;
     // Immer der jetzige Gegenstand: Baut die Welt ihn zwischendurch neu (Raumvariante), wäre der alte nie mehr zu treffen und das Spiel hinge hier fest.
     const now = (): THREE.Object3D => this.obj(name) ?? obj;
-    const off = this.ctx.interaction.add({ id, get object() { return now(); }, prompt, range: o.range, onInteract: () => { used = true; } });
+    const off = this.ctx.interaction.add({ id, get object() { return now(); }, prompt, range: o.range, near: o.near, onInteract: () => { used = true; } });
     const g = o.goal === false ? 0 : this.goal(o.goal ?? null, { kind: 'use', target: name, prompt, hint: o.hint, rule: o.rule });
     const help = this.graspAnyway(name, () => { used = true; });
     try {
@@ -309,12 +329,12 @@ export class Script {
   }
 
   /** Register a looping optional interaction for the phase (tapes, calendar...). */
-  offer(name: string, prompt: string, fn: () => void, once = true): void {
+  offer(name: string, prompt: string, fn: () => void, once = true, near?: Near): void {
     const obj = this.obj(name);
     if (!obj) return;
     const id = `${this.phaseId}:${name}`;
     const now = (): THREE.Object3D => this.obj(name) ?? obj;
-    const off = this.ctx.interaction.add({ id, get object() { return now(); }, prompt, onInteract: () => { if (once) off(); fn(); } });
+    const off = this.ctx.interaction.add({ id, get object() { return now(); }, prompt, near, onInteract: () => { if (once) off(); fn(); } });
     this.ctx.bus.once('phase:change', () => off());
   }
 
@@ -397,8 +417,8 @@ export class Script {
    * quieter voices count as well (SpeechMeter: soft speakers, distant mics). Enter skips. Once enough was heard, waits until
    * the player has finished the sentence (short pause, max 3 s) so nobody is talked over.
    */
-  async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'whisper' || c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak'): Promise<boolean> {
-    let skipped = false;
+  async speech(seconds: number, timeout: number | null = null, accept: (c: string) => boolean = (c) => c === 'whisper' || c === 'speech' || c === 'shout', goal?: string | false, sense: 'speak' | 'whisper' = 'speak', o: { noSign?: boolean } = {}): Promise<boolean> {
+    let skipped = false, done: DoneSign | undefined;
     const meter = new SpeechMeter(sense === 'whisper');
     let quiet = 0;
     const g = goal === false ? 0 : this.goal(goal ?? tr('Sprich laut ins Mikrofon'), { kind: 'do', sense, skip: this.phaseId.startsWith('act1.') });
@@ -413,8 +433,9 @@ export class Script {
     try {
       const ok = await this.until(() => meter.heard >= seconds || (skipped ||= this.skipped()), timeout);
       if (ok && !skipped) { const a0 = meter.heard; await this.until(() => quiet >= 0.4 || meter.heard - a0 > 3, 4); }
+      if (ok && !skipped && !o.noSign) done = 'ok';
       return ok;
-    } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); this.clearGoal(g); }
+    } finally { stop(); this.ctx.bus.emit('coach:progress', { value: null }); if (g) this.clearGoal(g, done); }
   }
 
   /** Ob es wirklich eine Stimme ist und kein Geräusch, entscheidet das Mikro-Modul am Klang (src/sensor/mic/evidence.ts). */

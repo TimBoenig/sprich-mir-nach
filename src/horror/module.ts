@@ -62,7 +62,7 @@ const SFX: Record<string, string> = {
   lights_out: 'power_down', eye_creak: 'door_creak', door_lock_click: 'keys', voice_lock_open: 'door_open',
   lock_release: 'door_open', barefoot_steps: 'footstep', passage_start: 'breath', blind_approach: 'footstep',
   blank_turns_to_you: 'breath', fake_whisper_ear: 'whisper', nachhall_snippets: 'whisper', room_tone_drop: 'sub_boom',
-  tape_erase: 'static_burst', sting_small: 'glitch', answer_accepted: 'gesture_ok', juna_laugh_too_long: 'child_laugh',
+  tape_erase: 'static_burst', tape_erasing_stop: 'tape_stop', sting_small: 'glitch', answer_accepted: 'gesture_ok', juna_laugh_too_long: 'child_laugh',
 };
 
 /**
@@ -123,7 +123,7 @@ export default defineModule({
 
     const tune = () => tuningFor(ctx.director.act, ctx.settings.difficulty);
     ctx.services.provide('horror', {
-      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [], quietMarginDb: tune().marginDb, mercy: rulesFor(ctx.settings.difficulty).mercy })),
+      blindPhase: o => situation(new BlindPhase({ entityId: o.id, passage: o.duration, fakes: (o.fakes ?? []).map(f => FAKE_MAP[f]), lines: o.lines ?? [], quietMarginDb: tune().marginDb, mercy: rulesFor(ctx.settings.difficulty).mercy, ...(o.closeWithin ? { closeWithinS: o.closeWithin } : {}) })),
       listen: o => situation(new Listen({ duration: o.until ? 0 : o.duration, provocations: o.provocations ?? ['question', 'bang'], lamps: o.lamps ?? ['record'], marginDb: tune().marginDb }), {
         // `until` beendet früher; ohne `until` läuft die Dauer ab.
         goal: o.until ? (() => { const t0 = ctx.time.now; return () => o.until!() || ctx.time.now - t0 >= o.duration; })() : undefined,
@@ -263,6 +263,7 @@ function dispatch(ctx: GameContext, e: HorrorEvent, clips: Map<string, AudioBuff
     case 'line': if (SPOKEN[e.id]) speakLine(ctx, SPOKEN[e.id]); else if (e.text) ui?.subtitle(e.text, { speaker: e.speaker }); break;
     case 'sound': {
       if (e.cue === 'juna_hum_true') { audio?.engine?.sfx?.play('morgenlied', { variant: 'real' }); break; }
+      if (e.cue === 'tape_erasing_step') { audio?.engine?.sfx?.play('band_lauf', { variant: String(e.step ?? 0) }); break; }
       if (e.cue.startsWith('morgenlied_wrong')) {
         // Von fern (ambient.ts) kommt es leise aus einer Richtung, sonst direkt am Ohr.
         audio?.play('hum.wrong', e.distance ? { volume: 0.5, position: around(ctx, e.angle ?? 160, e.distance, 1.5) } : undefined);

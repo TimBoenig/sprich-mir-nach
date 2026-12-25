@@ -93,6 +93,7 @@ const empfang: RoomDef = {
     { id: 'empfang_theke', type: 'rundtresen', x: 0.15, z: EMPFANG_MITTE, rot: 90 },
     { id: 'empfang_sonne', type: 'morgensonne', ...wall(empfangSize, 'w', EMPFANG_MITTE, 0, 0) },
     // Name ins Tischmikro sagen
+    { id: 'empfang_mikro', type: 'tischmikro', ...tresen(-7, 1.5) },
     { id: 'empfang_anmeldung', type: 'st_platz', ...tresen(-22, 1.5), params: { visual: 'klingel', prompt: tr('Klingeln'), dist: 0.8, lookLimit: 70 } },
     { id: 'empfang_telefon', type: 'telefon', ...tresen(34), params: { color: 'orange' } },
     { id: 'empfang_drucker', type: 'drucker', ...tresen(8) },

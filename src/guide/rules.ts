@@ -37,7 +37,7 @@ const RULES = {
   }),
   foley: () => ({
     yes: tr('Es zählt, was in der Geschichte zuerst passiert, nicht, was zuerst dasteht.'),
-    no: tr('Bei einem falschen Geräusch wird es misstrauisch, und du fängst von vorn an.'),
+    no: tr('Grüne Lampe: Das Geräusch ist auf Band. Rote Lampe: Es passt hier nicht, und es wird misstrauisch.'),
   }),
   calls: () => ({
     yes: tr('Frag nach und vergleich. Andere Worte: ein Mensch. Wort für Wort gleich: ein Band.'),

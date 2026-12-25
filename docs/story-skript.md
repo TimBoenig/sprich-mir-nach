@@ -96,7 +96,7 @@ Ton: Juna ist hinreißend. Wer ihr zuhört, mag sie. Jede Zeile beginnt mit Summ
 | A1_EMP_01 | JUNA | Guten Morgen im Studio Morgenrot! Ich bin Juna. Ich bin heute deine Stimme im Ohr, den ganzen Tag. | summt das ganze Morgenlied, zum ersten Mal vollständig |
 | A1_EMP_02 | JUNA | Du bist Nummer vierhundertsiebzehn. Das ist eine schöne Zahl. Die hatte bei uns noch niemand. | summt |
 | A1_EMP_03 | JUNA | Siehst du das kleine Mikrofon auf dem Tresen? Das ist neugierig. Sag ihm, wie du heißt. | summt. Start Aufnahme `NAME` |
-| A1_EMP_04 | UI | Sag deinen Namen ins Mikrofon. | |
+| A1_EMP_04 | UI | Sag deinen Namen. Dein eigenes Mikrofon hört zu. | |
 | A1_EMP_05 | JUNA | Schön. Den hebe ich gut auf. | summt. Nach erkannter Stimme. Sie wiederholt den Namen nicht |
 | A1_EMP_06 | JUNA | Du darfst ruhig lauter. Hier hört dich keiner außer mir. | summt. Falls zu leise |
 | A1_EMP_07 | UI | Und einmal zum Aufschreiben: Wie sollen wir dich nennen? | Textfeld, darf leer bleiben. Im Stream-Modus ausgeblendet |
@@ -361,7 +361,7 @@ Neu in Fassung 3. Der Nachhall glaubt, was er hört. Also spielt der Spieler ihm
 | A2_FOL_02 | JUNA | Es sieht nicht, wo du bist. Es glaubt, was es hört. Wenn wir ihm vorspielen, dass du nach Hause gehst, sucht es dich draußen. Und nicht hier. | summt. In der Kammer |
 | A2_FOL_05 | JUNA | Auf dem Ständer liegt ein altes Hörspiel. Lies es, und mach genau die Geräusche, die darin passieren. Es hört ab jetzt zu. | summt |
 | A2_FOL_06 | NACHHALL | Das / klang / nicht / nach / Ge-hen. | falsches Geräusch |
-| A2_FOL_07 | JUNA | Es war fast überzeugt. Noch mal von vorn. Lies genau, was zuerst passiert. | summt zwei Töne. Nach einem Fehler |
+| A2_FOL_07 | JUNA | Es war fast überzeugt. Noch mal von vorn. Lies genau, was zuerst passiert. | summt zwei Töne. Nur auf „Vollabgleich“, nach dem ersten Fehler |
 | A2_FOL_08 | JUNA | Fehlt nur noch der Mensch. Stell dich ans Mikrofon und atme aus. Laut. So wie man ausatmet, wenn man endlich zu Hause ist. | summt. Nach dem fünften Geräusch |
 | A2_FOL_12 | JUNA | Es hat dir geglaubt. Es sucht dich auf der Straße. Das macht deine Kopie ein Stück leerer. | summt. Erfolg, Zahl sinkt |
 | A2_FOL_13 | JUNA | Warte. Das Band ist mitgelaufen. Hör es dir an. | summt, unsicher. Danach laufen alle Geräusche noch einmal, und am Ende eines, das niemand gemacht hat |
@@ -372,6 +372,9 @@ Neu in Fassung 3. Der Nachhall glaubt, was er hört. Also spielt der Spieler ihm
 | A2_FOL_L_THUNDER | UI | Donner | Name des Geräuschs |
 | A2_FOL_L_DOOR | UI | Tür | Name des Geräuschs |
 | A2_FOL_L_LIST | UI | Auf Band: {liste} | Einblendung nach jedem Geräusch |
+| A2_FOL_L_SCHON | UI | „{klang}“ ist schon auf Band. | noch einmal dasselbe Geräusch, kostet nichts |
+| A2_FOL_L_NEIN | UI | „{klang}“ passt hier nicht. Der Rest bleibt auf Band. | falsches Geräusch |
+| A2_FOL_L_NEU | UI | „{klang}“ passt hier nicht. Das Band ist wieder leer. | falsches Geräusch auf „Vollabgleich“ |
 | FUND_14_D | SCHILD | Frau Holm hat Feierabend. Sie geht die Treppe hinunter, aber vorher legt sie den Schlüssel auf den Tisch, denn sie braucht ihn nicht mehr. Draußen knirscht der Weg unter ihren Schuhen. Die Tür hat sie offen gelassen. Erst als es donnert, fällt sie zu. Dann atmet Frau Holm aus. | Lösung: Schlüssel, Treppe, Kies, Donner, Tür |
 
 ### A2.6d Dunkelkammer

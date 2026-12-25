@@ -39,6 +39,16 @@ Bus-Ereignis `story:goal` (`StoryGoal` in `src/story/script.ts`): `{ id, text?, 
 - `s.brief(rule)` (Bus `guide:brief`) und `s.count(n, max, text?)` (Bus `guide:count`), siehe oben.
 - Ziele gelten nur in ihrem Story-Abschnitt.
 
+## Hat es geklappt? (25.12.2026)
+
+Regel für jede Aufgabe: Der Spieler merkt sofort, ob es geklappt hat, und wenn nicht, was falsch war. Kein Druck auf E verfällt still.
+
+- **Sensor-Aufgaben** (`s.task` mit `sense`, `s.speech`): Bei Erfolg steht 1,4 s lang „✓ Geschafft“ an der Stelle der Sensor-Anzeige, bei Nicken und Kopfschütteln das, was verstanden wurde. Das macht `doneSign` in `script.ts` von selbst, wenn die Aufgabe `true`, `{ ok: true }`, `'passed'`, `'nod'` oder `'shake'` zurückgibt. Wer Ziele von Hand setzt, ruft `s.clearGoal(id, 'ok')`.
+- **Augen zu oder Hand vor der Kamera** (`eyes`, `cover`): dazu der Signalton `signal_ok`. Den lernt man beim Schlafbild in Akt 1.
+- **`noSign: true`**, wenn Mitmachen etwas kostet (Abgleich an der Tür), sofort ein Schreck folgt oder die Szene selbst zählt. `true` darf nur „gelungen“ heißen, nicht „fertig“: sonst lobt das Spiel einen Fehler.
+- **Rätsel mit mehreren Schritten**: richtig und falsch sofort und an Ort und Stelle zeigen (Hörspiel: Schild am Gerät wird grün oder rot), Drücke in eine Schlange stellen statt sie während einer Ansage zu verwerfen.
+- **Sitzplätze** bekommen `near: SEAT`: Davorstehen genügt, niemand muss nach unten auf den Hocker zielen.
+
 ## Mit den Augen eines Neulings prüfen
 
 `node tools/playtest/neuling.mjs` spielt alles durch und schreibt je Stück mit, was auf dem Bildschirm steht (`playtest-out/neuling/*.txt`: Untertitel, Kasten, Regel, Tipp, Grund der Prozente). Im Terminal steht, wo man sechs Sekunden oder länger frei herumläuft und der Kasten leer ist. `--bilder` legt je Ziel ein Bild dazu. Nach Änderungen an Texten und Zielen einmal lesen, als kennte man das Spiel nicht.

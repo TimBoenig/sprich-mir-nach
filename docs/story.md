@@ -518,7 +518,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 | Abschnitt | Wo | Was passiert | Wendung |
 |---|---|---|---|
-| `act2.foley` | Geräuschkammer | Fünf Geräusche nachmachen, dann einem Film die Stimme geben (Abschnitt 30) | Auf dem Band sind sechs Geräusche statt fünf |
+| `act2.foley` | Geräuschkammer | Fünf Geräusche nachmachen (Schilder an den Geräten zeigen grün oder rot, Richtiges bleibt außer auf „Vollabgleich“ auf Band), dann einem Film die Stimme geben (Abschnitt 30) | Auf dem Band sind sechs Geräusche statt fünf |
 | `act3.calls` | Empfang | Das Telefon klingelt. Nach jedem Anruf „Wie bitte?“ fragen: andere Worte heißt Mensch, Wort für Wort gleich heißt Band. Nicken hält die Leitung, Kopfschütteln legt auf | Der letzte Anrufer antwortet mit dem „Wie bitte?“ des Spielers. Wer Helga und das Taxi durchlässt, trifft sie in Ende A wieder |
 | `act3.mask` | Maske | Sechs Gipsmasken, fünf behaupten Margit zu sein. Buch und Sprachnotizen verraten die echte. Danach vier Witze lang ernst bleiben | Diesmal ist Lächeln der Fehler |
 | `act3.show` | Sendesaal | „Sprich mir nach“ live: gehorchen nur, wenn Juna vorher summt. 11 Runden, dazwischen eine Publikumsrunde | Bei Fehlern steht jemand im Publikum auf; wer spricht, hört sich im Chor |

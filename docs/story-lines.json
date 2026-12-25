@@ -277,7 +277,7 @@
   {
    "id": "A1_EMP_04",
    "speaker": "UI",
-   "text": "Sag deinen Namen ins Mikrofon.",
+   "text": "Sag deinen Namen. Dein eigenes Mikrofon hört zu.",
    "section": "A1.2 Empfang (R02)"
   },
   {
@@ -1619,7 +1619,7 @@
    "speaker": "JUNA",
    "text": "Es war fast überzeugt. Noch mal von vorn. Lies genau, was zuerst passiert.",
    "section": "A2.6c Geräuschkammer",
-   "direction": "summt zwei Töne. Nach einem Fehler",
+   "direction": "summt zwei Töne. Nur auf „Vollabgleich“, nach dem ersten Fehler",
    "hum": true
   },
   {
@@ -1695,6 +1695,27 @@
    "text": "Auf Band: {liste}",
    "section": "A2.6c Geräuschkammer",
    "direction": "Einblendung nach jedem Geräusch"
+  },
+  {
+   "id": "A2_FOL_L_SCHON",
+   "speaker": "UI",
+   "text": "„{klang}“ ist schon auf Band.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "noch einmal dasselbe Geräusch, kostet nichts"
+  },
+  {
+   "id": "A2_FOL_L_NEIN",
+   "speaker": "UI",
+   "text": "„{klang}“ passt hier nicht. Der Rest bleibt auf Band.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "falsches Geräusch"
+  },
+  {
+   "id": "A2_FOL_L_NEU",
+   "speaker": "UI",
+   "text": "„{klang}“ passt hier nicht. Das Band ist wieder leer.",
+   "section": "A2.6c Geräuschkammer",
+   "direction": "falsches Geräusch auf „Vollabgleich“"
   },
   {
    "id": "FUND_14_D",
