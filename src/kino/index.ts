@@ -22,8 +22,8 @@ export interface Card {
   text?: string;
   /** Sekunde in der Einstellung. Standard 0.4, bis 0.4 vor Schluss. */
   at?: number; until?: number;
-  /** Standard 'corner' (unten links). 'title' ist groß in der Mitte, für Spieltitel und Schlussschrift. */
-  place?: 'corner' | 'title';
+  /** Standard 'corner' (unten links). 'title' ist groß in der Mitte, für Spieltitel und Schlussschrift. 'tafel' ist die Bauchbinde des Studios, wie seine Schilder im Haus. */
+  place?: 'corner' | 'title' | 'tafel';
 }
 export interface Shot {
   seconds: number;
@@ -88,6 +88,13 @@ const CSS = `
 .kino .card span { display: block; font-size: clamp(18px, 2vw, 36px); letter-spacing: .04em; }
 .kino .card.title { max-width: none; left: 0; right: 0; bottom: 0; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transition-duration: .12s; }
 .kino .card.title b { font-size: clamp(34px, 8vw, 132px); letter-spacing: .12em; text-shadow: 2px 0 rgba(255,60,50,.55), -2px 0 rgba(70,190,255,.45), 0 0 34px rgba(255,150,70,.35); }
+.kino .card.tafel { left: 5vw; bottom: 15vh; padding: 1.5vh 2.2vw 1.6vh 7.4vw; background: linear-gradient(#a63a24 0 33%, #c9672a 0 66%, #dfa23c 0) top / 100% 9px no-repeat, #e6d7b0; color: #33231a; text-shadow: none;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; opacity: 1; clip-path: inset(0 100% 0 0); transition: clip-path .45s cubic-bezier(.3,0,.2,1); box-shadow: 0 6px 0 rgba(0,0,0,.28); }
+.kino .card.tafel::before { content: ''; position: absolute; left: 1.7vw; bottom: 2.2vh; width: 4.2vw; height: 2.1vw; border-radius: 4.2vw 4.2vw 0 0;
+  background: radial-gradient(circle at 50% 100%, #c9672a 0 .5vw, #e6d7b0 0 .85vw, #dfa23c 0 1.25vw, #c9672a 0 1.68vw, #a63a24 0); }
+.kino .card.tafel.on { clip-path: inset(0 0 -10px 0); }
+.kino .card.tafel b { font-weight: 800; font-size: clamp(24px, 2.9vw, 56px); line-height: 1.15; letter-spacing: 0; }
+.kino .card.tafel span { font-weight: 600; font-size: clamp(16px, 1.55vw, 30px); letter-spacing: 0; color: #2b6468; }
 .kino .skip { position: absolute; right: 24px; top: 16px; color: #f3e6c4; opacity: 0; font: 20px 'VT323', 'Courier New', ui-monospace, monospace; letter-spacing: .05em; transition: opacity .6s; }
 .kino .skip.on { opacity: .55; }
 `;
@@ -158,6 +165,7 @@ export default defineModule({
         const s = shots[i], c = s.card;
         card.classList.remove('on');
         card.classList.toggle('title', c?.place === 'title');
+        card.classList.toggle('tafel', c?.place === 'tafel');
         card.replaceChildren();
         if (c) for (const [tag, text] of [['small', c.kicker], ['b', c.title], ['span', c.text]] as const) if (text) { const e = document.createElement(tag); e.textContent = text; card.append(e); }
         ctx.render.stage = s.scene ?? null;

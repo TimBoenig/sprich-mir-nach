@@ -737,3 +737,13 @@ Anlass: Tim, 23.12.: 8,5 von 10, und Szenen, über die man redet. Drei vorhanden
 **Abstand.** Der erste liegt in der Mitte von Akt 2, der zweite in der Mitte von Akt 3, der dritte an dessen Ende. Jeder braucht den davor: Der Film liefert die Rufe für das Versteck und den Schrei für das Bild.
 
 **Ohne Kamera, ohne Stimme.** Ohne Kamera und im Streamer-Modus zeigt der Monitor die Spielfigur, wie die Kamera im Haus sie sieht. Wer an einer Marke schweigt, bekommt einen stummen Film, und die Kopie wird leerer. Wer nicht zählt, für den wird geklopft statt gezählt.
+
+## 33. Worum es geht, in Bildern (25.12.)
+
+Anlass: Der erste fremde Spieler wusste nach 17 Minuten nicht sicher, was mit der Kopie ist, und nach 40 Minuten nur, dass man in einem Haus eingesperrt ist. Gesagt wurde es oft genug, aber nur gesagt. Jetzt sieht man es dreimal, ohne neue Sprechzeilen:
+
+1. **Einleitung:** ein Gast und seine Kopie nebeneinander. Er hört auf zu lächeln, sie nicht.
+2. **Schautafel im Empfang**, neben der Marke fürs Lächelfoto (`empfang_schautafel`): „So entsteht Ihr Andenken“, vier Bilder. Über dem vierten klebt eine Sonne: „Lassen Sie sich überraschen!“
+3. **Dieselbe Tafel im Hinterhaus** (`hinterhaus_schautafel`), Fassung für das Personal, am Ende des Wegs, auf dem Juna die Prozentzahl erklärt. Viertes Bild: „Ihre Kopie geht. Sie bleiben.“
+
+Auf beiden Tafeln ist der Gast petrol und die Kopie orange (`props/schautafel.ts`).

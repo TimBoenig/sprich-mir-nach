@@ -13,6 +13,8 @@ const karte = (id: string, x: number, z: number, y: number, rot: number, name: s
 
 export const CLUE_PROPS: Record<string, PropDef[]> = {
   empfang: [
+    // Worum es geht, in vier Bildern. Das letzte ist zugeklebt. Neben der Marke fürs Lächelfoto, in der Einleitung zwischen Gast und Kopie
+    { id: 'empfang_schautafel', type: 'schautafel', x: 5.52, z: 0.004, y: 1.68, rot: 0, params: { w: 0.8 } },
     { id: 'fund_einladung', type: 'gegenstand', x: 1.68, z: 2.2, y: 1.06, rot: 100, params: { form: 'postkarte', bild: 'haus', name: tr('Einladung'), tags: ['fund'] } },
     band('fund_m2', 1.1, 3.46, 1.06, 30),
   ],
@@ -22,7 +24,9 @@ export const CLUE_PROPS: Record<string, PropDef[]> = {
     { id: 'fund_foto_juna', type: 'bild', x: 0.02, z: 4.44, y: 1.62, rot: 90, params: { w: 0.44, h: 0.37, motif: 'sonne', bild: 'kinderfunk' } },
     { id: 'fund_foto_schild', type: 'schild', x: 0.02, z: 4.44, y: 1.36, rot: 90, params: { text: tr('Kinderfunk 1972'), w: 0.4, aspect: 5 } },
   ],
+  // Dieselbe Schautafel wie im Empfang, hier mit offenem vierten Bild, am Ende des Wegs
   hinterhaus: [
+    { id: 'hinterhaus_schautafel', type: 'schautafel', x: 9.996, z: 1.0, y: 1.71, rot: -90, params: { w: 1.02, offen: true } },
     { id: 'fund_zeitung', type: 'aushang', x: 7.7, z: 0.085, y: 1.45, rot: 0, params: { text: tr('17. November 1979\nRundfunksprecherin\nverunglückt'), w: 0.44, ratio: 1.35, bild: 'juna', bildH: 0.5, grau: true } },
     { id: 'fund_hausordnung', type: 'schild', x: 6.4, z: 1.98, y: 1.45, rot: 180, params: { text: tr('Hausordnung\nfür das Personal\n1986'), w: 0.46, aspect: 1.3, art: 'zettel' } },
   ],

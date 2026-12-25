@@ -8,7 +8,7 @@
    "speaker": "FILM",
    "text": "Guten Tag! Wenn Sie dieses Band hören, sind Sie schon auf dem Weg zu uns.",
    "section": "A0.0 Einleitung: das Band aus dem Umschlag",
-   "direction": "über dem Film `vorspann`, ab der Kassette"
+   "direction": "Beifahrersitz, sobald die Taste am Rekorder fällt"
   },
   {
    "id": "A0_EIN_02",
@@ -29,7 +29,7 @@
    "speaker": "FILM",
    "text": "Wir bauen von Ihnen ein Andenken: eine Kopie, die spricht wie Sie und lächelt wie Sie.",
    "section": "A0.0 Einleitung: das Band aus dem Umschlag",
-   "direction": "Musterfigur"
+   "direction": "ein Gast und seine Kopie, die ihm alles nachmacht"
   },
   {
    "id": "A0_EIN_05",
@@ -50,21 +50,21 @@
    "speaker": "FILM",
    "text": "Juna führt Sie durch das Haus. Sprechen Sie ihr einfach nach. Bis Mittag sind Sie wieder daheim.",
    "section": "A0.0 Einleitung: das Band aus dem Umschlag",
-   "direction": "Gang"
+   "direction": "Lautsprecher, dann den Gang entlang"
   },
   {
    "id": "A0_EIN_08",
    "speaker": "FILM",
    "text": "Vierhundertsechzehn Gäste waren vor Ihnen hier.",
    "section": "A0.0 Einleitung: das Band aus dem Umschlag",
-   "direction": "Porträtwand, leerer Rahmen 0417"
+   "direction": "Porträtwand"
   },
   {
    "id": "A0_EIN_09",
    "speaker": "FILM",
    "text": "Alle sind noch da.",
    "section": "A0.0 Einleitung: das Band aus dem Umschlag",
-   "direction": "leiser, lächelt weiter. Dunkles Lager, alle Köpfe drehen sich zur Kamera"
+   "direction": "leiser, lächelt weiter. Leerer Rahmen 0417, das Band leiert, das Licht geht aus"
   },
   {
    "id": "A0_REAL_01",
@@ -9904,7 +9904,7 @@
   {
    "id": "ZWECK_1",
    "speaker": "UI",
-   "text": "Ich bin zu einem Aufnahmetag eingeladen. Bis Mittag bin ich wieder daheim.",
+   "text": "Heute wird hier eine Kopie von mir gebaut, aus meiner Stimme und meinem Gesicht. Bis Mittag bin ich wieder daheim.",
    "section": "Fassung 9: Ein Ziel, ein Grund",
    "direction": "Überblick, Akt 1"
   },
