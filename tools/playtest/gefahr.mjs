@@ -31,7 +31,8 @@ const FAELLE = {
       return goal?.rule === 'lures' && m.zu < 2 ? m.klinke(g, api, m.zu ? 'lure.door2' : 'lure.door1') : false;
     } },
   'margit-blinzelt': { from: 'act2.kitchen', to: 'act2.foley', gut: (r) => r.tode === 1 && r.fertig,
-    spiel: (g, goal, api, m) => { if (goal?.rule !== 'margit' || m.tode) return false; api.release(); if (window.__bot.frames % 30 === 0) api.tap('KeyJ'); return true; } },
+    // Während Juna erklärt, ist Margit noch harmlos: stehen bleiben, sonst ist der Testspieler vorher zur Tür hinaus
+    spiel: (g, goal, api, m) => { if (goal?.target !== 'zone.hall' || m.tode) return false; api.release(); if (window.__bot.frames % 30 === 0) api.tap('KeyJ'); return true; } },
   'rohlinge-blinzelt': { from: 'act2.blanks', to: 'act2.listen1', gut: (r) => r.tode === 1 && r.fertig,
     spiel: (g, goal, api, m) => { if (goal?.rule !== 'blanks' || m.tode) return false; api.release(); if (window.__bot.frames % 12 === 0) api.tap('KeyJ'); return true; } },
   'strom-blinzelt': { from: 'act3.blackout', to: 'act3.boiler', gut: (r) => r.tode === 1 && r.fertig,

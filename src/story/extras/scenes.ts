@@ -55,12 +55,12 @@ export async function interimCheck(s: Script): Promise<void> {
   s.brief('offer');
   await s.say('A2_ZWI_01');
   await s.say('A2_ZWI_02');
-  const smiled = await s.task(T('ZIEL_ZWI_1'), () => s.hold(() => ctx.sensors.camera.smiling, 0.8, 8), { kind: 'do', sense: 'smile', rule: 'offer' });
+  const smiled = await s.task(T('ZIEL_ZWI_1'), () => s.hold(() => ctx.sensors.camera.smiling, 0.8, 8), { kind: 'do', sense: 'smile', rule: 'offer', noSign: true }); // Mitmachen kostet: kein „Geschafft“
   if (smiled) ctx.completeness.give('give.smile', 2); else await s.say('A2_ZWI_10');
   s.cue('sfx:camera_flash');
   await s.say('A2_ZWI_03');
   await s.say('A2_ZWI_04');
-  const spoke = await s.speech(0.5, 8, undefined, T('ZIEL_ZWI_2'));
+  const spoke = await s.speech(0.5, 8, undefined, T('ZIEL_ZWI_2'), 'speak', { noSign: true });
   if (spoke) ctx.completeness.give('give.noise', 2); else await s.say('A2_ZWI_10');
   await s.say('A2_ZWI_05');
   await s.clip('NAME');
@@ -133,7 +133,11 @@ export const extraPhases: PhaseDef[] = [
     };
     if (await s.task(T('ZIEL_KUE_3'), () => s.until(sees, 8), { kind: 'do' })) shock(s, 'kueche_margit', 0.9);
     if (DEMO) { await demoSchnitt(s); return; }
-    if (!stand) void s.say('A2_KUE_05', { wait: false }).catch(() => {});
+    // Erst zu Ende erklären, dann zählt es. Wer schon losgeht, darf das.
+    if (!stand) {
+      s.brief('margit');
+      await s.lead('zone.hall', T('ZIEL_KUE_4'), () => s.say('A2_KUE_05'), { soft: true });
+    }
     s.ui('A2_KUE_06');
     // Sie kommt näher, wenn der Spieler blinzelt oder wegsieht. Summen lässt sie schlafen.
     let steps = 0, awayFor = 0, grace = 3.5, said = false, caught = false, rest = 0;

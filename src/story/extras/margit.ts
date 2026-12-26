@@ -75,7 +75,7 @@ export const margit: PhaseDef = scene('act4.margit', 'act4', { spawn: 'hall', ne
   s.cue('actor.place:margit_tuer', { room: 'empfang', x: 4.1, z: 3.0, rot: 180, params: { wer: 'margit' } });
   // Bis man ihr Gesicht und Namen gibt, bleibt sie leer, auch wenn es heller wird
   move(s, 'margit_tuer', 'setZustand', 'leer');
-  await s.reach('zone.reception', { fallbackWait: 1, goal: tr('Geh zum Empfang. Dort ist die Tür nach draußen.') });
+  await s.reach('zone.reception', { fallbackWait: 1, goal: tr('Geh zum Empfang. Dort ist die Tür nach draußen') });
   shock(s, 'margit_steht', 0.4);
   s.cue('sfx:gong');
   await s.say('A4_UHR_05');

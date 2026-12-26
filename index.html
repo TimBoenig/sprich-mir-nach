@@ -13,31 +13,107 @@
       #game canvas { display: block; width: 100%; height: 100%; }
       #ui-root { position: fixed; inset: 0; pointer-events: none; }
       #ui-root > * { pointer-events: auto; }
-      #laden { --k: 0.1; position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; background: #050403; color: #f3e6c4; font: 20px/1.5 ui-monospace, Menlo, Consolas, monospace; }
-      #laden b { font-size: clamp(26px, 5vw, 48px); line-height: 1.1; letter-spacing: 0.08em; }
-      #laden i { display: block; width: min(320px, 70vw); height: 10px; border: 2px solid #f3e6c4; padding: 2px; overflow: hidden; }
-      #laden i::before { content: ''; display: block; height: 100%; background: #f2a03d; transform: scaleX(var(--k)); transform-origin: 0 50%; transition: transform 0.4s; }
-      #laden span { max-width: 34em; animation: laden 1.6s ease-in-out infinite alternate; }
-      #laden.fehler i { display: none; }
-      #laden.fehler span { animation: none; }
-      @keyframes laden { from { opacity: 0.55; } to { opacity: 1; } }
+      /* Ladebildschirm: Titel und Schrift stehen genau dort, wo gleich das Hauptmenü erscheint (src/ui/styles.css).
+         Bewegt wird nur über transform und opacity: Das läuft weiter, auch wenn das Spiel gerade sekundenlang rechnet. */
+      @font-face { font-family: 'VT323'; font-display: swap; src: url('./node_modules/@fontsource/vt323/files/vt323-latin-400-normal.woff2') format('woff2'); }
+      @font-face { font-family: 'Alfa Slab One'; font-display: swap; src: url('./node_modules/@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2') format('woff2'); }
+      @font-face { font-family: 'Special Elite'; font-display: swap; src: url('./node_modules/@fontsource/special-elite/files/special-elite-latin-400-normal.woff2') format('woff2'); }
+      #laden { --k: 0.03; --t: 0.6s; position: fixed; inset: 0; z-index: 1000; overflow: hidden; box-sizing: border-box; display: flex; align-items: center; padding: 3.3em 5.5vw 2.9em; color: #f2ead8; background: radial-gradient(ellipse at 72% 50%, #2a1710 0, #120a08 38%, #050403 75%); font: 400 calc(max(18px, 2.2vh) * 1.35)/1.15 'VT323', 'Courier New', ui-monospace, monospace; letter-spacing: .04em; transition: opacity .45s; }
+      #laden.weg { opacity: 0; pointer-events: none; }
+      #laden * { box-sizing: border-box; }
+      #laden::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px); }
+      #laden .oben { position: absolute; left: 5.5vw; top: 1em; font-size: 1.3em; letter-spacing: .08em; }
+      #laden .text { position: relative; z-index: 1; width: min(20em, 41vw); }
+      #laden small { display: block; font-size: 1em; letter-spacing: .34em; text-transform: uppercase; white-space: nowrap; color: #ffb24a; }
+      #laden b { display: block; margin: .08em 0 .3em; font: 400 clamp(2.4em, 7.2vw, 4.4em)/.92 'Alfa Slab One', 'Rockwell Extra Bold', Georgia, serif; letter-spacing: .01em; color: #fff3d6; max-width: 7.2em; text-shadow: 3px 0 rgba(255,50,50,.7), -3px 0 rgba(50,210,255,.6); text-wrap: balance; }
+      #laden i { display: block; height: .62em; border: 2px solid #f2ead8; padding: 2px; overflow: hidden; }
+      #laden i::before { content: ''; display: block; height: 100%; background: #ffb24a; transform: scaleX(var(--k)); transform-origin: 0 50%; transition: transform var(--t) ease-out; }
+      #laden span { display: block; margin: .5em 0 0; opacity: .62; }
+      #laden .worte { position: relative; height: 3.6em; margin: 1.1em 0 0; font-size: 1.15em; }
+      #laden .worte p { position: absolute; inset: 0; margin: 0; opacity: 0; animation: lade-wort 33s linear infinite; }
+      @keyframes lade-wort { 0% { opacity: 0; } 1.5%, 15% { opacity: 1; } 16.6%, 100% { opacity: 0; } }
+      #laden .kassette { position: absolute; right: 6vw; top: 50%; width: min(46vw, 82vh); aspect-ratio: 1.58; transform: translateY(-50%) rotate(-3deg); border-radius: 3.5% / 5.5%; background: linear-gradient(170deg, #3b3430, #1d1917 55%, #14110f); box-shadow: 0 1.2em 3em #000, inset 0 2px 0 rgba(255,240,210,.22), inset 0 -3px 0 rgba(0,0,0,.6); font-size: calc(min(46vw, 82vh) / 26); }
+      #laden .etikett { position: absolute; left: 6%; right: 6%; top: 8%; height: 64%; border-radius: .4em; background: linear-gradient(0deg, #b8331f 0 9%, #e2702a 9% 18%, #f0b045 18% 27%, #e8dcbc 27%); color: #33241a; font-family: 'Special Elite', 'Courier New', monospace; letter-spacing: 0; box-shadow: inset 0 0 1.6em rgba(110,70,25,.35); }
+      #laden .etikett em { position: absolute; left: 4%; right: 21%; top: 6%; font-style: normal; font-size: 1.25em; line-height: 1.5; border-bottom: 1px solid rgba(51,36,26,.5); white-space: nowrap; }
+      #laden .etikett u { position: absolute; left: 3%; bottom: 31%; text-decoration: none; font-size: 1.1em; }
+      #laden .fenster { position: absolute; left: 21%; right: 21%; top: 34%; height: 28%; border-radius: 1.6em; overflow: hidden; background: #0c0908; box-shadow: 0 0 0 .28em #241d19, 0 2px 0 .3em rgba(255,255,255,.12); }
+      #laden .spule { position: absolute; top: 50%; width: 0; height: 0; }
+      #laden .spule.l { left: 21%; } #laden .spule.r { left: 79%; }
+      #laden .wickel, #laden .nabe { position: absolute; border-radius: 50%; }
+      #laden .wickel { width: 11em; height: 11em; margin: -5.5em; background: repeating-radial-gradient(circle, #4a2c1c 0 .09em, #35200f .09em .2em); transition: transform var(--t) ease-out; }
+      #laden .l .wickel { transform: scale(calc(1 - .58 * var(--k))); }
+      #laden .r .wickel { transform: scale(calc(.42 + .58 * var(--k))); }
+      #laden .nabe { width: 3.8em; height: 3.8em; margin: -1.9em; background: radial-gradient(circle, #0c0908 0 34%, transparent 35%), repeating-conic-gradient(#0c0908 0 16deg, #efe6cf 16deg 60deg); box-shadow: 0 0 0 .34em #efe6cf; animation: lade-dreh 3.2s linear infinite; }
+      @keyframes lade-dreh { to { transform: rotate(-360deg); } }
+      #laden .fuss { position: absolute; left: 17%; right: 17%; bottom: 0; height: 21%; clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); background: linear-gradient(#2f2824, #1a1614); }
+      #laden .fuss::before { content: ''; position: absolute; left: 14%; right: 14%; top: 38%; height: .9em; background: radial-gradient(circle at .45em 50%, #050403 .42em, transparent .45em), radial-gradient(circle at calc(100% - .45em) 50%, #050403 .42em, transparent .45em), radial-gradient(circle at 50% 50%, #050403 .3em, transparent .33em); }
+      /* Der Aufkleber lächelt mit geschlossenen Augen. Wer lange genug wartet, wird angesehen. */
+      #laden .sonne { position: absolute; right: 2%; top: 4%; width: 3.9em; height: 3.9em; }
+      #laden .sonne svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #laden .sonne .zu { animation: lade-auf .12s 8s linear reverse both; }
+      #laden .sonne .auf { animation: lade-auf .12s 8s linear both; }
+      #laden.wach .sonne svg { animation-delay: 0s; }
+      @keyframes lade-auf { from { opacity: 0; } to { opacity: 1; } }
+      #laden.fehler i, #laden.fehler .worte { display: none; }
+      #laden.fehler .nabe { animation: none; }
+      #laden.fehler span { opacity: 1; font-size: 1.1em; }
+      #laden.wach i { visibility: hidden; }
+      #laden.schlicht { font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif; letter-spacing: .01em; font-size: max(18px, 2.2vh); }
+      @media (max-aspect-ratio: 1/1) {
+        #laden { align-items: flex-end; padding-bottom: 12vh; }
+        #laden .text { width: min(20em, 100%); }
+        #laden .kassette { width: 84vw; right: 8vw; top: 28%; font-size: calc(84vw / 26); }
+      }
+      @media (max-height: 640px) and (min-aspect-ratio: 1/1) {
+        #laden { padding-top: 0; padding-bottom: 0; }
+        #laden .oben { display: none; }
+        #laden b { font-size: min(7.2vw, 11vh); }
+        #laden small { letter-spacing: .2em; }
+      }
+      @media (prefers-reduced-motion: reduce) { #laden .nabe { animation-duration: 12s; } }
     </style>
   </head>
   <body>
     <div id="game"></div>
     <div id="ui-root"></div>
-    <div id="laden" role="status"><b></b><i></i><span></span></div>
+    <div id="laden" role="status">
+      <div class="oben" aria-hidden="true">▶ PLAY</div>
+      <div class="kassette" aria-hidden="true">
+        <div class="etikett"><em></em><u>0417</u><div class="sonne"><svg class="zu" viewBox="0 0 40 40"><path d="M20 0l3 7 6-5 0 7 7-2-3 7 7 1-6 5 6 5-7 1 3 7-7-2 0 7-6-5-3 7-3-7-6 5 0-7-7 2 3-7-7-1 6-5-6-5 7-1-3-7 7 2 0-7 6 5z" fill="#e2702a"/><circle cx="20" cy="20" r="11.5" fill="#f5b83d"/><g fill="none" stroke="#33241a" stroke-width="1.5" stroke-linecap="round"><path d="M13.5 23.5q6.5 6.5 13 0"/><path d="M13.5 17.5q2-2.5 4 0M22.5 17.5q2-2.5 4 0"/></g></svg><svg class="auf" viewBox="0 0 40 40"><path d="M20 0l3 7 6-5 0 7 7-2-3 7 7 1-6 5 6 5-7 1 3 7-7-2 0 7-6-5-3 7-3-7-6 5 0-7-7 2 3-7-7-1 6-5-6-5 7-1-3-7 7 2 0-7 6 5z" fill="#e2702a"/><circle cx="20" cy="20" r="11.5" fill="#f5b83d"/><g fill="none" stroke="#33241a" stroke-width="1.5" stroke-linecap="round"><path d="M13.5 23.5q6.5 6.5 13 0"/><g fill="#fffbf2" stroke-width=".9"><circle cx="15.5" cy="17" r="3"/><circle cx="24.5" cy="17" r="3"/></g><path stroke-width="2.4" d="M15.5 17h.01M24.5 17h.01"/></g></svg></div></div>
+        <div class="fenster"><div class="spule l"><div class="wickel"></div><div class="nabe"></div></div><div class="spule r"><div class="wickel"></div><div class="nabe"></div></div></div>
+        <div class="fuss"></div>
+      </div>
+      <div class="text"><small></small><b></b><i></i><span></span><div class="worte" aria-hidden="true"></div></div>
+    </div>
     <script>
       // Läuft vor dem Spiel und auch in alten Browsern. Sprache wie in src/i18n/boot.ts.
       (function () {
-        var box = document.getElementById('laden'), de = /^de/i.test(navigator.language || 'de');
-        try { var l = JSON.parse(localStorage.getItem('horrorgame.settings.v1') || '{}').language; if (l) de = l === 'de'; } catch (e) {}
+        var box = document.getElementById('laden'), de = /^de/i.test(navigator.language || 'de'), again = false;
+        try {
+          var set = JSON.parse(localStorage.getItem('horrorgame.settings.v1') || '{}');
+          if (set.language) de = set.language === 'de';
+          if (set.plainFont) box.className = 'schlicht';
+          again = !!localStorage.getItem('horrorgame.save.v1');
+        } catch (e) {}
         function say(text) { box.querySelector('span').textContent = text; }
-        box.querySelector('b').textContent = de ? 'SPRICH MIR NACH' : 'SAY IT BACK';
+        box.querySelector('small').textContent = de ? 'Studio Morgenrot zeigt' : 'Studio Morgenrot presents';
+        box.querySelector('b').textContent = box.querySelector('em').textContent = de ? 'SPRICH MIR NACH' : 'SAY IT BACK';
+        var first = again ? (de ? 'Da bist du ja wieder. Wir haben deinen Platz freigehalten.' : 'There you are again. We kept your seat free.')
+          : (de ? 'Setz Kopfhörer auf und mach das Licht aus.' : 'Put on headphones and turn off the lights.');
+        (de ? [first, 'Das Mikrofon spielt mit. Dein Ton verlässt nie dein Gerät.', 'Mit Kamera wirkt es am stärksten. Auch dein Bild bleibt bei dir.', 'Das Spiel speichert von selbst.', 'Bitte sprich noch nicht.', 'Wir haben schon angefangen.']
+          : [first, 'The microphone plays along. Your sound never leaves your device.', 'It works best with a camera. Your picture stays with you too.', 'The game saves on its own.', 'Please do not speak yet.', 'We have already started.']
+        ).forEach(function (text, i) {
+          var p = document.createElement('p');
+          p.textContent = text;
+          p.style.animationDelay = i * 5.5 + 's';
+          box.querySelector('.worte').appendChild(p);
+        });
+        // Bis das Spiel selbst meldet, wie weit es ist, läuft das Band schon einmal langsam an.
+        setTimeout(function () { if (box.style.getPropertyValue('--k')) return; box.style.setProperty('--t', '8s'); box.style.setProperty('--k', '0.28'); }, 50);
         say(de ? 'Das Band wird eingelegt …' : 'Loading the tape …');
         function fail() {
           if (!document.getElementById('laden') || window.__game) return;
-          box.className = 'fehler';
+          box.className += ' fehler';
           say(de ? 'Das Spiel konnte nicht geladen werden. Prüfe die Verbindung und lade die Seite neu. Hilft das nicht, nimm eine aktuelle Fassung von Chrome, Edge, Firefox oder Safari.'
             : 'The game could not be loaded. Check your connection and reload the page. If that does not help, use a current version of Chrome, Edge, Firefox or Safari.');
         }

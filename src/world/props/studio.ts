@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { ball, capsule, cyl, disc, label, part, put, rbox, torus } from '../build/shapes';
 import { registerProp, type PropBuild } from './registry';
 import { talkIndicator } from './talk';
-import { createGestalt, type GestaltVariant, type Wer } from '../style/gestalten';
+import { createGestalt, type GestaltRig, type GestaltVariant, type Wer } from '../style/gestalten';
 import type { Zubehoer } from '../style/zubehoer';
 import { gastFuer, type Figur } from '../style/figur';
 import { createGestaltMotion, type GestaltFace } from '../style/gestaltMotion';
+import { createMitbringsel } from '../style/mitbringsel';
+import type { Mitbringsel } from '../style/stehen';
 import type { Gangart } from '../style/gang';
 import { createSchauspiel } from '../style/spiel';
 import { createTraenen } from '../style/traenen';
@@ -102,7 +104,7 @@ registerProp('rohling', (b) => {
    * Die Rohlinge: Gäste von 1979. Bei wenig Verfall gewöhnliche Leute in Sonntagskleidung, danach leer, grau und verdreckt.
    * Gebaut in src/world/style/gestalten.ts und figur.ts, bewegt von gestaltMotion.ts.
    * Parameter: scale, pose ('stehen' | 'sitzen' | Name aus POSES), variant ('gast' | 'verhuellt'), wer (einer der Gäste aus `GAESTE` | 'margit' | 'kopie' | 'lauscher' | 'morgenroth' | eines der `WESEN`; ohne Angabe ein Gast nach der ID, siehe `gastFuer`), color (die Kopie des Spielers),
-   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (ID einer Figur, der sie gleicht), eigen (steht auf ihre eigene Art; Gäste immer, siehe `eigenart`), solid.
+   * zustand ('heil' | 'leer': unabhängig vom Verfall des Hauses), wie (ID einer Figur, der sie gleicht), hat ('becher' | 'heft': in der linken Hand, nur Gäste im Stehen), eigen (steht auf ihre eigene Art; Gäste immer, siehe `eigenart`), solid.
    * anchors.head: Kopf, anchors.face: Punkt vor dem Gesicht, anchors.body: Körper.
    * api: setHead(yaw, pitch, roll in Grad), setArms(links, rechts in Grad), lookAt(x, z, limit, pitch), setPose(name | null, Dauer), releaseHead(),
    * setFace('zu' | 'offen' | 'schrei' | 'laecheln' | null), setHang(Deckenhöhe | null), setGang('gehen' | 'schleppen' | 'rennen' | 'kriechen' | null), setGeste('uhr' | 'kragen' | 'winken' | 'gruss' | 'kinn' | 'mahnen' | 'klatschen', Dauer).
@@ -124,7 +126,9 @@ registerProp('rohling', (b) => {
   });
   fig.userData.keep = true; // nicht zu einem Stück verschmelzen, die Gelenke bewegen sich
   b.group.add(fig);
-  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit, id: b.id, eigen: b.p<boolean | undefined>('eigen', undefined) });
+  const hat = b.p<Mitbringsel | undefined>('hat', undefined);
+  if (hat) (fig.userData.rig as GestaltRig).handL.add(createMitbringsel(hat, (color) => b.m({ color, roughness: 0.6 } as never)));
+  const motion = createGestaltMotion(fig, { seed: ((hash * 7) % 1000) / 1000, sit, id: b.id, eigen: b.p<boolean | undefined>('eigen', undefined), hat });
   if (!sit && pose !== 'stehen') motion.setPose(pose);
   const zub = fig.userData.zubehoer as Zubehoer | undefined;
   // Margit spielt ihre Sätze (style/spiel.ts)
@@ -153,6 +157,8 @@ registerProp('rohling', (b) => {
   b.api('setZustand', ((z: 'heil' | 'leer' | null) => motion.setZustand(z)) as never);
   b.anchor('head', fig.userData.head); b.anchor('face', fig.userData.face); b.anchor('body', fig.userData.body);
   b.api('setHead', ((yawDeg: number, pitchDeg = 0, rollDeg = 0) => { motion.setHead(deg(yawDeg), deg(pitchDeg), deg(rollDeg)); }) as never);
+  /** Womit ein Gast beschäftigt ist (Gier, Nicken in Grad): Dorthin sieht er, blickt aber auf, wenn man kommt. Gibt den Kopf frei. */
+  b.api('setInteresse', ((yawDeg: number, pitchDeg = 0) => { motion.releaseHead(); motion.setInteresse([deg(yawDeg), deg(pitchDeg)]); }) as never);
   b.api('releaseHead', (() => motion.releaseHead()) as never);
   b.api('setArms', ((leftDeg: number, rightDeg: number) => { motion.setArms(deg(leftDeg), deg(rightDeg)); }) as never);
   b.api('setFace', ((f: GestaltFace | null) => motion.setFace(f)) as never);

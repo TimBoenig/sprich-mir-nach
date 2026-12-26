@@ -124,6 +124,20 @@ describe('Fremde Mikrofone und Räume', () => {
     for (const x of play(1.2, (i) => (i > 10 && i < 22 ? s.voiced(N, -34, 130) : null))) m.push(x, DT);
     expect(m.heard).toBeGreaterThan(0.2);
   });
+  it('Hintergrund: Was viel leiser ist als die eigene Stimme, zählt bei Aufnahmen nicht, die eigene Stimme weiter', () => {
+    const { s, a, play } = setup(), far = new SpeechMeter();
+    a.seedVoice(-28);
+    const tv = (i: number) => (i % 40 < 26 ? s.voiced(N, -42, 170 + 20 * Math.sin(i / 7)) : null);
+    for (const x of play(6, tv)) far.push(x, DT);
+    expect(far.heard).toBe(0);
+    const own = new SpeechMeter();
+    for (const x of play(1.5, (i) => { const x = tv(i) ?? new Float32Array(N); s.voiced(N, -28, 130 + 15 * Math.sin(i / 6)).forEach((v, j) => (x[j] += v)); return x; })) own.push(x, DT);
+    expect(own.heard).toBeGreaterThan(0.6);
+    expect(a.voiceLevel!).toBeGreaterThan(-32); // der Fernseher hat die gelernte Lautstärke nicht heruntergezogen
+    const shy = new SpeechMeter(), b = setup(); b.a.seedVoice(-24);
+    for (const x of b.play(12, (i) => (i % 40 < 26 ? b.s.voiced(N, -37, 150 + 15 * Math.sin(i / 7)) : null))) shy.push(x, DT);
+    expect(shy.heard).toBeGreaterThan(0.4); // wer heute viel leiser spricht, kommt nach ein paar Sekunden auch durch
+  });
   it('SpeechMeter: Lüfter und Tippen zählen auch nach einer Minute nicht', () => {
     const { s, play } = setup(), m = new SpeechMeter();
     for (const x of play(40, (i) => { const x = s.hum(N, -45, 120); if (i % 9 === 0) s.click(N, -40).forEach((v, j) => (x[j] += v)); return x; })) m.push(x, DT);

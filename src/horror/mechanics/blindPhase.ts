@@ -13,7 +13,8 @@
  *   long_silence lange Stille, die sich wie ein Fehler im Spiel anfühlt
  *
  * Clip-Moment für Streams: Solange die Augen zu sind, zeigt die Welt den Rohling direkt
- * vor der Kamera (Entity `<id>_unseen`). Der Spieler sieht ihn nie, der Chat schon.
+ * vor der Kamera (Entity `<id>_unseen`). Der Spieler sieht ihn nie, der Chat schon. Deshalb steht er erst da, wenn die Augen
+ * sicher zu sind, und ist weg, bevor Juna summt: Sonst blitzt er beim Schließen oder beim erlaubten Öffnen auf und wirkt wie ein Fehler.
  * Wer zu früh öffnet, sieht ihn eine Sekunde lang direkt vor sich (lunge).
  */
 import type { Signals } from '../signals';
@@ -42,6 +43,9 @@ export interface BlindPhaseOptions {
 const DEFAULTS: BlindPhaseOptions = { entityId: 'blank', passage: 20, fakes: [], quietMarginDb: 8, mercy: 1, closeWithinS: 6, viewerReveal: true, lines: [] };
 const HUM_S = 3.6;        // Morgenlied: 5 Töne à 0,6 s, letzter doppelt
 const FAKE_WINDOW_S = 4;  // so lange nach einer Täuschung zählt Öffnen als "geglaubt"
+
+/** Erst so lange nach dem Schließen steht der Rohling im Bild (s). */
+const UNSEEN_AFTER = 0.6;
 
 const PROWL_FROM = 2.5;   // ab dann hört man es gehen (Sekunden nach dem Schließen)
 
@@ -122,7 +126,6 @@ export class BlindPhase implements Mechanic {
     }
 
     if (this.stage === 'hum') {
-      this.showUnseen(s, ctx, since);
       // Während des echten Summens ist Öffnen nach den ersten Tönen schon in Ordnung (nachsichtig).
       if (since < HUM_S * 0.65) {
         const st = this.checkEyes(s, ctx);
@@ -176,9 +179,10 @@ export class BlindPhase implements Mechanic {
   }
 
   private showUnseen(s: Signals, ctx: MechanicContext, since: number) {
-    if (s.eyesClosed === this.unseen) return;
-    this.unseen = s.eyesClosed;
-    ctx.emit({ type: 'entity', id: this.o.entityId + '_unseen', action: s.eyesClosed ? 'spawn' : 'despawn', progress: Math.min(1, since / Math.max(1, this.passageLen)) });
+    const on = s.eyesClosed && s.eyesClosedFor > UNSEEN_AFTER;
+    if (on === this.unseen) return;
+    this.unseen = on;
+    ctx.emit({ type: 'entity', id: this.o.entityId + '_unseen', action: on ? 'spawn' : 'despawn', progress: Math.min(1, since / Math.max(1, this.passageLen)) });
   }
 
   /**
@@ -205,7 +209,11 @@ export class BlindPhase implements Mechanic {
   private enter(stage: Stage, t: number, ctx: MechanicContext) {
     this.stage = stage; this.stageT = t;
     if (stage === 'passage') ctx.emit({ type: 'sound', cue: 'passage_start' });
-    if (stage === 'hum') ctx.emit({ type: 'sound', cue: 'juna_hum_true' });
+    if (stage === 'hum') {
+      this.unseen = false;
+      ctx.emit({ type: 'entity', id: this.o.entityId + '_unseen', action: 'despawn' });
+      ctx.emit({ type: 'sound', cue: 'juna_hum_true' });
+    }
     if (stage === 'now') { ctx.emit({ type: 'line', id: 'blind.now', text: 'Jetzt.', speaker: 'juna' }); }
   }
 

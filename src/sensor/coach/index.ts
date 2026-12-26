@@ -9,13 +9,15 @@
  * - Kleines Webcam-Bild bei Gesichts-Aufgaben (nur lokal, nie im Streamer-Modus).
  * - Kurzanleitung: beim ersten Mal steht in zwei, drei Schritten da, wie die Aufgabe geht (Lächeln, Kopf, Augen,
  *   Summen). Wer hängt, bekommt nach 6 s weitere Tipps und, wo erlaubt, „Enter: überspringen“.
+ * - Hat es geklappt (`done` am Ende des Ziels), steht kurz „✓ Geschafft“ da. Mit geschlossenen Augen oder der Hand vor der
+ *   Kamera sieht das niemand: Dort klingt zusätzlich der Signalton des Studios (`signal_ok`).
  * - Fortschritt beim Halten: Bus `coach:progress` {value 0..1 | null} oder Horror-Meter `smile`.
  * - Morgenlied: Bus `coach:melody` zeigt die drei Töne als Treppe („Mor-gen-rot“), leuchtet beim
  *   Vorsummen mit und danach Ton für Ton, wenn der Spieler sie trifft. Ein Punkt zeigt die eigene Tonhöhe.
  */
 import { getLang } from '../../i18n/lang';
 import { defineModule, type GameContext } from '@core';
-import type { GoalSense, StoryGoal } from '../../story/script';
+import type { DoneSign, GoalSense, StoryGoal } from '../../story/script';
 import { cameraBlind } from '../../story/extras/blindcam';
 import { MORGENLIED } from '../mic/melody';
 import { CAMERA_SENSES } from '../../guide/places';
@@ -32,7 +34,7 @@ declare module '@core/events' {
 type Lang = 'de' | 'en';
 const TXT: Record<Lang, Record<string, string>> = {
   de: {
-    ok: 'erkannt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Ohne Kamera: Die Taste steht beim Ziel ({key} zeigt alle)', assist: 'Die Kamera tut sich schwer. Ab jetzt gilt auch die Taste beim Ziel.',
+    ok: 'erkannt', done: 'Geschafft', doneNod: 'Du hast genickt', doneShake: 'Du hast den Kopf geschüttelt', noFace: 'Gesicht nicht im Bild. Näher ran oder mehr Licht?', camOff: 'Ohne Kamera: Die Taste steht beim Ziel ({key} zeigt alle)', assist: 'Die Kamera tut sich schwer. Ab jetzt gilt auch die Taste beim Ziel.',
     smileMore: 'Breiter lächeln, ruhig mit Zähnen', smileOk: 'Lächeln erkannt', smileOff: 'Lächeln lockerlassen', neutralOk: 'Neutral',
     louder: 'Etwas lauter, normal sprechen', hear: 'Ich höre dich', muted: 'Mikro stumm oder aus?',
     whisperOk: 'Flüstern gehört', whisperTip: 'Leise ins Mikro flüstern', whisperLoud: 'Bei dir rauscht es. Sag es einfach leise',
@@ -44,7 +46,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     faceOk: 'Gesicht erkannt', coverOk: 'Kamera sieht nichts', coverTip: 'Die Kamera sieht dich noch', listen: 'Hör zu …', yourTurn: 'Jetzt du: summ nach', lampWait: 'Lampe an: warten', grimaceTip: 'Deutlich übertreiben und kurz halten',
   },
   en: {
-    ok: 'detected', noFace: 'Face not in view. Move closer or add light?', camOff: 'No camera: the key is shown next to the goal ({key} lists all)', assist: 'The camera is struggling. From now on the key next to the goal counts too.',
+    ok: 'detected', done: 'Done', doneNod: 'You nodded', doneShake: 'You shook your head', noFace: 'Face not in view. Move closer or add light?', camOff: 'No camera: the key is shown next to the goal ({key} lists all)', assist: 'The camera is struggling. From now on the key next to the goal counts too.',
     smileMore: 'Smile wider, teeth are fine', smileOk: 'Smile detected', smileOff: 'Let the smile go', neutralOk: 'Neutral',
     louder: 'A bit louder, normal voice', hear: 'I can hear you', muted: 'Mic muted or off?',
     whisperOk: 'Whisper heard', whisperTip: 'Whisper softly into the mic', whisperLoud: 'Your room is noisy. Just say it quietly',
@@ -89,6 +91,12 @@ const ASSIST_S = 14;
 const ASSISTED: GoalSense[] = ['smile', 'eyes', 'blink', 'head', 'grimace', 'face', 'cover'];
 const SYLL: Record<Lang, string[]> = { de: ['Mor', 'gen', 'rot'], en: ['Mor', 'ning', 'red'] };
 
+/** So lange steht „Geschafft“ da (s). */
+const DONE_S = 1.4;
+const DONE_TEXT: Record<DoneSign, string> = { ok: 'done', nod: 'doneNod', shake: 'doneShake' };
+/** Hier sieht der Spieler den Bildschirm gerade nicht. */
+const UNSEEN: GoalSense[] = ['eyes', 'cover'];
+
 const MIC_SENSES: GoalSense[] = ['speak', 'whisper', 'shout', 'hum', 'silent'];
 
 const CSS = `
@@ -98,6 +106,9 @@ const CSS = `
 /* Stillhalten klappt gerade: Dann stört die Anzeige nur. */
 .coach.calm { opacity: .3; }
 .coach.on { display: block; }
+.coach.done { font-size: 1.05em; }
+/* Das Zeichen rückt an die Stelle der Zeilen, die gerade gehen: sofort weg, sonst liegt Schrift auf Schrift. */
+.hud .now:has(.coach.done.on) > :is(.plan, .tasks):not(.on) { transition: none; }
 body.menu-open .coach { visibility: hidden !important; }
 .coach .c-how { margin: 0 0 .4em; padding: 0 0 0 1.4em; }
 .coach .c-how:empty, .coach .c-tip:empty, .coach .c-keys:empty { display: none; }
@@ -173,8 +184,12 @@ export default defineModule({
     /** Fortschritt ist gerade gestiegen: Das Spiel nimmt an, was kommt, auch mit Nachsicht unter der Schwelle. */
     let roseAt = -Infinity;
     let skip = false;
+    /** „Geschafft“ steht bis dahin da (echte Zeit). */
+    let doneUntil = 0;
     /** Stimmschloss: Solange die Lampe brennt, wäre „lauter sprechen“ genau das Falsche. */
     let lock = false, lampOn = false;
+    /** „Band löschen“: Augen zu allein genügt nicht, es muss auch still sein. */
+    let erasing = false;
     let struggle = 0;
     /** Wie `struggle`, aber ein kurzer Treffer löscht es nicht: Ein flackerndes Erkennen hilft niemandem. */
     let failing = 0;
@@ -197,6 +212,8 @@ export default defineModule({
     const show = (s: GoalSense | null) => {
       sense = s;
       progress = null;
+      doneUntil = 0;
+      box.classList.remove('done');
       box.classList.toggle('on', !!s || !!melody);
       struggle = failing = 0;
       const guide = s && !byKey(s) ? HOWTO[lang()][s] : undefined;
@@ -204,12 +221,25 @@ export default defineModule({
       const first = !!s && (!taught.has(s) || ctx.director.current === 'act1.mirror');
       how.replaceChildren(...(guide && first ? guide.how.map((x) => { const li = document.createElement('li'); li.textContent = x; return li; }) : []));
       if (s) taught.add(s);
-      tip.textContent = ''; keys.textContent = '';
+      status.textContent = ''; tip.textContent = ''; keys.textContent = '';
       attachVideo();
     };
 
+    const finish = (sign: DoneSign): void => {
+      const unseen = !!sense && UNSEEN.includes(sense);
+      show(null);
+      doneUntil = ctx.time.realNow + DONE_S;
+      box.classList.remove('cam', 'calm');
+      box.classList.add('on', 'ok', 'done');
+      box.style.visibility = '';
+      bar.style.display = 'none';
+      prog.classList.remove('on'); mel.classList.remove('on');
+      status.textContent = T(DONE_TEXT[sign]);
+      if (unseen) ctx.services.tryGet('audio')?.play('signal_ok');
+    };
+
     ctx.bus.on('story:goal', (g: StoryGoal) => {
-      if (g.clear) { if (g.id === goalId) { goalId = 0; show(null); } return; }
+      if (g.clear) { if (g.id === goalId) { goalId = 0; if (g.done && sense) finish(g.done); else show(null); } return; }
       goalId = g.id;
       skip = g.skip === true;
       lock = g.rule === 'voiceLock';
@@ -221,18 +251,19 @@ export default defineModule({
       melody = m.mode === 'off' ? null : { mode: m.mode, t0: ctx.time.realNow, toneS: m.toneS ?? 0.7 };
       if (m.mode === 'you') ctx.services.tryGet('mic')?.live.sys.melody.reset();
       SYLL[lang()].forEach((t, i) => { notes[i].lastChild!.textContent = t; });
-      box.classList.toggle('on', !!sense || !!melody);
+      box.classList.toggle('on', !!sense || !!melody || !!doneUntil);
     });
     ctx.bus.on('horror:event' as never, (e: { type: string; id?: string; value?: number; visible?: boolean; on?: boolean }) => {
       if (e.type === 'lamp') lampOn = e.on === true;
-      if (e.type === 'meter' && e.id === 'smile') progress = e.visible ? e.value ?? 0 : null;
+      if (e.type === 'meter' && (e.id === 'smile' || e.id === 'erase')) { progress = e.visible ? e.value ?? 0 : null; erasing = e.id === 'erase' && !!e.visible; }
     });
-    const hide = () => { goalId = 0; melody = null; lampOn = false; show(null); };
+    const hide = () => { goalId = 0; melody = null; lampOn = false; erasing = false; show(null); };
     ctx.bus.on('phase:change', hide);
     ctx.bus.on('game:start', ({ newGame }) => { if (newGame) taught.clear(); hide(); });
 
     let acc = 0;
     frame = (dt: number) => {
+      if (doneUntil && !sense && ctx.time.realNow >= doneUntil) show(null);
       if (!sense && !melody) return;
       acc += dt;
       if (acc < 1 / 30) return;
@@ -241,6 +272,7 @@ export default defineModule({
       const menu = ctx.services.tryGet('ui')?.isMenuOpen?.() ?? false;
       box.style.visibility = menu ? 'hidden' : '';
       const v = read(ctx, sense, T), hush = lock && lampOn;
+      if (erasing && sense === 'eyes' && v.ok && !progress) { v.ok = false; v.text = T('quietTip'); }
       if (hush) { v.ok = false; v.text = T('lampWait'); }
       if (!hush && !v.ok && sense && ctx.time.realNow - roseAt < 0.25) {
         if (sense === 'smile') { v.ok = true; v.text = T('smileOk'); }
@@ -347,7 +379,7 @@ function read(ctx: GameContext, sense: GoalSense | null, T: (k: string) => strin
   // Unter lautem Lüfter hört kein Mikrofon ein Flüstern. Leise gesprochen zählt genauso.
   const noisy = !!an && an.voiceLevel !== null && an.voiceLevel - an.floor < 20;
   switch (sense) {
-    case 'speak': { const ok = vc === 'speech' || vc === 'shout' || vc === 'whisper' || mic.speaking; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('hear') : T('louder') }; }
+    case 'speak': { const ok = (vc === 'speech' || vc === 'shout' || vc === 'whisper' || mic.speaking) && (sig?.below ?? 0) <= 14; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('hear') : T('louder') }; }
     case 'whisper': { const ok = vc === 'whisper' || vc === 'speech' || mic.speaking; return { ok, bar: barV, mark: an ? at(an.th.breathMaxRel) : null, text: ok ? T('whisperOk') : T(noisy ? 'whisperLoud' : 'whisperTip') }; }
     case 'shout': { const ok = vc === 'shout' || mic.level > 0.7; return { ok, bar: barV, mark: an ? at(an.shoutRel) : null, text: ok ? T('shoutOk') : T('shoutTip') }; }
     case 'hum': return { ok: mic.humming, bar: barV, mark: null, text: mic.humming ? T('humOk') : T('humTip') };

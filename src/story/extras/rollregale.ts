@@ -6,6 +6,8 @@
  *  3. Damit ist der zweite Gang offen, zurück nach Westen. An seinem Ende steht die Kopie am Rad und dreht. Der einzige Weg führt auf sie zu.
  *
  * Wer eingeklemmt wird, zahlt und ist sofort wieder frei. Nach dem zweiten Mal klemmt das Rad: Niemand hängt hier fest.
+ * Wer in einen Gang zurückläuft, während er zufährt, steht danach womöglich auf der falschen Seite. Dann beginnt es beim ersten Gang neu,
+ * und nach dem zweiten stehen beide Gänge halb offen.
  */
 import * as THREE from 'three';
 import { rulesFor } from '../../core/difficulty';
@@ -50,6 +52,8 @@ export async function rollregale(s: Script): Promise<void> {
     move(s, 'shelves.wheel', 'drehen', rad); move(s, 'shelves.wheel2', 'drehen', -rad);
     sfx(s, 'drag', new THREE.Vector3(RX + 9.5, -1.8, RZ + 3.8), 1.4); sfx(s, 'groan', 'shelves.wheel', 0.8);
   };
+  /** Wieder im Süden, vor dem ersten Gang: Von dort führt nur er hinüber. */
+  const zurueck = (): boolean => z() > ROLL.sued + ROLL.festTiefe || (x() < WEST && z() > ROLL.nord + ROLL.frei + 0.2);
   const stopp = (): void => { move(s, 'shelves.wheel', 'drehen', 0); move(s, 'shelves.wheel2', 'drehen', 0); };
   let geklemmt = 0;
 
@@ -99,7 +103,7 @@ export async function rollregale(s: Script): Promise<void> {
       b.put('regal_ecke', RAUM, RX + 13.45, RZ + 3.2, 90, { pose: 'haengend', zustand: 'leer' });
       // ---------------------------------------------------------------- Gang 1
       let durch = false;
-      while (!durch) {
+      const gang1 = async (): Promise<void> => {
         await s.interact('shelves.wheel', tr('Rad drehen'), { fallbackWait: 1, range: 2.4, rule: 'racks', goal: tr('Dreh das Rad am Rollregal, dann geht ein Gang auf') });
         sfx(s, 'valve', 'shelves.wheel', 1);
         rolle(1, 2.6, 0.9);
@@ -117,11 +121,13 @@ export async function rollregale(s: Script): Promise<void> {
         s.clearGoal(lauf);
         // Hinter dem Spieler fahren die Regale ganz zu. Wer dort noch steht, steht dort noch.
         for (const [i] of gaeste.entries()) { b.hide(gast(i)); if (i < 2) { sfx(s, 'creak', 'shelves.wheel', 1); await s.wait(0.25); } }
-        await s.until(() => stand() < 0.02, 6);
+        await s.until(() => stand() < 0.02 || drin(0), 6);
+        if (drin(0)) { durch = false; rolle(1, 1.5, 0.9); await s.wait(1.5); } // zurück hineingelaufen: wieder auf
         stopp();
         s.cue('sfx:sub_boom');
         if (!durch) await s.wait(0.6);
-      }
+      };
+      while (!durch) await gang1();
       // ---------------------------------------------------------------- Ecke: jemand vor der Wand mit den Bildern
       b.call('regal_ecke', 'lookAt', player.position.x, player.position.z, 100);
       sfx(s, 'breath', 'shelves.east', 1);
@@ -129,9 +135,12 @@ export async function rollregale(s: Script): Promise<void> {
       // ---------------------------------------------------------------- Gang 2
       let da = false;
       while (!da) {
+        if (zurueck()) durch = false;
+        while (!durch) await gang1();
         const g = s.goal(tr('Der nächste Gang ist offen. Geh hindurch zu Junas Zimmer'), { kind: 'go', target: 'shelves.west', rule: 'racks' });
-        await s.until(() => (x() < AB[1] && drin(1)) || x() < WEST);
+        await s.until(() => (x() < AB[1] && drin(1)) || x() < WEST || zurueck());
         s.clearGoal(g);
+        if (zurueck()) continue;
         if (x() >= WEST) {
           const kopie = 'regal_kopie';
           b.put(kopie, RAUM, RX + 6.75, RZ + 2.25, 80, { color: 'paper', pose: 'greifen' });
@@ -167,5 +176,6 @@ export async function rollregale(s: Script): Promise<void> {
     }
   });
   await s.say('A4_REG_07');
+  regaleAuf(s);
   await s.reach('zone.juna', { fallbackWait: 2, goal: tr('Geh durch den Bogen in Junas Zimmer') });
 }

@@ -3,7 +3,7 @@
  * Der Name kommt in Akt 3 aus fremdem Mund zurück, und in Akt 4 ist klar, wozu: Dieser Mensch ist als Gast 0418 eingeladen,
  * mit der Stimme des Spielers. Wer am Ausgang an den Brief denkt, hält die Kette an. Daran erinnert dort niemand.
  *
- * Der Clip liegt wie alle Clips nur im Arbeitsspeicher. Fehlt er (nichts gesagt, geladener Spielstand), gibt es eigene Sätze.
+ * Fehlt der Clip (nichts gesagt, gelöscht), gibt es eigene Sätze.
  */
 import type { Script } from '../script';
 import { T } from './text';

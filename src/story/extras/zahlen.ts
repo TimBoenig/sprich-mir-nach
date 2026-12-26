@@ -84,7 +84,7 @@ export const zahlen: PhaseDef = scene('act3.blindwalk', 'act3', { spawn: 'hall_n
         s.count(n, BIS);
       });
       try {
-        await s.task(T('ZIEL_VST_1'), () => s.until(() => zaehler.n >= BIS || zaehler.since > (zaehler.n ? WEITER : WARTEN)), { kind: 'do', sense: 'speak', hint: T('ZIEL_VST_1H') });
+        await s.task(T('ZIEL_VST_1'), () => s.until(() => zaehler.n >= BIS || zaehler.since > (zaehler.n ? WEITER : WARTEN)), { kind: 'do', sense: 'speak', noSign: true, hint: T('ZIEL_VST_1H') });
       } finally { off(); }
       await s.wait(0.45); // das letzte Wort ausklingen lassen
       const ok = await roh.stop(), aufnahme = ok ? clips.getAudio('ZAHLEN_ROH') : null;

@@ -224,36 +224,6 @@ def take(L, seconds, fade_out):
     return x
 
 
-def film_vorspann():
-    """Vorspann: Schnitte bei 5 s (Einladung), 8 s (rote Lampe) und 13,5 s (Schwarz, Titel)."""
-    L = Loop(24)  # Rest ist Ausklang und wird abgeschnitten
-    for m, g in ((48, 0.16), (55, 0.12), (64, 0.08)):
-        L.add(strings(m, 6.4, 900, 2.2, 1.4), 0, g, rng.uniform(-0.4, 0.4))
-    # Das Morgenlied, ganz: Sol Mi Sol La Sol
-    for at, m in ((0.9, 79), (1.7, 76), (2.5, 79), (3.3, 81), (4.1, 79)):
-        L.add(bell(m), at, 0.3, 0.2)
-    for m, g in ((45, 0.18), (52, 0.12), (60, 0.09), (64, 0.07)):
-        L.add(strings(m, 4.2, 800, 0.05, 1.3), 5, g, rng.uniform(-0.4, 0.4))
-    L.add(drum(46, 1.8), 5, 0.5)
-    for at, m in ((5.0, 72), (6.0, 76), (7.0, 71)):
-        L.add(bell(m), at, 0.2, -0.2)
-    # Rote Lampe: der Boden gibt nach
-    for m, g in ((29, 0.35), (41, 0.25), (42, 0.16), (48, 0.1), (54, 0.09)):
-        L.add(strings(m, 5.5, 650, 0.04, 0.03, 6), 8, g, rng.uniform(-0.5, 0.5))
-    L.add(drum(40, 2.4), 8, 0.9)
-    for at in (9.2, 10.4, 11.4, 12.2, 12.8, 13.2):
-        L.add(drum(48, 0.9), at, 0.25 + (at - 9) * 0.1)
-    swell = strings(77, 4.5, 3200, 4.3, 0.03, 5, 7) + strings(78, 4.5, 3200, 4.3, 0.03, 5, 8)
-    L.add(swell, 9.0, 0.09)
-    # Schwarz: ein Schlag, dann derselbe Schluss, einen halben Ton zu tief
-    L.add(drum(34, 3.6), 13.5, 1.3)
-    L.add(metal(3.5, 210), 13.5, 0.05)
-    L.add(bell(81, 3), 14.5, 0.22, 0.2)
-    L.add(bell(78, 4), 15.5, 0.26, 0.2)
-    L.room(3.0, 0.4, 2600)
-    return take(lifted(L), 18, 1.5)
-
-
 def film_juna():
     """Junas letzter Tag: Abschied, bei 7,2 s Nebel, bei 13,3 s wartet der Vater. Das Lied hört vor dem letzten Ton auf."""
     L = Loop(26)
@@ -688,7 +658,7 @@ if __name__ == '__main__':
     # python3 tools/sound/musik.py <ordner>: schreibt musik_<film>.wav für tools/tv/filme.sh
     import os, sys
     from scipy.io import wavfile
-    for name, make in (('vorspann', film_vorspann), ('juna', film_juna), ('wand', film_wand), ('wand_still', film_wand_still), ('nachspiel', film_nachspiel)):
+    for name, make in (('juna', film_juna), ('wand', film_wand), ('wand_still', film_wand_still), ('nachspiel', film_nachspiel)):
         x = make()
         x *= 10 ** (-20 / 20) / np.sqrt(np.mean(x ** 2))
         x = np.tanh(x * 1.0)

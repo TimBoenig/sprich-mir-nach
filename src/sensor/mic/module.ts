@@ -32,6 +32,7 @@ export class LiveMic implements CoreMicSource {
     return this.open();
   }
   private async open(): Promise<boolean> {
+    this.sys.recorder.setConsent(true); // Opt-in ist beim Aufruf von start() bereits erfolgt (boot.ts)
     if (this.started) {
       // Titel → Weiterspielen ruft start() erneut: Ein zweiter Mikro-Strom würde neben dem ersten weiterlaufen.
       if (this.web.alive) return true;
@@ -40,7 +41,6 @@ export class LiveMic implements CoreMicSource {
     }
     this.state.status = 'requesting';
     this.failure = null;
-    this.sys.recorder.setConsent(true); // Opt-in ist beim Aufruf von start() bereits erfolgt (boot.ts)
     try {
       await this.sys.start();
       this.started = true;
@@ -153,10 +153,13 @@ export class LiveMic implements CoreMicSource {
     if (!ctx || !this.started) return { stop: async () => null };
     const chunks: Float32Array[] = []; let n = 0; const max = Math.floor(maxS * ctx.sampleRate);
     const off = this.sys.onRaw((x) => { if (n < max) { chunks.push(Float32Array.from(x)); n += x.length; } });
+    // Der gelernte Raum steigt, während jemand spricht: Es gilt der leiseste Stand der Aufnahme.
+    let floor = this.sys.analyzer.floor, voice = false;
+    const offSignals = this.sys.onSignals((s) => { floor = Math.min(floor, this.sys.analyzer.floor); voice ||= s.vocal || s.buried || s.buriedHint; });
     return {
       stop: async () => {
-        off();
-        return trimTake(ctx, chunks, this.sys.analyzer.floor);
+        off(); offSignals();
+        return trimTake(ctx, chunks, floor, voice);
       },
     };
   }
@@ -247,12 +250,17 @@ export default defineModule({
   },
 });
 
-/** Cut a take to its voiced part. Exported for tests. */
-export function trimTake(ac: BaseAudioContext, chunks: Float32Array[], floorDb: number): AudioBuffer | null {
+/**
+ * Cut a take to its voiced part. `voice`: the analyzer heard a voice in it, although it may barely rise above the room (fan,
+ * weak microphone). Such a take must never come back empty, or the house later plays silence. Exported for tests.
+ */
+export function trimTake(ac: BaseAudioContext, chunks: Float32Array[], floorDb: number, voice = false): AudioBuffer | null {
   if (!chunks.length) return null;
   const sr = ac.sampleRate;
   const level = new HighPass(); // wie bei der Messung des Raums, sonst gilt Netzbrummen als Sprechen
-  const loud = chunks.map((c) => toDb(levelStats(level.run(c, sr)).rms) > floorDb + 9);
+  const db = chunks.map((c) => toDb(levelStats(level.run(c, sr)).rms));
+  let loud = db.map((x) => x > floorDb + 9);
+  if (voice && !loud.includes(true)) { const near = Math.max(...db) - 4; loud = db.map((x) => x >= near); }
   const first = loud.indexOf(true), last = loud.lastIndexOf(true);
   if (first < 0) return null;
   const offs: number[] = []; let o = 0; for (const c of chunks) { offs.push(o); o += c.length; }

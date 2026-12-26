@@ -3,6 +3,7 @@ import { bake, ball, capsule, cyl, label, part, put, rbox, torus } from '../buil
 import { bildFlaeche } from '../build/bilder';
 import { registerProp, wechselBild, type PropBuild } from './registry';
 import { schmalGerahmt } from './rahmen';
+import { spule } from './geraet';
 import { Figur, gastFuer } from '../style/figur';
 import { tr } from '../../i18n/lang';
 
@@ -149,7 +150,23 @@ registerProp('getraenkeautomat', (b) => {
   put(front, label(tr('ERFRISCHUNG\n♪ ♪ ♪'), { width: 0.6, aspect: 1.5, glow: true, bg: '#f4d58a', fg: '#8a2f12' }));
   put(front, label(tr('Bitte sprechen Sie Ihren Wunsch.'), { width: 0.6, aspect: 7, glow: true, bg: '#5a1d0a', fg: '#f4d58a' }), 0, -0.27, 0);
   for (let i = 0; i < 4; i++) put(b.group, rbox(0.12, 0.05, 0.02, b.m({ color: ['sun', 'mint', 'coral', 'cream'][i] }), 0), -0.31 + i * 0.145, 0.83, 0.32);
-  b.onUpdate((_d, t) => { front.visible = b.p('on', true) && (Math.sin(t * 2.1) > -0.985 || b.ctx.roomLightsOn(b.roomId)); });
+  // Ausgabe: unten liegt, was gekommen ist (src/anfassen). api.blinken(sekunden), api.gib('flasche' | 'spule' | null)
+  put(b.group, rbox(0.46, 0.016, 0.1, b.m('metal'), 0), -0.12, 0.29, 0.355); put(b.group, rbox(0.46, 0.035, 0.012, b.m('metal'), 0), -0.12, 0.306, 0.405);
+  const flasche = put(b.group, part('flasche'), -0.12, 0.334, 0.352, 0, 0, Math.PI / 2), glas = b.m({ color: 'sun', roughness: 0.15 } as never);
+  put(flasche, cyl(0.034, 0.034, 0.15, glas, 18), 0, -0.03, 0); put(flasche, cyl(0.013, 0.034, 0.05, glas, 18), 0, 0.07, 0); put(flasche, cyl(0.013, 0.013, 0.05, glas, 12), 0, 0.12, 0);
+  put(flasche, cyl(0.0165, 0.0165, 0.012, b.m('metal'), 14), 0, 0.147, 0); put(flasche, cyl(0.0346, 0.0346, 0.06, b.m({ color: 'paper' }), 18), 0, -0.03, 0); bake(flasche);
+  const rolle = put(b.group, part('spule'), -0.12, 0.372, 0.35, -0.35); spule(b, rolle, 0.075, 0.7); bake(rolle);
+  flasche.visible = rolle.visible = false;
+  let blink = 0, liegt: string | null = null, faellt = 0;
+  b.api('blinken', ((s: number) => { blink = s; }) as never);
+  b.api('gib', ((was: string | null) => { liegt = was; faellt = was ? 1 : 0; flasche.visible = was === 'flasche'; rolle.visible = was === 'spule'; }) as never);
+  b.api('liegt', (() => liegt) as never);
+  b.onUpdate((dt, t) => {
+    blink = Math.max(0, blink - dt); faellt = Math.max(0, faellt - dt * 2.2);
+    // Rutscht von links nach und bleibt liegen
+    flasche.position.x = -0.12 - faellt * faellt * 0.14; flasche.rotation.x = faellt * 7;
+    front.visible = b.p('on', true) && (blink > 0 ? (blink * 5) % 1 < 0.6 : Math.sin(t * 2.1) > -0.985 || b.ctx.roomLightsOn(b.roomId));
+  });
   b.collide(0.86, 0.62, 1.85);
   useEvent(b, 'automat', b.p('prompt', null as string | null));
 });

@@ -92,7 +92,7 @@ export type HorrorEvent =
   | { type: 'shock'; id: string; intensity: number; cause: GiveKind | 'scripted'; art: Wucht }
   // Audio
   /** `angle` in Grad um den Spieler: 0 vorn, 90 rechts, 180 hinten. Sonst zählt `pan` (-1 links, 1 rechts). */
-  | { type: 'sound'; cue: string; pan?: number; angle?: number; distance?: number; gain?: number }
+  | { type: 'sound'; cue: string; pan?: number; angle?: number; distance?: number; gain?: number; /** Laufende Nummer in einer Folge (Band löschen). */ step?: number }
   | { type: 'voice_echo'; clip: VoiceClipId; pan: number; distance: number; transform: EchoTransform }
   | { type: 'silence'; duration: number }
   /** Bitte ans Mikro: die nächsten `seconds` als Clip `clip` im Speicher halten (nie speichern/hochladen). */

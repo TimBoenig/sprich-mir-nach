@@ -45,6 +45,8 @@ async function valves(s: Script): Promise<void> {
   const turns = [0, 0, 0];
   const closed = (): number => turns.filter((t) => t >= TURNS).length;
   let loud = false, left = QUIET_S / 2, cycles = 0, block = 0, misses = 0;
+  /** Gedrückt, während sich das Rad noch dreht: zählt gleich danach, statt zu verfallen. */
+  let naechste: (() => void) | null = null;
   const gauge = (): void => {
     const rest = 3 * TURNS - turns.reduce((a, b) => a + b, 0);
     s.cue('prop.text:boiler.gauge', { text: `${T('A3_KEL_T1', { n: rest })}\n${T(loud ? 'A3_KEL_T3' : 'A3_KEL_T2')}` });
@@ -56,6 +58,7 @@ async function valves(s: Script): Promise<void> {
   s.cue('boiler:quiet');
   const stop = s.every((dt) => {
     block -= dt;
+    if (naechste && block <= 0) { const tu = naechste; naechste = null; if (loud) tu(); }
     if ((left -= dt) > 0) return;
     loud = !loud;
     left = loud ? LOUD_S : QUIET_S;
@@ -68,8 +71,9 @@ async function valves(s: Script): Promise<void> {
   let goal = s.goal(T('ZIEL_KEL_2', { n: 0 }), { kind: 'do', rule: 'valves', hint: T('ZIEL_KEL_2H', { taste: ctx.input.label('interact') }) });
   const offs = objs.map((name, i) => ctx.interaction.add({
     id: `act3.boiler:${name}`, object: s.obj(name)!, prompt: () => (loud ? tr('Ventil drehen ({n} von {max})', { n: turns[i], max: TURNS }) : tr('Ventil: warten, bis der Kessel dröhnt')), enabled: () => turns[i] < TURNS,
-    onInteract: () => {
-      if (block > 0) return;
+    onInteract: function drehen() {
+      if (block > 0) { naechste = drehen; return; }
+      if (turns[i] >= TURNS) return;
       block = 0.8;
       sfx(s, 'valve', name);
       if (!loud) {

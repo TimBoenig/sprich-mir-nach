@@ -1,6 +1,6 @@
 /**
  * Prüfstand für das Mikrofon: spielt der echten Auswertung (src/sensor/mic) Sprachaufnahmen und Geräusche vor, so wie sie aus
- * sehr verschiedenen Mikrofonen kämen. Kein Browser, kein Gerät. Aufruf: node tools/sensortest/ton.mjs [--only name] [--teil summen] [--schnell]
+ * sehr verschiedenen Mikrofonen kämen. Kein Browser, kein Gerät. Aufruf: node tools/sensortest/ton.mjs [--only name] [--teil summen] [--schnell] [--bekannt]
  *
  * Braucht ffmpeg. Als Sprecher dienen die Figuren des Spiels (public/voice), Flüstern ist daraus nachgebildet.
  */
@@ -13,6 +13,8 @@ import { createServer } from 'vite';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + 1] ?? ''; };
 const ONLY = arg('only'), FAST = process.argv.includes('--schnell'), VERBOSE = process.argv.includes('--v');
+/** --bekannt: Die Lautstärke des Spielers ist schon gelernt, wie überall nach der Tonprobe. */
+const KNOWN = process.argv.includes('--bekannt');
 /** --teil sprechen,summen,geraeusche: nur diese Abschnitte. */
 const WANT = arg('teil')?.split(','), SKIP = new Set(['sprechen', 'summen', 'geraeusche'].filter((x) => WANT && !WANT.includes(x)));
 const SR = 48000, N = 1024, DT = N / SR;
@@ -143,12 +145,13 @@ function feed(x, onFrame) {
   return a;
 }
 /** 5 s Raum, dann beginnt die Aufgabe: 0,8 s später ein Satz, nach 1,5 s Pause derselbe noch einmal. */
-function sentence(v, db, bg, dev, silentS = 5) {
+function sentence(v, db, bg, dev, whispered = false, silentS = 5) {
+  const db0 = whispered ? db + 12 : db;
   const say = atLevel(v, db), start = silentS + 0.8, second = start + v.length / SR + 1.5, total = second + v.length / SR + 1;
   const x = bg(total); for (const at of [start, second]) for (let i = 0, o = S(at); i < say.length && o + i < x.length; i++) x[o + i] += say[i];
   const y = dev ? dev(x) : x;
-  const m = new SpeechMeter(); let okAt = Infinity;
-  feed(y, (s, t) => { if (t < silentS) return; m.push(s, DT); if (m.heard >= 0.4 && okAt === Infinity) okAt = t; });
+  const m = new SpeechMeter(whispered); let okAt = Infinity;
+  feed(y, (s, t, a) => { if (t < silentS) { if (KNOWN && t > silentS - 0.1) a.seedVoice(db0); return; } m.push(s, DT); if (m.heard >= 0.4 && okAt === Infinity) okAt = t; });
   return { first: okAt < start + v.length / SR + 0.6, ok: okAt < Infinity, wait: okAt - start };
 }
 const pct = (a) => `${Math.round((100 * a.filter(Boolean).length) / a.length)}`.padStart(4);
@@ -158,7 +161,7 @@ if (PART === 0) print('Mikrofon'.padEnd(30), 'sprechen 1.  2.', ' flüstern 1.  
 if (!SKIP.has('sprechen')) for (const [name, db, bg, dev] of CASES) {
   if ((ONLY && !name.toLowerCase().includes(ONLY.toLowerCase())) || !mine()) continue;
   seed = 7;
-  const say = voices.map((v) => ({ v: v.name, ...sentence(v.x, db, bg, dev) })), wh = voices.map((v) => ({ v: v.name, ...sentence(v.w, db - 12, bg, dev) }));
+  const say = voices.map((v) => ({ v: v.name, ...sentence(v.x, db, bg, dev) })), wh = voices.map((v) => ({ v: v.name, ...sentence(v.w, db - 12, bg, dev, true) }));
   let voc = 0, loud = 0, n = 0, spikes = 0;
   // Erst zwei Sätze des Spielers, damit seine Lautstärke bekannt ist, dann 20 s Schweigen.
   const quiet = bg(34), hello = atLevel(voices[0].v ?? voices[0].x, db); for (const at of [3, 7]) for (let i = 0; i < hello.length; i++) quiet[S(at) + i] += hello[i];

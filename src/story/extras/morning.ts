@@ -208,6 +208,6 @@ export const morning: PhaseDef = scene('act4.morning', 'act4', { spawn: 'recepti
   aside(s, 'A4_MOR_14');
   await s.wait(6);
   s.cue('torch:on');
-  await s.lead('zone.reception', tr('Geh zum Empfang. Dort ist die Tür nach draußen.'), () => s.say('A4_MOR_15'), { soft: true });
+  await s.lead('zone.reception', tr('Geh zum Empfang. Dort ist die Tür nach draußen'), () => s.say('A4_MOR_15'), { soft: true });
   s.next();
 });

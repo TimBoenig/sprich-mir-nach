@@ -15,8 +15,8 @@ export function reelRuns(s: Script, on: boolean): void {
   s.cue(`prop.call:${s.phaseId === 'act3.booth2' ? 'kabine2_band' : 'kabine1_band'}`, { fn: 'run', args: [on, 0.5] });
 }
 
-/** "Band löschen" in a safe booth: 8 s eyes closed and total silence, −8 %, once per visit. `started`/`done`: für Abschnitte, die darauf warten. */
-export function eraseTape(s: Script, okLine: string, failLine: string): { started: boolean; done: boolean } {
+/** "Band löschen" in a safe booth: 8 s eyes closed and total silence, −8 %, once per visit. `started`/`done`: für Abschnitte, die darauf warten. `after`: das Ziel des Abschnitts wieder zeigen. */
+export function eraseTape(s: Script, okLine: string, failLine: string, after?: () => void): { started: boolean; done: boolean } {
   const { ctx } = s;
   const state = { started: false, done: false };
   s.offer('booth.tape', tr('Band löschen'), () => {
@@ -26,13 +26,18 @@ export function eraseTape(s: Script, okLine: string, failLine: string): { starte
     void (async () => {
       try {
         s.ui('A2_KAB_07');
-        await s.until(() => ctx.sensors.camera.eyesClosed, 10);
-        const h = ctx.services.tryGet('horror');
-        const ok = h?.eraseTape
-          ? (await h.eraseTape({ id: s.phaseId })).ok
-          : (await s.hold(() => ctx.sensors.camera.eyesClosed && ['silent', 'breath'].includes(ctx.sensors.mic.voiceClass) && !ctx.sensors.mic.speaking, 8, 18)) && ctx.completeness.erase(8);
+        // Das Ziel gehört hierher und nicht in den Abschnitt: Nur hier steht fest, ob es geklappt hat (Zeichen und Signalton).
+        const ok = await s.task(tr('Augen zu und ganz still, bis das Band gelöscht ist'), async () => {
+          await s.until(() => ctx.sensors.camera.eyesClosed, 10);
+          const h = ctx.services.tryGet('horror');
+          return h?.eraseTape
+            ? (await h.eraseTape({ id: s.phaseId })).ok
+            : (await s.hold(() => ctx.sensors.camera.eyesClosed && ['silent', 'breath'].includes(ctx.sensors.mic.voiceClass) && !ctx.sensors.mic.speaking, 8, 18)) && ctx.completeness.erase(8);
+        }, { kind: 'do', sense: 'eyes', hint: tr('Der Ton steigt, solange das Band löscht. Hörst du das Signal, bist du fertig und darfst die Augen öffnen.') });
         s.check();
         reelRuns(s, false);
+        after?.();
+        if (ok) ctx.services.get('ui').notice(tr('Band gelöscht. Augen auf.'), 'system');
         if (ok) await s.say(okLine);
         else await s.say(failLine);
       } catch { /* left */ } finally { state.done = true; }
@@ -55,7 +60,7 @@ export const act2: PhaseDef[] = [
     const { ctx } = s;
     ctx.player.movementLocked = true;
     s.cue('sfx:glass_crack');
-    const r = await s.task(tr('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.'), () => horror(ctx).blindPhase({ id: 'act2.blind1', duration: 20, lines: ['A2_BLI_01', 'A2_BLI_02', 'A2_BLI_03'] }), { kind: 'do', sense: 'eyes', rule: 'blindFirst' });
+    const r = await s.task(tr('Augen zu und zu lassen. Erst öffnen, wenn Juna summt und „Jetzt“ sagt.'), () => horror(ctx).blindPhase({ id: 'act2.blind1', duration: 20, closeWithin: 9, lines: ['A2_BLI_01', 'A2_BLI_02', 'A2_BLI_03'] }), { kind: 'do', sense: 'eyes', rule: 'blindFirst' });
     s.check();
     ctx.player.movementLocked = false;
     if (r.ok) { await s.say('A2_BLI_05'); ctx.bus.emit('story:achievement', { id: 'ERF_06' }); }
@@ -134,7 +139,7 @@ export const act2: PhaseDef[] = [
     // Zum ersten Mal etwas zurückholen. Wer nicht will, geht einfach weiter in die Regie.
     const left = (): boolean => s.near('zone.control');
     await s.task(tr('Lösch ein Stück deines Bandes: Benutz die Bandmaschine'), () => s.until(() => tape.started || left()), { kind: 'use', target: 'booth.tape', prompt: tr('Band löschen'), hint: tr('Du musst nicht. Durch die Seitentür geht es weiter in die Regie.') });
-    if (tape.started) await s.task(tr('Augen zu und ganz still, bis das Band gelöscht ist'), () => s.until(() => tape.done || left()), { kind: 'do', sense: 'eyes' });
+    if (tape.started) await s.until(() => tape.done || left());
     await s.lead('zone.control', tr('Geh durch die Seitentür der Kabine in die Regie'), () => s.say('A2_KAB_10'));
     s.next();
   }),

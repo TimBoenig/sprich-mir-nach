@@ -1,6 +1,6 @@
 /**
  * Everything the game records from the player (story.md §12 "Was das Spiel von dir aufnimmt").
- * MEMORY ONLY: nothing is saved or uploaded; wiped on reload/new game.
+ * Nothing is ever uploaded. Voice is kept with the savegame on this device (clipDisk.ts), images live in memory only.
  * Audio: NAME, S1..S7, FLUESTERN, LAUT, SUMMEN, LACHEN, SCHREI_1.., LEBWOHL, KOEDER, ICH. Images: FOTO_LAECHELN, FOTO_SCHLAF.
  * Exposed as service 'clips' so world/audio/horror can use them.
  */
@@ -8,6 +8,7 @@ import type * as THREE from 'three';
 import type { GameContext, SoundHandle } from '@core';
 import { fear } from '../sensor/mic/effects';
 import { fearOn } from './extras/angst';
+import { createClipDisk, fromPcm, type ClipDisk } from './clipDisk';
 
 export interface ClipStore {
   hasAudio(name: string): boolean;
@@ -32,17 +33,32 @@ export interface ClipStore {
   screams(): number;
   /** Eine Aufnahme endgültig löschen (im Heizungskeller verbrannt). */
   forget(name: string): void;
+  /** Irgendeine Aufnahme der Stimme, wenn die gewünschte fehlt: lieber ein anderer Satz als Stille. */
+  spare(): string | null;
+  /** Neues Spiel: die Aufnahmen dieser Kassette löschen, auch auf dem Gerät. */
   wipe(): void;
+  /** Alle Aufnahmen aller Kassetten löschen (Einstellungen, widerrufene Einwilligung). */
+  wipeAll(): Promise<void>;
+  /** Zur gewählten Kassette wechseln und ihre Aufnahmen vom Gerät holen. */
+  restore(): Promise<void>;
 }
+
+/** Zwischenstände einer einzelnen Szene, die gleich wieder gelöscht werden. */
+const PASSING = /^(ICH_ROH|ICH_N|ZAHLEN_ROH|ZAHL_\d+)$/;
+const SPARE = ['S3', 'S1', 'NAME', 'S5', 'LAUT', 'S2', 'S4', 'S6', 'S7'];
 
 declare module '@core/types' {
   interface Services { clips: ClipStore }
 }
 
-export function createClipStore(ctx: GameContext): ClipStore {
+export function createClipStore(ctx: GameContext, disk: ClipDisk = createClipDisk()): ClipStore {
   const audio = new Map<string, AudioBuffer>();
   const images = new Map<string, HTMLCanvasElement>();
   let screamCount = 0;
+  /** Kassette, zu der die Aufnahmen im Speicher gehören. */
+  let owner = ctx.save.slot;
+  let revoked = false;
+  const horror = () => ctx.services.tryGet('horror');
   /** Zuletzt gefärbte Fassung je Aufnahme: Dieselbe Stelle klingt innerhalb eines Abschnitts gleich. */
   const tinted = new Map<string, { from: AudioBuffer; amount: number; buf: AudioBuffer }>();
   const toBuffer = (data: Float32Array, sampleRate: number): AudioBuffer => {
@@ -58,18 +74,45 @@ export function createClipStore(ctx: GameContext): ClipStore {
     tinted.set(name, { from, amount, buf });
     return buf;
   };
+  const enter = (name: string, buf: AudioBuffer): void => {
+    audio.set(name, buf);
+    horror()?.registerClip?.(name, buf);
+    if (name.startsWith('SCHREI_')) screamCount = Math.max(screamCount, Number(name.slice(7)) || 0);
+  };
+  const keep = (name: string, buf: AudioBuffer): void => {
+    enter(name, buf);
+    if (!PASSING.test(name)) void disk.save(owner, name, buf.getChannelData(0), buf.sampleRate);
+  };
+  const clear = (): void => {
+    for (const name of audio.keys()) horror()?.registerClip?.(name, null);
+    audio.clear(); tinted.clear(); images.clear(); screamCount = 0;
+  };
+  /** Zählt mit, damit eine Kassette, die inzwischen gewechselt oder gelöscht wurde, nicht noch nachlädt. */
+  let era = 0;
+  const wipeAll = (): Promise<void> => { era++; clear(); return disk.clear(); };
+
+  // Aufnahmen ohne Spielstand (gelöscht, ?fresh=1) bleiben nicht liegen.
+  for (const s of ctx.save.slots()) if (!s.used) void disk.clear(s.slot);
+  ctx.bus.on('save:deleted', ({ slot }) => { if (slot === owner) { era++; clear(); } void disk.clear(slot); });
+  let given = ctx.settings.sensorConsent;
+  ctx.bus.on('settings:change', ({ settings }) => {
+    if (settings.sensorConsent === given) return;
+    given = settings.sensorConsent;
+    revoked = !given;
+    ctx.services.tryGet('mic')?.live.sys.recorder.setConsent(given);
+    if (revoked) void wipeAll();
+  });
+
   return {
     hasAudio: (n) => audio.has(n),
     getAudio: (n) => audio.get(n) ?? null,
     async record(name, seconds) {
       const src = ctx.sensors.micSource;
-      if (ctx.sensors.mode !== 'live' || !src?.recordClip) return false;
+      if (revoked || ctx.sensors.mode !== 'live' || !src?.recordClip) return false;
       try {
         const buf = await src.recordClip(seconds);
-        if (!buf) return false;
-        audio.set(name, buf);
-        ctx.services.tryGet('horror')?.registerClip?.(name, buf);
-        if (name.startsWith('SCHREI_')) screamCount = Math.max(screamCount, Number(name.slice(7)) || 0);
+        if (!buf || revoked) return false;
+        keep(name, buf);
         return true;
       } catch (e) {
         console.warn('[clips] record failed', e);
@@ -77,16 +120,15 @@ export function createClipStore(ctx: GameContext): ClipStore {
       }
     },
     take(name, maxS = 12) {
-      const live = ctx.sensors.mode === 'live' ? ctx.services.tryGet('mic')?.live : undefined;
+      const live = ctx.sensors.mode === 'live' && !revoked ? ctx.services.tryGet('mic')?.live : undefined;
       if (!live?.startTake) return { stop: async () => false };
       const t = live.startTake(maxS);
       return {
         async stop() {
           try {
             const buf = await t.stop();
-            if (!buf) return false;
-            audio.set(name, buf);
-            ctx.services.tryGet('horror')?.registerClip?.(name, buf);
+            if (!buf || revoked) return false;
+            keep(name, buf);
             return true;
           } catch (e) { console.warn('[clips] take failed', e); return false; }
         },
@@ -111,7 +153,11 @@ export function createClipStore(ctx: GameContext): ClipStore {
       s.onended = () => (playing = false);
       return { stop: () => { try { s.stop(); } catch { /* */ } }, setVolume: (v) => (g.gain.value = v), get playing() { return playing; } };
     },
-    put(name, data, sampleRate) { audio.set(name, toBuffer(data, sampleRate)); },
+    put(name, data, sampleRate) {
+      const buf = toBuffer(data, sampleRate);
+      audio.set(name, buf);
+      if (!PASSING.test(name)) void disk.save(owner, name, data, sampleRate);
+    },
     snap(name) {
       const v = ctx.sensors.cameraSource?.getVideo?.();
       if (!v || !v.videoWidth || ctx.settings.streamerMode) return false;
@@ -123,7 +169,22 @@ export function createClipStore(ctx: GameContext): ClipStore {
     },
     getImage: (n) => images.get(n) ?? null,
     screams: () => screamCount,
-    forget(name) { audio.delete(name); tinted.delete(name); images.delete(name); ctx.services.tryGet('horror')?.registerClip?.(name, null); },
-    wipe() { audio.clear(); tinted.clear(); images.clear(); screamCount = 0; },
+    forget(name) {
+      audio.delete(name); tinted.delete(name); images.delete(name);
+      horror()?.registerClip?.(name, null);
+      if (!PASSING.test(name)) void disk.remove(owner, name);
+    },
+    spare: () => SPARE.find((n) => audio.has(n)) ?? null,
+    wipe() { era++; owner = ctx.save.slot; clear(); void disk.clear(owner); },
+    wipeAll,
+    async restore() {
+      if (owner !== ctx.save.slot) { owner = ctx.save.slot; clear(); }
+      const now = ++era;
+      for (const c of await disk.load(owner)) {
+        if (now !== era) return;
+        if (audio.has(c.name)) continue; // eben erst neu aufgenommen
+        try { enter(c.name, toBuffer(fromPcm(c.pcm), c.sampleRate)); } catch (e) { console.warn(`[clips] ${c.name} nicht lesbar`, e); }
+      }
+    },
   };
 }

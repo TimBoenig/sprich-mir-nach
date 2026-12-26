@@ -38,11 +38,11 @@ export async function duell(s: Script): Promise<'passed' | 'failed'> {
   move(s, KOPIE, 'setPose', 'gerade');
   if (!ctx.flags.get('door_proben')) {
     const stockt = [
-      await probe(s, 'A4_TUE_02', () => s.task(tr('Lächle, oder lass es'), () => s.until(() => s.smiles(), 7), { kind: 'do', sense: 'smile' }), async () => {
+      await probe(s, 'A4_TUE_02', () => s.task(tr('Lächle, oder lass es'), () => s.until(() => s.smiles(), 7), { kind: 'do', sense: 'smile', noSign: true }), async () => {
         move(s, KOPIE, 'setFace', 'offen'); await s.wait(1.8); move(s, KOPIE, 'setFace', null);
       }, burned === 'LACHEN' ? 'A4_MAR_B2' : undefined),
-      await probe(s, 'A4_TUE_03', () => s.speech(0.4, 9, undefined, tr('Sag deinen Namen')), () => s.clip('NAME'), burned === 'NAME' ? 'A4_MAR_B1' : undefined),
-      await probe(s, 'A4_TUE_04', () => s.task(tr('Summ einen Ton'), () => s.until(() => ctx.sensors.mic.humming, 9), { kind: 'do', sense: 'hum' }), () => s.clip('SUMMEN')),
+      await probe(s, 'A4_TUE_03', () => s.speech(0.4, 9, undefined, tr('Sag deinen Namen'), 'speak', { noSign: true }), () => s.clip('NAME'), burned === 'NAME' ? 'A4_MAR_B1' : undefined),
+      await probe(s, 'A4_TUE_04', () => s.task(tr('Summ einen Ton'), () => s.until(() => ctx.sensors.mic.humming, 9), { kind: 'do', sense: 'hum', noSign: true }), () => s.clip('SUMMEN')),
     ].some(Boolean);
     ctx.flags.set('door_proben', stockt ? 'stockt' : 'gleich');
     if (!stockt) await s.say('A4_TUE_05');

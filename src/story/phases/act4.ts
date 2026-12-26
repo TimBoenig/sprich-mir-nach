@@ -112,7 +112,7 @@ export const act4: PhaseDef[] = [
       s.goto('act4.song');
       return;
     }
-    await s.reach('zone.archive', { fallbackWait: 1, goal: tr('Geh zurück ins Archiv. Der Weg nach draußen beginnt dort.') });
+    await s.reach('zone.archive', { fallbackWait: 1, goal: tr('Geh zurück ins Archiv. Der Weg nach draußen beginnt dort') });
     s.next();
   }),
 

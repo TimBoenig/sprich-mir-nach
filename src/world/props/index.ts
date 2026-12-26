@@ -15,6 +15,7 @@ import './dunkelkammer';
 import './lichtstudio';
 import './gegenstaende';
 import './papier';
+import './schautafel';
 import './tischkram';
 import './stimmregler';
 import './geraete';

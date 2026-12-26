@@ -7,7 +7,9 @@ Stand: alle 34 Phasen aus `story.md` §18 sind gebaut (Akt 1–4, Lied, vier End
 - Juna summt vor einer `hum`-Zeile (zwei Töne, „ganze Lied" laut Regieanweisung voll), sobald sie anfängt zu reden: im neuen Abschnitt, nach 14 s Schweigen, oder wenn dazwischen jemand anderes gesprochen hat. Redet sie weiter, summt sie nicht noch einmal. In den Abschnitten aus `SUMMT_IMMER` (`src/story/hum.ts`), in denen man sie von einer falschen Stimme unterscheiden muss, summt sie vor jedem Satz und mit Untertitel. „Ganze Lied“ und ein ausdrückliches `hum` in der Szene gelten immer. Ohne Ton-Modul synthetisiert `src/story/hum.ts` das Morgenlied. Ton-Modul kann es ersetzen mit Sounds `hum.full`, `hum.two`, `hum.wrong`, `hum.broken`.
 - Jede gesprochene Zeile: Bus-Ereignis `story:line {id, speaker, text, seconds}` + Untertitel. Ton-Modul spielt `voice.<id>`, falls vorhanden.
 - Schild-Zeilen (`SCHILD`): `story:sign {id, text}`. Die Welt zeigt sie am passenden Objekt.
-- Spieler-Aufnahmen: Service `clips` (`record`, `play`, `snap`, `getAudio`, `getImage`), nur Arbeitsspeicher, wird an `horror.registerClip` weitergereicht.
+- Spieler-Aufnahmen: Service `clips` (`record`, `play`, `snap`, `getAudio`, `getImage`), wird an `horror.registerClip` weitergereicht. Bilder liegen nur im Arbeitsspeicher.
+- Die Stimme liegt zusätzlich beim Spielstand auf dem Gerät (`src/story/clipDisk.ts`, IndexedDB `horrorgame.stimme`, je Kassette, 16 Bit), damit sie beim Weiterspielen noch da ist. Geladen wird beim Titel, vor dem Mikrofontest und bei `game:start`. Gelöscht wird bei neuem Spiel, gelöschter Kassette, `forget` (verbrannt), widerrufener Einwilligung und über den Knopf unter „Kamera & Mikro“. Zwischenstände einer Szene (`PASSING` in `clips.ts`) kommen nicht auf die Platte. Wer den Umfang der Aufnahmen ändert, passt `consent.rec` an und erhöht `CONSENT_TEXT` (`src/core/boot.ts`), dann wird neu gefragt.
+- `Script.clip` zeigt „[deine Stimme]“ nur, wenn auch etwas zu hören ist. Fehlt ein Clip, springt ein anderer Satz ein (`clips.spare()`).
 - Fehlt der Horror-Service, nutzt die Story einfache Ersatz-Situationen (`fallback-horror.ts`). Mit `src/horror` übernimmt der Horror-Thread auch Sensorausfall, Schreie und zwei Gesichter; die Story spielt dann die Zeilen, die Horror per `horror:event` `line` mit leerem Text anfragt, und reicht `horror:event` `decay` als `decay:set` weiter.
 - Story selbst führt: Akt-Startwerte (`completeness_at_act2..4`), Ende B bei 100 % mit Neustart am Akt-Anfang, Schwellen-Zeilen `SYS_PROZ_*`, Erfolge (`story:achievement {id: 'ERF_xx'}`), Enden (`story:ending`).
 
@@ -134,7 +136,7 @@ Prüfen: `tests/story.v3.test.ts`.
 
 - `extras/angst.ts`: `fearFor(phase, own)` sagt, wie viel Angst auf Aufnahmen des Spielers liegt. `clips.play` holt sich den Wert selbst (`fearOn`) und schreibt ihn ins Flag `angst_log`. Szenen, die den echten Klang brauchen, geben `fear: 0` mit. Ausgenommen sind die Clips in `UNTOUCHED`.
 - `extras/regler.ts` (`act3.regler`): Flag `angst_du` ist der selbst eingestellte Wert, er gilt danach überall. Fehlt `S1` (Spielstand geladen), wird der Satz dort neu aufgenommen. Ohne Protokoll gelten drei feste Räume (`readout`).
-- `extras/wort.ts` (`act3.cutting`): `WordCounter` zählt je Mikro-Tonstück (`mic.live.sys.onSignals`), weil die normale Stimmerkennung ein einzelnes „ich“ nicht belegt. Nur für diese Szene. Der Mikro-Helfer (`sensor/coach`) bleibt dabei weg. Flag `wort` (`said`, `none`), Clip `ICH` bleibt im Arbeitsspeicher für `act4.echo`.
+- `extras/wort.ts` (`act3.cutting`): `WordCounter` zählt je Mikro-Tonstück (`mic.live.sys.onSignals`), weil die normale Stimmerkennung ein einzelnes „ich“ nicht belegt. Nur für diese Szene. Der Mikro-Helfer (`sensor/coach`) bleibt dabei weg. Flag `wort` (`said`, `none`), Clip `ICH` bleibt für `act4.echo`.
 - `extras/fokus.ts`: Kamera vor einen Gegenstand fahren und zurück. Requisite `stimmregler`: `setFader`, `setText`, `run`, `pulse`.
 - Testspieler: `__bot.fader` sagt, wie lange er den Schieber zieht. Tests: `tests/story.v8.test.ts`.
 
@@ -143,7 +145,7 @@ Prüfen: `tests/story.v3.test.ts`.
 Konzept in `docs/story.md` Abschnitt 27. Tests: `tests/story.v8.test.ts`.
 
 - `extras/gruppenbild.ts` (`act3.light`): `Verwischt` zählt die Zeit, in der sich der Kopf bewegt (`OFFEN` Sekunden offen, ab `ANTEIL` davon ein Strich). Flag `gruppenbild`: `strich` oder `scharf`. Der Abzug kommt aus `photo.group()`.
-- `extras/rollregale.ts` (in `act4.archive`): `breite` und `fahrzeit` sind reine Rechnung, `FRIST` je Gang. `regaleZu` am Anfang des Abschnitts, `regaleAuf` im `finally`, sonst wäre der Rückweg versperrt. Nach dem zweiten Einklemmen blockiert das Rad, damit niemand hängen bleibt.
+- `extras/rollregale.ts` (in `act4.archive`): `breite` und `fahrzeit` sind reine Rechnung, `FRIST` je Gang. `regaleZu` am Anfang des Abschnitts, `regaleAuf` nach dem zweiten Gang und noch einmal im `finally`, sonst wäre der Rückweg versperrt oder der Weg zu Juna. Wer nach Gang 1 wieder im Süden steht (`zurueck`), beginnt von vorn. Nach dem zweiten Einklemmen blockiert das Rad, damit niemand hängen bleibt.
 - `extras/marsch.ts` (in `act4.return`): `aufWeg` legt die Reihe unter die Schiene `bau_lager_bahn`. Wird die Schiene verlegt, muss `WEG` mit, der Test meldet es. Während des Marsches sind die Türen in `SEITEN` zu, damit niemand der Reihe davonläuft. Ereignisse: `marsch:geh`, `marsch:halt`, `marsch:warten`. `lager(s, voll)` zeigt oder versteckt alle Rohlinge im Lager; wer das Lager danach wieder voll braucht, ruft es am Anfang seines Abschnitts auf.
 - Testspieler: `__bot.still` hält beim Gruppenbild still, `__bot.stur` läuft bei Halt weiter.
 

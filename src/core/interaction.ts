@@ -8,6 +8,9 @@ import * as THREE from 'three';
 import type { GameContext } from './context';
 import { greifStrahl } from './layers';
 
+/** Nah genug und ungefähr hingewandt genügt, ohne genau zu zielen (Stühle, große Requisiten). Meter und Grad, waagerecht gemessen. */
+export interface Near { radius: number; deg: number }
+
 export interface Interactable {
   id: string;
   object: THREE.Object3D;
@@ -15,7 +18,10 @@ export interface Interactable {
   prompt: string | null | (() => string | null);
   /** Max distance in metres (default 2.2). */
   range?: number;
+  near?: Near;
   enabled?: boolean | (() => boolean);
+  /** Beiwerk (src/anfassen): tritt zurück, sobald am selben Ding etwas anderes zu tun ist. */
+  beiwerk?: boolean;
   onInteract(ctx: GameContext): void;
   /** Called when focus enters/leaves (highlight). */
   onFocus?(focused: boolean): void;
@@ -61,7 +67,9 @@ export class InteractionSystem {
       for (const it of this.items.values()) {
         const en = typeof it.enabled === 'function' ? it.enabled() : it.enabled ?? true;
         if (!en || !it.object.visible) continue;
-        objs.push(it.object);
+        const other = owner.get(it.object);
+        if (other && it.beiwerk) continue;
+        if (!other) objs.push(it.object);
         owner.set(it.object, it);
       }
       this.ray.setFromCamera(this.centre, ctx.render.camera);
@@ -75,7 +83,7 @@ export class InteractionSystem {
         if (h.distance <= (it.range ?? 2.2)) hit = it;
         break;
       }
-      hit ??= this.nearMiss(owner);
+      hit ??= this.nearMiss(owner) ?? this.close(owner);
     }
     if (hit !== this.focused) {
       this.focused?.onFocus?.(false);
@@ -123,6 +131,22 @@ export class InteractionSystem {
       if (at.clone().sub(origin).dot(direction) <= 0) continue;
       const miss = this.ray.ray.distanceToPoint(at);
       if (miss < off) { off = miss; best = it; }
+    }
+    return best;
+  }
+
+  /** Direkt davor stehen genügt, wenn der Gegenstand `near` hat. Zählt als Letztes: Alles Angesehene geht vor. */
+  private close(items: Map<THREE.Object3D, Interactable>): Interactable | null {
+    const at = new THREE.Vector3(), { origin, direction } = this.ray.ray, look = Math.atan2(direction.x, direction.z);
+    let best: Interactable | null = null, least = Infinity;
+    for (const [object, it] of items) {
+      if (!it.near) continue;
+      at.setFromMatrixPosition(object.matrixWorld).sub(origin);
+      const d = Math.hypot(at.x, at.z);
+      if (d > it.near.radius) continue;
+      // Wer fast darauf steht, hat keine Richtung mehr dazu.
+      const turn = d < 0.35 ? 0 : Math.abs(THREE.MathUtils.euclideanModulo(Math.atan2(at.x, at.z) - look + Math.PI, Math.PI * 2) - Math.PI);
+      if (turn <= THREE.MathUtils.degToRad(it.near.deg) && turn < least) { least = turn; best = it; }
     }
     return best;
   }

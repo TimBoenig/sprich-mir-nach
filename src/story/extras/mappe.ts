@@ -307,7 +307,7 @@ export function createMappe(ctx: GameContext, fotoVon: (id: string) => string | 
     });
   });
 
-  const hint = (): void => { if (!hinted) { hinted = true; setTimeout(() => notice(footer('MAPPE_07')), 9500); } };
+  const hint = (): void => { if (!hinted) { hinted = true; ctx.timers.after(9.5, () => notice(footer('MAPPE_07'))); } };
 
   return {
     note(id) {

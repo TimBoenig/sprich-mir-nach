@@ -7,6 +7,9 @@
  */
 import type { GameContext } from './context';
 
+/** Fassung der Einwilligung. Erhöhen, sobald das Spiel mehr aufnimmt oder behält als bisher zugesagt. 2: Stimme bleibt beim Spielstand. */
+export const CONSENT_TEXT = 2;
+
 export const FIRST_STORY_PHASE = 'act1.start';
 
 /** Choice from the title menu, read by boot.optin. */
@@ -25,10 +28,10 @@ export async function runOptIn(ctx: GameContext): Promise<boolean> {
     return true;
   }
   // Alte Spielstände aus dem Trockenlauf (ohne Mikrofon) werden neu gefragt.
-  if (!ctx.settings.sensorConsent || ctx.settings.sensorMode === 'mock') {
+  if (!ctx.settings.sensorConsent || ctx.settings.consentText < CONSENT_TEXT || ctx.settings.sensorMode === 'mock') {
     const choice = await ui.openMenu('optin');
     if (choice !== 'live' && choice !== 'mic') return false;
-    ctx.save.updateSettings({ sensorConsent: true, sensorMode: 'live', useCamera: choice === 'live' });
+    ctx.save.updateSettings({ sensorConsent: true, consentText: CONSENT_TEXT, sensorMode: 'live', useCamera: choice === 'live' });
   }
   await ctx.services.get('audio').resume().catch(() => {});
   ctx.sensors.setMode('live');

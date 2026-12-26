@@ -99,6 +99,23 @@ export function attachHouse(ctx: GameContext, svc: AudioService): { update(dt: n
     if (sinceRebuild >= REBUILD_SECONDS) svc.engine?.sfx.play(action === 'pickup' ? 'item_pickup' : 'item_drop');
   }));
 
+  // Stationen: Kessel, Gießkanne, Regler und Schalter klingen, solange die Hand daran ist. Körnchen statt Schleifen, dann hört es mit dem Loslassen auf.
+  let grainAt = 0;
+  offs.push(ctx.bus.on('world:station', ({ id, state, value, progress }) => {
+    const sfx = svc.engine?.sfx;
+    if (!sfx || sinceRebuild < REBUILD_SECONDS || (state !== 'change' && state !== 'progress' && state !== 'complete')) return;
+    const inst = world()?.prop(id), type = inst?.def.type;
+    if (!inst || inst.roomId !== room || (type !== 'st_halten' && type !== 'st_regler' && type !== 'st_schalter')) return;
+    inst.group.updateWorldMatrix(true, false);
+    const m = inst.group.matrixWorld.elements, at = { x: m[12], y: m[13] + 0.1, z: m[14] };
+    if (type === 'st_schalter') { if (state === 'change' && (value as { by?: string } | undefined)?.by === 'player') sfx.play('switch', { at }); return; }
+    const kocher = (inst.def.params as { visual?: string } | undefined)?.visual === 'kocher';
+    if (state === 'complete') { sfx.play(type === 'st_regler' ? 'switch' : kocher ? 'kettle' : 'drip', { at }); return; }
+    const now = sfx.now, p = progress ?? 0;
+    if (type === 'st_regler') { if (state === 'change' && now - grainAt > 0.085) { grainAt = now; sfx.play('regler_raste', { at }); } }
+    else if (state === 'progress' && now - grainAt > 0.34) { grainAt = now; sfx.play(kocher ? 'wasser_siedet' : 'giessen', { at, gain: kocher ? 0.25 + p * 1.1 : 0.9 }); }
+  }));
+
   // Wetter (src/world/game/weather.ts)
   offs.push(ctx.bus.on('weather:state', ({ rain }) => svc.engine?.ambience.setRain(rain)));
   offs.push(ctx.bus.on('weather:thunder', ({ far, angle }) => {

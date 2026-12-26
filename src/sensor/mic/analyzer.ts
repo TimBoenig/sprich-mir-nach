@@ -58,6 +58,9 @@ const FAR_VOICE = 14, OTHER_VOICE = 20;
 /** Tiefer, starrer Ton: Netzbrummen, Kühlschrank, Lüfter. So starr und tief summt kein Mensch. */
 const MACHINE_HZ = 130, MACHINE_SPREAD = 0.2, MACHINE_S = 1.5;
 
+/** Stimmenähnliches im Hintergrund (Fernseher, Musik, Mitbewohner): so weit zurück, und so lange muss es zu hören gewesen sein. */
+const MURMUR_S = 15, MURMUR_MIN_S = 2, MURMUR_FROM = 4;
+
 /** Klicken der eigenen Tasten: Tastatur und Mikrofon melden sich nicht gleich schnell, deshalb wartet ein Knall einen Augenblick. */
 const TAP_S = 0.3, SPIKE_WAIT_S = 0.08;
 const CLATTER_S = 30, CLATTER_N = 4, CLATTER_OVER = 8;
@@ -134,13 +137,22 @@ export class MicAnalyzer {
     this.spikes.push({ t, rel });
     return usual;
   }
+  /** Abstand zur eigenen Stimme, alle Zehntelsekunde: nur Stimmenähnliches, sonst null. */
+  private chat: (number | null)[] = []; private chatAcc = 0; private murmurDb: number | null = null;
+  private trackMurmur(below: number | null, dt: number) {
+    if ((this.chatAcc += dt) < 0.1) return;
+    this.chatAcc = 0;
+    this.chat.push(below); if (this.chat.length > MURMUR_S * 10) this.chat.shift();
+    const far = this.chat.filter((b): b is number => b !== null && b >= MURMUR_FROM);
+    this.murmurDb = far.length < MURMUR_MIN_S * 10 ? null : percentile(far, 0.1);
+  }
   private recentPeak: { t: number; db: number }[] = [];
 
   /** Lücken aus digitaler Stille, nach denen wieder etwas zu hören war. */
   private gaps = 0;
   private sensitivityDb = 0;
   setSensitivity(db: number) { this.sensitivityDb = db; this.th = thresholdsFor(this.profile, db); }
-  setProfile(p: MicProfile) { this.profile = p; this.th = thresholdsFor(p, this.sensitivityDb); this.floorDb = this.floorTarget = this.refFloor = p.floorDb; this.evidence.reset(); this.floorHist = []; this.voiceDb = NaN; this.voiceS = 0; this.unrestHist = []; this.unrestDb = 0; }
+  setProfile(p: MicProfile) { this.profile = p; this.th = thresholdsFor(p, this.sensitivityDb); this.floorDb = this.floorTarget = this.refFloor = p.floorDb; this.evidence.reset(); this.floorHist = []; this.voiceDb = NaN; this.voiceS = 0; this.unrestHist = []; this.unrestDb = 0; this.chat = []; this.murmurDb = null; }
   /** Room floor in use (dBFS): calibrated, or learned from the last seconds. */
   get floor(): number { return this.profile.confidence > 0 ? this.profile.floorDb : this.floorDb; }
 
@@ -161,7 +173,7 @@ export class MicAnalyzer {
   seedVoice(db: number) { if (Number.isFinite(db) && this.voiceS < VOICE_LEARN_S) { this.voiceDb = clamp(db, -90, 0); this.voiceS = VOICE_LEARN_S; } }
   /** Anderes Gerät: Raum, Stimme und Lautsprecher neu lernen, so schnell wie am Anfang. */
   newDevice() {
-    this.floorHist = []; this.heardS = 0; this.voiceDb = NaN; this.voiceS = 0; this.unrestHist = []; this.unrestDb = 0;
+    this.floorHist = []; this.heardS = 0; this.voiceDb = NaN; this.voiceS = 0; this.unrestHist = []; this.unrestDb = 0; this.chat = []; this.murmurDb = null;
     this.gaps = 0; this.mutedFor = 0; this.lowFor = 0; this.recentPeak = []; this.level = new HighPass(); this.leak = new SpeakerLeak(); this.evidence.reset(); this.clear.reset(); this.clearEvidence.reset();
     this.refFloor = this.floorDb;
   }
@@ -369,9 +381,10 @@ export class MicAnalyzer {
 
     // Was das Spiel selbst sein kann, ist keine Stimmprobe: Sonst gilt eine Figur aus lauten Boxen als Spieler und danach immer wieder.
     if (vocal && voicedNow && heardDb >= this.leak.reach && this.cls !== 'whisper' && (fastRel < shoutRel || this.voiceLevel === null)) {
+      // Was deutlich leiser ist, ist oft gar nicht der Spieler (Fernseher): Es zieht den Wert nur sehr langsam herunter.
       // Eher die lauten Silben merken als den Durchschnitt, sonst gilt ein betontes Wort als Schrei.
       this.voiceS += dt;
-      this.voiceDb = Number.isNaN(this.voiceDb) ? rawDb : this.voiceDb + (1 - Math.exp(-dt / (rawDb > this.voiceDb ? 0.4 : 8))) * (rawDb - this.voiceDb);
+      this.voiceDb = Number.isNaN(this.voiceDb) ? rawDb : this.voiceDb + (1 - Math.exp(-dt / (rawDb > this.voiceDb ? 0.4 : rawDb > this.voiceDb - 4 ? 8 : 120))) * (rawDb - this.voiceDb);
     }
     // Sprechpause ohne die Trägheit der Einordnung: ein Satz ist zu Ende, sobald der Pegel wirklich weg ist.
     this.pauseFor = rawRel >= th.breathMaxRel || (voicedNow && rawRel > 6) ? 0 : this.pauseFor + dt;
@@ -393,12 +406,15 @@ export class MicAnalyzer {
     this.breaths = this.breaths.filter((b) => t - b <= 30);
     const bpm = this.breaths.length >= 3 ? ((this.breaths.length - 1) / (this.breaths[this.breaths.length - 1] - this.breaths[0])) * 60 : null;
 
+    const buried = this.clearEvidence.voiced || this.clearEvidence.whispered;
+    this.trackMurmur(this.voiceLevel !== null && (vocal || buried || this.evidence.toneish) ? below : null, dt);
+
     const range = Math.max(this.profile.shoutDb - floor, 10);
     const sig: MicSignals = {
       t, dt, rawDb, levelDb: this.levelDb, peakDb, relDb, overRoom: relDb - this.unrestDb,
       loudness: clamp(relDb / range, 0, 1),
       voicing: v.strength, f0: v.f0, zcr: st.zcr,
-      cls: this.cls, vocal, voiceSeen: voiced, whisperish: this.evidence.whisperish, toneish: this.evidence.toneish, buried: this.clearEvidence.voiced || this.clearEvidence.whispered, buriedHint: this.clearEvidence.maybeWhisper, quietFor: this.quietFor, silentFor: this.silentFor, vocalFor: this.vocalFor, pauseFor: this.pauseFor,
+      cls: this.cls, vocal, voiceSeen: voiced, whisperish: this.evidence.whisperish, toneish: this.evidence.toneish, buried, below: Math.max(0, below), murmur: this.murmurDb, noisyRoom: this.voiceLevel === null || this.voiceLevel - floor < 20, buriedHint: this.clearEvidence.maybeWhisper, quietFor: this.quietFor, silentFor: this.silentFor, vocalFor: this.vocalFor, pauseFor: this.pauseFor,
       humming, semitone, spike, sinceBreath: t - this.lastBreathT, breathsPerMin: bpm && isFinite(bpm) ? bpm : null,
       sensor, mutedFor: this.mutedFor, coveredSuspect: this.covered, clipping: st.peak >= 0.99,
       calibrated: this.profile.confidence > 0, simulated: this.simulated,

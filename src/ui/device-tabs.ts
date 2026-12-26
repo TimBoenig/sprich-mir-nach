@@ -185,5 +185,20 @@ export function deviceRows(ctx: GameContext, w: Widgets): Node[] {
     const bar = Math.round(Math.min(1, mic.level) * 12);
     status.textContent = `${t('set.camera')}: ${t(!ctx.sensors.cameraLive ? 'dev.keys' : cam.status !== 'live' ? 'dev.none' : cam.faceVisible ? 'dev.face' : 'dev.noface')}   ${t('set.mic')}: ${mic.status === 'live' ? '█'.repeat(bar).padEnd(12, '·') : t('dev.none')}`;
   }, 150);
-  return [box];
+  return [box, ...voiceRow(ctx)];
+}
+
+/** Die gespeicherten Sprachaufnahmen löschen, ohne den Spielstand oder die Einwilligung anzufassen. */
+function voiceRow(ctx: GameContext): Node[] {
+  const clips = ctx.services.tryGet('clips');
+  if (!clips) return [];
+  const hint = el('p', 'hint', t('set.voice.hint'));
+  let armed = false;
+  const b = btn(t('set.voice.delete'), 'ghost', () => {
+    if (!armed) { armed = true; b.textContent = t('set.voice.sure'); return; }
+    b.disabled = true;
+    void clips.wipeAll().then(() => { b.textContent = t('set.voice.delete'); hint.textContent = t('set.voice.done'); });
+  });
+  b.addEventListener('blur', () => { if (!b.disabled) { armed = false; b.textContent = t('set.voice.delete'); } });
+  return [b, hint];
 }

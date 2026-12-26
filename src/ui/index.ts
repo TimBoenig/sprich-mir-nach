@@ -228,6 +228,7 @@ export default defineModule({
 
     const api: UiApi = {
       showPrompt: (text) => ui.showPrompt(text),
+      holdRing: (p) => ui.holdRing(p),
       subtitle: (text, opts) => ui.subtitle(text, opts),
       notice: (text, kind) => ui.notice(text, kind),
       isMenuOpen: () => ui.isMenuOpen(),
@@ -302,6 +303,14 @@ export default defineModule({
 
     // Ereignisse anderer Bereiche in Anzeige übersetzen.
     ctx.bus.on('game:start', ({ newGame }) => { ui.hideAll(); ui.hideFail(); ui.startHud(); if (newGame) { ctx.completeness.clearProtocol(); ctx.save.data.modules.ui = extrasOf(settings); } });
+    // Nur beim Beginn eines Abschnitts: Statistik und Andenken schreiben auch zwischendurch.
+    let savedAt: string | null = null;
+    ctx.bus.on('save:written', () => {
+      const at = ctx.save.data.resume ?? null, first = savedAt === null;
+      if (at === savedAt) return;
+      savedAt = at;
+      if (at && !first) ui.savedHint();
+    });
     ctx.bus.on('game:pause', () => ui.setPaused(true));
     ctx.bus.on('game:resume', () => ui.setPaused(false));
     ctx.bus.on('completeness:change', ({ from, to }) => {

@@ -141,7 +141,7 @@ export interface MicSource {
   update(realDt: number): void;
   /** Analyser on the mic stream for visualisers. */
   getAnalyser?(): AnalyserNode | null;
-  /** Record the next `seconds` of the player's voice (kept in memory only). */
+  /** Record the next `seconds` of the player's voice (never leaves this device). */
   recordClip?(seconds: number): Promise<AudioBuffer | null>;
   calibrate?(seconds: number): Promise<Partial<CalibrationData>>;
 }
@@ -156,6 +156,8 @@ export interface Settings {
   micChecked: boolean;
   /** Player accepted the local-only sensor opt-in. */
   sensorConsent: boolean;
+  /** Which wording was accepted (CONSENT_TEXT). Older consents did not cover keeping the voice with the savegame and are asked again. */
+  consentText: number;
   masterVolume: number;
   musicVolume: number;
   sfxVolume: number;
@@ -235,6 +237,7 @@ export const DEFAULT_SETTINGS: Settings = {
   useCamera: true,
   micChecked: false,
   sensorConsent: false,
+  consentText: 0,
   masterVolume: 0.9,
   musicVolume: 0.7,
   sfxVolume: 1,
@@ -347,6 +350,8 @@ export type MenuId = 'title' | 'optin' | 'micgate' | 'calibration' | 'pause' | '
 /** Implemented by src/ui. */
 export interface UiApi {
   showPrompt(text: string | null): void;
+  /** Ring um den Punkt in der Bildmitte, 0..1, solange man etwas gedrückt hält. null: weg. */
+  holdRing?(progress: number | null): void;
   subtitle(text: string, opts?: { duration?: number; speaker?: string }): void;
   notice(text: string, kind?: 'info' | 'warn' | 'system'): void;
   /** Opens a menu; resolves with the menu's result (e.g. 'start', 'continue'). */
@@ -371,7 +376,7 @@ export type BlindFake = 'nohum' | 'playervoice' | 'whisper' | 'wronghum' | 'long
  */
 export interface HorrorApi {
   /** Augen zu: screen black, audio only. Ends after real hum + "Jetzt". Early open = give.eyesOpen. */
-  blindPhase(o: { id: string; duration: number; fakes?: BlindFake[]; lines?: string[] }): Promise<SituationResult>;
+  blindPhase(o: { id: string; duration: number; fakes?: BlindFake[]; lines?: string[]; /** Zeit zum Schließen der Augen (s). */ closeWithin?: number }): Promise<SituationResult>;
   /** AUFNAHME lamp on: stay below threshold. `until` ends it early; provocations are line ids / clip names. */
   listen(o: { id: string; duration: number; until?: () => boolean; provocations?: string[]; lamps?: string[] }): Promise<SituationResult>;
   /** Blanks advance on blinks/eyes closed; humming freezes them (unless humAllowed false). Resolves when goal() true. */

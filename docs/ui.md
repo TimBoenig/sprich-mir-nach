@@ -80,3 +80,4 @@ Tim: Zu viel Text auf einmal nimmt dem Spiel den Grusel. Seitdem gilt: **Im Norm
 - Der Kasten mit Kamera, Mikro und Augen ist weg. Der Zustand steht in der Pause, Ausfälle meldet das Warnband. Nachts erscheint der Pegel kurz, wenn man zu laut war (`.loud`). Dauerhaft gibt es ihn über das Stream-Overlay.
 - Die Meldung „Bild instabil“ gibt es nicht mehr: Das Bild zeigt es selbst.
 - `node tools/playtest/neuling.mjs` misst je Akt, wie viel Text im Bild steht und wie oft es ganz leer ist.
+- Zwei Zeichen ohne Text (24.12.2026): ein Ring um den Punkt, solange man etwas gedrückt hält (`holdRing`), und zwei kleine Bandspulen oben rechts, wenn zu Beginn eines Abschnitts gespeichert wurde (`savedHint`, gut zwei Sekunden).

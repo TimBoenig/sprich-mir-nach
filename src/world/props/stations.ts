@@ -107,7 +107,7 @@ registerProp('st_schalter', (b) => {
   });
   b.inst.station = st;
   st.setState({ status: 'idle', values: initial });
-  toggles.forEach((t, i) => b.interact({ id: `${b.id}.${i}`, kind: 'station:schalter', object: t, enabled: true, range: 1.9, prompt: () => (st.status === 'off' ? null : labels[i] ? `${labels[i]} ${st.values[i] ? 'aus' : 'an'}` : st.values[i] ? tr('Ausschalten') : tr('Einschalten')), use: () => st.flip(i, 'player') }));
+  toggles.forEach((t, i) => b.interact({ id: `${b.id}.${i}`, kind: 'station:schalter', object: t, enabled: true, range: 1.9, prompt: () => (st.status === 'off' ? null : labels[i] ? (st.values[i] ? tr('{name} aus', { name: labels[i] }) : tr('{name} an', { name: labels[i] })) : st.values[i] ? tr('Ausschalten') : tr('Einschalten')), use: () => st.flip(i, 'player') }));
 });
 
 registerProp('st_regler', (b) => {
@@ -129,7 +129,7 @@ registerProp('st_regler', (b) => {
   const st = new DialStation(b.id, b.ctx, min, max, b.p('speed', 0.35), (v, inTarget, status) => { knob.rotation.z = arc(v); lamp(status === 'done' ? 'done' : status === 'off' ? 'off' : inTarget ? 'idle' : 'active'); });
   b.inst.station = st;
   st.setValue(b.p('value', 0));
-  b.interact({ id: b.id, kind: 'station:regler', object: b.group, enabled: true, range: 1.9, prompt: () => (st.usable ? `${b.p('prompt', 'Drehen')} (halten)` : null), use: () => {}, hold: (_c, dt) => st.turn(dt), release: () => st.letGo() });
+  b.interact({ id: b.id, kind: 'station:regler', object: b.group, enabled: true, range: 1.9, prompt: () => (st.usable ? tr('{was} (halten)', { was: b.p('prompt', tr('Drehen')) }) : null), use: () => {}, hold: (_c, dt) => st.turn(dt), release: () => st.letGo() });
 });
 
 registerProp('st_ablage', (b) => {

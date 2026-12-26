@@ -22,7 +22,7 @@ export type SfxName =
   | 'breath' | 'gasp' | 'whisper' | 'child_laugh' | 'lullaby' | 'hum' | 'morgenlied'
   // Sensorik/UI des Spiels
   | 'cam_on' | 'cam_blip' | 'scan' | 'rec_start' | 'sensor_fail' | 'lockdown'
-  | 'gesture_ok' | 'gesture_fail' | 'eyes_close' | 'eyes_open'
+  | 'gesture_ok' | 'gesture_fail' | 'signal_ok' | 'band_lauf' | 'eyes_close' | 'eyes_open'
   // Fassung 3: Hörspiel-Geräusche, Kessel, Schlafsaal
   | 'foley_stairs' | 'foley_gravel' | 'foley_thunder' | 'thunder_near' | 'thunder_far' | 'boiler_roar' | 'boiler_hush' | 'valve' | 'pipes_scream' | 'bed_creak' | 'clap'
   // Horror-Texturen
@@ -32,6 +32,8 @@ export type SfxName =
   | 'far_slam' | 'upstairs' | 'drag' | 'chair' | 'groan' | 'pipe_hit' | 'tape_garble' | 'riser'
   // Handgriffe
   | 'door_heavy' | 'door_lock' | 'item_pickup' | 'item_drop' | 'torch' | 'page_turn' | 'book_open'
+  // Dinge zum Anfassen (src/anfassen) und Stationen
+  | 'tischklingel' | 'glas_klopfen' | 'automat' | 'flasche_faellt' | 'windkurbel' | 'stuhl_dreht' | 'bild_rueckt' | 'wasser_siedet' | 'giessen' | 'regler_raste' | 'hoerer'
   // Figuren (figuren.ts): jede hat ihr eigenes Geräusch
   | FigurName
   // Schocks (shocks.ts legt Bass und Nachklang darunter)
@@ -128,6 +130,9 @@ export class Sfx {
     if (emitter) emitter.disposeAfter(dur + (opts.delay ?? 0) + 4);
     return dur;
   }
+
+  /** Uhr der Klänge in Sekunden. */
+  get now(): number { return this.ctx.currentTime; }
 
   private lastAt = new Map<string, number>();
   /** Lief einer dieser Klänge in den letzten `seconds`? Damit Welt und Story nicht dasselbe doppelt melden. */
@@ -558,6 +563,15 @@ export class Sfx {
         thump(d, t, 48, 0.8, 0.6);
         return 2.3;
       },
+      // „Geschafft“ für alle, die gerade nichts sehen: zwei warme Töne aus der Gegensprechanlage, leise und ohne Glocke
+      signal_ok: (d, t) => { [69, 74].forEach((m, i) => { tone(ctx, d, { freq: mtof(m), t: t + i * 0.2, dur: 0.9 - i * 0.1, gain: 0.1, attack: 0.012, decay: true }); tone(ctx, d, { type: 'triangle', freq: mtof(m) / 2, t: t + i * 0.2, dur: 0.6, gain: 0.035, attack: 0.02, decay: true }); }); return 1.3; },
+      // Ein Schritt „Band löschen“: Rauschen des Laufwerks, darin ein Ton, der von Schritt zu Schritt steigt. Weich und leise, damit ihn das Mikrofon über Boxen nicht für den Spieler hält
+      band_lauf: (d, t, o) => {
+        const f = mtof(50 + Math.min(12, Number(o.variant ?? 0) * 1.7));
+        noiseBurst(ctx, d, { kind: 'pink', t, dur: 1.15, gain: 0.02, filter: 'bandpass', freq: 2600, q: 0.5, attack: 0.25, decay: false });
+        tone(ctx, d, { freq: f, freqEnd: f * 1.03, t, dur: 1.1, gain: 0.045, attack: 0.3 });
+        return 1.2;
+      },
       gesture_ok: (d, t) => { [76, 80, 83].forEach((m, i) => chime(d, t + i * 0.07, m, 0.1, 0.9)); return 1.2; },
       gesture_fail: (d, t) => { tone(ctx, d, { type: 'sawtooth', freq: 110, t, dur: 0.25, gain: 0.14 }); thump(d, t, 70, 0.4, 0.2); return 0.5; },
       eyes_close: (d, t) => { noiseBurst(ctx, d, { kind: 'pink', t, dur: 0.35, gain: 0.2, filter: 'lowpass', freq: 3000, freqEnd: 200 }); thump(d, t + 0.05, 70, 0.3, 0.2); return 0.5; },
@@ -611,6 +625,56 @@ export class Sfx {
       tape_play: (d, t) => { click(d, t, 0.3, 800); thump(d, t, 90, 0.2, 0.1); noiseBurst(ctx, d, { kind: 'pink', t: t + 0.1, dur: 1.2, gain: 0.05, filter: 'bandpass', freq: 5000, q: 0.6 }); return 1.5; },
       phone_ring: (d, t) => { for (let i = 0; i < 2; i++) for (let k = 0; k < 16; k++) tone(ctx, d, { freq: k % 2 ? 480 : 440, t: t + i * 1.6 + k * 0.025, dur: 0.03, gain: 0.07 }); return 3.2; },
       doorbell: (d, t) => { [659, 523].forEach((freq, i) => tone(ctx, d, { freq, t: t + i * 0.55, dur: 1.4, gain: 0.12, decay: true })); return 2.2; },
+      // ---------- Dinge zum Anfassen (docs/anfassen.md)
+      // Tischglocke: harter Anschlag, die Schale schwingt in unharmonischen Teiltönen und schwebt leicht
+      tischklingel: (d, t) => {
+        click(d, t, 0.12, 3200);
+        for (const [f, g, s] of [[2093, 0.1, 2.4], [2099, 0.06, 2.6], [4310, 0.045, 1.2], [6890, 0.022, 0.6], [9640, 0.01, 0.3]]) tone(ctx, d, { freq: f, t: t + 0.004, dur: s, gain: g, attack: 0.001, decay: true });
+        return 2.6;
+      },
+      glas_klopfen: (d, t, o) => {
+        const n = o.count ?? 2;
+        for (let i = 0; i < n; i++) { const tt = t + i * 0.19; thump(d, tt, 240, 0.16, 0.05); for (const [f, g] of [[610, 0.09], [1420, 0.04], [2380, 0.018]]) tone(ctx, d, { freq: f * rand(0.98, 1.02), t: tt, dur: 0.16, gain: g, attack: 0.001, decay: true }); }
+        return n * 0.19 + 0.2;
+      },
+      // Relais, Motor läuft an, Fach klappt
+      automat: (d, t) => {
+        click(d, t, 0.25, 900);
+        tone(ctx, d, { type: 'sawtooth', freq: 48, freqEnd: 61, t: t + 0.12, dur: 1.15, gain: 0.05, attack: 0.15, release: 0.12 });
+        noiseBurst(ctx, d, { kind: 'brown', t: t + 0.12, dur: 1.15, gain: 0.22, filter: 'bandpass', freq: 180, q: 0.8, attack: 0.15, decay: false });
+        click(d, t + 1.3, 0.3, 600); thump(d, t + 1.31, 120, 0.3, 0.09);
+        return 1.5;
+      },
+      flasche_faellt: (d, t) => {
+        [0, 0.13, 0.22, 0.28].forEach((x, i) => { const g = 1 / (1 + i * 1.3); thump(d, t + x, 190, 0.24 * g, 0.06); for (const f of [1730, 2960, 4480]) tone(ctx, d, { freq: f * rand(0.97, 1.03), t: t + x, dur: 0.2, gain: 0.04 * g, attack: 0.001, decay: true }); });
+        return 0.6;
+      },
+      // Latten unter gespanntem Tuch: Wind, der mit der Kurbel steigt und fällt
+      windkurbel: (d, t) => {
+        noiseBurst(ctx, d, { kind: 'pink', t, dur: 1.6, gain: 0.75, filter: 'bandpass', freq: 260, freqEnd: 940, q: 1.6, attack: 0.9, decay: false });
+        noiseBurst(ctx, d, { kind: 'pink', t: t + 1.5, dur: 2, gain: 0.75, filter: 'bandpass', freq: 940, freqEnd: 210, q: 1.6, attack: 0.1 });
+        for (let i = 0; i < 9; i++) creak(d, t + 0.1 + i * 0.3, 0.12, 230, 0.03);
+        return 3.6;
+      },
+      stuhl_dreht: (d, t) => {
+        noiseBurst(ctx, d, { kind: 'brown', t, dur: 1.5, gain: 0.7, filter: 'bandpass', freq: 420, freqEnd: 170, q: 1.2, attack: 0.06 });
+        creak(d, t + 0.25, 0.35, 320, 0.05); creak(d, t + 1.05, 0.4, 250, 0.045);
+        return 1.7;
+      },
+      bild_rueckt: (d, t) => { noiseBurst(ctx, d, { kind: 'pink', t, dur: 0.3, gain: 0.09, filter: 'bandpass', freq: 900, freqEnd: 1500, q: 1.1, attack: 0.06 }); thump(d, t + 0.3, 210, 0.14, 0.05); return 0.45; },
+      // Ein Körnchen Sieden. Die Station schickt viele davon, mit steigender Lautstärke (house.ts).
+      wasser_siedet: (d, t) => {
+        noiseBurst(ctx, d, { kind: 'pink', t, dur: 0.6, gain: 0.26, filter: 'bandpass', freq: rand(700, 1100), q: 0.6, attack: 0.2 });
+        for (let i = 0; i < 4; i++) { const f = rand(240, 520); tone(ctx, d, { freq: f, freqEnd: f * 1.7, t: t + rand(0.05, 0.45), dur: 0.06, gain: 0.035, decay: true }); }
+        return 0.7;
+      },
+      giessen: (d, t) => {
+        noiseBurst(ctx, d, { kind: 'white', t, dur: 0.6, gain: 0.05, filter: 'highpass', freq: 2600, attack: 0.15 });
+        for (let i = 0; i < 6; i++) { const f = rand(500, 1300); tone(ctx, d, { freq: f, freqEnd: f * 1.4, t: t + rand(0, 0.5), dur: 0.05, gain: 0.03, decay: true }); }
+        return 0.7;
+      },
+      regler_raste: (d, t) => { click(d, t, 0.09, 2100); return 0.05; },
+      hoerer: (d, t) => { thump(d, t, 260, 0.18, 0.05); click(d, t + 0.015, 0.14, 1500); click(d, t + 0.09, 0.07, 1900); return 0.25; },
       // ---------- Ersatz, bis die Aufnahme geladen ist
       far_slam: (d, t) => { thump(d, t, 48, 0.5, 0.7); return 1; },
       upstairs: (d, t) => { for (let i = 0; i < 4; i++) thump(d, t + i * 0.65, 75, 0.25, 0.1); return 2.8; },

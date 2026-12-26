@@ -359,15 +359,24 @@ export class AudioEngine {
     this.makeRoom();
   }
 
+  private echoing: (() => void) | null = null;
+  /** Die eigene Stimme des Spielers kommt aus dem Haus: Für sie wird genauso Platz gemacht wie für eine Figur. */
+  yieldToEcho(seconds: number): void {
+    this.echoing?.();
+    this.echoing = this.clock.after(seconds * 1000, () => { this.echoing = null; this.makeRoom(); });
+    this.makeRoom();
+  }
+
   private makeRoom(): void {
+    const spoken = this.speaking || !!this.echoing;
     const t = this.ctx.currentTime;
-    for (const [b, spoken, hummed] of [['music', 0.4, 0.16], ['ambience', 0.5, 0.32], ['sfx', 0.7, 0.7]] as const) {
+    for (const [b, talking, hummed] of [['music', 0.4, 0.16], ['ambience', 0.5, 0.32], ['sfx', 0.7, 0.7]] as const) {
       const p = this.speechDuck[b]!.gain;
-      const low = this.humming ? hummed : this.speaking ? spoken : 1;
+      const low = this.humming ? hummed : spoken ? talking : 1;
       p.cancelScheduledValues(t);
       p.setTargetAtTime(low, t, low < 1 ? 0.08 : 0.6);
     }
-    const talk = this.speaking || !!this.humming;
+    const talk = spoken || !!this.humming;
     this.carve.gain.cancelScheduledValues(t);
     this.carve.gain.setTargetAtTime(talk ? -5 : 0, t, talk ? 0.08 : 0.6);
   }

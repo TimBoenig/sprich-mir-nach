@@ -49,7 +49,7 @@ Standalone-Variante (ohne Kern): `new MicSystem(new WebMicSource())` mit `onSign
 Drei Schritte, Texte in `CAL_PROMPTS`: Raumton (4 s still), Begrüßungstext vorlesen (2,5 s Stimme), Seriennummer flüstern (2 s). Daraus entsteht `MicProfile` (Ruhepegel, Streuung, Flüster-, Sprech-, Schreipegel, `confidence`). Fehlt ein Schritt (Timeout 15 s), greifen Defaults und `confidence` sinkt. Mute oder Ausfall pausieren die Kalibrierung. Das Profil kann gespeichert (`mic.profile`) und mit `mic.setProfile()` wiederhergestellt werden. Die Aufnahme in diesen Schritten ist die erste Stimmprobe, wenn `recorder.setConsent(true)` vorher gesetzt war.
 
 ## Stimmaufnahmen
-`VoiceRecorder`: nimmt Flüstern, Sprechen und Schreien als kurze Clips auf (0,35 bis 8 s, max. 16, 0,25 s Vorlauf), nur im Speicher, nur nach `setConsent(true)`; `setConsent(false)` oder `wipe()` löscht alles. `pick({cls, minS, maxS})` liefert einen Clip. `applyEffect(name, data, sr)` verfremdet: `reverse`, `demon` (tiefer + Echo), `child`, `ring`, `stutter`, `whisper` (Tonhöhe zerstört), `echo`, `crush`. `playSamples(ctx, data, sr, {gain, pan})` spielt über WebAudio ab (Pan für „hinter dir“). Audio-Bereich kann damit über den eigenen Kontext/Bus abspielen.
+`VoiceRecorder`: nimmt Flüstern, Sprechen und Schreien als kurze Clips auf (0,35 bis 8 s, max. 16, 0,25 s Vorlauf), nur im Speicher, nur nach `setConsent(true)`; `setConsent(false)` oder `wipe()` löscht alles. Die benannten Clips der Geschichte (`startTake`) sind etwas anderes: Sie bleiben beim Spielstand (`docs/story-impl.md`). Hat das Modul in einem Take eine Stimme erkannt, kommt er nie leer zurück, auch wenn sie kaum über dem Raum liegt. `pick({cls, minS, maxS})` liefert einen Clip. `applyEffect(name, data, sr)` verfremdet: `reverse`, `demon` (tiefer + Echo), `child`, `ring`, `stutter`, `whisper` (Tonhöhe zerstört), `echo`, `crush`. `playSamples(ctx, data, sr, {gain, pan})` spielt über WebAudio ab (Pan für „hinter dir“). Audio-Bereich kann damit über den eigenen Kontext/Bus abspielen.
 
 ## Tastatur-Ersatz (`KeyboardMicSource`)
 Erzeugt synthetische Frames, die durch dieselbe Analyse laufen (`simulated: true`). Tasten (frei änderbar über `DEFAULT_KEYS`, WASD bleibt frei): **J** flüstern (halten), **K** sprechen, **L** schreien, **H** atmen, **U** Knall (einmal), **I** Mute an/aus. Für Summen gibt es keine Taste, `mic.melody` kann im Test über `Synth.hum` gefüttert werden. Der Raumpegel ist -60 dBFS, passend zum Standardprofil.
@@ -142,3 +142,18 @@ Prüfstand: `node tools/sound/mischung.mjs --wav /tmp/mischung`, dann `node tool
 Geräusche allein bleiben bei 0 s Stimme. **Grenzen:** Flüstern neben einem Lüfter mit 9 dB Abstand oder weniger, mit Rauschunterdrückung und aus 1 m Abstand kommt weiter fast nie an (der Helfer rät dann, es leise zu sagen). Ein Mitbewohner, der nur 8 dB leiser ist, zählt noch als Stimme. Summen und Rufen gehen neben einem lauten Lüfter nicht, dort greifen Überspringen und Zeitlimit.
 
 **Auswege in Szenen:** Kommen in der Stimmkabine zwei Sätze gar nicht an, gibt es je Satz nur noch einen kurzen Versuch. Bei „Ein Wort“ übernimmt das Haus spätestens 28 s nach dem ersten Wort.
+
+## Hintergrund bei Aufnahmen (24.12.2026, nach Tims Test am echten Mikrofon)
+Tim sah Geräusche im Hintergrund als Sprechen gewertet. Der Prüfstand kannte nur Rauschen, Tippen und Atmen. Mit klingenden Alltagsgeräuschen (Stühle, Geschirr, knarrende Türen, Musik, Kinder, Töne aus `public/sound`) löste vorher fast jedes 8-s-Fenster eine Sprech-Aufgabe aus.
+- **Nähe zählt** (`SpeechMeter.near`): Die eigene Sprechlautstärke ist nach der Tonprobe bekannt. Bei Aufnahmen gilt nur, was höchstens 10 dB darunter liegt (Stimmloses 14, bei Flüster-Aufgaben 19). Nach 5 s wird es je Sekunde 1,5 dB lockerer, damit niemand hängen bleibt.
+- **Hintergrund von vorher** (`murmur`): Spielte oder redete schon vor der Bitte etwas, muss der Spieler darüber liegen.
+- Die gelernte Sprechlautstärke sinkt durch deutlich Leiseres nur noch sehr langsam, sonst lernt das Spiel den Fernseher als Spieler.
+- `buried` hilft sofort nur in lauten Räumen, sonst erst nach 3 s.
+
+| Abstand zur eigenen Stimme | Fenster mit Fehlauslösung, vorher | jetzt |
+|---|---|---|
+| 16 dB leiser | 109 von 170 | 18 |
+| 8 dB leiser | 111 | 35 |
+| gleich laut | 126 | 121 |
+
+Sprechen bleibt bei 96 bis 100 % (`ton.mjs --bekannt`). Flüstern beim ersten Satz sinkt an sehr leisen Mikrofonen von 96 auf 65 bis 69 %, beim zweiten 88 bis 96 %. **Grenze:** Was so laut ankommt wie der Spieler selbst, zählt weiter.

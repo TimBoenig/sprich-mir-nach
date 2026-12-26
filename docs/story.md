@@ -51,7 +51,7 @@ Statt Leben oder Reset-Zellen gibt es eine Zahl: **„Andenken 0417: 37 % vollst
 
 ## 6. Kamera und Mikro aus Story-Sicht
 
-Alle Auswertung lokal, Aufnahmen nur im Arbeitsspeicher. Jede Mechanik wird in Akt 1 freundlich eingeführt und nach dem Kippen umgedreht.
+Alle Auswertung lokal, Bilder nur im Arbeitsspeicher, Stimme beim Spielstand auf dem Gerät. Jede Mechanik wird in Akt 1 freundlich eingeführt und nach dem Kippen umgedreht.
 
 | Signal | Akt 1 (freundlich) | Danach (Horror) |
 |---|---|---|
@@ -244,7 +244,7 @@ Akt 4 überlagert sie: Lauschen im Blinzel-Raum (Summen verboten), Blind-Phase v
 
 Nur die Stimmkabinen (R05, R12) und Junas Zimmer (R17). Dort ist es still, das Bild erholt sich um eine Verfall-Stufe, Juna spricht frei, und man kann ein Band löschen.
 
-### Was das Spiel von dir aufnimmt (alles nur im Arbeitsspeicher)
+### Was das Spiel von dir aufnimmt (alles nur auf deinem Gerät)
 
 | Clip | Wann | Wofür später |
 |---|---|---|
@@ -394,7 +394,7 @@ Kleine, teilbare Auszeichnungen wie „Kein Wimpernschlag" (Rohlingslager ohne B
 ## 16. Zustimmung und Schutz der Spieler
 
 - Kamera und Mikro werden nur nach klarer Zustimmung in A0.1 verwendet. Diese Seite ist nicht Teil der Fiktion und lügt nicht.
-- Bild und Ton verlassen das Gerät nie. Aufnahmen liegen nur im Arbeitsspeicher und sind nach dem Schließen weg. Spielstände enthalten nur Zahlen (Akt, Prozent, gefundene Bänder), nie Aufnahmen.
+- Bild und Ton verlassen das Gerät nie. Bilder liegen nur im Arbeitsspeicher und sind nach dem Schließen weg. Aufnahmen der Stimme bleiben beim Spielstand auf dem Gerät und lassen sich jederzeit löschen.
 - Keine Spracherkennung über das Netz.
 - Der Trockenlauf mit Tastatur ist vollwertig spielbar, wird aber ehrlich als Ersatz benannt.
 - Inhaltshinweis vor dem Start. Einstellung „Sanfte Schocks" (keine plötzlichen Lautstärkespitzen, kein Abspielen eigener Schreie).
@@ -518,7 +518,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 | Abschnitt | Wo | Was passiert | Wendung |
 |---|---|---|---|
-| `act2.foley` | Geräuschkammer | Fünf Geräusche nachmachen, dann einem Film die Stimme geben (Abschnitt 30) | Auf dem Band sind sechs Geräusche statt fünf |
+| `act2.foley` | Geräuschkammer | Fünf Geräusche nachmachen (Schilder an den Geräten zeigen grün oder rot, Richtiges bleibt außer auf „Vollabgleich“ auf Band), dann einem Film die Stimme geben (Abschnitt 30) | Auf dem Band sind sechs Geräusche statt fünf |
 | `act3.calls` | Empfang | Das Telefon klingelt. Nach jedem Anruf „Wie bitte?“ fragen: andere Worte heißt Mensch, Wort für Wort gleich heißt Band. Nicken hält die Leitung, Kopfschütteln legt auf | Der letzte Anrufer antwortet mit dem „Wie bitte?“ des Spielers. Wer Helga und das Taxi durchlässt, trifft sie in Ende A wieder |
 | `act3.mask` | Maske | Sechs Gipsmasken, fünf behaupten Margit zu sein. Buch und Sprachnotizen verraten die echte. Danach vier Witze lang ernst bleiben | Diesmal ist Lächeln der Fehler |
 | `act3.show` | Sendesaal | „Sprich mir nach“ live: gehorchen nur, wenn Juna vorher summt. 11 Runden, dazwischen eine Publikumsrunde | Bei Fehlern steht jemand im Publikum auf; wer spricht, hört sich im Chor |
@@ -542,7 +542,7 @@ Anlass: Tim möchte etwa zwei Stunden Spielzeit und überrascht werden. Fassung 
 
 ## 21. Fassung 4: für wen, dein Platz, kein leichter Ausgang
 
-**Für wen (roter Faden).** In Akt 1 fragt Juna, für wen das Andenken ist. Der Spieler nennt einen Menschen, der ihm wichtig ist (Clip `FUER`, nur im Arbeitsspeicher). In Akt 3 kommt der Name aus dem Fernseher und aus dem Schneideraum zurück. In Akt 4 liegt die Karteikarte 0418 im Archiv: Genau dieser Mensch ist der nächste Gast, eingeladen mit der Stimme des Spielers. Wer nichts sagt, bekommt eigene Sätze („Freie Felder füllen sich hier meistens von allein“).
+**Für wen (roter Faden).** In Akt 1 fragt Juna, für wen das Andenken ist. Der Spieler nennt einen Menschen, der ihm wichtig ist (Clip `FUER`). In Akt 3 kommt der Name aus dem Fernseher und aus dem Schneideraum zurück. In Akt 4 liegt die Karteikarte 0418 im Archiv: Genau dieser Mensch ist der nächste Gast, eingeladen mit der Stimme des Spielers. Wer nichts sagt, bekommt eigene Sätze („Freie Felder füllen sich hier meistens von allein“).
 
 **Morgenroths Kopfhörer.** Er hört keine alten Sendungen, sondern Junas Bänder von 0414 bis 0417. Jedem Gast hat sie Wort für Wort dieselben Sätze gesagt, auch „Das hat sich vor dir keiner getraut“. Nur das Summen war jedes Mal neu. Juna bleibt auf der Seite des Spielers, aber er weiß jetzt, was sie ist.
 
@@ -737,3 +737,13 @@ Anlass: Tim, 23.12.: 8,5 von 10, und Szenen, über die man redet. Drei vorhanden
 **Abstand.** Der erste liegt in der Mitte von Akt 2, der zweite in der Mitte von Akt 3, der dritte an dessen Ende. Jeder braucht den davor: Der Film liefert die Rufe für das Versteck und den Schrei für das Bild.
 
 **Ohne Kamera, ohne Stimme.** Ohne Kamera und im Streamer-Modus zeigt der Monitor die Spielfigur, wie die Kamera im Haus sie sieht. Wer an einer Marke schweigt, bekommt einen stummen Film, und die Kopie wird leerer. Wer nicht zählt, für den wird geklopft statt gezählt.
+
+## 33. Worum es geht, in Bildern (25.12.)
+
+Anlass: Der erste fremde Spieler wusste nach 17 Minuten nicht sicher, was mit der Kopie ist, und nach 40 Minuten nur, dass man in einem Haus eingesperrt ist. Gesagt wurde es oft genug, aber nur gesagt. Jetzt sieht man es dreimal, ohne neue Sprechzeilen:
+
+1. **Einleitung:** ein Gast und seine Kopie nebeneinander. Er hört auf zu lächeln, sie nicht.
+2. **Schautafel im Empfang**, neben der Marke fürs Lächelfoto (`empfang_schautafel`): „So entsteht Ihr Andenken“, vier Bilder. Über dem vierten klebt eine Sonne: „Lassen Sie sich überraschen!“
+3. **Dieselbe Tafel im Hinterhaus** (`hinterhaus_schautafel`), Fassung für das Personal, am Ende des Wegs, auf dem Juna die Prozentzahl erklärt. Viertes Bild: „Ihre Kopie geht. Sie bleiben.“
+
+Auf beiden Tafeln ist der Gast petrol und die Kopie orange (`props/schautafel.ts`).

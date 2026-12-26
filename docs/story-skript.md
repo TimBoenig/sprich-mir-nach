@@ -27,19 +27,19 @@ Stand: Fassung 4 (Für wen, Dein Platz, gefälschte Mappe, siehe `docs/story.md`
 
 ### A0.0 Einleitung: das Band aus dem Umschlag
 
-Das Band liegt im Vorspannfilm auf dem Beifahrersitz. Der Werbesprecher erklärt, wer man ist, wo man ist und worum es geht, dazu fährt die Kamera durch Straße und Haus (`src/story/extras/einleitung.ts`). Bis zum letzten Satz ist alles freundlich.
+Das Band spielt auf dem Beifahrersitz, daneben liegt die Einladung. Der Werbesprecher erklärt, wer man ist, wo man ist und worum es geht, dazu fährt die Kamera durch Straße und Haus (`src/story/extras/einleitung.ts`). Bis zum letzten Satz ist alles freundlich.
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| A0_EIN_01 | FILM | Guten Tag! Wenn Sie dieses Band hören, sind Sie schon auf dem Weg zu uns. | über dem Film `vorspann`, ab der Kassette |
+| A0_EIN_01 | FILM | Guten Tag! Wenn Sie dieses Band hören, sind Sie schon auf dem Weg zu uns. | Beifahrersitz, sobald die Taste am Rekorder fällt |
 | A0_EIN_02 | FILM | Studio Morgenrot. Ein ruhiges Haus in einer ruhigen Straße. Jemand, der Sie vermisst, hat Sie empfohlen. | Luftaufnahme der Straße |
 | A0_EIN_03 | FILM | Sie sind heute unser Gast Nummer vierhundertsiebzehn. | durch das Tor in den Empfang |
-| A0_EIN_04 | FILM | Wir bauen von Ihnen ein Andenken: eine Kopie, die spricht wie Sie und lächelt wie Sie. | Musterfigur |
+| A0_EIN_04 | FILM | Wir bauen von Ihnen ein Andenken: eine Kopie, die spricht wie Sie und lächelt wie Sie. | ein Gast und seine Kopie, die ihm alles nachmacht |
 | A0_EIN_05 | FILM | Dafür brauchen wir Ihre Stimme. Das Mikrofon ist unser Ohr. | Mikrofon, rote Lampe |
 | A0_EIN_06 | FILM | Und Ihr Gesicht. Die Kamera ist unser Auge. | Fotokamera |
-| A0_EIN_07 | FILM | Juna führt Sie durch das Haus. Sprechen Sie ihr einfach nach. Bis Mittag sind Sie wieder daheim. | Gang |
-| A0_EIN_08 | FILM | Vierhundertsechzehn Gäste waren vor Ihnen hier. | Porträtwand, leerer Rahmen 0417 |
-| A0_EIN_09 | FILM | Alle sind noch da. | leiser, lächelt weiter. Dunkles Lager, alle Köpfe drehen sich zur Kamera |
+| A0_EIN_07 | FILM | Juna führt Sie durch das Haus. Sprechen Sie ihr einfach nach. Bis Mittag sind Sie wieder daheim. | Lautsprecher, dann den Gang entlang |
+| A0_EIN_08 | FILM | Vierhundertsechzehn Gäste waren vor Ihnen hier. | Porträtwand |
+| A0_EIN_09 | FILM | Alle sind noch da. | leiser, lächelt weiter. Leerer Rahmen 0417, das Band leiert, das Licht geht aus |
 
 ### A0.1 Echte Zustimmung (nicht Teil der Fiktion)
 
@@ -48,7 +48,7 @@ Das Band liegt im Vorspannfilm auf dem Beifahrersitz. Der Werbesprecher erklärt
 | A0_REAL_01 | UI | Bevor wir aufnehmen | Überschrift, `consent.title` |
 | A0_REAL_02 | UI | Dieses Spiel benutzt deine Kamera und dein Mikrofon. Sie sind kein Extra, sie sind das Spiel: Es reagiert darauf, ob du die Augen schließt, lächelst, wegsiehst, still bist oder schreist. | |
 | A0_REAL_03 | UI | Alles wird nur auf deinem Gerät ausgewertet. Kein Bild und kein Ton verlässt es, nichts wird hochgeladen. | |
-| A0_REAL_04 | UI | Das Spiel nimmt kurze Stücke deiner Stimme und einzelne Bilder deines Gesichts auf und spielt sie dir später wieder vor. Diese Aufnahmen liegen nur im Arbeitsspeicher und sind weg, sobald du das Spiel schließt. | wichtig: ehrlich sagen, dass aufgenommen wird |
+| A0_REAL_04 | UI | Das Spiel nimmt kurze Stücke deiner Stimme und einzelne Bilder deines Gesichts auf und spielt sie dir später wieder vor. Deine Stimme bleibt mit dem Spielstand auf diesem Gerät, damit sie beim Weiterspielen noch da ist. Bilder sind weg, sobald du das Spiel schließt. | wichtig: ehrlich sagen, dass aufgenommen wird |
 | A0_REAL_05 | UI | Es gibt keine Spracherkennung. Das Spiel hört, wie laut du bist und welchen Ton du summst, aber nicht, was du sagst. | |
 | A0_REAL_06 | UI | Inhaltshinweis: psychologischer Horror, plötzliche laute Töne, Dunkelheit, und das Spiel verwendet dein eigenes Bild und deine eigene Stimme, um dir Angst zu machen. | |
 | A0_REAL_07 | UI | Am besten mit Kopfhörern, allein, in einem ruhigen Raum. | |
@@ -96,7 +96,7 @@ Ton: Juna ist hinreißend. Wer ihr zuhört, mag sie. Jede Zeile beginnt mit Summ
 | A1_EMP_01 | JUNA | Guten Morgen im Studio Morgenrot! Ich bin Juna. Ich bin heute deine Stimme im Ohr, den ganzen Tag. | summt das ganze Morgenlied, zum ersten Mal vollständig |
 | A1_EMP_02 | JUNA | Du bist Nummer vierhundertsiebzehn. Das ist eine schöne Zahl. Die hatte bei uns noch niemand. | summt |
 | A1_EMP_03 | JUNA | Siehst du das kleine Mikrofon auf dem Tresen? Das ist neugierig. Sag ihm, wie du heißt. | summt. Start Aufnahme `NAME` |
-| A1_EMP_04 | UI | Sag deinen Namen ins Mikrofon. | |
+| A1_EMP_04 | UI | Sag deinen Namen. Dein eigenes Mikrofon hört zu. | |
 | A1_EMP_05 | JUNA | Schön. Den hebe ich gut auf. | summt. Nach erkannter Stimme. Sie wiederholt den Namen nicht |
 | A1_EMP_06 | JUNA | Du darfst ruhig lauter. Hier hört dich keiner außer mir. | summt. Falls zu leise |
 | A1_EMP_07 | UI | Und einmal zum Aufschreiben: Wie sollen wir dich nennen? | Textfeld, darf leer bleiben. Im Stream-Modus ausgeblendet |
@@ -106,7 +106,7 @@ Ton: Juna ist hinreißend. Wer ihr zuhört, mag sie. Jede Zeile beginnt mit Summ
 | A1_EMP_12 | JUNA | Da ist es! Halten, halten, halten … | summt. Lächeln erkannt, drei Sekunden halten |
 | A1_EMP_13 | JUNA | Wunderschön. Das ist ein Gesicht, das man behalten möchte. | summt. Blitz, Drucker rattert |
 | A1_EMP_14 | SCHILD | 0417 | Namensschild, darunter das gerasterte Lächelfoto |
-| A1_EMP_15 | JUNA | Steck es dir an. Das bist jetzt du, hier bei uns. Geh schon mal ins Wartezimmer, ich wärme die Bänder vor. Bis gleich! | summt. „Bis gleich" ist ihr Abschied, immer |
+| A1_EMP_15 | JUNA | Steck es dir an. Das bist jetzt du, hier bei uns. Geh schon mal ins Wartezimmer, ich wärme die Bänder vor. Bis gleich! | summt. „Bis gleich“ ist ihr Abschied, immer |
 
 ### A1.3 Wartezimmer (R03)
 
@@ -117,8 +117,8 @@ Ton: Juna ist hinreißend. Wer ihr zuhört, mag sie. Jede Zeile beginnt mit Summ
 | A1_WAR_03 | SCHILD | Hier hängen bald Sie! | Zettel im leeren Rahmen |
 | A1_WAR_04 | RADIO | Und nun, wie jeden Morgen um diese Zeit: Guten Morgen mit Juna. | altes Radio, Jingle. Danach das Morgenlied, von einem Mädchen gesummt |
 | A1_WAR_05 | JUNA | Das im Radio bin übrigens ich. Da war ich zwölf. Man hört es am S. | summt |
-| A1_WAR_06 | SCHILD | Zeitschrift „Hör zu, bleib da", Ausgabe November. Titelgeschichte: Nie wieder Abschied. Ein Besuch bei Dr. Morgenroth. | Zeitschrift auf dem Tisch, lesbar |
-| A1_WAR_07 | SCHILD | „Ein Mensch ist, was er sagt und wie er dabei schaut. Beides kann man aufheben." Dr. A. Morgenroth | Zitat in der Zeitschrift |
+| A1_WAR_06 | SCHILD | Zeitschrift „Hör zu, bleib da“, Ausgabe November. Titelgeschichte: Nie wieder Abschied. Ein Besuch bei Dr. Morgenroth. | Zeitschrift auf dem Tisch, lesbar |
+| A1_WAR_07 | SCHILD | „Ein Mensch ist, was er sagt und wie er dabei schaut. Beides kann man aufheben.“ Dr. A. Morgenroth | Zitat in der Zeitschrift |
 | A1_WAR_08 | JUNA | Das ist Herr Schuppe. Er wohnt hier länger als alle anderen. Magst du ein Spiel? Wer zuerst blinzelt, verliert. Er ist sehr gut. | summt. Wenn man vor dem Aquarium steht |
 | A1_WAR_09 | JUNA | Auf die Plätze. Augen auf. Los! | summt. Start Blinzel-Kalibrierung |
 | A1_WAR_10 | JUNA | Ha! Geblinzelt! Eins zu null für Herrn Schuppe. | summt. Erster Blinzler |
@@ -156,32 +156,32 @@ Pflichtszene vor dem Fisch. Der Film sagt dem Spieler in einer Minute, was hier 
 | A1_STI_03 | JUNA | Setz die Kopfhörer auf. Hörst du mich? Jetzt bin ich ganz nah. | summt. Klang wechselt von Raum zu Kopf |
 | A1_STI_04 | JUNA | Das hier ist das Einfachste auf der Welt. Ich sage einen Satz, und du sprichst ihn mir nach. Nicht schön, nicht laut. Nur so, wie du eben bist. | summt |
 | A1_STI_05 | JUNA | Wenn die rote Lampe leuchtet, hört das Band zu. Dann gilt jedes Wort. | summt. AUFNAHME geht zum ersten Mal an |
-| A1_STI_S1 | JUNA | Sprich mir nach: „Guten Morgen, ich bin's." | summt. Aufnahme `S1` |
-| A1_STI_S2 | JUNA | Sprich mir nach: „Mach dir keine Sorgen." | summt. Aufnahme `S2` |
-| A1_STI_S3 | JUNA | Sprich mir nach: „Ich bin gleich bei dir." | summt. Aufnahme `S3` |
-| A1_STI_S4 | JUNA | Sprich mir nach: „Du kannst die Augen jetzt aufmachen." | summt. Aufnahme `S4` |
-| A1_STI_S5 | JUNA | Sprich mir nach: „Hier ist niemand." | summt. Aufnahme `S5` |
-| A1_STI_S6 | JUNA | Sprich mir nach: „Komm her." | summt. Aufnahme `S6` |
-| A1_STI_S7 | JUNA | Und der letzte. Sprich mir nach: „Ich bin es wirklich." | summt. Aufnahme `S7` |
+| A1_STI_S1 | JUNA | Sprich mir nach: „Guten Morgen, ich bin's.“ | summt. Aufnahme `S1` |
+| A1_STI_S2 | JUNA | Sprich mir nach: „Mach dir keine Sorgen.“ | summt. Aufnahme `S2` |
+| A1_STI_S3 | JUNA | Sprich mir nach: „Ich bin gleich bei dir.“ | summt. Aufnahme `S3` |
+| A1_STI_S4 | JUNA | Sprich mir nach: „Du kannst die Augen jetzt aufmachen.“ | summt. Aufnahme `S4` |
+| A1_STI_S5 | JUNA | Sprich mir nach: „Hier ist niemand.“ | summt. Aufnahme `S5` |
+| A1_STI_S6 | JUNA | Sprich mir nach: „Komm her.“ | summt. Aufnahme `S6` |
+| A1_STI_S7 | JUNA | Und der letzte. Sprich mir nach: „Ich bin es wirklich.“ | summt. Aufnahme `S7` |
 | A1_STI_06 | UI | Sprich mir nach: | Einblendung über dem jeweiligen Satz auf dem Textpult |
 | A1_STI_07 | JUNA | Sehr schön. | summt. Lob 1, zufällig nach einem Satz |
 | A1_STI_09 | JUNA | Das klang nach dir. | summt. Lob 3 |
 | A1_STI_10 | JUNA | Ich hab nichts gehört. Noch einmal, ja? Das Band ist geduldig. | summt. Falls keine Stimme |
-| A1_STI_11 | JUNA | Warum gerade diese Sätze? Weil es die sind, die man am meisten vermisst. Niemand vermisst Reden. Man vermisst „Ich bin gleich bei dir". | summt. Nach S7 |
+| A1_STI_11 | JUNA | Warum gerade diese Sätze? Weil es die sind, die man am meisten vermisst. Niemand vermisst Reden. Man vermisst „Ich bin gleich bei dir“. | summt. Nach S7 |
 | A1_FUER_01 | JUNA | Und für wen ist es? Ein Andenken ist immer für jemanden. Wer soll dich eines Tages hören? Sag mir nur den Namen. | summt. Aufnahme `FUER` |
 | A1_FUER_02 | JUNA | Den schreibe ich vorne auf die Schachtel. Da wird sich jemand freuen. | summt |
 | A1_FUER_03 | JUNA | Du musst es nicht sagen. Dann lasse ich das Feld frei. Freie Felder füllen sich hier meistens von allein. | summt. Nichts gesagt |
 | A1_FUER_Z | UI | Sag den Namen des Menschen, für den dein Andenken ist | Ziel |
 | A1_FUER_H | UI | Ein Name reicht. Er bleibt in diesem Spiel und ist weg, sobald du es schließt. | Einblendung |
-| A1_STI_12 | JUNA | Jetzt ganz leise. Flüstern. So, dass nur das Mikrofon es hört: „Schlaf gut." | summt, flüstert selbst. Aufnahme `FLUESTERN` |
-| A1_STI_14 | JUNA | Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?" | summt. Im Sonnengang, gleich nach der Kabine. Aufnahme `LAUT`. Ganz hinten steht wirklich jemand: Er dreht sich um und winkt |
+| A1_STI_12 | JUNA | Jetzt ganz leise. Flüstern. So, dass nur das Mikrofon es hört: „Schlaf gut.“ | summt, flüstert selbst. Aufnahme `FLUESTERN` |
+| A1_STI_14 | JUNA | Stell dir vor, jemand steht am anderen Ende vom Haus. Ruf einmal: „Hallo?“ | summt. Im Sonnengang, gleich nach der Kabine. Aufnahme `LAUT`. Ganz hinten steht wirklich jemand: Er dreht sich um und winkt |
 | A1_STI_15 | JUNA | Huch! Da hat sich der Zeiger erschrocken. | summt, lacht |
 | A1_STI_16 | JUNA | Jetzt mein Lieblingsteil. Das Morgenlied. Drei Töne, wie „Mor-gen-rot“: hoch, Mitte, tief. Ich summe es dir zweimal vor, dann du. | summt es zweimal langsam vor, die Töne leuchten mit |
 | A1_STI_17 | UI | Summ mit. Der Mund bleibt zu. | `prompt.hum` |
 | A1_STI_18 | JUNA | Fast. Es geht zweimal nach unten, wie eine Treppe: Mor, gen, rot. Hör noch mal. | summt. Bei falscher Melodie, höchstens zweimal, dann gilt jedes Summen |
 | A1_STI_19 | JUNA | Ja! Und jetzt zusammen. | summt die zweite Stimme. Aufnahme `SUMMEN` |
 | A1_STI_20 | JUNA | Das habe ich früher jeden Morgen im Radio gesummt. Wer es hört, weiß: Ich bin's. Merk dir das. Ich summe immer zuerst. | summt. Die Regel, beiläufig gesagt |
-| A1_STI_21 | JUNA | Kleine Pause für die Ohren. Was sagt ein Tonband, wenn es müde ist? … „Ich spul mich mal kurz zurück." | summt. Wartet zwei Sekunden auf Lachen, Aufnahme `LACHEN` |
+| A1_STI_21 | JUNA | Kleine Pause für die Ohren. Was sagt ein Tonband, wenn es müde ist? … „Ich spul mich mal kurz zurück.“ | summt. Wartet zwei Sekunden auf Lachen, Aufnahme `LACHEN` |
 | A1_STI_22 | JUNA | Du hast gelacht! Das nehme ich. Das ist das Schwerste, weißt du. Ein echtes. | summt. Nur wenn Lachen erkannt |
 | A1_STI_23 | JUNA | Nicht mal ein Schmunzeln. Du bist streng. Das mag ich. | summt. Nur wenn kein Lachen |
 | A1_STI_24 | JUNA | Zum Schluss brauchen wir den Raumton. Das ist der Klang von dir, wenn du nichts tust. Zehn Sekunden. Nicht sprechen, nicht rascheln. Einfach da sein. | summt |
@@ -202,7 +202,7 @@ Pflichtszene vor dem Fisch. Der Film sagt dem Spieler in einer Minute, was hier 
 | A1_LIC_09 | JUNA | Das Letzte ist das Schlafbild. Dafür machst du die Augen zu. Fünf Sekunden nur. Die Familien mögen das. Es sieht so friedlich aus. | summt |
 | A1_LIC_10 | JUNA | Eine Bitte: Wenn ich sage Augen zu, dann wirklich zu, ja? Nicht linsen. Versprochen? | summt, eine Spur ernster |
 | A1_LIC_11 | UI | Augen zu. | `timer.blind` |
-| A1_LIC_12 | JUNA | Augen zu. … Eins. … Zwei. | summt. Bild wird schwarz. Bei „Zwei" beginnen nackte Schritte im Raum |
+| A1_LIC_12 | JUNA | Augen zu. … Eins. … Zwei. | summt. Bild wird schwarz. Bei „Zwei“ beginnen nackte Schritte im Raum |
 | A1_LIC_13 | JUNA | Nicht gucken. Drei. Vier. | Schritte umrunden den Hocker. Junas Stimme bleibt freundlich |
 | A1_LIC_14 | JUNA | Hey! Gelinst. Dann eben von vorn. Diesmal wirklich. | summt. Falls Augen zu früh auf |
 | A1_LIC_15 | JUNA | Fünf. Und auf. Na, war doch gar nicht schlimm. | summt. Der zweite Hocker steht einen halben Meter näher |
@@ -361,7 +361,7 @@ Neu in Fassung 3. Der Nachhall glaubt, was er hört. Also spielt der Spieler ihm
 | A2_FOL_02 | JUNA | Es sieht nicht, wo du bist. Es glaubt, was es hört. Wenn wir ihm vorspielen, dass du nach Hause gehst, sucht es dich draußen. Und nicht hier. | summt. In der Kammer |
 | A2_FOL_05 | JUNA | Auf dem Ständer liegt ein altes Hörspiel. Lies es, und mach genau die Geräusche, die darin passieren. Es hört ab jetzt zu. | summt |
 | A2_FOL_06 | NACHHALL | Das / klang / nicht / nach / Ge-hen. | falsches Geräusch |
-| A2_FOL_07 | JUNA | Es war fast überzeugt. Noch mal von vorn. Lies genau, was zuerst passiert. | summt zwei Töne. Nach einem Fehler |
+| A2_FOL_07 | JUNA | Es war fast überzeugt. Noch mal von vorn. Lies genau, was zuerst passiert. | summt zwei Töne. Nur auf „Vollabgleich“, nach dem ersten Fehler |
 | A2_FOL_08 | JUNA | Fehlt nur noch der Mensch. Stell dich ans Mikrofon und atme aus. Laut. So wie man ausatmet, wenn man endlich zu Hause ist. | summt. Nach dem fünften Geräusch |
 | A2_FOL_12 | JUNA | Es hat dir geglaubt. Es sucht dich auf der Straße. Das macht deine Kopie ein Stück leerer. | summt. Erfolg, Zahl sinkt |
 | A2_FOL_13 | JUNA | Warte. Das Band ist mitgelaufen. Hör es dir an. | summt, unsicher. Danach laufen alle Geräusche noch einmal, und am Ende eines, das niemand gemacht hat |
@@ -372,6 +372,9 @@ Neu in Fassung 3. Der Nachhall glaubt, was er hört. Also spielt der Spieler ihm
 | A2_FOL_L_THUNDER | UI | Donner | Name des Geräuschs |
 | A2_FOL_L_DOOR | UI | Tür | Name des Geräuschs |
 | A2_FOL_L_LIST | UI | Auf Band: {liste} | Einblendung nach jedem Geräusch |
+| A2_FOL_L_SCHON | UI | „{klang}“ ist schon auf Band. | noch einmal dasselbe Geräusch, kostet nichts |
+| A2_FOL_L_NEIN | UI | „{klang}“ passt hier nicht. Der Rest bleibt auf Band. | falsches Geräusch |
+| A2_FOL_L_NEU | UI | „{klang}“ passt hier nicht. Das Band ist wieder leer. | falsches Geräusch auf „Vollabgleich“ |
 | FUND_14_D | SCHILD | Frau Holm hat Feierabend. Sie geht die Treppe hinunter, aber vorher legt sie den Schlüssel auf den Tisch, denn sie braucht ihn nicht mehr. Draußen knirscht der Weg unter ihren Schuhen. Die Tür hat sie offen gelassen. Erst als es donnert, fällt sie zu. Dann atmet Frau Holm aus. | Lösung: Schlüssel, Treppe, Kies, Donner, Tür |
 
 ### A2.6d Dunkelkammer
@@ -567,7 +570,7 @@ Neu in Fassung 3. Hier wurden die Gesichter der Gäste in Gips abgenommen. Die N
 | A3_FAL_02 | FALSCHE_JUNA | Du machst das so gut. Gleich hast du es geschafft. | kein Summen |
 | A3_FAL_03 | FALSCHE_JUNA | Nur noch diese Tür. Die will nichts Schweres. Sag einfach deinen Namen, dann geht sie auf. | kein Summen. Die AUFNAHME-Lampe über der Tür ist abgeklebt, leuchtet aber durch |
 | A3_FAL_04 | FALSCHE_JUNA | Na komm. Du hast ihn mir heute Morgen doch auch gesagt. | kein Summen. Nach acht Sekunden Schweigen |
-| A3_FAL_05 | FALSCHE_JUNA | Bitte. Ich mach mir Sorgen um dich. | kein Summen. Nach sechzehn Sekunden. Zusammengeschnitten, man hört den Schnitt vor „Sorgen" |
+| A3_FAL_05 | FALSCHE_JUNA | Bitte. Ich mach mir Sorgen um dich. | kein Summen. Nach sechzehn Sekunden. Zusammengeschnitten, man hört den Schnitt vor „Sorgen“ |
 | A3_FAL_06 | FALSCHE_JUNA | Danke, | kein Summen. Wenn der Spieler spricht. Danach Clip `NAME` in der Stimme des Spielers. Dann A2_SON_07 |
 | A3_FAL_07 | NACHHALL | Sie / summt / im-mer. / Hast / du / nicht / zu-ge-hört? | nach dem Fehler, fast liebevoll |
 | A3_FAL_08 | JUNA | Hier. Hinter dir. Die Klappe. | summt, nach zwanzig Sekunden Schweigen des Spielers. Gedämpft, durch die Wand |
@@ -683,7 +686,7 @@ Seit Fassung 10 ein Versteckspiel mit der eigenen Stimme (`docs/story.md`, Absch
 
 ### A3.4a2 Köder (Regie, Stimmkabine 1, Fassung 5)
 
-Nach dem Lichtstudio. Der Lauscher ist blind und geht jedem Geräusch nach. Der Spieler lockt ihn mit seiner eigenen Stimme auf Band in die schalltote Kabine. Der aufgenommene Satz heißt Clip `KOEDER`, nur im Arbeitsspeicher.
+Nach dem Lichtstudio. Der Lauscher ist blind und geht jedem Geräusch nach. Der Spieler lockt ihn mit seiner eigenen Stimme auf Band in die schalltote Kabine. Der aufgenommene Satz heißt Clip `KOEDER`.
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
@@ -966,9 +969,9 @@ Weg zu Ende C (nur wenn alle fünf Bänder gehört und unter 50 %):
 | A4_JUN_C2 | JUNA | Bei uns sagte man Bis gleich. Immer. Auch an dem Morgen. Es gibt viertausend Stunden von mir, und in keiner einzigen verabschiede ich mich. | summt |
 | A4_JUN_C3 | JUNA | Ich habe vierhundertsechzehn Menschen hereingebeten und konnte mich von keinem verabschieden. Ich kann das Wort nicht. Es ist eine Lücke. Und Lücken wollen hier gefüllt werden. | summt |
 | A4_JUN_C4 | JUNA | Ich bitte dich um etwas, und ich weiß, was es kostet. Es kostet dich Prozent. Sprich es in mein Mikrofon. Das Wort, das man sagt, wenn man wirklich geht. | summt. Das Mikrofon auf dem Schreibtisch leuchtet |
-| A4_JUN_C5 | UI | Sprich ins Mikrofon: „Auf Wiedersehen." (kostet 10 %) | Wahl. Man kann auch gehen |
+| A4_JUN_C5 | UI | Sprich ins Mikrofon: „Auf Wiedersehen.“ (kostet 10 %) | Wahl. Man kann auch gehen |
 | A4_JUN_C6 | JUNA | Du musst nicht. Die Tür gibt es trotzdem. | summt. Wenn der Spieler zögert |
-| A4_JUN_C7 | JUNA | … | Sie summt nicht. Lange Stille. Dann spielt sie den eben aufgenommenen Clip ab, in der Stimme des Spielers: „Auf Wiedersehen." Dann noch einmal, und beim zweiten Mal liegt ihre eigene Stimme darunter |
+| A4_JUN_C7 | JUNA | … | Sie summt nicht. Lange Stille. Dann spielt sie den eben aufgenommenen Clip ab, in der Stimme des Spielers: „Auf Wiedersehen.“ Dann noch einmal, und beim zweiten Mal liegt ihre eigene Stimme darunter |
 | A4_JUN_C8 | JUNA | Jetzt hab ich es. Hör zu. Ich singe es noch einmal. Das ganze. Nicht drei Töne. Das ganze Lied, das es nie auf Band gab. | summt |
 | A4_JUN_C9 | JUNA | Solange du hinsiehst und solange du sprichst, kann es mich halten. Also mach die Augen zu und sag nichts, bis es still ist. Es wird alles versuchen. Es wird klingen wie du. Wie ich. Wie ein Fehler. Bleib zu. | summt |
 | A4_JUN_C10 | JUNA | Augen zu. Bitte. Zum letzten Mal. | summt |
@@ -986,7 +989,7 @@ Das letzte Lied (60 Sekunden Blind-Phase und Lauschen zugleich):
 | A4_LIED_07 | UI | Das Spiel reagiert nicht mehr. | Sekunde 42. Gefälschter Absturz: Ton bricht ab, ein Systemklang, Stille. Die Texttafel sieht nur, wer die Augen öffnet |
 | A4_LIED_08 | FALSCHE_JUNA | Geschafft! Du kannst gucken. | Sekunde 50. Summt davor, letzter Ton zu tief |
 | A4_LIED_09 | JUNA | Bis gleich. | Sekunde 58. Ihr letztes Wort. Sie hätte das neue sagen können. Sie sagt das alte. Kaum hörbar |
-| A4_LIED_10 | UI | (Stille. Nichts sagt dir, dass es vorbei ist.) | Sekunde 60 bis 70. Kein Summen, kein „Jetzt". Wer wartet, bis es zehn Sekunden still war, hat bestanden |
+| A4_LIED_10 | UI | (Stille. Nichts sagt dir, dass es vorbei ist.) | Sekunde 60 bis 70. Kein Summen, kein „Jetzt“. Wer wartet, bis es zehn Sekunden still war, hat bestanden |
 | A4_LIED_F | UI | Das Bild in deiner Tasche wird warm. Schnell, Augen zu. | einmal, wenn Junas Bild fixiert wurde |
 
 ### A4.3b Kulisse 0417
@@ -1342,7 +1345,7 @@ Neu in Fassung 2. Jedes Fundstück hat einen Titel (`_T`, Oberfläche), meist ei
 | NOTIZ_TAUB | UI | Der Nachhall glaubt, was er hört. Mit Geräuschen kann ich ihn täuschen. | nach `A2_FOL_12` |
 | NOTIZ_FOTO | UI | Das Haus versteckt sich vor Augen, nicht vor Fotos. Wenn die Kamera knackt, ist etwas im Raum, das ich nur auf dem Bild sehe. | nach `A2_DUN_13` |
 | NOTIZ_MASKE | UI | Ich habe Margits Gesicht. An der Tür kann ich es ihr zurückgeben. | nach `A3_MAS_06` |
-| NOTIZ_SCHILDCHEN | UI | Ich habe Margits Namensschild. Gesicht und Name, mehr braucht sie nicht. | nach `A3_SCL_08` |
+| NOTIZ_SCHILDCHEN | UI | Ich habe Margits Namensschild. Gesicht und Name, mehr braucht sie nicht. | sobald man es genommen hat |
 | NOTIZ_DAVOR | UI | Ich weiß nicht mehr, wie ich hergekommen bin. Meine Kopie weiß es auch nicht. Wer von uns ist der Echte? | nach `A3_SCL_13` |
 | NOTIZ_MENSCH | UI | Ein Andenken bemerkt keine Fehler. Ich habe sie bemerkt. Ich bin der Mensch. | nach `A4_MOR_15` |
 | NOTIZ_ZURUECK | UI | Man kann diesem Haus etwas zurückgeben. Margit weiß wieder, wer sie ist. | nach `A4_MAR_07` |
@@ -1476,7 +1479,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| ZIEL_DIA_1 | UI | Geh durch die Maske in den Sendesaal |  |
+| ZIEL_DIA_1 | UI | Geh durch den Maskenraum in den Sendesaal |  |
 | ZIEL_DIA_2 | UI | Setz dich auf den Platz 0417 in der letzten Reihe |  |
 | ZIEL_DIA_2P | UI | Hinsetzen |  |
 | ZIEL_DIA_3 | UI | Blinzle, um das nächste Dia zu sehen |  |
@@ -1535,7 +1538,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_DUN_4H4 | UI | Am Empfang steht ein Telefon. | Hinweis |
 | ZIEL_DUN_5 | UI | Stell die vier Zahlen am Schloss ein |  |
 | ZIEL_DUN_6 | UI | Geh in die Dunkelkammer |  |
-| ZIEL_DUN_7 | UI | Nimm ein Bild von der Leine. Nur dieses eine bleibt. |  |
+| ZIEL_DUN_7 | UI | Nimm ein Bild von der Leine. Nur dieses eine bleibt |  |
 | ZIEL_DUN_7H | UI | Nimm, wen du behalten willst. Jedes Bild hilft dir auf andere Weise, falsch ist keins. | Hinweis |
 | ZIEL_DUN_8 | UI | Wieg die Schale: Kopf langsam nach links und rechts neigen, oder {links} und {rechts} ({n} von 4) |  |
 | ZIEL_MAS_1 | UI | Geh in den Maskenraum |  |
@@ -1568,7 +1571,7 @@ Neu in Fassung 2. Die Ziele der alten Abschnitte stehen noch als deutscher Text 
 | ZIEL_ANR_2 | UI | Frag nach. Sag: „Wie bitte?“ |  |
 | ZIEL_ANR_3 | UI | Mensch: nicken. Band: Kopf schütteln |  |
 | ZIEL_ANR_3H | UI | Waren es andere Worte, war es ein Mensch. War es Wort für Wort gleich, war es ein Band. |  |
-| ZIEL_ANR_4 | UI | Schüttel den Kopf |  |
+| ZIEL_ANR_4 | UI | Schüttle den Kopf |  |
 | ZIEL_ANR_4H | UI | Was du hörst, ist deine eigene Aufnahme. Kopfschütteln legt auf. | Hinweis |
 | ZIEL_RUE_2 | UI | Geh ins Studio. Dort laufen deine letzten drei Bänder | `act4.return`, nach dem Lager |
 | ZIEL_ERA_1 | UI | Nimm deiner Kopie die Stimme: Lösch die drei Bänder im Raum ({n} von 3 gelöscht) |  |
@@ -1669,7 +1672,7 @@ Viele dieser Texte stehen schon in `src/ui/i18n.ts`. Hier steht nur, was neu ist
 | UI_AKT_3 | UI | Akt 3: Abgleich | |
 | UI_AKT_4 | UI | Akt 4: Archiv | |
 | UI_PROT_01 | UI | Abgleichsprotokoll 0417 | `fail.title` |
-| UI_PROT_02 | UI | Das hast du ihm gegeben | `fail.gave`, mit „du", weil es persönlich ist |
+| UI_PROT_02 | UI | Das hast du ihm gegeben | `fail.gave`, mit „du“, weil es persönlich ist |
 | UI_PROT_03 | UI | {zeit} · Augen offen, als du sie zulassen solltest · +{n} % | `give.eyesOpen` |
 | UI_PROT_04 | UI | {zeit} · Ein Geräusch, als es lauschte · +{n} % | `give.noise` |
 | UI_PROT_05 | UI | {zeit} · Ein Schrei. Er ist archiviert · +{n} % | `give.scream` |
@@ -1811,7 +1814,7 @@ Technik und Aufbau: docs/story.md, Abschnitt 25.
 | A3_UHR_U2 | UI | Das Haus stellt die Uhr vor: {uhr} Uhr. Abfahrt um 06:00. | nach einer Berührung |
 | ZIEL_VER_1 | UI | Versteck dich im Spind neben der Tür |  |
 | ZIEL_VER_1P | UI | In den Spind steigen |  |
-| ZIEL_VER_2 | UI | Still sein. Sieh durch die Schlitze, wo es ist. |  |
+| ZIEL_VER_2 | UI | Still sein. Sieh durch die Schlitze, wo es ist |  |
 | ZIEL_VER_3 | UI | Es steht vor dir. Augen zu! |  |
 | ZIEL_VER_H | UI | Sprich nicht. Mach die Augen zu, sobald es vor der Tür steht, und erst wieder auf, wenn es geht. | Hinweis |
 | ZIEL_FLU_1 | UI | Lauf ans hintere Ende des Sonnengangs! |  |
@@ -1965,7 +1968,7 @@ Wer bin ich, was passiert, worum geht es, warum endet es so. Konzept: `docs/stor
 | RUECK_17 | UI | Um sechs Uhr öffnet die Tür nach draußen für einen von uns beiden. Dr. Morgenroth, Junas Vater, hat sie gebaut. Er sitzt unten im Archiv. Von ihm will ich wissen, wie ich an ihr vorbeikomme. | ab `act3.lures` |
 | RUECK_18 | UI | Dr. Morgenroth hat mir einen Zettel gegeben: Eine Kopie kann nur, was man ihr gegeben hat. An der Tür muss ich etwas tun, das hier noch niemand von mir kennt. Und ich weiß jetzt, warum ich hier bin: Margit hat in der Kabine meinen Namen gesagt. | ab `act4.room` |
 | MAPPE_23 | UI | Worum es geht | Überschrift im Überblick |
-| ZWECK_1 | UI | Ich bin zu einem Aufnahmetag eingeladen. Bis Mittag bin ich wieder daheim. | Überblick, Akt 1 |
+| ZWECK_1 | UI | Heute wird hier eine Kopie von mir gebaut, aus meiner Stimme und meinem Gesicht. Bis Mittag bin ich wieder daheim. | Überblick, Akt 1 |
 | ZWECK_2 | UI | Ich will hinaus, bevor meine Kopie fertig ist. Bei 100 % geht sie nach Hause, und ich bleibe. | ab `act2.blanks` |
 | ZWECK_3 | UI | Um sechs öffnet die Tür für einen von uns. Ich will zu Dr. Morgenroth ins Archiv. Er hat sie gebaut. | ab `act3.lures` |
 | ZWECK_4 | UI | Ich muss vor sechs zur Tür und ihr etwas zeigen, das meine Kopie nicht kann. | ab `act4.room` |

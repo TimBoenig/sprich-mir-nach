@@ -7,6 +7,7 @@
 export const OBJECTS: Record<string, string> = {
   'reception.badge': 'prop:empfang_drucker',
   'reception.phone': 'prop:empfang_telefon',
+  'reception.mic': 'prop:empfang_mikro',
   'waiting.aquarium': 'prop:aquarium',
   'booth1.headphones': 'prop:kabine1_kopfhoerer',
   'booth1.tape2': 'prop:diktat_2',

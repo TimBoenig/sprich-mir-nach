@@ -161,7 +161,7 @@ export class Game {
     const ctx = this.ctx;
     installStubs(ctx, this.opts.uiRoot);
     registerBootPhases(ctx);
-    loadingProgress(0.35);
+    loadingProgress(0.68, 5); // der Bau des Hauses rechnet am Stück, die Anzeige läuft derweil auf das Ziel zu
     await nextPaint();
     for (const m of this.modules) {
       try {
