@@ -23,5 +23,20 @@ const how = await s.ctx.services.get('kino').play([
 
 ## Einleitung (`src/story/extras/einleitung.ts`)
 
-Neues Spiel: Film `vorspann` (10 s), dann `introShots` (sechs Einstellungen, 31,5 s), Formular und Name, dann `arrival` (Flug von der Straße in die Augen des Spielers). Drei Fragen, drei Karten: wo du bist, wer du bist, worum es geht. Der Werbesprecher vom Band (Sprecher FILM, Zeilen A0_EIN_01 bis 04, 08 und 09; 05 bis 07 sind seit dem 23.12. ungenutzt, damit man schneller spielt) sagt dasselbe freundlicher. Am Ende kippt es: leerer Rahmen 0417, dann die 416 im Lager.
-Die Musik `mus_einleitung` ist auf die Schnitte komponiert. Längen nur zusammen mit ihr ändern. Der erste Regen wartet, bis man selbst laufen kann.
+Neues Spiel: `introShots` (acht Einstellungen, 43 s), Formular und Name, dann `arrival` (Flug von der Straße in die Augen des Spielers).
+
+**Stil:** ein Werbeband des Studios, kein Kinotrailer. Alles ist Spielwelt, hell und freundlich wie der erste Akt, ohne Balken (`bars: false`). Bis zum 25.12.2026 stand davor ein gefilmtes Video (Nebelwald, Auto), am Ende das dunkle Lager. Der erste fremde Spieler fand, das passe nicht zum Spiel. Das Lager nahm außerdem Akt 2 vorweg.
+
+| Ab | Bild | Zeile | Was man versteht |
+|---|---|---|---|
+| 0 | Beifahrersitz: Einladung, Rekorder (`beifahrersitz.ts`, eigene Szene) | 01 | Ich bin eingeladen, von M. S. |
+| 8 | Straße, Studio | 02 | wo ich bin |
+| 15,2 | Empfang | 03 | Gast 0417 |
+| 19 | derselbe Mensch zweimal, der zweite macht alles nach und lächelt weiter | 04 | Hier entsteht eine Kopie von mir |
+| 25 | Lautsprecher, Gang | 07 | Juna führt mich, ich spreche nach, mittags bin ich daheim |
+| 31 | Porträtwand | 08 | |
+| 35,5 | leerer Rahmen 0417, das Band leiert, Licht aus | 09 | Hier stimmt etwas nicht |
+| 39,5 | Titel | | |
+
+Zeilen 05 und 06 sind ungenutzt. Die Schrift steht auf `place: 'tafel'`, einer Bauchbinde wie die Schilder im Haus.
+Die Musik `mus_einleitung` ist auf die Schnitte komponiert (`tools/sound/stuecke.py`), bis zum ersten Schnitt klingt sie aus dem Rekorder. Längen nur zusammen mit ihr ändern. Der erste Regen wartet, bis man selbst laufen kann.

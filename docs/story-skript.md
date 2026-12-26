@@ -27,19 +27,19 @@ Stand: Fassung 4 (Für wen, Dein Platz, gefälschte Mappe, siehe `docs/story.md`
 
 ### A0.0 Einleitung: das Band aus dem Umschlag
 
-Das Band liegt im Vorspannfilm auf dem Beifahrersitz. Der Werbesprecher erklärt, wer man ist, wo man ist und worum es geht, dazu fährt die Kamera durch Straße und Haus (`src/story/extras/einleitung.ts`). Bis zum letzten Satz ist alles freundlich.
+Das Band spielt auf dem Beifahrersitz, daneben liegt die Einladung. Der Werbesprecher erklärt, wer man ist, wo man ist und worum es geht, dazu fährt die Kamera durch Straße und Haus (`src/story/extras/einleitung.ts`). Bis zum letzten Satz ist alles freundlich.
 
 | ID | Sprecher | Text | Regie |
 |---|---|---|---|
-| A0_EIN_01 | FILM | Guten Tag! Wenn Sie dieses Band hören, sind Sie schon auf dem Weg zu uns. | über dem Film `vorspann`, ab der Kassette |
+| A0_EIN_01 | FILM | Guten Tag! Wenn Sie dieses Band hören, sind Sie schon auf dem Weg zu uns. | Beifahrersitz, sobald die Taste am Rekorder fällt |
 | A0_EIN_02 | FILM | Studio Morgenrot. Ein ruhiges Haus in einer ruhigen Straße. Jemand, der Sie vermisst, hat Sie empfohlen. | Luftaufnahme der Straße |
 | A0_EIN_03 | FILM | Sie sind heute unser Gast Nummer vierhundertsiebzehn. | durch das Tor in den Empfang |
-| A0_EIN_04 | FILM | Wir bauen von Ihnen ein Andenken: eine Kopie, die spricht wie Sie und lächelt wie Sie. | Musterfigur |
+| A0_EIN_04 | FILM | Wir bauen von Ihnen ein Andenken: eine Kopie, die spricht wie Sie und lächelt wie Sie. | ein Gast und seine Kopie, die ihm alles nachmacht |
 | A0_EIN_05 | FILM | Dafür brauchen wir Ihre Stimme. Das Mikrofon ist unser Ohr. | Mikrofon, rote Lampe |
 | A0_EIN_06 | FILM | Und Ihr Gesicht. Die Kamera ist unser Auge. | Fotokamera |
-| A0_EIN_07 | FILM | Juna führt Sie durch das Haus. Sprechen Sie ihr einfach nach. Bis Mittag sind Sie wieder daheim. | Gang |
-| A0_EIN_08 | FILM | Vierhundertsechzehn Gäste waren vor Ihnen hier. | Porträtwand, leerer Rahmen 0417 |
-| A0_EIN_09 | FILM | Alle sind noch da. | leiser, lächelt weiter. Dunkles Lager, alle Köpfe drehen sich zur Kamera |
+| A0_EIN_07 | FILM | Juna führt Sie durch das Haus. Sprechen Sie ihr einfach nach. Bis Mittag sind Sie wieder daheim. | Lautsprecher, dann den Gang entlang |
+| A0_EIN_08 | FILM | Vierhundertsechzehn Gäste waren vor Ihnen hier. | Porträtwand |
+| A0_EIN_09 | FILM | Alle sind noch da. | leiser, lächelt weiter. Leerer Rahmen 0417, das Band leiert, das Licht geht aus |
 
 ### A0.1 Echte Zustimmung (nicht Teil der Fiktion)
 
@@ -1968,7 +1968,7 @@ Wer bin ich, was passiert, worum geht es, warum endet es so. Konzept: `docs/stor
 | RUECK_17 | UI | Um sechs Uhr öffnet die Tür nach draußen für einen von uns beiden. Dr. Morgenroth, Junas Vater, hat sie gebaut. Er sitzt unten im Archiv. Von ihm will ich wissen, wie ich an ihr vorbeikomme. | ab `act3.lures` |
 | RUECK_18 | UI | Dr. Morgenroth hat mir einen Zettel gegeben: Eine Kopie kann nur, was man ihr gegeben hat. An der Tür muss ich etwas tun, das hier noch niemand von mir kennt. Und ich weiß jetzt, warum ich hier bin: Margit hat in der Kabine meinen Namen gesagt. | ab `act4.room` |
 | MAPPE_23 | UI | Worum es geht | Überschrift im Überblick |
-| ZWECK_1 | UI | Ich bin zu einem Aufnahmetag eingeladen. Bis Mittag bin ich wieder daheim. | Überblick, Akt 1 |
+| ZWECK_1 | UI | Heute wird hier eine Kopie von mir gebaut, aus meiner Stimme und meinem Gesicht. Bis Mittag bin ich wieder daheim. | Überblick, Akt 1 |
 | ZWECK_2 | UI | Ich will hinaus, bevor meine Kopie fertig ist. Bei 100 % geht sie nach Hause, und ich bleibe. | ab `act2.blanks` |
 | ZWECK_3 | UI | Um sechs öffnet die Tür für einen von uns. Ich will zu Dr. Morgenroth ins Archiv. Er hat sie gebaut. | ab `act3.lures` |
 | ZWECK_4 | UI | Ich muss vor sechs zur Tür und ihr etwas zeigen, das meine Kopie nicht kann. | ab `act4.room` |

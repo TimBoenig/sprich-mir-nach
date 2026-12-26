@@ -24,47 +24,61 @@ def lied_ton(L, midi, at, seconds, g, pan):
 
 def einleitung():
     """
-    Kamerafahrt, darüber spricht fast durchgehend ein Mann: Bass und ein paar leise Klaviertöne, die Mitten bleiben frei.
-    0 Straße, 7,5 Empfang, 12 Musterfigur, 18 leerer Rahmen (leicht falsch), 22,5 Lager, 25,7 alle Köpfe drehen sich
-    (kippt), 27,5 Schwarz und Titel, 31,5 Ende.
+    Werbeband des Studios, darüber spricht fast durchgehend ein Mann: Bass, Besen und ein paar leise Klaviertöne, die Mitten bleiben frei.
+    0 Beifahrersitz (Fahrgeräusch), 2,4 Taste: Die Musik kommt klein aus dem Rekorder, 8 Straße (sie wird groß), 15,2 Empfang,
+    19 Gast und Kopie, 25 Gang, 31 Porträtwand, 35,5 leerer Rahmen, 37,5 das Band leiert, 38,4 Licht aus, 39,5 Schwarz und Titel, 43 Ende.
     """
-    L = Loop(42)
-    # (Beginn, Dauer, Bass, zwei hohe Töne): ein Akkord je Einstellung oder zwei
-    for i, (at, d, root, high) in enumerate(((0, 3.75, 36, (79, 84)), (3.75, 3.75, 41, (81, 84)), (7.5, 4.5, 33, (76, 84)), (12, 3, 41, (77, 84)), (15, 3, 43, (74, 83)),
-                                             (18, 4.5, 32, (77, 80)), (22.5, 3.2, 31, (77, 78)))):
+    L = Loop(54)
+    # (Beginn, Dauer, Bass, zwei hohe Töne): C F, dann a F G, am leeren Rahmen as statt C
+    plan = ((2.7, 2.65, 36, (79, 84)), (5.35, 2.65, 43, (79, 83)), (8, 3.6, 36, (79, 84)), (11.6, 3.6, 41, (81, 84)), (15.2, 3.8, 33, (76, 84)), (19, 3, 41, (77, 84)), (22, 3, 43, (74, 83)),
+            (25, 3, 36, (76, 79)), (28, 3, 41, (77, 81)), (31, 4.5, 43, (77, 83)), (35.5, 2.9, 32, (77, 80)))
+    for at, d, root, high in plan:
         for m, g in ((root, 0.3), (root + 7, 0.14), (root + 12, 0.12)):
-            L.add(strings(m, d + 1.2, 420, 0.9, 1.2, 5), at, g, rng.uniform(-0.3, 0.3))
+            L.add(strings(m, d + 1.2, 420, 0.5, 1.2, 5), at, g, rng.uniform(-0.3, 0.3))
         for m in high:
-            L.add(strings(m, d + 1, 5200, 1.6, 1.4, 4), at, 0.022, rng.uniform(-0.7, 0.7))
+            L.add(strings(m, d + 1, 5200, 0.9, 1.4, 4), at, 0.022, rng.uniform(-0.7, 0.7))
         L.add(felt(root + 12, 5), at, 0.5, -0.2)
     beat = 0.6  # leichter Gang bis zum leeren Rahmen
-    for k in range(int(18 / beat)):
-        L.add(brush(0.07, 5000), k * beat, 0.03 if k % 2 else 0.016, 0.4)
-    # Mor – gen – rot, leise hinter der Stimme; am leeren Rahmen kommt der letzte Ton nicht mehr
-    for start, notes in ((1.2, (79, 76, 72)), (8.4, (79, 76, 72)), (12.9, (81, 77, 72)), (19, (79, 76, 70))):
+    for k in range(int((35.5 - 2.7) / beat)):
+        at = 2.7 + k * beat
+        L.add(brush(0.07, 5000), at, 0.032 if k % 2 else 0.017, 0.4)
+        if k % 2 == 0:
+            root = next(r for a, d, r, _ in reversed(plan) if at >= a - 0.01)
+            L.add(felt(root + (12 if k % 4 == 0 else 19), 1.4, 700), at, 0.2, -0.1)
+    # Mor-gen-rot, leise hinter der Stimme; am leeren Rahmen kommt der letzte Ton falsch
+    for start, notes in ((8.6, (79, 76, 72)), (15.8, (79, 76, 72)), (19.6, (81, 77, 72)), (25.6, (79, 76, 72)), (31.6, (79, 77, 74)), (35.6, (79, 76, 70))):
         for i, m in enumerate(notes):
             lied_ton(L, m, start + i * 0.9, 3.6, 0.17, 0.25)
-    # Lager: Boden sinkt, Herzschlag, Anlauf
-    for at, g in ((22.5, .5), (22.85, .3), (23.7, .6), (24.05, .35), (24.8, .7), (25.15, .4)):
-        L.add(drum(42, 1.2), at, g)
-    # 25,7: alle Köpfe
-    for m in (30, 31, 42):
-        L.add(strings(m, 2.2, 700, 0.01, 0.4, 6), 25.7, 0.32)
-    rise(L, 25.7, 27.5, (82, 83, 88, 89), 0.08)
-    s = metal(1.8, 240)[::-1]
-    L.add(s * env(len(s), 0.3, 0.01), 25.7, 0.12)
-    for k in range(9):
-        L.add(drum(50, 0.5), 25.7 + 1.8 * (k / 9) ** 0.8, 0.4 + 0.06 * k)
-    L.room(2.6, 0.32, 3000)
-    cut(L, 27.5)
-    T = Loop(42)
-    grand(T, 27.5, 33, (45, 52, 57, 58), 3.6, 1.2, 1500)
-    lied_ton(T, 79, 29.1, 3, 0.24, 0.2)
-    lied_ton(T, 76, 29.7, 3, 0.24, 0.2)
-    lied_ton(T, 70, 30.3, 4, 0.3, 0.2)
-    T.room(3.0, 0.4, 2700)
-    L.x += T.x
-    return take(lifted(L), 31.5, 1.0)
+    L.room(1.6, 0.24, 3200)
+    # Bis zum ersten Schnitt kommt alles aus dem kleinen Lautsprecher
+    i8, n = int(8 * SR), int(0.12 * SR)
+    klein = np.stack([filt(filt(L.x.mean(1), 420, 'highpass'), 3000)] * 2, 1) * 1.5
+    w = np.ones(L.n)
+    w[i8:i8 + n] = np.linspace(1, 0, n)
+    w[i8 + n:] = 0
+    L.x = klein * w[:, None] + L.x * (1 - w[:, None])
+    # 37,5 bis 38,4: Der Motor bleibt stehen, die Musik sinkt weg
+    a, e = int(37.5 * SR), int(38.7 * SR)
+    lauf = a + np.cumsum(np.clip(1 - np.arange(e - a) / (e - a), 0, 1) ** 0.8)
+    alt = L.x.copy()
+    for c in (0, 1):
+        L.x[a:e, c] = np.interp(lauf, np.arange(L.n), alt[:, c])
+    L.x[a:e] *= np.linspace(1, 0.25, e - a)[:, None]
+    cut(L, 38.7)
+    L = lifted(L)
+    # Fahrgeräusch unter der ersten Einstellung, die Taste, dann Titel
+    F = Loop(54)
+    m = int(8.1 * SR)
+    t = np.arange(m) / SR
+    motor = filt(rng.standard_normal(m), 210) * (0.7 + 0.12 * np.sin(2 * np.pi * 0.31 * t)) + 0.05 * np.sin(2 * np.pi * 47 * t + 2 * np.sin(2 * np.pi * 0.4 * t)) + 0.02 * filt(rng.standard_normal(m), 1800)
+    motor *= np.minimum(1, t / 0.8) * np.minimum(1, (8.1 - t) / 0.12)
+    F.x[:m] += (0.75 * motor)[:, None]
+    lied_ton(F, 79, 40.0, 3, 0.4, 0.2)
+    lied_ton(F, 76, 40.6, 3, 0.4, 0.2)
+    lied_ton(F, 70, 41.2, 4, 0.5, 0.2)
+    F.add(strings(33, 3.4, 380, 0.5, 1.4, 6), 39.5, 0.4)
+    L.x += F.x
+    return take(L, 43, 1.0)
 
 
 # ---------------------------------------------------------------- Bausteine: Synthesizer um 1980

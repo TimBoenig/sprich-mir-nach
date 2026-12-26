@@ -25,6 +25,7 @@ const line = (t, id, speaker, dist, more) => ({ t, line: id, speaker, dist, ...m
 const at = (room, phase, tension, props, steps, seconds = 40) => ({ room, phase, tension, props, steps, seconds });
 /** Stellen quer durchs Spiel: [Raum, Abschnitt, Spannung, klingende Dinge, Schritte]. */
 const SCENES = {
+  a0_einleitung: at('empfang', 'act1.start', 0, [], [{ t: 1, score: 'mus_einleitung' }, line(3.8, 'A0_EIN_01', 'FILM', 1.5), line(9, 'A0_EIN_02', 'FILM', 1.5), line(16.2, 'A0_EIN_03', 'FILM', 1.5), line(20, 'A0_EIN_04', 'FILM', 1.5), line(26, 'A0_EIN_07', 'FILM', 1.5), line(32, 'A0_EIN_08', 'FILM', 1.5)], 44),
   a1_empfang: at('empfang', 'act1.reception', 0, ['morgensonne', 'uhr'], [line(12, 'A1_LIC_17', 'JUNA', 4)]),
   a1_wartezimmer_7m: at('wartezimmer', 'act1.waiting', 0.05, ['aquarium'], [line(12, 'A1_LIC_17', 'JUNA', 6)]),
   a2_hinterhaus: at('hinterhaus', 'act2.backhouse', 0.4, [], [line(22, 'A2_HIN_03', 'JUNA', 5)]),
